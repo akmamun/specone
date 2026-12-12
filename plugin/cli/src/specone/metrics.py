@@ -94,7 +94,12 @@ def load_metrics(project: Project, spec_id: str) -> dict[str, Any]:
 
 
 def add_entry(
-    project: Project, spec_id: str, kind: str, value: str | int, step: str | None
+    project: Project,
+    spec_id: str,
+    kind: str,
+    value: str | int,
+    step: str | None,
+    agents: int | None = None,
 ) -> dict[str, Any]:
     """Appends one entry to a metrics file (AC01).
 
@@ -104,14 +109,18 @@ def add_entry(
         kind: `question`, `spec_finding` or `tokens`.
         value: The text, or the token count.
         step: The workflow step, or None.
+        agents: The agent runs of a tokens entry, or None (METRICS-BASELINE-AC01).
 
     Returns:
         The written document.
     """
     path = metrics_path(project, spec_id)
+    entry: dict[str, Any] = {"kind": kind, "value": value, "step": step, "at": now_iso()}
+    if kind == "tokens":
+        entry["agents"] = agents
     with locked(local_file(project, f"{spec_id}.metrics.json")):
         doc = load_metrics(project, spec_id)
-        doc["entries"].append({"kind": kind, "value": value, "step": step, "at": now_iso()})
+        doc["entries"].append(entry)
         write_json_atomic(path, doc)
     return doc
 
@@ -221,6 +230,9 @@ def register(subparsers: Subparsers) -> None:
     )
     kind.add_argument("--tokens", help="tokens used (whole number of 0 or more)")
     add.add_argument("--step", default=None, help="the workflow step")
+    add.add_argument(
+        "--agents", default=None, help="agent runs of the step (with --tokens; 0 or more)"
+    )
     record = actions.add_parser(
         "record", parents=[global_flags()], help="compute and store the summary"
     )
@@ -228,22 +240,29 @@ def register(subparsers: Subparsers) -> None:
     parser.set_defaults(run=run)
 
 
-def _entry_args(args: argparse.Namespace) -> tuple[str, str | int]:
+def _entry_args(args: argparse.Namespace) -> tuple[str, str | int, int | None]:
     """Checks the `metrics add` flags.
 
     Args:
         args: The parsed arguments.
 
     Returns:
-        The kind and the value.
+        The kind, the value and the agent runs (None when not given).
 
     Raises:
-        UsageError: For empty text or a bad `--tokens`.
+        UsageError: For empty text, a bad `--tokens`, or a bad or misplaced
+            `--agents` (METRICS-BASELINE-AC01).
     """
+    if args.agents is not None:
+        if args.tokens is None:
+            raise UsageError("--agents needs --tokens")
+        if not re.fullmatch(r"\d+", args.agents):
+            raise UsageError("--agents must be a whole number of 0 or more")
     if args.tokens is not None:
         if not re.fullmatch(r"\d+", args.tokens):
             raise UsageError("--tokens must be a whole number of 0 or more")
-        return "tokens", int(args.tokens)
+        agents = int(args.agents) if args.agents is not None else None
+        return "tokens", int(args.tokens), agents
     kind, value = (
         ("question", args.question)
         if args.question is not None
@@ -252,7 +271,7 @@ def _entry_args(args: argparse.Namespace) -> tuple[str, str | int]:
     if not str(value).strip():
         flag = "--question" if kind == "question" else "--spec-finding"
         raise UsageError(f"{flag} must not be empty")
-    return kind, cast(str, value)
+    return kind, cast(str, value), None
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
@@ -266,10 +285,10 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         The `specone.metrics/1` result.
     """
     if args.metrics_action == "add":
-        kind, value = _entry_args(args)
+        kind, value, agents = _entry_args(args)
         spec = find_spec(project, args.id)
         spec_id = cast(str, spec.id)
-        doc = add_entry(project, spec_id, kind, value, args.step)
+        doc = add_entry(project, spec_id, kind, value, args.step, agents)
         text = f"{spec_id}: added {kind} ({len(doc['entries'])} entries)"
     else:
         spec = find_spec(project, args.id)
