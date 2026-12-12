@@ -1,0 +1,43 @@
+# Design: Replan guard (REPLAN-GUARD)
+
+## Host plan
+
+None.
+
+## Approach
+
+Skill text only. One rule block, "Replan guard", lives in `when-stuck.md` Agent results (the one place every `blocked` is handled); `full-lane.md`'s changed-file route points to it instead of repeating it (one pattern). The plan step's revision rule in `plan/SKILL.md` step 6 adds the file to `## Auto-replans` in `design.md` when the reason came from an automatic replan. Portable copies come from `make skills`.
+
+Rejected: a CLI change to `specone handoff` (the owner chose `design.md`, which is committed); repeating the sensitive-file list in two skill files.
+
+## Files to change
+
+| File | Change | ACs |
+|---|---|---|
+| plugin/skills/implement/when-stuck.md | Replan guard: sensitive files, once per file, cap of three, read `## Auto-replans` | REPLAN-GUARD-AC01, REPLAN-GUARD-AC02 |
+| plugin/skills/implement/full-lane.md | changed-file route applies the Replan guard first | REPLAN-GUARD-AC01, REPLAN-GUARD-AC02 |
+| plugin/skills/plan/SKILL.md | revision for an automatic replan adds `- <file>` under `## Auto-replans` | REPLAN-GUARD-AC03 |
+| plugin/cli/src/specone/templates/skills/specone-implement/when-stuck.md | generated | REPLAN-GUARD-AC01, REPLAN-GUARD-AC02 |
+| plugin/cli/src/specone/templates/skills/specone-implement/full-lane.md | generated | REPLAN-GUARD-AC01, REPLAN-GUARD-AC02 |
+| plugin/cli/src/specone/templates/skills/specone-plan/SKILL.md | generated | REPLAN-GUARD-AC03 |
+| specs/features/implementer-wording/spec.md | History line (AC text unchanged) | REPLAN-GUARD-AC01 |
+| docs/decisions/0027-bounded-agents-and-handoff.md | one line in the 2026-12-12 amendment | REPLAN-GUARD-AC01 |
+| plugin/cli/tests/test_replan_guard.py | New: text tests, one subTest per copy | REPLAN-GUARD-AC01, REPLAN-GUARD-AC02, REPLAN-GUARD-AC03 |
+
+## Stack check
+
+| Library or API | Version in use | How it was verified |
+|---|---|---|
+| Python stdlib `unittest`, `re` | >=3.11 | stack.md |
+
+## New dependencies
+
+None.
+
+## Tasks
+
+- [ ] 1.1 Write failing tests: when-stuck.md names every sensitive kind from AC01 (`.specone/`, `.github/`, `Makefile`, each package/lock name, the full-lane test-file definition) and asks instead of `replan`; full-lane.md's changed-file route points to the guard; the once-per-file and cap-of-three rule reads `## Auto-replans` with a missing list as zero; plan/SKILL.md adds `- <file>` under `## Auto-replans` only for an automatic replan, path without `./`; one subTest per copy (covers: REPLAN-GUARD-AC01, REPLAN-GUARD-AC02, REPLAN-GUARD-AC03; reuse: copy subTests (plugin/cli/tests/test_skill_wording.py))
+- [ ] 2.1 when-stuck.md: Replan guard block in Agent results (covers: REPLAN-GUARD-AC01, REPLAN-GUARD-AC02; reuse: existing Agent results bullet (plugin/skills/implement/when-stuck.md:43))
+- [ ] 2.2 full-lane.md: the changed-file route applies the Replan guard before `replan` (covers: REPLAN-GUARD-AC01, REPLAN-GUARD-AC02; reuse: the route text (plugin/skills/implement/full-lane.md:57))
+- [ ] 2.3 plan/SKILL.md step 6: record the automatic replan under `## Auto-replans` (covers: REPLAN-GUARD-AC03; reuse: revision rule (plugin/skills/plan/SKILL.md:133))
+- [ ] 2.4 History line in IMPLEMENTER-WORDING and one line in the D0027 2026-12-12 amendment; `make skills` (covers: REPLAN-GUARD-AC01; reuse: generator (Makefile:79))
