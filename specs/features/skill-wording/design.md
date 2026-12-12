@@ -68,7 +68,7 @@ Phase 1: failing tests
 - [x] 1.5 Write failing tests for SKILL-WORDING-AC05 in plugin/agents/spec-reviewer.md and its copy (covers: SKILL-WORDING-AC05; reuse: REVIEWER_COPIES pattern (plugin/cli/tests/test_skill_review.py:1313))
 
 Phase 2: text
-- [ ] 2.1 fix/SKILL.md:178-179: name `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md`, `${CLAUDE_SKILL_DIR}/references/test-writer.md` and the other-tools path (covers: SKILL-WORDING-AC01; reuse: plan/SKILL.md:175)
+- [x] 2.1 fix/SKILL.md:178-179: name `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md`, `${CLAUDE_SKILL_DIR}/references/test-writer.md` and the other-tools path (covers: SKILL-WORDING-AC01; reuse: plan/SKILL.md:175)
 - [ ] 2.2 In the 9 skills' free-text block, replace the "shown in quotes" sentence (covers: SKILL-WORDING-AC02; reuse: QUOTE_RULE kept as it is (plugin/cli/tests/test_skill_review16.py:26))
 - [ ] 2.3 Move notes to `--note -` with stdin at verify/failures.md:35, :59 and :80 and review/SKILL.md:163 (covers: SKILL-WORDING-AC02; reuse: `(stdin: <text>)` form (plugin/skills/verify/failures.md:33))
 - [ ] 2.4 verify/SKILL.md:87 and failures.md:8: name the spec's front matter `test` and the app's `test` (covers: SKILL-WORDING-AC03; new pattern: wording only)
