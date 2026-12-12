@@ -26,7 +26,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7397ace3226791c72517f21a78a1cb1a7b525dc3",
+      "dirty": false,
+      "duration_s": 108.541,
+      "started_at": "2026-12-12T12:47:08Z",
+      "output_tail": "Error: '60' != '80'\n- 60\n+ 80\n\n\n======================================================================\nFAIL: test_SKILL_IMPLEMENT_AC07_agents_have_max_turns (tests.test_skill_implement.TextAC07Test.test_SKILL_IMPLEMENT_AC07_agents_have_max_turns) (agent='test-writer.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_skill_implement.py\", line 818, in test_SKILL_IMPLEMENT_AC07_agents_have_max_turns\n    self.assertEqual(str(fields[\"maxTurns\"]), \"80\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '60' != '80'\n- 60\n+ 80\n\n\n======================================================================\nFAIL: test_SKILL_IMPLEMENT_AC07_agents_have_max_turns (tests.test_skill_implement.TextAC07Test.test_SKILL_IMPLEMENT_AC07_agents_have_max_turns) (agent='implementer.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_skill_implement.py\", line 818, in test_SKILL_IMPLEMENT_AC07_agents_have_max_turns\n    self.assertEqual(str(fields[\"maxTurns\"]), \"80\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '60' != '80'\n- 60\n+ 80\n\n\n----------------------------------------------------------------------\nRan 56 tests in 31.843s\n\nFAILED (failures=35)\n==== FAILED cli: tests.test_skill_spec_review (exit 1) ====\n.................F...........................\n======================================================================\nFAIL: test_SKILL_SPEC_REVIEW_AC01_agent_turn_limit_enforced (tests.test_skill_spec_review.ReviewFixesTest.test_SKILL_SPEC_REVIEW_AC01_agent_turn_limit_enforced)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_skill_spec_review.py\", line 783, in test_SKILL_SPEC_REVIEW_AC01_agent_turn_limit_enforced\n    self.assertEqual(str(fields[\"maxTurns\"]), \"80\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '60' != '80'\n- 60\n+ 80\n\n\n----------------------------------------------------------------------\nRan 45 tests in 12.095s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_skill_done (exit 1) ====\n......................F.............\n======================================================================\nFAIL: test_SKILL_DONE_AC02_agent_update_mode_scope_and_max_turns (tests.test_skill_done.SkillTextAC02Test.test_SKILL_DONE_AC02_agent_update_mode_scope_and_max_turns)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_skill_done.py\", line 502, in test_SKILL_DONE_AC02_agent_update_mode_scope_and_max_turns\n    self.assertEqual(fields[\"maxTurns\"], \"80\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '60' != '80'\n- 60\n+ 80\n\n\n----------------------------------------------------------------------\nRan 36 tests in 10.338s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_skill_plan (exit 1) ====\n...................F............\n======================================================================\nFAIL: test_SKILL_PLAN_AC02_agent_is_read_only_with_max_turns (tests.test_skill_plan.TemplateAC02Test.test_SKILL_PLAN_AC02_agent_is_read_only_with_max_turns)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_skill_plan.py\", line 362, in test_SKILL_PLAN_AC02_agent_is_read_only_with_max_turns\n    self.assertEqual(str(fields[\"maxTurns\"]), \"80\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '60' != '80'\n- 60\n+ 80\n\n\n----------------------------------------------------------------------\nRan 32 tests in 11.900s\n\nFAILED (failures=1)\nFAILED: 5 of 87 modules failed (87 modules, 2947 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
