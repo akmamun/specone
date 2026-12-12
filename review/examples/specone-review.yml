@@ -49,8 +49,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      # TODO(owner): replace RELEASE_SHA with the full commit SHA of a
-      # release once one exists.
+      # Replace RELEASE_SHA with the release tag or its full commit SHA.
       - uses: visieai/specone/review@RELEASE_SHA
         with:
           mode: both
@@ -70,7 +69,7 @@ jobs:
           fetch-depth: 0
       # No API key and no other secret: fork code must never see one. The
       # action uploads the artifact itself, also when the gate fails.
-      # TODO(owner): replace RELEASE_SHA (see the review job).
+      # Replace RELEASE_SHA with the release tag or its full commit SHA.
       - uses: visieai/specone/review@RELEASE_SHA
         with:
           mode: analyze

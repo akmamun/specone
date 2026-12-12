@@ -74,4 +74,4 @@ Phase 2: evals lint (AC04)
 
 Phase 3: versions and examples (AC05, AC06)
 - [x] 3.1 Write failing tests: load scripts/release.py; every VERSION_PLACES file exists and its pattern matches the CLI __version__; every [@#]?vX.Y.Z in DOC_FILES equals v<CLI version>; no TODO(owner) in review/examples, and each RELEASE_SHA line follows a replace comment (covers: CI-HYGIENE-AC05, CI-HYGIENE-AC06; reuse: load (plugin/cli/tests/test_test_fast.py:57))
-- [ ] 3.2 Rewrite the example comments, drop the fork-security design TODO note, fix any stale doc tag (covers: CI-HYGIENE-AC05, CI-HYGIENE-AC06; new pattern: text edits only)
+- [x] 3.2 Rewrite the example comments, drop the fork-security design TODO note, fix any stale doc tag (covers: CI-HYGIENE-AC05, CI-HYGIENE-AC06; new pattern: text edits only)
