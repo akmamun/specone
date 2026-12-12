@@ -149,11 +149,29 @@
       "note": "review fixes: validate summary values, bounded reads with RecursionError, build_seconds bad-time test",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T12:06:35Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-12T12:08:19Z",
+      "by": "specone",
+      "note": "review fixes round 2: value range, ValueError isolation, deep-nesting test, build_seconds spec note",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "0aab2ba7361eae546d16a244a1e88feab4fa6ab0",
   "last_review": {
-    "commit": "382ccdb01d8a378cccfb63b27bd1e2813bb91f5b",
-    "at": "2026-12-12T11:59:00Z"
+    "commit": "97b9a180302513fb5d6b893335378947bf28e387",
+    "at": "2026-12-12T12:08:19Z"
   }
 }

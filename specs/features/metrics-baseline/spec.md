@@ -95,6 +95,8 @@ on single runs.
 - Standard library only (`statistics.median`); no new dependency; no paid
   runs.
 - Tokens and agent runs are never estimated; a missing value stays null.
+- `build_seconds` is also null when a history time cannot be parsed (the
+  same safe default as `seconds_per_state`).
   This spec does not make tokens recorded more often; `with_tokens` shows the
   gap.
 - `specone.metrics/1` only gains fields (D0011). The first `metrics record`
@@ -128,3 +130,4 @@ on single runs.
 ## History
 
 - 2026-12-12: Created from the v0.21.0 plan (owner: "all fixes go into 21").
+- 2026-12-12: Constraints: build_seconds null on an unparsable time; summary values must be finite numbers of 0 or more, else the spec is listed in `unreadable` (review fixes).

@@ -870,15 +870,63 @@ class AcrossSpecsAC03Test(BaselineCase):
         root = self.bad_tokens_project(text)
         self.assert_bad_listed(root, None)
 
-    def test_METRICS_BASELINE_AC03_deeply_nested_metrics_unreadable(self) -> None:
-        # METRICS-BASELINE-AC03: a metrics file nested deeper than the recursion
-        # limit is listed in `unreadable`, exit 1, no internal error. Balanced and
-        # one million deep, so the decoder overflows its stack on every Python
-        # the CLI supports (100000 levels still decode on newer versions).
-        depth = 1_000_000
-        root = self.bad_tokens_project("[" * depth + "]" * depth)
+    def bad_tokens_text(self, literal: str) -> str:
+        """Builds BAD's metrics text whose stored `tokens` is the given JSON literal.
+
+        Args:
+            literal: The raw JSON text to put after `"tokens": `.
+
+        Returns:
+            The metrics text.
+        """
+        bad = summary_of(
+            tokens=4242, agent_runs=1, build_seconds=60, verify_rounds_total=0, waived=0
+        )
+        text = metrics_doc("BAD", [], bad).replace('"tokens": 4242', f'"tokens": {literal}')
+        self.assertIn(f'"tokens": {literal}', text)
+        return text
+
+    def test_METRICS_BASELINE_AC03_huge_int_tokens_unreadable(self) -> None:
+        # METRICS-BASELINE-AC03: a stored `tokens` that is a 400-digit integer
+        # (too large for a float) lists the spec in `unreadable`, the message
+        # names the field, exit 1, no internal error.
+        root = self.bad_tokens_project(self.bad_tokens_text("9" * 400))
+        payload: dict[str, Any] = self.assert_bad_listed(root, "tokens")
+        tokens_stat = payload["lanes"]["full"]["tokens"]
+        self.assertEqual((tokens_stat["median"], tokens_stat["min"]), (100, 100))
+
+    def test_METRICS_BASELINE_AC03_negative_tokens_unreadable(self) -> None:
+        # METRICS-BASELINE-AC03: a stored `tokens` of -5 is not a valid count:
+        # the spec is listed in `unreadable` naming the field, exit 1.
+        root = self.bad_tokens_project(self.bad_tokens_text("-5"))
+        payload: dict[str, Any] = self.assert_bad_listed(root, "tokens")
+        tokens_stat = payload["lanes"]["full"]["tokens"]
+        self.assertEqual((tokens_stat["median"], tokens_stat["min"]), (100, 100))
+
+    def test_METRICS_BASELINE_AC03_int_over_digit_limit_unreadable(self) -> None:
+        # METRICS-BASELINE-AC03: an integer literal longer than Python's
+        # int-string limit (4300 digits) makes json.loads raise ValueError; the
+        # spec is listed in `unreadable`, exit 1, no internal error.
+        text = self.bad_tokens_text("9" * 5000)
+        self.assertLess(len(text.encode("utf-8")), 1_000_000)
+        with self.assertRaises(ValueError):
+            json.loads(text)
+        root = self.bad_tokens_project(text)
         self.assert_bad_listed(root, None)
 
+    def test_METRICS_BASELINE_AC03_deeply_nested_metrics_unreadable(self) -> None:
+        # METRICS-BASELINE-AC03: a metrics file nested deeper than the recursion
+        # limit is listed in `unreadable`, exit 1, no internal error. The file
+        # stays under the 1,000,000-byte read bound so the JSON decoder (not the
+        # size check) is what fails; the precondition proves json.loads raises
+        # RecursionError on this Python, so the RecursionError branch is reached.
+        depth = 400_000
+        text = "[" * depth + "]" * depth
+        self.assertLess(len(text.encode("utf-8")), 1_000_000)
+        with self.assertRaises(RecursionError):
+            json.loads(text)
+        root = self.bad_tokens_project(text)
+        self.assert_bad_listed(root, None)
 
 if __name__ == "__main__":
     unittest.main()
