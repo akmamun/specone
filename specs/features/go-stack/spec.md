@@ -1,10 +1,10 @@
 ---
 id: GO-STACK
 title: specone recognises Go projects
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/stack/, plugin/cli/src/specone/workflow.py]
+code: [plugin/cli/src/specone/stack/, plugin/cli/src/specone/workflow.py, docs/schemas/init-1.schema.json, docs/schemas/stack-1.schema.json, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/modules.py, plugin/cli/src/specone/templates/skills/specone-implement/full-lane.md, plugin/cli/src/specone/trace.py, plugin/skills/implement/full-lane.md, specs/features/cli-trace/spec.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-STACK, CLI-INIT]
@@ -55,3 +55,4 @@ run. This change makes `specone init` and `specone testrun` understand Go.
 ## History
 
 - 2026-12-12: Created (owner: "do support for go").
+- 2026-12-12: Done (full lane); change note changes/2026-12-12-go-stack.md.
