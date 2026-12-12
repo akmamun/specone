@@ -45,14 +45,14 @@ None.
 ## Tasks
 
 Phase 1: CLI
-- [ ] 1.1 Write failing tests for MINORS-CLEANUP-AC01: cases (a) to (e) with a matching and a mismatched `spec=`; (d) raises SpeconeError both ways; skip the symlink cases when os.symlink fails (covers: MINORS-CLEANUP-AC01; reuse: make_project (plugin/cli/tests/support.py))
-- [ ] 1.2 Write failing tests for MINORS-CLEANUP-AC02: `not hasattr(specone.workflow, "git")`; AST scan of plugin/cli/src/specone finds no fsdecode/decode of a `git(...)` result outside `secrets.git_text`; on a detached HEAD and outside git, `context`, `testrun` commit, `done` and `git_user` give the same values as before (covers: MINORS-CLEANUP-AC02; reuse: git, git_env (plugin/cli/tests/git_support.py))
+- [x] 1.1 Write failing tests for MINORS-CLEANUP-AC01: cases (a) to (e) with a matching and a mismatched `spec=`; (d) raises SpeconeError both ways; skip the symlink cases when os.symlink fails (covers: MINORS-CLEANUP-AC01; reuse: make_project (plugin/cli/tests/support.py))
+- [x] 1.2 Write failing tests for MINORS-CLEANUP-AC02: `not hasattr(specone.workflow, "git")`; AST scan of plugin/cli/src/specone finds no fsdecode/decode of a `git(...)` result outside `secrets.git_text`; on a detached HEAD and outside git, `context`, `testrun` commit, `done` and `git_user` give the same values as before (covers: MINORS-CLEANUP-AC02; reuse: git, git_env (plugin/cli/tests/git_support.py))
 - [ ] 2.1 workflow.py: delete `git`; its callers call `secrets.git_text` (covers: MINORS-CLEANUP-AC02; reuse: git_text (plugin/cli/src/specone/secrets.py:245))
 - [ ] 2.2 approve.py:766, :935, branch.py:170, map.py:175, tools.py:931 use `git_text(...) or ""` (or `or None` as today) (covers: MINORS-CLEANUP-AC02; reuse: git_text (plugin/cli/src/specone/secrets.py:245))
 
 Phase 2: review Action
-- [ ] 3.1 Write failing tests for MINORS-CLEANUP-AC03 `head_file`: a regular file, an inside symlink and a symlinked head give the resolved path; absolute, empty, `..`, an outward symlink, missing, a folder or a NUL byte give None; no read (covers: MINORS-CLEANUP-AC03)
-- [ ] 3.2 Write failing regression test for MINORS-CLEANUP-AC03: a real git commit whose specs-path is a symlink to an outside folder; materialize plus build_map list no spec from it; skip if os.symlink fails (covers: MINORS-CLEANUP-AC03; reuse: make_repo (review/tests/support/git_repo.py:85) with a new `symlinks=` keyword, materialize (review/src/specone_review/workspace.py:22), build_map (review/src/specone_review/mapping.py:148))
+- [x] 3.1 Write failing tests for MINORS-CLEANUP-AC03 `head_file`: a regular file, an inside symlink and a symlinked head give the resolved path; absolute, empty, `..`, an outward symlink, missing, a folder or a NUL byte give None; no read (covers: MINORS-CLEANUP-AC03)
+- [x] 3.2 Write failing regression test for MINORS-CLEANUP-AC03: a real git commit whose specs-path is a symlink to an outside folder; materialize plus build_map list no spec from it; skip if os.symlink fails (covers: MINORS-CLEANUP-AC03; reuse: make_repo (review/tests/support/git_repo.py:85) with a new `symlinks=` keyword, materialize (review/src/specone_review/workspace.py:22), build_map (review/src/specone_review/mapping.py:148))
 - [ ] 3.3 Add `head_file` to workspace.py (covers: MINORS-CLEANUP-AC03; new pattern: no shared head-file check exists, four copies at fork.py:243, run.py:707, run.py:1118, store.py:269)
 - [ ] 3.4 fork.py `_read_texts`, run.py `_texts` and `_ac_lines`, store.py `_code_at_head` call `head_file`; each keeps its read (covers: MINORS-CLEANUP-AC03; reuse: head_file (review/src/specone_review/workspace.py))
 

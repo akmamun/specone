@@ -98,6 +98,10 @@ so agents reuse one pattern instead of copying a second way.
   was a docstring only); removing `MultiEdit` from the hook matcher (the name
   is harmless, still covers older Claude Code versions, and approved
   SECRET-GUARD and HUMAN-ONLY ACs name it).
+- Functions that parse raw git bytes or need an empty string to mean
+  something (for example an empty `--show-prefix` is the repository root,
+  and `-z` listings) keep `secrets.git`; the AC02 source test lists them by
+  name (`KEPT_ON_RAW_GIT`), so a new hand-decoded call still fails it.
 - Changes no approved AC.
 
 ## Glossary
