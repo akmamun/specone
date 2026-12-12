@@ -7,7 +7,6 @@ failure and not an import error. ci.yml and the Makefile are read as text.
 
 from __future__ import annotations
 
-import importlib.util
 import os
 import re
 import shutil
@@ -15,32 +14,18 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from types import ModuleType
 from unittest import TestCase
 
 from tests.git_support import git, git_env
 from tests.test_ci_tool_check import job_block, steps
+from tests.test_test_fast import SCRIPTS, load
 from tests.test_test_hygiene import MAKEFILE, make_recipe
 
 REPO = Path(__file__).resolve().parents[3]
-SCRIPTS = REPO / "scripts"
 CI = REPO / ".github" / "workflows" / "ci.yml"
 CLI_INIT = REPO / "plugin" / "cli" / "src" / "specone" / "__init__.py"
 EXAMPLES = REPO / "review" / "examples"
 STEP_IF = "needs.changes.outputs.code == 'true'"
-
-
-def load(name: str) -> ModuleType:
-    """Imports scripts/<name>.py from its file; a missing file is an assertion failure."""
-    path = SCRIPTS / f"{name}.py"
-    if not path.is_file():
-        raise AssertionError(f"scripts/{name}.py missing")
-    spec = importlib.util.spec_from_file_location(f"cih_{name}", path)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
 
 
 def cli_version() -> str:
@@ -204,6 +189,10 @@ class ChangesMainTest(TestCase):
 
     def run_main(self, event: str, base: str, head: str) -> str:
         """Runs scripts/ci_changes.py in the scratch repo; returns the last `code=` value."""
+        return self.run_script(event, base, head)[0]
+
+    def run_script(self, event: str, base: str, head: str) -> tuple[str, str]:
+        """Runs scripts/ci_changes.py in the scratch repo; returns the last `code=` and stderr."""
         script = SCRIPTS / "ci_changes.py"
         if not script.is_file():
             self.fail("scripts/ci_changes.py missing")
@@ -222,7 +211,7 @@ class ChangesMainTest(TestCase):
         self.assertEqual(proc.returncode, 0, f"ci_changes.py exited {proc.returncode}")
         codes: list[str] = re.findall(r"(?m)^code=(\S*)\s*$", out.read_text(encoding="utf-8"))
         self.assertTrue(codes, "no code=... line written to GITHUB_OUTPUT")
-        return codes[-1]
+        return codes[-1], proc.stderr
 
     def test_CI_HYGIENE_AC01_docs_only_pull_request_gives_code_false(self) -> None:
         (self.repo / "docs" / "a.md").write_text("b\n", encoding="utf-8")
@@ -265,6 +254,23 @@ class ChangesMainTest(TestCase):
         head = self.commit("docs")
         shutil.rmtree(self.repo / ".git")
         self.assertEqual(self.run_main("pull_request", self.base, head), "true")
+
+    def test_CI_HYGIENE_AC03_git_error_is_reported_on_stderr(self) -> None:
+        # CI-HYGIENE-AC03: when git cannot read the changed paths the script still
+        # outputs code=true, and says so in one stderr line instead of hiding it.
+        (self.repo / "docs" / "a.md").write_text("b\n", encoding="utf-8")
+        head = self.commit("docs")
+        missing = "0123456789abcdef0123456789abcdef01234567"
+        code, err = self.run_script("pull_request", missing, head)
+        self.assertEqual(code, "true")
+        lines = [line for line in err.splitlines() if line.strip()]
+        self.assertEqual(
+            len(lines), 1, "ci_changes.py did not write one stderr line on a git error"
+        )
+        self.assertIn("git", lines[0].lower(), "the stderr line does not name git")
+        self.assertIn(
+            "changed paths", lines[0].lower(), "the stderr line does not name the changed paths"
+        )
 
 
 class CiWorkflowTest(TestCase):
