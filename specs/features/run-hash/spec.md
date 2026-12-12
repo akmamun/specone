@@ -75,12 +75,12 @@ uses the hash.
   does not hide a failing run of the configured command
 - **And** a run whose masked text matches but whose hash differs does not
   count; when no other run counts, the move is refused with
-  `red_green_missing` (red or green),
-  `green_missing` (the `--no-behavior-change` check) or `done_verify_missing`
-  (verify), and the message adds "a run with the same masked text used a
-  different command"; the message is added only when such a run exists
-  among the runs the guard counts (since the spec last entered
-  `implementing` or `verifying`) and matches no configured command
+  `red_green_missing` (red or green), `green_missing` (the
+  `--no-behavior-change` check) or `done_verify_missing` (verify)
+- **And** the refusal may add the hint "a run with the same masked text used
+  a different command" when a recorded run has a configured command's
+  masked text and matches no configured command by hash; the hint is
+  best-effort help for the user, never part of the decision to refuse
 
 ### RUN-HASH-AC03: Runs recorded before this change
 
@@ -91,7 +91,10 @@ uses the hash.
   hashed green run is never matched to a red run by masked text when a test
   command is configured)
 - **And** a `command_sha256` that is not 64 lowercase hex characters never
-  matches and does not fall back to masked text
+  matches and does not fall back to masked text; for "the last run of each
+  command passed", each such run is its own group, so a failing one can only
+  refuse `done` until verify is entered again (hand edits of `state.json`
+  are out of scope)
 - **And** for "the last run of each command passed", a run with no hash
   joins the group of the first configured command with the same masked
   text; as an accepted limit of the masked-text match, a later passing run
@@ -146,3 +149,4 @@ uses the hash.
   dropped: a review with uncommitted feature files never counts for done,
   and done is refused until they are committed.
 - 2026-12-12: Reopened after verify spec sync (owner: change the spec): AC01 names all six run schemas; AC02 green may also match a configured test command (CLI-WORKFLOW-AC05) and names `green_missing`; AC03 states the grouping limit for runs from before v0.21.0. Code change kept: the mismatch message on the `--no-behavior-change` refusal, only for a run that matches no configured command.
+- 2026-12-12: Reopened after the final verify spec sync (owner: make the hint best-effort): AC02 the "different command" hint is best-effort help, never part of the refusal decision; AC03 a malformed-hash run is its own group and can only refuse. No code change.

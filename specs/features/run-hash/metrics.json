@@ -26,6 +26,12 @@
       "value": "Mismatch 6: three more schemas (state, state-list, move) gained command_sha256; AC01 names only testrun, context and handoff. Change the code or the spec? Suggested: change the spec.",
       "step": "verify",
       "at": "2026-12-12T09:38:42Z"
+    },
+    {
+      "kind": "question",
+      "value": "RUN-HASH spec sync: 6 mismatches, all about the wording of the 'different command' hint and malformed-hash grouping. Make the hint best-effort in AC02 and state malformed-hash grouping in AC03 (spec change), or keep tightening the code? Suggested: change the spec.",
+      "step": "verify",
+      "at": "2026-12-12T10:10:10Z"
     }
   ],
   "summary": null
