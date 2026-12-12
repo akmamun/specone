@@ -1104,8 +1104,7 @@ def _secret_copies(
     found: set[str] = set()
     if end and COMMIT_RE.fullmatch(end):
         for path in plain:
-            out = git(project.root, "rev-parse", "-q", "--verify", f"{end}:./{path}")
-            blob = os.fsdecode(out).strip() if out is not None else ""
+            blob = git_text(project.root, "rev-parse", "-q", "--verify", f"{end}:./{path}") or ""
             if blob in blobs:
                 found.update((path, blobs[blob]))
         return found
@@ -1143,10 +1142,10 @@ def uncommitted_files(project: Project) -> list[str] | None:
     if prefix_raw is None:
         return [DIRTY_UNKNOWN] if in_repo else None
     prefix = os.fsdecode(prefix_raw).strip()
-    top_raw = git(project.root, "rev-parse", "--show-toplevel")
-    if top_raw is None:
+    top = git_text(project.root, "rev-parse", "--show-toplevel")
+    if top is None:
         return [DIRTY_UNKNOWN]
-    if not _same_folder(Path(os.fsdecode(top_raw).strip()) / prefix, project):
+    if not _same_folder(Path(top) / prefix, project):
         return [DIRTY_OTHER_TREE]
     found = _status_paths(project, prefix)
     flagged = git(project.root, "ls-files", "-v", "-z")
