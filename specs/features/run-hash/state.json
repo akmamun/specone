@@ -219,6 +219,21 @@
       "output_tail": "python3 scripts/test_spec.py \"RUN-HASH\"\nOK: 1 modules, 53 tests, 10 workers\n",
       "move_index": 19,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RUN-HASH",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e19681365ccf820c6dcaf3189e48ef77a01a97be",
+      "dirty": false,
+      "duration_s": 8.177,
+      "started_at": "2026-12-12T10:02:46Z",
+      "output_tail": "python3 scripts/test_spec.py \"RUN-HASH\"\nOK: 1 modules, 54 tests, 10 workers\n",
+      "move_index": 21,
+      "collection_error": false
     }
   ],
   "history": [
