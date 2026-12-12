@@ -53,7 +53,7 @@ Phase 1: CLI
 Phase 2: review Action
 - [x] 3.1 Write failing tests for MINORS-CLEANUP-AC03 `head_file`: a regular file, an inside symlink and a symlinked head give the resolved path; absolute, empty, `..`, an outward symlink, missing, a folder or a NUL byte give None; no read (covers: MINORS-CLEANUP-AC03)
 - [x] 3.2 Write failing regression test for MINORS-CLEANUP-AC03: a real git commit whose specs-path is a symlink to an outside folder; materialize plus build_map list no spec from it; skip if os.symlink fails (covers: MINORS-CLEANUP-AC03; reuse: make_repo (review/tests/support/git_repo.py:85) with a new `symlinks=` keyword, materialize (review/src/specone_review/workspace.py:22), build_map (review/src/specone_review/mapping.py:148))
-- [ ] 3.3 Add `head_file` to workspace.py (covers: MINORS-CLEANUP-AC03; new pattern: no shared head-file check exists, four copies at fork.py:243, run.py:707, run.py:1118, store.py:269)
+- [x] 3.3 Add `head_file` to workspace.py (covers: MINORS-CLEANUP-AC03; new pattern: no shared head-file check exists, four copies at fork.py:243, run.py:707, run.py:1118, store.py:269)
 - [ ] 3.4 fork.py `_read_texts`, run.py `_texts` and `_ac_lines`, store.py `_code_at_head` call `head_file`; each keeps its read (covers: MINORS-CLEANUP-AC03; reuse: head_file (review/src/specone_review/workspace.py))
 
 Phase 3: plain edits (no AC; spec Constraints)

@@ -45,3 +45,31 @@ def materialize(git: Git, sha: str, dest: Path) -> Path:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(content)
     return dest
+
+
+def head_file(head: Path, rel: str) -> Path | None:
+    """Returns the resolved path of a regular file inside the head tree, or None.
+
+    Only checks, never reads, so each caller keeps its own read. None for an
+    absolute, empty or `..` path, a NUL byte, a path whose symlinks lead
+    outside `head`, a missing file and a folder.
+
+    Args:
+        head: The materialized head tree.
+        rel: A path from the pull request, relative to `head`.
+
+    Returns:
+        The resolved file path, or None.
+    """
+    if not rel or "\0" in rel or Path(rel).is_absolute():
+        return None
+    if ".." in PurePosixPath(rel).parts:
+        return None
+    try:
+        root = head.resolve()
+        path = (head / rel).resolve()
+    except (OSError, ValueError):
+        return None
+    if not path.is_relative_to(root) or not path.is_file():
+        return None
+    return path
