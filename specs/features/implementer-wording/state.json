@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "IMPLEMENTER-WORDING",
-  "state": "implementing",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -71,6 +71,21 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 87 modules, 2947 tests, 10 workers\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ce82f973b5da71de833518509aa641e4915c9185",
+      "dirty": false,
+      "duration_s": 143.77,
+      "started_at": "2026-12-12T13:01:08Z",
+      "output_tail": "ild (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/metrics-baseline/spec.md:43: warning untested_ac: METRICS-BASELINE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC01.\nspecs/features/metrics-baseline/spec.md:56: warning untested_ac: METRICS-BASELINE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC02.\nspecs/features/metrics-baseline/spec.md:76: warning untested_ac: METRICS-BASELINE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC03.\nspecs/features/minors-cleanup/spec.md:42: warning untested_ac: MINORS-CLEANUP-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC01.\nspecs/features/minors-cleanup/spec.md:53: warning untested_ac: MINORS-CLEANUP-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC02.\nspecs/features/minors-cleanup/spec.md:65: warning untested_ac: MINORS-CLEANUP-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC03.\nspecs/features/run-hash/spec.md:44: warning untested_ac: RUN-HASH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC01.\nspecs/features/run-hash/spec.md:56: warning untested_ac: RUN-HASH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC02.\nspecs/features/run-hash/spec.md:74: warning untested_ac: RUN-HASH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC03.\nspecs/features/skill-wording/spec.md:46: warning untested_ac: SKILL-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC01.\nspecs/features/skill-wording/spec.md:53: warning untested_ac: SKILL-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC02.\nspecs/features/skill-wording/spec.md:62: warning untested_ac: SKILL-WORDING-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC03.\nspecs/features/skill-wording/spec.md:69: warning untested_ac: SKILL-WORDING-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC04.\nspecs/features/skill-wording/spec.md:79: warning untested_ac: SKILL-WORDING-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC05.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 30 warning(s) in 94 spec(s)\n",
+      "move_index": 9,
+      "collection_error": false
     }
   ],
   "history": [
@@ -136,11 +151,47 @@
       "note": "review fix: AC02 test asserts ask-nothing and the without-file case (test only)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T13:00:55Z",
+      "by": "specone",
+      "note": "review fix test only, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-12T13:01:08Z",
+      "by": "specone",
+      "note": "review clean (open minors are owner decisions for the end-of-batch round)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-12T13:05:20Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "0aab2ba7361eae546d16a244a1e88feab4fa6ab0",
   "last_review": {
-    "commit": "4ed2ba6ad548d8921455f79384a9f7ac31808a89",
-    "at": "2026-12-12T12:57:53Z"
+    "commit": "ce82f973b5da71de833518509aa641e4915c9185",
+    "at": "2026-12-12T13:01:07Z"
+  },
+  "knowledge": {
+    "at": "2026-12-12T13:05:19Z",
+    "by": "specone",
+    "summary": "architecture.md: agent turn cap 80; portable copies only via make skills; full-lane blocked-with-file replans once",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 9
   }
 }
