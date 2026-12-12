@@ -112,10 +112,11 @@ lints `evals/` and adds one test that every version and pin agree.
 - The full CLI rule set (docstrings, types) is not applied to `evals/`; mypy
   does not cover `evals/`.
 - No change to the CI triggers or to the required check names.
-- Changes CLI-WINDOWS-AC03. Its Given becomes "a pull request to `main` that
-  changes more than docs (CI-HYGIENE-AC01), or a push to `main`", and its
-  matching Requirement line changes the same way. Needs the owner's
-  re-approval (D0034); both specs get a History line.
+- Changes CLI-WINDOWS-AC03 in effect: on a docs-only pull request
+  (CI-HYGIENE-AC01) the macOS and Windows jobs still run and report but skip
+  their test steps. As for earlier amendments (PROOF-INPUTS, HARDENING),
+  CLI-WINDOWS gets a History line and its AC text stays as approved; the
+  owner approved this change with CI-HYGIENE (D0034).
 - Not covered (owner repo settings): the review smoke job
   (`SPECONE_REVIEW_SMOKE`). CI on other branches is not needed:
   `pull_request` and `merge_group` check everything that lands on `main`.
@@ -140,3 +141,4 @@ lints `evals/` and adds one test that every version and pin agree.
 ## History
 
 - 2026-12-12: Created from the v0.21.0 plan (owner: "all fixes go into 21").
+- 2026-12-12: Constraint on CLI-WINDOWS-AC03 reworded to the History-line precedent (task 1.4 review); AC text unchanged.

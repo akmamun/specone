@@ -310,6 +310,37 @@ class CiWorkflowTest(TestCase):
             "the script step must not use continue-on-error",
         )
 
+    def test_CI_HYGIENE_AC03_changes_output_wired_to_script_step(self) -> None:
+        # CI-HYGIENE-AC03: outputs.code reads the script step's output, and that
+        # step gets the event name and the pull request SHAs through env.
+        block = job_block(self.text, "changes")
+        self.assertTrue(block, "no changes job in ci.yml")
+        runs = [s for s in steps(block) if any("scripts/ci_changes.py" in k for k in s)]
+        self.assertEqual(len(runs), 1, "the changes job does not run scripts/ci_changes.py once")
+        ids = [m.group(1) for k in runs[0] if (m := re.fullmatch(r"id:\s*([\w-]+)", k))]
+        self.assertEqual(len(ids), 1, "the script step has no id")
+        code = [m.group(1) for line in block if (m := re.fullmatch(r"code:\s*(.+)", line.strip()))]
+        self.assertEqual(len(code), 1, "the changes job does not output code once")
+        self.assertRegex(
+            code[0],
+            rf"^\$\{{\{{\s*steps\.{re.escape(ids[0])}\.outputs\.code\s*\}}\}}$",
+            "outputs.code does not read the script step's code output",
+        )
+        env = {
+            m.group(1): m.group(2)
+            for k in runs[0]
+            if (m := re.fullmatch(r"(EVENT|BASE|HEAD):\s*\$\{\{\s*(\S+)\s*\}\}", k))
+        }
+        self.assertEqual(
+            env,
+            {
+                "EVENT": "github.event_name",
+                "BASE": "github.event.pull_request.base.sha",
+                "HEAD": "github.event.pull_request.head.sha",
+            },
+            "the script step env does not pass EVENT, BASE and HEAD from the event",
+        )
+
     def test_CI_HYGIENE_AC02_os_tests_need_changes_without_job_if(self) -> None:
         block = job_block(self.text, "os-tests")
         self.assertTrue(block, "no os-tests job in ci.yml")
