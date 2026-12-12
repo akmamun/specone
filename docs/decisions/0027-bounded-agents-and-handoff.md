@@ -1,6 +1,6 @@
 # 0027: Bounded agents, handoff thresholds and file-based sync
 
-- Status: accepted; amended 2026-12-01 (see Amendment); partly superseded
+- Status: accepted; amended 2026-12-01 and 2026-12-12 (see the Amendment sections); partly superseded
   by 0031 (item 1: one `design.md` task per fresh agent applies only when
   there is no host plan)
 - Date: 2026-12-01
@@ -59,3 +59,16 @@ skills that start agents expect exactly this:
   The skill asks the user and starts a fresh agent with the answer.
 - `"handoff"` adds `"done": [...]`, `"next": "..."` and `"notes": "..."`
   (item 3 above), plus any partial result.
+
+## Amendment (2026-12-12, IMPLEMENTER-WORDING)
+
+Approved by the product owner with spec IMPLEMENTER-WORDING (D0034).
+
+- One exception to "the skill asks the user" for `"blocked"`: a full-lane
+  implementer `"blocked"` with `"file"` naming a path outside the plan's
+  Files to change goes to `replan` once, with the reason `<file>: <why>`,
+  and asks nothing. A second `"blocked"` for the same file after that
+  replan, a `"blocked"` without `"file"`, or one with `"pattern"` is asked
+  as before.
+- Every agent's `maxTurns` is 80: the default `max_tool_calls` of 60 plus
+  20, so an agent at its budget still has turns to return `"handoff"`.

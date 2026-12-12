@@ -62,4 +62,4 @@ None.
 - [x] 2.2 Edit when-stuck.md Agent results: replan once for full-lane `blocked`+`file`, else ask (covers: IMPLEMENTER-WORDING-AC02, IMPLEMENTER-WORDING-AC03; reuse: existing `replan` wording in plugin/skills/implement/full-lane.md:57)
 - [x] 2.3 Set maxTurns 80 in all 7 agent files (covers: IMPLEMENTER-WORDING-AC05; reuse: existing front matter field (plugin/agents/implementer.md:6))
 - [x] 2.4 Regenerate portable copies with `make skills` (covers: IMPLEMENTER-WORDING-AC01, IMPLEMENTER-WORDING-AC02, IMPLEMENTER-WORDING-AC03, IMPLEMENTER-WORDING-AC04, IMPLEMENTER-WORDING-AC05; reuse: skills target (Makefile:79))
-- [ ] 2.5 Add the D0027 amendment and the SKILL-IMPLEMENT History line (covers: IMPLEMENTER-WORDING-AC02, IMPLEMENTER-WORDING-AC05; reuse: Amendment section form (docs/decisions/0027-bounded-agents-and-handoff.md:46))
+- [x] 2.5 Add the D0027 amendment and the SKILL-IMPLEMENT History line (covers: IMPLEMENTER-WORDING-AC02, IMPLEMENTER-WORDING-AC05; reuse: Amendment section form (docs/decisions/0027-bounded-agents-and-handoff.md:46))
