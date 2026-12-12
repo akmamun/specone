@@ -287,6 +287,20 @@ class ReplanGuardTextTest(unittest.TestCase):
                 )
                 self.assertRegex(results, r"\babsolute\b", "the guard does not name absolute paths")
 
+    def test_REPLAN_GUARD_AC01_colon_or_owner_prefix_is_asked(self) -> None:
+        # REPLAN-GUARD-AC01 (Constraints): a `file` with a colon, or one that
+        # starts with `owner approved`, is not a plain relative path and is
+        # asked, so an automatic reason never reads as owner approved.
+        for label, path in WHEN_STUCK_COPIES.items():
+            with self.subTest(copy=label):
+                results = agent_results(path)
+                self.assertRegex(results, r"\bcolon\b", "the guard does not ask for a colon")
+                self.assertRegex(
+                    results,
+                    r"starting with\s+`owner approved`",
+                    "the guard does not ask for a file starting with `owner approved`",
+                )
+
     def test_REPLAN_GUARD_AC02_several_files_at_once_are_asked(self) -> None:
         # REPLAN-GUARD-AC02 (Constraints): an automatic replan adds exactly
         # one file; more than one file outside the plan at once is asked.
