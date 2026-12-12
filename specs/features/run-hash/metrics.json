@@ -32,7 +32,45 @@
       "value": "RUN-HASH spec sync: 6 mismatches, all about the wording of the 'different command' hint and malformed-hash grouping. Make the hint best-effort in AC02 and state malformed-hash grouping in AC03 (spec change), or keep tightening the code? Suggested: change the spec.",
       "step": "verify",
       "at": "2026-12-12T10:10:10Z"
+    },
+    {
+      "kind": "question",
+      "value": "RUN-HASH spec sync: the spec's test and the app's check are trimmed with Python's full strip before hashing, so a literal run with a no-break space or similar at the ends is refused (fails safe). Note it in Constraints, or change the code? Suggested: note it in Constraints.",
+      "step": "verify",
+      "at": "2026-12-12T10:33:00Z"
     }
   ],
-  "summary": null
+  "summary": {
+    "recorded_at": "2026-12-12T10:34:56Z",
+    "questions": 6,
+    "spec_findings": 0,
+    "tokens": null,
+    "findings": {
+      "by_severity": {
+        "blocker": 0,
+        "major": 3,
+        "minor": 11,
+        "nit": 9
+      },
+      "by_lens": {
+        "task": 6,
+        "security": 3,
+        "spec-compliance": 14
+      }
+    },
+    "rework_loops": 7,
+    "forced_moves": 0,
+    "seconds_per_state": {
+      "draft": 73.0,
+      "spec_review": 727.0,
+      "approved": 146.0,
+      "planned": 18.0,
+      "implementing": 4084.0,
+      "reviewing": 807.0,
+      "verifying": 1447.0
+    },
+    "acs": 3,
+    "tested_acs": 3,
+    "ac_coverage": 1.0
+  }
 }

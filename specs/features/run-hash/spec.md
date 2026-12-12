@@ -1,10 +1,10 @@
 ---
 id: RUN-HASH
 title: Match recorded runs by the raw command's hash
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [docs/cli-json.md, docs/schemas/context-1.schema.json, docs/schemas/handoff-1.schema.json, docs/schemas/move-1.schema.json, docs/schemas/state-1.schema.json, docs/schemas/state-list-1.schema.json, docs/schemas/testrun-1.schema.json, plugin/cli/src/specone/state.py, plugin/cli/src/specone/workflow.py, specs/features/cli-workflow/spec.md, specs/features/no-behavior-change/spec.md, specs/features/verify-check/spec.md]
 tests: []
 depends_on: [CLI-WORKFLOW, VERIFY-CHECK, NO-BEHAVIOR-CHANGE]
 last_reviewed: 2026-12-12
@@ -155,3 +155,4 @@ uses the hash.
   and done is refused until they are committed.
 - 2026-12-12: Reopened after verify spec sync (owner: change the spec): AC01 names all six run schemas; AC02 green may also match a configured test command (CLI-WORKFLOW-AC05) and names `green_missing`; AC03 states the grouping limit for runs from before v0.21.0. Code change kept: the mismatch message on the `--no-behavior-change` refusal, only for a run that matches no configured command.
 - 2026-12-12: Reopened after the final verify spec sync (owner: make the hint best-effort): AC02 the "different command" hint is best-effort help, never part of the refusal decision; AC03 a malformed-hash run is its own group and can only refuse. No code change.
+- 2026-12-12: Done (full lane); change note changes/2026-12-12-run-hash.md.
