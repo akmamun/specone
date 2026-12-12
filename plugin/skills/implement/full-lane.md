@@ -54,7 +54,8 @@ that as `blocked`. After each agent, list the changed paths as in Tests:
   blocked";
 - a file outside the plan's files changed (the scope lock: the paths in
   `design.files[].path` from `specone context <ID> --json`, plus their
-  tests): undo it, stop and return status `replan` with `reason`:
+  tests): undo it, apply the Replan guard in `when-stuck.md` (a file it
+  catches is asked), else stop and return status `replan` with `reason`:
   "<file>: <why the agent needs it>"; the plan step revises `design.md`
   with that reason, then this step runs again. Never add the row to
   `design.md` yourself. Test files are written only by the test-writer,
