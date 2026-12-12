@@ -293,6 +293,12 @@ class NoBehaviorChangeAC02Test(CompareCase):
         self.assertEqual(code, 1, payload)
         self.assertIn("green_missing", self.codes(payload["refusals"]))
 
+    def test_RUN_HASH_AC02_nbc_forged_green_refusal_names_mismatch(self) -> None:
+        # The forged green run has the configured test's masked text, another hash.
+        code, payload = self.nbc(FORGED_TEST)
+        self.assertEqual(code, 1, payload)
+        self.assertIn(MISMATCH, self.message(payload, "green_missing"))
+
 
 class DoneAC02Test(CompareCase):
     """RUN-HASH-AC02: the done guard compares hashes, with and without `check`."""
@@ -790,6 +796,18 @@ class ConfiguredDedupAC02Test(CompareCase):
         message = self.message(payload, "done_verify_missing")
         self.assertIn("spec's `test` command", message)
         self.assertIn(MISMATCH, message)
+
+    def test_RUN_HASH_AC02_unrelated_problem_gets_no_mismatch_message(self) -> None:
+        # The spec and app tests share masked text but differ in hash; a passing
+        # run of either one matches a configured command, so a refusal for an
+        # unrelated reason (no lint run) must not add the mismatch message.
+        config = self.app_config(self.APP_TEST) + f'lint = "{SECRET_LINT}"\n'
+        for only in (self.SPEC_TEST, self.APP_TEST):
+            with self.subTest(only=only):
+                code, payload = self.done(self.SPEC_TEST, config, [verify(only, MASKED_TEST)])
+                self.assertEqual(code, 1, payload)
+                message = self.message(payload, "done_verify_missing")
+                self.assertNotIn(MISMATCH, message)
 
 
 if __name__ == "__main__":
