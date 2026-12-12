@@ -474,7 +474,25 @@ def app_check(project: Project, spec: Spec) -> str | None:
     return value.strip() if isinstance(value, str) and value.strip() else None
 
 
-def configured_tests(project: Project, spec: Spec) -> list[str]:
+def _command_pairs(values: list[Any]) -> list[tuple[str, str]]:
+    """Pairs each set command with its masked text and hash, deduplicated by hash.
+
+    Args:
+        values: Candidate commands; non-text and blank values are skipped.
+
+    Returns:
+        `(masked, sha256)` pairs in order (RUN-HASH-AC02).
+    """
+    out: list[tuple[str, str]] = []
+    for item in values:
+        if isinstance(item, str) and item.strip():
+            digest = command_sha256(item)
+            if all(digest != sha for _masked, sha in out):
+                out.append((cast(str, secrets.mask_secret_values(item)), digest))
+    return out
+
+
+def configured_tests(project: Project, spec: Spec) -> list[tuple[str, str]]:
     """Lists the test commands that count for red, green and verify (AC03, AC05).
 
     Args:
@@ -482,18 +500,61 @@ def configured_tests(project: Project, spec: Spec) -> list[str]:
         spec: The spec.
 
     Returns:
-        The spec's `test`, then the app's `[[apps]].test`, with secret values
-        masked as in the recorded runs (AC04); empty when neither is set.
+        The spec's `test`, then the app's `[[apps]].test`, as `(masked, sha256)`
+        pairs: secret values masked as in the recorded runs (AC04), hashed as
+        in `command_sha256` and deduplicated by hash (RUN-HASH-AC02); empty
+        when neither is set.
     """
     app = app_for(project, spec)
-    found = [spec_test(spec), app.get("test") if app else None]
-    out: list[str] = []
-    for item in found:
-        if isinstance(item, str) and item.strip():
-            masked = cast(str, secrets.mask_secret_values(item))
-            if masked not in out:
-                out.append(masked)
-    return out
+    return _command_pairs([spec_test(spec), app.get("test") if app else None])
+
+
+_SHA256_RE = re.compile(r"[0-9a-f]{64}")
+
+
+def _valid_sha(value: object) -> bool:
+    """Tells whether a recorded `command_sha256` is 64 lowercase hex characters."""
+    return isinstance(value, str) and _SHA256_RE.fullmatch(value) is not None
+
+
+def same_command(run: dict[str, Any], masked: str, sha: str) -> bool:
+    """Tells whether a recorded run used a command (RUN-HASH-AC02, RUN-HASH-AC03).
+
+    A run with `command_sha256` matches only on an equal, valid hash; a
+    malformed one never matches. A run without one (an older CLI) matches by
+    masked text.
+
+    Args:
+        run: The recorded run.
+        masked: The command's masked text.
+        sha: The command's `command_sha256`.
+
+    Returns:
+        True when the run used the command.
+    """
+    if "command_sha256" in run:
+        recorded = run["command_sha256"]
+        return _valid_sha(recorded) and recorded == sha
+    return run.get("command") == masked
+
+
+def run_key(run: dict[str, Any]) -> str:
+    """Returns the key that groups runs of the same command (RUN-HASH-AC02, RUN-HASH-AC03).
+
+    Args:
+        run: The recorded run.
+
+    Returns:
+        The valid hash; `masked:<text>` for a run without a hash; and
+        `invalid:<value>:<text>` for a malformed hash, which never shares a
+        key with a valid hash or a hashless run.
+    """
+    if "command_sha256" not in run:
+        return f"masked:{run.get('command')}"
+    recorded = run["command_sha256"]
+    if _valid_sha(recorded):
+        return cast(str, recorded)
+    return f"invalid:{recorded!r}:{run.get('command')}"
 
 
 def _named(commands: list[str]) -> str:
@@ -610,15 +671,10 @@ def unchanged_since(
     return all(name in (sarif, own) or not_proof_file(name, specs) for name in names)
 
 
-def _verify_commands(project: Project, spec: Spec) -> list[str]:
-    """The app's configured lint and typecheck commands (AC03)."""
+def _verify_commands(project: Project, spec: Spec) -> list[tuple[str, str]]:
+    """The app's configured lint and typecheck commands as `(masked, sha256)` pairs (AC03)."""
     app = app_for(project, spec)
-    found: list[str] = []
-    for key in ("lint", "typecheck"):
-        value = app.get(key) if app else None
-        if isinstance(value, str) and value.strip():
-            found.append(cast(str, secrets.mask_secret_values(value)))
-    return found
+    return _command_pairs([app.get(key) if app else None for key in ("lint", "typecheck")])
 
 
 NO_TEST_COMMAND = (
@@ -657,7 +713,7 @@ def verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]
     check = app_check(project, spec)
     if check is not None:
         return _check_problems(project, spec, runs, check)
-    configured = configured_tests(project, spec)
+    configured = [masked for masked, _sha in configured_tests(project, spec)]
     if not configured:  # D0051 A6
         return [NO_TEST_COMMAND]
     latest: dict[str, dict[str, Any]] = {}
@@ -684,7 +740,7 @@ def verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]
         and not unchanged_since(project, spec, tests[-1].get("commit"), head)
     ):
         problems.append("the last passing verify run is not at the current HEAD commit")
-    for command in _verify_commands(project, spec):
+    for command, _sha in _verify_commands(project, spec):
         if not any(item.get("matched") and item.get("command") == command for item in runs):
             problems.append(f"no passing verify run of `{command}` since entering verifying")
     return problems
@@ -911,7 +967,7 @@ def green_since_implementing(project: Project, spec: Spec, state: StateData) -> 
     Returns:
         True when the last such green run matched (passed).
     """
-    configured = configured_tests(project, spec)
+    configured = [masked for masked, _sha in configured_tests(project, spec)]
     if not configured:
         return False
     start = implementing_start(state)
@@ -942,7 +998,7 @@ def _red_green_guard(move: Move) -> list[Refusal]:
     if move.frm != "implementing" or move.to not in ("reviewing", "verifying"):
         return []
     start = implementing_start(move.state)
-    configured = configured_tests(move.project, move.spec)
+    configured = [masked for masked, _sha in configured_tests(move.project, move.spec)]
     red_commands: set[str] = set()
     green_other = False
     red_other = False
