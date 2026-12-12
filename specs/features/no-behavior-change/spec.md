@@ -134,3 +134,4 @@ item 4).
   needed (AC03); the flag only on the move out of `implementing` (AC04);
   the review skill and the amended specs named; no `--force` hint; schemas
   in the code list; glossary.
+- 2026-12-12: Changed by RUN-HASH (owner-approved): the passing green run must use the configured test command, matched by `command_sha256` (masked text only for runs recorded before it).

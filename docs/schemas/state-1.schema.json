@@ -178,6 +178,10 @@
           "output_tail": {
             "type": "string"
           },
+          "command_sha256": {
+            "description": "SHA-256 of the stripped raw command (RUN-HASH-AC01).",
+            "type": "string"
+          },
           "move_index": {
             "type": "integer",
             "minimum": 0

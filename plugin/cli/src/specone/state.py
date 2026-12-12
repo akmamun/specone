@@ -939,18 +939,23 @@ def _green_refusal(project: Project, spec: Spec, state: StateData) -> list[Refus
     It runs on the state read under the move's lock, next to the guards, so
     every other refusal is listed with it (AC02).
     """
-    from specone.workflow import green_since_implementing  # workflow imports this module
+    from specone.workflow import (  # workflow imports this module
+        MASKED_MISMATCH,
+        configured_tests,
+        green_runs,
+        green_since_implementing,
+        masked_mismatch,
+    )
 
     if green_since_implementing(project, spec, state):
         return []
-    return [
-        Refusal(
-            "green_missing",
-            "record a passing green run of the configured test command first, with every "
-            f"feature file committed: `specone testrun {spec.id} --phase green`",
-            False,
-        )
-    ]
+    message = (
+        "record a passing green run of the configured test command first, with every "
+        f"feature file committed: `specone testrun {spec.id} --phase green`"
+    )
+    if masked_mismatch(green_runs(state), configured_tests(project, spec)):  # RUN-HASH-AC02
+        message += f"; {MASKED_MISMATCH}"
+    return [Refusal("green_missing", message, False)]
 
 
 def _check_no_behavior_change(args: argparse.Namespace, state: StateData) -> None:
