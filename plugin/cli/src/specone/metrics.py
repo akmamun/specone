@@ -17,16 +17,18 @@ from pathlib import Path
 from typing import Any, cast
 
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command, global_flags
-from specone.findings import SEVERITIES, load_findings
+from specone.findings import SEVERITIES, STATUSES, load_findings
 from specone.project import Project
 from specone.spec import Spec, load_specs, relative
 from specone.state import (
     StateData,
     find_spec,
+    is_verify_failure,
     load_state,
     local_file,
     locked,
     now_iso,
+    parse_time,
     record_file,
     write_json_atomic,
 )
@@ -153,6 +155,59 @@ def seconds_per_state(history: Sequence[dict[str, Any]]) -> dict[str, float]:
     return totals
 
 
+def tokens_by_step(entries: Sequence[dict[str, Any]]) -> dict[str, int] | None:
+    """Sums the tokens per step (METRICS-BASELINE-AC02).
+
+    Args:
+        entries: The metrics entries.
+
+    Returns:
+        Step to summed tokens, `unknown` for entries without a step; None
+        when there is no tokens entry.
+    """
+    totals: dict[str, int] = {}
+    for entry in entries:
+        if entry.get("kind") == "tokens":
+            step = entry.get("step") or "unknown"
+            totals[step] = totals.get(step, 0) + entry["value"]
+    return totals or None
+
+
+def agent_runs(entries: Sequence[dict[str, Any]]) -> int | None:
+    """Sums `agents` over the tokens entries (METRICS-BASELINE-AC02).
+
+    Args:
+        entries: The metrics entries.
+
+    Returns:
+        The sum; None when there is no tokens entry or one has no `agents`.
+    """
+    counts = [e.get("agents") for e in entries if e.get("kind") == "tokens"]
+    if not counts or any(count is None for count in counts):
+        return None
+    return sum(cast(list[int], counts))
+
+
+def build_seconds(history: Sequence[dict[str, Any]]) -> float | None:
+    """Times the build from the last move into `approved` to the last move (METRICS-BASELINE-AC02).
+
+    Args:
+        history: The state history.
+
+    Returns:
+        The seconds; None when the spec was never approved or a time cannot
+        be parsed.
+    """
+    approved = [h for h in history if h.get("to") == "approved"]
+    if not approved:
+        return None
+    start = parse_time(approved[-1].get("at"))
+    end = parse_time(history[-1].get("at"))
+    if start is None or end is None:
+        return None
+    return (end - start).total_seconds()
+
+
 def summarize(
     project: Project, spec: Spec, doc: dict[str, Any], state: StateData
 ) -> dict[str, Any]:
@@ -172,8 +227,10 @@ def summarize(
     findings = load_findings(spec)
     by_severity = {severity: 0 for severity in SEVERITIES}
     by_lens: dict[str, int] = {}
+    by_status = {status: 0 for status in STATUSES}
     for finding in findings:
         by_severity[finding["severity"]] += 1
+        by_status[finding["status"]] += 1
         by_lens[finding["lens"]] = by_lens.get(finding["lens"], 0) + 1
     history = [h for h in state["history"] if isinstance(h, dict)]
     specs, _failures = load_specs(project)
@@ -185,13 +242,18 @@ def summarize(
         "questions": sum(1 for e in entries if e.get("kind") == "question"),
         "spec_findings": sum(1 for e in entries if e.get("kind") == "spec_finding"),
         "tokens": sum(tokens) if tokens else None,
-        "findings": {"by_severity": by_severity, "by_lens": by_lens},
+        "findings": {"by_severity": by_severity, "by_lens": by_lens, "by_status": by_status},
         "rework_loops": sum(1 for h in history if h.get("rework") is True),
         "forced_moves": sum(1 for h in history if h.get("forced") is True),
         "seconds_per_state": seconds_per_state(history),
         "acs": len(ac_ids),
         "tested_acs": tested,
         "ac_coverage": round(tested / len(ac_ids), 4) if ac_ids else None,
+        "lane": state.get("lane"),
+        "tokens_by_step": tokens_by_step(entries),
+        "agent_runs": agent_runs(entries),
+        "build_seconds": build_seconds(history),
+        "verify_rounds_total": sum(1 for h in history if is_verify_failure(h)),
     }
 
 
