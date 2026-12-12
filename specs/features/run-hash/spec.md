@@ -49,9 +49,10 @@ uses the hash.
   SHA-256 of the UTF-8 bytes (`surrogateescape`) of the raw command with
   leading and trailing whitespace removed, and `command` stays masked as
   before
-- **And** the same field is in the `run` object of `specone.testrun/1`,
-  `specone.context/1` and `specone.handoff/1` (an optional string in each
-  schema), and `docs/cli-json.md` lists it
+- **And** the same field is in every schema that carries a run record:
+  `specone.testrun/1`, `specone.context/1`, `specone.handoff/1`,
+  `specone.state/1`, `specone.state-list/1` and `specone.move/1` (an optional
+  string in each), and `docs/cli-json.md` lists it
 
 ### RUN-HASH-AC02: Every comparison uses the hash
 
@@ -62,14 +63,17 @@ uses the hash.
   done guard, the check rule or the `testrun` note compares a run with a
   command or with another run
 - **Then** they are the same command only when the hashes are equal (for
-  green: equal to the red run's hash)
+  green: equal to the red run's hash or to a configured test command's
+  hash, as CLI-WORKFLOW-AC05 allows)
 - **And** for "the last run of each command passed", runs are grouped by
   hash, so a later passing run with the same masked text and another hash
   does not hide a failing run of the configured command
 - **And** a run whose masked text matches but whose hash differs does not
-  count: the move is refused with `red_green_missing` (red or green) or
-  `done_verify_missing` (verify), and the message adds "a run with the same
-  masked text used a different command"
+  count: the move is refused with `red_green_missing` (red or green),
+  `green_missing` (the `--no-behavior-change` check) or `done_verify_missing`
+  (verify), and the message adds "a run with the same masked text used a
+  different command"; the message is added only when such a run exists and
+  matches no configured command
 
 ### RUN-HASH-AC03: Runs recorded before this change
 
@@ -79,6 +83,11 @@ uses the hash.
   with an older CLI keep their proof
 - **And** a `command_sha256` that is not 64 lowercase hex characters never
   matches and does not fall back to masked text
+- **And** for "the last run of each command passed", a run with no hash is
+  grouped with the configured command of the same masked text (the first
+  one when two share it); a failing run with no hash of any other command
+  stays its own group until verify is entered again (accepted limit for
+  runs from before v0.21.0; it can only refuse, never accept)
 
 ## Constraints and non-goals
 
@@ -122,3 +131,4 @@ uses the hash.
   The end-review scope item of `2026-12-06-self-build-friction.md` was
   dropped: a review with uncommitted feature files never counts for done,
   and done is refused until they are committed.
+- 2026-12-12: Reopened after verify spec sync (owner: change the spec): AC01 names all six run schemas; AC02 green may also match a configured test command (CLI-WORKFLOW-AC05) and names `green_missing`; AC03 states the grouping limit for runs from before v0.21.0. Code change kept: the mismatch message on the `--no-behavior-change` refusal, only for a run that matches no configured command.

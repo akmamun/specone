@@ -1,27 +1,9 @@
 {
   "schema_version": 1,
   "id": "RUN-HASH",
-  "state": "implementing",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-12T08:34:20Z",
-    "hash": "02963a92d57852866d2ac611e20d4e2357caa82a7f58cbe0992f177dac1ff5ce",
-    "ac_hashes": {
-      "RUN-HASH-AC01": "d907e95b4c7ac6b9c8bfc558616dcb04822f3cfab92c2997244daa08acc2c67f",
-      "RUN-HASH-AC02": "50ef8bdee524ede3aaf753875dac3f6f55cf11ade291ae8ff00a4c77c9ee915d",
-      "RUN-HASH-AC03": "c1a24091f4bb4b9d7039357d87323a60f6f65c9269bbcecfe54237e165435c85"
-    },
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -114,6 +96,21 @@
       "output_tail": "python3 scripts/test_spec.py \"RUN-HASH\"\nOK: 1 modules, 48 tests, 10 workers\n",
       "move_index": 9,
       "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "be2dfb79c1f38b6c28cce44efbbb9e0011b3878f",
+      "dirty": false,
+      "duration_s": 148.087,
+      "started_at": "2026-12-12T09:34:06Z",
+      "output_tail": "ew tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/implementer-wording/spec.md:46: warning untested_ac: IMPLEMENTER-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC01.\nspecs/features/implementer-wording/spec.md:56: warning untested_ac: IMPLEMENTER-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC02.\nspecs/features/implementer-wording/spec.md:69: warning untested_ac: IMPLEMENTER-WORDING-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC03.\nspecs/features/implementer-wording/spec.md:78: warning untested_ac: IMPLEMENTER-WORDING-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC04.\nspecs/features/implementer-wording/spec.md:89: warning untested_ac: IMPLEMENTER-WORDING-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC05.\nspecs/features/metrics-baseline/spec.md:43: warning untested_ac: METRICS-BASELINE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC01.\nspecs/features/metrics-baseline/spec.md:56: warning untested_ac: METRICS-BASELINE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC02.\nspecs/features/metrics-baseline/spec.md:76: warning untested_ac: METRICS-BASELINE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC03.\nspecs/features/minors-cleanup/spec.md:42: warning untested_ac: MINORS-CLEANUP-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC01.\nspecs/features/minors-cleanup/spec.md:53: warning untested_ac: MINORS-CLEANUP-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC02.\nspecs/features/minors-cleanup/spec.md:65: warning untested_ac: MINORS-CLEANUP-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC03.\nspecs/features/skill-wording/spec.md:46: warning untested_ac: SKILL-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC01.\nspecs/features/skill-wording/spec.md:53: warning untested_ac: SKILL-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC02.\nspecs/features/skill-wording/spec.md:62: warning untested_ac: SKILL-WORDING-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC03.\nspecs/features/skill-wording/spec.md:69: warning untested_ac: SKILL-WORDING-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC04.\nspecs/features/skill-wording/spec.md:79: warning untested_ac: SKILL-WORDING-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC05.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 32 warning(s) in 94 spec(s)\n",
+      "move_index": 11,
+      "collection_error": false
     }
   ],
   "history": [
@@ -197,11 +194,43 @@
       "note": "review fixes F10 F11 F12 F13",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T09:33:00Z",
+      "by": "specone",
+      "note": "green after review fixes F10 F11 F12 F13",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-12T09:33:53Z",
+      "by": "specone",
+      "note": "review clean (only nits open)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-12T09:39:05Z",
+      "by": "specone",
+      "note": "reopened: spec sync (AC01 six schemas, AC02 green rule, AC03 old-run grouping limit)",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "ecfcaadffdf6429b1db591b08da52832a54b04a1",
   "last_review": {
-    "commit": "0a91f12b6b9ffe6fe247056fa18a20849cac897b",
-    "at": "2026-12-12T09:29:13Z"
+    "commit": "be2dfb79c1f38b6c28cce44efbbb9e0011b3878f",
+    "at": "2026-12-12T09:33:53Z"
+  },
+  "previous_ac_hashes": {
+    "RUN-HASH-AC01": "d907e95b4c7ac6b9c8bfc558616dcb04822f3cfab92c2997244daa08acc2c67f",
+    "RUN-HASH-AC02": "50ef8bdee524ede3aaf753875dac3f6f55cf11ade291ae8ff00a4c77c9ee915d",
+    "RUN-HASH-AC03": "c1a24091f4bb4b9d7039357d87323a60f6f65c9269bbcecfe54237e165435c85"
   }
 }

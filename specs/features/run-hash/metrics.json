@@ -1,0 +1,32 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "RUN-HASH",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "Mismatch 1+3: the --no-behavior-change green refusal lacks the 'different command' message, and the message can appear on unrelated refusals. Change the code or the spec? Suggested: change the code.",
+      "step": "verify",
+      "at": "2026-12-12T09:38:41Z"
+    },
+    {
+      "kind": "question",
+      "value": "Mismatch 2: AC02 says green must equal the red run's hash, but the code (existing CLI-WORKFLOW-AC05 rule) also accepts a green run of any configured test command. Change the code or the spec? Suggested: change the spec.",
+      "step": "verify",
+      "at": "2026-12-12T09:38:42Z"
+    },
+    {
+      "kind": "question",
+      "value": "Mismatch 4+5: a failing run recorded before the upgrade is not grouped with a later hashed run of a non-configured or shared-masked command, so done stays refused (fails safe). Change the code or the spec? Suggested: change the spec (accepted limit).",
+      "step": "verify",
+      "at": "2026-12-12T09:38:42Z"
+    },
+    {
+      "kind": "question",
+      "value": "Mismatch 6: three more schemas (state, state-list, move) gained command_sha256; AC01 names only testrun, context and handoff. Change the code or the spec? Suggested: change the spec.",
+      "step": "verify",
+      "at": "2026-12-12T09:38:42Z"
+    }
+  ],
+  "summary": null
+}
