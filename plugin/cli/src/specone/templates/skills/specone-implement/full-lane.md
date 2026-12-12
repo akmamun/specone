@@ -36,9 +36,9 @@ they go to a fresh `specone:test-writer` agent; code tasks go to a fresh
   changed. A test file is one that matches `**/test_*.py`,
   `**/*_test.py`, `**/tests/**/*.py`, `**/*.test.js`, `**/*.test.ts`,
   `**/*.test.jsx`, `**/*.test.tsx`, `**/*.spec.js`, `**/*.spec.ts`,
-  `**/*.spec.jsx`, `**/*.spec.tsx` (CLI-TRACE's defaults) or one of the
-  spec's `tests` globs; a file listed under Files to change is never a
-  test file. Undo any other change the agent made (with
+  `**/*.spec.jsx`, `**/*.spec.tsx`, `**/*_test.go` (CLI-TRACE's defaults)
+  or one of the spec's `tests` globs; a file listed under Files to change
+  is never a test file. Undo any other change the agent made (with
   `git restore`, or delete a new file), never the user's paths from
   step 2, and start a fresh test-writer with the note "change only test
   files".

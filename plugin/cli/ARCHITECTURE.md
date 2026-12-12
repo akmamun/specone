@@ -322,7 +322,7 @@ never imported or run; CLI-TRACE-AC05). Either:
 ```python
 DEFAULT_TEST_GLOBS: tuple[str, ...] = ("**/test_*.py", "**/*_test.py", "**/tests/**/*.py",
     "**/*.test.js", "**/*.test.ts", "**/*.test.jsx", "**/*.test.tsx",
-    "**/*.spec.js", "**/*.spec.ts", "**/*.spec.jsx", "**/*.spec.tsx")
+    "**/*.spec.js", "**/*.spec.ts", "**/*.spec.jsx", "**/*.spec.tsx", "**/*_test.go")
 MAX_TEST_FILE_BYTES = 1024 * 1024
 AC_REF_RE = re.compile(
     r"(?<![A-Za-z0-9])([A-Z][A-Z0-9]*(?:[-_][A-Z][A-Z0-9]*)*)[-_]AC(\d{2,3})(?![A-Za-z0-9])")
