@@ -24,7 +24,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5c0444cfa7c68a813299f2e6fa23042ad52de552",
+      "dirty": false,
+      "duration_s": 121.93,
+      "started_at": "2026-12-12T13:40:46Z",
+      "output_tail": "ur_checks_call_head_file (tests.test_minors_cleanup.HeadFileUsersTest.test_MINORS_CLEANUP_AC03_four_checks_call_head_file) [store._code_at_head]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/review/tests/test_minors_cleanup.py\", line 186, in test_MINORS_CLEANUP_AC03_four_checks_call_head_file\n    self.assertTrue(_calls_name(func, \"head_file\"), f\"{name} does not call head_file\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : store._code_at_head does not call head_file\n\n======================================================================\nFAIL: test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check (tests.test_minors_cleanup.HeadFileUsersTest.test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check) [fork._read_texts]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/review/tests/test_minors_cleanup.py\", line 191, in test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check\n    self.assertFalse(\n    ~~~~~~~~~~~~~~~~^\n        _calls_name(func, \"is_relative_to\"), f\"{name} still checks by hand\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: True is not false : fork._read_texts still checks by hand\n\n======================================================================\nFAIL: test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check (tests.test_minors_cleanup.HeadFileUsersTest.test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check) [run._texts]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/review/tests/test_minors_cleanup.py\", line 191, in test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check\n    self.assertFalse(\n    ~~~~~~~~~~~~~~~~^\n        _calls_name(func, \"is_relative_to\"), f\"{name} still checks by hand\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: True is not false : run._texts still checks by hand\n\n======================================================================\nFAIL: test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check (tests.test_minors_cleanup.HeadFileUsersTest.test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check) [run._ac_lines]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/review/tests/test_minors_cleanup.py\", line 191, in test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check\n    self.assertFalse(\n    ~~~~~~~~~~~~~~~~^\n        _calls_name(func, \"is_relative_to\"), f\"{name} still checks by hand\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: True is not false : run._ac_lines still checks by hand\n\n======================================================================\nFAIL: test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check (tests.test_minors_cleanup.HeadFileUsersTest.test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check) [store._code_at_head]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/review/tests/test_minors_cleanup.py\", line 191, in test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check\n    self.assertFalse(\n    ~~~~~~~~~~~~~~~~^\n        _calls_name(func, \"is_relative_to\"), f\"{name} still checks by hand\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: True is not false : store._code_at_head still checks by hand\n\n----------------------------------------------------------------------\nRan 12 tests in 1.594s\n\nFAILED (failures=16)\nFAILED: 2 of 93 modules failed (93 modules, 3090 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
