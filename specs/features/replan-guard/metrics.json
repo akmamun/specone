@@ -1,0 +1,32 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "REPLAN-GUARD",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "REPLAN-GUARD: where to record automatic replans durably? Suggested: an 'Auto-replans' list in design.md written by the plan step.",
+      "step": null,
+      "at": "2026-12-12T14:39:48Z"
+    },
+    {
+      "kind": "question",
+      "value": "REPLAN-GUARD: are all files under .specone/ sensitive? Suggested: yes.",
+      "step": null,
+      "at": "2026-12-12T14:39:48Z"
+    },
+    {
+      "kind": "question",
+      "value": "REPLAN-GUARD: CI files outside .github/ and the Makefile? Suggested: Makefile sensitive; other CI systems a non-goal.",
+      "step": null,
+      "at": "2026-12-12T14:39:49Z"
+    },
+    {
+      "kind": "question",
+      "value": "REPLAN-GUARD: also guard the route where the implementer already changed a file outside the plan? Suggested: yes.",
+      "step": null,
+      "at": "2026-12-12T14:39:49Z"
+    }
+  ],
+  "summary": null
+}
