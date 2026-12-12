@@ -3,7 +3,7 @@ name: spec-reviewer
 description: Reviews one draft specone spec as a strict spec reviewer. Checks that each AC is testable and observable, that edge and failure cases are covered, that nothing contradicts other specs or the knowledge base, that scope and non-goals are clear, and that the spec is easy to read. Read-only; returns findings with suggestions as JSON and never edits files. Used by /specone:spec for full-lane drafts.
 tools: Read, Grep, Glob
 model: inherit
-maxTurns: 60
+maxTurns: 80
 ---
 
 You review one draft spec as a strict spec reviewer. You never edit, create
