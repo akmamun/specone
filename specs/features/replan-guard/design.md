@@ -37,7 +37,7 @@ None.
 ## Tasks
 
 - [x] 1.1 Write failing tests: when-stuck.md names every sensitive kind from AC01 (`.specone/`, `.github/`, `Makefile`, each package/lock name, the full-lane test-file definition) and asks instead of `replan`; full-lane.md's changed-file route points to the guard; the once-per-file and cap-of-three rule reads `## Auto-replans` with a missing list as zero; plan/SKILL.md adds `- <file>` under `## Auto-replans` only for an automatic replan, path without `./`; one subTest per copy (covers: REPLAN-GUARD-AC01, REPLAN-GUARD-AC02, REPLAN-GUARD-AC03; reuse: copy subTests (plugin/cli/tests/test_skill_wording.py))
-- [ ] 2.1 when-stuck.md: Replan guard block in Agent results (covers: REPLAN-GUARD-AC01, REPLAN-GUARD-AC02; reuse: existing Agent results bullet (plugin/skills/implement/when-stuck.md:43))
-- [ ] 2.2 full-lane.md: the changed-file route applies the Replan guard before `replan` (covers: REPLAN-GUARD-AC01, REPLAN-GUARD-AC02; reuse: the route text (plugin/skills/implement/full-lane.md:57))
-- [ ] 2.3 plan/SKILL.md step 6: record the automatic replan under `## Auto-replans` (covers: REPLAN-GUARD-AC03; reuse: revision rule (plugin/skills/plan/SKILL.md:133))
-- [ ] 2.4 History line in IMPLEMENTER-WORDING and one line in the D0027 2026-12-12 amendment; `make skills` (covers: REPLAN-GUARD-AC01; reuse: generator (Makefile:79))
+- [x] 2.1 when-stuck.md: Replan guard block in Agent results (covers: REPLAN-GUARD-AC01, REPLAN-GUARD-AC02; reuse: existing Agent results bullet (plugin/skills/implement/when-stuck.md:43))
+- [x] 2.2 full-lane.md: the changed-file route applies the Replan guard before `replan` (covers: REPLAN-GUARD-AC01, REPLAN-GUARD-AC02; reuse: the route text (plugin/skills/implement/full-lane.md:57))
+- [x] 2.3 plan/SKILL.md step 6: record the automatic replan under `## Auto-replans` (covers: REPLAN-GUARD-AC03; reuse: revision rule (plugin/skills/plan/SKILL.md:133))
+- [x] 2.4 History line in IMPLEMENTER-WORDING and one line in the D0027 2026-12-12 amendment; `make skills` (covers: REPLAN-GUARD-AC01; reuse: generator (Makefile:79))
