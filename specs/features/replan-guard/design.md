@@ -45,3 +45,5 @@ None.
 - [x] 3.2 when-stuck.md: the new sensitive kinds, case and path rules, several files at once, the owner-approved route (covers: REPLAN-GUARD-AC01, REPLAN-GUARD-AC02; reuse: Replan guard block (plugin/skills/implement/when-stuck.md:48))
 - [x] 3.3 full-lane.md: changed test file keeps undo-and-restart without a question; several changed files are asked (covers: REPLAN-GUARD-AC01, REPLAN-GUARD-AC02; reuse: route text (plugin/skills/implement/full-lane.md:52))
 - [x] 3.4 plan/SKILL.md step 6: exactly one file, the `owner approved:` reason adds no line, create the heading when missing; `make skills` (covers: REPLAN-GUARD-AC03; reuse: revision rule (plugin/skills/plan/SKILL.md:133))
+- [ ] 3.5 Write a failing test: the Replan guard asks for a `file` with a colon or starting with `owner approved` (covers: REPLAN-GUARD-AC01; reuse: copy subTests (plugin/cli/tests/test_replan_guard.py))
+- [ ] 3.6 when-stuck.md: add the colon and `owner approved` cases to the plain relative path rule; `make skills` (covers: REPLAN-GUARD-AC01; reuse: Replan guard block (plugin/skills/implement/when-stuck.md:58))

@@ -88,7 +88,8 @@ for sensitive files and after a cap, and records each automatic replan in
   and their portable copies via `make skills`; no CLI change. Tests check
   the text.
 - A `file` value with a line break, or one that is not a plain relative path
-  (absolute, or with a `.` or `..` part), is asked like any other `blocked`.
+  (absolute, with a `.` or `..` part, with a colon, or starting with
+  `owner approved`), is asked like any other `blocked`.
   Names are compared without regard to letter case.
 - An automatic replan adds exactly one file. An implementer that changed more
   than one file outside the plan at once is asked.
@@ -120,3 +121,4 @@ for sensitive files and after a cap, and records each automatic replan in
   F4 and spec-compliance finding F3 of IMPLEMENTER-WORDING.
 - 2026-12-12: Spec review applied; owner chose: record in `design.md`, all of `.specone/` sensitive, Makefile sensitive and other CI a non-goal, both replan routes guarded.
 - 2026-12-12: Task review (owner): the spec folder and agent files (`.claude/`, `.agents/`, `AGENTS.md`, `CLAUDE.md`) are sensitive; a changed test file keeps undo-and-restart. AC01 changed; re-approval needed.
+- 2026-12-12: Task review fix: a `file` with a colon or starting with `owner approved` is not a plain relative path (Constraints only; AC text unchanged).
