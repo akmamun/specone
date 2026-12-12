@@ -98,11 +98,16 @@ so agents reuse one pattern instead of copying a second way.
   was a docstring only); removing `MultiEdit` from the hook matcher (the name
   is harmless, still covers older Claude Code versions, and approved
   SECRET-GUARD and HUMAN-ONLY ACs name it).
-- Functions that parse raw git bytes or need an empty string to mean
-  something (for example an empty `--show-prefix` is the repository root,
-  and `-z` listings) keep `secrets.git`; the AC02 source test lists them by
-  name (`KEPT_ON_RAW_GIT`), so a new hand-decoded call still fails it.
-- `head_file` returns None for any path with a `..` part, also one that stays
+- Scope of AC02's "only function that returns decoded git output" (owner,
+  2026-12-12): a single text value read from git (stripped) goes through
+  `secrets.git_text`. Listings, diffs and multi-value reads (`-z` listings,
+  `_range_diff`, `check-ignore` lines, `hash-object` splits) parse raw
+  `secrets.git` output by design. The four `rev-parse --show-prefix` reads
+  keep `secrets.git`, because an empty prefix means the repository root; the
+  AC02 source test lists them by git call (`KEPT_ON_RAW_GIT`), so a new
+  stripped single-value read still fails it.
+- `head_file` never raises: it also returns None for a NUL byte or a symlink
+  loop. It returns None for any path with a `..` part, also one that stays
   inside the head (stricter than the old checks; paths come from git trees,
   which have no `..` part, so no visible change).
 - Changes no approved AC.

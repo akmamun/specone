@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "MINORS-CLEANUP",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "MINORS-CLEANUP spec sync: AC02 says git_text is the only function returning decoded git text, but listings, diffs and splits (findings._range_diff, tools check-ignore, context hash-object splits, -z listings) still decode raw git output by design, and the source test checks only the decode-then-strip form; one more stripped read remains at context.py:1094. Also head_file gives None (never raises) for a NUL byte or a symlink loop. Narrow the Constraint wording and fix the one remaining stripped read, or change more code? Suggested: narrow the wording, fix context.py:1094.",
+      "step": "verify",
+      "at": "2026-12-12T14:18:27Z"
+    }
+  ],
+  "summary": null
+}

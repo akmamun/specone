@@ -166,6 +166,22 @@ def _git_args(call: ast.Call) -> str:
     )
 
 
+def _target_names(target: ast.AST) -> list[str]:
+    """The names an assignment or loop target binds (`x`, `a, b`, `(a, [b, c])`)."""
+    return [n.id for n in ast.walk(target) if isinstance(n, ast.Name)]
+
+
+def _git_inside(expr: ast.AST, held: dict[str, ast.Call]) -> ast.Call | None:
+    """The first git call in `expr`, or the call a name in `expr` holds."""
+    for sub in ast.walk(expr):
+        if _is_git_call(sub):
+            assert isinstance(sub, ast.Call)
+            return sub
+        if isinstance(sub, ast.Name) and sub.id in held:
+            return held[sub.id]
+    return None
+
+
 def _decoded_git_text(func: ast.FunctionDef | ast.AsyncFunctionDef) -> list[tuple[int, str]]:
     """(line, git arguments) in `func` (not nested functions) that decode and strip git output."""
     own: list[ast.AST] = []
@@ -183,6 +199,28 @@ def _decoded_git_text(func: ast.FunctionDef | ast.AsyncFunctionDef) -> list[tupl
             for target in node.targets:
                 if isinstance(target, ast.Name):
                     bindings.setdefault(target.id, []).append((node.lineno, node.value))
+    # Names bound by any other assignment to a value that holds git output,
+    # for example `each = [(p, git(...)) for p in chunk]`.
+    held: dict[str, ast.Call] = {}
+    for node in own:
+        if isinstance(node, ast.Assign) and not isinstance(node.value, ast.Call):
+            call = _git_inside(node.value, held)
+            if call is not None:
+                for target in node.targets:
+                    for name in _target_names(target):
+                        held.setdefault(name, call)
+    # A loop or comprehension over git output binds its targets to that call.
+    for node in own:
+        loops: list[tuple[int, ast.AST, ast.AST]] = []
+        if isinstance(node, ast.For | ast.AsyncFor):
+            loops.append((node.lineno, node.target, node.iter))
+        elif isinstance(node, ast.ListComp | ast.SetComp | ast.GeneratorExp | ast.DictComp):
+            loops.extend((node.lineno, gen.target, gen.iter) for gen in node.generators)
+        for line, target, source in loops:
+            call = _git_inside(source, held)
+            if call is not None:
+                for name in _target_names(target):
+                    bindings.setdefault(name, []).append((line, call))
     found = []
     for node in own:
         # `<decoded>.strip()`: text, not a parsed `-z` listing.
