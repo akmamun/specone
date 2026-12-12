@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from specone.stack.apps import AppRef
@@ -21,24 +22,68 @@ GO_MOD = "go.mod"
 GO_TEST = "go test ./..."
 GO_VET = "go vet ./..."
 GO_TEST_FILES = ("**/*_test.go",)
+TOKEN_MAX = 300
+TOKEN_RE = re.compile(r"[A-Za-z0-9.\-_~/+]+")
 
 
 def directives(text: str) -> dict[str, tuple[str, int]]:
-    """Reads the single-line `module`, `go` and `toolchain` directives.
+    """Reads the `module`, `go` and `toolchain` directives.
 
     Args:
         text: The `go.mod` text.
 
     Returns:
         Directive name mapped to its value (quotes and `//` comments removed)
-        and 1-based line; the first one wins.
+        and 1-based line; the first one wins. A `module (` block gives the
+        path on the next line that holds one.
     """
     found: dict[str, tuple[str, int]] = {}
+    block = False
     for number, line in enumerate(text.splitlines(), start=1):
         words = line.split("//", 1)[0].split()
-        if len(words) == 2 and words[0] in ("module", "go", "toolchain"):
+        if block:
+            if words == [")"]:
+                block = False
+            elif len(words) == 1:
+                found.setdefault("module", (words[0].strip('"`'), number))
+            continue
+        if words == ["module", "("]:
+            block = True
+        elif len(words) == 2 and words[0] in ("module", "go", "toolchain"):
             found.setdefault(words[0], (words[1].strip('"`'), number))
     return found
+
+
+def safe_token(value: str) -> bool:
+    """Tells whether a module or toolchain token can be written to stack.md.
+
+    Args:
+        value: The token.
+
+    Returns:
+        True when it uses only module-path characters and is at most 300 long.
+    """
+    return len(value) <= TOKEN_MAX and TOKEN_RE.fullmatch(value) is not None
+
+
+def _token(app: AppFiles, found: dict[str, tuple[str, int]], name: str) -> str | None:
+    """Gives a directive's value, or None when it is missing or unsafe.
+
+    Args:
+        app: The app's files; an unsafe value is recorded as invalid.
+        found: The directives.
+        name: `module` or `toolchain`.
+
+    Returns:
+        The value, or None.
+    """
+    if name not in found:
+        return None
+    value, line = found[name]
+    if safe_token(value):
+        return value
+    app.fail(GO_MOD, f"{name} on line {line} has characters outside a module path or is too long")
+    return None
 
 
 def detect_go(root: Path, ref: AppRef, files: frozenset[str]) -> EcosystemResult:
@@ -59,6 +104,8 @@ def detect_go(root: Path, ref: AppRef, files: frozenset[str]) -> EcosystemResult
     found = directives(text) if text is not None else {}
     if text is not None and "module" not in found:
         app.fail(GO_MOD, "no module line")
+    module = _token(app, found, "module")
+    toolchain = _token(app, found, "toolchain")
     candidates: tuple[RuntimeValue, ...] = ()
     if "go" in found:
         value, line = found["go"]
@@ -69,7 +116,7 @@ def detect_go(root: Path, ref: AppRef, files: frozenset[str]) -> EcosystemResult
         candidates=candidates,
         commands=Commands(test=GO_TEST, lint=GO_VET),
         warnings=tuple(invalid_warning(ref.name, f, r) for f, r in app.invalid),
-        module=found["module"][0] if "module" in found else None,
-        toolchain=found["toolchain"][0] if "toolchain" in found else None,
+        module=module,
+        toolchain=toolchain,
         test_files=GO_TEST_FILES,
     )

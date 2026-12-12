@@ -1790,6 +1790,8 @@ COLLECTION_SIGNATURES = (
 # unless some test ran and failed (`--- FAIL:`), as in a multi-package run.
 GO_NO_TESTS = ("[no test files]", "no tests to run")
 GO_TEST_FAILED = "--- FAIL:"
+# Tests ran and failed without a `--- FAIL:` line: a package FAIL line or a panic.
+GO_RAN_FAILED_RE = re.compile(r"^(?:FAIL\b|panic:)", re.MULTILINE)
 # A test file that does not compile (recheck round 2 B2): unittest loading a
 # module by name, or node loading a CommonJS or ES module. A SyntaxError thrown
 # inside a test (JSON.parse) has neither frame, so it still counts as red.
@@ -1800,6 +1802,18 @@ LOAD_ERROR_RE = re.compile(
     r"|^[ \t]*FAIL[ \t]+(\S+)[ \t]+\[[ \t]*\1[ \t]*\][ \t]*\r?\n[ \t]*SyntaxError\b",
     re.MULTILINE,
 )
+
+
+def go_tests_failed(output: str) -> bool:
+    """Tells whether Go output shows tests that ran and failed (GO-STACK-AC02).
+
+    Args:
+        output: The kept output.
+
+    Returns:
+        True for a `--- FAIL:` line, a line starting `FAIL` or a `panic:` line.
+    """
+    return GO_TEST_FAILED in output or bool(GO_RAN_FAILED_RE.search(output))
 
 
 def collection_error(command: str, exit_code: int | None, output: str) -> bool:
@@ -1813,13 +1827,13 @@ def collection_error(command: str, exit_code: int | None, output: str) -> bool:
     Returns:
         True for pytest exit 2-5, or a failing run whose output shows a
         collection or import error, or a Go run that found no tests and has
-        no failed test (GO-STACK-AC02).
+        no `--- FAIL:`, package `FAIL` or `panic:` line (GO-STACK-AC02).
     """
     if exit_code in (None, 0) or exit_code in NOT_RUN_EXIT_CODES:
         return False
     if PYTEST_RE.search(command) and exit_code in PYTEST_COLLECTION_EXITS:
         return True
-    if any(sig in output for sig in GO_NO_TESTS) and GO_TEST_FAILED not in output:
+    if any(sig in output for sig in GO_NO_TESTS) and not go_tests_failed(output):
         return True
     return any(sig in output for sig in COLLECTION_SIGNATURES) or bool(LOAD_ERROR_RE.search(output))
 

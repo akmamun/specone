@@ -399,7 +399,7 @@ def detect(root: Path, refs: Sequence[AppRef] | None = None, only: str | None = 
     stacks = tuple(detect_app(root, ref, files) for ref in apps)
     warnings: list[StackWarning] = []
     if not stacks:
-        warnings.append(StackWarning("no_apps", None, (), "no Python or Node app found"))
+        warnings.append(StackWarning("no_apps", None, (), "no Python, Node or Go app found"))
     warnings += [w for app in stacks for w in app.warnings]
     return Detection(stacks, tuple(warnings))
 
