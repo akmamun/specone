@@ -90,3 +90,4 @@ Done is the last step of the build in `/specone:spec`. It finishes a feature so 
 - 2026-12-05: Changed by owner decision D0045 (per-spec files in the spec folder): AC04, the metrics file is `<spec folder>/metrics.json`.
 - 2026-12-05: Changed by owner approval of `docs/proposals/2026-12-05-fewer-agent-calls.md` item 5: AC02 the knowledge-curator runs on the light model.
 - 2026-12-06: Changed by owner approval (v0.8.0 plan: "yes add them, do v0.8"): the spec's build branch is `feat/<id-lower>` or `fix/<id-lower>`, chosen by `specone branch` (CLI-WORKFLOW-AC09).
+- 2026-12-12: Changed by SKILL-WORDING-AC04 (owner, v0.21.0 plan): done step 0 also reads `specone findings list <ID> --json` and stops with `refused` on an open major finding, before it writes anything (AC text unchanged).

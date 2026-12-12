@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-WORDING",
-  "state": "approved",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -26,7 +26,68 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ab9c0ae0eefd98eac64ff7302bd104ea25c589c0",
+      "dirty": false,
+      "duration_s": 111.224,
+      "started_at": "2026-12-12T13:13:26Z",
+      "output_tail": "user to commit that change on the main branch too (or in a separate small pull request), so other branches get it. Run no other check, record nothing, do not move the spec, and finish with status `stopped`.'\n\n======================================================================\nFAIL: test_SKILL_WORDING_AC03_step_one_names_both_commands (tests.test_skill_wording.VerifyTestCommandsAC03Test.test_SKILL_WORDING_AC03_step_one_names_both_commands) (copy='plugin')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_skill_wording.py\", line 180, in test_SKILL_WORDING_AC03_step_one_names_both_commands\n    self.assertNotIn(\"Both are null\", step)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'Both are null' unexpectedly found in '1. **Commands.** Run `specone context <ID> --json` and read `app.check`, `app.test`, `app.lint` and `app.typecheck` (each a command or null). The test command is the spec\\'s front matter `test` when it is set (`spec.frontmatter.test`), else `app.test`. - When `app.check` is set, run exactly one `specone testrun <ID> --phase verify --cmd \"<check>\" --json`, plus the spec\\'s front matter `test` once more with `--phase verify` when it is set (both calls in one message), then the `validate` call of step 2. Run no other test, lint or typecheck command; unset lint and typecheck are not reported as `skipped`. A `check` must include the tests. Verify passes only when every run passes. A run over the 900 s timeout fails as `timed_out`. The rules of step 2 for exit codes and `validate` apply. Any failed run: go to \"When a check fails\"; else go on with step 3. - Both are null: verify fails at once, unless `app.check` is set. Read **No test command** in [failures.md](failures.md) and follow it. - `app.lint` or `app.typecheck` is null: that check is `skipped`. Tell the user, naming the missing key (`[[apps]].lint` or `[[apps]].typecheck`). '\n\n======================================================================\nFAIL: test_SKILL_WORDING_AC03_step_one_names_both_commands (tests.test_skill_wording.VerifyTestCommandsAC03Test.test_SKILL_WORDING_AC03_step_one_names_both_commands) (copy='portable')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_skill_wording.py\", line 180, in test_SKILL_WORDING_AC03_step_one_names_both_commands\n    self.assertNotIn(\"Both are null\", step)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'Both are null' unexpectedly found in '1. **Commands.** Run `specone context <ID> --json` and read `app.check`, `app.test`, `app.lint` and `app.typecheck` (each a command or null). The test command is the spec\\'s front matter `test` when it is set (`spec.frontmatter.test`), else `app.test`. - When `app.check` is set, run exactly one `specone testrun <ID> --phase verify --cmd \"<check>\" --json`, plus the spec\\'s front matter `test` once more with `--phase verify` when it is set (both calls in one message), then the `validate` call of step 2. Run no other test, lint or typecheck command; unset lint and typecheck are not reported as `skipped`. A `check` must include the tests. Verify passes only when every run passes. A run over the 900 s timeout fails as `timed_out`. The rules of step 2 for exit codes and `validate` apply. Any failed run: go to \"When a check fails\"; else go on with step 3. - Both are null: verify fails at once, unless `app.check` is set. Read **No test command** in [failures.md](failures.md) and follow it. - `app.lint` or `app.typecheck` is null: that check is `skipped`. Tell the user, naming the missing key (`[[apps]].lint` or `[[apps]].typecheck`). '\n\n----------------------------------------------------------------------\nRan 11 tests in 0.056s\n\nFAILED (failures=42)\nFAILED: 4 of 88 modules failed (88 modules, 2958 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "857b88d6c364a6916852f35d79b3052883c3ca2a",
+      "dirty": false,
+      "duration_s": 112.282,
+      "started_at": "2026-12-12T13:20:39Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 88 modules, 2958 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4b981311fc64e74e7a20d701e38067d5c232d9a4",
+      "dirty": false,
+      "duration_s": 116.883,
+      "started_at": "2026-12-12T13:24:43Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 88 modules, 2958 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6849fef004efebd6198d465bc21efaf1b4cf970e",
+      "dirty": false,
+      "duration_s": 141.781,
+      "started_at": "2026-12-12T13:26:43Z",
+      "output_tail": "om the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/metrics-baseline/spec.md:43: warning untested_ac: METRICS-BASELINE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC01.\nspecs/features/metrics-baseline/spec.md:56: warning untested_ac: METRICS-BASELINE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC02.\nspecs/features/metrics-baseline/spec.md:76: warning untested_ac: METRICS-BASELINE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC03.\nspecs/features/minors-cleanup/spec.md:42: warning untested_ac: MINORS-CLEANUP-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC01.\nspecs/features/minors-cleanup/spec.md:53: warning untested_ac: MINORS-CLEANUP-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC02.\nspecs/features/minors-cleanup/spec.md:65: warning untested_ac: MINORS-CLEANUP-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC03.\nspecs/features/run-hash/spec.md:44: warning untested_ac: RUN-HASH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC01.\nspecs/features/run-hash/spec.md:56: warning untested_ac: RUN-HASH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC02.\nspecs/features/run-hash/spec.md:74: warning untested_ac: RUN-HASH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC03.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 25 warning(s) in 94 spec(s)\n",
+      "move_index": 9,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -54,6 +115,83 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-12T13:09:22Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-12T13:09:22Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T13:22:32Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-12T13:23:58Z",
+      "by": "specone",
+      "note": "review fix: reuse the free-text placeholder regex (test code, no behavior change)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T13:26:40Z",
+      "by": "specone",
+      "note": "review fix in test code, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-12T13:26:42Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-12T13:31:16Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "branch_base": "59dfe665e3305b8ed0f88e13253fd5bf85f8b6c0",
+  "last_review": {
+    "commit": "6849fef004efebd6198d465bc21efaf1b4cf970e",
+    "at": "2026-12-12T13:26:42Z"
+  },
+  "knowledge": {
+    "at": "2026-12-12T13:31:14Z",
+    "by": "specone",
+    "summary": "patterns/skill-wording.md: how a skill names an agent file so the portable copy ships it\narchitecture.md: portable references rule; free-text stdin rule; done open-majors stop; spec reviewer check 7",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 9
+  }
 }

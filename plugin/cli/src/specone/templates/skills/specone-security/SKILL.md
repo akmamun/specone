@@ -59,8 +59,9 @@ specone audit --sarif <path> --input - --json <<'EOF'
 EOF
 ```
 
-Where a command below shows free text in quotes, send it this way instead. If the text has a line that
-is exactly `EOF`, pick another end word.
+A fixed literal note (such as `"start"`) may stay on the command line; text
+from the user, a file, an agent or a `<placeholder>` goes on stdin. If the
+text has a line that is exactly `EOF`, pick another end word.
 
 Record each question you ask the user about a spec just before the message
 that asks it: `specone metrics add <ID> --question - --json`, with the

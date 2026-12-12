@@ -40,8 +40,13 @@ separate small pull request), so other branches get it.
 
 ## Agent results
 
-- `{"status": "blocked", ...}` from any agent: show `reason` and
-  `question` (and `test` or `file`), ask, then start a fresh agent with
+- A full-lane implementer `blocked` with `file` (a path outside Files to
+  change): ask nothing; stop and return status `replan` with `reason`
+  `<file>: <why>`, once per file. A second `blocked` for the same file
+  after that replan is asked like any other `blocked` below.
+- `{"status": "blocked", ...}` from any agent (also one without `file`, or
+  with `pattern`): show `reason` and `question` (and `test`, `file` or
+  `pattern`), ask, then start a fresh agent with
   the answer. If the user cannot answer now, run
   `specone state set <ID> blocked --question - --json` (stdin: <text>) and stop.
   The next run returns with the `--note` move in step 3.

@@ -127,3 +127,4 @@ the user instead of guessing.
 - 2026-12-05: Changed by owner decision D0045 (per-spec files in the spec folder): AC01, the spec's own folder holds `state.json` and `metrics.json`.
 - 2026-12-05: Changed by owner-accepted proposal (docs/proposals/2026-12-05-agents-follow-conventions.md): new AC08, the test-writer and implementer follow the written conventions.
 - 2026-12-06: Changed by owner approval (v0.8.0 plan: "yes add them, do v0.8"): the spec's build branch is `feat/<id-lower>` or `fix/<id-lower>`, chosen by `specone branch` (CLI-WORKFLOW-AC09).
+- 2026-12-12: Changed by owner-approved spec IMPLEMENTER-WORDING (D0027 amendment 2026-12-12), AC text unchanged: AC04 a full-lane `blocked` naming a file outside the plan goes to `replan` once without a question; AC07 the agents' `maxTurns` is 80 (its test asserts 80, not 60).

@@ -353,13 +353,13 @@ class TemplateAC02Test(unittest.TestCase):
         self.assertEqual(read(PORTABLE / "references" / "design.md"), read(TEMPLATE))
 
     def test_SKILL_PLAN_AC02_agent_is_read_only_with_max_turns(self) -> None:
-        # SKILL-PLAN-AC02: read-only tools plus WebFetch, maxTurns 60 (P15-15),
+        # SKILL-PLAN-AC02: read-only tools plus WebFetch, maxTurns 80 (IMPLEMENTER-WORDING-AC05),
         # no draft note, the D0027 envelope as JSON only.
         fields, body = agent_fields()
         self.assertEqual(fields["name"], "architect")
         self.assertEqual(fields["tools"], "Read, Grep, Glob, WebFetch")
         self.assertEqual(fields["model"], "inherit")
-        self.assertEqual(str(fields["maxTurns"]), "60")
+        self.assertEqual(str(fields["maxTurns"]), "80")
         self.assertNotIn("DRAFT", read(AGENT))
         block = re.search(r"```json\n(.*?)```", body, re.S)
         assert block is not None

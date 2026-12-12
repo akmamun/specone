@@ -76,8 +76,9 @@ SCOPE_CALL = "`specone findings scope <ID> --json`"
 ADD_CALL = "`specone findings add <ID> --lens <lens> --input <file> --json`"
 # HUMAN-ONLY-AC05 amended SKILL-REVIEW-AC05: the owner runs the waiver.
 WAIVE_CALL = '`! specone findings waive <ID> <id> --by "<git user.name>" --reason "<their reason>"`'
+# SKILL-WORDING-AC02: a note with a `<placeholder>` goes on stdin.
 REWORK_CALL = (
-    '`specone state set <ID> implementing --by specone --note "review fixes <ids>" --json`'
+    "`specone state set <ID> implementing --by specone --note - --json` (stdin: review fixes <ids>)"
 )
 CLEAN_CALL = '`specone state set <ID> verifying --by specone --note "review clean" --json`'
 
@@ -805,14 +806,15 @@ class AgentTextTest(unittest.TestCase):
 
     def test_SKILL_REVIEW_AC01_agents_read_only_max_turns(self) -> None:
         # SKILL-REVIEW-AC01: both agents Read, Grep, Glob only, inherit the model,
-        # maxTurns 60, no draft note, the step's inputs, verify mode false.
+        # maxTurns 80 (IMPLEMENTER-WORDING-AC05), no draft note, the step's inputs,
+        # verify mode false.
         for path in (COMPLIANCE, SECURITY):
             with self.subTest(agent=path.name):
                 front, body = agent_fields(path)
                 self.assertIn(f"name: {path.stem}\n", front + "\n")
                 self.assertIn("tools: Read, Grep, Glob\n", front + "\n")
                 self.assertIn("model: inherit\n", front + "\n")
-                self.assertIn("maxTurns: 60\n", front + "\n")
+                self.assertIn("maxTurns: 80\n", front + "\n")
                 self.assertNotIn("DRAFT", read(path))
                 flat = normalize(body)
                 for needle in (

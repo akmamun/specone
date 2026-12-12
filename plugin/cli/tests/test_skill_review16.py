@@ -32,6 +32,12 @@ QUOTE_RULE = (
 )
 HEREDOC = "- --json <<'EOF'"
 QUOTED_SKILLS = ("fix", "review", "implement", "verify", "spec", "plan", "security", "init", "done")
+# PLUGIN-BASE-AC06, SKILL-WORDING-AC02: a placeholder inside a quoted free-text option value.
+FREE_TEXT_OPTION = re.compile(
+    r'--(?:note|question|spec-finding|title|reason|summary)\s+"[^"]*?(<[^>]*>)', re.S
+)
+# HUMAN-ONLY-AC05: `<their reason>` is in a command the owner types, never the agent.
+OWNER_TYPED = {"<their reason>"}
 OTHER_TOOLS = "(in other tools: the user's request)"
 SPEC_ID_RULE = "`[A-Z][A-Z0-9]*(-[A-Z][A-Z0-9]*)*(\\.\\d+)?`"
 
@@ -251,19 +257,15 @@ class QuotingTest(unittest.TestCase):
     def test_PLUGIN_BASE_AC06_no_free_text_placeholder_inline(self) -> None:
         # PLUGIN-BASE-AC06 and CLI-CORE-AC04 (recheck round 3): no skill or agent
         # example puts free text (an agent's notes, a name) inline in double quotes;
-        # only closed placeholders (finding IDs, check names, an AC ID or file:line) may.
-        inline = re.compile(
-            r'--(?:note|question|spec-finding|title|reason|summary)\s+"[^"]*?(<[^>]*>)', re.S
-        )
-        # HUMAN-ONLY-AC05: `<their reason>` is in a command the owner types, never the agent.
-        allowed = {"<ids>", "<check>", "<AC ID or file:line>", "<their reason>"}
+        # SKILL-WORDING-AC02 tightened this: no placeholder at all in an agent-run command.
+        # SKILL-WORDING-AC02: no other placeholder may sit inside a quoted option value.
         plugin = Path(__file__).resolve().parents[2]
         files = [*plugin.glob("skills/*/SKILL.md"), *plugin.glob("agents/*.md")]
         self.assertTrue(files)
         for path in files:
-            for match in inline.finditer(path.read_text(encoding="utf-8")):
+            for match in FREE_TEXT_OPTION.finditer(path.read_text(encoding="utf-8")):
                 with self.subTest(file=path.name, placeholder=match.group(1)):
-                    self.assertIn(match.group(1), allowed)
+                    self.assertIn(match.group(1), OWNER_TYPED)
 
     def test_HOST_SPECKIT_AC02_paths_quoted(self) -> None:
         # HOST-SPECKIT-AC02: repo paths are single-quoted.
