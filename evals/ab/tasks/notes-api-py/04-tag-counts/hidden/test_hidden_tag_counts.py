@@ -14,9 +14,7 @@ from notes_api.store import NoteStore
 class HiddenCase(unittest.TestCase):
     def setUp(self):
         self.server = create_server(port=0, store=NoteStore(), quiet=True)
-        thread = threading.Thread(
-            target=self.server.serve_forever, args=(0.05,), daemon=True
-        )
+        thread = threading.Thread(target=self.server.serve_forever, args=(0.05,), daemon=True)
         thread.start()
 
         def stop():
@@ -27,14 +25,10 @@ class HiddenCase(unittest.TestCase):
         self.addCleanup(stop)
 
     def call(self, method, path, body=None):
-        conn = http.client.HTTPConnection(
-            "127.0.0.1", self.server.server_port, timeout=5
-        )
+        conn = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
         data = json.dumps(body).encode() if body is not None else None
         try:
-            conn.request(
-                method, path, body=data, headers={"Content-Type": "application/json"}
-            )
+            conn.request(method, path, body=data, headers={"Content-Type": "application/json"})
             res = conn.getresponse()
             raw = res.read()
             return res.status, (json.loads(raw) if raw else None)

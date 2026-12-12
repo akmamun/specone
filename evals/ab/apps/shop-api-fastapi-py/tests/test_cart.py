@@ -4,9 +4,7 @@ from tests.support import ShopTestCase
 class CartTest(ShopTestCase):
     def test_needs_a_user(self):
         res = self.client.get("/cart")
-        self.assertEqual(
-            (res.status_code, res.json()), (401, {"detail": "Not authenticated"})
-        )
+        self.assertEqual((res.status_code, res.json()), (401, {"detail": "Not authenticated"}))
 
     def test_empty_cart(self):
         res = self.client.get("/cart", headers=self.user())
@@ -30,9 +28,7 @@ class CartTest(ShopTestCase):
         self.assertEqual(res.json()["items"], [])
 
     def test_unknown_product_is_404(self):
-        res = self.client.put(
-            "/cart/items/9", json={"quantity": 1}, headers=self.user()
-        )
+        res = self.client.put("/cart/items/9", json={"quantity": 1}, headers=self.user())
         self.assertEqual(res.status_code, 404)
 
     def test_negative_quantity_is_422(self):
@@ -47,8 +43,6 @@ class CartTest(ShopTestCase):
         self.put_in_cart(mug["id"], 1)
         res = self.client.delete(f"/cart/items/{mug['id']}", headers=self.user())
         self.assertEqual(res.status_code, 204)
-        self.assertEqual(
-            self.client.get("/cart", headers=self.user()).json()["items"], []
-        )
+        self.assertEqual(self.client.get("/cart", headers=self.user()).json()["items"], [])
         again = self.client.delete(f"/cart/items/{mug['id']}", headers=self.user())
         self.assertEqual(again.status_code, 404)

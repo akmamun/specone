@@ -25,9 +25,7 @@ class Handler(BaseHTTPRequestHandler):
             self.rfile.read(length),
         )
         response = app.handle(request)
-        body = (
-            b"" if response.content is None else json.dumps(response.content).encode()
-        )
+        body = b"" if response.content is None else json.dumps(response.content).encode()
         self.send_response(response.status_code)
         self.send_header("Content-Type", "application/json")
         for name, value in response.headers.items():
@@ -42,6 +40,4 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8000)
-    ThreadingHTTPServer(
-        ("127.0.0.1", parser.parse_args().port), Handler
-    ).serve_forever()
+    ThreadingHTTPServer(("127.0.0.1", parser.parse_args().port), Handler).serve_forever()

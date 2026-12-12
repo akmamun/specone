@@ -32,9 +32,7 @@ ROUTES = [
     ("DELETE", r"/notes/(?P<note_id>[A-Za-z0-9_-]+)", handlers.delete_note),
 ]
 
-_COMPILED_ROUTES = [
-    (method, re.compile(pattern), handler) for method, pattern, handler in ROUTES
-]
+_COMPILED_ROUTES = [(method, re.compile(pattern), handler) for method, pattern, handler in ROUTES]
 
 
 def resolve(method: str, path: str):
@@ -140,6 +138,4 @@ def create_server(
     store: NoteStore | None = None,
     quiet: bool = False,
 ) -> NotesServer:
-    return NotesServer(
-        (host, port), store if store is not None else NoteStore(), quiet=quiet
-    )
+    return NotesServer((host, port), store if store is not None else NoteStore(), quiet=quiet)

@@ -23,9 +23,7 @@ def checkout(
 
 
 @router.get("")
-def list_orders(
-    user: str = Depends(current_user), store: Store = Depends(get_store)
-) -> Any:
+def list_orders(user: str = Depends(current_user), store: Store = Depends(get_store)) -> Any:
     return store.orders_for(user)
 
 

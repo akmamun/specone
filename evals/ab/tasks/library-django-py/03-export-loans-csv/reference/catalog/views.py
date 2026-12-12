@@ -104,8 +104,7 @@ def book_export(request: HttpRequest) -> HttpResponse:
 @require_http_methods(["GET"])
 def member_export(request: HttpRequest) -> HttpResponse:
     rows = [
-        {**member_data(m), "open_loans": len(services.open_loans(m))}
-        for m in Member.objects.all()
+        {**member_data(m), "open_loans": len(services.open_loans(m))} for m in Member.objects.all()
     ]
     return csv_response("members.csv", ["id", "name", "email", "open_loans"], rows)
 

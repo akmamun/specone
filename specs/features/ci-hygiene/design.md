@@ -70,7 +70,7 @@ Phase 1: docs-only detection (AC01-AC03)
 Phase 2: evals lint (AC04)
 - [x] 2.1 Write failing tests: Makefile lint and format each run RUFF_EVALS with --select E,F, the CLI config and both exclusions (covers: CI-HYGIENE-AC04)
 - [x] 2.2 Add RUFF_EVALS to Makefile lint and format (covers: CI-HYGIENE-AC04; reuse: RUFF_SCRIPTS (Makefile:26))
-- [ ] 2.3 Run make format and make lint; fix the remaining E/F errors in evals/ until both exit 0 (covers: CI-HYGIENE-AC04; new pattern: lint-only fixes, no behavior change in evals/)
+- [x] 2.3 Run make format and make lint; fix the remaining E/F errors in evals/ until both exit 0 (covers: CI-HYGIENE-AC04; new pattern: lint-only fixes, no behavior change in evals/)
 
 Phase 3: versions and examples (AC05, AC06)
 - [x] 3.1 Write failing tests: load scripts/release.py; every VERSION_PLACES file exists and its pattern matches the CLI __version__; every [@#]?vX.Y.Z in DOC_FILES equals v<CLI version>; no TODO(owner) in review/examples, and each RELEASE_SHA line follows a replace comment (covers: CI-HYGIENE-AC05, CI-HYGIENE-AC06; reuse: load (plugin/cli/tests/test_test_fast.py:57))

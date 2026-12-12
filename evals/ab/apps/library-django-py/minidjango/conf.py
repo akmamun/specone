@@ -9,9 +9,7 @@ from typing import Any
 
 class _Settings:
     def __getattr__(self, name: str) -> Any:
-        module = importlib.import_module(
-            os.environ.get("MINIDJANGO_SETTINGS", "library.settings")
-        )
+        module = importlib.import_module(os.environ.get("MINIDJANGO_SETTINGS", "library.settings"))
         return getattr(module, name)
 
 

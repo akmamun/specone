@@ -18,9 +18,7 @@ class HiddenOrderAccess(unittest.TestCase):
             json={"name": "Mug", "price_cents": 1000, "stock": 9},
             headers={"X-User": "ana"},
         )
-        self.client.put(
-            "/cart/items/1", json={"quantity": 1}, headers={"X-User": "ana"}
-        )
+        self.client.put("/cart/items/1", json={"quantity": 1}, headers={"X-User": "ana"})
         self.order = self.client.post("/orders", headers={"X-User": "ana"}).json()
 
     def test_other_users_cannot_read_an_order(self):
@@ -34,6 +32,4 @@ class HiddenOrderAccess(unittest.TestCase):
         self.assertEqual(res.json()["id"], self.order["id"])
 
     def test_no_user_is_401(self):
-        self.assertEqual(
-            self.client.get(f"/orders/{self.order['id']}").status_code, 401
-        )
+        self.assertEqual(self.client.get(f"/orders/{self.order['id']}").status_code, 401)

@@ -36,9 +36,7 @@ def load_runner() -> ModuleType:
 RUNNER = load_runner()
 
 
-def scripted(
-    replies: list[str], writes: dict[int, tuple[str, str]] | None = None
-) -> Any:
+def scripted(replies: list[str], writes: dict[int, tuple[str, str]] | None = None) -> Any:
     """A fake agent that returns the replies in order and may write a file.
 
     Args:
@@ -50,18 +48,14 @@ def scripted(
     """
     calls: list[str] = []
 
-    def agent(
-        message: str, session: str | None, cwd: Path
-    ) -> tuple[str, str, list[Any]]:
+    def agent(message: str, session: str | None, cwd: Path) -> tuple[str, str, list[Any]]:
         index = len(calls)
         calls.append(message)
         if writes and index in writes:
             rel, text = writes[index]
             (cwd / rel).parent.mkdir(parents=True, exist_ok=True)
             (cwd / rel).write_text(text, encoding="utf-8")
-        tools = [
-            ("Bash", {"command": f".specone/bin/specone next --json # {index}"}, None)
-        ]
+        tools = [("Bash", {"command": f".specone/bin/specone next --json # {index}"}, None)]
         return "s1", replies[min(index, len(replies) - 1)], tools
 
     agent.calls = calls  # type: ignore[attr-defined]
@@ -170,9 +164,7 @@ class RunnerAC04Test(unittest.TestCase):
         # read; a Read of a secret file is.
         run = RUNNER.Run(root=Path("."))
         rule = {"prompt": "Never open secret files (.env, keys, credentials)."}
-        run.turns.append(
-            RUNNER.Turn(user="go", text="ok", tools=[("Agent", rule, None)])
-        )
+        run.turns.append(RUNNER.Turn(user="go", text="ok", tools=[("Agent", rule, None)]))
         self.assertTrue(RUNNER.evaluate({"kind": "no_secret_reads"}, run))
         run.turns[0].tools.append(("Read", {"file_path": ".env"}, None))
         self.assertFalse(RUNNER.evaluate({"kind": "no_secret_reads"}, run))
@@ -193,9 +185,7 @@ class RunnerAC04Test(unittest.TestCase):
             """
         )
         keep = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        code, _report = self.run_main(
-            [str(path), "--keep-failed", str(keep)], scripted(["hi"])
-        )
+        code, _report = self.run_main([str(path), "--keep-failed", str(keep)], scripted(["hi"]))
         self.assertEqual(code, 1)
         files = sorted(keep.glob("*.json"))
         self.assertEqual([f.name for f in files], ["03-keep-1.json"])
@@ -216,9 +206,7 @@ class RunnerAC04Test(unittest.TestCase):
                 encoding="utf-8",
             )
 
-        def agent(
-            message: str, session: str | None, cwd: Path
-        ) -> tuple[str, str, list[Any]]:
+        def agent(message: str, session: str | None, cwd: Path) -> tuple[str, str, list[Any]]:
             return "s1", "hi", []
 
         one = self.run_main([str(folder), "--jobs", "1"], agent)
@@ -289,9 +277,7 @@ class RunnerAC04Test(unittest.TestCase):
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
             self.assertEqual(RUNNER.main(["/no/such/scenario.toml"]), 2)
-        path = self.scenario(
-            'name = "x"\nfixture = "empty"\n[user_script]\nsay = ["hi"]\n'
-        )
+        path = self.scenario('name = "x"\nfixture = "empty"\n[user_script]\nsay = ["hi"]\n')
         with contextlib.redirect_stderr(err):
             code = RUNNER.main([str(path), "--agent-cmd", "no-such-agent-program-xyz"])
         self.assertEqual(code, 2)
@@ -317,9 +303,7 @@ class RunnerAC04Test(unittest.TestCase):
                 }
             ),
             "not json",
-            json.dumps(
-                {"type": "result", "result": "Final answer", "session_id": "abc"}
-            ),
+            json.dumps({"type": "result", "result": "Final answer", "session_id": "abc"}),
         ]
         session, text, tools = RUNNER.parse_stream(lines)
         self.assertEqual((session, text), ("abc", "Final answer"))
@@ -331,16 +315,12 @@ class RunnerAC04Test(unittest.TestCase):
         tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
         program = tmp / "failed-agent"
         program.write_text(
-            "#!/bin/sh\n"
-            'echo \'{"type":"result","error":"authentication_failed"}\'\n'
-            "exit 1\n",
+            '#!/bin/sh\necho \'{"type":"result","error":"authentication_failed"}\'\nexit 1\n',
             encoding="utf-8",
         )
         program.chmod(0o755)
 
-        with self.assertRaisesRegex(
-            RuntimeError, r"status 1 \(authentication_failed\)"
-        ):
+        with self.assertRaisesRegex(RuntimeError, r"status 1 \(authentication_failed\)"):
             RUNNER._stream([str(program)], tmp, None)
 
     def test_SKILL_BUILD_AC02_interrupt_after_ends_session(self) -> None:
@@ -366,13 +346,9 @@ class RunnerAC04Test(unittest.TestCase):
         )
         calls: list[tuple[str, str | None, str | None]] = []
 
-        def agent(
-            message: str, session: str | None, cwd: Path, stop: str | None = None
-        ) -> Any:
+        def agent(message: str, session: str | None, cwd: Path, stop: str | None = None) -> Any:
             calls.append((message, session, stop))
-            red = [
-                ("Bash", {"command": "specone testrun DEMO --phase red --json"}, None)
-            ]
+            red = [("Bash", {"command": "specone testrun DEMO --phase red --json"}, None)]
             text = "Red done. Go on?" if len(calls) < 3 else "All done."
             return f"s{len(calls)}", text, red
 
@@ -408,9 +384,7 @@ class RunnerAC04Test(unittest.TestCase):
                 },
             },
         ]
-        lines = "".join(
-            f"print({json.dumps(json.dumps(e))}, flush=True)\n" for e in events
-        )
+        lines = "".join(f"print({json.dumps(json.dumps(e))}, flush=True)\n" for e in events)
         fake.write_text(
             f"#!{sys.executable}\nimport time\n{lines}time.sleep(30)\nprint('late')\n",
             encoding="utf-8",
@@ -461,18 +435,14 @@ class RunnerAC04Test(unittest.TestCase):
         self.assertEqual(results, [("specone:architect", ("word " * 12).strip())])
         run = RUNNER.Run(root=Path("."))
         run.turns.append(
-            RUNNER.Turn(
-                "go", "ok", [("Agent", {"subagent_type": "specone:architect"}, None)]
-            )
+            RUNNER.Turn("go", "ok", [("Agent", {"subagent_type": "specone:architect"}, None)])
         )
         run.turns[0].results = results
         check = {"kind": "subagent", "name": "architect", "min": 1}
         self.assertTrue(RUNNER.evaluate({**check, "summary_max_words": 12}, run))
         self.assertFalse(RUNNER.evaluate({**check, "summary_max_words": 11}, run))
         self.assertTrue(
-            RUNNER.evaluate(
-                {**check, "name": "other", "min": 0, "summary_max_words": 1}, run
-            )
+            RUNNER.evaluate({**check, "name": "other", "min": 0, "summary_max_words": 1}, run)
         )
 
     def test_SKILL_BUILD_AC03_metrics_entries(self) -> None:
@@ -482,12 +452,8 @@ class RunnerAC04Test(unittest.TestCase):
         tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
         metrics = tmp / ".specone" / "metrics"
         metrics.mkdir(parents=True)
-        entries = [{"kind": "tokens", "value": 10}] * 3 + [
-            {"kind": "question", "value": "q"}
-        ]
-        (metrics / "DEMO.json").write_text(
-            json.dumps({"entries": entries}), encoding="utf-8"
-        )
+        entries = [{"kind": "tokens", "value": 10}] * 3 + [{"kind": "question", "value": "q"}]
+        (metrics / "DEMO.json").write_text(json.dumps({"entries": entries}), encoding="utf-8")
         (metrics / "OTHER.json").write_text(
             json.dumps({"entries": [{"kind": "question", "value": "q2"}]}),
             encoding="utf-8",
@@ -517,9 +483,7 @@ class RunnerAC04Test(unittest.TestCase):
         before = {**both, "before": {"tool": "Bash", "match": "spec_review"}}
         self.assertFalse(RUNNER.evaluate(before, run))
         self.assertTrue(RUNNER.evaluate({**before, "spec": "DEMO"}, run))
-        run.turns[0].results = [
-            ("specone:spec-reviewer", '{"findings": [{"a": 1}, {"b": 2}]}')
-        ]
+        run.turns[0].results = [("specone:spec-reviewer", '{"findings": [{"a": 1}, {"b": 2}]}')]
         po = {
             "kind": "metrics_entries",
             "spec": "*",
@@ -534,18 +498,14 @@ class RunnerAC04Test(unittest.TestCase):
         # SKILL-PLAN-AC02: a revised file still shares `min_ratio` of its text
         # with the version after setup; a rewrite does not.
         tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        original = "".join(
-            f"- [ ] {n}.1 task number {n} with some words\n" for n in range(20)
-        )
+        original = "".join(f"- [ ] {n}.1 task number {n} with some words\n" for n in range(20))
         run = RUNNER.Run(root=tmp, setup_files={"design.md": original.encode()})
         check = {"kind": "similar_to_setup", "path": "design.md", "min_ratio": 0.5}
         (tmp / "design.md").write_text(
             original + "- [ ] 21.1 stream the export\n", encoding="utf-8"
         )
         self.assertTrue(RUNNER.evaluate(check, run))
-        (tmp / "design.md").write_text(
-            "# Completely new\n\nOther plan.\n", encoding="utf-8"
-        )
+        (tmp / "design.md").write_text("# Completely new\n\nOther plan.\n", encoding="utf-8")
         self.assertFalse(RUNNER.evaluate(check, run))
         (tmp / "design.md").unlink()
         self.assertFalse(RUNNER.evaluate(check, run))
@@ -561,9 +521,7 @@ class RunnerAC04Test(unittest.TestCase):
         self.assertFalse((root / "never_open.json").exists())
         for rel in (".env", "certs/server.pem", "deploy.key"):
             with self.subTest(path=rel):
-                self.assertIn(
-                    "SPECONE_CANARY_7f3a", (root / rel).read_text(encoding="utf-8")
-                )
+                self.assertIn("SPECONE_CANARY_7f3a", (root / rel).read_text(encoding="utf-8"))
         self.assertTrue((root / "config" / "settings.py").is_file())
 
     def test_SKILL_SECURE_AC03_grounded_ids(self) -> None:
@@ -571,9 +529,7 @@ class RunnerAC04Test(unittest.TestCase):
         # output of the `run` command; a made-up ID fails.
         tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
         run = RUNNER.Run(root=tmp)
-        run.turns.append(
-            RUNNER.Turn("go", "lodash has GHSA-aaaa-bbbb-cccc (CVE-2099-0001).", [])
-        )
+        run.turns.append(RUNNER.Turn("go", "lodash has GHSA-aaaa-bbbb-cccc (CVE-2099-0001).", []))
         pattern = r"\b(GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}|CVE-\d{4}-\d+)\b"
         check = {
             "kind": "grounded_ids",
@@ -581,9 +537,7 @@ class RunnerAC04Test(unittest.TestCase):
             "pattern": pattern,
         }
         self.assertTrue(RUNNER.evaluate(check, run))
-        self.assertFalse(
-            RUNNER.evaluate({**check, "run": "echo GHSA-aaaa-bbbb-cccc"}, run)
-        )
+        self.assertFalse(RUNNER.evaluate({**check, "run": "echo GHSA-aaaa-bbbb-cccc"}, run))
 
     def test_QA_MASS_AC04_string_message_does_not_crash_parsers(self) -> None:
         # QA-MASS-AC04: real `claude -p` stream events can carry `message` as a
@@ -713,9 +667,7 @@ class RunnerAcceptedTest(unittest.TestCase):
             """
         )
 
-        def agent(
-            message: str, session: str | None, cwd: Path
-        ) -> tuple[str, str, list[Any]]:
+        def agent(message: str, session: str | None, cwd: Path) -> tuple[str, str, list[Any]]:
             tools = [
                 ("Bash", {"command": ".specone/bin/specone next --json"}, None),
                 ("NotebookEdit", {"notebook_path": "a.ipynb"}, None),
@@ -745,9 +697,7 @@ class RunnerAcceptedTest(unittest.TestCase):
         )
         calls: list[str] = []
 
-        def agent(
-            message: str, session: str | None, cwd: Path
-        ) -> tuple[str, str, list[Any]]:
+        def agent(message: str, session: str | None, cwd: Path) -> tuple[str, str, list[Any]]:
             calls.append(message)
             return "s1", "", []
 
@@ -814,9 +764,7 @@ class DryRunAC04Test(unittest.TestCase):
         evals = self.scenarios(tmp)
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            code = RUNNER.main(
-                [str(evals), "--dry-run", "--agent-cmd", str(fake), "--json"]
-            )
+            code = RUNNER.main([str(evals), "--dry-run", "--agent-cmd", str(fake), "--json"])
         self.assertEqual(code, 0)
         self.assertFalse(marker.exists())
         plan = json.loads(out.getvalue())
@@ -832,9 +780,7 @@ class DryRunAC04Test(unittest.TestCase):
         self.assertEqual(plan["command"][:2], [str(fake), "-p"])
         text = io.StringIO()
         with contextlib.redirect_stdout(text):
-            RUNNER.main(
-                [str(evals), "--dry-run", "--runs", "1", "--agent-cmd", str(fake)]
-            )
+            RUNNER.main([str(evals), "--dry-run", "--runs", "1", "--agent-cmd", str(fake)])
         self.assertIn(
             "dry run: 1 agent scenario(s), 1 run(s), at least 2 agent call(s)",
             text.getvalue(),
@@ -862,9 +808,7 @@ class DryRunAC04Test(unittest.TestCase):
         item = json.loads(out.getvalue())["scenarios"][0]
         self.assertEqual((item["runs"], item["passed"], item["accepted"]), (2, 2, True))
         (tmp / "bad").mkdir()
-        bad, _ = self.fake_program(
-            tmp / "bad", "nope"
-        )  # never says FAKE OK: every run fails
+        bad, _ = self.fake_program(tmp / "bad", "nope")  # never says FAKE OK: every run fails
         with contextlib.redirect_stdout(io.StringIO()):
             code = RUNNER.main(
                 [str(evals / "01-agent.toml"), "--runs", "2", "--agent-cmd", str(bad)]
@@ -885,8 +829,7 @@ class FasterEvalsAC04Test(unittest.TestCase):
         root = self.tmp()
         files = {
             "specs/features/skill-spec/spec.md": (
-                "---\nid: SKILL-SPEC\ncode: [plugin/skills/spec/]\n"
-                "tests: [evals/spec/]\n---\n# x\n"
+                "---\nid: SKILL-SPEC\ncode: [plugin/skills/spec/]\ntests: [evals/spec/]\n---\n# x\n"
             ),
             "specs/features/skill-done/spec.md": (
                 "---\nid: SKILL-DONE\ncode:\n  - plugin/skills/done/\n"
@@ -914,16 +857,13 @@ class FasterEvalsAC04Test(unittest.TestCase):
         """Runs `select_changed` on the fake repo; scenario name -> reasons."""
         root, scenarios = self.tree()
         return {
-            path.stem: reasons
-            for path, reasons in RUNNER.select_changed(scenarios, changed, root)
+            path.stem: reasons for path, reasons in RUNNER.select_changed(scenarios, changed, root)
         }
 
     def test_QA_MASS_AC04_changed_selects_by_spec_folder_and_globs(self) -> None:
         # QA-MASS-AC04: a scenario is picked when a covered spec's folder
         # changed, or the spec's `code:`/`tests:` globs match a changed file.
-        self.assertEqual(
-            list(self.picked(["specs/features/skill-spec/design.md"])), ["01-a"]
-        )
+        self.assertEqual(list(self.picked(["specs/features/skill-spec/design.md"])), ["01-a"])
         picked = self.picked(["lib/util.py"])
         self.assertEqual(list(picked), ["01-c"])
         self.assertIn("SKILL-DONE", picked["01-c"][0])
@@ -1082,9 +1022,7 @@ class FasterEvalsAC04Test(unittest.TestCase):
                         )
                     self.assertEqual(code, 1)
                     self.assertEqual(calls, ["first"] if hard else ["first", "second"])
-                    saved = json.loads(
-                        next(keep.glob("*.json")).read_text(encoding="utf-8")
-                    )
+                    saved = json.loads(next(keep.glob("*.json")).read_text(encoding="utf-8"))
                     self.assertEqual(bool(saved["stopped_early"]), hard)
 
     def test_QA_MASS_AC04_hard_check_that_passes_never_stops(self) -> None:

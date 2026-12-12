@@ -10,9 +10,7 @@ router = APIRouter(prefix="/orders", tags=["orders"])
 
 
 @router.post("", status_code=201)
-def checkout(
-    user: str = Depends(current_user), store: Store = Depends(get_store)
-) -> Any:
+def checkout(user: str = Depends(current_user), store: Store = Depends(get_store)) -> Any:
     try:
         return store.checkout(user)
     except CheckoutError as err:
@@ -20,9 +18,7 @@ def checkout(
 
 
 @router.get("")
-def list_orders(
-    user: str = Depends(current_user), store: Store = Depends(get_store)
-) -> Any:
+def list_orders(user: str = Depends(current_user), store: Store = Depends(get_store)) -> Any:
     return store.orders_for(user)
 
 

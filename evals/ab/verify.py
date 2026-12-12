@@ -104,15 +104,11 @@ def counts(proc: subprocess.CompletedProcess[str]) -> tuple[int, int]:
     if m := re.search(r"Ran (\d+) tests?", out):
         total = int(m.group(1))
         # Count failing test methods once, even when several subTests fail.
-        failed = len(
-            set(re.findall(r"^(?:FAIL|ERROR): (\S+ \(\S+\))", out, re.MULTILINE))
-        )
+        failed = len(set(re.findall(r"^(?:FAIL|ERROR): (\S+ \(\S+\))", out, re.MULTILINE)))
         return total, failed
     total = re.search(r"ℹ tests (\d+)", out)
     failed = re.search(r"ℹ fail (\d+)", out)
-    return (int(total.group(1)) if total else 0), (
-        int(failed.group(1)) if failed else 0
-    )
+    return (int(total.group(1)) if total else 0), (int(failed.group(1)) if failed else 0)
 
 
 def run(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
@@ -149,9 +145,7 @@ def hidden_files(task_dir: Path) -> list[str]:
     return sorted(p.name for p in (task_dir / "hidden").iterdir() if p.is_file())
 
 
-def prepare(
-    app: str, task_dir: Path, dest: Path, reference: bool, hidden: bool = True
-) -> None:
+def prepare(app: str, task_dir: Path, dest: Path, reference: bool, hidden: bool = True) -> None:
     """The app plus `setup/` (plus `reference/`, plus the hidden tests) at dest."""
     shutil.copytree(AB_ROOT / "apps" / app, dest, ignore=IGNORE)
     overlay(task_dir / "setup", dest)
@@ -215,17 +209,13 @@ def specone_setup(ws: Path, states: dict[str, str]) -> list[str]:
     for argv in [["init", "--json"], *state_commands(states)]:
         proc = specone(argv, ws)
         if proc.returncode != 0:
-            problems.append(
-                f"specone {' '.join(argv)}: {(proc.stdout + proc.stderr)[-800:]}"
-            )
+            problems.append(f"specone {' '.join(argv)}: {(proc.stdout + proc.stderr)[-800:]}")
     return problems
 
 
 def unknown_apps(ws: Path) -> list[str]:
     """Setup specs whose `app` is not an app `specone init` recorded in ws."""
-    config = tomllib.loads(
-        (ws / ".specone" / "config.toml").read_text(encoding="utf-8")
-    )
+    config = tomllib.loads((ws / ".specone" / "config.toml").read_text(encoding="utf-8"))
     names = {a.get("name") for a in config.get("apps", [])}
     problems = []
     for spec in sorted((ws / "specs").glob("**/spec.md")):
@@ -243,9 +233,7 @@ def validate_errors(ws: Path) -> list[str]:
         issues = json.loads(proc.stdout).get("issues", [])
     except ValueError:
         return [f"specone validate failed: {(proc.stdout + proc.stderr)[-800:]}"]
-    return [
-        f"{i['code']}: {i['message']}" for i in issues if i.get("severity") == "error"
-    ]
+    return [f"{i['code']}: {i['message']}" for i in issues if i.get("severity") == "error"]
 
 
 # --- checks ------------------------------------------------------------------------------
@@ -392,24 +380,16 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument(
-        "--workdir", type=Path, help="scratch folder (default: a new temp dir)"
-    )
-    parser.add_argument(
-        "--task", action="append", help="only these tasks (app/nn-slug)"
-    )
-    parser.add_argument(
-        "--jobs", type=int, default=4, help="tasks verified in parallel"
-    )
+    parser.add_argument("--workdir", type=Path, help="scratch folder (default: a new temp dir)")
+    parser.add_argument("--task", action="append", help="only these tasks (app/nn-slug)")
+    parser.add_argument("--jobs", type=int, default=4, help="tasks verified in parallel")
     parser.add_argument("--json", type=Path, help="also write the results as JSON here")
     args = parser.parse_args(argv)
 
     workdir = args.workdir or Path(tempfile.mkdtemp(prefix="ab-verify-"))
     workdir.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(max_workers=max(args.jobs, 1)) as pool:
-        results = list(
-            pool.map(lambda d: verify_task(d, workdir), task_dirs(args.task))
-        )
+        results = list(pool.map(lambda d: verify_task(d, workdir), task_dirs(args.task)))
 
     yes = lambda flag: "yes" if flag else "NO"  # noqa: E731
     print(

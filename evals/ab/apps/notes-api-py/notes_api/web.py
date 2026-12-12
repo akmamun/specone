@@ -33,9 +33,7 @@ class Request:
         if not values:
             return None
         if len(values) > 1:
-            raise bad_request(
-                f"Query parameter '{name}' must be given once", field=name
-            )
+            raise bad_request(f"Query parameter '{name}' must be given once", field=name)
         return values[0]
 
 
@@ -46,9 +44,7 @@ class Response:
     headers: dict[str, str] = field(default_factory=dict)
 
 
-def json_response(
-    body: Any, status: int = 200, headers: dict[str, str] | None = None
-) -> Response:
+def json_response(body: Any, status: int = 200, headers: dict[str, str] | None = None) -> Response:
     return Response(status=status, body=body, headers=headers or {})
 
 

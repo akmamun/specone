@@ -151,7 +151,9 @@ class CorpusAC02Test(unittest.TestCase):
         tmp = self.tmp()
         origin, pin = self.origin(tmp)
         repos = self.repos_file(tmp, origin, pin, kind="docs")
-        code, out = self.run_main(["--repos-file", str(repos), "--yes", "--json", "--allow-file-urls"])
+        code, out = self.run_main(
+            ["--repos-file", str(repos), "--yes", "--json", "--allow-file-urls"]
+        )
         report = json.loads(out)
         self.assertEqual(code, 0, out)
         self.assertEqual(SCHEMAS.check(report, SCHEMAS.load_schema("corpus-run-1")), [])
@@ -200,7 +202,9 @@ class CorpusAC02Test(unittest.TestCase):
         tmp = self.tmp()
         origin, _pin = self.origin(tmp)
         repos = self.repos_file(tmp, origin, "0" * 40)
-        code, out = self.run_main(["--repos-file", str(repos), "--yes", "--json", "--allow-file-urls"])
+        code, out = self.run_main(
+            ["--repos-file", str(repos), "--yes", "--json", "--allow-file-urls"]
+        )
         report = json.loads(out)
         self.assertTrue(report["repos"][0]["clone_failed"])
         self.assertEqual(report["crashes"], 0)
