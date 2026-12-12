@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-HYGIENE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -167,11 +167,20 @@
       "note": "review fixes: reuse the load helper (major), log the git error (F1), glossary History line",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T11:14:51Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "0aab2ba7361eae546d16a244a1e88feab4fa6ab0",
   "last_review": {
-    "commit": "3a6890bbbb8fe62eb4ef5e28a2330e0e9a1c0348",
-    "at": "2026-12-12T11:10:21Z"
+    "commit": "ff427cec14edabc3fb557689e50618655113ea49",
+    "at": "2026-12-12T11:15:41Z"
   }
 }

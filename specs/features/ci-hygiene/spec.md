@@ -143,3 +143,4 @@ lints `evals/` and adds one test that every version and pin agree.
 - 2026-12-12: Created from the v0.21.0 plan (owner: "all fixes go into 21").
 - 2026-12-12: Constraint on CLI-WINDOWS-AC03 reworded to the History-line precedent (task 1.4 review); AC text unchanged.
 - 2026-12-12: Glossary entry "Release tag (AC05)" added during the build: history notes ("since vX.Y.Z") and pinned third-party action version comments are not specone release tags; AC text unchanged.
+- 2026-12-12: Review fix: `scripts/ci_changes.py` writes one stderr line when git cannot read the changed paths (it still outputs code=true, AC03).
