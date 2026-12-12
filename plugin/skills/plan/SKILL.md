@@ -137,8 +137,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    to change and nothing else from the reason, and add `- <file>` (the
    path from the repository root, no leading `./`) under `## Auto-replans`
    in `design.md`; create the heading at the end of `design.md` when it is
-   missing. A reason starting `owner approved:` adds the file and no line;
-   a replan the owner approved after a question adds no line.
+   missing. A reason starting `owner approved:` adds exactly the one file
+   between its first and second colon, and no line; a replan the owner
+   approved after a question adds no line.
    Then run `specone validate <ID> --json`: fix each `plan_source_missing`
    (a `reuse:` citation that does not exist) with the real `file:line` or
    `new pattern: <why>`, at most 3 tries, then ask the user (CLI-KNOWLEDGE-AC05).
