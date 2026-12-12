@@ -47,14 +47,19 @@ separate small pull request), so other branches get it.
   other `blocked` below.
 - **Replan guard** (before any `replan` for a file). A sensitive file is
   asked like any other `blocked` below, never `replan`: any file under
-  `.specone/` or `.github/`; a file named `Makefile`, `pyproject.toml`,
-  `setup.py`, `setup.cfg`, `requirements*.txt`, `Pipfile`, `package.json`,
-  `go.mod`, `go.sum`, `Cargo.toml`, `Gemfile`, `pom.xml`, `build.gradle*`,
-  `*.lock` or `*-lock.*`, matched on the file name at any depth; a test
-  file as defined under Tests in `full-lane.md`. Also ask instead of
+  `.specone/`, `.github/`, `.claude/` or `.agents/`; any file in the
+  spec's own folder; a file named `Makefile`, `AGENTS.md`, `CLAUDE.md`,
+  `pyproject.toml`, `setup.py`, `setup.cfg`, `requirements*.txt`,
+  `Pipfile`, `package.json`, `go.mod`, `go.sum`, `Cargo.toml`, `Gemfile`,
+  `pom.xml`, `build.gradle*`, `*.lock` or `*-lock.*`, matched on the file
+  name at any depth; a test file as defined under Tests in `full-lane.md`.
+  Compare names without regard to letter case. Also ask instead of
   `replan` when `## Auto-replans` in `design.md` already lists the file or
   already has three entries; a missing list counts as zero. A `file` with
-  a line break, or not a plain relative path, is asked too.
+  a line break, or not a plain relative path (absolute, or with a `.` or
+  `..` part), is asked too, and so is more than one file outside the plan
+  at once. When the owner approves an asked file, return `replan` with
+  `reason` `owner approved: <file>: <answer>`.
 - `{"status": "blocked", ...}` from any agent (also one without `file`, or
   with `pattern`): show `reason` and `question` (and `test`, `file` or
   `pattern`), ask, then start a fresh agent with
