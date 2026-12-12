@@ -245,9 +245,12 @@ open them, and in Claude Code this is enforced:
   or an existing `.claude/` folder). Your other settings are kept.
 
 `specone init` also sets `"promptSuggestionEnabled": true` in that file when the
-key is absent, so Claude Code shows your likely next prompt (such as the
-`Next:` step) as grey text, accepted with the right arrow or Tab. Turn it off
-in `/config`; an existing value is never changed.
+key is absent, so Claude Code can show your likely next prompt (such as the
+`Next:` step) as grey text, accepted with the right arrow or Tab. Suggestions
+are best-effort: Claude Code skips them in some turns (for example after an
+error, in plan mode or near a usage limit), so copy the command from the
+`Next:` line when none shows. Turn it off in `/config`; an existing value is
+never changed.
 
 This is not airtight: a script that opens the file itself, or a search over
 a whole folder, is not caught. For a hard boundary use Claude Code's

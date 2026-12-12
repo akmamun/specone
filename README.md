@@ -47,9 +47,11 @@ files and tasks that cover every AC).
 - **Secrets stay out:** agents never open `.env`, keys or credentials
   files; in Claude Code a hook refuses every tool call that names one
   ([details](docs/install.md#secret-files), [what specone trusts](SECURITY.md)).
-- **Next step one key away:** in Claude Code, `specone init` turns on prompt
-  suggestions, so the `Next:` step shows as grey text you accept with the right
-  arrow or Tab. Turn it off in `/config`.
+- **Next step often one key away:** in Claude Code, `specone init` turns on
+  prompt suggestions, so the `Next:` step often shows as grey text you accept
+  with the right arrow or Tab. Claude Code makes these suggestions on a
+  best-effort basis and skips them in some turns; the `Next:` line always has
+  the command. Turn it off in `/config`.
 
 ## Quick start
 
