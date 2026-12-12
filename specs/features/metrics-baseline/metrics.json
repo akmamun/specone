@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "METRICS-BASELINE",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "METRICS-BASELINE spec sync: bounded reads now apply to every state.json and metrics.json read; a non-object stored summary counts as missing; an unloadable spec.md is skipped. Note in Constraints, or change code? Suggested: note 1, 2 and 4; treat a non-object summary as unreadable (small code change).",
+      "step": "verify",
+      "at": "2026-12-12T12:19:37Z"
+    }
+  ],
+  "summary": null
+}

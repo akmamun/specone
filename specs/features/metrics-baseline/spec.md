@@ -103,6 +103,12 @@ on single runs.
   finite number of 0 or more (integers up to 10^15); any other value, or a
   state or metrics file that cannot be parsed, lists the spec in
   `unreadable`.
+- Every read of `state.json` and `metrics.json` (all commands, not only
+  `metrics summary`) uses the project's bounded reader: a file over 1 MB or a
+  symlink is refused with a message naming the file (security review fix).
+- A stored summary that is not an object is listed in `unreadable`. A
+  `spec.md` that cannot be loaded is left out of `metrics summary`, as
+  `specone status` already does (owner, 2026-12-12).
 - `specone.metrics/1` only gains fields (D0011). The first `metrics record`
   after the upgrade rewrites a summary that lacks the new fields, once.
 - A waived finding is counted as waived; specone does not judge whether the

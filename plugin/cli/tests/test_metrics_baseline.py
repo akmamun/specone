@@ -928,6 +928,19 @@ class AcrossSpecsAC03Test(BaselineCase):
         root = self.bad_tokens_project(text)
         self.assert_bad_listed(root, None)
 
+    def test_METRICS_BASELINE_AC03_non_object_summary_unreadable(self) -> None:
+        # METRICS-BASELINE-AC03: a done spec whose stored `summary` is not an
+        # object (a string or a list) is listed in `unreadable`, not in
+        # `missing_summary`; exit 1, no internal error.
+        cases: list[tuple[str, Any]] = [("string", "oops"), ("list", [1])]
+        for label, value in cases:
+            with self.subTest(summary=label):
+                doc: dict[str, Any] = json.loads(metrics_doc("BAD", []))
+                doc["summary"] = value
+                root = self.bad_tokens_project(json.dumps(doc, indent=2) + "\n")
+                payload: dict[str, Any] = self.assert_bad_listed(root, None)
+                self.assertNotIn("BAD", payload.get("missing_summary", []))
+
 
 if __name__ == "__main__":
     unittest.main()
