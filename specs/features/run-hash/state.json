@@ -1,9 +1,27 @@
 {
   "schema_version": 1,
   "id": "RUN-HASH",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-12T09:44:59Z",
+    "hash": "336454f826c73690aa1b568f444acbfaf80f543a04dc928c534e9f0dd044c2a0",
+    "ac_hashes": {
+      "RUN-HASH-AC01": "7741be7e2a04196daf6df119bc128c0fdc1f2acd740eb86dfe3ad1c5b488e728",
+      "RUN-HASH-AC02": "1d2dc21c6e0c491ef3ed29bba8522edd9393fd3c02fa8dc722ba260a602b16c5",
+      "RUN-HASH-AC03": "3a4180f658d26ccabf4456f4696bb2c6a15b98f5d72cc9a15da259a8fb913ac8"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -220,6 +238,15 @@
       "by": "specone",
       "note": "reopened: spec sync (AC01 six schemas, AC02 green rule, AC03 old-run grouping limit)",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-12T09:44:59Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],
