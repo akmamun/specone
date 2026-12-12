@@ -557,6 +557,31 @@ def run_key(run: dict[str, Any]) -> str:
     return f"invalid:{recorded!r}:{run.get('command')}"
 
 
+def same_run(first: dict[str, Any], second: dict[str, Any]) -> bool:
+    """Tells whether two recorded runs used the same command (RUN-HASH-AC02, RUN-HASH-AC03).
+
+    Two runs with `command_sha256` match on an equal, valid hash; a malformed
+    hash never matches. When either run has no hash (an older CLI), they
+    match by masked text.
+
+    Args:
+        first: One recorded run.
+        second: The other recorded run.
+
+    Returns:
+        True when both runs used the same command.
+    """
+    runs = (first, second)
+    if any("command_sha256" in r and not _valid_sha(r["command_sha256"]) for r in runs):
+        return False
+    if all("command_sha256" in r for r in runs):
+        return bool(first["command_sha256"] == second["command_sha256"])
+    return first.get("command") == second.get("command")
+
+
+MASKED_MISMATCH = "a run with the same masked text used a different command"
+
+
 def _named(commands: list[str]) -> str:
     """Names test commands for a message: `a` or `b`."""
     return " or ".join(f"`{c}`" for c in commands)
@@ -967,7 +992,7 @@ def green_since_implementing(project: Project, spec: Spec, state: StateData) -> 
     Returns:
         True when the last such green run matched (passed).
     """
-    configured = [masked for masked, _sha in configured_tests(project, spec)]
+    configured = configured_tests(project, spec)
     if not configured:
         return False
     start = implementing_start(state)
@@ -978,7 +1003,7 @@ def green_since_implementing(project: Project, spec: Spec, state: StateData) -> 
         index = item.get("move_index")
         if not isinstance(index, int) or index < start or item.get("dirty") is True:
             continue
-        if item.get("command") in configured:
+        if any(same_command(item, masked, sha) for masked, sha in configured):
             last = item
     return last is not None and bool(last.get("matched"))
 
@@ -998,36 +1023,44 @@ def _red_green_guard(move: Move) -> list[Refusal]:
     if move.frm != "implementing" or move.to not in ("reviewing", "verifying"):
         return []
     start = implementing_start(move.state)
-    configured = [masked for masked, _sha in configured_tests(move.project, move.spec)]
-    red_commands: set[str] = set()
+    configured = configured_tests(move.project, move.spec)
+    masked_configured = [masked for masked, _sha in configured]
+    reds: list[dict[str, Any]] = []
     green_other = False
     red_other = False
+    mismatch = False  # RUN-HASH-AC02: same masked text, another command
     for item in move.state.get("runs", []):
         index = item.get("move_index")
         if not isinstance(index, int) or index < start or not item.get("matched"):
             continue
         if item.get("phase") == "red":
-            if configured and item.get("command") not in configured:
+            if configured and not any(same_command(item, m, s) for m, s in configured):
                 red_other = True  # AC05: with a configured test, only its red run counts
+                mismatch = mismatch or item.get("command") in masked_configured
                 continue
-            red_commands.add(str(item.get("command")))
-        elif item.get("phase") == "green" and red_commands:
-            command = str(item.get("command"))
-            if command in red_commands or command in configured:
+            reds.append(item)
+        elif item.get("phase") == "green" and reds:
+            if any(same_run(item, red) for red in reds) or any(
+                same_command(item, m, s) for m, s in configured
+            ):
                 return []
             green_other = True
+            masked_reds = [red.get("command") for red in reds]
+            mismatch = mismatch or item.get("command") in masked_reds + masked_configured
     spec_id = move.spec.id
     message = (
         f"record a failing red run (`specone testrun {spec_id} --phase red`), then a passing "
         f"green run (`specone testrun {spec_id} --phase green`), since entering implementing"
     )
     if red_other:
-        message += f"; the red run must use the configured test command {_named(configured)}"
+        message += f"; the red run must use the configured test command {_named(masked_configured)}"
     if green_other:
         message += (
             "; the green run must use the same command as the red run or the app's "
             "configured test command"
         )
+    if mismatch:
+        message += f"; {MASKED_MISMATCH}"
     return [Refusal("red_green_missing", message, True)]
 
 
@@ -1791,7 +1824,7 @@ def _run_notes(state: StateData, record: dict[str, Any], not_run: bool) -> list[
             "no failing red run yet since entering implementing; this green run counts "
             "only after one"
         )
-    elif phase == "green" and reds and reds[-1].get("command") != command:
+    elif phase == "green" and reds and not same_run(reds[-1], record):
         notes.append(
             f"the green command differs from the red run's command `{reds[-1].get('command')}`"
         )
