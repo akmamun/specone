@@ -296,12 +296,30 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T09:49:17Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-12T09:50:43Z",
+      "by": "specone",
+      "note": "review fixes: reuse _masked_mismatch in green_missing (major), dirty runs, negative test, design wording",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "ecfcaadffdf6429b1db591b08da52832a54b04a1",
   "last_review": {
-    "commit": "be2dfb79c1f38b6c28cce44efbbb9e0011b3878f",
-    "at": "2026-12-12T09:33:53Z"
+    "commit": "d8ef5f7e0897717cead1fff5b641012e40abeb1c",
+    "at": "2026-12-12T09:50:43Z"
   },
   "previous_ac_hashes": {
     "RUN-HASH-AC01": "d907e95b4c7ac6b9c8bfc558616dcb04822f3cfab92c2997244daa08acc2c67f",

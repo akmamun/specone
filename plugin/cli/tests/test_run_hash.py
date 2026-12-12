@@ -299,6 +299,26 @@ class NoBehaviorChangeAC02Test(CompareCase):
         self.assertEqual(code, 1, payload)
         self.assertIn(MISMATCH, self.message(payload, "green_missing"))
 
+    def test_RUN_HASH_AC02_nbc_dirty_forged_green_refusal_has_no_mismatch(self) -> None:
+        # RUN-HASH-AC02: the guard does not count a dirty run, so a dirty forged
+        # green run (configured masked text, other hash) adds no mismatch text.
+        n = len(path_to("implementing"))
+        forged = hashed("green", FORGED_TEST, MASKED_TEST, matched=True, move_index=n)
+        forged["dirty"] = True
+        root = self.implementing([forged])
+        code, payload = self.move(root, SPEC, "reviewing", FLAG, "--note", "lint fix")
+        self.assertEqual(code, 1, payload)
+        self.assertIn("green_missing", self.codes(payload["refusals"]), payload)
+        self.assertNotIn(MISMATCH, self.message(payload, "green_missing"))
+
+    def test_RUN_HASH_AC02_nbc_no_green_run_refusal_has_no_mismatch(self) -> None:
+        # RUN-HASH-AC02: with no green run at all, green_missing names no mismatch.
+        root = self.implementing([])
+        code, payload = self.move(root, SPEC, "reviewing", FLAG, "--note", "lint fix")
+        self.assertEqual(code, 1, payload)
+        self.assertIn("green_missing", self.codes(payload["refusals"]), payload)
+        self.assertNotIn(MISMATCH, self.message(payload, "green_missing"))
+
 
 class DoneAC02Test(CompareCase):
     """RUN-HASH-AC02: the done guard compares hashes, with and without `check`."""

@@ -22,7 +22,7 @@ None.
   `same_command`; latest-run grouping keys on `run_key` (AC02).
 - When a masked match is refused for a hash mismatch, append "a run with the
   same masked text used a different command" to `red_green_missing` /
-  `done_verify_missing`.
+  `done_verify_missing`, and to `green_missing` (`--no-behavior-change`) through the same `_masked_mismatch` helper.
 - Rejected: storing the raw command (leaks secrets); a new module (one
   caller file); hashing the masked text (does not fix the collision).
 - Grouping: a hashless run groups with the configured command of the same
