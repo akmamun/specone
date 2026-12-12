@@ -374,6 +374,15 @@ class DoneAC02Test(CompareCase):
         self.assertEqual(code, 1, payload)
         self.assertIn("failed", self.message(payload, "done_verify_missing"))
 
+    def test_RUN_HASH_AC02_check_mode_forged_lint_run_gets_mismatch_message(self) -> None:
+        # RUN-HASH-AC02: with `check` and `lint` set, a verify run with the lint
+        # command's masked text but another hash matches no configured command, so
+        # the refusal for another problem (no passing check run) names the mismatch.
+        config = CHECK_CONFIG + f'lint = "{SECRET_LINT}"\n'
+        code, payload = self.done([verify(FORGED_LINT, MASKED_LINT)], config)
+        self.assertEqual(code, 1, payload)
+        self.assertIn(MISMATCH, self.message(payload, "done_verify_missing"))
+
 
 class NoteAC02Test(RunHashCase):
     """RUN-HASH-AC02: the `testrun` note compares the green run's hash with red's."""

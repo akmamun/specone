@@ -392,12 +392,30 @@
       "note": "review fix: check-mode mismatch message only for runs matching no configured command; design helper name",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T10:00:54Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-12T10:01:59Z",
+      "by": "specone",
+      "note": "review fix: test for the check-mode message on other configured commands (no behavior change)",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "ecfcaadffdf6429b1db591b08da52832a54b04a1",
   "last_review": {
-    "commit": "e992595845f3715f54d2b8c17526a45ed9e67a1d",
-    "at": "2026-12-12T09:55:37Z"
+    "commit": "998b0102f5b9da2bb296589061ae5b1df3944fa1",
+    "at": "2026-12-12T10:01:51Z"
   },
   "previous_ac_hashes": {
     "RUN-HASH-AC01": "d907e95b4c7ac6b9c8bfc558616dcb04822f3cfab92c2997244daa08acc2c67f",
