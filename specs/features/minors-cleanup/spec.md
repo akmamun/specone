@@ -1,10 +1,10 @@
 ---
 id: MINORS-CLEANUP
 title: Minor follow-ups: one git helper, one head-file helper, a missing test
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [plugin/cli/src/specone/approve.py, plugin/cli/src/specone/branch.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/findings.py, plugin/cli/src/specone/map.py, plugin/cli/src/specone/tools.py, plugin/cli/src/specone/workflow.py, review/src/specone_review/fork.py, review/src/specone_review/run.py, review/src/specone_review/store.py, review/src/specone_review/workspace.py, specs/features/skill-upgrade/design.md]
 tests: []
 depends_on: [FAST-STATUS]
 last_reviewed: 2026-12-12
@@ -127,3 +127,4 @@ so agents reuse one pattern instead of copying a second way.
 ## History
 
 - 2026-12-12: Created from the v0.21.0 plan (owner: "all fixes go into 21").
+- 2026-12-12: Done (full lane); change note changes/2026-12-12-minors-cleanup.md.
