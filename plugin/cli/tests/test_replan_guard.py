@@ -115,6 +115,37 @@ def plan_step_six(path: Path) -> str:
     return normalize(match.group(0))
 
 
+def sentences(text: str) -> list[str]:
+    """Splits normalized skill text into rough sentences.
+
+    Args:
+        text: Whitespace-collapsed text.
+
+    Returns:
+        The pieces split after `.`, `:` or `;`.
+    """
+    return re.split(r"(?<=[.:;]) ", text)
+
+
+def test_file_route(path: Path) -> str:
+    """Returns the Code tasks bullet for a changed test file.
+
+    Args:
+        path: A `full-lane.md` copy.
+
+    Returns:
+        The normalized bullet text, up to the next bullet.
+
+    Raises:
+        AssertionError: When the bullet is missing.
+    """
+    code = section(read(path), "Code tasks")
+    match = re.search(r"^- a test file changed.*?(?=^- |\Z)", code, re.M | re.S)
+    if match is None:
+        raise AssertionError(f"{path}: no changed-test-file route in Code tasks")
+    return normalize(match.group(0))
+
+
 class ReplanGuardTextTest(unittest.TestCase):
     """The skill text that carries the replan guard (REPLAN-GUARD)."""
 
@@ -214,6 +245,143 @@ class ReplanGuardTextTest(unittest.TestCase):
                     step,
                     r"\bowner\b[^.]*\b(?:no line|adds nothing|not add)",
                     "an owner-approved replan still adds a line",
+                )
+
+    def test_REPLAN_GUARD_AC01_guard_names_agent_files_and_spec_folder(self) -> None:
+        # REPLAN-GUARD-AC01 (task review): `.claude/`, `.agents/`,
+        # `AGENTS.md`, `CLAUDE.md` and any file in the spec's own folder are
+        # sensitive too.
+        for label, path in WHEN_STUCK_COPIES.items():
+            with self.subTest(copy=label):
+                results = agent_results(path)
+                for name in (".claude/", ".agents/", "AGENTS.md", "CLAUDE.md"):
+                    with self.subTest(copy=label, sensitive=name):
+                        self.assertIn(name, results, f"the guard does not name {name}")
+                self.assertRegex(
+                    results,
+                    r"\bspec's own folder\b",
+                    "the guard does not name the spec's own folder",
+                )
+
+    def test_REPLAN_GUARD_AC01_names_compared_without_case(self) -> None:
+        # REPLAN-GUARD-AC01 (Constraints): names are compared without regard
+        # to letter case.
+        for label, path in WHEN_STUCK_COPIES.items():
+            with self.subTest(copy=label):
+                results = agent_results(path)
+                self.assertRegex(
+                    results,
+                    r"(?:regard to (?:letter )?case|case[- ]insensitive|ignor\w* (?:letter )?case)",
+                    "the guard does not compare names without regard to case",
+                )
+
+    def test_REPLAN_GUARD_AC01_plain_relative_path_has_no_dot_parts(self) -> None:
+        # REPLAN-GUARD-AC01 (Constraints): a `file` that is absolute or has a
+        # `.` or `..` part is not a plain relative path and is asked.
+        for label, path in WHEN_STUCK_COPIES.items():
+            with self.subTest(copy=label):
+                results = agent_results(path)
+                self.assertIn("`..`", results, "the guard does not name a `..` part")
+                self.assertRegex(
+                    results, r"`\.` or `\.\.`", "the guard does not name a `.` or `..` part"
+                )
+                self.assertRegex(results, r"\babsolute\b", "the guard does not name absolute paths")
+
+    def test_REPLAN_GUARD_AC02_several_files_at_once_are_asked(self) -> None:
+        # REPLAN-GUARD-AC02 (Constraints): an automatic replan adds exactly
+        # one file; more than one file outside the plan at once is asked.
+        several = r"\b(?:more than one|several|two or more)\b[^.;]*\bfiles?\b"
+        for label, path in WHEN_STUCK_COPIES.items():
+            with self.subTest(copy=label, part="when-stuck"):
+                parts = [s for s in sentences(agent_results(path)) if re.search(several, s)]
+                self.assertTrue(
+                    any(re.search(r"\bask", s) for s in parts),
+                    "the guard does not ask for several files at once",
+                )
+        for label, path in FULL_LANE_COPIES.items():
+            with self.subTest(copy=label, part="full-lane"):
+                parts = [s for s in sentences(changed_file_route(path)) if re.search(several, s)]
+                self.assertTrue(
+                    any(re.search(r"\bask", s) for s in parts),
+                    "the changed-file route does not ask for several changed files",
+                )
+
+    def test_REPLAN_GUARD_AC01_owner_approved_returns_replan(self) -> None:
+        # REPLAN-GUARD-AC01 (Constraints): when the owner approves an asked
+        # file, implement returns `replan` with `owner approved: <file>: <answer>`.
+        for label, path in WHEN_STUCK_COPIES.items():
+            with self.subTest(copy=label):
+                results = agent_results(path)
+                self.assertIn(
+                    "owner approved: <file>: <answer>",
+                    results,
+                    "no `owner approved: <file>: <answer>` reason",
+                )
+                self.assertRegex(
+                    results,
+                    r"\bapproves?\b[^.]*`replan`[^.]*owner approved: <file>: <answer>",
+                    "an approved file does not return `replan`",
+                )
+
+    def test_REPLAN_GUARD_AC01_changed_test_file_restarts_without_question(self) -> None:
+        # REPLAN-GUARD-AC01: a test file the implementer changed is still
+        # undone and the implementer restarted ("tests are fixed"), with no
+        # question and no `replan`.
+        for label, path in FULL_LANE_COPIES.items():
+            with self.subTest(copy=label):
+                route = test_file_route(path)
+                self.assertRegex(route, r"\bundo\b", "a changed test file is not undone")
+                self.assertIn("tests are fixed", route, "the implementer is not restarted")
+                self.assertRegex(
+                    route,
+                    r"\b(?:without a question|no question|ask nothing|not asked|never asked)\b",
+                    "the test-file route does not say it asks no question",
+                )
+                self.assertNotIn("`replan`", route, "a changed test file returns `replan`")
+
+    def test_REPLAN_GUARD_AC01_changed_file_route_guard_before_replan(self) -> None:
+        # REPLAN-GUARD-AC01 and AC02: in the changed-file route the Replan
+        # guard is named before the `replan` return.
+        for label, path in FULL_LANE_COPIES.items():
+            with self.subTest(copy=label):
+                route = changed_file_route(path)
+                self.assertIn(GUARD, route, "the changed-file route does not apply the guard")
+                self.assertIn("`replan`", route, "the changed-file route has no `replan`")
+                self.assertLess(
+                    route.index(GUARD),
+                    route.index("`replan`"),
+                    "the guard is not applied before `replan`",
+                )
+
+    def test_REPLAN_GUARD_AC03_plan_adds_one_file_and_creates_heading(self) -> None:
+        # REPLAN-GUARD-AC03 (Constraints): step 6 adds exactly the one file,
+        # adds no line for an `owner approved:` reason, and creates
+        # `## Auto-replans` when it is missing.
+        for label, path in PLAN_COPIES.items():
+            with self.subTest(copy=label):
+                step = plan_step_six(path)
+                self.assertRegex(
+                    step,
+                    r"\b(?:exactly|only) (?:the |that )?one file\b",
+                    "step 6 does not add exactly the one file",
+                )
+                self.assertIn(
+                    "owner approved:", step, "step 6 does not name the `owner approved:` reason"
+                )
+                self.assertRegex(
+                    step,
+                    r"owner approved:[^.]*\b(?:no line|adds nothing|not add)"
+                    r"|\b(?:no line|adds nothing|not add)[^.]*owner approved:",
+                    "an `owner approved:` reason still adds a line",
+                )
+                self.assertTrue(
+                    any(
+                        re.search(r"\b(?:create|add)", s)
+                        and re.search(r"\bheading\b", s)
+                        and re.search(r"\b(?:missing|absent|not yet|first|no such)\b", s)
+                        for s in sentences(step)
+                    ),
+                    "step 6 does not create `## Auto-replans` when it is missing",
                 )
 
 
