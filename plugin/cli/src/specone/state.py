@@ -942,9 +942,9 @@ def _green_refusal(project: Project, spec: Spec, state: StateData) -> list[Refus
     from specone.workflow import (  # workflow imports this module
         MASKED_MISMATCH,
         configured_tests,
+        green_runs,
         green_since_implementing,
-        implementing_start,
-        same_command,
+        masked_mismatch,
     )
 
     if green_since_implementing(project, spec, state):
@@ -953,18 +953,7 @@ def _green_refusal(project: Project, spec: Spec, state: StateData) -> list[Refus
         "record a passing green run of the configured test command first, with every "
         f"feature file committed: `specone testrun {spec.id} --phase green`"
     )
-    configured = configured_tests(project, spec)
-    masked_texts = {masked for masked, _sha in configured}
-    start = implementing_start(state)
-    if any(  # RUN-HASH-AC02: a green run with a configured test's masked text, another command
-        isinstance(item, dict)
-        and item.get("phase") == "green"
-        and isinstance(item.get("move_index"), int)
-        and item["move_index"] >= start
-        and item.get("command") in masked_texts
-        and not any(same_command(item, m, s) for m, s in configured)
-        for item in state.get("runs", [])
-    ):
+    if masked_mismatch(green_runs(state), configured_tests(project, spec)):  # RUN-HASH-AC02
         message += f"; {MASKED_MISMATCH}"
     return [Refusal("green_missing", message, False)]
 

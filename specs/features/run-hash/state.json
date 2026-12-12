@@ -159,6 +159,21 @@
       "output_tail": "python3 scripts/test_spec.py \"RUN-HASH\"\nOK: 1 modules, 50 tests, 10 workers\n",
       "move_index": 15,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=RUN-HASH",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e5e868b65fc1e848be2f6c7a3c7e4985f2e74206",
+      "dirty": false,
+      "duration_s": 8.839,
+      "started_at": "2026-12-12T09:51:38Z",
+      "output_tail": "python3 scripts/test_spec.py \"RUN-HASH\"\n==== FAILED cli: tests.test_run_hash (exit 1) ====\n......................F.............................\n======================================================================\nFAIL: test_RUN_HASH_AC02_nbc_dirty_forged_green_refusal_has_no_mismatch (tests.test_run_hash.NoBehaviorChangeAC02Test.test_RUN_HASH_AC02_nbc_dirty_forged_green_refusal_has_no_mismatch)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_run_hash.py\", line 312, in test_RUN_HASH_AC02_nbc_dirty_forged_green_refusal_has_no_mismatch\n    self.assertNotIn(MISMATCH, self.message(payload, \"green_missing\"))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'a run with the same masked text used a different command' unexpectedly found in 'record a passing green run of the configured test command first, with every feature file committed: `specone testrun DEMO --phase green`; a run with the same masked text used a different command'\n\n----------------------------------------------------------------------\nRan 52 tests in 8.391s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 52 tests, 10 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 17,
+      "collection_error": false
     }
   ],
   "history": [

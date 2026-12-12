@@ -767,7 +767,7 @@ def verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]
     for command, digest in linters:
         if not any(item.get("matched") and same_command(item, command, digest) for item in runs):
             problems.append(f"no passing verify run of `{command}` since entering verifying")
-    if problems and _masked_mismatch(runs, configured + linters):
+    if problems and masked_mismatch(runs, configured + linters):
         problems.append(MASKED_MISMATCH)
     return problems
 
@@ -790,7 +790,7 @@ def _failed_latest(runs: list[dict[str, Any]], commands: list[tuple[str, str]]) 
     return [f"the last verify run of {_named(failed)} failed"] if failed else []
 
 
-def _masked_mismatch(runs: list[dict[str, Any]], commands: list[tuple[str, str]]) -> bool:
+def masked_mismatch(runs: list[dict[str, Any]], commands: list[tuple[str, str]]) -> bool:
     """Tells whether a run has a command's masked text but not its hash (RUN-HASH-AC02).
 
     Args:
@@ -852,7 +852,7 @@ def _check_problems(
         problems.append(
             f"no verify run of the spec's `test` command `{own[0][0]}` since entering verifying"
         )
-    if problems and _masked_mismatch(runs, counted):
+    if problems and masked_mismatch(runs, counted):
         problems.append(MASKED_MISMATCH)
     return problems
 
@@ -1030,17 +1030,32 @@ def green_since_implementing(project: Project, spec: Spec, state: StateData) -> 
     configured = configured_tests(project, spec)
     if not configured:
         return False
-    start = implementing_start(state)
     last: dict[str, Any] | None = None
-    for item in state.get("runs", []):
-        if not isinstance(item, dict) or item.get("phase") != "green":
-            continue
-        index = item.get("move_index")
-        if not isinstance(index, int) or index < start or item.get("dirty") is True:
-            continue
+    for item in green_runs(state):
         if any(same_command(item, masked, sha) for masked, sha in configured):
             last = item
     return last is not None and bool(last.get("matched"))
+
+
+def green_runs(state: StateData) -> list[dict[str, Any]]:
+    """Lists the green runs since implementing began, recorded with every feature file committed.
+
+    Args:
+        state: The spec's state data.
+
+    Returns:
+        The runs, oldest first.
+    """
+    start = implementing_start(state)
+    return [
+        item
+        for item in state.get("runs", [])
+        if isinstance(item, dict)
+        and item.get("phase") == "green"
+        and isinstance(item.get("move_index"), int)
+        and item["move_index"] >= start
+        and item.get("dirty") is not True
+    ]
 
 
 def _red_green_guard(move: Move) -> list[Refusal]:
