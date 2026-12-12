@@ -344,12 +344,30 @@
       "note": "review fixes: reuse _masked_mismatch in green_missing (major), dirty runs, negative test, design wording",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T09:54:30Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-12T09:55:37Z",
+      "by": "specone",
+      "note": "review fix: check-mode mismatch message only for runs matching no configured command; design helper name",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "ecfcaadffdf6429b1db591b08da52832a54b04a1",
   "last_review": {
-    "commit": "d8ef5f7e0897717cead1fff5b641012e40abeb1c",
-    "at": "2026-12-12T09:50:43Z"
+    "commit": "e992595845f3715f54d2b8c17526a45ed9e67a1d",
+    "at": "2026-12-12T09:55:37Z"
   },
   "previous_ac_hashes": {
     "RUN-HASH-AC01": "d907e95b4c7ac6b9c8bfc558616dcb04822f3cfab92c2997244daa08acc2c67f",

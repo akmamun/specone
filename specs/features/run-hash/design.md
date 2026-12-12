@@ -22,7 +22,7 @@ None.
   `same_command`; latest-run grouping keys on `run_key` (AC02).
 - When a masked match is refused for a hash mismatch, append "a run with the
   same masked text used a different command" to `red_green_missing` /
-  `done_verify_missing`, and to `green_missing` (`--no-behavior-change`) through the same `_masked_mismatch` helper.
+  `done_verify_missing`, and to `green_missing` (`--no-behavior-change`) through the same `masked_mismatch` helper.
 - Rejected: storing the raw command (leaks secrets); a new module (one
   caller file); hashing the masked text (does not fix the collision).
 - Grouping: a hashless run groups with the configured command of the same
@@ -76,4 +76,4 @@ Phase 3: specs
 
 Phase 4: spec sync (reopen, owner-approved 2026-12-12)
 - [x] 4.1 Write failing tests: the `--no-behavior-change` refusal (`green_missing`) adds the mismatch message for a green run with a configured test's masked text and another hash; the done guard adds the message only for a run that matches no configured command (two configured commands sharing masked text) (covers: RUN-HASH-AC02)
-- [x] 4.2 Add the message to `green_missing` (state.py) and make `_masked_mismatch` skip runs that match any configured command (covers: RUN-HASH-AC02; reuse: `MASKED_MISMATCH` and `same_command` (plugin/cli/src/specone/workflow.py:520))
+- [x] 4.2 Add the message to `green_missing` (state.py) and make `masked_mismatch` skip runs that match any configured command (covers: RUN-HASH-AC02; reuse: `MASKED_MISMATCH` and `same_command` (plugin/cli/src/specone/workflow.py:520))

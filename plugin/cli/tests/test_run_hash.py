@@ -807,10 +807,23 @@ class ConfiguredDedupAC02Test(CompareCase):
         self.assertEqual(code, 0, payload)
 
     def test_RUN_HASH_AC02_check_config_other_hash_is_not_spec_own_test(self) -> None:
-        # F4: with `check`, a run with the spec test's masked text but another hash
-        # is not the spec's own test run.
+        # F4 (VERIFY-CHECK-AC03): with `check`, a run with the spec test's masked
+        # text but another hash is not the spec's own test run, so done is refused.
+        # RUN-HASH-AC02: that run is the app's configured `test`, so it matches a
+        # configured command and the mismatch message must not be added.
         config = self.app_config(self.APP_TEST, SECRET_CHECK)
         runs = [verify(SECRET_CHECK, MASKED_CHECK), verify(self.APP_TEST, MASKED_TEST)]
+        code, payload = self.done(self.SPEC_TEST, config, runs)
+        self.assertEqual(code, 1, payload)
+        message = self.message(payload, "done_verify_missing")
+        self.assertIn("spec's `test` command", message)
+        self.assertNotIn(MISMATCH, message)
+
+    def test_RUN_HASH_AC02_check_config_forged_run_gets_mismatch_message(self) -> None:
+        # RUN-HASH-AC02: with `check`, a run with the spec test's masked text whose
+        # hash matches no configured command gets the mismatch message.
+        config = self.app_config(self.APP_TEST, SECRET_CHECK)
+        runs = [verify(SECRET_CHECK, MASKED_CHECK), verify(FORGED_TEST, MASKED_TEST)]
         code, payload = self.done(self.SPEC_TEST, config, runs)
         self.assertEqual(code, 1, payload)
         message = self.message(payload, "done_verify_missing")
