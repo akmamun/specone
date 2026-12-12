@@ -50,12 +50,13 @@ they go to a fresh `specone:test-writer` agent; code tasks go to a fresh
 Tests, even when a test looks wrong to you: the implementer reports
 that as `blocked`. After each agent, list the changed paths as in Tests:
 - a test file changed: undo that change and start a fresh implementer
-  for the task with the note "tests are fixed; report a wrong test as
-  blocked";
+  for the task, without a question, with the note "tests are fixed;
+  report a wrong test as blocked";
 - a file outside the plan's files changed (the scope lock: the paths in
   `design.files[].path` from `specone context <ID> --json`, plus their
   tests): undo it, apply the Replan guard in `when-stuck.md` (a file it
-  catches is asked), else stop and return status `replan` with `reason`:
+  catches is asked, and more than one file changed outside the plan at
+  once is asked), else stop and return status `replan` with `reason`:
   "<file>: <why the agent needs it>"; the plan step revises `design.md`
   with that reason, then this step runs again. Never add the row to
   `design.md` yourself. Test files are written only by the test-writer,
