@@ -54,6 +54,21 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_minors_cleanup (exit 1) ====\n......F......\n======================================================================\nFAIL: test_MINORS_CLEANUP_AC02_no_other_decoded_git_text (tests.test_minors_cleanup.OneTextGitHelperAC02Test.test_MINORS_CLEANUP_AC02_no_other_decoded_git_text)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_minors_cleanup.py\", line 254, in test_MINORS_CLEANUP_AC02_no_other_decoded_git_text\n    self.assertEqual(extra, {}, \"decode git output with secrets.git_text instead\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'approve.py:_baseline_fields': [219], 'co[68 chars]265]} != {}\n+ {}\n- {'approve.py:_baseline_fields': [219],\n-  'context.py:_sparse_checkout': [1216],\n-  'findings.py:_older_changed': [1265]} : decode git output with secrets.git_text instead\n\n----------------------------------------------------------------------\nRan 13 tests in 3.425s\n\nFAILED (failures=1)\n==== FAILED review: tests.test_minors_cleanup (exit 1) ====\n......F......\n======================================================================\nFAIL: test_MINORS_CLEANUP_AC03_symlink_loop_gives_none (tests.test_minors_cleanup.HeadFileTest.test_MINORS_CLEANUP_AC03_symlink_loop_gives_none)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/review/tests/test_minors_cleanup.py\", line 154, in test_MINORS_CLEANUP_AC03_symlink_loop_gives_none\n    found = head_file(self.head, \"loop-a/x.txt\")\n  File \"/Users/mamun/specone-v021/review/src/specone_review/workspace.py\", line 70, in head_file\n    path = (head / rel).resolve()\n  File \"/Users/mamun/specone-v021/review/tests/test_minors_cleanup.py\", line 149, in loop_resolve\n    raise RuntimeError(\"Symlink loop from 'loop-a'\")\nRuntimeError: Symlink loop from 'loop-a'\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/review/tests/test_minors_cleanup.py\", line 156, in test_MINORS_CLEANUP_AC03_symlink_loop_gives_none\n    self.fail(\"head_file raised on a symlink loop instead of giving None\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: head_file raised on a symlink loop instead of giving None\n\n----------------------------------------------------------------------\nRan 13 tests in 0.984s\n\nFAILED (failures=1)\nFAILED: 2 of 93 modules failed (93 modules, 3091 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9e30a303ef891f0e46ef7cb28ccbaa83d0d86fea",
+      "dirty": false,
+      "duration_s": 109.839,
+      "started_at": "2026-12-12T13:55:44Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 93 modules, 3091 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
