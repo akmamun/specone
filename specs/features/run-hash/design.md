@@ -7,8 +7,10 @@ None.
 ## Approach
 
 - `workflow.py` gains `command_sha256(cmd)`
-  (`hashlib.sha256(cmd.strip().encode("utf-8", "surrogateescape")).hexdigest()`)
-  and `same_command(run, masked, sha)` / `run_key(run)`: a run with
+  (`hashlib.sha256(cmd.strip(" \t\n").encode("utf-8", "surrogateescape")).hexdigest()`,
+  only shell whitespace, so the hash is of what the shell runs)
+  and `same_command(run, masked, sha)`, `same_run(first, second)` and
+  `run_key(run, index, commands)`: a run with
   `command_sha256` matches only on an equal, valid hash (`[0-9a-f]{64}`
   fullmatch, else never matches); a run without one falls back to masked
   text (AC03).
@@ -23,8 +25,9 @@ None.
   `done_verify_missing`.
 - Rejected: storing the raw command (leaks secrets); a new module (one
   caller file); hashing the masked text (does not fix the collision).
-- Risk: a failing hashless run from before the upgrade, inside the current
-  verify round, is its own group until verify is re-entered.
+- Grouping: a hashless run groups with the configured command of the same
+  masked text (AC03); each malformed-hash run is its own group, so it never
+  hides or replaces another run.
 
 ## Files to change
 

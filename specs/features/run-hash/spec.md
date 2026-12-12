@@ -110,6 +110,9 @@ uses the hash.
 - **Configured command:** the spec's front matter `test`, or the app's
   `test`, `check`, `lint` or `typecheck` in `.specone/config.toml`.
 - **Guard:** a rule that refuses a state change (CLI-WORKFLOW).
+- **Whitespace (AC01):** space, tab and newline, the characters a shell
+  splits words on. Other characters, such as a no-break space, stay part of
+  the hashed command, because the shell runs them as part of a word.
 
 ## Open questions
 

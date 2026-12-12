@@ -751,13 +751,22 @@ class ConfiguredDedupAC02Test(CompareCase):
         text = f'[[apps]]\nname = "app"\npath = "."\ntest = "{test}"\n'
         return text + (f'check = "{check}"\n' if check else "")
 
-    def test_RUN_HASH_AC02_same_masked_spec_and_app_tests_both_required(self) -> None:
+    def test_RUN_HASH_AC02_same_masked_spec_or_app_test_run_passes_done(self) -> None:
+        # F10/F11: done needs a passing verify run of a configured test command
+        # (one of them, CLI-WORKFLOW-AC03); the spec and app tests mask to the
+        # same text but differ, so a run of either one counts.
         config = self.app_config(self.APP_TEST)
         for only in (self.SPEC_TEST, self.APP_TEST):
             with self.subTest(only=only):
                 code, payload = self.done(self.SPEC_TEST, config, [verify(only, MASKED_TEST)])
-                self.assertEqual(code, 1, payload)
-                self.assertIn("done_verify_missing", self.codes(payload["refusals"]))
+                self.assertEqual(code, 0, payload)
+
+    def test_RUN_HASH_AC02_same_masked_run_matching_no_configured_hash_refused(self) -> None:
+        # A run with the same masked text whose hash is neither configured test's.
+        config = self.app_config(self.APP_TEST)
+        code, payload = self.done(self.SPEC_TEST, config, [verify(FORGED_TEST, MASKED_TEST)])
+        self.assertEqual(code, 1, payload)
+        self.assertIn("done_verify_missing", self.codes(payload["refusals"]))
 
     def test_RUN_HASH_AC02_both_spec_and_app_test_runs_pass_done(self) -> None:
         # Control: a passing run of each configured command.
