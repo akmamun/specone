@@ -129,3 +129,5 @@ no CLI behaviour and adds no dependency.
 - 2026-12-12: Created from the v0.21.0 plan (owner: "all fixes go into 21"),
   split from SKILL-WORDING after spec review.
 - 2026-12-12: Done (full lane); change note changes/2026-12-12-implementer-wording.md.
+- 2026-12-12: REPLAN-GUARD limits AC02 in effect (sensitive files, once per
+  file and a cap of three ask the owner); AC text unchanged.

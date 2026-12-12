@@ -72,3 +72,5 @@ Approved by the product owner with spec IMPLEMENTER-WORDING (D0034).
   as before.
 - Every agent's `maxTurns` is 80: the default `max_tool_calls` of 60 plus
   20, so an agent at its budget still has turns to return `"handoff"`.
+- REPLAN-GUARD: the automatic replan asks the owner instead for a sensitive
+  file, a file already in `## Auto-replans` in `design.md`, or a fourth one.
