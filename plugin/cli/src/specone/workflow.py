@@ -738,37 +738,69 @@ def verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]
     check = app_check(project, spec)
     if check is not None:
         return _check_problems(project, spec, runs, check)
-    configured = [masked for masked, _sha in configured_tests(project, spec)]
+    configured = configured_tests(project, spec)
     if not configured:  # D0051 A6
         return [NO_TEST_COMMAND]
-    latest: dict[str, dict[str, Any]] = {}
-    for item in runs:
-        latest[str(item.get("command"))] = item
-    problems: list[str] = []
-    failed = [command for command, item in latest.items() if not item.get("matched")]
-    if failed:
-        problems.append(f"the last verify run of {_named(failed)} failed")
+    problems = _failed_latest(runs)
     head = git(project.root, "rev-parse", "--verify", "-q", "HEAD")
     tests = [
         item
         for item in runs
-        if item.get("matched") and (not configured or item.get("command") in configured)
+        if item.get("matched") and any(same_command(item, m, s) for m, s in configured)
     ]
     if not tests:
-        message = "no passing verify run of the app's test command since entering verifying"
-        if configured:
-            message += f"; the verify run must use the configured test command {_named(configured)}"
-        problems.append(message)
+        named = _named([masked for masked, _sha in configured])
+        problems.append(
+            "no passing verify run of the app's test command since entering verifying"
+            f"; the verify run must use the configured test command {named}"
+        )
     elif (
         head
         and tests[-1].get("commit")
         and not unchanged_since(project, spec, tests[-1].get("commit"), head)
     ):
         problems.append("the last passing verify run is not at the current HEAD commit")
-    for command, _sha in _verify_commands(project, spec):
-        if not any(item.get("matched") and item.get("command") == command for item in runs):
+    linters = _verify_commands(project, spec)
+    for command, digest in linters:
+        if not any(item.get("matched") and same_command(item, command, digest) for item in runs):
             problems.append(f"no passing verify run of `{command}` since entering verifying")
+    if problems and _masked_mismatch(runs, configured + linters):
+        problems.append(MASKED_MISMATCH)
     return problems
+
+
+def _failed_latest(runs: list[dict[str, Any]]) -> list[str]:
+    """Reports the commands whose latest verify run failed, grouped by `run_key` (RUN-HASH-AC02).
+
+    Args:
+        runs: The verify runs to group, oldest first.
+
+    Returns:
+        One problem naming the failed commands' masked text, or none.
+    """
+    latest: dict[str, dict[str, Any]] = {}
+    for item in runs:
+        latest[run_key(item)] = item
+    names = (str(item.get("command")) for item in latest.values() if not item.get("matched"))
+    failed = list(dict.fromkeys(names))
+    return [f"the last verify run of {_named(failed)} failed"] if failed else []
+
+
+def _masked_mismatch(runs: list[dict[str, Any]], commands: list[tuple[str, str]]) -> bool:
+    """Tells whether a run has a command's masked text but not its hash (RUN-HASH-AC02).
+
+    Args:
+        runs: The recorded runs.
+        commands: `(masked, sha256)` pairs.
+
+    Returns:
+        True when some run would have matched by masked text alone.
+    """
+    return any(
+        item.get("command") == masked and not same_command(item, masked, digest)
+        for item in runs
+        for masked, digest in commands
+    )
 
 
 def _check_problems(
@@ -789,18 +821,13 @@ def _check_problems(
     Returns:
         One short text per missing item; empty when verify passed.
     """
-    masked = cast(str, secrets.mask_secret_values(check))
-    own = spec_test(spec)
-    counted = [masked] + ([cast(str, secrets.mask_secret_values(own))] if own else [])
-    latest: dict[str, dict[str, Any]] = {}
-    for item in runs:
-        if item.get("command") in counted:
-            latest[str(item.get("command"))] = item
-    problems: list[str] = []
-    failed = [command for command, item in latest.items() if not item.get("matched")]
-    if failed:
-        problems.append(f"the last verify run of {_named(failed)} failed")
-    passing = [item for item in runs if item.get("matched") and item.get("command") == masked]
+    masked, digest = _command_pairs([check])[0]
+    own = _command_pairs([spec_test(spec)])
+    counted = [(masked, digest), *own]
+    problems = _failed_latest(
+        [item for item in runs if any(same_command(item, m, s) for m, s in counted)]
+    )
+    passing = [item for item in runs if item.get("matched") and same_command(item, masked, digest)]
     head = git(project.root, "rev-parse", "--verify", "-q", "HEAD")
     if not passing:
         problems.append(
@@ -815,10 +842,12 @@ def _check_problems(
         problems.append(
             f"the last passing verify run of `{masked}` is not at the current HEAD commit"
         )
-    if own and counted[1] not in latest:
+    if own and not any(same_command(item, *own[0]) for item in runs):
         problems.append(
-            f"no verify run of the spec's `test` command `{counted[1]}` since entering verifying"
+            f"no verify run of the spec's `test` command `{own[0][0]}` since entering verifying"
         )
+    if problems and _masked_mismatch(runs, counted):
+        problems.append(MASKED_MISMATCH)
     return problems
 
 

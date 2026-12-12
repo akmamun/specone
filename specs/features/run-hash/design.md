@@ -65,7 +65,7 @@ Phase 2: compare
 - [x] 2.2 Write failing tests: a hashless run matches by masked text; a malformed hash never matches (covers: RUN-HASH-AC03)
 - [x] 2.3 Add `same_command` / `run_key` (hex check); `configured_tests` and `_verify_commands` return (masked, sha), deduplicated by hash (covers: RUN-HASH-AC02, RUN-HASH-AC03; reuse: configured_tests (plugin/cli/src/specone/workflow.py:476), hex fullmatch as in plugin/cli/src/specone/adopt.py:832)
 - [x] 2.4 Use them in `_red_green_guard`, `green_since_implementing`, `_run_notes` with the mismatch suffix (covers: RUN-HASH-AC02, RUN-HASH-AC03; reuse: plugin/cli/src/specone/workflow.py:929, workflow.py:898, workflow.py:1698)
-- [ ] 2.5 Use them in `verify_problems` and `_check_problems`; group latest by `run_key`; mismatch suffix (covers: RUN-HASH-AC02, RUN-HASH-AC03; reuse: plugin/cli/src/specone/workflow.py:629, workflow.py:692)
+- [x] 2.5 Use them in `verify_problems` and `_check_problems`; group latest by `run_key`; mismatch suffix (covers: RUN-HASH-AC02, RUN-HASH-AC03; reuse: plugin/cli/src/specone/workflow.py:629, workflow.py:692)
 
 Phase 3: specs
 - [ ] 3.1 Amend CLI-WORKFLOW-AC03/AC04/AC05, VERIFY-CHECK-AC03 and the NO-BEHAVIOR-CHANGE constraint text with History lines; the owner re-approves those three specs (covers: RUN-HASH-AC02; reuse: the dated History line format (specs/features/no-behavior-change/spec.md:132))
