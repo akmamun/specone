@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
+import math
 import re
 import statistics
 from collections.abc import Sequence
@@ -22,6 +23,7 @@ from typing import Any, cast
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command, global_flags
 from specone.findings import SEVERITIES, STATUSES, load_findings
 from specone.project import Project
+from specone.secrets import read_text_bounded
 from specone.spec import Spec, load_specs, relative
 from specone.state import (
     StateData,
@@ -76,7 +78,7 @@ def load_metrics(project: Project, spec_id: str) -> dict[str, Any]:
     path = metrics_path(project, spec_id)
     rel = relative(path, project.root)
     try:
-        text = path.read_text(encoding="utf-8")
+        text = read_text_bounded(path)
     except FileNotFoundError:
         return {
             "schema": SCHEMA,
@@ -89,7 +91,7 @@ def load_metrics(project: Project, spec_id: str) -> dict[str, Any]:
         raise SpeconeError(f"metrics file {rel}: cannot read it: {err}") from err
     try:
         data = json.loads(text)
-    except json.JSONDecodeError as err:
+    except (json.JSONDecodeError, RecursionError) as err:
         raise SpeconeError(f"metrics file {rel}: not valid JSON: {err}") from err
     if not isinstance(data, dict) or not isinstance(data.get("entries"), list):
         raise SpeconeError(f"metrics file {rel}: not a metrics document")
@@ -294,6 +296,44 @@ def _stat(values: Sequence[float | None]) -> dict[str, float | None]:
     return {"median": statistics.median(known), "min": min(known), "max": max(known)}
 
 
+STAT_FIELDS = ("tokens", "agent_runs", "build_seconds", "verify_rounds_total")
+
+
+def _waived(summary: dict[str, Any]) -> Any:
+    """Reads `findings.by_status.waived` of a stored summary.
+
+    Args:
+        summary: The stored summary.
+
+    Returns:
+        The value; None when a level is missing or not an object.
+    """
+    findings = summary.get("findings")
+    by_status = findings.get("by_status") if isinstance(findings, dict) else None
+    return by_status.get("waived") if isinstance(by_status, dict) else None
+
+
+def _bad_stat(summary: dict[str, Any]) -> str | None:
+    """Finds a statistic of a stored summary that is not a finite number or null.
+
+    Args:
+        summary: The stored summary.
+
+    Returns:
+        The first bad field name; None when every statistic is valid.
+    """
+    values = {name: summary.get(name) for name in STAT_FIELDS}
+    values["findings.by_status.waived"] = _waived(summary)
+    for name, value in values.items():
+        if value is None:
+            continue
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return name
+        if not math.isfinite(value):
+            return name
+    return None
+
+
 def _lane_stats(summaries: Sequence[dict[str, Any]]) -> dict[str, Any]:
     """Builds one lane of `specone.metrics-summary/1` (METRICS-BASELINE-AC03).
 
@@ -303,12 +343,6 @@ def _lane_stats(summaries: Sequence[dict[str, Any]]) -> dict[str, Any]:
     Returns:
         The counts and `{median, min, max}` per statistic.
     """
-
-    def waived(summary: dict[str, Any]) -> int | None:
-        findings = summary.get("findings")
-        by_status = findings.get("by_status") if isinstance(findings, dict) else None
-        return by_status.get("waived") if isinstance(by_status, dict) else None
-
     return {
         "specs": len(summaries),
         "with_tokens": sum(1 for s in summaries if s.get("tokens") is not None),
@@ -316,7 +350,7 @@ def _lane_stats(summaries: Sequence[dict[str, Any]]) -> dict[str, Any]:
         "agent_runs": _stat([s.get("agent_runs") for s in summaries]),
         "build_seconds": _stat([s.get("build_seconds") for s in summaries]),
         "verify_rounds_total": _stat([s.get("verify_rounds_total") for s in summaries]),
-        "findings": {"by_status": {"waived": _stat([waived(s) for s in summaries])}},
+        "findings": {"by_status": {"waived": _stat([_waived(s) for s in summaries])}},
     }
 
 
@@ -346,6 +380,12 @@ def project_summary(project: Project) -> Result:
             unreadable.append({"id": spec.id, "message": str(err)})
             continue
         if isinstance(summary, dict):
+            bad = _bad_stat(summary)
+            if bad is not None:
+                rel = relative(metrics_path(project, spec.id), project.root)
+                message = f"metrics file {rel}: summary field {bad} is not a number or null"
+                unreadable.append({"id": spec.id, "message": message})
+                continue
             lanes[state["lane"]].append(summary)
         else:
             missing.append(spec.id)

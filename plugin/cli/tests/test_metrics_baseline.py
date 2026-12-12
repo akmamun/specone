@@ -817,7 +817,7 @@ class AcrossSpecsAC03Test(BaselineCase):
         self.assertNotIn("NaN", out)
         self.assertNotIn("Infinity", out)
         try:
-            payload = json.loads(out)
+            payload: dict[str, Any] = json.loads(out)
         except json.JSONDecodeError:
             self.fail(f"stdout is not strict JSON: {output}")
         self.assertIsInstance(payload, dict, output)
