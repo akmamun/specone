@@ -102,6 +102,9 @@ so agents reuse one pattern instead of copying a second way.
   something (for example an empty `--show-prefix` is the repository root,
   and `-z` listings) keep `secrets.git`; the AC02 source test lists them by
   name (`KEPT_ON_RAW_GIT`), so a new hand-decoded call still fails it.
+- `head_file` returns None for any path with a `..` part, also one that stays
+  inside the head (stricter than the old checks; paths come from git trees,
+  which have no `..` part, so no visible change).
 - Changes no approved AC.
 
 ## Glossary

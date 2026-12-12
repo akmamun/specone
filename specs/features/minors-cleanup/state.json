@@ -116,7 +116,29 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T13:57:34Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-12T13:59:26Z",
+      "by": "specone",
+      "note": "review fixes: two context.py text reads use git_text; context test compares a git-derived value; head_file .. note in Constraints",
+      "rework": true,
+      "forced": false
     }
   ],
-  "branch_base": "c1335f1ac36dfec2ded0e16486982bfb08c929b8"
+  "branch_base": "c1335f1ac36dfec2ded0e16486982bfb08c929b8",
+  "last_review": {
+    "commit": "041fe331266fe7750c5c91d5a0d11c80468a0f21",
+    "at": "2026-12-12T13:59:26Z"
+  }
 }

@@ -145,17 +145,29 @@ def _is_git_call(node: ast.AST) -> bool:
     )
 
 
-def _git_source(node: ast.AST, names: set[str]) -> bool:
-    """True when `node` is git output: a git call, `git(...) or b""`, or a name bound to one."""
+def _git_source(node: ast.AST, names: dict[str, ast.Call]) -> ast.Call | None:
+    """The git call `node` holds: a git call, `git(...) or b""`, or a name bound to one."""
     if _is_git_call(node):
-        return True
+        assert isinstance(node, ast.Call)
+        return node
     if isinstance(node, ast.BoolOp) and isinstance(node.op, ast.Or):
         return _git_source(node.values[0], names)
-    return isinstance(node, ast.Name) and node.id in names
+    if isinstance(node, ast.Name):
+        return names.get(node.id)
+    return None
 
 
-def _decoded_git_text(func: ast.FunctionDef | ast.AsyncFunctionDef) -> list[int]:
-    """Lines in `func` (not its nested functions) that decode and strip git output."""
+def _git_args(call: ast.Call) -> str:
+    """The literal git arguments of `call`, for example `rev-parse --show-prefix`."""
+    return " ".join(
+        arg.value
+        for arg in call.args
+        if isinstance(arg, ast.Constant) and isinstance(arg.value, str)
+    )
+
+
+def _decoded_git_text(func: ast.FunctionDef | ast.AsyncFunctionDef) -> list[tuple[int, str]]:
+    """(line, git arguments) in `func` (not nested functions) that decode and strip git output."""
     own: list[ast.AST] = []
     todo: list[ast.AST] = list(func.body)
     while todo:
@@ -163,14 +175,15 @@ def _decoded_git_text(func: ast.FunctionDef | ast.AsyncFunctionDef) -> list[int]
         own.append(node)
         if not isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda):
             todo.extend(ast.iter_child_nodes(node))
-    names = {
-        target.id
-        for node in own
-        if isinstance(node, ast.Assign) and _is_git_call(node.value)
-        for target in node.targets
-        if isinstance(target, ast.Name)
-    }
-    lines = []
+    # Each name bound to a git call, with every binding line: a name read at
+    # line N holds the call of its latest binding before N.
+    bindings: dict[str, list[tuple[int, ast.Call]]] = {}
+    for node in own:
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Call):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    bindings.setdefault(target.id, []).append((node.lineno, node.value))
+    found = []
     for node in own:
         # `<decoded>.strip()`: text, not a parsed `-z` listing.
         if not (isinstance(node, ast.Attribute) and node.attr == "strip"):
@@ -185,33 +198,46 @@ def _decoded_git_text(func: ast.FunctionDef | ast.AsyncFunctionDef) -> list[int]
             source = fn.value
         else:
             continue
-        if _git_source(source, names):
-            lines.append(node.lineno)
-    return lines
+        names = {
+            name: max(
+                ((line, call) for line, call in found_at if line <= node.lineno),
+                default=(0, None),
+                key=lambda item: item[0],
+            )[1]
+            for name, found_at in bindings.items()
+        }
+        git_call = _git_source(source, {k: v for k, v in names.items() if v and _is_git_call(v)})
+        if git_call is not None:
+            found.append((node.lineno, _git_args(git_call)))
+    return found
 
 
 # Text reads the design keeps on the raw runner (its file list names only
-# approve.py:766 and :935, branch.py, map.py, tools.py and workflow.py): for
-# example an empty `--show-prefix` means the repository root, so `git_text`'s
-# None would change behaviour. Each entry is `module:function`.
+# approve.py:766 and :935, branch.py, map.py, tools.py and workflow.py): an
+# empty `--show-prefix` means the repository root, so `git_text`'s None would
+# change behaviour. The list is per git call, not per function: other text
+# reads in these functions (`rev-parse -q --verify`, `--show-toplevel`) must
+# use `git_text`. Each entry is `module:function: <git arguments>`.
 KEPT_ON_RAW_GIT = {
-    "context.py:changed_files",
-    "context.py:secret_renames",
-    "context.py:_secret_copies",
-    "context.py:uncommitted_files",
+    "context.py:changed_files: rev-parse --show-prefix",
+    "context.py:secret_renames: rev-parse --show-prefix",
+    "context.py:_secret_copies: rev-parse --show-prefix",
+    "context.py:uncommitted_files: rev-parse --show-prefix",
 }
+GIT_TEXT = "secrets.py:git_text: "
+"""The helper itself: `git(root, *args)` has no literal arguments."""
 
 
 def _scan() -> dict[str, list[int]]:
-    """Maps `module:function` to the lines that decode and strip git output."""
+    """Maps `module:function: <git arguments>` to the lines that decode and strip git output."""
     found: dict[str, list[int]] = {}
     for path in sorted(SRC.rglob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"), str(path))
         for node in ast.walk(tree):
             if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
-                lines = _decoded_git_text(node)
-                if lines:
-                    found[f"{path.relative_to(SRC).as_posix()}:{node.name}"] = lines
+                for line, args in _decoded_git_text(node):
+                    key = f"{path.relative_to(SRC).as_posix()}:{node.name}: {args}"
+                    found.setdefault(key, []).append(line)
     return found
 
 
@@ -241,15 +267,16 @@ class OneTextGitHelperAC02Test(unittest.TestCase):
 
     def test_MINORS_CLEANUP_AC02_no_other_decoded_git_text(self) -> None:
         # MINORS-CLEANUP-AC02: outside `secrets.git_text`, no function decodes and
-        # strips git output (the source test). `-z` listings are parsed, not text.
+        # strips git output (the source test), checked per git call. `-z`
+        # listings are parsed, not text.
         found = _scan()
-        self.assertIn("secrets.py:git_text", found, "the scan no longer sees git_text")
+        self.assertIn(GIT_TEXT, found, "the scan no longer sees git_text")
         stale = sorted(KEPT_ON_RAW_GIT - set(found))
         self.assertEqual(stale, [], "allow-list entries that no longer decode git text")
         extra = {
             name: lines
             for name, lines in found.items()
-            if name != "secrets.py:git_text" and name not in KEPT_ON_RAW_GIT
+            if name != GIT_TEXT and name not in KEPT_ON_RAW_GIT
         }
         self.assertEqual(extra, {}, "decode git output with secrets.git_text instead")
 
@@ -282,14 +309,32 @@ class DetachedAndOutsideGitAC02Test(GuardHelpers):
 
     def test_MINORS_CLEANUP_AC02_context_same(self) -> None:
         # MINORS-CLEANUP-AC02: `context` works the same on a detached HEAD and outside git.
-        for label, root, _head in self.each():
+        # The git-derived field: `changed_files` from `specone handoff` (the
+        # context module's git read; `context --json` then names the handoff).
+        cases = [("normal checkout", self.git_ready(), None), *self.each()]
+        payloads: dict[str, dict[str, Any]] = {}
+        changed: dict[str, list[str] | None] = {}
+        for label, root, _head in cases:
             with self.subTest(label):
                 write_state(root, SPEC, state="implementing", history=path_to("implementing"))
+                (root / "new.txt").write_text("x\n", encoding="utf-8")
+                code, handoff = self.cli(root, "handoff", SPEC, "--note", "n")
+                self.assertEqual(code, 0, handoff)
+                changed[label] = handoff["changed_files"]
                 code, payload = self.cli(root, "context", SPEC, "--task", "1.1")
                 self.assertEqual(code, 0, payload)
                 self.assertIs(payload["ok"], True)
                 self.assertEqual(payload["id"], SPEC)
                 self.assertEqual(payload["state"]["state"], "implementing")
+                payloads[label] = payload
+        self.assertEqual(changed, EXPECTED_CHANGED)
+        self.assertEqual(payloads["detached HEAD"], payloads["normal checkout"])
+        # Outside git the fixture differs (its app and file sizes), so compare
+        # the fields git could change: the keys, warnings, handoff and state.
+        for field in ("warnings", "handoff", "state"):
+            with self.subTest(field=field):
+                self.assertEqual(payloads["outside git"][field], payloads["normal checkout"][field])
+        self.assertEqual(sorted(payloads["outside git"]), sorted(payloads["normal checkout"]))
 
     def test_MINORS_CLEANUP_AC02_testrun_commit_same(self) -> None:
         # MINORS-CLEANUP-AC02: a run records HEAD when detached, and None outside git.
@@ -349,6 +394,13 @@ EXPECTED_DONE: dict[str, tuple[int, list[str]]] = {
     "outside git": (1, ["done_verify_missing"]),
 }
 """`done` before this spec: exit code and refusal codes."""
+
+EXPECTED_CHANGED: dict[str, list[str] | None] = {
+    "normal checkout": ["new.txt"],
+    "detached HEAD": ["new.txt"],
+    "outside git": None,
+}
+"""`handoff` changed files before this spec, with one untracked file."""
 
 
 if __name__ == "__main__":
