@@ -133,9 +133,12 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 6. **Write `design.md`** next to `spec.md`. For a revision, edit the file
    in place and change only what the reason needs; keep checked tasks
    checked and keep task numbers. When the reason came from an automatic
-   replan, also add `- <file>` (the path from the repository root, no
-   leading `./`) under `## Auto-replans` in `design.md`; a replan the
-   owner approved after a question adds no line.
+   replan, add exactly the one file named before the first colon to Files
+   to change and nothing else from the reason, and add `- <file>` (the
+   path from the repository root, no leading `./`) under `## Auto-replans`
+   in `design.md`; create the heading at the end of `design.md` when it is
+   missing. A reason starting `owner approved:` adds the file and no line;
+   a replan the owner approved after a question adds no line.
    Then run `specone validate <ID> --json`: fix each `plan_source_missing`
    (a `reuse:` citation that does not exist) with the real `file:line` or
    `new pattern: <why>`, at most 3 tries, then ask the user (CLI-KNOWLEDGE-AC05).
