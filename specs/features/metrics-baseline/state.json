@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "METRICS-BASELINE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -269,11 +269,20 @@
       "note": "spec sync: a non-object stored summary is unreadable (owner)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T12:34:27Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "0aab2ba7361eae546d16a244a1e88feab4fa6ab0",
   "last_review": {
-    "commit": "3544602cb0e66a9e35794701dd0aa0c6358ee525",
-    "at": "2026-12-12T12:15:58Z"
+    "commit": "cb797c1ac3660422a07622ea697db0203978f34e",
+    "at": "2026-12-12T12:34:58Z"
   }
 }

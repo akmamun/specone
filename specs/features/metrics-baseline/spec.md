@@ -141,3 +141,4 @@ on single runs.
 
 - 2026-12-12: Created from the v0.21.0 plan (owner: "all fixes go into 21").
 - 2026-12-12: Constraints: build_seconds null on an unparsable time; summary values must be finite numbers of 0 or more, else the spec is listed in `unreadable` (review fixes).
+- 2026-12-12: Verify spec sync (owner): Constraints for the bounded reader on every state/metrics read, a non-object summary listed as unreadable, and unloadable spec.md files left out.
