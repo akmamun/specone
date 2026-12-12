@@ -538,23 +538,26 @@ def same_command(run: dict[str, Any], masked: str, sha: str) -> bool:
     return run.get("command") == masked
 
 
-def run_key(run: dict[str, Any]) -> str:
+def run_key(run: dict[str, Any], index: int, commands: list[tuple[str, str]]) -> str:
     """Returns the key that groups runs of the same command (RUN-HASH-AC02, RUN-HASH-AC03).
 
     Args:
         run: The recorded run.
+        index: The run's position, which keys a malformed hash alone.
+        commands: The configured `(masked, sha256)` pairs.
 
     Returns:
-        The valid hash; `masked:<text>` for a run without a hash; and
-        `invalid:<value>:<text>` for a malformed hash, which never shares a
-        key with a valid hash or a hashless run.
+        The valid hash; for a run without a hash, the hash of the first
+        configured command with its masked text, else `masked:<text>`; and
+        `invalid:<index>` for a malformed hash, which never shares a key.
     """
     if "command_sha256" not in run:
-        return f"masked:{run.get('command')}"
+        text = run.get("command")
+        return next((sha for masked, sha in commands if masked == text), f"masked:{text}")
     recorded = run["command_sha256"]
     if _valid_sha(recorded):
         return cast(str, recorded)
-    return f"invalid:{recorded!r}:{run.get('command')}"
+    return f"invalid:{index}"
 
 
 def same_run(first: dict[str, Any], second: dict[str, Any]) -> bool:
@@ -741,7 +744,8 @@ def verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]
     configured = configured_tests(project, spec)
     if not configured:  # D0051 A6
         return [NO_TEST_COMMAND]
-    problems = _failed_latest(runs)
+    linters = _verify_commands(project, spec)
+    problems = _failed_latest(runs, configured + linters)
     head = git(project.root, "rev-parse", "--verify", "-q", "HEAD")
     tests = [
         item
@@ -760,7 +764,18 @@ def verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]
         and not unchanged_since(project, spec, tests[-1].get("commit"), head)
     ):
         problems.append("the last passing verify run is not at the current HEAD commit")
-    linters = _verify_commands(project, spec)
+    shared = [masked for masked, _sha in configured]
+    unproven = [  # RUN-HASH-AC02: commands with the same masked text are each required
+        masked
+        for masked, digest in configured
+        if shared.count(masked) > 1
+        and not any(item.get("matched") and same_command(item, masked, digest) for item in runs)
+    ]
+    for masked in dict.fromkeys(unproven):
+        problems.append(
+            f"each configured test command `{masked}` needs a passing verify run "
+            "since entering verifying"
+        )
     for command, digest in linters:
         if not any(item.get("matched") and same_command(item, command, digest) for item in runs):
             problems.append(f"no passing verify run of `{command}` since entering verifying")
@@ -769,18 +784,19 @@ def verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]
     return problems
 
 
-def _failed_latest(runs: list[dict[str, Any]]) -> list[str]:
+def _failed_latest(runs: list[dict[str, Any]], commands: list[tuple[str, str]]) -> list[str]:
     """Reports the commands whose latest verify run failed, grouped by `run_key` (RUN-HASH-AC02).
 
     Args:
         runs: The verify runs to group, oldest first.
+        commands: The configured `(masked, sha256)` pairs.
 
     Returns:
         One problem naming the failed commands' masked text, or none.
     """
     latest: dict[str, dict[str, Any]] = {}
-    for item in runs:
-        latest[run_key(item)] = item
+    for index, item in enumerate(runs):
+        latest[run_key(item, index, commands)] = item
     names = (str(item.get("command")) for item in latest.values() if not item.get("matched"))
     failed = list(dict.fromkeys(names))
     return [f"the last verify run of {_named(failed)} failed"] if failed else []
@@ -825,7 +841,7 @@ def _check_problems(
     own = _command_pairs([spec_test(spec)])
     counted = [(masked, digest), *own]
     problems = _failed_latest(
-        [item for item in runs if any(same_command(item, m, s) for m, s in counted)]
+        [item for item in runs if any(same_command(item, m, s) for m, s in counted)], counted
     )
     passing = [item for item in runs if item.get("matched") and same_command(item, masked, digest)]
     head = git(project.root, "rev-parse", "--verify", "-q", "HEAD")
@@ -1069,8 +1085,9 @@ def _red_green_guard(move: Move) -> list[Refusal]:
                 continue
             reds.append(item)
         elif item.get("phase") == "green" and reds:
-            if any(same_run(item, red) for red in reds) or any(
-                same_command(item, m, s) for m, s in configured
+            hashed = _valid_sha(item.get("command_sha256"))
+            if any(same_command(item, m, s) for m, s in configured) or (
+                not (configured and hashed) and any(same_run(item, red) for red in reds)
             ):
                 return []
             green_other = True
@@ -1953,9 +1970,11 @@ def _heavy(folder: str) -> bool:
 def command_sha256(command: str) -> str:
     """Returns the sha256 hex digest of the stripped raw command (RUN-HASH-AC01).
 
-    `surrogateescape` keeps undecodable bytes from the shell hashable.
+    Only space, tab and newline are stripped: other characters Python counts
+    as whitespace are part of the command the shell runs. `surrogateescape`
+    keeps undecodable bytes from the shell hashable.
     """
-    return hashlib.sha256(command.strip().encode("utf-8", "surrogateescape")).hexdigest()
+    return hashlib.sha256(command.strip(" \t\n").encode("utf-8", "surrogateescape")).hexdigest()
 
 
 def run_testrun(args: argparse.Namespace, project: Project) -> Result:
