@@ -382,9 +382,11 @@ def project_summary(project: Project) -> Result:
             if state["state"] != "done":
                 continue
             summary = load_metrics(project, spec.id).get("summary")
+            rel = relative(metrics_path(project, spec.id), project.root)
+            if summary is not None and not isinstance(summary, dict):
+                raise SpeconeError(f"metrics file {rel}: summary field is not an object")
             bad = _bad_stat(summary) if isinstance(summary, dict) else None
             if bad is not None:
-                rel = relative(metrics_path(project, spec.id), project.root)
                 raise SpeconeError(
                     f"metrics file {rel}: summary field {bad} is not a number of 0 or more "
                     "within range, or null"
