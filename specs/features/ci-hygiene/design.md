@@ -69,7 +69,7 @@ Phase 1: docs-only detection (AC01-AC03)
 
 Phase 2: evals lint (AC04)
 - [x] 2.1 Write failing tests: Makefile lint and format each run RUFF_EVALS with --select E,F, the CLI config and both exclusions (covers: CI-HYGIENE-AC04)
-- [ ] 2.2 Add RUFF_EVALS to Makefile lint and format (covers: CI-HYGIENE-AC04; reuse: RUFF_SCRIPTS (Makefile:26))
+- [x] 2.2 Add RUFF_EVALS to Makefile lint and format (covers: CI-HYGIENE-AC04; reuse: RUFF_SCRIPTS (Makefile:26))
 - [ ] 2.3 Run make format and make lint; fix the remaining E/F errors in evals/ until both exit 0 (covers: CI-HYGIENE-AC04; new pattern: lint-only fixes, no behavior change in evals/)
 
 Phase 3: versions and examples (AC05, AC06)
