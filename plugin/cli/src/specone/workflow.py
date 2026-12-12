@@ -798,12 +798,14 @@ def _masked_mismatch(runs: list[dict[str, Any]], commands: list[tuple[str, str]]
         commands: `(masked, sha256)` pairs.
 
     Returns:
-        True when some run would have matched by masked text alone.
+        True when some run has a command's masked text and matches no
+        command.
     """
+    masked_texts = {masked for masked, _digest in commands}
     return any(
-        item.get("command") == masked and not same_command(item, masked, digest)
+        item.get("command") in masked_texts
+        and not any(same_command(item, m, s) for m, s in commands)
         for item in runs
-        for masked, digest in commands
     )
 
 

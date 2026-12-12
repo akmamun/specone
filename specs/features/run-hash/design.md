@@ -76,4 +76,4 @@ Phase 3: specs
 
 Phase 4: spec sync (reopen, owner-approved 2026-12-12)
 - [x] 4.1 Write failing tests: the `--no-behavior-change` refusal (`green_missing`) adds the mismatch message for a green run with a configured test's masked text and another hash; the done guard adds the message only for a run that matches no configured command (two configured commands sharing masked text) (covers: RUN-HASH-AC02)
-- [ ] 4.2 Add the message to `green_missing` (state.py) and make `_masked_mismatch` skip runs that match any configured command (covers: RUN-HASH-AC02; reuse: `MASKED_MISMATCH` and `same_command` (plugin/cli/src/specone/workflow.py:520))
+- [x] 4.2 Add the message to `green_missing` (state.py) and make `_masked_mismatch` skip runs that match any configured command (covers: RUN-HASH-AC02; reuse: `MASKED_MISMATCH` and `same_command` (plugin/cli/src/specone/workflow.py:520))
