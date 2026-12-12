@@ -56,13 +56,13 @@ None.
 ## Tasks
 
 Phase 1: record
-- [ ] 1.1 Write failing tests: testrun stores 64-hex `command_sha256` of the stripped raw command, `command` stays masked, field valid in all six schemas and listed in docs/cli-json.md (covers: RUN-HASH-AC01)
-- [ ] 1.2 Add `command_sha256` helper; store it in the `run_testrun` record (covers: RUN-HASH-AC01; reuse: record dict (plugin/cli/src/specone/workflow.py:1878), sha256 hexdigest as in plugin/cli/src/specone/adopt.py:1266)
+- [x] 1.1 Write failing tests: testrun stores 64-hex `command_sha256` of the stripped raw command, `command` stays masked, field valid in all six schemas and listed in docs/cli-json.md (covers: RUN-HASH-AC01)
+- [x] 1.2 Add `command_sha256` helper; store it in the `run_testrun` record (covers: RUN-HASH-AC01; reuse: record dict (plugin/cli/src/specone/workflow.py:1878), sha256 hexdigest as in plugin/cli/src/specone/adopt.py:1266)
 - [ ] 1.3 Add the optional field to the six schemas and docs/cli-json.md (covers: RUN-HASH-AC01; reuse: the optional `output_tail` string property (docs/schemas/testrun-1.schema.json:63))
 
 Phase 2: compare
-- [ ] 2.1 Write failing tests: masked collision (`TOKEN=x;true;# pytest`) refused for red/green, the --no-behavior-change green check, done with and without `check`, and the note; grouping by hash; refusal message suffix (covers: RUN-HASH-AC02)
-- [ ] 2.2 Write failing tests: a hashless run matches by masked text; a malformed hash never matches (covers: RUN-HASH-AC03)
+- [x] 2.1 Write failing tests: masked collision (`TOKEN=x;true;# pytest`) refused for red/green, the --no-behavior-change green check, done with and without `check`, and the note; grouping by hash; refusal message suffix (covers: RUN-HASH-AC02)
+- [x] 2.2 Write failing tests: a hashless run matches by masked text; a malformed hash never matches (covers: RUN-HASH-AC03)
 - [ ] 2.3 Add `same_command` / `run_key` (hex check); `configured_tests` and `_verify_commands` return (masked, sha), deduplicated by hash (covers: RUN-HASH-AC02, RUN-HASH-AC03; reuse: configured_tests (plugin/cli/src/specone/workflow.py:476), hex fullmatch as in plugin/cli/src/specone/adopt.py:832)
 - [ ] 2.4 Use them in `_red_green_guard`, `green_since_implementing`, `_run_notes` with the mismatch suffix (covers: RUN-HASH-AC02, RUN-HASH-AC03; reuse: plugin/cli/src/specone/workflow.py:929, workflow.py:898, workflow.py:1698)
 - [ ] 2.5 Use them in `verify_problems` and `_check_problems`; group latest by `run_key`; mismatch suffix (covers: RUN-HASH-AC02, RUN-HASH-AC03; reuse: plugin/cli/src/specone/workflow.py:629, workflow.py:692)

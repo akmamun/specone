@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import getpass
+import hashlib
 import os
 import re
 import signal
@@ -1831,6 +1832,14 @@ def _heavy(folder: str) -> bool:
     return folder.rstrip("/").rsplit("/", 1)[-1] in HEAVY_FOLDERS
 
 
+def command_sha256(command: str) -> str:
+    """Returns the sha256 hex digest of the stripped raw command (RUN-HASH-AC01).
+
+    `surrogateescape` keeps undecodable bytes from the shell hashable.
+    """
+    return hashlib.sha256(command.strip().encode("utf-8", "surrogateescape")).hexdigest()
+
+
 def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     """Runs `specone testrun` (AC04).
 
@@ -1878,6 +1887,7 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     record: dict[str, Any] = {
         "phase": phase,
         "command": secrets.mask_secret_values(command),
+        "command_sha256": command_sha256(command),  # RUN-HASH-AC01
         "cwd": relative(cwd, project.root),
         "exit_code": exit_code,
         "timed_out": timed_out,

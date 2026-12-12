@@ -24,7 +24,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=RUN-HASH",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e58bc132983b8d8d96e924b8c0167c7284137962",
+      "dirty": false,
+      "duration_s": 4.407,
+      "started_at": "2026-12-12T08:43:32Z",
+      "output_tail": "and_sha256' not found in {'phase': {'enum': ['red', 'green', 'verify']}, 'command': {'type': 'string'}, 'cwd': {'type': 'string'}, 'exit_code': {'type': ['integer', 'null']}, 'timed_out': {'type': 'boolean'}, 'matched': {'type': 'boolean'}, 'commit': {'type': ['string', 'null']}, 'dirty': {'type': ['boolean', 'null']}, 'duration_s': {'type': 'number', 'minimum': 0}, 'started_at': {'type': 'string'}, 'output_tail': {'type': 'string'}, 'move_index': {'type': 'integer', 'minimum': 0}, 'collection_error': {'type': 'boolean'}, 'ignored_loaders': {'description': 'Git-ignored files a test runner loads (HARDENING-AC02).', 'type': 'array', 'items': {'type': 'string'}}} : state-1: run has no command_sha256 property\n\n======================================================================\nFAIL: test_RUN_HASH_AC01_six_schemas_accept_hash_as_optional_string (tests.test_run_hash.SchemaAC01Test.test_RUN_HASH_AC01_six_schemas_accept_hash_as_optional_string) (schema='state-list-1')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_run_hash.py\", line 161, in test_RUN_HASH_AC01_six_schemas_accept_hash_as_optional_string\n    self.assertIn(\n    ~~~~~~~~~~~~~^\n        \"command_sha256\",\n        ^^^^^^^^^^^^^^^^^\n        schema.get(\"properties\", {}),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        f\"{name}: run has no command_sha256 property\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: 'command_sha256' not found in {'phase': {'enum': ['red', 'green', 'verify']}, 'command': {'type': 'string'}, 'cwd': {'type': 'string'}, 'exit_code': {'type': ['integer', 'null']}, 'timed_out': {'type': 'boolean'}, 'matched': {'type': 'boolean'}, 'commit': {'type': ['string', 'null']}, 'dirty': {'type': ['boolean', 'null']}, 'duration_s': {'type': 'number', 'minimum': 0}, 'started_at': {'type': 'string'}, 'output_tail': {'type': 'string'}, 'move_index': {'type': 'integer', 'minimum': 0}, 'collection_error': {'type': 'boolean'}, 'ignored_loaders': {'description': 'Git-ignored files a test runner loads (HARDENING-AC02).', 'type': 'array', 'items': {'type': 'string'}}} : state-list-1: run has no command_sha256 property\n\n======================================================================\nFAIL: test_RUN_HASH_AC01_six_schemas_accept_hash_as_optional_string (tests.test_run_hash.SchemaAC01Test.test_RUN_HASH_AC01_six_schemas_accept_hash_as_optional_string) (schema='move-1')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_run_hash.py\", line 161, in test_RUN_HASH_AC01_six_schemas_accept_hash_as_optional_string\n    self.assertIn(\n    ~~~~~~~~~~~~~^\n        \"command_sha256\",\n        ^^^^^^^^^^^^^^^^^\n        schema.get(\"properties\", {}),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        f\"{name}: run has no command_sha256 property\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: 'command_sha256' not found in {'phase': {'enum': ['red', 'green', 'verify']}, 'command': {'type': 'string'}, 'cwd': {'type': 'string'}, 'exit_code': {'type': ['integer', 'null']}, 'timed_out': {'type': 'boolean'}, 'matched': {'type': 'boolean'}, 'commit': {'type': ['string', 'null']}, 'dirty': {'type': ['boolean', 'null']}, 'duration_s': {'type': 'number', 'minimum': 0}, 'started_at': {'type': 'string'}, 'output_tail': {'type': 'string'}, 'move_index': {'type': 'integer', 'minimum': 0}, 'collection_error': {'type': 'boolean'}, 'ignored_loaders': {'description': 'Git-ignored files a test runner loads (HARDENING-AC02).', 'type': 'array', 'items': {'type': 'string'}}} : move-1: run has no command_sha256 property\n\n----------------------------------------------------------------------\nRan 33 tests in 3.998s\n\nFAILED (failures=65)\nFAILED: 1 of 1 modules failed (1 modules, 33 tests, 10 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
