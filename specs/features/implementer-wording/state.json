@@ -103,7 +103,29 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T12:56:07Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-12T12:57:54Z",
+      "by": "specone",
+      "note": "review fix: AC02 test asserts ask-nothing and the without-file case (test only)",
+      "rework": true,
+      "forced": false
     }
   ],
-  "branch_base": "0aab2ba7361eae546d16a244a1e88feab4fa6ab0"
+  "branch_base": "0aab2ba7361eae546d16a244a1e88feab4fa6ab0",
+  "last_review": {
+    "commit": "4ed2ba6ad548d8921455f79384a9f7ac31808a89",
+    "at": "2026-12-12T12:57:53Z"
+  }
 }

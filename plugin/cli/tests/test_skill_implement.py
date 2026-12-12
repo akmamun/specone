@@ -1247,6 +1247,16 @@ class ImplementerWordingTextTest(unittest.TestCase):
                 self.assertRegex(
                     results, r"\b(second|again)\b", "a repeat `blocked` is not covered"
                 )
+                self.assertRegex(
+                    results,
+                    r"\basks? nothing\b",
+                    "the full-lane `blocked` with `file` does not ask nothing",
+                )
+                self.assertRegex(
+                    results,
+                    r"without `file`.{0,200}\bask\b",
+                    "a `blocked` without `file` is not asked",
+                )
 
     def test_IMPLEMENTER_WORDING_AC03_blocked_with_pattern(self) -> None:
         # IMPLEMENTER-WORDING-AC03: a patterns entry that covers the need but
