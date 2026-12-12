@@ -75,5 +75,5 @@ Phase 2: text
 - [x] 2.5 done/SKILL.md step 0: open-majors check after `specone next` (covers: SKILL-WORDING-AC04; reuse: the fix-blockers bullet (plugin/skills/done/SKILL.md:80))
 - [x] 2.6 spec-reviewer.md: Requirements-covered check; a missing AC is a finding with `ac: null` and check `scope` (covers: SKILL-WORDING-AC05; new pattern: wording only)
 - [x] 2.7 History lines in skill-done and skill-spec-review spec.md (covers: SKILL-WORDING-AC04, SKILL-WORDING-AC05; reuse: dated History line (specs/features/no-behavior-change/spec.md:132))
-- [ ] 2.8 `make skills` (covers: SKILL-WORDING-AC01, SKILL-WORDING-AC02, SKILL-WORDING-AC03, SKILL-WORDING-AC04, SKILL-WORDING-AC05; reuse: generator (Makefile:79))
+- [x] 2.8 `make skills` (covers: SKILL-WORDING-AC01, SKILL-WORDING-AC02, SKILL-WORDING-AC03, SKILL-WORDING-AC04, SKILL-WORDING-AC05; reuse: generator (Makefile:79))
 - [ ] 2.9 Run test_skill_trim.py and the full tests; shorten new text if over the route ceiling (covers: SKILL-WORDING-AC02, SKILL-WORDING-AC04; new pattern: size check only)
