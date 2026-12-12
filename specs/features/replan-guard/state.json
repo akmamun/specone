@@ -24,7 +24,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0b92f4b355cfe239c6c28575e5968ead5b9f2847",
+      "dirty": false,
+      "duration_s": 110.541,
+      "started_at": "2026-12-12T14:47:14Z",
+      "output_tail": "er_file_and_cap_read_design) (copy='portable')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_replan_guard.py\", line 183, in test_REPLAN_GUARD_AC02_once_per_file_and_cap_read_design\n    self.assertIn(AUTO_REPLANS, results, \"the guard does not read `## Auto-replans`\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`## Auto-replans`' not found in '- A full-lane implementer `blocked` with `file` (a path outside Files to change): ask nothing; stop and return status `replan` with `reason` `<file>: <why>`, once per file. A second `blocked` for the same file after that replan is asked like any other `blocked` below. - `{\"status\": \"blocked\", ...}` from any agent (also one without `file`, or with `pattern`): show `reason` and `question` (and `test`, `file` or `pattern`), ask, then start a fresh agent with the answer. If the user cannot answer now, run `specone state set <ID> blocked --question - --json` (stdin: <text>) and stop. The next run returns with the `--note` move in step 3. - `{\"status\": \"handoff\", ...}` (the agent reached `max_tool_calls`), or an agent that ends without a valid envelope (its turn limit): run `specone handoff <ID> --note - --json` (stdin: <notes, or \\'agent stopped at its turn limit\\'>), then a fresh agent for the same task. A second invalid envelope for the same task: stop and ask.' : the guard does not read `## Auto-replans`\n\n======================================================================\nFAIL: test_REPLAN_GUARD_AC03_plan_records_auto_replan (tests.test_replan_guard.ReplanGuardTextTest.test_REPLAN_GUARD_AC03_plan_records_auto_replan) (copy='plugin')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_replan_guard.py\", line 204, in test_REPLAN_GUARD_AC03_plan_records_auto_replan\n    self.assertIn(AUTO_REPLANS, step, \"step 6 does not write `## Auto-replans`\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`## Auto-replans`' not found in '6. **Write `design.md`** next to `spec.md`. For a revision, edit the file in place and change only what the reason needs; keep checked tasks checked and keep task numbers. Then run `specone validate <ID> --json`: fix each `plan_source_missing` (a `reuse:` citation that does not exist) with the real `file:line` or `new pattern: <why>`, at most 3 tries, then ask the user (CLI-KNOWLEDGE-AC05).' : step 6 does not write `## Auto-replans`\n\n======================================================================\nFAIL: test_REPLAN_GUARD_AC03_plan_records_auto_replan (tests.test_replan_guard.ReplanGuardTextTest.test_REPLAN_GUARD_AC03_plan_records_auto_replan) (copy='portable')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_replan_guard.py\", line 204, in test_REPLAN_GUARD_AC03_plan_records_auto_replan\n    self.assertIn(AUTO_REPLANS, step, \"step 6 does not write `## Auto-replans`\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`## Auto-replans`' not found in '6. **Write `design.md`** next to `spec.md`. For a revision, edit the file in place and change only what the reason needs; keep checked tasks checked and keep task numbers. Then run `specone validate <ID> --json`: fix each `plan_source_missing` (a `reuse:` citation that does not exist) with the real `file:line` or `new pattern: <why>`, at most 3 tries, then ask the user (CLI-KNOWLEDGE-AC05).' : step 6 does not write `## Auto-replans`\n\n----------------------------------------------------------------------\nRan 5 tests in 0.021s\n\nFAILED (failures=10)\nFAILED: 1 of 94 modules failed (94 modules, 3096 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

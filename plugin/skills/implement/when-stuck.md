@@ -41,9 +41,20 @@ separate small pull request), so other branches get it.
 ## Agent results
 
 - A full-lane implementer `blocked` with `file` (a path outside Files to
-  change): ask nothing; stop and return status `replan` with `reason`
-  `<file>: <why>`, once per file. A second `blocked` for the same file
-  after that replan is asked like any other `blocked` below.
+  change): apply the Replan guard below; when it passes, ask nothing; stop
+  and return status `replan` with `reason` `<file>: <why>`, once per file.
+  A second `blocked` for the same file after that replan is asked like any
+  other `blocked` below.
+- **Replan guard** (before any `replan` for a file). A sensitive file is
+  asked like any other `blocked` below, never `replan`: any file under
+  `.specone/` or `.github/`; a file named `Makefile`, `pyproject.toml`,
+  `setup.py`, `setup.cfg`, `requirements*.txt`, `Pipfile`, `package.json`,
+  `go.mod`, `go.sum`, `Cargo.toml`, `Gemfile`, `pom.xml`, `build.gradle*`,
+  `*.lock` or `*-lock.*`, matched on the file name at any depth; a test
+  file as defined under Tests in `full-lane.md`. Also ask instead of
+  `replan` when `## Auto-replans` in `design.md` already lists the file or
+  already has three entries; a missing list counts as zero. A `file` with
+  a line break, or not a plain relative path, is asked too.
 - `{"status": "blocked", ...}` from any agent (also one without `file`, or
   with `pattern`): show `reason` and `question` (and `test`, `file` or
   `pattern`), ask, then start a fresh agent with
