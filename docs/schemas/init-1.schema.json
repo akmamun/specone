@@ -27,7 +27,8 @@
           "language": {
             "enum": [
               "python",
-              "node"
+              "node",
+              "go"
             ]
           },
           "kind": {
