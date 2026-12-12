@@ -504,6 +504,21 @@ class SummaryAC02Test(BaselineCase):
         write_state(root, SPEC, state="approved", history=history)
         self.assertEqual(self.record(root).get("build_seconds"), 0)
 
+    def test_METRICS_BASELINE_AC02_build_seconds_null_when_last_time_unparsable(self) -> None:
+        # METRICS-BASELINE-AC02: build_seconds is null when the time of the last
+        # history entry cannot be parsed.
+        root = self.project()
+        history = [
+            move(None, "draft", at("10:00")),
+            move("draft", "spec_review", at("10:01")),
+            move("spec_review", "approved", at("10:05")),
+            move("approved", "implementing", "not a time"),
+        ]
+        write_state(root, SPEC, state="implementing", history=history)
+        summary = self.record(root)
+        self.assertIn("build_seconds", summary)
+        self.assertIsNone(summary["build_seconds"])
+
     def test_METRICS_BASELINE_AC02_second_run_byte_identical(self) -> None:
         # METRICS-BASELINE-AC02: an old summary without the new fields is rewritten
         # once; a second run with nothing new leaves the file byte for byte.
@@ -761,6 +776,108 @@ class AcrossSpecsAC03Test(BaselineCase):
         self.assertEqual(len(lines), 2, out)
         self.assertEqual(sum("quick" in line for line in lines), 1, out)
         self.assertEqual(sum("full" in line for line in lines), 1, out)
+
+    def bad_tokens_project(self, metrics_text: str) -> Path:
+        """Writes one good done spec (GOOD, tokens 100) and one done spec BAD.
+
+        Args:
+            metrics_text: The text of BAD's metrics file.
+
+        Returns:
+            The project root.
+        """
+        good = summary_of(
+            tokens=100, agent_runs=1, build_seconds=60, verify_rounds_total=0, waived=0
+        )
+        root = self.root(
+            {
+                spec_rel("GOOD"): spec_md("GOOD", acs=1),
+                spec_rel("GOOD", "metrics.json"): metrics_doc("GOOD", [], good),
+                spec_rel("BAD"): spec_md("BAD", acs=1),
+                spec_rel("BAD", "metrics.json"): metrics_text,
+            }
+        )
+        for spec_id in ("GOOD", "BAD"):
+            write_state(root, spec_id, state="done", lane="full")
+        return root
+
+    def assert_bad_listed(self, root: Path, field: str | None) -> dict[str, Any]:
+        """Runs the summary and checks BAD is unreadable, exit 1, no internal error.
+
+        Args:
+            root: The project root.
+            field: A field name the message must name, or None.
+
+        Returns:
+            The payload.
+        """
+        code, out, err = run_cli(["metrics", "summary", "--root", str(root), "--json"])
+        output = out + err
+        self.assertNotIn("internal error", output)
+        self.assertNotIn("NaN", out)
+        self.assertNotIn("Infinity", out)
+        try:
+            payload = json.loads(out)
+        except json.JSONDecodeError:
+            self.fail(f"stdout is not strict JSON: {output}")
+        self.assertIsInstance(payload, dict, output)
+        self.assertEqual(code, 1, output)
+        unreadable: Any = payload.get("unreadable")
+        self.assertIsInstance(unreadable, list, output)
+        self.assertEqual([item.get("id") for item in unreadable], ["BAD"], output)
+        if field is not None:
+            self.assertIn(field, unreadable[0].get("message", ""))
+        self.assertEqual(payload["lanes"]["full"]["specs"], 1, output)
+        self.assert_numbers_or_null(payload["lanes"])
+        return payload
+
+    def assert_numbers_or_null(self, node: Any) -> None:
+        """Fails when any median, min or max under node is not a number or null."""
+        if isinstance(node, Mapping):
+            for key, value in node.items():
+                if key in ("median", "min", "max"):
+                    ok = value is None or (
+                        isinstance(value, (int, float))
+                        and not isinstance(value, bool)
+                        and value == value
+                        and value not in (float("inf"), float("-inf"))
+                    )
+                    self.assertTrue(ok, f"{key} is {value!r}")
+                else:
+                    self.assert_numbers_or_null(value)
+
+    def test_METRICS_BASELINE_AC03_string_tokens_unreadable(self) -> None:
+        # METRICS-BASELINE-AC03: a stored summary whose `tokens` is a string does
+        # not crash the summary: the spec is listed in `unreadable` with a message
+        # naming the field, exit 1, and every statistic is a number or null.
+        bad = summary_of(
+            tokens=100, agent_runs=1, build_seconds=60, verify_rounds_total=0, waived=0
+        )
+        bad["tokens"] = "12"
+        root = self.bad_tokens_project(metrics_doc("BAD", [], bad))
+        payload = self.assert_bad_listed(root, "tokens")
+        tokens_stat = payload["lanes"]["full"]["tokens"]
+        self.assertEqual((tokens_stat["median"], tokens_stat["min"]), (100, 100))
+
+    def test_METRICS_BASELINE_AC03_nan_tokens_unreadable(self) -> None:
+        # METRICS-BASELINE-AC03: a stored `tokens` written as the JSON token NaN
+        # lists the spec in `unreadable`; the output contains no NaN.
+        bad = summary_of(
+            tokens=4242, agent_runs=1, build_seconds=60, verify_rounds_total=0, waived=0
+        )
+        text = metrics_doc("BAD", [], bad).replace('"tokens": 4242', '"tokens": NaN')
+        self.assertIn('"tokens": NaN', text)
+        root = self.bad_tokens_project(text)
+        self.assert_bad_listed(root, None)
+
+    def test_METRICS_BASELINE_AC03_deeply_nested_metrics_unreadable(self) -> None:
+        # METRICS-BASELINE-AC03: a metrics file nested deeper than the recursion
+        # limit is listed in `unreadable`, exit 1, no internal error. Balanced and
+        # one million deep, so the decoder overflows its stack on every Python
+        # the CLI supports (100000 levels still decode on newer versions).
+        depth = 1_000_000
+        root = self.bad_tokens_project("[" * depth + "]" * depth)
+        self.assert_bad_listed(root, None)
 
 
 if __name__ == "__main__":
