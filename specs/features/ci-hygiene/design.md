@@ -62,16 +62,16 @@ None.
 ## Tasks
 
 Phase 1: docs-only detection (AC01-AC03)
-- [ ] 1.1 Write failing tests for the path rule, name-status parsing (rename, copy, delete), main with a non-PR event, and main with unreadable SHAs (covers: CI-HYGIENE-AC01, CI-HYGIENE-AC03)
+- [x] 1.1 Write failing tests for the path rule, name-status parsing (rename, copy, delete), main with a non-PR event, and main with unreadable SHAs (covers: CI-HYGIENE-AC01, CI-HYGIENE-AC03)
 - [ ] 1.2 Add scripts/ci_changes.py (covers: CI-HYGIENE-AC01, CI-HYGIENE-AC03; new pattern: no CI path filter exists yet; stdlib only, argv-list subprocess, fails to code=true)
-- [ ] 1.3 Write failing ci.yml tests: changes job (ubuntu, timeout-minutes, outputs code, runs the script with fetch-depth 0); os-tests has needs and no job-level if, every step after checkout has the if, matrix and name unchanged; check and mass do not read needs.changes (covers: CI-HYGIENE-AC02, CI-HYGIENE-AC03; reuse: job_block and steps (plugin/cli/tests/test_ci_tool_check.py:17, :37))
+- [x] 1.3 Write failing ci.yml tests: changes job (ubuntu, timeout-minutes, outputs code, runs the script with fetch-depth 0); os-tests has needs and no job-level if, every step after checkout has the if, matrix and name unchanged; check and mass do not read needs.changes (covers: CI-HYGIENE-AC02, CI-HYGIENE-AC03; reuse: job_block and steps (plugin/cli/tests/test_ci_tool_check.py:17, :37))
 - [ ] 1.4 Edit ci.yml; add a History line to CLI-WINDOWS naming the AC03 change (covers: CI-HYGIENE-AC02, CI-HYGIENE-AC03; reuse: existing pinned checkout and setup-python steps in ci.yml)
 
 Phase 2: evals lint (AC04)
-- [ ] 2.1 Write failing tests: Makefile lint and format each run RUFF_EVALS with --select E,F, the CLI config and both exclusions (covers: CI-HYGIENE-AC04)
+- [x] 2.1 Write failing tests: Makefile lint and format each run RUFF_EVALS with --select E,F, the CLI config and both exclusions (covers: CI-HYGIENE-AC04)
 - [ ] 2.2 Add RUFF_EVALS to Makefile lint and format (covers: CI-HYGIENE-AC04; reuse: RUFF_SCRIPTS (Makefile:26))
 - [ ] 2.3 Run make format and make lint; fix the remaining E/F errors in evals/ until both exit 0 (covers: CI-HYGIENE-AC04; new pattern: lint-only fixes, no behavior change in evals/)
 
 Phase 3: versions and examples (AC05, AC06)
-- [ ] 3.1 Write failing tests: load scripts/release.py; every VERSION_PLACES file exists and its pattern matches the CLI __version__; every [@#]?vX.Y.Z in DOC_FILES equals v<CLI version>; no TODO(owner) in review/examples, and each RELEASE_SHA line follows a replace comment (covers: CI-HYGIENE-AC05, CI-HYGIENE-AC06; reuse: load (plugin/cli/tests/test_test_fast.py:57))
+- [x] 3.1 Write failing tests: load scripts/release.py; every VERSION_PLACES file exists and its pattern matches the CLI __version__; every [@#]?vX.Y.Z in DOC_FILES equals v<CLI version>; no TODO(owner) in review/examples, and each RELEASE_SHA line follows a replace comment (covers: CI-HYGIENE-AC05, CI-HYGIENE-AC06; reuse: load (plugin/cli/tests/test_test_fast.py:57))
 - [ ] 3.2 Rewrite the example comments, drop the fork-security design TODO note, fix any stale doc tag (covers: CI-HYGIENE-AC05, CI-HYGIENE-AC06; new pattern: text edits only)

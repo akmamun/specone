@@ -131,6 +131,9 @@ lints `evals/` and adds one test that every version and pin agree.
 - **Install pin:** a release tag such as `@v0.20.0` in an install command or
   example.
 - **CLI version:** `__version__` in `plugin/cli/src/specone/__init__.py`.
+- **Release tag (AC05):** a specone release named as a pin or link to use
+  now. A history note ("since vX.Y.Z") and the version comment after a
+  pinned third-party action's SHA (`# vX.Y.Z`) are not release tags.
 
 ## Open questions
 
