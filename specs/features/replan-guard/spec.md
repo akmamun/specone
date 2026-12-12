@@ -1,10 +1,10 @@
 ---
 id: REPLAN-GUARD
 title: Replan guard: sensitive files and a cap ask the owner; replans are remembered
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [docs/decisions/0027-bounded-agents-and-handoff.md, plugin/cli/src/specone/templates/skills/specone-implement/full-lane.md, plugin/cli/src/specone/templates/skills/specone-implement/when-stuck.md, plugin/cli/src/specone/templates/skills/specone-plan/SKILL.md, plugin/skills/implement/full-lane.md, plugin/skills/implement/when-stuck.md, plugin/skills/plan/SKILL.md, specs/features/implementer-wording/spec.md]
 tests: []
 depends_on: [IMPLEMENTER-WORDING, SKILL-IMPLEMENT]
 last_reviewed: 2026-12-12
@@ -122,3 +122,4 @@ for sensitive files and after a cap, and records each automatic replan in
 - 2026-12-12: Spec review applied; owner chose: record in `design.md`, all of `.specone/` sensitive, Makefile sensitive and other CI a non-goal, both replan routes guarded.
 - 2026-12-12: Task review (owner): the spec folder and agent files (`.claude/`, `.agents/`, `AGENTS.md`, `CLAUDE.md`) are sensitive; a changed test file keeps undo-and-restart. AC01 changed; re-approval needed.
 - 2026-12-12: Task review fix: a `file` with a colon or starting with `owner approved` is not a plain relative path (Constraints only; AC text unchanged).
+- 2026-12-12: Done (full lane); change note changes/2026-12-12-replan-guard.md.
