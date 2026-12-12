@@ -763,6 +763,22 @@ def parse_time(value: object) -> datetime | None:
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
 
 
+def is_verify_failure(item: dict[str, Any]) -> bool:
+    """Tells whether a history item is a failed verify round (CLI-STATE-AC06).
+
+    Args:
+        item: One state history item.
+
+    Returns:
+        True for a `verifying -> implementing` move whose note starts `verify failed:`.
+    """
+    return (
+        item.get("from") == "verifying"
+        and item.get("to") == "implementing"
+        and str(item.get("note") or "").startswith("verify failed:")
+    )
+
+
 def verify_rounds(project: Project, state: StateData) -> int:
     """Counts the failed verify rounds the user has not answered yet (CLI-STATE-AC06).
 
@@ -795,9 +811,7 @@ def verify_rounds(project: Project, state: StateData) -> int:
                     asked = when
     count = 0
     for item in history[start:]:
-        if item.get("from") != "verifying" or item.get("to") != "implementing":
-            continue
-        if not str(item.get("note") or "").startswith("verify failed:"):
+        if not is_verify_failure(item):
             continue
         when = parse_time(item.get("at"))
         if asked is not None and (when is None or when <= asked):

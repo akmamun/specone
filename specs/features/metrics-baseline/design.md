@@ -49,7 +49,7 @@ Phase 1: agent runs
 
 Phase 2: per-spec summary
 - [x] 2.1 Write failing tests for `lane`, `tokens_by_step`, `agent_runs`, `build_seconds`, `findings.by_status`, `verify_rounds_total`, old fields unchanged, second run byte-identical (covers: METRICS-BASELINE-AC02)
-- [ ] 2.2 Extract `is_verify_failure` from `verify_rounds` (covers: METRICS-BASELINE-AC02; reuse: plugin/cli/src/specone/state.py:797)
+- [x] 2.2 Extract `is_verify_failure` from `verify_rounds` (covers: METRICS-BASELINE-AC02; reuse: plugin/cli/src/specone/state.py:797)
 - [ ] 2.3 New keys in `summarize`; summary schema (covers: METRICS-BASELINE-AC02; reuse: `summarize` (plugin/cli/src/specone/metrics.py:147), `parse_time` (plugin/cli/src/specone/state.py:757), `STATUSES` (plugin/cli/src/specone/findings.py:75), `_same_summary` (plugin/cli/src/specone/metrics.py:189))
 
 Phase 3: summary across specs
