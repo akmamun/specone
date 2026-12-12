@@ -56,6 +56,21 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 87 modules, 2947 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "901dcab720f16a28280666c73510b26143735374",
+      "dirty": false,
+      "duration_s": 108.51,
+      "started_at": "2026-12-12T12:59:06Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 87 modules, 2947 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
