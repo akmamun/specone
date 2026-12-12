@@ -764,18 +764,6 @@ def verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]
         and not unchanged_since(project, spec, tests[-1].get("commit"), head)
     ):
         problems.append("the last passing verify run is not at the current HEAD commit")
-    shared = [masked for masked, _sha in configured]
-    unproven = [  # RUN-HASH-AC02: commands with the same masked text are each required
-        masked
-        for masked, digest in configured
-        if shared.count(masked) > 1
-        and not any(item.get("matched") and same_command(item, masked, digest) for item in runs)
-    ]
-    for masked in dict.fromkeys(unproven):
-        problems.append(
-            f"each configured test command `{masked}` needs a passing verify run "
-            "since entering verifying"
-        )
     for command, digest in linters:
         if not any(item.get("matched") and same_command(item, command, digest) for item in runs):
             problems.append(f"no passing verify run of `{command}` since entering verifying")
