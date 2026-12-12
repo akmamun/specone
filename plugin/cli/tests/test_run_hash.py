@@ -51,8 +51,12 @@ RUN_SCHEMAS: dict[str, tuple[str, ...]] = {
 
 
 def sha(text: str) -> str:
-    """Returns the expected hash: SHA-256 of the stripped text (surrogateescape)."""
-    return hashlib.sha256(text.strip().encode("utf-8", "surrogateescape")).hexdigest()
+    """Returns the expected hash: SHA-256 of the stripped text (surrogateescape).
+
+    Only space, tab and newline are stripped (RUN-HASH-AC01): any other
+    character is part of the command the shell runs.
+    """
+    return hashlib.sha256(text.strip(" \t\n").encode("utf-8", "surrogateescape")).hexdigest()
 
 
 def run_record(**extra: Any) -> dict[str, Any]:
@@ -551,6 +555,232 @@ class NoteAC03Test(RunHashCase):
         )
         self.assertEqual(code, 0, out)
         self.assertNotIn("the green command differs from the red run's command", out)
+
+
+# --- Review fixes ------------------------------------------------------------
+
+# Characters Python's `str.strip()` removes but the shell keeps (F7).
+NON_SHELL_SPACE = {"nbsp": "\u00a0", "vt": "\x0b", "ff": "\x0c", "fs": "\x1c"}
+PROBE = 'import os, sys\nsys.exit(0 if os.path.exists("ok") else 1)\n'
+
+
+def probe_command() -> str:
+    """The configured test: passes once the file `ok` exists; a trailing word is ignored."""
+    return f"{PY} probe.py x"
+
+
+def probe_config() -> str:
+    return f'[[apps]]\nname = "app"\npath = "."\ntest = \'{probe_command()}\'\n'
+
+
+def spec_with_test(command: str) -> str:
+    """A valid spec with a `test` command in its front matter."""
+    return spec_md(SPEC).replace("owner: tester\n", f"owner: tester\ntest: {command}\n", 1)
+
+
+class HashHelperAC01Test(unittest.TestCase):
+    """RUN-HASH-AC01: only leading and trailing space, tab and newline are removed."""
+
+    def helper(self) -> Any:
+        try:
+            workflow = importlib.import_module("specone.workflow")
+        except ImportError:
+            self.fail("specone.workflow cannot be imported")
+        helper = getattr(workflow, "command_sha256", None)
+        if helper is None:
+            self.fail("specone.workflow.command_sha256 missing")
+        return helper
+
+    def test_RUN_HASH_AC01_non_shell_whitespace_is_part_of_the_command(self) -> None:
+        helper = self.helper()
+        for name, char in NON_SHELL_SPACE.items():
+            for where, raw in (("leading", char + SECRET_TEST), ("trailing", SECRET_TEST + char)):
+                with self.subTest(char=name, where=where):
+                    self.assertNotEqual(helper(raw), helper(SECRET_TEST))
+                    self.assertEqual(helper(raw), sha(raw))
+
+    def test_RUN_HASH_AC01_space_tab_newline_still_removed(self) -> None:
+        # Control: plain leading and trailing whitespace is removed.
+        helper = self.helper()
+        self.assertEqual(helper(" \t\n" + SECRET_TEST + "\n\t "), helper(SECRET_TEST))
+
+
+@POSIX_ONLY
+class ShellCommandAC01Test(CompareCase):
+    """RUN-HASH-AC01/AC02 (F7): the hash is of exactly the command the shell runs."""
+
+    def probe_project(self, state: str) -> Path:
+        extra = {"tests/test_demo.py": f"# covers {AC1} and {AC2}\n", "probe.py": PROBE}
+        root = self.project(config=probe_config(), extra=extra)
+        if state == "verifying":
+            self.ready_for_done(root)
+            data = read_state(root, SPEC)
+            data["runs"] = []
+            state_file(root, SPEC).write_text(json.dumps(data), encoding="utf-8")
+        else:
+            (root / spec_rel(SPEC, "design.md")).write_text(DESIGN, encoding="utf-8")
+            write_state(root, SPEC, state="implementing", history=path_to("implementing"))
+        return root
+
+    def record_cli(self, root: Path, phase: str, command: str) -> dict[str, Any]:
+        _code, payload = json_out(
+            ["testrun", SPEC, "--phase", phase, "--cmd", command, "--root", str(root)]
+        )
+        return dict(payload["run"])
+
+    def test_RUN_HASH_AC01_recorded_hash_keeps_non_shell_whitespace(self) -> None:
+        root = self.probe_project("verifying")
+        (root / "ok").write_text("", encoding="utf-8")
+        for name, char in NON_SHELL_SPACE.items():
+            for where, raw in (
+                ("leading", char + probe_command()),
+                ("trailing", probe_command() + char),
+            ):
+                with self.subTest(char=name, where=where):
+                    run_ = self.record_cli(root, "verify", raw)
+                    self.assertEqual(run_.get("command_sha256"), sha(raw))
+                    self.assertNotEqual(run_.get("command_sha256"), sha(probe_command()))
+
+    def test_RUN_HASH_AC02_done_refuses_verify_run_with_trailing_non_shell_space(self) -> None:
+        for name, char in NON_SHELL_SPACE.items():
+            with self.subTest(char=name):
+                root = self.probe_project("verifying")
+                (root / "ok").write_text("", encoding="utf-8")
+                run_ = self.record_cli(root, "verify", probe_command() + char)
+                self.assertTrue(run_["matched"], run_)
+                code, payload = self.move(root, SPEC, "done")
+                self.assertEqual(code, 1, payload)
+                self.assertIn("done_verify_missing", self.codes(payload["refusals"]))
+
+    def test_RUN_HASH_AC02_done_counts_verify_run_with_plain_surrounding_whitespace(self) -> None:
+        # Control: space, tab and newline around the command are removed.
+        root = self.probe_project("verifying")
+        (root / "ok").write_text("", encoding="utf-8")
+        run_ = self.record_cli(root, "verify", " \t" + probe_command() + "\n ")
+        self.assertTrue(run_["matched"], run_)
+        code, payload = self.move(root, SPEC, "done")
+        self.assertEqual(code, 0, payload)
+
+    def red_then_green(self, green: str) -> dict[str, Any]:
+        root = self.probe_project("implementing")
+        red = self.record_cli(root, "red", probe_command())
+        self.assertTrue(red["matched"], red)
+        (root / "ok").write_text("", encoding="utf-8")
+        run_ = self.record_cli(root, "green", green)
+        self.assertTrue(run_["matched"], run_)
+        _code, payload = self.move(root, SPEC, "reviewing")
+        return payload
+
+    def test_RUN_HASH_AC02_green_with_trailing_non_shell_space_not_counted(self) -> None:
+        for name, char in NON_SHELL_SPACE.items():
+            with self.subTest(char=name):
+                payload = self.red_then_green(probe_command() + char)
+                self.assertIn("red_green_missing", self.codes(payload["refusals"]), payload)
+
+    def test_RUN_HASH_AC02_green_with_plain_surrounding_whitespace_counts(self) -> None:
+        # Control: space, tab and newline around the command are removed.
+        payload = self.red_then_green(" \t" + probe_command() + "\n ")
+        self.assertNotIn("red_green_missing", self.codes(payload["refusals"]), payload)
+
+
+class HashlessRedAC02Test(CompareCase):
+    """RUN-HASH-AC02/AC03 (F8): a hashless red does not open the door to any green hash."""
+
+    def test_RUN_HASH_AC02_hashless_red_then_green_with_other_hash_refused(self) -> None:
+        n = len(path_to("implementing"))
+        runs = [
+            hashless("red", MASKED_TEST, matched=True, move_index=n),
+            hashed("green", FORGED_TEST, MASKED_TEST, matched=True, move_index=n),
+        ]
+        root = self.implementing(runs)
+        _code, payload = self.move(root, SPEC, "reviewing")
+        self.assertIn("red_green_missing", self.codes(payload["refusals"]), payload)
+        self.assertIn(MISMATCH, self.message(payload, "red_green_missing"))
+
+
+class VerifyGroupingAC03Test(CompareCase):
+    """RUN-HASH-AC03 (F5, F1): grouping verify runs with hashless and malformed runs."""
+
+    def done(
+        self, runs: list[dict[str, Any]], config: str = TEST_CONFIG
+    ) -> tuple[int, dict[str, Any]]:
+        root = self.verifying(runs, config)
+        return self.move(root, SPEC, "done")
+
+    def test_RUN_HASH_AC03_failing_hashless_then_passing_hashed_same_command(self) -> None:
+        # F5: one command, compared by masked text: the later passing run is its last run.
+        runs = [old_verify(MASKED_TEST, passed=False), verify(SECRET_TEST, MASKED_TEST)]
+        code, payload = self.done(runs)
+        self.assertEqual(code, 0, payload)
+
+    def test_RUN_HASH_AC03_equal_malformed_verify_runs_never_group(self) -> None:
+        # F1: a later passing run with the same malformed value does not hide the failing one.
+        n = len(path_to("verifying"))
+        for name, value in MALFORMED.items():
+            with self.subTest(value=name):
+                runs = [
+                    malformed("verify", MASKED_TEST, value, matched=False, move_index=n),
+                    malformed("verify", MASKED_TEST, value, matched=True, move_index=n),
+                ]
+                code, payload = self.done(runs)
+                self.assertEqual(code, 1, payload)
+                message = self.message(payload, "done_verify_missing")
+                self.assertIn("no passing verify run", message)
+                self.assertIn("failed", message)
+
+
+class ConfiguredDedupAC02Test(CompareCase):
+    """RUN-HASH-AC02 (F2, F4): configured commands are deduplicated by hash."""
+
+    SPEC_TEST = "TOKEN=aaaaaaaa111 pytest"
+    APP_TEST = "TOKEN=bbbbbbbb222 pytest"
+
+    def done(self, spec_test: str, config: str, runs: list[dict[str, Any]]) -> tuple[int, Any]:
+        root = self.project(
+            spec=spec_with_test(spec_test),
+            config=config,
+            extra={"tests/test_demo.py": f"# covers {AC1} and {AC2}\n"},
+        )
+        self.ready_for_done(root)
+        state = read_state(root, SPEC)
+        state["runs"] = runs
+        state_file(root, SPEC).write_text(json.dumps(state), encoding="utf-8")
+        return self.move(root, SPEC, "done")
+
+    def app_config(self, test: str, check: str | None = None) -> str:
+        text = f'[[apps]]\nname = "app"\npath = "."\ntest = "{test}"\n'
+        return text + (f'check = "{check}"\n' if check else "")
+
+    def test_RUN_HASH_AC02_same_masked_spec_and_app_tests_both_required(self) -> None:
+        config = self.app_config(self.APP_TEST)
+        for only in (self.SPEC_TEST, self.APP_TEST):
+            with self.subTest(only=only):
+                code, payload = self.done(self.SPEC_TEST, config, [verify(only, MASKED_TEST)])
+                self.assertEqual(code, 1, payload)
+                self.assertIn("done_verify_missing", self.codes(payload["refusals"]))
+
+    def test_RUN_HASH_AC02_both_spec_and_app_test_runs_pass_done(self) -> None:
+        # Control: a passing run of each configured command.
+        runs = [verify(self.SPEC_TEST, MASKED_TEST), verify(self.APP_TEST, MASKED_TEST)]
+        code, payload = self.done(self.SPEC_TEST, self.app_config(self.APP_TEST), runs)
+        self.assertEqual(code, 0, payload)
+
+    def test_RUN_HASH_AC02_same_command_set_twice_required_once(self) -> None:
+        # Control: the spec and the app set the same command; one run is enough.
+        runs = [verify(self.SPEC_TEST, MASKED_TEST)]
+        code, payload = self.done(self.SPEC_TEST, self.app_config(self.SPEC_TEST), runs)
+        self.assertEqual(code, 0, payload)
+
+    def test_RUN_HASH_AC02_check_config_other_hash_is_not_spec_own_test(self) -> None:
+        # F4: with `check`, a run with the spec test's masked text but another hash
+        # is not the spec's own test run.
+        config = self.app_config(self.APP_TEST, SECRET_CHECK)
+        runs = [verify(SECRET_CHECK, MASKED_CHECK), verify(self.APP_TEST, MASKED_TEST)]
+        code, payload = self.done(self.SPEC_TEST, config, runs)
+        self.assertEqual(code, 1, payload)
+        message = self.message(payload, "done_verify_missing")
+        self.assertIn("spec's `test` command", message)
+        self.assertIn(MISMATCH, message)
 
 
 if __name__ == "__main__":
