@@ -103,7 +103,29 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T13:22:32Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-12T13:23:58Z",
+      "by": "specone",
+      "note": "review fix: reuse the free-text placeholder regex (test code, no behavior change)",
+      "rework": true,
+      "forced": false
     }
   ],
-  "branch_base": "59dfe665e3305b8ed0f88e13253fd5bf85f8b6c0"
+  "branch_base": "59dfe665e3305b8ed0f88e13253fd5bf85f8b6c0",
+  "last_review": {
+    "commit": "68e32de8631b63a50767c53fdced3174529325b8",
+    "at": "2026-12-12T13:23:57Z"
+  }
 }

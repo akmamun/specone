@@ -13,7 +13,7 @@ from pathlib import Path
 
 from tests.flow_support import parts_text
 from tests.test_plugin_files import normalize
-from tests.test_skill_review16 import QUOTE_RULE, QUOTED_SKILLS
+from tests.test_skill_review16 import FREE_TEXT_OPTION, OWNER_TYPED, QUOTE_RULE, QUOTED_SKILLS
 from tests.test_skill_spec import section
 
 CLI_DIR = Path(__file__).resolve().parents[1]
@@ -22,11 +22,6 @@ SKILLS = PLUGIN / "skills"
 AGENTS = PLUGIN / "agents"
 PORTABLE = CLI_DIR / "src" / "specone" / "templates" / "skills"
 REFERENCE = re.compile(r"references/([A-Za-z0-9_.-]+\.md)")
-FREE_TEXT_OPTION = re.compile(
-    r'--(?:note|question|spec-finding|title|reason|summary)\s+"[^"]*?(<[^>]*>)', re.S
-)
-# HUMAN-ONLY-AC05: `<their reason>` is in a command the owner types, never the agent.
-OWNER_TYPED = {"<their reason>"}
 FINDINGS_LIST = "`specone findings list <ID> --json`"
 REVIEWER_COPIES = {
     "plugin": AGENTS / "spec-reviewer.md",
