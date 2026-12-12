@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-HYGIENE",
-  "state": "reviewing",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -102,6 +102,36 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 88 modules, 2964 tests, 10 workers\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a9bc2bcc707910335d345b5f5b919a572d277599",
+      "dirty": false,
+      "duration_s": 137.227,
+      "started_at": "2026-12-12T11:15:47Z",
+      "output_tail": "ner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/implementer-wording/spec.md:46: warning untested_ac: IMPLEMENTER-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC01.\nspecs/features/implementer-wording/spec.md:56: warning untested_ac: IMPLEMENTER-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC02.\nspecs/features/implementer-wording/spec.md:69: warning untested_ac: IMPLEMENTER-WORDING-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC03.\nspecs/features/implementer-wording/spec.md:78: warning untested_ac: IMPLEMENTER-WORDING-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC04.\nspecs/features/implementer-wording/spec.md:89: warning untested_ac: IMPLEMENTER-WORDING-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC05.\nspecs/features/metrics-baseline/spec.md:43: warning untested_ac: METRICS-BASELINE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC01.\nspecs/features/metrics-baseline/spec.md:56: warning untested_ac: METRICS-BASELINE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC02.\nspecs/features/metrics-baseline/spec.md:76: warning untested_ac: METRICS-BASELINE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC03.\nspecs/features/minors-cleanup/spec.md:42: warning untested_ac: MINORS-CLEANUP-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC01.\nspecs/features/minors-cleanup/spec.md:53: warning untested_ac: MINORS-CLEANUP-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC02.\nspecs/features/minors-cleanup/spec.md:65: warning untested_ac: MINORS-CLEANUP-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC03.\nspecs/features/run-hash/spec.md:44: warning untested_ac: RUN-HASH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC01.\nspecs/features/run-hash/spec.md:56: warning untested_ac: RUN-HASH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC02.\nspecs/features/run-hash/spec.md:74: warning untested_ac: RUN-HASH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC03.\nspecs/features/skill-wording/spec.md:46: warning untested_ac: SKILL-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC01.\nspecs/features/skill-wording/spec.md:53: warning untested_ac: SKILL-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC02.\nspecs/features/skill-wording/spec.md:62: warning untested_ac: SKILL-WORDING-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC03.\nspecs/features/skill-wording/spec.md:69: warning untested_ac: SKILL-WORDING-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC04.\nspecs/features/skill-wording/spec.md:79: warning untested_ac: SKILL-WORDING-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC05.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 29 warning(s) in 94 spec(s)\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "557069877cd8ecbb14cd65a5afa5b6dedc2ee85d",
+      "dirty": false,
+      "duration_s": 132.849,
+      "started_at": "2026-12-12T11:19:32Z",
+      "output_tail": "ner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/implementer-wording/spec.md:46: warning untested_ac: IMPLEMENTER-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC01.\nspecs/features/implementer-wording/spec.md:56: warning untested_ac: IMPLEMENTER-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC02.\nspecs/features/implementer-wording/spec.md:69: warning untested_ac: IMPLEMENTER-WORDING-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC03.\nspecs/features/implementer-wording/spec.md:78: warning untested_ac: IMPLEMENTER-WORDING-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC04.\nspecs/features/implementer-wording/spec.md:89: warning untested_ac: IMPLEMENTER-WORDING-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC05.\nspecs/features/metrics-baseline/spec.md:43: warning untested_ac: METRICS-BASELINE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC01.\nspecs/features/metrics-baseline/spec.md:56: warning untested_ac: METRICS-BASELINE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC02.\nspecs/features/metrics-baseline/spec.md:76: warning untested_ac: METRICS-BASELINE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC03.\nspecs/features/minors-cleanup/spec.md:42: warning untested_ac: MINORS-CLEANUP-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC01.\nspecs/features/minors-cleanup/spec.md:53: warning untested_ac: MINORS-CLEANUP-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC02.\nspecs/features/minors-cleanup/spec.md:65: warning untested_ac: MINORS-CLEANUP-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC03.\nspecs/features/run-hash/spec.md:44: warning untested_ac: RUN-HASH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC01.\nspecs/features/run-hash/spec.md:56: warning untested_ac: RUN-HASH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC02.\nspecs/features/run-hash/spec.md:74: warning untested_ac: RUN-HASH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC03.\nspecs/features/skill-wording/spec.md:46: warning untested_ac: SKILL-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC01.\nspecs/features/skill-wording/spec.md:53: warning untested_ac: SKILL-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC02.\nspecs/features/skill-wording/spec.md:62: warning untested_ac: SKILL-WORDING-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC03.\nspecs/features/skill-wording/spec.md:69: warning untested_ac: SKILL-WORDING-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC04.\nspecs/features/skill-wording/spec.md:79: warning untested_ac: SKILL-WORDING-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC05.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 29 warning(s) in 94 spec(s)\n",
+      "move_index": 9,
+      "collection_error": false
     }
   ],
   "history": [
@@ -176,11 +206,37 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-12T11:15:42Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-12T11:23:14Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "0aab2ba7361eae546d16a244a1e88feab4fa6ab0",
   "last_review": {
     "commit": "ff427cec14edabc3fb557689e50618655113ea49",
     "at": "2026-12-12T11:15:41Z"
+  },
+  "knowledge": {
+    "at": "2026-12-12T11:23:13Z",
+    "by": "specone",
+    "summary": "patterns/ci-hygiene.md: how CI skips slow jobs on a docs-only pull request\npatterns/ci-hygiene.md: how a test loads a repo script (load)\npatterns/ci-hygiene.md: how a test reads a CI job from ci.yml (job_block, steps)\narchitecture.md: evals/ lint scope; one version everywhere; coverage citations moved (Makefile:53, :60)\npatterns/tool-check-all.md: ci.yml citation moved to :133",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 9
   }
 }
