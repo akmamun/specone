@@ -26,7 +26,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ab9c0ae0eefd98eac64ff7302bd104ea25c589c0",
+      "dirty": false,
+      "duration_s": 111.224,
+      "started_at": "2026-12-12T13:13:26Z",
+      "output_tail": "user to commit that change on the main branch too (or in a separate small pull request), so other branches get it. Run no other check, record nothing, do not move the spec, and finish with status `stopped`.'\n\n======================================================================\nFAIL: test_SKILL_WORDING_AC03_step_one_names_both_commands (tests.test_skill_wording.VerifyTestCommandsAC03Test.test_SKILL_WORDING_AC03_step_one_names_both_commands) (copy='plugin')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_skill_wording.py\", line 180, in test_SKILL_WORDING_AC03_step_one_names_both_commands\n    self.assertNotIn(\"Both are null\", step)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'Both are null' unexpectedly found in '1. **Commands.** Run `specone context <ID> --json` and read `app.check`, `app.test`, `app.lint` and `app.typecheck` (each a command or null). The test command is the spec\\'s front matter `test` when it is set (`spec.frontmatter.test`), else `app.test`. - When `app.check` is set, run exactly one `specone testrun <ID> --phase verify --cmd \"<check>\" --json`, plus the spec\\'s front matter `test` once more with `--phase verify` when it is set (both calls in one message), then the `validate` call of step 2. Run no other test, lint or typecheck command; unset lint and typecheck are not reported as `skipped`. A `check` must include the tests. Verify passes only when every run passes. A run over the 900 s timeout fails as `timed_out`. The rules of step 2 for exit codes and `validate` apply. Any failed run: go to \"When a check fails\"; else go on with step 3. - Both are null: verify fails at once, unless `app.check` is set. Read **No test command** in [failures.md](failures.md) and follow it. - `app.lint` or `app.typecheck` is null: that check is `skipped`. Tell the user, naming the missing key (`[[apps]].lint` or `[[apps]].typecheck`). '\n\n======================================================================\nFAIL: test_SKILL_WORDING_AC03_step_one_names_both_commands (tests.test_skill_wording.VerifyTestCommandsAC03Test.test_SKILL_WORDING_AC03_step_one_names_both_commands) (copy='portable')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_skill_wording.py\", line 180, in test_SKILL_WORDING_AC03_step_one_names_both_commands\n    self.assertNotIn(\"Both are null\", step)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'Both are null' unexpectedly found in '1. **Commands.** Run `specone context <ID> --json` and read `app.check`, `app.test`, `app.lint` and `app.typecheck` (each a command or null). The test command is the spec\\'s front matter `test` when it is set (`spec.frontmatter.test`), else `app.test`. - When `app.check` is set, run exactly one `specone testrun <ID> --phase verify --cmd \"<check>\" --json`, plus the spec\\'s front matter `test` once more with `--phase verify` when it is set (both calls in one message), then the `validate` call of step 2. Run no other test, lint or typecheck command; unset lint and typecheck are not reported as `skipped`. A `check` must include the tests. Verify passes only when every run passes. A run over the 900 s timeout fails as `timed_out`. The rules of step 2 for exit codes and `validate` apply. Any failed run: go to \"When a check fails\"; else go on with step 3. - Both are null: verify fails at once, unless `app.check` is set. Read **No test command** in [failures.md](failures.md) and follow it. - `app.lint` or `app.typecheck` is null: that check is `skipped`. Tell the user, naming the missing key (`[[apps]].lint` or `[[apps]].typecheck`). '\n\n----------------------------------------------------------------------\nRan 11 tests in 0.056s\n\nFAILED (failures=42)\nFAILED: 4 of 88 modules failed (88 modules, 2958 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
