@@ -95,10 +95,14 @@ on single runs.
 - Standard library only (`statistics.median`); no new dependency; no paid
   runs.
 - Tokens and agent runs are never estimated; a missing value stays null.
-- `build_seconds` is also null when a history time cannot be parsed (the
-  same safe default as `seconds_per_state`).
   This spec does not make tokens recorded more often; `with_tokens` shows the
   gap.
+- `build_seconds` is also null when a history time cannot be parsed (the
+  same safe default as `seconds_per_state`).
+- `metrics summary` uses a stored summary value only when it is null or a
+  finite number of 0 or more (integers up to 10^15); any other value, or a
+  state or metrics file that cannot be parsed, lists the spec in
+  `unreadable`.
 - `specone.metrics/1` only gains fields (D0011). The first `metrics record`
   after the upgrade rewrites a summary that lacks the new fields, once.
 - A waived finding is counted as waived; specone does not judge whether the

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "METRICS-BASELINE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -197,11 +197,20 @@
       "note": "review fixes round 2: value range, ValueError isolation, deep-nesting test, build_seconds spec note",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T12:14:56Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "0aab2ba7361eae546d16a244a1e88feab4fa6ab0",
   "last_review": {
-    "commit": "97b9a180302513fb5d6b893335378947bf28e387",
-    "at": "2026-12-12T12:08:19Z"
+    "commit": "3544602cb0e66a9e35794701dd0aa0c6358ee525",
+    "at": "2026-12-12T12:15:58Z"
   }
 }
