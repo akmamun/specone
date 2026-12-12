@@ -21,7 +21,7 @@ from specone import trace
 from specone.branch import branch_start, spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.project import Project
-from specone.secrets import git, is_secret
+from specone.secrets import git, git_text, is_secret
 from specone.spec import Spec, load_specs
 from specone.state import find_spec, load_state, write_text_atomic
 from specone.tools import not_feature_file
@@ -172,7 +172,7 @@ def _branch_files(project: Project, spec_id: str, branch: str) -> list[str]:
     if start is None:
         raise SpeconeError(f"no merge base between {branch} and main or master")
     base = start[0]
-    current = os.fsdecode(git(root, "branch", "--show-current") or b"").strip()
+    current = git_text(root, "branch", "--show-current") or ""
     target = [] if current == branch else [branch]
     diff = git(
         root, "diff", "--name-only", "-z", "--relative", "--diff-filter=d", base, *target, "--"

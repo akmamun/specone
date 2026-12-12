@@ -762,8 +762,7 @@ def _pick(project: Project) -> tuple[str, dict[str, Any], Result | None]:
     if not waiting:
         refusal = Refusal("no_spec_waiting", "no spec is waiting for approval", False)
         return "", {}, _no_pick([refusal], [])
-    out = secrets.git(project.root, "branch", "--show-current")
-    branch = os.fsdecode(out).strip() if out is not None else ""
+    branch = secrets.git_text(project.root, "branch", "--show-current") or ""
     matches = [s for s in waiting if branch and branch in spec_branches(cast(str, s.id))]
     if len(matches) == 1:
         return cast(str, matches[0].id), _picked(matches[0], "current_branch"), None
@@ -931,9 +930,7 @@ def git_identity(project: Project) -> dict[str, str | None]:
         return {"name": None, "email": None}
 
     def value(key: str) -> str | None:
-        raw = secrets.git(project.root, "config", key)
-        text = os.fsdecode(raw).strip() if raw is not None else ""
-        return text or None
+        return secrets.git_text(project.root, "config", key)
 
     return {"name": value("user.name"), "email": value("user.email")}
 

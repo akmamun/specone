@@ -48,7 +48,7 @@ Phase 1: CLI
 - [x] 1.1 Write failing tests for MINORS-CLEANUP-AC01: cases (a) to (e) with a matching and a mismatched `spec=`; (d) raises SpeconeError both ways; skip the symlink cases when os.symlink fails (covers: MINORS-CLEANUP-AC01; reuse: make_project (plugin/cli/tests/support.py))
 - [x] 1.2 Write failing tests for MINORS-CLEANUP-AC02: `not hasattr(specone.workflow, "git")`; AST scan of plugin/cli/src/specone finds no fsdecode/decode of a `git(...)` result outside `secrets.git_text`; on a detached HEAD and outside git, `context`, `testrun` commit, `done` and `git_user` give the same values as before (covers: MINORS-CLEANUP-AC02; reuse: git, git_env (plugin/cli/tests/git_support.py))
 - [x] 2.1 workflow.py: delete `git`; its callers call `secrets.git_text` (covers: MINORS-CLEANUP-AC02; reuse: git_text (plugin/cli/src/specone/secrets.py:245))
-- [ ] 2.2 approve.py:766, :935, branch.py:170, map.py:175, tools.py:931 use `git_text(...) or ""` (or `or None` as today) (covers: MINORS-CLEANUP-AC02; reuse: git_text (plugin/cli/src/specone/secrets.py:245))
+- [x] 2.2 approve.py:766, :935, branch.py:170, map.py:175, tools.py:931 use `git_text(...) or ""` (or `or None` as today) (covers: MINORS-CLEANUP-AC02; reuse: git_text (plugin/cli/src/specone/secrets.py:245))
 
 Phase 2: review Action
 - [x] 3.1 Write failing tests for MINORS-CLEANUP-AC03 `head_file`: a regular file, an inside symlink and a symlinked head give the resolved path; absolute, empty, `..`, an outward symlink, missing, a folder or a NUL byte give None; no read (covers: MINORS-CLEANUP-AC03)
