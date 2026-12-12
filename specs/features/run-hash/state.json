@@ -234,6 +234,21 @@
       "output_tail": "python3 scripts/test_spec.py \"RUN-HASH\"\nOK: 1 modules, 54 tests, 10 workers\n",
       "move_index": 21,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e3b47f5f79f53ebabf9c80488bb06aa35203467a",
+      "dirty": false,
+      "duration_s": 100.618,
+      "started_at": "2026-12-12T10:03:23Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 88 modules, 2991 tests, 10 workers\n",
+      "move_index": 21,
+      "collection_error": false
     }
   ],
   "history": [
