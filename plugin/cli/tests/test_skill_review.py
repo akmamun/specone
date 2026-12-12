@@ -76,8 +76,9 @@ SCOPE_CALL = "`specone findings scope <ID> --json`"
 ADD_CALL = "`specone findings add <ID> --lens <lens> --input <file> --json`"
 # HUMAN-ONLY-AC05 amended SKILL-REVIEW-AC05: the owner runs the waiver.
 WAIVE_CALL = '`! specone findings waive <ID> <id> --by "<git user.name>" --reason "<their reason>"`'
+# SKILL-WORDING-AC02: a note with a `<placeholder>` goes on stdin.
 REWORK_CALL = (
-    '`specone state set <ID> implementing --by specone --note "review fixes <ids>" --json`'
+    "`specone state set <ID> implementing --by specone --note - --json` (stdin: review fixes <ids>)"
 )
 CLEAN_CALL = '`specone state set <ID> verifying --by specone --note "review clean" --json`'
 

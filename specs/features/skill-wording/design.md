@@ -61,11 +61,11 @@ None.
 ## Tasks
 
 Phase 1: failing tests
-- [ ] 1.1 Write failing tests for SKILL-WORDING-AC01: every `references/<f>` named in a specone-*/**/*.md file exists in that copy (covers: SKILL-WORDING-AC01; reuse: per-copy subTest (plugin/cli/tests/test_skill_review.py:1294))
-- [ ] 1.2 Write failing tests for SKILL-WORDING-AC02: the literal-vs-stdin sentence is in the 9 plugin and 9 portable SKILL.md files; no free-text option (--note, --question, --spec-finding, --title, --reason, --summary) in an agent-run command has a quoted `<placeholder>`; tighten `allowed` (covers: SKILL-WORDING-AC02; reuse: regex (plugin/cli/tests/test_skill_review16.py:255))
-- [ ] 1.3 Write failing tests for SKILL-WORDING-AC03 and update the pin at test_skill_verify.py:442 (covers: SKILL-WORDING-AC03; reuse: section reader in plugin/cli/tests/test_skill_verify.py:66)
-- [ ] 1.4 Write failing tests for SKILL-WORDING-AC04: step 0 reads `findings list <ID> --json`, writes nothing, names the major IDs, gives the review step or `findings accept`/`findings waive`, returns `refused`, accepted/waived/no review.sarif do not stop; before `status: active` (covers: SKILL-WORDING-AC04; reuse: order check (plugin/cli/tests/test_skill_done.py:329))
-- [ ] 1.5 Write failing tests for SKILL-WORDING-AC05 in plugin/agents/spec-reviewer.md and its copy (covers: SKILL-WORDING-AC05; reuse: REVIEWER_COPIES pattern (plugin/cli/tests/test_skill_review.py:1313))
+- [x] 1.1 Write failing tests for SKILL-WORDING-AC01: every `references/<f>` named in a specone-*/**/*.md file exists in that copy (covers: SKILL-WORDING-AC01; reuse: per-copy subTest (plugin/cli/tests/test_skill_review.py:1294))
+- [x] 1.2 Write failing tests for SKILL-WORDING-AC02: the literal-vs-stdin sentence is in the 9 plugin and 9 portable SKILL.md files; no free-text option (--note, --question, --spec-finding, --title, --reason, --summary) in an agent-run command has a quoted `<placeholder>`; tighten `allowed` (covers: SKILL-WORDING-AC02; reuse: regex (plugin/cli/tests/test_skill_review16.py:255))
+- [x] 1.3 Write failing tests for SKILL-WORDING-AC03 and update the pin at test_skill_verify.py:442 (covers: SKILL-WORDING-AC03; reuse: section reader in plugin/cli/tests/test_skill_verify.py:66)
+- [x] 1.4 Write failing tests for SKILL-WORDING-AC04: step 0 reads `findings list <ID> --json`, writes nothing, names the major IDs, gives the review step or `findings accept`/`findings waive`, returns `refused`, accepted/waived/no review.sarif do not stop; before `status: active` (covers: SKILL-WORDING-AC04; reuse: order check (plugin/cli/tests/test_skill_done.py:329))
+- [x] 1.5 Write failing tests for SKILL-WORDING-AC05 in plugin/agents/spec-reviewer.md and its copy (covers: SKILL-WORDING-AC05; reuse: REVIEWER_COPIES pattern (plugin/cli/tests/test_skill_review.py:1313))
 
 Phase 2: text
 - [ ] 2.1 fix/SKILL.md:178-179: name `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md`, `${CLAUDE_SKILL_DIR}/references/test-writer.md` and the other-tools path (covers: SKILL-WORDING-AC01; reuse: plan/SKILL.md:175)
