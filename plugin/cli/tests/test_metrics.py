@@ -199,7 +199,13 @@ class AddAC01Test(MetricsCase):
                 self.assertEqual(saved["id"], SPEC)
                 self.assertEqual(len(saved["entries"]), number)
                 added = saved["entries"][-1]
-                self.assertEqual(set(added), {"kind", "value", "step", "at"})
+                # METRICS-BASELINE-AC01: tokens entries also carry `agents`
+                # (null without --agents); other kinds keep exactly four keys.
+                if kind == "tokens":
+                    self.assertEqual(set(added), {"kind", "value", "step", "at", "agents"})
+                    self.assertIsNone(added["agents"])
+                else:
+                    self.assertEqual(set(added), {"kind", "value", "step", "at"})
                 self.assertEqual(added["kind"], kind)
                 self.assertEqual(added["value"], value)
                 self.assertIs(type(added["value"]), type(value))

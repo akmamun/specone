@@ -25,6 +25,7 @@ Extend `metrics.py` only. AC01: `--agents` on `add`, checked in `_entry_args`, s
 | docs/cli-json.md | metrics row; new summary row | METRICS-BASELINE-AC01, METRICS-BASELINE-AC03 |
 | plugin/cli/ARCHITECTURE.md | metrics.py row adds `summary` | METRICS-BASELINE-AC03 |
 | specs/features/cli-metrics/spec.md | History line only | METRICS-BASELINE-AC01, METRICS-BASELINE-AC02, METRICS-BASELINE-AC03 |
+| plugin/cli/tests/test_metrics.py | CLI-METRICS-AC01 test expects the `agents` key on tokens entries | METRICS-BASELINE-AC01 |
 | plugin/cli/tests/test_metrics_baseline.py | New: tests | METRICS-BASELINE-AC01, METRICS-BASELINE-AC02, METRICS-BASELINE-AC03 |
 
 ## Stack check
@@ -42,8 +43,9 @@ None.
 
 Phase 1: agent runs
 - [x] 1.1 Write failing tests for `--agents` (stored, null, exit 2, nothing written) and for the skill line in both copies (covers: METRICS-BASELINE-AC01)
-- [ ] 1.2 Add `--agents` to `register`/`_entry_args`/`add_entry`; schema entry `agents` (covers: METRICS-BASELINE-AC01; reuse: `_entry_args` (plugin/cli/src/specone/metrics.py:231), `add_entry` (plugin/cli/src/specone/metrics.py:96))
-- [ ] 1.3 Spec skill tokens line in both copies: keep the current command and add `--agents <k>`, left out when not shown (covers: METRICS-BASELINE-AC01; reuse: the per-copy check in plugin/cli/tests/test_skill_review.py:1294)
+- [x] 1.1.1 Update the CLI-METRICS-AC01 entry-shape test in plugin/cli/tests/test_metrics.py: a tokens entry also has `agents` (covers: METRICS-BASELINE-AC01; reuse: test_CLI_METRICS_AC01_each_kind_appends_entry (plugin/cli/tests/test_metrics.py:202))
+- [x] 1.2 Add `--agents` to `register`/`_entry_args`/`add_entry`; schema entry `agents` (covers: METRICS-BASELINE-AC01; reuse: `_entry_args` (plugin/cli/src/specone/metrics.py:231), `add_entry` (plugin/cli/src/specone/metrics.py:96))
+- [x] 1.3 Spec skill tokens line in both copies: keep the current command and add `--agents <k>`, left out when not shown (covers: METRICS-BASELINE-AC01; reuse: the per-copy check in plugin/cli/tests/test_skill_review.py:1294)
 
 Phase 2: per-spec summary
 - [x] 2.1 Write failing tests for `lane`, `tokens_by_step`, `agent_runs`, `build_seconds`, `findings.by_status`, `verify_rounds_total`, old fields unchanged, second run byte-identical (covers: METRICS-BASELINE-AC02)
