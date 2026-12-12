@@ -35,6 +35,4 @@ if __name__ == "__main__":
     if command == "runserver":
         runserver(int(sys.argv[2]) if len(sys.argv) > 2 else 8000)
     else:
-        unittest.main(
-            module=None, argv=["manage.py", "discover", "-s", "tests", "-t", "."]
-        )
+        unittest.main(module=None, argv=["manage.py", "discover", "-s", "tests", "-t", "."])

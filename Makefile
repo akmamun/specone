@@ -24,18 +24,24 @@ test-spec:        ## Run only the test files that name one spec's ACs: make test
 
 # scripts/ (dev tooling, not shipped) uses the CLI's ruff settings.
 RUFF_SCRIPTS := --config $(CLI)/pyproject.toml scripts
+# evals/ (eval tools, not shipped): CLI settings, errors only (E,F); seeds and fixtures are test data.
+RUFF_EVALS := --config $(CLI)/pyproject.toml --extend-exclude evals/seeds,evals/mass/fixtures evals
 
 lint:             ## Lint and check formatting
 	$(BIN)ruff check $(CLI) $(REVIEW)
 	$(BIN)ruff format --check $(CLI) $(REVIEW)
 	$(BIN)ruff check $(RUFF_SCRIPTS)
 	$(BIN)ruff format --check $(RUFF_SCRIPTS)
+	$(BIN)ruff check --select E,F $(RUFF_EVALS)
+	$(BIN)ruff format --check $(RUFF_EVALS)
 
 format:           ## Apply formatting
 	$(BIN)ruff format $(CLI) $(REVIEW)
 	$(BIN)ruff check --fix $(CLI) $(REVIEW)
 	$(BIN)ruff format $(RUFF_SCRIPTS)
 	$(BIN)ruff check --fix $(RUFF_SCRIPTS)
+	$(BIN)ruff format $(RUFF_EVALS)
+	$(BIN)ruff check --fix --select E,F $(RUFF_EVALS)
 
 typecheck:        ## Strict type check
 	cd $(CLI) && $(BIN)mypy

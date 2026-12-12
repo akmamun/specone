@@ -121,3 +121,4 @@ It ends the Windows waiver (D0041).
 - 2026-12-07: Spec review findings applied: AC01 made testable (non-ASCII
   names), new AC04 (git missing, slow or loud), AC02 keeps CRLF for `*.cmd`,
   AC03 names Python 3.11 and `unittest`; the opens-no-file rule kept.
+- 2026-12-12: Changed by CI-HYGIENE (owner-approved): AC03 runs on a pull request that changes more than docs (CI-HYGIENE-AC01); for a docs-only pull request the macOS and Windows jobs still run and report but skip their test steps.

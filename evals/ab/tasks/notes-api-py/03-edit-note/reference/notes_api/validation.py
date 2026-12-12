@@ -40,9 +40,7 @@ def clean_title(value: Any) -> str:
     if not title:
         raise bad_request("title must not be empty", field="title")
     if len(title) > TITLE_MAX_LENGTH:
-        raise bad_request(
-            f"title must be at most {TITLE_MAX_LENGTH} characters", field="title"
-        )
+        raise bad_request(f"title must be at most {TITLE_MAX_LENGTH} characters", field="title")
     return title
 
 
@@ -50,9 +48,7 @@ def clean_body(value: Any) -> str:
     if not isinstance(value, str):
         raise bad_request("body must be a string", field="body")
     if len(value) > BODY_MAX_LENGTH:
-        raise bad_request(
-            f"body must be at most {BODY_MAX_LENGTH} characters", field="body"
-        )
+        raise bad_request(f"body must be at most {BODY_MAX_LENGTH} characters", field="body")
     return value
 
 
@@ -64,13 +60,9 @@ def clean_tag(value: Any, field: str = "tags") -> str:
     if not tag:
         raise bad_request("tags must not be empty", field=field)
     if len(tag) > TAG_MAX_LENGTH:
-        raise bad_request(
-            f"tags must be at most {TAG_MAX_LENGTH} characters", field=field
-        )
+        raise bad_request(f"tags must be at most {TAG_MAX_LENGTH} characters", field=field)
     if not TAG_PATTERN.match(tag):
-        raise bad_request(
-            f"Invalid tag '{value}': use letters, digits, '-' or '_'", field=field
-        )
+        raise bad_request(f"Invalid tag '{value}': use letters, digits, '-' or '_'", field=field)
     return tag
 
 

@@ -26,9 +26,7 @@ class HiddenLoanLimitChange(TestCase):
         for n in range(5):
             self.borrow_new_book(n)
         res = self.borrow_new_book(5)
-        self.assertEqual(
-            (res.status_code, res.json()), (409, {"error": "loan limit reached"})
-        )
+        self.assertEqual((res.status_code, res.json()), (409, {"error": "loan limit reached"}))
 
     def test_overdue_loan_blocks_borrowing(self):
         self.borrow_new_book(0)

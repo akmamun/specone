@@ -15,18 +15,14 @@ class HiddenDiscounts(unittest.TestCase):
     def setUp(self):
         self.now = datetime(2026, 5, 1, 9, 0, tzinfo=UTC)
         self.client = TestClient(create_app(clock=lambda: self.now))
-        res = self.client.post(
-            "/products", json={"name": "Mug", "price_cents": 1000, "stock": 50}
-        )
+        res = self.client.post("/products", json={"name": "Mug", "price_cents": 1000, "stock": 50})
         self.mug = res.json()["id"]
 
     def code(self, **body):
         return self.client.post("/discounts", json=body)
 
     def buy(self, quantity=1, code=None):
-        self.client.put(
-            f"/cart/items/{self.mug}", json={"quantity": quantity}, headers=USER
-        )
+        self.client.put(f"/cart/items/{self.mug}", json={"quantity": quantity}, headers=USER)
         body = {"discount_code": code} if code is not None else None
         return self.client.post("/orders", json=body, headers=USER)
 
@@ -46,14 +42,10 @@ class HiddenDiscounts(unittest.TestCase):
         self.assertEqual(order["total_cents"], 2700)
 
     def test_percent_rounds_down(self):
-        self.client.post(
-            "/products", json={"name": "Pen", "price_cents": 999, "stock": 5}
-        )
+        self.client.post("/products", json={"name": "Pen", "price_cents": 999, "stock": 5})
         self.code(code="SAVE15", percent_off=15)
         self.client.put("/cart/items/2", json={"quantity": 1}, headers=USER)
-        order = self.client.post(
-            "/orders", json={"discount_code": "SAVE15"}, headers=USER
-        ).json()
+        order = self.client.post("/orders", json={"discount_code": "SAVE15"}, headers=USER).json()
         self.assertEqual(order["discount_cents"], 149)
         self.assertEqual(order["total_cents"], 850)
 
@@ -71,9 +63,7 @@ class HiddenDiscounts(unittest.TestCase):
         self.assertIsNone(order["discount_code"])
 
     def test_exactly_one_kind_of_discount(self):
-        self.assertEqual(
-            self.code(code="BOTH", percent_off=5, amount_off_cents=5).status_code, 422
-        )
+        self.assertEqual(self.code(code="BOTH", percent_off=5, amount_off_cents=5).status_code, 422)
         self.assertEqual(self.code(code="NONE").status_code, 422)
         self.assertEqual(self.code(code="HUGE", percent_off=101).status_code, 422)
 

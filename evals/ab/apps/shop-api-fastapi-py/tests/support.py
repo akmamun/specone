@@ -19,9 +19,7 @@ class ShopTestCase(unittest.TestCase):
     def user(self, name: str = "ana") -> dict[str, str]:
         return {"X-User": name}
 
-    def add_product(
-        self, name: str = "Mug", price_cents: int = 1200, **extra: Any
-    ) -> dict:
+    def add_product(self, name: str = "Mug", price_cents: int = 1200, **extra: Any) -> dict:
         res = self.client.post(
             "/products", json={"name": name, "price_cents": price_cents, **extra}
         )

@@ -97,14 +97,9 @@ class Store:
         if discount is None:
             raise CheckoutError(400, "Unknown discount code")
         expires = discount["expires_at"]
-        if expires and self.clock() >= datetime.fromisoformat(
-            expires.replace("Z", "+00:00")
-        ):
+        if expires and self.clock() >= datetime.fromisoformat(expires.replace("Z", "+00:00")):
             raise CheckoutError(400, "Discount code has expired")
-        if (
-            discount["max_uses"] is not None
-            and discount["uses"] >= discount["max_uses"]
-        ):
+        if discount["max_uses"] is not None and discount["uses"] >= discount["max_uses"]:
             raise CheckoutError(400, "Discount code is used up")
         if total < discount["min_total_cents"]:
             raise CheckoutError(400, "Order total is below the code's minimum")

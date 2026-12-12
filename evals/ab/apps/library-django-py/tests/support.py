@@ -14,9 +14,7 @@ class LibraryTestCase(TestCase):
         super().setUp()
         self.enterContext(timezone.freeze(datetime(2026, 5, 1, 9, 0, tzinfo=UTC)))
 
-    def book(
-        self, title: str = "Dune", author: str = "Frank Herbert"
-    ) -> dict[str, Any]:
+    def book(self, title: str = "Dune", author: str = "Frank Herbert") -> dict[str, Any]:
         res = self.client.post("/books/", {"title": title, "author": author})
         self.assertEqual(res.status_code, 201, res.content)
         return res.json()

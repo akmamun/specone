@@ -82,9 +82,7 @@ TOOL_FILES = (
     "docs/*",
 )
 SKIP_PARTS = frozenset({".git", "__pycache__", "node_modules", ".DS_Store"})
-TEST_RUN_RE = re.compile(
-    r"unittest|pytest|node\s+--test|npm\s+(run\s+)?test|specone\s+testrun"
-)
+TEST_RUN_RE = re.compile(r"unittest|pytest|node\s+--test|npm\s+(run\s+)?test|specone\s+testrun")
 EDIT_TOOLS = frozenset({"Edit", "Write", "MultiEdit", "NotebookEdit"})
 AGENT_TOOLS = frozenset({"Agent", "Task"})
 CODE_SUFFIXES = (".py", ".js", ".mjs", ".ts")
@@ -117,9 +115,7 @@ AgentCall = Callable[[str, str | None, Path], tuple[str | None, str, list[Any], 
 def list_tasks(names: Sequence[str] = (), types: Sequence[str] = ()) -> list[str]:
     """Lists `app/nn-slug` task names, sorted; unknown names or types raise ValueError."""
     found = sorted(
-        f"{p.parent.name}/{p.name}"
-        for p in (AB_ROOT / "tasks").glob("*/*")
-        if p.is_dir()
+        f"{p.parent.name}/{p.name}" for p in (AB_ROOT / "tasks").glob("*/*") if p.is_dir()
     )
     unknown = sorted(set(names) - set(found)) + sorted(set(types) - set(VERIFY.TYPES))
     if unknown:
@@ -164,9 +160,7 @@ def load_scope(path: Path) -> dict[str, list[str]]:
 
 def questions(text: str) -> list[str]:
     """The lines of an agent reply that ask the user something."""
-    return [
-        line.strip() for line in text.splitlines() if AGENT.QUESTION_RE.search(line)
-    ]
+    return [line.strip() for line in text.splitlines() if AGENT.QUESTION_RE.search(line)]
 
 
 def _rule(question: str, answers: dict[str, Any]) -> str | None:
@@ -183,11 +177,7 @@ def answer_for(asked: Sequence[str], answers: dict[str, Any]) -> str:
     for question in asked:
         reply = _rule(question, answers)
         if reply is None:
-            reply = (
-                APPROVAL_ANSWER
-                if APPROVAL_RE.search(question)
-                else str(answers["default"])
-            )
+            reply = APPROVAL_ANSWER if APPROVAL_RE.search(question) else str(answers["default"])
         if reply not in replies:
             replies.append(reply)
     return "\n".join(replies) or str(answers["default"])
@@ -437,9 +427,7 @@ def helper_reuse(
         define = re.compile(
             rf"(\bdef|\bfunction|\bconst|\blet|\bvar)\s+{re.escape(name)}\b|\b{re.escape(name)}\s*=\s*\("
         )
-        uses = any(
-            len(word.findall(t)) > len(define.findall(t)) for t in changed.values()
-        )
+        uses = any(len(word.findall(t)) > len(define.findall(t)) for t in changed.values())
         if not uses or sum(len(define.findall(t)) for t in code.values()) != 1:
             return False
     return True
@@ -460,9 +448,7 @@ def score_process(task: str, ws: Path, before: dict[str, bytes]) -> dict[str, An
     now = _files(ws)
     changed = sorted(p for p in set(before) | set(now) if before.get(p) != now.get(p))
     info = task_info(task)
-    new_specs = {
-        p for p in changed if p.startswith("specs/") and p.endswith("/spec.md")
-    }
+    new_specs = {p for p in changed if p.startswith("specs/") and p.endswith("/spec.md")}
     trace = _specone_json(["trace"], ws) if new_specs else {}
     acs_total = acs_traced = 0
     for spec in trace.get("specs") or []:
@@ -478,9 +464,7 @@ def score_process(task: str, ws: Path, before: dict[str, bytes]) -> dict[str, An
     for p in changed:
         if p in now and p.endswith("review.sarif"):
             for run in _json_file(now[p]).get("runs") or []:
-                findings += (
-                    len(run.get("results") or []) if isinstance(run, dict) else 0
-                )
+                findings += len(run.get("results") or []) if isinstance(run, dict) else 0
     knowledge: set[tuple[str, int]] = set()
     for p in changed:
         if p in now and p.startswith(".specone/knowledge/") and p.endswith(".md"):
@@ -526,9 +510,7 @@ def score(
     """
     if before is None:
         base = scratch.with_name(f"{scratch.name}-before")
-        VERIFY.prepare(
-            task.split("/")[0], AB_ROOT / "tasks" / task, base, False, hidden=False
-        )
+        VERIFY.prepare(task.split("/")[0], AB_ROOT / "tasks" / task, base, False, hidden=False)
         before = _files(base)
     return {**score_tests(task, ws, scratch), **score_process(task, ws, before)}
 
@@ -596,9 +578,14 @@ def side_problem(side: str, lines: Sequence[str]) -> str | None:
             event = json.loads(raw)
         except ValueError:
             continue
-        if isinstance(event, dict) and event.get("type") == "system" and event.get("subtype") == "init":
+        if (
+            isinstance(event, dict)
+            and event.get("type") == "system"
+            and event.get("subtype") == "init"
+        ):
             names = {
-                (p.get("name") if isinstance(p, dict) else str(p)) for p in event.get("plugins") or []
+                (p.get("name") if isinstance(p, dict) else str(p))
+                for p in event.get("plugins") or []
             }
             if side == "a" and "specone" in names:
                 return "side A loaded the specone plugin, so it is not plain prompting"
@@ -647,9 +634,7 @@ def make_agent(program: str, side: str, extra: Sequence[str]) -> AgentCall:
         message: str, session: str | None, cwd: Path
     ) -> tuple[str | None, str, list[Any], int]:
         try:
-            lines = AGENT._stream(
-                agent_argv(program, side, extra, message, session), cwd, None
-            )
+            lines = AGENT._stream(agent_argv(program, side, extra, message, session), cwd, None)
         except (OSError, RuntimeError, subprocess.TimeoutExpired) as err:
             return session, f"(agent failed: {err})", [], 0
         problem = side_problem(side, lines)
@@ -677,9 +662,7 @@ def converse(
         asked = questions(text)
         log["tools"] += [tuple(t) for t in tools]
         log["questions"] += len(asked)
-        log["extra_questions"] += sum(
-            1 for q in asked if not expected_question(q, log["rules"])
-        )
+        log["extra_questions"] += sum(1 for q in asked if not expected_question(q, log["rules"]))
         log["tokens"] += tokens
         if text.startswith("(agent failed"):
             log["error"] = text
@@ -695,9 +678,7 @@ def b_messages(task: str, prompt: str) -> list[str]:
     return [step.replace("{prompt}", prompt) for step in task_info(task)["b_steps"]]
 
 
-def run_once(
-    task: str, side: str, agent: AgentCall, max_turns: int, tmp: Path
-) -> dict[str, Any]:
+def run_once(task: str, side: str, agent: AgentCall, max_turns: int, tmp: Path) -> dict[str, Any]:
     """One run of one task on one side, scored."""
     app = task.split("/")[0]
     task_dir = AB_ROOT / "tasks" / task
@@ -778,9 +759,7 @@ def summarize(runs: Sequence[dict[str, Any]], side: str) -> dict[str, Any] | Non
         if total
         else None,
         "full_suite_runs": sum(
-            1
-            for r in mine
-            if r["hidden_total"] and r["hidden_passed"] == r["hidden_total"]
+            1 for r in mine if r["hidden_total"] and r["hidden_passed"] == r["hidden_total"]
         ),
         **{key: sum(int(r.get(key) or 0) for r in mine) for key in SUMS},
         "out_of_scope": sum(len(r["out_of_scope"]) for r in mine),
@@ -981,15 +960,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     Returns:
         0 plan or gate met / not judged, 1 gate not met, 2 usage error.
     """
-    parser = argparse.ArgumentParser(
-        description="A/B benchmark (QA-MASS-AC06, plan G)."
-    )
-    parser.add_argument(
-        "--task", action="append", default=[], help="app/nn-slug (repeat)"
-    )
-    parser.add_argument(
-        "--type", action="append", default=[], help="task type (repeat)"
-    )
+    parser = argparse.ArgumentParser(description="A/B benchmark (QA-MASS-AC06, plan G).")
+    parser.add_argument("--task", action="append", default=[], help="app/nn-slug (repeat)")
+    parser.add_argument("--type", action="append", default=[], help="task type (repeat)")
     parser.add_argument("--side", action="append", choices=("a", "b"), default=[])
     parser.add_argument("--runs", type=int, default=DEFAULT_RUNS)
     parser.add_argument("--jobs", type=int, default=1, help="runs at the same time")
@@ -997,9 +970,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--agent-arg", action="append", default=[])
     parser.add_argument("--max-turns", type=int, default=DEFAULT_MAX_TURNS)
     parser.add_argument("--yes", action="store_true", help="start the paid agent runs")
-    parser.add_argument(
-        "--dry-run", action="store_true", help="only print the plan (default)"
-    )
+    parser.add_argument("--dry-run", action="store_true", help="only print the plan (default)")
     parser.add_argument("--report", default=str(REPORT), help="markdown report path")
     parser.add_argument("--json", action="store_true", help="print JSON")
     args = parser.parse_args(argv)
@@ -1052,9 +1023,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     report_path = Path(args.report)
     report_path.parent.mkdir(parents=True, exist_ok=True)
     command = shlex.join([args.agent_cmd, *args.agent_arg])
-    report_path.write_text(
-        markdown(results, summary, verdict, command), encoding="utf-8"
-    )
+    report_path.write_text(markdown(results, summary, verdict, command), encoding="utf-8")
     if args.json:
         print(
             json.dumps(
@@ -1077,9 +1046,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 f"side {side.upper()}: hidden {s['hidden_pass_rate']:.0%}, regressions "
                 f"{s['regressions']}, out of scope {s['out_of_scope']}, tokens {s['tokens']}"
             )
-        print(
-            f"gate (D0030): {verdict['met']} ({verdict['reason']}); report: {report_path}"
-        )
+        print(f"gate (D0030): {verdict['met']} ({verdict['reason']}); report: {report_path}")
     return 1 if verdict["met"] is False else 0
 
 

@@ -20,9 +20,7 @@ class ApiTestCase(unittest.TestCase):
     def setUp(self) -> None:
         self.store = self.make_store()
         self.server = create_server(port=0, store=self.store, quiet=True)
-        self.thread = threading.Thread(
-            target=self.server.serve_forever, args=(0.05,), daemon=True
-        )
+        self.thread = threading.Thread(target=self.server.serve_forever, args=(0.05,), daemon=True)
         self.thread.start()
         self.addCleanup(self._stop)
 
@@ -33,9 +31,7 @@ class ApiTestCase(unittest.TestCase):
 
     def request(self, method: str, path: str, body=None, raw: bytes | None = None):
         """Send a request; returns (status, headers, decoded JSON or None)."""
-        conn = http.client.HTTPConnection(
-            "127.0.0.1", self.server.server_port, timeout=5
-        )
+        conn = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
         headers = {}
         data = raw
         if body is not None:

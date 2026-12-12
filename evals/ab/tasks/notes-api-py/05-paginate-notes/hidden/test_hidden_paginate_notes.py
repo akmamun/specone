@@ -15,9 +15,7 @@ class HiddenCase(unittest.TestCase):
     def setUp(self):
         self.store = NoteStore()
         self.server = create_server(port=0, store=self.store, quiet=True)
-        thread = threading.Thread(
-            target=self.server.serve_forever, args=(0.05,), daemon=True
-        )
+        thread = threading.Thread(target=self.server.serve_forever, args=(0.05,), daemon=True)
         thread.start()
 
         def stop():
@@ -28,14 +26,10 @@ class HiddenCase(unittest.TestCase):
         self.addCleanup(stop)
 
     def call(self, method, path, body=None):
-        conn = http.client.HTTPConnection(
-            "127.0.0.1", self.server.server_port, timeout=5
-        )
+        conn = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
         data = json.dumps(body).encode() if body is not None else None
         try:
-            conn.request(
-                method, path, body=data, headers={"Content-Type": "application/json"}
-            )
+            conn.request(method, path, body=data, headers={"Content-Type": "application/json"})
             res = conn.getresponse()
             raw = res.read()
             return res.status, (json.loads(raw) if raw else None)
@@ -61,9 +55,7 @@ class HiddenCase(unittest.TestCase):
 
 class PaginationTests(HiddenCase):
     def get(self, path):
-        conn = http.client.HTTPConnection(
-            "127.0.0.1", self.server.server_port, timeout=5
-        )
+        conn = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
         try:
             conn.request("GET", path)
             res = conn.getresponse()
@@ -95,9 +87,7 @@ class PaginationTests(HiddenCase):
 
     def test_limit_and_offset(self):
         self.seed(120)
-        self.assertEqual(
-            self.page("/notes?limit=10")[0], [f"n{i:03}" for i in range(10)]
-        )
+        self.assertEqual(self.page("/notes?limit=10")[0], [f"n{i:03}" for i in range(10)])
         self.assertEqual(
             self.page("/notes?limit=10&offset=10")[0],
             [f"n{i:03}" for i in range(10, 20)],
@@ -106,9 +96,7 @@ class PaginationTests(HiddenCase):
             self.page("/notes?offset=115&limit=10")[0],
             [f"n{i:03}" for i in range(115, 120)],
         )
-        self.assertEqual(
-            self.page("/notes?offset=100")[0], [f"n{i:03}" for i in range(100, 120)]
-        )
+        self.assertEqual(self.page("/notes?offset=100")[0], [f"n{i:03}" for i in range(100, 120)])
 
     def test_max_limit_is_100(self):
         self.seed(120)

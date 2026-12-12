@@ -52,8 +52,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      # TODO(owner): replace RELEASE_SHA with the full commit SHA of a
-      # release once one exists.
+      # Replace RELEASE_SHA with the release tag or its full commit SHA.
       - uses: visieai/specone/review@RELEASE_SHA
         with:
           # The artifact is only a hint: this job finds the pull request through

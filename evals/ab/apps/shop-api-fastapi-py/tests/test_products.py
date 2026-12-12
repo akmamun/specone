@@ -26,9 +26,7 @@ class ProductsTest(ShopTestCase):
     def test_list_in_id_order(self):
         self.add_product("B", 1)
         self.add_product("A", 2)
-        self.assertEqual(
-            [p["name"] for p in self.client.get("/products").json()], ["B", "A"]
-        )
+        self.assertEqual([p["name"] for p in self.client.get("/products").json()], ["B", "A"])
 
     def test_missing_name_is_422(self):
         res = self.client.post("/products", json={"price_cents": 1})
@@ -50,9 +48,7 @@ class ProductsTest(ShopTestCase):
 
     def test_unknown_product_is_404(self):
         res = self.client.get("/products/9")
-        self.assertEqual(
-            (res.status_code, res.json()), (404, {"detail": "Product not found"})
-        )
+        self.assertEqual((res.status_code, res.json()), (404, {"detail": "Product not found"}))
 
     def test_bad_id_is_422(self):
         self.assertEqual(self.client.get("/products/abc").status_code, 422)

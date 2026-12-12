@@ -51,7 +51,8 @@ class VerifyAC06Test(unittest.TestCase):
             '[scope]\nexpected = ["shop/main.py"]\n'
         )
         (task / "hidden" / "test_hidden_solved.py").write_text(
-            "import unittest\n\n\nclass T(unittest.TestCase):\n    def test_ok(self):\n        pass\n"
+            "import unittest\n\n\nclass T(unittest.TestCase):\n"
+            "    def test_ok(self):\n        pass\n"
         )
         (task / "reference" / "README.md").write_text("same\n")
         solved = VERIFY.verify_task(task, tmp / "work")
@@ -68,9 +69,7 @@ class VerifyAC06Test(unittest.TestCase):
         # app `specone init` recorded would stop side B with `app_unknown`.
         ws = self.tmp()
         (ws / ".specone").mkdir()
-        (ws / ".specone" / "config.toml").write_text(
-            '[[apps]]\nname = "bookings"\npath = "."\n'
-        )
+        (ws / ".specone" / "config.toml").write_text('[[apps]]\nname = "bookings"\npath = "."\n')
         spec = ws / "specs" / "features" / "x" / "spec.md"
         spec.parent.mkdir(parents=True)
         spec.write_text("---\nid: X\napp: bookings-express-node\n---\n# X\n")
@@ -88,9 +87,7 @@ class VerifyAC06Test(unittest.TestCase):
 
     def test_QA_MASS_AC06_setup_states_become_specone_commands(self) -> None:
         commands = VERIFY.state_commands({"A-B": "done", "C": "draft", "D": "approved"})
-        self.assertEqual(
-            commands[0], ["state", "set", "A-B", "spec_review", "--by", "owner"]
-        )
+        self.assertEqual(commands[0], ["state", "set", "A-B", "spec_review", "--by", "owner"])
         self.assertEqual(commands[1], ["approve", "A-B", "--by", "owner"])
         self.assertEqual([c[3] for c in commands[2:7]], list(VERIFY.LATER_STATES))
         self.assertIn("--force", commands[2])

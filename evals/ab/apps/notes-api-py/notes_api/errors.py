@@ -47,9 +47,7 @@ def invalid_json(message: str = "Request body must be valid JSON") -> ApiError:
 
 
 def not_found(resource: str, resource_id: str) -> ApiError:
-    return ApiError(
-        HTTPStatus.NOT_FOUND, "not_found", f"{resource} '{resource_id}' was not found"
-    )
+    return ApiError(HTTPStatus.NOT_FOUND, "not_found", f"{resource} '{resource_id}' was not found")
 
 
 def route_not_found(path: str) -> ApiError:
