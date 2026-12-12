@@ -91,7 +91,7 @@ def load_metrics(project: Project, spec_id: str) -> dict[str, Any]:
         raise SpeconeError(f"metrics file {rel}: cannot read it: {err}") from err
     try:
         data = json.loads(text)
-    except (json.JSONDecodeError, RecursionError) as err:
+    except (ValueError, RecursionError) as err:
         raise SpeconeError(f"metrics file {rel}: not valid JSON: {err}") from err
     if not isinstance(data, dict) or not isinstance(data.get("entries"), list):
         raise SpeconeError(f"metrics file {rel}: not a metrics document")
@@ -296,6 +296,9 @@ def _stat(values: Sequence[float | None]) -> dict[str, float | None]:
     return {"median": statistics.median(known), "min": min(known), "max": max(known)}
 
 
+MAX_STAT = 10**15
+"""The largest stored statistic `summary` accepts; bigger ints are bad data."""
+
 STAT_FIELDS = ("tokens", "agent_runs", "build_seconds", "verify_rounds_total")
 
 
@@ -329,7 +332,10 @@ def _bad_stat(summary: dict[str, Any]) -> str | None:
             continue
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             return name
-        if not math.isfinite(value):
+        if isinstance(value, int):
+            if value < 0 or value > MAX_STAT:
+                return name
+        elif not math.isfinite(value) or value < 0:
             return name
     return None
 
@@ -376,16 +382,17 @@ def project_summary(project: Project) -> Result:
             if state["state"] != "done":
                 continue
             summary = load_metrics(project, spec.id).get("summary")
+            bad = _bad_stat(summary) if isinstance(summary, dict) else None
+            if bad is not None:
+                rel = relative(metrics_path(project, spec.id), project.root)
+                raise SpeconeError(
+                    f"metrics file {rel}: summary field {bad} is not a number of 0 or more "
+                    "within range, or null"
+                )
         except SpeconeError as err:
             unreadable.append({"id": spec.id, "message": str(err)})
             continue
         if isinstance(summary, dict):
-            bad = _bad_stat(summary)
-            if bad is not None:
-                rel = relative(metrics_path(project, spec.id), project.root)
-                message = f"metrics file {rel}: summary field {bad} is not a number or null"
-                unreadable.append({"id": spec.id, "message": message})
-                continue
             lanes[state["lane"]].append(summary)
         else:
             missing.append(spec.id)

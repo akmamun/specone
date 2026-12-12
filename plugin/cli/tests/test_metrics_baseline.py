@@ -928,5 +928,6 @@ class AcrossSpecsAC03Test(BaselineCase):
         root = self.bad_tokens_project(text)
         self.assert_bad_listed(root, None)
 
+
 if __name__ == "__main__":
     unittest.main()

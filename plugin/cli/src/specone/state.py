@@ -439,7 +439,7 @@ def load_state(project: Project, spec_id: str, *, spec: Spec | None = None) -> S
         raise SpeconeError(f"state file {rel}: cannot read it: {err}") from err
     try:
         data = json.loads(text)
-    except (json.JSONDecodeError, RecursionError) as err:
+    except (ValueError, RecursionError) as err:
         raise SpeconeError(f"state file {rel}: not valid JSON: {err}") from err
     if not isinstance(data, dict):
         raise SpeconeError(f"state file {rel}: not a JSON object")
