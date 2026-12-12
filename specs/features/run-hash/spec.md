@@ -110,6 +110,11 @@ uses the hash.
 
 - Standard library `hashlib` only; no new dependency.
 - Configured commands are deduplicated by hash, not by masked text.
+- The spec's `test` and the app's `check` are read from config with
+  Python's `str.strip()` (existing code), before they are hashed. A run that
+  types such a value literally with an exotic character at the ends (for
+  example a no-break space) therefore has another hash and is refused; it
+  can only refuse, never accept (owner, 2026-12-12).
 - The hash is in the committed `state.json`. A configured command is already
   committed in plain text (`.specone/config.toml` or the spec's front
   matter), so its hash reveals nothing new. A secret typed only on a
