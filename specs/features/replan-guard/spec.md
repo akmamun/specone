@@ -47,7 +47,9 @@ for sensitive files and after a cap, and records each automatic replan in
 
 - **Given** a full-lane implementer that returns `blocked` with `file`, or
   that changed a file outside the plan, where the file is sensitive: any file
-  under `.specone/` or `.github/`, a file named `Makefile`, a package or lock
+  under `.specone/`, `.github/`, `.claude/` or `.agents/`, any file in the
+  spec's own folder (such as its `design.md`, `spec.md` and `state.json`), a
+  file named `Makefile`, `AGENTS.md` or `CLAUDE.md`, a package or lock
   file named `pyproject.toml`, `setup.py`, `setup.cfg`, `requirements*.txt`,
   `Pipfile`, `package.json`, `go.mod`, `go.sum`, `Cargo.toml`, `Gemfile`,
   `pom.xml`, `build.gradle*`, `*.lock` or `*-lock.*` (matched on the file
@@ -56,6 +58,9 @@ for sensitive files and after a cap, and records each automatic replan in
 - **When** the implement skill handles it
 - **Then** it asks the owner, as for any other `blocked`, and does not return
   `replan`; any other file is not sensitive
+- **And** a test file the implementer changed is still undone and the
+  implementer restarted ("tests are fixed"), without a question and without
+  `replan`
 
 ### REPLAN-GUARD-AC02: Once per file and a cap of three
 
@@ -82,8 +87,15 @@ for sensitive files and after a cap, and records each automatic replan in
   `plugin/skills/implement/full-lane.md` and `plugin/skills/plan/SKILL.md`,
   and their portable copies via `make skills`; no CLI change. Tests check
   the text.
-- A `file` value with a line break, or one that is not a plain relative path,
-  is asked like any other `blocked`.
+- A `file` value with a line break, or one that is not a plain relative path
+  (absolute, or with a `.` or `..` part), is asked like any other `blocked`.
+  Names are compared without regard to letter case.
+- An automatic replan adds exactly one file. An implementer that changed more
+  than one file outside the plan at once is asked.
+- When the owner approves an asked file, the implement step returns `replan`
+  with the reason `owner approved: <file>: <answer>`; the plan step adds that
+  file and no `## Auto-replans` line, and adds the heading only when a first
+  automatic replan needs it.
 - The list lives in `design.md`, so it restarts only when the plan is written
   from scratch (a reopened spec that keeps its `design.md` keeps its list).
 - Non-goal: CI systems other than GitHub Actions (`.gitlab-ci.yml`,
@@ -107,3 +119,4 @@ for sensitive files and after a cap, and records each automatic replan in
   automatic replan; remember replans in the handoff), from security finding
   F4 and spec-compliance finding F3 of IMPLEMENTER-WORDING.
 - 2026-12-12: Spec review applied; owner chose: record in `design.md`, all of `.specone/` sensitive, Makefile sensitive and other CI a non-goal, both replan routes guarded.
+- 2026-12-12: Task review (owner): the spec folder and agent files (`.claude/`, `.agents/`, `AGENTS.md`, `CLAUDE.md`) are sensitive; a changed test file keeps undo-and-restart. AC01 changed; re-approval needed.

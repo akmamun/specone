@@ -26,6 +26,24 @@
       "value": "REPLAN-GUARD: also guard the route where the implementer already changed a file outside the plan? Suggested: yes.",
       "step": null,
       "at": "2026-12-12T14:39:49Z"
+    },
+    {
+      "kind": "question",
+      "value": "REPLAN-GUARD F1: treat the spec's own folder (design.md, spec.md, state.json) as sensitive? Suggested: yes, AC01 list change and re-approval.",
+      "step": null,
+      "at": "2026-12-12T14:56:44Z"
+    },
+    {
+      "kind": "question",
+      "value": "REPLAN-GUARD F3: add .claude/, .agents/, AGENTS.md and CLAUDE.md to the sensitive list? Suggested: yes, same re-approval.",
+      "step": null,
+      "at": "2026-12-12T14:56:44Z"
+    },
+    {
+      "kind": "question",
+      "value": "REPLAN-GUARD F6: a test file the implementer changed: keep undo-and-restart, or ask the owner as AC01 says? Suggested: keep undo-and-restart; state it in AC01.",
+      "step": null,
+      "at": "2026-12-12T14:56:45Z"
     }
   ],
   "summary": null
