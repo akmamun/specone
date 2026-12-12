@@ -1,10 +1,10 @@
 ---
 id: METRICS-BASELINE
 title: Measure every build the same way
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [docs/cli-json.md, docs/schemas/metrics-1.schema.json, docs/schemas/metrics-summary-1.schema.json, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/templates/skills/specone-spec/SKILL.md, plugin/skills/spec/SKILL.md, specs/features/cli-metrics/spec.md]
 tests: []
 depends_on: [CLI-METRICS, CLI-STATE, CLI-FINDINGS]
 last_reviewed: 2026-12-12
@@ -144,3 +144,4 @@ on single runs.
 - 2026-12-12: Created from the v0.21.0 plan (owner: "all fixes go into 21").
 - 2026-12-12: Constraints: build_seconds null on an unparsable time; summary values must be finite numbers of 0 or more, else the spec is listed in `unreadable` (review fixes).
 - 2026-12-12: Verify spec sync (owner): Constraints for the bounded reader on every state/metrics read, a non-object summary listed as unreadable, and unloadable spec.md files left out.
+- 2026-12-12: Done (full lane); change note changes/2026-12-12-metrics-baseline.md.
