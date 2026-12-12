@@ -18,7 +18,7 @@ Risks: a multi-package run printing `[no test files]` next to a real failure (ha
 |---|---|---|
 | plugin/cli/src/specone/stack/go.py | New: `detect_go` | GO-STACK-AC01 |
 | plugin/cli/src/specone/stack/apps.py | `go.mod` marker in `is_marker` | GO-STACK-AC01 |
-| plugin/cli/src/specone/stack/model.py | `Ecosystem` + "go"; `module`, `test_files` on EcosystemResult/AppStack | GO-STACK-AC01 |
+| plugin/cli/src/specone/stack/model.py | `Ecosystem` + "go"; `module`, `toolchain`, `test_files` on EcosystemResult/AppStack | GO-STACK-AC01 |
 | plugin/cli/src/specone/stack/detect.py | merge `detect_go`; `RUNTIME_FILES["go"] = "go.mod"` | GO-STACK-AC01 |
 | plugin/cli/src/specone/stack/stackmd.py | Go module and Test files lines | GO-STACK-AC01 |
 | docs/schemas/stack-1.schema.json | "go" in enums; `module`, `test_files` | GO-STACK-AC01 |
