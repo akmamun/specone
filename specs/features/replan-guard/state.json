@@ -1,9 +1,27 @@
 {
   "schema_version": 1,
   "id": "REPLAN-GUARD",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-12T15:50:09Z",
+    "hash": "b73198eb87e8e72ade9c84dbb0d6ae5dd88893ef2a0f0e5f6045e108108ed824",
+    "ac_hashes": {
+      "REPLAN-GUARD-AC01": "94fd7ecb0d21fa2ba0814ee6af5fd4102ed8a25ae205053aee67352163e73198",
+      "REPLAN-GUARD-AC02": "f84650d6a65d09a4ffa2b643be6b357b904a90ab8144832ae1cffeebaa99044b",
+      "REPLAN-GUARD-AC03": "642788d2eda1de514c305ae974bfd935e1d6cc55163082ca0083a6fadf1f4a54"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -91,6 +109,33 @@
       "by": "specone",
       "note": "task review: owner changed AC01 (spec folder and agent files sensitive); re-approval",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-12T15:50:09Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-12T15:50:23Z",
+      "by": "specone",
+      "note": "plan revised for task-review fixes",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-12T15:50:23Z",
+      "by": "specone",
+      "note": "start fixes",
+      "rework": false,
       "forced": false
     }
   ],
