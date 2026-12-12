@@ -112,6 +112,11 @@ lints `evals/` and adds one test that every version and pin agree.
 - The full CLI rule set (docstrings, types) is not applied to `evals/`; mypy
   does not cover `evals/`.
 - No change to the CI triggers or to the required check names.
+- `make format` also runs `ruff check --fix --select E,F` on `evals/`, as it
+  already does for the CLI, the review Action and `scripts/` (owner,
+  2026-12-12).
+- When `GITHUB_OUTPUT` is not set (a local run), `scripts/ci_changes.py`
+  prints `code=...` to stdout; CI always sets it (owner, 2026-12-12).
 - Changes CLI-WINDOWS-AC03 in effect: on a docs-only pull request
   (CI-HYGIENE-AC01) the macOS and Windows jobs still run and report but skip
   their test steps. As for earlier amendments (PROOF-INPUTS, HARDENING),
