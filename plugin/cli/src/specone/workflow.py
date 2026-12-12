@@ -322,7 +322,7 @@ def committed_tasks(project: Project, spec: Spec, since: str | None = None) -> s
     Returns:
         The task numbers; empty outside git.
     """
-    head = git(project.root, "rev-parse", "--verify", "-q", "HEAD")
+    head = secrets.git_text(project.root, "rev-parse", "--verify", "-q", "HEAD")
     if not head:
         return set()
     if since is not None:  # the build's start bounds the commits, on any branch
@@ -590,20 +590,6 @@ def _named(commands: list[str]) -> str:
     return " or ".join(f"`{c}`" for c in commands)
 
 
-def git(root: Path, *args: str) -> str | None:
-    """Runs a git command.
-
-    Args:
-        root: The folder to run in.
-        *args: The git arguments.
-
-    Returns:
-        Stripped stdout, or None when git is missing, times out or fails.
-    """
-    out = secrets.git(root, *args)
-    return None if out is None else os.fsdecode(out).strip()
-
-
 def changed_acs(spec: Spec, state: StateData) -> list[str]:
     """Lists the ACs added or changed since the last approval.
 
@@ -746,7 +732,7 @@ def verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]
         return [NO_TEST_COMMAND]
     linters = _verify_commands(project, spec)
     problems = _failed_latest(runs, configured + linters)
-    head = git(project.root, "rev-parse", "--verify", "-q", "HEAD")
+    head = secrets.git_text(project.root, "rev-parse", "--verify", "-q", "HEAD")
     tests = [
         item
         for item in runs
@@ -834,7 +820,7 @@ def _check_problems(
         [item for item in runs if any(same_command(item, m, s) for m, s in counted)], counted
     )
     passing = [item for item in runs if item.get("matched") and same_command(item, masked, digest)]
-    head = git(project.root, "rev-parse", "--verify", "-q", "HEAD")
+    head = secrets.git_text(project.root, "rev-parse", "--verify", "-q", "HEAD")
     if not passing:
         problems.append(
             f"no passing verify run of the app's `check` command `{masked}` "
@@ -897,7 +883,7 @@ def review_at_head(project: Project, spec: Spec) -> tuple[bool, str]:
         return False, "no review recorded in review.sarif; run the review step"
     from specone.findings import same_review_spec
 
-    head = git(project.root, "rev-parse", "--verify", "-q", "HEAD")
+    head = secrets.git_text(project.root, "rev-parse", "--verify", "-q", "HEAD")
     # A commit of runtime files only (state, review.sarif, knowledge) keeps the
     # review current, as `findings scope` reuses it (recheck round 3).
     same_spec = same_review_spec(last, spec)
@@ -1394,7 +1380,7 @@ def _user(root: Path) -> str:
     Returns:
         `git config user.name` when set, else the login name, else `unknown`.
     """
-    name = git(root, "config", "user.name")
+    name = secrets.git_text(root, "config", "user.name")
     if name:
         return name
     try:
@@ -1514,7 +1500,8 @@ def _max_files_actual(project: Project, spec: Spec, estimated: int | None) -> in
         The count checked against `quick.max_files`, or None when neither is known.
     """
     found = None
-    if git(project.root, "branch", "--show-current") in spec_branches(cast(str, spec.id)):
+    current = secrets.git_text(project.root, "branch", "--show-current")
+    if current in spec_branches(cast(str, spec.id)):
         found = branch_files(project, spec)
     counts = [n for n in (estimated, None if found is None else len(found)) if n is not None]
     return max(counts) if counts else None
@@ -1559,7 +1546,7 @@ def branch_files(project: Project, spec: Spec) -> list[str] | None:
     """
     from specone.context import changed_files  # context imports this module
 
-    current = git(project.root, "branch", "--show-current")
+    current = secrets.git_text(project.root, "branch", "--show-current")
     names = spec_branches(str(spec.id))
     other = None
     if current not in names:  # HARDENING-AC04: the spec's branch by its ref
@@ -1567,7 +1554,7 @@ def branch_files(project: Project, spec: Spec) -> list[str] | None:
             (
                 f"refs/heads/{n}"
                 for n in names
-                if git(project.root, "rev-parse", "--verify", "-q", f"refs/heads/{n}")
+                if secrets.git_text(project.root, "rev-parse", "--verify", "-q", f"refs/heads/{n}")
             ),
             None,
         )
@@ -2014,7 +2001,7 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     cwd = project.root / app_path if isinstance(app_path, str) and app_path else project.root
     if not cwd.is_dir() or not cwd.resolve().is_relative_to(project.root):
         raise SpeconeError(f"app path {app_path!r} is not a folder inside the project")
-    commit = git(project.root, "rev-parse", "HEAD")
+    commit = secrets.git_text(project.root, "rev-parse", "HEAD")
     # specone's own runtime files are left out, so `dirty` reflects the code only.
     dirty = dirty_feature_files(project, spec)
     before = load_state(project, spec_id)
