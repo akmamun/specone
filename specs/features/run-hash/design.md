@@ -68,4 +68,4 @@ Phase 2: compare
 - [x] 2.5 Use them in `verify_problems` and `_check_problems`; group latest by `run_key`; mismatch suffix (covers: RUN-HASH-AC02, RUN-HASH-AC03; reuse: plugin/cli/src/specone/workflow.py:629, workflow.py:692)
 
 Phase 3: specs
-- [ ] 3.1 Amend CLI-WORKFLOW-AC03/AC04/AC05, VERIFY-CHECK-AC03 and the NO-BEHAVIOR-CHANGE constraint text with History lines; the owner re-approves those three specs (covers: RUN-HASH-AC02; reuse: the dated History line format (specs/features/no-behavior-change/spec.md:132))
+- [x] 3.1 Amend CLI-WORKFLOW-AC03/AC04/AC05, VERIFY-CHECK-AC03 and the NO-BEHAVIOR-CHANGE constraint text with History lines; the owner re-approves those three specs (covers: RUN-HASH-AC02; reuse: the dated History line format (specs/features/no-behavior-change/spec.md:132))
