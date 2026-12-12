@@ -61,7 +61,7 @@ from specone_review.store import (
     split_settled,
     waive_reason,
 )
-from specone_review.workspace import materialize
+from specone_review.workspace import head_file, materialize
 
 NO_KEY_NOTE = "LLM checks skipped: no API key"
 READ_ONLY_NOTE = (
@@ -701,11 +701,10 @@ def _texts(head: Path, review_map: ReviewMap) -> dict[str, str]:
     paths = set(review_map.spec_files.values())
     touched = {ref.ac_id for refs in review_map.touched.values() for ref in refs}
     paths |= {p for ac in touched for p in review_map.tested_at_head.get(ac, ())}
-    root = head.resolve()
     texts: dict[str, str] = {}
     for rel in sorted(paths):
-        path = (head / rel).resolve()
-        if path.is_relative_to(root) and path.is_file():
+        path = head_file(head, rel)
+        if path is not None:
             texts[rel] = path.read_text(encoding="utf-8", errors="replace")
     return texts
 
@@ -1113,10 +1112,9 @@ def _ac_lines(
     paths |= {f.spec_path for f in found if f.spec_path}
     lines: dict[str, tuple[int, int]] = {}
     titles = {ref.ac_id: ref.title for refs in review_map.touched.values() for ref in refs}
-    root = head.resolve()
     for rel in sorted(p for p in paths if p):
-        path = (head / rel).resolve()
-        if path.is_relative_to(root) and path.is_file():
+        path = head_file(head, rel)
+        if path is not None:
             text = path.read_text(encoding="utf-8", errors="replace")
             lines.update(specdoc.ac_lines(text))
             for ac in specdoc.parse_acs(text):

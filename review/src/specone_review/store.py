@@ -22,6 +22,7 @@ from specone_review.errors import ReviewError
 from specone_review.findings import Finding
 from specone_review.fingerprint import normalize
 from specone_review.github import GitHubClient
+from specone_review.workspace import head_file
 
 SCHEMA = "specone-review.store/1"
 STORE_FILE = "store.json"
@@ -265,9 +266,8 @@ def _new_entry(finding: Finding, ctx: StatusContext) -> Entry:
 
 def _code_at_head(entry: Entry, head: Path) -> bool:
     """Whether some window of the entry's count of non-blank lines has its `code_hash`."""
-    root = head.resolve()
-    target = (root / entry.path).resolve()
-    if not target.is_relative_to(root) or not target.is_file():
+    target = head_file(head, entry.path)
+    if target is None:
         return False
     text = target.read_text("utf-8", errors="replace")
     lines = [line for line in text.splitlines() if line.strip()]
