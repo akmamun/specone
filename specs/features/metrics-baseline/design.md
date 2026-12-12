@@ -54,7 +54,7 @@ Phase 2: per-spec summary
 
 Phase 3: summary across specs
 - [x] 3.1 Write failing tests for `metrics summary`: lanes, `missing_summary`, median/min/max, nulls, no specs exit 0, `unreadable` exit 1, no file written, text line per lane (covers: METRICS-BASELINE-AC03)
-- [ ] 3.2 Add the `summary` action and `metrics-summary-1` schema (covers: METRICS-BASELINE-AC03; reuse: `load_specs` (plugin/cli/src/specone/spec.py:306), `load_state(spec=)` (plugin/cli/src/specone/status.py:59), `load_metrics` (plugin/cli/src/specone/metrics.py:56))
+- [x] 3.2 Add the `summary` action and `metrics-summary-1` schema (covers: METRICS-BASELINE-AC03; reuse: `load_specs` (plugin/cli/src/specone/spec.py:306), `load_state(spec=)` (plugin/cli/src/specone/status.py:59), `load_metrics` (plugin/cli/src/specone/metrics.py:56))
 
 Phase 4: docs
 - [ ] 4.1 cli-json.md rows, ARCHITECTURE.md row, CLI-METRICS History line (covers: METRICS-BASELINE-AC01, METRICS-BASELINE-AC02, METRICS-BASELINE-AC03; new pattern: docs only)

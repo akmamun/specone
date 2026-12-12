@@ -1,0 +1,434 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.metrics-summary/1",
+  "description": "Output of `specone metrics summary --json` (METRICS-BASELINE-AC03): per lane, the median, minimum and maximum over the `done` specs that have a value (null when none has one). Writes no file.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "specone.metrics-summary/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "lanes": {
+      "type": "object",
+      "properties": {
+        "quick": {
+          "type": "object",
+          "properties": {
+            "specs": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "The `done` specs of the lane with a summary"
+            },
+            "with_tokens": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Those whose summary has tokens"
+            },
+            "tokens": {
+              "type": "object",
+              "properties": {
+                "median": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "min": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "max": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "median",
+                "min",
+                "max"
+              ],
+              "additionalProperties": false
+            },
+            "agent_runs": {
+              "type": "object",
+              "properties": {
+                "median": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "min": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "max": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "median",
+                "min",
+                "max"
+              ],
+              "additionalProperties": false
+            },
+            "build_seconds": {
+              "type": "object",
+              "properties": {
+                "median": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "min": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "max": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "median",
+                "min",
+                "max"
+              ],
+              "additionalProperties": false
+            },
+            "verify_rounds_total": {
+              "type": "object",
+              "properties": {
+                "median": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "min": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "max": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "median",
+                "min",
+                "max"
+              ],
+              "additionalProperties": false
+            },
+            "findings": {
+              "type": "object",
+              "properties": {
+                "by_status": {
+                  "type": "object",
+                  "properties": {
+                    "waived": {
+                      "type": "object",
+                      "properties": {
+                        "median": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "min": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "max": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "median",
+                        "min",
+                        "max"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "waived"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "by_status"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "specs",
+            "with_tokens",
+            "tokens",
+            "agent_runs",
+            "build_seconds",
+            "verify_rounds_total",
+            "findings"
+          ],
+          "additionalProperties": false
+        },
+        "full": {
+          "type": "object",
+          "properties": {
+            "specs": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "The `done` specs of the lane with a summary"
+            },
+            "with_tokens": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Those whose summary has tokens"
+            },
+            "tokens": {
+              "type": "object",
+              "properties": {
+                "median": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "min": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "max": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "median",
+                "min",
+                "max"
+              ],
+              "additionalProperties": false
+            },
+            "agent_runs": {
+              "type": "object",
+              "properties": {
+                "median": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "min": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "max": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "median",
+                "min",
+                "max"
+              ],
+              "additionalProperties": false
+            },
+            "build_seconds": {
+              "type": "object",
+              "properties": {
+                "median": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "min": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "max": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "median",
+                "min",
+                "max"
+              ],
+              "additionalProperties": false
+            },
+            "verify_rounds_total": {
+              "type": "object",
+              "properties": {
+                "median": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "min": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "max": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "median",
+                "min",
+                "max"
+              ],
+              "additionalProperties": false
+            },
+            "findings": {
+              "type": "object",
+              "properties": {
+                "by_status": {
+                  "type": "object",
+                  "properties": {
+                    "waived": {
+                      "type": "object",
+                      "properties": {
+                        "median": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "min": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "max": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "median",
+                        "min",
+                        "max"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "waived"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "by_status"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "specs",
+            "with_tokens",
+            "tokens",
+            "agent_runs",
+            "build_seconds",
+            "verify_rounds_total",
+            "findings"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "quick",
+        "full"
+      ],
+      "additionalProperties": false
+    },
+    "missing_summary": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Sorted IDs of `done` specs with no summary"
+    },
+    "unreadable": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "ok",
+    "lanes",
+    "missing_summary",
+    "unreadable"
+  ],
+  "additionalProperties": false
+}

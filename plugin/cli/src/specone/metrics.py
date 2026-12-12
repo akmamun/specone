@@ -1,8 +1,10 @@
-"""`specone metrics add|record`: per-spec metrics (spec: CLI-METRICS).
+"""`specone metrics add|record|summary`: per-spec metrics (spec: CLI-METRICS).
 
 The file `<spec folder>/metrics.json` (D0045) is itself an `specone.metrics/1` document:
 `add` appends entries (AC01), `record` replaces the summary computed from the
-entries, the state history, `review.sarif` and the trace (AC02).
+entries, the state history, `review.sarif` and the trace (AC02). `summary`
+gives medians per lane across `done` specs and writes nothing
+(METRICS-BASELINE-AC03).
 """
 
 from __future__ import annotations
@@ -11,6 +13,7 @@ import argparse
 import itertools
 import json
 import re
+import statistics
 from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
@@ -37,6 +40,7 @@ from specone.trace import scan_tests
 METRICS_FILE = "metrics.json"
 SCHEMA = "specone.metrics/1"
 SCHEMA_VERSION = 1
+SUMMARY_SCHEMA = "specone.metrics-summary/1"
 
 
 def metrics_path(project: Project, spec_id: str) -> Path:
@@ -275,8 +279,95 @@ def _same_summary(old: object, new: dict[str, Any]) -> bool:
     }
 
 
+def _stat(values: Sequence[float | None]) -> dict[str, float | None]:
+    """Gives the median, minimum and maximum of the values that are set.
+
+    Args:
+        values: The values; None means no value.
+
+    Returns:
+        `{median, min, max}`; each None when no value is set.
+    """
+    known = [v for v in values if v is not None]
+    if not known:
+        return {"median": None, "min": None, "max": None}
+    return {"median": statistics.median(known), "min": min(known), "max": max(known)}
+
+
+def _lane_stats(summaries: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """Builds one lane of `specone.metrics-summary/1` (METRICS-BASELINE-AC03).
+
+    Args:
+        summaries: The stored summaries of the lane's `done` specs.
+
+    Returns:
+        The counts and `{median, min, max}` per statistic.
+    """
+
+    def waived(summary: dict[str, Any]) -> int | None:
+        findings = summary.get("findings")
+        by_status = findings.get("by_status") if isinstance(findings, dict) else None
+        return by_status.get("waived") if isinstance(by_status, dict) else None
+
+    return {
+        "specs": len(summaries),
+        "with_tokens": sum(1 for s in summaries if s.get("tokens") is not None),
+        "tokens": _stat([s.get("tokens") for s in summaries]),
+        "agent_runs": _stat([s.get("agent_runs") for s in summaries]),
+        "build_seconds": _stat([s.get("build_seconds") for s in summaries]),
+        "verify_rounds_total": _stat([s.get("verify_rounds_total") for s in summaries]),
+        "findings": {"by_status": {"waived": _stat([waived(s) for s in summaries])}},
+    }
+
+
+def project_summary(project: Project) -> Result:
+    """Summarizes the `done` specs per lane; writes nothing (METRICS-BASELINE-AC03).
+
+    Args:
+        project: The project.
+
+    Returns:
+        The `specone.metrics-summary/1` result; exit code 1 when a spec's
+        state or metrics file cannot be read.
+    """
+    specs, _failures = load_specs(project)
+    lanes: dict[str, list[dict[str, Any]]] = {"quick": [], "full": []}
+    missing: list[str] = []
+    unreadable: list[dict[str, str]] = []
+    for spec in specs:
+        if spec.id is None:
+            continue
+        try:
+            state = load_state(project, spec.id, spec=spec)
+            if state["state"] != "done":
+                continue
+            summary = load_metrics(project, spec.id).get("summary")
+        except SpeconeError as err:
+            unreadable.append({"id": spec.id, "message": str(err)})
+            continue
+        if isinstance(summary, dict):
+            lanes[state["lane"]].append(summary)
+        else:
+            missing.append(spec.id)
+    stats = {name: _lane_stats(items) for name, items in lanes.items()}
+    data = {
+        "lanes": stats,
+        "missing_summary": sorted(missing),
+        "unreadable": sorted(unreadable, key=lambda item: item["id"]),
+    }
+    lines = []
+    for name, lane in stats.items():
+        tokens = lane["tokens"]["median"]
+        rounds = lane["verify_rounds_total"]["median"]
+        lines.append(
+            f"{name}: {lane['specs']} specs, {lane['with_tokens']} with tokens, "
+            f"median tokens {tokens}, median verify rounds {rounds}"
+        )
+    return Result(SUMMARY_SCHEMA, data, 1 if unreadable else 0, "\n".join(lines))
+
+
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone metrics add|record`.
+    """Registers `specone metrics add|record|summary`.
 
     Args:
         subparsers: The top-level subparsers object.
@@ -299,6 +390,9 @@ def register(subparsers: Subparsers) -> None:
         "record", parents=[global_flags()], help="compute and store the summary"
     )
     record.add_argument("id", metavar="ID", help="spec ID or folder name")
+    actions.add_parser(
+        "summary", parents=[global_flags()], help="medians per lane across done specs"
+    )
     parser.set_defaults(run=run)
 
 
@@ -337,15 +431,18 @@ def _entry_args(args: argparse.Namespace) -> tuple[str, str | int, int | None]:
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone metrics add|record`.
+    """Runs `specone metrics add|record|summary`.
 
     Args:
         args: The parsed arguments.
         project: The project.
 
     Returns:
-        The `specone.metrics/1` result.
+        The `specone.metrics/1` result, or `specone.metrics-summary/1` for
+        `summary`.
     """
+    if args.metrics_action == "summary":
+        return project_summary(project)
     if args.metrics_action == "add":
         kind, value, agents = _entry_args(args)
         spec = find_spec(project, args.id)
