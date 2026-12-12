@@ -212,11 +212,11 @@ def _baseline_fields(spec_file: str, approved_at: str) -> dict[str, Any] | None:
         file did not exist or had no front matter there (PROOF-INPUTS-AC02).
     """
     folder = Path(spec_file).parent
-    commit = secrets.git(folder, "log", "-1", "--format=%H", f"--before={approved_at}", "HEAD")
-    if not commit or not commit.strip():
+    commit = secrets.git_text(folder, "log", "-1", "--format=%H", f"--before={approved_at}", "HEAD")
+    if commit is None:
         return None
     name = Path(spec_file).name
-    raw = secrets.git(folder, "show", f"{commit.decode().strip()}:./{name}")
+    raw = secrets.git(folder, "show", f"{commit}:./{name}")
     if raw is None:
         return None
     try:

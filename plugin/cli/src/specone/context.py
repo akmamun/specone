@@ -24,6 +24,7 @@ from specone.project import Project, skill_ref
 from specone.secrets import (
     COMMIT_RE,
     git,
+    git_text,
     is_regular_file,
     is_secret,
     read_bounded,
@@ -1212,8 +1213,7 @@ def _changed_flagged(project: Project, listing: bytes) -> set[str]:
 
 def _sparse_checkout(project: Project) -> bool:
     """Tells whether sparse checkout is on; failure to read the config counts as off."""
-    value = git(project.root, "config", "--bool", "--get", "core.sparseCheckout")
-    return value is not None and os.fsdecode(value).strip() == "true"
+    return git_text(project.root, "config", "--bool", "--get", "core.sparseCheckout") == "true"
 
 
 def _status_paths(project: Project, prefix: str) -> set[str] | None:

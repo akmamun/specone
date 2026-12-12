@@ -1261,8 +1261,8 @@ def _older_changed(project: Project, spec: Spec, finding: dict[str, Any]) -> str
     first_seen = finding.get("first_seen")
     if not isinstance(first_seen, str) or not first_seen or first_seen.startswith("-"):
         return "close"
-    raw = secrets.git(project.root, "log", "-1", "--format=%H", f"--before={first_seen}", "HEAD")
-    commit = raw.decode().strip() if raw else ""
+    before = f"--before={first_seen}"
+    commit = secrets.git_text(project.root, "log", "-1", "--format=%H", before, "HEAD") or ""
     if not secrets.COMMIT_RE.fullmatch(commit):
         return "close"
     rel = finding.get("file")

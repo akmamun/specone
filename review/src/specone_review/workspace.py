@@ -68,7 +68,7 @@ def head_file(head: Path, rel: str) -> Path | None:
     try:
         root = head.resolve()
         path = (head / rel).resolve()
-    except (OSError, ValueError):
+    except (OSError, RuntimeError, ValueError):  # RuntimeError: a symlink loop on 3.11/3.12
         return None
     if not path.is_relative_to(root) or not path.is_file():
         return None
