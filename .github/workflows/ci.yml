@@ -39,11 +39,38 @@ jobs:
       - name: Validate this repository's own specs (docs/install.md "CI")
         run: make validate-specs
 
+  changes:
+    # Tells os-tests whether a pull request changes more than docs
+    # (CI-HYGIENE-AC01). Any other event, or any git error, gives code=true
+    # (CI-HYGIENE-AC03). Values from the event go through env, never inline.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.changes.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Docs-only pull request?
+        id: changes
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python scripts/ci_changes.py
+
   os-tests:
     # The CLI and review test suites on macOS and Windows (CLI-WINDOWS-AC03;
     # it ends the D0041 waiver), on the oldest supported Python. Lint, types, coverage and
     # Python 3.15 stay on the Linux job. No make on Windows runners, so the
     # suites run with Python directly (bash is available on every runner).
+    # A docs-only pull request skips every step after checkout, but the job
+    # still runs, so its check names still report (CI-HYGIENE-AC02).
+    needs: changes
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -58,16 +85,20 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: needs.changes.outputs.code == 'true'
         with:
           python-version: "3.11"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: needs.changes.outputs.code == 'true'
         with:
           node-version: "26"
       - name: Install dev tools
+        if: needs.changes.outputs.code == 'true'
         run: python -m pip install --require-hashes -r requirements-dev.txt
       # Both suites run at the same time to keep the job short; each log is
       # printed after it ends, and the step fails when either suite fails.
       - name: CLI and review Action tests
+        if: needs.changes.outputs.code == 'true'
         env:
           PYTHONPATH: src
         run: |

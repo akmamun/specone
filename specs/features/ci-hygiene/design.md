@@ -65,7 +65,7 @@ Phase 1: docs-only detection (AC01-AC03)
 - [x] 1.1 Write failing tests for the path rule, name-status parsing (rename, copy, delete), main with a non-PR event, and main with unreadable SHAs (covers: CI-HYGIENE-AC01, CI-HYGIENE-AC03)
 - [x] 1.2 Add scripts/ci_changes.py (covers: CI-HYGIENE-AC01, CI-HYGIENE-AC03; new pattern: no CI path filter exists yet; stdlib only, argv-list subprocess, fails to code=true)
 - [x] 1.3 Write failing ci.yml tests: changes job (ubuntu, timeout-minutes, outputs code, runs the script with fetch-depth 0); os-tests has needs and no job-level if, every step after checkout has the if, matrix and name unchanged; check and mass do not read needs.changes (covers: CI-HYGIENE-AC02, CI-HYGIENE-AC03; reuse: job_block and steps (plugin/cli/tests/test_ci_tool_check.py:17, :37))
-- [ ] 1.4 Edit ci.yml; add a History line to CLI-WINDOWS naming the AC03 change (covers: CI-HYGIENE-AC02, CI-HYGIENE-AC03; reuse: existing pinned checkout and setup-python steps in ci.yml)
+- [x] 1.4 Edit ci.yml; add a History line to CLI-WINDOWS naming the AC03 change (covers: CI-HYGIENE-AC02, CI-HYGIENE-AC03; reuse: existing pinned checkout and setup-python steps in ci.yml)
 
 Phase 2: evals lint (AC04)
 - [x] 2.1 Write failing tests: Makefile lint and format each run RUFF_EVALS with --select E,F, the CLI config and both exclusions (covers: CI-HYGIENE-AC04)
