@@ -63,31 +63,45 @@ uses the hash.
   done guard, the check rule or the `testrun` note compares a run with a
   command or with another run
 - **Then** they are the same command only when the hashes are equal (for
-  green: equal to the red run's hash or to a configured test command's
-  hash, as CLI-WORKFLOW-AC05 allows)
+  the green run of the red-to-green rule: equal to the red run's hash or to
+  a configured test command's hash, as CLI-WORKFLOW-AC05 allows; for the
+  `--no-behavior-change` green check: equal to a configured test command's
+  hash only)
+- **And** when a test command is configured, a green run that has a hash
+  counts only when its hash equals a configured test command's hash; it is
+  never matched to a red run by masked text
 - **And** for "the last run of each command passed", runs are grouped by
   hash, so a later passing run with the same masked text and another hash
   does not hide a failing run of the configured command
 - **And** a run whose masked text matches but whose hash differs does not
-  count: the move is refused with `red_green_missing` (red or green),
+  count; when no other run counts, the move is refused with
+  `red_green_missing` (red or green),
   `green_missing` (the `--no-behavior-change` check) or `done_verify_missing`
   (verify), and the message adds "a run with the same masked text used a
-  different command"; the message is added only when such a run exists and
-  matches no configured command
+  different command"; the message is added only when such a run exists
+  among the runs the guard counts (since the spec last entered
+  `implementing` or `verifying`) and matches no configured command
 
 ### RUN-HASH-AC03: Runs recorded before this change
 
 - **Given** a run with no `command_sha256`
 - **When** it is compared with a command or another run
 - **Then** the two are compared by masked text, as before, so specs built
-  with an older CLI keep their proof
+  with an older CLI keep their proof (except the green case in AC02: a
+  hashed green run is never matched to a red run by masked text when a test
+  command is configured)
 - **And** a `command_sha256` that is not 64 lowercase hex characters never
   matches and does not fall back to masked text
-- **And** for "the last run of each command passed", a run with no hash is
-  grouped with the configured command of the same masked text (the first
-  one when two share it); a failing run with no hash of any other command
-  stays its own group until verify is entered again (accepted limit for
-  runs from before v0.21.0; it can only refuse, never accept)
+- **And** for "the last run of each command passed", a run with no hash
+  joins the group of the first configured command with the same masked
+  text; as an accepted limit of the masked-text match, a later passing run
+  of that kind can hide an earlier failing run of that command
+- **And** runs with no hash of any other command are grouped by masked text,
+  apart from runs with a hash: a failing last run in such a group refuses
+  `done` until verify is entered again, even if the same command later
+  passes with a hash (accepted limit for runs from before v0.21.0; it can
+  only refuse, never accept); for an app that sets `check`, runs of other
+  commands are ignored (VERIFY-CHECK-AC03)
 
 ## Constraints and non-goals
 
