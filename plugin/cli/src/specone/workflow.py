@@ -852,7 +852,12 @@ def _check_problems(
         problems.append(
             f"no verify run of the spec's `test` command `{own[0][0]}` since entering verifying"
         )
-    if problems and masked_mismatch(runs, counted):
+    configured = [
+        *counted,
+        *configured_tests(project, spec),
+        *_verify_commands(project, spec),
+    ]
+    if problems and masked_mismatch(runs, configured):
         problems.append(MASKED_MISMATCH)
     return problems
 

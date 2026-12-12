@@ -189,6 +189,21 @@
       "output_tail": "python3 scripts/test_spec.py \"RUN-HASH\"\nOK: 1 modules, 52 tests, 10 workers\n",
       "move_index": 17,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=RUN-HASH",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "12e5a6e141c9204fb13367b24080f872afa960c7",
+      "dirty": false,
+      "duration_s": 8.606,
+      "started_at": "2026-12-12T09:56:12Z",
+      "output_tail": "python3 scripts/test_spec.py \"RUN-HASH\"\n==== FAILED cli: tests.test_run_hash (exit 1) ====\n..F..................................................\n======================================================================\nFAIL: test_RUN_HASH_AC02_check_config_other_hash_is_not_spec_own_test (tests.test_run_hash.ConfiguredDedupAC02Test.test_RUN_HASH_AC02_check_config_other_hash_is_not_spec_own_test)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_run_hash.py\", line 820, in test_RUN_HASH_AC02_check_config_other_hash_is_not_spec_own_test\n    self.assertNotIn(MISMATCH, message)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\nAssertionError: 'a run with the same masked text used a different command' unexpectedly found in 'no verify run of the spec\\'s `test` command `TOKEN=*** pytest` since entering verifying; a run with the same masked text used a different command; run `specone testrun DEMO --phase verify --cmd \"TOKEN=*** make check\"`'\n\n----------------------------------------------------------------------\nRan 53 tests in 8.215s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 53 tests, 10 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 19,
+      "collection_error": false
     }
   ],
   "history": [
