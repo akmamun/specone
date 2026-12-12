@@ -17,7 +17,9 @@ None.
 |---|---|---|
 | plugin/cli/tests/test_minors_cleanup.py | New: AC01 cases, AC02 source and detached/outside-git tests | MINORS-CLEANUP-AC01, MINORS-CLEANUP-AC02 |
 | plugin/cli/src/specone/workflow.py | drop `git`, callers use `secrets.git_text` | MINORS-CLEANUP-AC02 |
-| plugin/cli/src/specone/approve.py | lines 766, 935 use `git_text` | MINORS-CLEANUP-AC02 |
+| plugin/cli/src/specone/approve.py | lines 766, 935 and `_baseline_fields` use `git_text` | MINORS-CLEANUP-AC02 |
+| plugin/cli/src/specone/context.py | `_sparse_checkout` uses `git_text` (task review) | MINORS-CLEANUP-AC02 |
+| plugin/cli/src/specone/findings.py | `_older_changed` uses `git_text` (task review) | MINORS-CLEANUP-AC02 |
 | plugin/cli/src/specone/branch.py | line 170 uses `git_text` | MINORS-CLEANUP-AC02 |
 | plugin/cli/src/specone/map.py | line 175 uses `git_text` | MINORS-CLEANUP-AC02 |
 | plugin/cli/src/specone/tools.py | line 931 uses `git_text` | MINORS-CLEANUP-AC02 |

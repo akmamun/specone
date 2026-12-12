@@ -132,6 +132,30 @@ class HeadFileTest(unittest.TestCase):
         symlink_or_skip(self, self.root, self.head / "up")
         self.assertIsNone(head_file(self.head, "up/outside.txt"))
 
+    def test_MINORS_CLEANUP_AC03_symlink_loop_gives_none(self) -> None:
+        # MINORS-CLEANUP-AC03: a path through a symlink loop gives None, never raises.
+        head_file = head_file_fn(self)
+        symlink_or_skip(self, "b", self.head / "loop-a")
+        symlink_or_skip(self, "loop-a", self.head / "b")
+        self.assertIsNone(head_file(self.head, "loop-a/x.txt"))
+
+        # Before Python 3.13, `Path.resolve` raises RuntimeError on a loop;
+        # make that happen on every version so the answer is checked everywhere.
+        real_resolve = Path.resolve
+        loop = self.head / "loop-a" / "x.txt"
+
+        def loop_resolve(path: Path, *args: Any, **kwargs: Any) -> Path:
+            if path == loop:
+                raise RuntimeError("Symlink loop from 'loop-a'")
+            return real_resolve(path, *args, **kwargs)
+
+        with mock.patch.object(Path, "resolve", loop_resolve):
+            try:
+                found = head_file(self.head, "loop-a/x.txt")
+            except RuntimeError:
+                self.fail("head_file raised on a symlink loop instead of giving None")
+        self.assertIsNone(found)
+
     def test_MINORS_CLEANUP_AC03_never_reads_the_file(self) -> None:
         head_file = head_file_fn(self)
 

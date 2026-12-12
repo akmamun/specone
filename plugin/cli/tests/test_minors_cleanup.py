@@ -195,13 +195,10 @@ def _decoded_git_text(func: ast.FunctionDef | ast.AsyncFunctionDef) -> list[int]
 # example an empty `--show-prefix` means the repository root, so `git_text`'s
 # None would change behaviour. Each entry is `module:function`.
 KEPT_ON_RAW_GIT = {
-    "approve.py:_baseline_fields",
     "context.py:changed_files",
     "context.py:secret_renames",
     "context.py:_secret_copies",
     "context.py:uncommitted_files",
-    "context.py:_sparse_checkout",
-    "findings.py:_older_changed",
 }
 
 
