@@ -229,6 +229,7 @@ class DiscoveryAC01Test(TraceCase):
                 "**/*.spec.ts",
                 "**/*.spec.jsx",
                 "**/*.spec.tsx",
+                "**/*_test.go",
             ),
         )
         globs = [compile_glob(pattern) for pattern in DEFAULT_TEST_GLOBS]

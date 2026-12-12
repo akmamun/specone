@@ -24,7 +24,11 @@ Risks: a multi-package run printing `[no test files]` next to a real failure (ha
 | docs/schemas/stack-1.schema.json | "go" in enums; `module`, `test_files` | GO-STACK-AC01 |
 | docs/schemas/init-1.schema.json | "go" in enums; `module`, `test_files` | GO-STACK-AC01 |
 | plugin/cli/src/specone/workflow.py | Go collection signatures and the no-tests rule | GO-STACK-AC02 |
+| specs/features/cli-trace/spec.md | History line (AC text unchanged) | GO-STACK-AC03 |
 | plugin/cli/src/specone/trace.py | `**/*_test.go` glob; `Test` prefix boundary | GO-STACK-AC03 |
+| plugin/skills/implement/full-lane.md | the CLI-TRACE default list gains `**/*_test.go` | GO-STACK-AC03 |
+| plugin/cli/src/specone/templates/skills/specone-implement/full-lane.md | generated (`make skills`) | GO-STACK-AC03 |
+| plugin/cli/ARCHITECTURE.md | default glob list | GO-STACK-AC03 |
 
 ## Stack check
 
@@ -39,9 +43,10 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests in plugin/cli/tests/test_go_stack.py: go.mod gives the Go version, toolchain, module, commands, test glob and stack.md lines; no go.mod means not Go; `[build failed]`, `[setup failed]` and a failing no-tests run without `--- FAIL:` are collection errors, a `--- FAIL:` run is not; `func TestTICKET_TAGS_AC01_x` and a `// TICKET-TAGS-AC01` comment in a `_test.go` file count for the AC (covers: GO-STACK-AC01, GO-STACK-AC02, GO-STACK-AC03; reuse: stack test fixtures (plugin/cli/tests/test_stack.py))
+- [x] 1.1 Write failing tests in plugin/cli/tests/test_go_stack.py: go.mod gives the Go version, toolchain, module, commands, test glob and stack.md lines; no go.mod means not Go; `[build failed]`, `[setup failed]` and a failing no-tests run without `--- FAIL:` are collection errors, a `--- FAIL:` run is not; `func TestTICKET_TAGS_AC01_x` and a `// TICKET-TAGS-AC01` comment in a `_test.go` file count for the AC (covers: GO-STACK-AC01, GO-STACK-AC02, GO-STACK-AC03; reuse: stack test fixtures (plugin/cli/tests/test_stack.py))
+- [x] 1.1.1 Update test_CLI_TRACE_AC01_default_globs_match for `**/*_test.go`; History line in CLI-TRACE (covers: GO-STACK-AC03; reuse: the existing test (plugin/cli/tests/test_trace.py:215))
 - [ ] 2.1 Add the `go.mod` marker and the model fields (covers: GO-STACK-AC01; reuse: is_marker (plugin/cli/src/specone/stack/apps.py:57), EcosystemResult (plugin/cli/src/specone/stack/model.py:189))
 - [ ] 2.2 Add `detect_go` (covers: GO-STACK-AC01; reuse: detect_node (plugin/cli/src/specone/stack/node.py:194), AppFiles (plugin/cli/src/specone/stack/files.py:215), invalid_warning (plugin/cli/src/specone/stack/model.py:319))
 - [ ] 2.3 Merge into `detect_app`, render in stack.md, update the schemas (covers: GO-STACK-AC01; reuse: detect_app (plugin/cli/src/specone/stack/detect.py:287), render_stack_md (plugin/cli/src/specone/stack/stackmd.py:44))
 - [ ] 3.1 Add the Go signatures and the no-tests rule (covers: GO-STACK-AC02; reuse: COLLECTION_SIGNATURES (plugin/cli/src/specone/workflow.py:1773), collection_error (plugin/cli/src/specone/workflow.py:1798))
-- [ ] 4.1 Add `**/*_test.go` and the `Test` boundary (covers: GO-STACK-AC03; reuse: DEFAULT_TEST_GLOBS (plugin/cli/src/specone/trace.py:28), find_ac_refs (plugin/cli/src/specone/trace.py:378))
+- [ ] 4.1 Add `**/*_test.go` and the `Test` boundary; the same glob in full-lane.md (then `make skills`) and ARCHITECTURE.md (covers: GO-STACK-AC03; reuse: DEFAULT_TEST_GLOBS (plugin/cli/src/specone/trace.py:28), find_ac_refs (plugin/cli/src/specone/trace.py:378))
