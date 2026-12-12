@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SKILL-WORDING",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "SKILL-WORDING AC02 scope: 'no skill shows a <placeholder> inside a quoted option value' covers only the six free-text options (--note, --question, --spec-finding, --title, --reason, --summary) in commands the agent runs, or every quoted placeholder (--cmd, --test-command, --by, owner-typed commands)? Suggested: only the six free-text options.",
+      "step": null,
+      "at": "2026-12-12T13:08:43Z"
+    }
+  ],
+  "summary": null
+}

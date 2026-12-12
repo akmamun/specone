@@ -103,6 +103,9 @@ behaviour and adds no dependency.
 
 - **Portable copy:** the `specone-*` skill folders generated for AI tools
   other than Claude Code.
+- **Quoted option value (AC02):** the value of one of the six free-text
+  options (`--note`, `--question`, `--spec-finding`, `--title`, `--reason`,
+  `--summary`) in a command the agent runs (owner, 2026-12-12).
 - **Open major:** a review finding of severity `major` that is not fixed,
   accepted or waived; the done guard refuses while one exists.
 
