@@ -1090,8 +1090,8 @@ def _secret_copies(
         chunk = on_disk[start : start + 200]
         out = git(project.root, "hash-object", "--", *chunk)
         if out is None:  # one unreadable file fails the batch: hash each alone
-            each = [(path, git(project.root, "hash-object", "--", path)) for path in chunk]
-            ids = [(path, os.fsdecode(o).strip()) for path, o in each if o is not None]
+            each = [(path, git_text(project.root, "hash-object", "--", path)) for path in chunk]
+            ids = [(path, text) for path, text in each if text is not None]
         else:
             ids = list(zip(chunk, os.fsdecode(out).split(), strict=False))
         for path, blob in ids:

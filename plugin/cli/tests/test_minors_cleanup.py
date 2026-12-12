@@ -216,22 +216,22 @@ def _decoded_git_text(func: ast.FunctionDef | ast.AsyncFunctionDef) -> list[tupl
             loops.append((node.lineno, node.target, node.iter))
         elif isinstance(node, ast.ListComp | ast.SetComp | ast.GeneratorExp | ast.DictComp):
             loops.extend((node.lineno, gen.target, gen.iter) for gen in node.generators)
-        for line, target, source in loops:
-            call = _git_inside(source, held)
-            if call is not None:
-                for name in _target_names(target):
-                    bindings.setdefault(name, []).append((line, call))
+        for line, loop_target, loop_source in loops:
+            loop_call = _git_inside(loop_source, held)
+            if loop_call is not None:
+                for name in _target_names(loop_target):
+                    bindings.setdefault(name, []).append((line, loop_call))
     found = []
     for node in own:
         # `<decoded>.strip()`: text, not a parsed `-z` listing.
         if not (isinstance(node, ast.Attribute) and node.attr == "strip"):
             continue
-        call = node.value
-        if not isinstance(call, ast.Call):
+        decoded = node.value
+        if not isinstance(decoded, ast.Call):
             continue
-        fn = call.func
-        if isinstance(fn, ast.Attribute) and fn.attr == "fsdecode" and call.args:
-            source: ast.AST = call.args[0]
+        fn = decoded.func
+        if isinstance(fn, ast.Attribute) and fn.attr == "fsdecode" and decoded.args:
+            source: ast.AST = decoded.args[0]
         elif isinstance(fn, ast.Attribute) and fn.attr == "decode":
             source = fn.value
         else:
