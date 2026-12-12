@@ -21,8 +21,9 @@ Risks: a multi-package run printing `[no test files]` next to a real failure (ha
 | plugin/cli/src/specone/stack/model.py | `Ecosystem` + "go"; `module`, `toolchain`, `test_files` on EcosystemResult/AppStack | GO-STACK-AC01 |
 | plugin/cli/src/specone/stack/detect.py | merge `detect_go`; `RUNTIME_FILES["go"] = "go.mod"` | GO-STACK-AC01 |
 | plugin/cli/src/specone/stack/stackmd.py | Go module and Test files lines | GO-STACK-AC01 |
-| docs/schemas/stack-1.schema.json | "go" in enums; `module`, `test_files` | GO-STACK-AC01 |
-| docs/schemas/init-1.schema.json | "go" in enums; `module`, `test_files` | GO-STACK-AC01 |
+| docs/schemas/stack-1.schema.json | "go" in enums; `module`, `toolchain`, `test_files` | GO-STACK-AC01 |
+| docs/schemas/init-1.schema.json | "go" in the language enum | GO-STACK-AC01 |
+| plugin/cli/src/specone/modules.py | a `go` module finder for `apps` knowledge mode | GO-STACK-AC01 |
 | plugin/cli/src/specone/workflow.py | Go collection signatures and the no-tests rule | GO-STACK-AC02 |
 | specs/features/cli-trace/spec.md | History line (AC text unchanged) | GO-STACK-AC03 |
 | plugin/cli/src/specone/trace.py | `**/*_test.go` glob; `Test` prefix boundary | GO-STACK-AC03 |
@@ -50,3 +51,5 @@ None.
 - [x] 2.3 Merge into `detect_app`, render in stack.md, update the schemas (covers: GO-STACK-AC01; reuse: detect_app (plugin/cli/src/specone/stack/detect.py:287), render_stack_md (plugin/cli/src/specone/stack/stackmd.py:44))
 - [x] 3.1 Add the Go signatures and the no-tests rule (covers: GO-STACK-AC02; reuse: COLLECTION_SIGNATURES (plugin/cli/src/specone/workflow.py:1773), collection_error (plugin/cli/src/specone/workflow.py:1798))
 - [x] 4.1 Add `**/*_test.go` and the `Test` boundary; the same glob in full-lane.md (then `make skills`) and ARCHITECTURE.md (covers: GO-STACK-AC03; reuse: DEFAULT_TEST_GLOBS (plugin/cli/src/specone/trace.py:28), find_ac_refs (plugin/cli/src/specone/trace.py:378))
+- [ ] 5.1 Write failing tests for the task-review fixes: `specone init` in `apps` knowledge mode on a go.mod project exits 0 and lists Go modules; a failing run with `[no test files]` and a `FAIL\t<pkg>` or `panic:` line (no `--- FAIL:`) is a normal failure, while a failing run with only no-tests lines is a collection error; go.mod `module (` block form and a quoted module path give the module; a module or toolchain token outside the module-path character set or over 300 characters is not written; stack.md shows the toolchain in backticks; the `no_apps` warning names Go (covers: GO-STACK-AC01, GO-STACK-AC02; reuse: test_go_stack.py helpers (plugin/cli/tests/test_go_stack.py))
+- [ ] 5.2 Fix: a `go` finder in modules.py (package folders with `.go` files), the no-tests rule needs no `FAIL` package line and no `panic:` line, module block and quoted forms, the token check, toolchain in backticks, the `no_apps` text; History line in CLI-TRACE for the `Test` prefix boundary (covers: GO-STACK-AC01, GO-STACK-AC02, GO-STACK-AC03; reuse: node finder (plugin/cli/src/specone/modules.py:329), collection_error (plugin/cli/src/specone/workflow.py:1798))
