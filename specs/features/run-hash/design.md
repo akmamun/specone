@@ -44,6 +44,7 @@ None.
 | specs/features/cli-workflow/spec.md | amended AC03, AC04, AC05 text + History line (owner re-approves) | RUN-HASH-AC02 |
 | specs/features/verify-check/spec.md | amended AC03 text + History line (owner re-approves) | RUN-HASH-AC02 |
 | specs/features/no-behavior-change/spec.md | amended constraint + History line (owner re-approves) | RUN-HASH-AC02 |
+| plugin/cli/src/specone/state.py | mismatch message on `green_missing` | RUN-HASH-AC02 |
 | plugin/cli/tests/test_run_hash.py | New: tests | RUN-HASH-AC01, RUN-HASH-AC02, RUN-HASH-AC03 |
 
 ## Stack check
@@ -72,3 +73,7 @@ Phase 2: compare
 
 Phase 3: specs
 - [x] 3.1 Amend CLI-WORKFLOW-AC03/AC04/AC05, VERIFY-CHECK-AC03 and the NO-BEHAVIOR-CHANGE constraint text with History lines; the owner re-approves those three specs (covers: RUN-HASH-AC02; reuse: the dated History line format (specs/features/no-behavior-change/spec.md:132))
+
+Phase 4: spec sync (reopen, owner-approved 2026-12-12)
+- [ ] 4.1 Write failing tests: the `--no-behavior-change` refusal (`green_missing`) adds the mismatch message for a green run with a configured test's masked text and another hash; the done guard adds the message only for a run that matches no configured command (two configured commands sharing masked text) (covers: RUN-HASH-AC02)
+- [ ] 4.2 Add the message to `green_missing` (state.py) and make `_masked_mismatch` skip runs that match any configured command (covers: RUN-HASH-AC02; reuse: `MASKED_MISMATCH` and `same_command` (plugin/cli/src/specone/workflow.py:520))
