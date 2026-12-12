@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "METRICS-BASELINE",
-  "state": "approved",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -24,7 +24,173 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e577c84e39b16329becf21fa38976c82dec12a81",
+      "dirty": false,
+      "duration_s": 105.227,
+      "started_at": "2026-12-12T11:28:50Z",
+      "output_tail": "orded_at': '2026-12-12T11:29:09Z', 'questions': 0, 'spec_findings': 0, 'tokens': None, 'findings': {'by_severity': {'blocker': 0, 'major': 0, 'minor': 0, 'nit': 0}, 'by_lens': {}}, 'rework_loops': 0, 'forced_moves': 0, 'seconds_per_state': {}, 'acs': 2, 'tested_acs': 0, 'ac_coverage': 0.0}\n\n======================================================================\nFAIL: test_METRICS_BASELINE_AC02_nulls_and_zeros (tests.test_metrics_baseline.SummaryAC02Test.test_METRICS_BASELINE_AC02_nulls_and_zeros) (key='***')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_metrics_baseline.py\", line 468, in test_METRICS_BASELINE_AC02_nulls_and_zeros\n    self.assertIn(key, summary)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 'agent_runs' not found in {'recorded_at': '2026-12-12T11:29:09Z', 'questions': 0, 'spec_findings': 0, 'tokens': None, 'findings': {'by_severity': {'blocker': 0, 'major': 0, 'minor': 0, 'nit': 0}, 'by_lens': {}}, 'rework_loops': 0, 'forced_moves': 0, 'seconds_per_state': {}, 'acs': 2, 'tested_acs': 0, 'ac_coverage': 0.0}\n\n======================================================================\nFAIL: test_METRICS_BASELINE_AC02_nulls_and_zeros (tests.test_metrics_baseline.SummaryAC02Test.test_METRICS_BASELINE_AC02_nulls_and_zeros) (key='***')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_metrics_baseline.py\", line 468, in test_METRICS_BASELINE_AC02_nulls_and_zeros\n    self.assertIn(key, summary)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 'build_seconds' not found in {'recorded_at': '2026-12-12T11:29:09Z', 'questions': 0, 'spec_findings': 0, 'tokens': None, 'findings': {'by_severity': {'blocker': 0, 'major': 0, 'minor': 0, 'nit': 0}, 'by_lens': {}}, 'rework_loops': 0, 'forced_moves': 0, 'seconds_per_state': {}, 'acs': 2, 'tested_acs': 0, 'ac_coverage': 0.0}\n\n======================================================================\nFAIL: test_METRICS_BASELINE_AC02_nulls_and_zeros (tests.test_metrics_baseline.SummaryAC02Test.test_METRICS_BASELINE_AC02_nulls_and_zeros)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_metrics_baseline.py\", line 470, in test_METRICS_BASELINE_AC02_nulls_and_zeros\n    self.assertEqual(summary.get(\"lane\"), \"full\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'full'\n\n======================================================================\nFAIL: test_METRICS_BASELINE_AC02_second_run_byte_identical (tests.test_metrics_baseline.SummaryAC02Test.test_METRICS_BASELINE_AC02_second_run_byte_identical)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_metrics_baseline.py\", line 528, in test_METRICS_BASELINE_AC02_second_run_byte_identical\n    self.assertIn(\"verify_rounds_total\", first, \"the old summary was not rewritten\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'verify_rounds_total' not found in {'recorded_at': '2026-12-12T11:29:09Z', 'questions': 1, 'spec_findings': 0, 'tokens': 380, 'findings': {'by_severity': {'blocker': 1, 'major': 2, 'minor': 1, 'nit': 1}, 'by_lens': {'security': 2, 'quality': 2, 'tests': 1}}, 'rework_loops': 4, 'forced_moves': 0, 'seconds_per_state': {'draft': 60.0, 'spec_review': 660.0, 'approved': 240.0, 'implementing': 2400.0, 'verifying': 2040.0}, 'acs': 2, 'tested_acs': 1, 'ac_coverage': 0.5} : the old summary was not rewritten\n\n----------------------------------------------------------------------\nRan 18 tests in 0.402s\n\nFAILED (failures=29)\nFAILED: 1 of 88 modules failed (88 modules, 2955 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d0ea45bdee65af7eca05ee66f258352c13c6e5b8",
+      "dirty": false,
+      "duration_s": 124.859,
+      "started_at": "2026-12-12T11:53:59Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 88 modules, 2955 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "731326db5e47be7bf0fe0760f07affdea9317b82",
+      "dirty": false,
+      "duration_s": 110.458,
+      "started_at": "2026-12-12T12:00:17Z",
+      "output_tail": "cone-v021/plugin/cli/tests/test_metrics_baseline.py\", line 880, in test_METRICS_BASELINE_AC03_deeply_nested_metrics_unreadable\n    self.assert_bad_listed(root, None)\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_metrics_baseline.py\", line 816, in assert_bad_listed\n    self.assertNotIn(\"internal error\", output)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'internal error' unexpectedly found in '{\\n  \"schema\": \"specone.error/1\",\\n  \"ok\": false,\\n  \"error\": \"internal error: RecursionError: Stack overflow (used 16352 kB) while decoding a JSON array from a unicode string\"\\n}\\n'\n\n======================================================================\nFAIL: test_METRICS_BASELINE_AC03_nan_tokens_unreadable (tests.test_metrics_baseline.AcrossSpecsAC03Test.test_METRICS_BASELINE_AC03_nan_tokens_unreadable)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_metrics_baseline.py\", line 871, in test_METRICS_BASELINE_AC03_nan_tokens_unreadable\n    self.assert_bad_listed(root, None)\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_metrics_baseline.py\", line 817, in assert_bad_listed\n    self.assertNotIn(\"NaN\", out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: 'NaN' unexpectedly found in '{\\n  \"schema\": \"specone.metrics-summary/1\",\\n  \"ok\": true,\\n  \"lanes\": {\\n    \"quick\": {\\n      \"specs\": 0,\\n      \"with_tokens\": 0,\\n      \"tokens\": {\\n        \"median\": null,\\n        \"min\": null,\\n        \"max\": null\\n      },\\n      \"agent_runs\": {\\n        \"median\": null,\\n        \"min\": null,\\n        \"max\": null\\n      },\\n      \"build_seconds\": {\\n        \"median\": null,\\n        \"min\": null,\\n        \"max\": null\\n      },\\n      \"verify_rounds_total\": {\\n        \"median\": null,\\n        \"min\": null,\\n        \"max\": null\\n      },\\n      \"findings\": {\\n        \"by_status\": {\\n          \"waived\": {\\n            \"median\": null,\\n            \"min\": null,\\n            \"max\": null\\n          }\\n        }\\n      }\\n    },\\n    \"full\": {\\n      \"specs\": 2,\\n      \"with_tokens\": 2,\\n      \"tokens\": {\\n        \"median\": NaN,\\n        \"min\": NaN,\\n        \"max\": NaN\\n      },\\n      \"agent_runs\": {\\n        \"median\": 1.0,\\n        \"min\": 1,\\n        \"max\": 1\\n      },\\n      \"build_seconds\": {\\n        \"median\": 60.0,\\n        \"min\": 60,\\n        \"max\": 60\\n      },\\n      \"verify_rounds_total\": {\\n        \"median\": 0.0,\\n        \"min\": 0,\\n        \"max\": 0\\n      },\\n      \"findings\": {\\n        \"by_status\": {\\n          \"waived\": {\\n            \"median\": 0.0,\\n            \"min\": 0,\\n            \"max\": 0\\n          }\\n        }\\n      }\\n    }\\n  },\\n  \"missing_summary\": [],\\n  \"unreadable\": []\\n}\\n'\n\n======================================================================\nFAIL: test_METRICS_BASELINE_AC03_string_tokens_unreadable (tests.test_metrics_baseline.AcrossSpecsAC03Test.test_METRICS_BASELINE_AC03_string_tokens_unreadable)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_metrics_baseline.py\", line 858, in test_METRICS_BASELINE_AC03_string_tokens_unreadable\n    payload = self.assert_bad_listed(root, \"tokens\")\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_metrics_baseline.py\", line 816, in assert_bad_listed\n    self.assertNotIn(\"internal error\", output)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'internal error' unexpectedly found in '{\\n  \"schema\": \"specone.error/1\",\\n  \"ok\": false,\\n  \"error\": \"internal error: TypeError: \\'<\\' not supported between instances of \\'int\\' and \\'str\\'\"\\n}\\n'\n\n----------------------------------------------------------------------\nRan 22 tests in 0.694s\n\nFAILED (failures=3)\nFAILED: 1 of 88 modules failed (88 modules, 2959 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3d8bbb627550ff3b3626bd2324029407f043ed48",
+      "dirty": false,
+      "duration_s": 97.908,
+      "started_at": "2026-12-12T12:04:57Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 88 modules, 2959 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "125d575d6ec8a601b6eb15553b0b2163d9a4830a",
+      "dirty": false,
+      "duration_s": 105.14,
+      "started_at": "2026-12-12T12:09:10Z",
+      "output_tail": "  payload: dict[str, Any] = self.assert_bad_listed(root, \"tokens\")\n                              ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_metrics_baseline.py\", line 816, in assert_bad_listed\n    self.assertNotIn(\"internal error\", output)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'internal error' unexpectedly found in '{\\n  \"schema\": \"specone.error/1\",\\n  \"ok\": false,\\n  \"error\": \"internal error: OverflowError: int too large to convert to float\"\\n}\\n'\n\n======================================================================\nFAIL: test_METRICS_BASELINE_AC03_int_over_digit_limit_unreadable (tests.test_metrics_baseline.AcrossSpecsAC03Test.test_METRICS_BASELINE_AC03_int_over_digit_limit_unreadable)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_metrics_baseline.py\", line 915, in test_METRICS_BASELINE_AC03_int_over_digit_limit_unreadable\n    self.assert_bad_listed(root, None)\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_metrics_baseline.py\", line 816, in assert_bad_listed\n    self.assertNotIn(\"internal error\", output)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'internal error' unexpectedly found in '{\\n  \"schema\": \"specone.error/1\",\\n  \"ok\": false,\\n  \"error\": \"internal error: ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit\"\\n}\\n'\n\n======================================================================\nFAIL: test_METRICS_BASELINE_AC03_negative_tokens_unreadable (tests.test_metrics_baseline.AcrossSpecsAC03Test.test_METRICS_BASELINE_AC03_negative_tokens_unreadable)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_metrics_baseline.py\", line 902, in test_METRICS_BASELINE_AC03_negative_tokens_unreadable\n    payload: dict[str, Any] = self.assert_bad_listed(root, \"tokens\")\n                              ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_metrics_baseline.py\", line 824, in assert_bad_listed\n    self.assertEqual(code, 1, output)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : {\n  \"schema\": \"specone.metrics-summary/1\",\n  \"ok\": true,\n  \"lanes\": {\n    \"quick\": {\n      \"specs\": 0,\n      \"with_tokens\": 0,\n      \"tokens\": {\n        \"median\": null,\n        \"min\": null,\n        \"max\": null\n      },\n      \"agent_runs\": {\n        \"median\": null,\n        \"min\": null,\n        \"max\": null\n      },\n      \"build_seconds\": {\n        \"median\": null,\n        \"min\": null,\n        \"max\": null\n      },\n      \"verify_rounds_total\": {\n        \"median\": null,\n        \"min\": null,\n        \"max\": null\n      },\n      \"findings\": {\n        \"by_status\": {\n          \"waived\": {\n            \"median\": null,\n            \"min\": null,\n            \"max\": null\n          }\n        }\n      }\n    },\n    \"full\": {\n      \"specs\": 2,\n      \"with_tokens\": 2,\n      \"tokens\": {\n        \"median\": 47.5,\n        \"min\": -5,\n        \"max\": 100\n      },\n      \"agent_runs\": {\n        \"median\": 1.0,\n        \"min\": 1,\n        \"max\": 1\n      },\n      \"build_seconds\": {\n        \"median\": 60.0,\n        \"min\": 60,\n        \"max\": 60\n      },\n      \"verify_rounds_total\": {\n        \"median\": 0.0,\n        \"min\": 0,\n        \"max\": 0\n      },\n      \"findings\": {\n        \"by_status\": {\n          \"waived\": {\n            \"median\": 0.0,\n            \"min\": 0,\n            \"max\": 0\n          }\n        }\n      }\n    }\n  },\n  \"missing_summary\": [],\n  \"unreadable\": []\n}\n\n\n----------------------------------------------------------------------\nRan 25 tests in 0.642s\n\nFAILED (failures=3)\nFAILED: 1 of 88 modules failed (88 modules, 2962 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e8143c74aa730dc35c7448c7e644c90db12c50dc",
+      "dirty": false,
+      "duration_s": 107.167,
+      "started_at": "2026-12-12T12:13:09Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 88 modules, 2962 tests, 10 workers\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a57151e35b45f51ba619be680791a338c2e128ae",
+      "dirty": false,
+      "duration_s": 156.006,
+      "started_at": "2026-12-12T12:16:03Z",
+      "output_tail": "le for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/implementer-wording/spec.md:46: warning untested_ac: IMPLEMENTER-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC01.\nspecs/features/implementer-wording/spec.md:56: warning untested_ac: IMPLEMENTER-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC02.\nspecs/features/implementer-wording/spec.md:69: warning untested_ac: IMPLEMENTER-WORDING-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC03.\nspecs/features/implementer-wording/spec.md:78: warning untested_ac: IMPLEMENTER-WORDING-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC04.\nspecs/features/implementer-wording/spec.md:89: warning untested_ac: IMPLEMENTER-WORDING-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC05.\nspecs/features/minors-cleanup/spec.md:42: warning untested_ac: MINORS-CLEANUP-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC01.\nspecs/features/minors-cleanup/spec.md:53: warning untested_ac: MINORS-CLEANUP-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC02.\nspecs/features/minors-cleanup/spec.md:65: warning untested_ac: MINORS-CLEANUP-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC03.\nspecs/features/run-hash/spec.md:44: warning untested_ac: RUN-HASH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC01.\nspecs/features/run-hash/spec.md:56: warning untested_ac: RUN-HASH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC02.\nspecs/features/run-hash/spec.md:74: warning untested_ac: RUN-HASH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC03.\nspecs/features/skill-wording/spec.md:46: warning untested_ac: SKILL-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC01.\nspecs/features/skill-wording/spec.md:53: warning untested_ac: SKILL-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC02.\nspecs/features/skill-wording/spec.md:62: warning untested_ac: SKILL-WORDING-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC03.\nspecs/features/skill-wording/spec.md:69: warning untested_ac: SKILL-WORDING-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC04.\nspecs/features/skill-wording/spec.md:79: warning untested_ac: SKILL-WORDING-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC05.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 32 warning(s) in 94 spec(s)\n",
+      "move_index": 11,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "dd81d5ceab1cf754d201fc6ce057762dbaae8125",
+      "dirty": false,
+      "duration_s": 118.362,
+      "started_at": "2026-12-12T12:26:50Z",
+      "output_tail": "~~~~~~~~~^^^^^^^^^^^^\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_metrics_baseline.py\", line 824, in assert_bad_listed\n    self.assertEqual(code, 1, output)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : {\n  \"schema\": \"specone.metrics-summary/1\",\n  \"ok\": true,\n  \"lanes\": {\n    \"quick\": {\n      \"specs\": 0,\n      \"with_tokens\": 0,\n      \"tokens\": {\n        \"median\": null,\n        \"min\": null,\n        \"max\": null\n      },\n      \"agent_runs\": {\n        \"median\": null,\n        \"min\": null,\n        \"max\": null\n      },\n      \"build_seconds\": {\n        \"median\": null,\n        \"min\": null,\n        \"max\": null\n      },\n      \"verify_rounds_total\": {\n        \"median\": null,\n        \"min\": null,\n        \"max\": null\n      },\n      \"findings\": {\n        \"by_status\": {\n          \"waived\": {\n            \"median\": null,\n            \"min\": null,\n            \"max\": null\n          }\n        }\n      }\n    },\n    \"full\": {\n      \"specs\": 1,\n      \"with_tokens\": 1,\n      \"tokens\": {\n        \"median\": 100,\n        \"min\": 100,\n        \"max\": 100\n      },\n      \"agent_runs\": {\n        \"median\": 1,\n        \"min\": 1,\n        \"max\": 1\n      },\n      \"build_seconds\": {\n        \"median\": 60,\n        \"min\": 60,\n        \"max\": 60\n      },\n      \"verify_rounds_total\": {\n        \"median\": 0,\n        \"min\": 0,\n        \"max\": 0\n      },\n      \"findings\": {\n        \"by_status\": {\n          \"waived\": {\n            \"median\": 0,\n            \"min\": 0,\n            \"max\": 0\n          }\n        }\n      }\n    }\n  },\n  \"missing_summary\": [\n    \"BAD\"\n  ],\n  \"unreadable\": []\n}\n\n\n======================================================================\nFAIL: test_METRICS_BASELINE_AC03_non_object_summary_unreadable (tests.test_metrics_baseline.AcrossSpecsAC03Test.test_METRICS_BASELINE_AC03_non_object_summary_unreadable) (summary='list')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_metrics_baseline.py\", line 941, in test_METRICS_BASELINE_AC03_non_object_summary_unreadable\n    payload: dict[str, Any] = self.assert_bad_listed(root, None)\n                              ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_metrics_baseline.py\", line 824, in assert_bad_listed\n    self.assertEqual(code, 1, output)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : {\n  \"schema\": \"specone.metrics-summary/1\",\n  \"ok\": true,\n  \"lanes\": {\n    \"quick\": {\n      \"specs\": 0,\n      \"with_tokens\": 0,\n      \"tokens\": {\n        \"median\": null,\n        \"min\": null,\n        \"max\": null\n      },\n      \"agent_runs\": {\n        \"median\": null,\n        \"min\": null,\n        \"max\": null\n      },\n      \"build_seconds\": {\n        \"median\": null,\n        \"min\": null,\n        \"max\": null\n      },\n      \"verify_rounds_total\": {\n        \"median\": null,\n        \"min\": null,\n        \"max\": null\n      },\n      \"findings\": {\n        \"by_status\": {\n          \"waived\": {\n            \"median\": null,\n            \"min\": null,\n            \"max\": null\n          }\n        }\n      }\n    },\n    \"full\": {\n      \"specs\": 1,\n      \"with_tokens\": 1,\n      \"tokens\": {\n        \"median\": 100,\n        \"min\": 100,\n        \"max\": 100\n      },\n      \"agent_runs\": {\n        \"median\": 1,\n        \"min\": 1,\n        \"max\": 1\n      },\n      \"build_seconds\": {\n        \"median\": 60,\n        \"min\": 60,\n        \"max\": 60\n      },\n      \"verify_rounds_total\": {\n        \"median\": 0,\n        \"min\": 0,\n        \"max\": 0\n      },\n      \"findings\": {\n        \"by_status\": {\n          \"waived\": {\n            \"median\": 0,\n            \"min\": 0,\n            \"max\": 0\n          }\n        }\n      }\n    }\n  },\n  \"missing_summary\": [\n    \"BAD\"\n  ],\n  \"unreadable\": []\n}\n\n\n----------------------------------------------------------------------\nRan 26 tests in 0.762s\n\nFAILED (failures=2)\nFAILED: 1 of 88 modules failed (88 modules, 2963 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 12,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b5fa56bc7d83324689295ff48786a784be3586cc",
+      "dirty": false,
+      "duration_s": 104.71,
+      "started_at": "2026-12-12T12:32:42Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 88 modules, 2963 tests, 10 workers\n",
+      "move_index": 12,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "19e080506fad57e1f2ec02fc3375f398d01d07bf",
+      "dirty": false,
+      "duration_s": 142.561,
+      "started_at": "2026-12-12T12:34:58Z",
+      "output_tail": "le for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/implementer-wording/spec.md:46: warning untested_ac: IMPLEMENTER-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC01.\nspecs/features/implementer-wording/spec.md:56: warning untested_ac: IMPLEMENTER-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC02.\nspecs/features/implementer-wording/spec.md:69: warning untested_ac: IMPLEMENTER-WORDING-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC03.\nspecs/features/implementer-wording/spec.md:78: warning untested_ac: IMPLEMENTER-WORDING-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC04.\nspecs/features/implementer-wording/spec.md:89: warning untested_ac: IMPLEMENTER-WORDING-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC05.\nspecs/features/minors-cleanup/spec.md:42: warning untested_ac: MINORS-CLEANUP-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC01.\nspecs/features/minors-cleanup/spec.md:53: warning untested_ac: MINORS-CLEANUP-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC02.\nspecs/features/minors-cleanup/spec.md:65: warning untested_ac: MINORS-CLEANUP-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC03.\nspecs/features/run-hash/spec.md:44: warning untested_ac: RUN-HASH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC01.\nspecs/features/run-hash/spec.md:56: warning untested_ac: RUN-HASH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC02.\nspecs/features/run-hash/spec.md:74: warning untested_ac: RUN-HASH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC03.\nspecs/features/skill-wording/spec.md:46: warning untested_ac: SKILL-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC01.\nspecs/features/skill-wording/spec.md:53: warning untested_ac: SKILL-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC02.\nspecs/features/skill-wording/spec.md:62: warning untested_ac: SKILL-WORDING-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC03.\nspecs/features/skill-wording/spec.md:69: warning untested_ac: SKILL-WORDING-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC04.\nspecs/features/skill-wording/spec.md:79: warning untested_ac: SKILL-WORDING-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC05.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 32 warning(s) in 94 spec(s)\n",
+      "move_index": 14,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ac65973c6de34578a6d506e277c04c3308c386ae",
+      "dirty": false,
+      "duration_s": 137.887,
+      "started_at": "2026-12-12T12:38:16Z",
+      "output_tail": "le for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/implementer-wording/spec.md:46: warning untested_ac: IMPLEMENTER-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC01.\nspecs/features/implementer-wording/spec.md:56: warning untested_ac: IMPLEMENTER-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC02.\nspecs/features/implementer-wording/spec.md:69: warning untested_ac: IMPLEMENTER-WORDING-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC03.\nspecs/features/implementer-wording/spec.md:78: warning untested_ac: IMPLEMENTER-WORDING-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC04.\nspecs/features/implementer-wording/spec.md:89: warning untested_ac: IMPLEMENTER-WORDING-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC05.\nspecs/features/minors-cleanup/spec.md:42: warning untested_ac: MINORS-CLEANUP-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC01.\nspecs/features/minors-cleanup/spec.md:53: warning untested_ac: MINORS-CLEANUP-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC02.\nspecs/features/minors-cleanup/spec.md:65: warning untested_ac: MINORS-CLEANUP-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC03.\nspecs/features/run-hash/spec.md:44: warning untested_ac: RUN-HASH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC01.\nspecs/features/run-hash/spec.md:56: warning untested_ac: RUN-HASH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC02.\nspecs/features/run-hash/spec.md:74: warning untested_ac: RUN-HASH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC03.\nspecs/features/skill-wording/spec.md:46: warning untested_ac: SKILL-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC01.\nspecs/features/skill-wording/spec.md:53: warning untested_ac: SKILL-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC02.\nspecs/features/skill-wording/spec.md:62: warning untested_ac: SKILL-WORDING-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC03.\nspecs/features/skill-wording/spec.md:69: warning untested_ac: SKILL-WORDING-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC04.\nspecs/features/skill-wording/spec.md:79: warning untested_ac: SKILL-WORDING-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC05.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 32 warning(s) in 94 spec(s)\n",
+      "move_index": 14,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -52,6 +218,127 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-12T11:25:01Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-12T11:25:08Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T11:57:18Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-12T11:59:00Z",
+      "by": "specone",
+      "note": "review fixes: validate summary values, bounded reads with RecursionError, build_seconds bad-time test",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T12:06:35Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-12T12:08:19Z",
+      "by": "specone",
+      "note": "review fixes round 2: value range, ValueError isolation, deep-nesting test, build_seconds spec note",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T12:14:56Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-12T12:16:02Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-12T12:26:16Z",
+      "by": "specone",
+      "note": "spec sync: a non-object stored summary is unreadable (owner)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T12:34:27Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-12T12:34:58Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-12T12:41:53Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "branch_base": "0aab2ba7361eae546d16a244a1e88feab4fa6ab0",
+  "last_review": {
+    "commit": "cb797c1ac3660422a07622ea697db0203978f34e",
+    "at": "2026-12-12T12:34:58Z"
+  },
+  "knowledge": {
+    "at": "2026-12-12T12:41:52Z",
+    "by": "specone",
+    "summary": "patterns/metrics-baseline.md: how we read a JSON record file safely (read_text_bounded)\npatterns/metrics-baseline.md: how a command over many specs isolates one bad spec (unreadable)\npatterns/metrics-baseline.md: how we count failed verify rounds (is_verify_failure)\narchitecture.md: bounded reads (upgrade.py gap); metrics summary value checks; summary rewritten once after upgrade",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 14
+  }
 }
