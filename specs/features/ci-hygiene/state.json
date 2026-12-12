@@ -72,6 +72,21 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 88 modules, 2963 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "60b80663214e99eeac71af224830b83a28169f30",
+      "dirty": false,
+      "duration_s": 104.578,
+      "started_at": "2026-12-12T11:10:58Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_ci_hygiene (exit 1) ====\n....F......................\n======================================================================\nFAIL: test_CI_HYGIENE_AC03_git_error_is_reported_on_stderr (tests.test_ci_hygiene.ChangesMainTest.test_CI_HYGIENE_AC03_git_error_is_reported_on_stderr)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_ci_hygiene.py\", line 267, in test_CI_HYGIENE_AC03_git_error_is_reported_on_stderr\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        len(lines), 1, \"ci_changes.py did not write one stderr line on a git error\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: 0 != 1 : ci_changes.py did not write one stderr line on a git error\n\n----------------------------------------------------------------------\nRan 27 tests in 2.431s\n\nFAILED (failures=1)\nFAILED: 1 of 88 modules failed (88 modules, 2964 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [

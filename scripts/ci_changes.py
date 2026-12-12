@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import sys
 from collections.abc import Iterable
 
 
@@ -42,6 +43,12 @@ def paths_from_name_status(text: str) -> list[str]:
     return paths
 
 
+def report_git_error(reason: str) -> None:
+    """Writes one stderr line saying git could not read the changed paths (CI-HYGIENE-AC03)."""
+    reason = " ".join(reason.split())
+    print(f"ci_changes: git could not read the changed paths: {reason}", file=sys.stderr)
+
+
 def changed_paths(base: str, head: str) -> list[str] | None:
     """Returns the paths changed from BASE to HEAD, or None when git cannot read them."""
     if not base or not head or base.startswith("-"):
@@ -54,9 +61,12 @@ def changed_paths(base: str, head: str) -> list[str] | None:
             timeout=120,
             check=False,
         )
-    except (OSError, subprocess.SubprocessError):
+    except (OSError, subprocess.SubprocessError) as exc:
+        report_git_error(str(exc))
         return None
     if proc.returncode != 0:
+        lines = proc.stderr.strip().splitlines()
+        report_git_error(lines[0] if lines else f"exit {proc.returncode}")
         return None
     return paths_from_name_status(proc.stdout)
 
