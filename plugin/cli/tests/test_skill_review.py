@@ -805,14 +805,15 @@ class AgentTextTest(unittest.TestCase):
 
     def test_SKILL_REVIEW_AC01_agents_read_only_max_turns(self) -> None:
         # SKILL-REVIEW-AC01: both agents Read, Grep, Glob only, inherit the model,
-        # maxTurns 60, no draft note, the step's inputs, verify mode false.
+        # maxTurns 80 (IMPLEMENTER-WORDING-AC05), no draft note, the step's inputs,
+        # verify mode false.
         for path in (COMPLIANCE, SECURITY):
             with self.subTest(agent=path.name):
                 front, body = agent_fields(path)
                 self.assertIn(f"name: {path.stem}\n", front + "\n")
                 self.assertIn("tools: Read, Grep, Glob\n", front + "\n")
                 self.assertIn("model: inherit\n", front + "\n")
-                self.assertIn("maxTurns: 60\n", front + "\n")
+                self.assertIn("maxTurns: 80\n", front + "\n")
                 self.assertNotIn("DRAFT", read(path))
                 flat = normalize(body)
                 for needle in (

@@ -810,12 +810,12 @@ class TextAC07Test(unittest.TestCase):
     """SKILL-IMPLEMENT-AC07: one fresh agent per task, with handoff."""
 
     def test_SKILL_IMPLEMENT_AC07_agents_have_max_turns(self) -> None:
-        # SKILL-IMPLEMENT-AC07: both agents set maxTurns 60 (P15-15), return
-        # handoff at the tool-call limit, and keep summaries at 300 words.
+        # SKILL-IMPLEMENT-AC07: both agents set maxTurns 80 (IMPLEMENTER-WORDING-AC05),
+        # return handoff at the tool-call limit, and keep summaries at 300 words.
         for path in (TEST_WRITER, IMPLEMENTER):
             fields, body = agent_fields(path)
             with self.subTest(agent=path.name):
-                self.assertEqual(str(fields["maxTurns"]), "60")
+                self.assertEqual(str(fields["maxTurns"]), "80")
                 self.assertNotIn("Agent", str(fields["tools"]))
                 flat = normalize(body)
                 for needle in ("return `handoff`", "at most 300 words", '"done"', '"notes"'):
@@ -1134,6 +1134,185 @@ class TextAC08Test(unittest.TestCase):
             with self.subTest(agent=agent.name):
                 copy = " ".join(read(PORTABLE / "references" / agent.name).split())
                 self.assertIn("every `conventions.md` in the `knowledge` paths", copy)
+
+
+# --- IMPLEMENTER-WORDING ----------------------------------------------------
+
+TEMPLATES = CLI_DIR / "src" / "specone" / "templates" / "skills"
+IMPLEMENTER_COPIES = (IMPLEMENTER, PORTABLE / "references" / "implementer.md")
+TEST_WRITER_COPIES = (TEST_WRITER, PORTABLE / "references" / "test-writer.md")
+WHEN_STUCK_COPIES = (
+    REPO / "plugin" / "skills" / "implement" / "when-stuck.md",
+    PORTABLE / "when-stuck.md",
+)
+MAKE_TARGET = re.compile(r"`make\b[^`]*`|\bMakefile\b|\bmake (?:-C \S+ )?(?:test|check)\b")
+
+
+def sentences(text: str) -> list[str]:
+    """Splits normalized text into sentences at a period followed by a space.
+
+    Args:
+        text: Normalized text.
+
+    Returns:
+        The sentences, in order.
+    """
+    return re.split(r"(?<=\.) ", text)
+
+
+def rel(path: Path) -> str:
+    """Returns a path relative to the repository, for subTest labels.
+
+    Args:
+        path: A file in the repository.
+
+    Returns:
+        The relative path as text.
+    """
+    return str(path.relative_to(REPO))
+
+
+class ImplementerWordingTextTest(unittest.TestCase):
+    """IMPLEMENTER-WORDING-AC01 to AC04: implementer and when-stuck wording, per copy."""
+
+    def test_IMPLEMENTER_WORDING_AC01_design_md_only_when_design_file(self) -> None:
+        # IMPLEMENTER-WORDING-AC01: step 1 reads design.md only when context
+        # returns `design.file`, which the quick lane never does.
+        for path in IMPLEMENTER_COPIES:
+            with self.subTest(copy=rel(path)):
+                self.assertTrue(path.is_file(), f"{path} missing")
+                steps_text = normalize(section(read(path), "Steps"))
+                cited = [s for s in sentences(steps_text) if "`design.file`" in s]
+                self.assertTrue(cited, "Steps never name `design.file`")
+                self.assertTrue(
+                    any("only when" in s for s in cited),
+                    "Steps do not say to read design.md only when `design.file` is returned",
+                )
+                self.assertTrue(
+                    any("quick lane" in s for s in cited),
+                    "Steps do not say the quick lane has no `design.file`",
+                )
+
+    def test_IMPLEMENTER_WORDING_AC01_file_scope_by_lane(self) -> None:
+        # IMPLEMENTER-WORDING-AC01: in the quick lane any non-test file the task
+        # needs may change; the full lane keeps the Files to change lock.
+        for path in IMPLEMENTER_COPIES:
+            with self.subTest(copy=rel(path)):
+                rules = normalize(section(read(path), "Rules"))
+                scope = [s for s in rules.split(" - ") if "Files to change" in s]
+                self.assertTrue(scope, "Rules have no Files to change bullet")
+                rule = " ".join(scope)
+                self.assertIn("quick lane", rule, "the Files rule does not name the quick lane")
+                self.assertIn("full lane", rule, "the Files rule does not name the full lane")
+                self.assertIn(
+                    "non-test file", rule, "the quick lane scope is not any non-test file"
+                )
+
+    def test_IMPLEMENTER_WORDING_AC01_description_names_lane_scope(self) -> None:
+        # IMPLEMENTER-WORDING-AC01: the description line says the same lane scope.
+        for path in IMPLEMENTER_COPIES:
+            with self.subTest(copy=rel(path)):
+                fields, _ = agent_fields(path)
+                description = str(fields["description"])
+                self.assertIn("quick lane", description, "description does not name the quick lane")
+                self.assertIn("full lane", description, "description does not name the full lane")
+
+    def test_IMPLEMENTER_WORDING_AC02_plan_step_revises_not_user(self) -> None:
+        # IMPLEMENTER-WORDING-AC02: implementer.md no longer says the user
+        # decides; it says the plan step revises the plan.
+        for path in IMPLEMENTER_COPIES:
+            with self.subTest(copy=rel(path)):
+                flat = normalize(read(path))
+                self.assertNotIn("user decides", flat, "implementer.md still says the user decides")
+                self.assertIn(
+                    "plan step revises", flat, "implementer.md does not say the plan step revises"
+                )
+
+    def test_IMPLEMENTER_WORDING_AC02_when_stuck_replans_once(self) -> None:
+        # IMPLEMENTER-WORDING-AC02: a full-lane `blocked` with `file` returns
+        # `replan` with reason `<file>: <why>` and asks nothing, once; a second
+        # `blocked` for that file, or one without `file`, is asked.
+        for path in WHEN_STUCK_COPIES:
+            with self.subTest(copy=rel(path)):
+                self.assertTrue(path.is_file(), f"{path} missing")
+                results = normalize(section(read(path), "Agent results"))
+                self.assertRegex(
+                    results, r"full[- ]lane", "Agent results do not name the full lane"
+                )
+                self.assertIn("`replan`", results, "Agent results do not route to `replan`")
+                self.assertIn(
+                    "`<file>: <why>`", results, "the replan reason is not `<file>: <why>`"
+                )
+                self.assertIn("once", results, "the replan is not limited to once")
+                self.assertRegex(
+                    results, r"\b(second|again)\b", "a repeat `blocked` is not covered"
+                )
+
+    def test_IMPLEMENTER_WORDING_AC03_blocked_with_pattern(self) -> None:
+        # IMPLEMENTER-WORDING-AC03: a patterns entry that covers the need but
+        # does not fit: return `blocked` with `"pattern"` and a `reason`,
+        # instead of writing a second way.
+        for path in IMPLEMENTER_COPIES:
+            with self.subTest(copy=rel(path)):
+                flat = normalize(read(path))
+                self.assertIn('"pattern": "<entry heading>"', flat, "no `pattern` field in blocked")
+                self.assertIn("second way", flat, "implementer.md does not forbid a second way")
+
+    def test_IMPLEMENTER_WORDING_AC03_when_stuck_asks_on_pattern(self) -> None:
+        # IMPLEMENTER-WORDING-AC03: the skill asks the user on a `pattern` blocked.
+        for path in WHEN_STUCK_COPIES:
+            with self.subTest(copy=rel(path)):
+                results = normalize(section(read(path), "Agent results"))
+                self.assertIn("`pattern`", results, "Agent results do not name `pattern`")
+
+    def test_IMPLEMENTER_WORDING_AC04_step_4_runs_focused_tests(self) -> None:
+        # IMPLEMENTER-WORDING-AC04: step 4 runs only the test files of its ACs
+        # (`trace[].tests`) with the spec's front matter `test` or the app's
+        # `test`; the command runs once as it is when it takes no paths; no
+        # whole suite.
+        for path in IMPLEMENTER_COPIES:
+            with self.subTest(copy=rel(path)):
+                steps_text = normalize(section(read(path), "Steps"))
+                start = steps_text.find("4. ")
+                self.assertGreaterEqual(start, 0, "no step 4")
+                step4 = steps_text[start:]
+                self.assertIn("`trace[].tests`", step4, "step 4 does not name `trace[].tests`")
+                self.assertIn(
+                    "front matter", step4, "step 4 does not name the spec's front matter `test`"
+                )
+                self.assertIn("once as it is", step4, "step 4 has no run-once fallback")
+                self.assertNotRegex(
+                    normalize(read(path)),
+                    r"whole (test )?suite",
+                    "implementer.md still runs the whole suite",
+                )
+
+    def test_IMPLEMENTER_WORDING_AC04_agents_name_no_makefile_target(self) -> None:
+        # IMPLEMENTER-WORDING-AC04: implementer.md and test-writer.md name no
+        # Makefile target.
+        for path in IMPLEMENTER_COPIES + TEST_WRITER_COPIES:
+            with self.subTest(copy=rel(path)):
+                found = MAKE_TARGET.search(read(path))
+                self.assertIsNone(
+                    found, f"names a Makefile target: {found.group(0) if found else ''}"
+                )
+
+
+class ImplementerWordingTurnCapTest(unittest.TestCase):
+    """IMPLEMENTER-WORDING-AC05: every agent's turn cap is above the tool-call budget."""
+
+    def test_IMPLEMENTER_WORDING_AC05_every_agent_copy_max_turns_80(self) -> None:
+        # IMPLEMENTER-WORDING-AC05: every plugin/agents/*.md and each of its
+        # portable references copies set maxTurns 80 (default 60 plus 20).
+        agents = sorted(AGENTS.glob("*.md"))
+        self.assertEqual(len(agents), 7)
+        for agent in agents:
+            copies = [agent, *sorted(TEMPLATES.glob(f"*/references/{agent.name}"))]
+            self.assertGreater(len(copies), 1, f"{agent.name} has no portable copy")
+            for path in copies:
+                with self.subTest(copy=rel(path)):
+                    fields, _ = agent_fields(path)
+                    self.assertEqual(str(fields["maxTurns"]), "80")
 
 
 if __name__ == "__main__":
