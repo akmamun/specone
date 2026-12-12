@@ -56,8 +56,8 @@ separate small pull request), so other branches get it.
   Compare names without regard to letter case. Also ask instead of
   `replan` when `## Auto-replans` in `design.md` already lists the file or
   already has three entries; a missing list counts as zero. A `file` with
-  a line break, or not a plain relative path (absolute, or with a `.` or
-  `..` part), is asked too, and so is more than one file outside the plan
+  a line break, or not a plain relative path (absolute, with a `.` or
+  `..` part, with a colon, or starting with `owner approved`), is asked too, and so is more than one file outside the plan
   at once. When the owner approves an asked file, return `replan` with
   `reason` `owner approved: <file>: <answer>`.
 - `{"status": "blocked", ...}` from any agent (also one without `file`, or
