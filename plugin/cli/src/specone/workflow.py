@@ -665,7 +665,8 @@ def unchanged_since(
         head: The current HEAD commit.
         spec_file: Whether a change to the spec's own `spec.md` is allowed (the
             caller checked that its ACs and test fields are unchanged,
-            HARDENING-AC03).
+            HARDENING-AC03), and to the other files the done step writes:
+            its `pr.md` and `changes/*.md` (DONE-LEAN-AC01).
 
     Returns:
         True when `commit` is HEAD, or every file changed since is not a feature file.
@@ -682,7 +683,23 @@ def unchanged_since(
     specs = relative(project.specs_dir, project.root)
     # A config commit counts: its commands drive the runs (PROOF-INPUTS-AC05).
     own = spec.rel_path if spec_file else None
-    return all(name in (sarif, own) or not_proof_file(name, specs) for name in names)
+    return all(
+        name in (sarif, own)
+        or not_proof_file(name, specs)
+        or (spec_file and _done_file(spec, name))
+        for name in names
+    )
+
+
+def _done_file(spec: Spec, name: str) -> bool:
+    """Tells whether a path is the spec's `pr.md` or a `changes/*.md` note (DONE-LEAN-AC01)."""
+    folder = spec.rel_path.rsplit("/", 1)[0] + "/"
+    if not name.startswith(folder):
+        return False
+    rest = name[len(folder) :]
+    return rest == "pr.md" or (
+        rest.startswith("changes/") and rest.count("/") == 1 and rest.endswith(".md")
+    )
 
 
 def _verify_commands(project: Project, spec: Spec) -> list[tuple[str, str]]:

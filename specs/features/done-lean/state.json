@@ -23,7 +23,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bdc896426fe78f2b0e3b3e4cee47c92671efdd6a",
+      "dirty": false,
+      "duration_s": 114.836,
+      "started_at": "2026-12-13T17:25:46Z",
+      "output_tail": "_nothing_when_proven) (phase='green')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_lean.py\", line 211, in test_DONE_LEAN_AC02_skip_proven_records_nothing_when_proven\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --skip-proven'}\n\n======================================================================\nFAIL: test_DONE_LEAN_AC02_skip_proven_records_nothing_when_proven (tests.test_done_lean.SkipProvenTest.test_DONE_LEAN_AC02_skip_proven_records_nothing_when_proven) (phase='verify')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_lean.py\", line 211, in test_DONE_LEAN_AC02_skip_proven_records_nothing_when_proven\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --skip-proven'}\n\n======================================================================\nFAIL: test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven (tests.test_done_lean.SkipProvenTest.test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven) (case='none')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_lean.py\", line 236, in test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --skip-proven'}\n\n======================================================================\nFAIL: test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven (tests.test_done_lean.SkipProvenTest.test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven) (case='dirty')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_lean.py\", line 236, in test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --skip-proven'}\n\n======================================================================\nFAIL: test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven (tests.test_done_lean.SkipProvenTest.test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven) (case='old')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_lean.py\", line 236, in test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --skip-proven'}\n\n======================================================================\nFAIL: test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven (tests.test_done_lean.SkipProvenTest.test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven) (case='failed')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_lean.py\", line 236, in test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --skip-proven'}\n\n----------------------------------------------------------------------\nRan 8 tests in 3.150s\n\nFAILED (failures=15)\nFAILED: 3 of 100 modules failed (100 modules, 3233 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
