@@ -9,6 +9,8 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-13
+
 ### Added
 
 - **Go projects are detected.** `specone init` and `specone stack detect` read
