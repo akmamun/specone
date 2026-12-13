@@ -323,6 +323,95 @@ class ReviewHashMoreAC03Test(ReviewHashAC03Test):
         self.assertFalse(self.at_head(root))
 
 
+class DoneFilesAC01Test(ReviewHashAC03Test):
+    """DONE-LEAN-AC01: done-step files do not make the end review stale."""
+
+    PATTERN = ".specone/knowledge/apps/app/patterns/demo.md"
+
+    def done_files(self, root: Path) -> dict[str, str]:
+        """The files the done step writes, with the spec's History edited."""
+        spec_text = (root / spec_rel(SPEC)).read_text("utf-8")
+        return {
+            spec_rel(SPEC): spec_text + "\n- 2026-12-12: Done.\n",
+            spec_rel(SPEC, "pr.md"): "# DEMO\n\nSummary.\n",
+            spec_rel(SPEC, "changes/2026-12-12-demo.md"): "# Change\n",
+            spec_rel(SPEC, "metrics.json"): '{"turns": 3}\n',
+            self.PATTERN: "## How we demo\n",
+        }
+
+    def done_codes(self, root: Path) -> list[str]:
+        """Requests `verifying -> done` and returns the refusal codes."""
+        write_state(root, SPEC, state="verifying")
+        _code, payload = self.cli(root, "state", "set", SPEC, "done")
+        return [r["code"] for r in payload.get("refusals", [])]
+
+    def test_DONE_LEAN_AC01_pr_md_commit_keeps_review(self) -> None:
+        # DONE-LEAN-AC01
+        root = self.reviewed()
+        self.commit(root, {spec_rel(SPEC, "pr.md"): "# DEMO\n"}, "pr")
+        self.assertTrue(self.at_head(root), "a pr.md commit made the review stale")
+
+    def test_DONE_LEAN_AC01_change_note_commit_keeps_review(self) -> None:
+        # DONE-LEAN-AC01
+        root = self.reviewed()
+        self.commit(root, {spec_rel(SPEC, "changes/x.md"): "# Change\n"}, "note")
+        self.assertTrue(self.at_head(root), "a changes/x.md commit made the review stale")
+
+    def test_DONE_LEAN_AC01_all_done_files_keep_review(self) -> None:
+        # DONE-LEAN-AC01: spec History, pr.md, change note, state, metrics, pattern.
+        root = self.reviewed()
+        self.commit(root, self.done_files(root), "done files")
+        write_state(root, SPEC, state="verifying")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "state")
+        self.assertTrue(self.at_head(root), "done-step files made the review stale")
+
+    def test_DONE_LEAN_AC01_done_move_has_no_review_refusal(self) -> None:
+        # DONE-LEAN-AC01: the move to done does not raise done_review_missing.
+        root = self.reviewed()
+        self.commit(root, self.done_files(root), "done files")
+        self.assertNotIn("done_review_missing", self.done_codes(root))
+
+    def test_DONE_LEAN_AC01_records_and_pattern_keep_review(self) -> None:
+        # DONE-LEAN-AC01: state, metrics and the pattern file (exempt before).
+        root = self.reviewed()
+        files = {spec_rel(SPEC, "metrics.json"): "{}\n", self.PATTERN: "## p\n"}
+        self.commit(root, files, "records")
+        write_state(root, SPEC, state="verifying")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "state")
+        self.assertTrue(self.at_head(root))
+
+    def test_DONE_LEAN_AC01_src_file_still_stale(self) -> None:
+        # DONE-LEAN-AC01: any other changed file still makes the review stale.
+        root = self.reviewed()
+        files = self.done_files(root)
+        files["src/b.py"] = "y = 9\n"
+        self.commit(root, files, "done files and code")
+        self.assertFalse(self.at_head(root))
+        self.assertIn("done_review_missing", self.done_codes(root))
+
+    def test_DONE_LEAN_AC01_ac_edit_with_pr_md_still_stale(self) -> None:
+        # DONE-LEAN-AC01: a changed AC still makes the review stale.
+        root = self.reviewed()
+        files = self.done_files(root)
+        files[spec_rel(SPEC)] = files[spec_rel(SPEC)].replace("- **Then**", "- **Then** now", 1)
+        self.commit(root, files, "ac edit")
+        self.assertFalse(self.at_head(root))
+
+    def test_DONE_LEAN_AC01_other_spec_pr_md_still_stale(self) -> None:
+        # DONE-LEAN-AC01: only the spec's own pr.md and change notes are exempt.
+        root = self.reviewed()
+        self.commit(root, {spec_rel("OTHER", "pr.md"): "# OTHER\n"}, "other pr")
+        self.assertFalse(self.at_head(root))
+
+    def test_DONE_LEAN_AC01_non_md_change_file_still_stale(self) -> None:
+        # DONE-LEAN-AC01: only changes/*.md is a done-step file.
+        root = self.reviewed()
+        self.commit(root, {spec_rel(SPEC, "changes/x.py"): "x = 1\n"}, "not a note")
+        self.assertFalse(self.at_head(root))
+
+
 class LaneBranchAC04Test(FullDiffCase):
     """HARDENING-AC04: the quick-lane count sees the spec's branch."""
 

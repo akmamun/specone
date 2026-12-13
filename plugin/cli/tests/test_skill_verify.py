@@ -482,20 +482,23 @@ class SkillTextCheckTest(unittest.TestCase):
     """VERIFY-CHECK-AC02: with `app.check`, verify runs check, the spec's test, validate."""
 
     def test_VERIFY_CHECK_AC02_check_branch_runs_check_test_and_validate(self) -> None:
-        # VERIFY-CHECK-AC02: with `app.check` set, one testrun of `check`, the
-        # spec's front matter `test` once more with `--phase verify` when set,
-        # then validate --require-tests; nothing else.
+        # VERIFY-CHECK-AC02 (amended by DONE-LEAN-AC02): with `app.check` set, one
+        # testrun of `check`, the spec's front matter `test` with `--phase verify
+        # --skip-proven` when set (it runs only when no clean passing green or
+        # verify run of it is at HEAD), then validate --require-tests; nothing else.
         text = steps()
         for needle in (
             "`app.check`",
             "When `app.check` is set",
             CHECK_CALL,
-            "the spec's front matter `test` once more with `--phase verify`",
+            "the spec's front matter `test` with `--phase verify --skip-proven`",
             "no other test, lint or typecheck command",
             VALIDATE_CALL,
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, text)
+        # DONE-LEAN-AC02: the spec's test is no longer run "once more" every time.
+        self.assertNotIn("once more with `--phase verify`", text)
         self.assertEqual(text.count(CHECK_CALL), 1, "the check runs once")
         self.assertLess(text.index(CHECK_CALL), text.index(VALIDATE_CALL))
 
