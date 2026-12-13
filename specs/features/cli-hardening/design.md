@@ -33,6 +33,13 @@ Risk: pre-hash runs match by masked text, so masking leaves `_configured` (workf
 | .github/workflows/ci.yml | `!= 'false'`; job `if: ${{ !cancelled() }}` | CLI-HARDENING-AC09 |
 | plugin/cli/tests/test_ci_hygiene.py | STEP_IF and job-if test | CLI-HARDENING-AC09 |
 | specs/features/ci-hygiene/spec.md | History line | CLI-HARDENING-AC09 |
+| plugin/cli/src/specone/context.py | `next <ID>` reports an unreadable metrics.json cleanly | CLI-HARDENING-AC02 |
+| plugin/cli/tests/test_workflow.py | expect the masked stored command | CLI-HARDENING-AC08 |
+| plugin/cli/tests/test_skill_verify.py | expect the masked stored command | CLI-HARDENING-AC08 |
+| plugin/cli/tests/test_hardening.py | masked command; bad history item gives a clean error | CLI-HARDENING-AC02 |
+| plugin/cli/tests/test_skill_review.py | a bad runs item gives a clean error | CLI-HARDENING-AC02 |
+| specs/features/cli-metrics/spec.md | History line | CLI-HARDENING-AC02 |
+| specs/features/skill-review/spec.md | History line | CLI-HARDENING-AC02 |
 | plugin/cli/tests/git_support.py | copy_specone from `git ls-files plugin/` (test helper, written by the test-writer) | CLI-HARDENING-AC10 |
 
 ## Stack check
@@ -63,3 +70,5 @@ None.
 - [ ] 2.8 stack/cmd.py set_test_command fixes and tomllib check (covers: CLI-HARDENING-AC07; reuse: set_test_command (plugin/cli/src/specone/stack/cmd.py:220))
 - [ ] 2.9 stack/go.py check the `go` value (covers: CLI-HARDENING-AC11; reuse: _token (plugin/cli/src/specone/stack/go.py:201))
 - [ ] 2.10 ci.yml step and job `if`; ci-hygiene History line (covers: CLI-HARDENING-AC09; reuse: os-tests job (.github/workflows/ci.yml:73))
+- [ ] 1.5 Update older tests to the approved CLI-HARDENING ACs: stored `command` compared masked (test_workflow.py CLI-WORKFLOW-AC04, test_skill_verify.py, test_hardening.py); a non-object history or runs item gives exit 1 naming the file (test_hardening.py CLI-METRICS-AC02, test_skill_review.py SKILL-REVIEW-AC01 scope edge inputs); History lines in CLI-METRICS and SKILL-REVIEW (covers: CLI-HARDENING-AC02, CLI-HARDENING-AC08; reuse: secrets.mask_local_paths (plugin/cli/src/specone/secrets.py))
+- [ ] 2.11 context.py: `next <ID>` reports a metrics.json or state.json that cannot be parsed (deep nesting) with exit 1 naming the file (covers: CLI-HARDENING-AC02; reuse: upgrade._migrated (plugin/cli/src/specone/upgrade.py:50))
