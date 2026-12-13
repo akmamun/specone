@@ -38,6 +38,6 @@ None.
 ## Tasks
 
 - [x] 1.1 Write failing tests in plugin/cli/tests/test_go_audit.py: go.sum plus go.mod (block, single line, indirect, `/go.mod` lines, duplicates, `replace => Y vZ`) give `Go` queries; a fake-transport advisory has the same fields and fixed versions as Python and npm; a pseudo-version is queried as written; a local replace is in not_checkable; no go.sum gives a `lock_missing` warning and exit 0 (covers: GO-AUDIT-AC01, GO-AUDIT-AC02; reuse: fake transport (plugin/cli/tests/test_audit.py))
-- [ ] 2.1 `read_go_sum` in locks.py (covers: GO-AUDIT-AC01; reuse: read_python_lock (plugin/cli/src/specone/stack/locks.py:21))
-- [ ] 2.2 go.py: parse require and replace, resolve, add dependencies and the `lock_missing` warning; WarningCode in model.py (covers: GO-AUDIT-AC01, GO-AUDIT-AC02; reuse: resolve (plugin/cli/src/specone/stack/python.py:343))
-- [ ] 2.3 audit.py ECOSYSTEMS `go: Go`; schema enums; cli-json.md code (covers: GO-AUDIT-AC01, GO-AUDIT-AC02; reuse: collect (plugin/cli/src/specone/audit.py:109))
+- [x] 2.1 `read_go_sum` in locks.py (covers: GO-AUDIT-AC01; reuse: read_python_lock (plugin/cli/src/specone/stack/locks.py:21))
+- [x] 2.2 go.py: parse require and replace, resolve, add dependencies and the `lock_missing` warning; WarningCode in model.py (covers: GO-AUDIT-AC01, GO-AUDIT-AC02; reuse: resolve (plugin/cli/src/specone/stack/python.py:343))
+- [x] 2.3 audit.py ECOSYSTEMS `go: Go`; schema enums; cli-json.md code (covers: GO-AUDIT-AC01, GO-AUDIT-AC02; reuse: collect (plugin/cli/src/specone/audit.py:109))
