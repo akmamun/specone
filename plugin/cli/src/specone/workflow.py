@@ -814,7 +814,7 @@ def test_proven(project: Project, spec: Spec, state: StateData) -> dict[str, Any
     A green run of this implementing round or a verify run since entering
     `verifying` counts when it passed, was recorded with every feature file
     committed (`dirty` false) and only runtime files changed since its commit,
-    and no later green or verify run of the same command failed.
+    and no later green (dirty or not) or verify run of the same command failed.
 
     Args:
         project: The project.
@@ -828,7 +828,7 @@ def test_proven(project: Project, spec: Spec, state: StateData) -> dict[str, Any
     head = secrets.git_text(project.root, "rev-parse", "--verify", "-q", "HEAD")
     if not own or not head:
         return None
-    counted = [*green_runs(state), *verify_runs(state)]
+    counted = [*green_runs(state, dirty=True), *verify_runs(state)]
     runs = [
         item
         for item in state.get("runs", [])
@@ -1082,11 +1082,12 @@ def green_since_implementing(project: Project, spec: Spec, state: StateData) -> 
     return last is not None and bool(last.get("matched"))
 
 
-def green_runs(state: StateData) -> list[dict[str, Any]]:
+def green_runs(state: StateData, *, dirty: bool = False) -> list[dict[str, Any]]:
     """Lists the green runs since implementing began, recorded with every feature file committed.
 
     Args:
         state: The spec's state data.
+        dirty: Also list runs recorded with uncommitted feature files.
 
     Returns:
         The runs, oldest first.
@@ -1099,7 +1100,7 @@ def green_runs(state: StateData) -> list[dict[str, Any]]:
         and item.get("phase") == "green"
         and isinstance(item.get("move_index"), int)
         and item["move_index"] >= start
-        and item.get("dirty") is not True
+        and (dirty or item.get("dirty") is not True)
     ]
 
 
