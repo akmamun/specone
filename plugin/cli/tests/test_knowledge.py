@@ -87,6 +87,20 @@ class KnowledgeCase(unittest.TestCase):
         self.assertEqual(check(payload, load_schema("validate-1")), [], payload)
         return [i for i in payload["issues"] if i["code"] == "knowledge_source_missing"]
 
+    def design(self, tasks: str, stack: str = "- none\n") -> str:
+        """Builds a design.md with the given Tasks and Stack check bodies."""
+        return f"# Design\n\n## Approach\n\nx\n\n## Stack check\n\n{stack}\n## Tasks\n\n{tasks}\n"
+
+    def plan_issues(self, root: Path) -> list[tuple[str, str, int]]:
+        """Returns (code, severity, line) of the plan issues for DEMO."""
+        _code, payload = self.cli(root, "validate", SPEC)
+        self.assertEqual(check(payload, load_schema("validate-1")), [], payload)
+        return sorted(
+            (i["code"], i["severity"], i["line"])
+            for i in payload["issues"]
+            if i["code"].startswith("plan_")
+        )
+
 
 class SourcesAC01Test(KnowledgeCase):
     """CLI-KNOWLEDGE-AC01: cited knowledge sources exist."""
@@ -407,20 +421,6 @@ if __name__ == "__main__":
 
 class PlanSourcesAC05Test(KnowledgeCase):
     """CLI-KNOWLEDGE-AC05: the plan's reuse lines cite real code (owner plan C.3, C.5)."""
-
-    def design(self, tasks: str, stack: str = "- none\n") -> str:
-        """Builds a design.md with the given Tasks and Stack check bodies."""
-        return f"# Design\n\n## Approach\n\nx\n\n## Stack check\n\n{stack}\n## Tasks\n\n{tasks}\n"
-
-    def plan_issues(self, root: Path) -> list[tuple[str, str, int]]:
-        """Returns (code, severity, line) of the plan issues for DEMO."""
-        _code, payload = self.cli(root, "validate", SPEC)
-        self.assertEqual(check(payload, load_schema("validate-1")), [], payload)
-        return sorted(
-            (i["code"], i["severity"], i["line"])
-            for i in payload["issues"]
-            if i["code"].startswith("plan_")
-        )
 
     def test_CLI_KNOWLEDGE_AC05_reuse_citations_must_exist(self) -> None:
         tasks = (

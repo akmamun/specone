@@ -247,8 +247,8 @@ class RefusedAC02Test(SameAsCase):
 
     def test_FINDING_SAME_AS_AC02_other_lens(self) -> None:
         before = self.seed()
-        item = finding(lens="quality", slug="long-function", severity="major", same_as="F1")
-        self.assert_refused(self.add("quality", [item]), before, 1, "lens")
+        item = finding(lens="correctness", slug="long-function", severity="major", same_as="F1")
+        self.assert_refused(self.add("correctness", [item]), before, 1, "lens")
 
     def test_FINDING_SAME_AS_AC02_other_file(self) -> None:
         before = self.seed()

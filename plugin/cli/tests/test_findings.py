@@ -257,7 +257,7 @@ class RecordFindings(FindingsCase):
             "line": finding(line=0),
             "verified": finding(verified=True),
             "surprise": finding(surprise="x"),
-            "lens": finding(lens="quality"),
+            "lens": finding(lens="correctness"),
             "ac": finding(ac=f"{SPEC}-AC99"),
             "summary": finding(summary=""),
             "evidence": finding(evidence=...),
@@ -337,7 +337,7 @@ class RecordFindings(FindingsCase):
         )
         self.assertEqual(code, 0, payload)
         code, payload = self.add(
-            "quality", [finding(lens="quality", slug="long-function", severity="major")]
+            "correctness", [finding(lens="correctness", slug="long-function", severity="major")]
         )
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["added"], ["F3"])
