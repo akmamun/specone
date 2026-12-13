@@ -69,8 +69,11 @@ jobs:
     # Python 3.15 stay on the Linux job. No make on Windows runners, so the
     # suites run with Python directly (bash is available on every runner).
     # A docs-only pull request skips every step after checkout, but the job
-    # still runs, so its check names still report (CI-HYGIENE-AC02).
+    # still runs, so its check names still report (CI-HYGIENE-AC02). Only an
+    # explicit `false` skips them, and the job runs even when `changes`
+    # fails, so the tests fail closed (CLI-HARDENING-AC09).
     needs: changes
+    if: ${{ !cancelled() }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -85,20 +88,20 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        if: needs.changes.outputs.code == 'true'
+        if: needs.changes.outputs.code != 'false'
         with:
           python-version: "3.11"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        if: needs.changes.outputs.code == 'true'
+        if: needs.changes.outputs.code != 'false'
         with:
           node-version: "26"
       - name: Install dev tools
-        if: needs.changes.outputs.code == 'true'
+        if: needs.changes.outputs.code != 'false'
         run: python -m pip install --require-hashes -r requirements-dev.txt
       # Both suites run at the same time to keep the job short; each log is
       # printed after it ends, and the step fails when either suite fails.
       - name: CLI and review Action tests
-        if: needs.changes.outputs.code == 'true'
+        if: needs.changes.outputs.code != 'false'
         env:
           PYTHONPATH: src
         run: |
