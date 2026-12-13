@@ -50,14 +50,13 @@ from specone.state import (
     write_text_atomic,
 )
 from specone.tools import CONFIG_FILE, not_proof_file
+from specone.workflow import END_REVIEW_LENSES
 
 SEVERITIES = ("blocker", "major", "minor", "nit")
-# FIX-BATCH-AC01: every lens specone records. The end review's lenses match
-# workflow.END_REVIEW_LENSES (workflow imports this module, so no import here),
-# `task` is the task review's, and the rest are the review Action's `Lens`.
+# FIX-BATCH-AC01: every lens specone records: the end review's lenses, the task
+# review's `task`, and the review Action's `Lens`.
 KNOWN_LENSES = (
-    "spec-compliance",
-    "security",
+    *END_REVIEW_LENSES,
     "task",
     "ac-tested",
     "ac-implemented",
@@ -1038,8 +1037,6 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     """
     action = args.findings_action
     if action == "add":
-        if not SLUG_RE.match(args.lens):
-            raise UsageError(f"--lens {args.lens!r} must be lower-case words joined by `-`")
         if args.lens not in KNOWN_LENSES:  # FIX-BATCH-AC01: refuse before anything is recorded
             known = ", ".join(KNOWN_LENSES)
             raise UsageError(f"unknown_lens: --lens {args.lens!r} is not one of {known}")
