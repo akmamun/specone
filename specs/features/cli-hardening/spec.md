@@ -1,10 +1,10 @@
 ---
 id: CLI-HARDENING
 title: CLI hardening from the v0.21.0 audit
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [.github/workflows/ci.yml, docs/cli-json.md, docs/schemas/init-1.schema.json, plugin/cli/src/specone/audit.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/findings.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/map.py, plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/secrets.py, plugin/cli/src/specone/stack/cmd.py, plugin/cli/src/specone/stack/go.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/upgrade.py, plugin/cli/src/specone/workflow.py]
 tests: []
 depends_on: [CLI-AUDIT, CLI-METRICS, CLI-STATE, CLI-FINDINGS, CI-HYGIENE, GO-STACK]
 last_reviewed: 2026-12-13
@@ -202,3 +202,4 @@ committed run output. This spec fixes them. Only the stored run output
   v0.21, CI fails closed, mask and scrub home paths).
 - 2026-12-13: Spec review applied (`.specone/reports/` stays writable; command masked too; exact limits and commands).
 - 2026-12-13: Task review: Constraints say the clean error reaches every command that loads a damaged record.
+- 2026-12-13: Done (full lane); change note changes/2026-12-13-cli-hardening.md.
