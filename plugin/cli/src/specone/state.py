@@ -14,6 +14,7 @@ import argparse
 import contextlib
 import itertools
 import json
+import math
 import os
 import sys
 import time
@@ -213,6 +214,8 @@ def find_spec(
     project: Project,
     arg: str,
     loaded: tuple[list[Spec], list[SpecLoadError]] | None = None,
+    *,
+    writes: bool = False,
 ) -> Spec:
     """Finds a spec by ID or folder name.
 
@@ -221,13 +224,16 @@ def find_spec(
         arg: The ID argument.
         loaded: The result of `load_specs` when the caller already has it,
             so one run reads each spec once (speed, Q1).
+        writes: The caller changes the spec's files: refuse an ID that two
+            specs share (CLI-HARDENING-AC06; read-only commands pass False).
 
     Returns:
         The spec.
 
     Raises:
         SpeconeError: When no spec matches (the message lists the known IDs),
-            or the matching spec cannot be read or has no ID.
+            the matching spec cannot be read or has no ID, or (with `writes`)
+            another spec has the same ID.
     """
     specs, failures = loaded if loaded is not None else load_specs(project)
     found, broken, _unknown = select(specs, failures, [arg])
@@ -236,11 +242,27 @@ def find_spec(
         if spec.id is None:
             raise SpeconeError(f"spec {spec.rel_path} has no id")
         check_id(spec.id)
+        if writes:
+            _refuse_duplicate(project, spec, specs)
         return spec
     if broken:
         raise SpeconeError(f"cannot read {broken[0].rel_path}: {broken[0].message}")
     known = ", ".join(sorted(s.id for s in specs if s.id is not None)) or "none"
     raise SpeconeError(f"unknown spec: {arg}; known IDs: {known}")
+
+
+def _refuse_duplicate(project: Project, spec: Spec, specs: list[Spec]) -> None:
+    """Refuses a spec whose ID another spec also has (CLI-HARDENING-AC06).
+
+    Raises:
+        SpeconeError: Naming every folder that holds the ID.
+    """
+    same = [other for other in specs if other.id == spec.id]
+    if len(same) > 1:
+        folders = ", ".join(relative(other.path.parent, project.root) for other in same)
+        raise SpeconeError(
+            f"spec ID {spec.id} is in more than one spec: {folders}; give each a unique id"
+        )
 
 
 def check_id(spec_id: str) -> str:
@@ -438,7 +460,7 @@ def load_state(project: Project, spec_id: str, *, spec: Spec | None = None) -> S
     except (OSError, UnicodeDecodeError) as err:
         raise SpeconeError(f"state file {rel}: cannot read it: {err}") from err
     try:
-        data = json.loads(text)
+        data = loads_finite(text)
     except (ValueError, RecursionError) as err:
         raise SpeconeError(f"state file {rel}: not valid JSON: {err}") from err
     if not isinstance(data, dict):
@@ -460,7 +482,32 @@ def load_state(project: Project, spec_id: str, *, spec: Spec | None = None) -> S
         raise SpeconeError(f"state file {rel}: unknown lane {state['lane']!r}")
     if not isinstance(state["runs"], list) or not isinstance(state["history"], list):
         raise SpeconeError(f"state file {rel}: runs and history must be lists")
+    if not all(isinstance(item, dict) for item in [*state["runs"], *state["history"]]):
+        raise SpeconeError(f"state file {rel}: every runs and history item must be an object")
     return state
+
+
+def _no_constant(_name: str) -> object:
+    """`parse_constant` hook: refuses NaN, Infinity and -Infinity (CLI-HARDENING-AC03)."""
+    raise ValueError("a number that is not finite")
+
+
+def _finite_float(text: str) -> float:
+    """`parse_float` hook: refuses a number such as 1e999 that is not finite."""
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError("a number that is not finite")
+    return value
+
+
+def loads_finite(text: str) -> Any:
+    """`json.loads` that refuses non-finite numbers: NaN, Infinity, -Infinity, 1e999.
+
+    Raises:
+        ValueError: For bad JSON or a non-finite number.
+        RecursionError: For JSON nested deeper than Python can parse.
+    """
+    return json.loads(text, parse_constant=_no_constant, parse_float=_finite_float)
 
 
 def allowed_moves(state: StateData) -> list[str]:
@@ -600,7 +647,7 @@ def write_json_atomic(path: Path, data: object) -> None:
         path: The target file.
         data: The JSON value.
     """
-    write_text_atomic(path, json.dumps(data, indent=2) + "\n")
+    write_text_atomic(path, json.dumps(data, indent=2, allow_nan=False) + "\n")
 
 
 def update_state(project: Project, spec_id: str, fn: Callable[[StateData], None]) -> StateData:
@@ -885,7 +932,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         entries = [state_payload(load_state(project, s.id)) for s in specs if s.id is not None]
         text = "\n".join(f"{e['id']}: {e['state']} ({e['lane']})" for e in entries)
         return Result("specone.state-list/1", {"specs": entries}, 0, text or "no specs")
-    spec = find_spec(project, args.id)
+    spec = find_spec(project, args.id, writes=action != "get")
     spec_id = cast(str, spec.id)
     if action == "get":
         loaded = load_state(project, spec_id)
