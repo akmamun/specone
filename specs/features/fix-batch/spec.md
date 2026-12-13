@@ -65,3 +65,6 @@ copied skills, so every command showed twice. And a finished spec failed
 ## History
 
 - 2026-12-12: Created (owner: "fix those bugs").
+- 2026-12-13: Owner clarified AC01 (no AC text change): the task review's
+  `task` lens (plugin/skills/implement/full-lane.md) is also a known lens, so
+  the known lenses are `spec-compliance`, `security` and `task`.

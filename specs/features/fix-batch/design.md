@@ -1,0 +1,42 @@
+# Design: Three small bugs from real use (FIX-BATCH)
+
+## Host plan
+
+None.
+
+## Approach
+
+- AC01: the `add` branch (findings.py:1027) refuses a `--lens` that is not in `END_REVIEW_LENSES` (workflow.py:865) or `task` (owner clarification 2026-12-13, see spec History). It raises `UsageError("unknown_lens: ...")` (exit 2, command.py:40) before `find_spec`/`_add`, so nothing is recorded. Each item's lens must already equal `--lens` (findings.py:176).
+- AC02: new `claude_plugin_enabled(root)` in init.py reads `.claude/settings.json` the same way as init.py:773. When it is true, `claude` is dropped from `given`/`names` before `record` (init.py:1236) and `plan_tools` (init.py:1269). `claude_settings_file` still runs. Adds warning `plugin_provides_skills`, shown by `_report` (init.py:1129).
+- AC03: `_plan_check` puts the warning `plan_source_stale` in place of the error when `ctx.state(spec)` is `done`/`cancelled`. The guard (knowledge.py:403) is unchanged.
+- Rejected: a second lens list in findings.py (it would drift from workflow); removing an already recorded `claude` from config (no AC needs it); changing tools.py (not needed).
+
+## Files to change
+
+| File | Change | ACs |
+|---|---|---|
+| plugin/cli/src/specone/findings.py | lens check in `add` | FIX-BATCH-AC01 |
+| plugin/cli/src/specone/init.py | plugin check, warning | FIX-BATCH-AC02 |
+| plugin/cli/src/specone/knowledge.py | stale warning | FIX-BATCH-AC03 |
+| docs/cli-json.md | 3 new codes | FIX-BATCH-AC01, FIX-BATCH-AC02, FIX-BATCH-AC03 |
+| plugin/cli/tests/test_fix_batch.py | New tests | FIX-BATCH-AC01, FIX-BATCH-AC02, FIX-BATCH-AC03 |
+
+## Stack check
+
+| Library or API | Version in use | How it was verified |
+|---|---|---|
+| python `json`, `re` (stdlib) | >=3.11 | stack.md |
+
+## New dependencies
+
+None.
+
+## Tasks
+
+- [ ] 1.1 Write failing tests for FIX-BATCH-AC01 (covers: FIX-BATCH-AC01)
+- [ ] 1.2 Refuse unknown lens in `add` (covers: FIX-BATCH-AC01; reuse: END_REVIEW_LENSES (plugin/cli/src/specone/workflow.py:865), UsageError (plugin/cli/src/specone/command.py:40))
+- [ ] 2.1 Write failing tests for FIX-BATCH-AC02 (covers: FIX-BATCH-AC02)
+- [ ] 2.2 Skip claude copies when plugin enabled; add warning (covers: FIX-BATCH-AC02; reuse: claude_settings_file read (plugin/cli/src/specone/init.py:773))
+- [ ] 3.1 Write failing tests for FIX-BATCH-AC03 (covers: FIX-BATCH-AC03)
+- [ ] 3.2 `plan_source_stale` for done/cancelled (covers: FIX-BATCH-AC03; reuse: CheckContext.state (plugin/cli/src/specone/knowledge.py:332))
+- [ ] 4.1 Document `unknown_lens`, `plugin_provides_skills`, `plan_source_stale` in docs/cli-json.md (covers: FIX-BATCH-AC01, FIX-BATCH-AC02, FIX-BATCH-AC03; reuse: bad_same_as doc (docs/cli-json.md:441))
