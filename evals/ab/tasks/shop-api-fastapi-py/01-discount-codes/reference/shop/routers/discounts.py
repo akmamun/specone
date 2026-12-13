@@ -19,9 +19,7 @@ def create_discount(discount: DiscountIn, store: Store = Depends(get_store)) -> 
         try:
             datetime.fromisoformat(discount.expires_at.replace("Z", "+00:00"))
         except ValueError:
-            raise invalid(
-                ["body", "expires_at"], "Use an ISO 8601 date and time"
-            ) from None
+            raise invalid(["body", "expires_at"], "Use an ISO 8601 date and time") from None
     try:
         return store.add_discount(discount)
     except CheckoutError as err:

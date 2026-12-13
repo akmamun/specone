@@ -36,9 +36,7 @@ class Note:
             "body": self.body,
             "tags": list(self.tags),
             "created_at": format_timestamp(self.created_at),
-            "updated_at": format_timestamp(self.updated_at)
-            if self.updated_at
-            else None,
+            "updated_at": format_timestamp(self.updated_at) if self.updated_at else None,
         }
 
     @classmethod
@@ -49,7 +47,5 @@ class Note:
             body=data.get("body", ""),
             tags=list(data.get("tags", [])),
             created_at=parse_timestamp(data["created_at"]),
-            updated_at=parse_timestamp(data["updated_at"])
-            if data.get("updated_at")
-            else None,
+            updated_at=parse_timestamp(data["updated_at"]) if data.get("updated_at") else None,
         )

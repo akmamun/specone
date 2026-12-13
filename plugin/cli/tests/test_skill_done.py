@@ -494,11 +494,12 @@ class SkillTextAC02Test(unittest.TestCase):
                 self.assertIn(needle, text)
 
     def test_SKILL_DONE_AC02_agent_update_mode_scope_and_max_turns(self) -> None:
-        # SKILL-DONE-AC02 (P15-15, plan C3): curator read-only with maxTurns 60;
+        # SKILL-DONE-AC02 (P15-15, plan C3): curator read-only with maxTurns 80
+        # (IMPLEMENTER-WORDING-AC05);
         # update-mode items carry a scope and a real `<path>:<line>` source.
         fields = agent_front()
         self.assertEqual(fields["tools"], "Read, Grep, Glob")
-        self.assertEqual(fields["maxTurns"], "60")
+        self.assertEqual(fields["maxTurns"], "80")
         flat = normalize(read(AGENT))
         self.assertIn('"scope": "app" | "common"', flat)
         self.assertIn("Give each item a `scope`", flat)

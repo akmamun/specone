@@ -169,8 +169,8 @@ green after REVIEW-PUBLISH (its own older-test updates, such as the
   - `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1`
     (the SHA in `ci.yml`) with `persist-credentials: false` and
     `fetch-depth: 0`.
-  - The action as `visieai/specone/review@RELEASE_SHA` with a `TODO(owner)`
-    until a public release exists (owner question 3).
+  - The action as `visieai/specone/review@RELEASE_SHA` with a comment to
+    replace it with the release tag or its full commit SHA (owner question 3).
   - No `run:` step and no `pull_request_target`, not even in comments.
     Fork-controlled values (`head_branch`) appear only in the
     `concurrency` group string, never in a script. A comment states the

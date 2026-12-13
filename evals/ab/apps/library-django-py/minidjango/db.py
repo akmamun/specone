@@ -29,16 +29,12 @@ class Manager:
         return [self.rows[k] for k in sorted(self.rows)]
 
     def filter(self, **fields: Any) -> list[Any]:
-        return [
-            o for o in self.all() if all(getattr(o, k) == v for k, v in fields.items())
-        ]
+        return [o for o in self.all() if all(getattr(o, k) == v for k, v in fields.items())]
 
     def get(self, **fields: Any) -> Any:
         found = self.filter(**fields)
         if not found:
-            raise self.model.DoesNotExist(
-                f"{self.model.__name__} matching {fields} does not exist"
-            )
+            raise self.model.DoesNotExist(f"{self.model.__name__} matching {fields} does not exist")
         return found[0]
 
     def count(self) -> int:

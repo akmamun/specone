@@ -11,9 +11,7 @@ router = APIRouter(prefix="/cart", tags=["cart"])
 
 
 @router.get("")
-def get_cart(
-    user: str = Depends(current_user), store: Store = Depends(get_store)
-) -> Any:
+def get_cart(user: str = Depends(current_user), store: Store = Depends(get_store)) -> Any:
     return store.cart_view(user)
 
 

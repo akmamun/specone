@@ -10,9 +10,7 @@ class MembersTest(LibraryTestCase):
 
     def test_bad_email(self):
         res = self.client.post("/members/", {"name": "Ana", "email": "nope"})
-        self.assertEqual(
-            res.json()["errors"], {"email": ["Enter a valid email address."]}
-        )
+        self.assertEqual(res.json()["errors"], {"email": ["Enter a valid email address."]})
 
     def test_duplicate_email_is_409(self):
         self.member("Ana", "ana@example.com")

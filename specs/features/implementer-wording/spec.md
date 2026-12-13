@@ -1,10 +1,10 @@
 ---
 id: IMPLEMENTER-WORDING
 title: Implementer: lane scope, replan route, no second way, focused tests, turn cap
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [docs/decisions/0027-bounded-agents-and-handoff.md, plugin/agents/architect.md, plugin/agents/implementer.md, plugin/agents/knowledge-curator.md, plugin/agents/reviewer-security.md, plugin/agents/reviewer-spec-compliance.md, plugin/agents/spec-reviewer.md, plugin/agents/test-writer.md, plugin/cli/src/specone/templates/skills/specone-done/references/knowledge-curator.md, plugin/cli/src/specone/templates/skills/specone-implement/references/implementer.md, plugin/cli/src/specone/templates/skills/specone-implement/references/test-writer.md, plugin/cli/src/specone/templates/skills/specone-implement/when-stuck.md, plugin/cli/src/specone/templates/skills/specone-init/references/knowledge-curator.md, plugin/cli/src/specone/templates/skills/specone-plan/references/architect.md, plugin/cli/src/specone/templates/skills/specone-review/references/reviewer-security.md, plugin/cli/src/specone/templates/skills/specone-review/references/reviewer-spec-compliance.md, plugin/cli/src/specone/templates/skills/specone-security/references/reviewer-security.md, plugin/cli/src/specone/templates/skills/specone-spec/references/spec-reviewer.md, plugin/cli/src/specone/templates/skills/specone-verify/references/reviewer-spec-compliance.md, plugin/skills/implement/when-stuck.md, specs/features/skill-implement/spec.md]
 tests: []
 depends_on: [SKILL-IMPLEMENT]
 last_reviewed: 2026-12-12
@@ -128,3 +128,6 @@ no CLI behaviour and adds no dependency.
 
 - 2026-12-12: Created from the v0.21.0 plan (owner: "all fixes go into 21"),
   split from SKILL-WORDING after spec review.
+- 2026-12-12: Done (full lane); change note changes/2026-12-12-implementer-wording.md.
+- 2026-12-12: REPLAN-GUARD limits AC02 in effect (sensitive files, once per
+  file and a cap of three ask the owner); AC text unchanged.

@@ -27,7 +27,8 @@
           "language": {
             "enum": [
               "python",
-              "node"
+              "node",
+              "go"
             ]
           },
           "kind": {
@@ -149,6 +150,7 @@
               "no_apps",
               "no_test_command",
               "ui_test_runner_missing",
+              "lock_missing",
               "no_modules",
               "modules_capped",
               "test_command_not_found",
@@ -160,7 +162,8 @@
               "speckit_found",
               "symlinks_disabled",
               "claude_settings_invalid",
-              "unread_setting"
+              "unread_setting",
+              "record_unreadable"
             ]
           },
           "app": {

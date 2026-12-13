@@ -42,6 +42,13 @@
           },
           "at": {
             "type": "string"
+          },
+          "agents": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
           }
         },
         "required": [
@@ -110,6 +117,34 @@
             },
             "by_lens": {
               "type": "object"
+            },
+            "by_status": {
+              "type": "object",
+              "properties": {
+                "open": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "fixed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "waived": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "accepted": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "open",
+                "fixed",
+                "waived",
+                "accepted"
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
@@ -142,6 +177,39 @@
             "number",
             "null"
           ],
+          "minimum": 0
+        },
+        "lane": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tokens_by_step": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "agent_runs": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "build_seconds": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "verify_rounds_total": {
+          "type": "integer",
           "minimum": 0
         }
       },

@@ -1,10 +1,10 @@
 ---
 id: RUN-HASH
 title: Match recorded runs by the raw command's hash
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [docs/cli-json.md, docs/schemas/context-1.schema.json, docs/schemas/handoff-1.schema.json, docs/schemas/move-1.schema.json, docs/schemas/state-1.schema.json, docs/schemas/state-list-1.schema.json, docs/schemas/testrun-1.schema.json, plugin/cli/src/specone/state.py, plugin/cli/src/specone/workflow.py, specs/features/cli-workflow/spec.md, specs/features/no-behavior-change/spec.md, specs/features/verify-check/spec.md]
 tests: []
 depends_on: [CLI-WORKFLOW, VERIFY-CHECK, NO-BEHAVIOR-CHANGE]
 last_reviewed: 2026-12-12
@@ -49,9 +49,10 @@ uses the hash.
   SHA-256 of the UTF-8 bytes (`surrogateescape`) of the raw command with
   leading and trailing whitespace removed, and `command` stays masked as
   before
-- **And** the same field is in the `run` object of `specone.testrun/1`,
-  `specone.context/1` and `specone.handoff/1` (an optional string in each
-  schema), and `docs/cli-json.md` lists it
+- **And** the same field is in every schema that carries a run record:
+  `specone.testrun/1`, `specone.context/1`, `specone.handoff/1`,
+  `specone.state/1`, `specone.state-list/1` and `specone.move/1` (an optional
+  string in each), and `docs/cli-json.md` lists it
 
 ### RUN-HASH-AC02: Every comparison uses the hash
 
@@ -62,28 +63,58 @@ uses the hash.
   done guard, the check rule or the `testrun` note compares a run with a
   command or with another run
 - **Then** they are the same command only when the hashes are equal (for
-  green: equal to the red run's hash)
+  the green run of the red-to-green rule: equal to the red run's hash or to
+  a configured test command's hash, as CLI-WORKFLOW-AC05 allows; for the
+  `--no-behavior-change` green check: equal to a configured test command's
+  hash only)
+- **And** when a test command is configured, a green run that has a hash
+  counts only when its hash equals a configured test command's hash; it is
+  never matched to a red run by masked text
 - **And** for "the last run of each command passed", runs are grouped by
   hash, so a later passing run with the same masked text and another hash
   does not hide a failing run of the configured command
 - **And** a run whose masked text matches but whose hash differs does not
-  count: the move is refused with `red_green_missing` (red or green) or
-  `done_verify_missing` (verify), and the message adds "a run with the same
-  masked text used a different command"
+  count; when no other run counts, the move is refused with
+  `red_green_missing` (red or green), `green_missing` (the
+  `--no-behavior-change` check) or `done_verify_missing` (verify)
+- **And** the refusal may add the hint "a run with the same masked text used
+  a different command" when a recorded run has a configured command's
+  masked text and matches no configured command by hash; the hint is
+  best-effort help for the user, never part of the decision to refuse
 
 ### RUN-HASH-AC03: Runs recorded before this change
 
 - **Given** a run with no `command_sha256`
 - **When** it is compared with a command or another run
 - **Then** the two are compared by masked text, as before, so specs built
-  with an older CLI keep their proof
+  with an older CLI keep their proof (except the green case in AC02: a
+  hashed green run is never matched to a red run by masked text when a test
+  command is configured)
 - **And** a `command_sha256` that is not 64 lowercase hex characters never
-  matches and does not fall back to masked text
+  matches and does not fall back to masked text; for "the last run of each
+  command passed", each such run is its own group, so a failing one can only
+  refuse `done` until verify is entered again (hand edits of `state.json`
+  are out of scope)
+- **And** for "the last run of each command passed", a run with no hash
+  joins the group of the first configured command with the same masked
+  text; as an accepted limit of the masked-text match, a later passing run
+  of that kind can hide an earlier failing run of that command
+- **And** runs with no hash of any other command are grouped by masked text,
+  apart from runs with a hash: a failing last run in such a group refuses
+  `done` until verify is entered again, even if the same command later
+  passes with a hash (accepted limit for runs from before v0.21.0; it can
+  only refuse, never accept); for an app that sets `check`, runs of other
+  commands are ignored (VERIFY-CHECK-AC03)
 
 ## Constraints and non-goals
 
 - Standard library `hashlib` only; no new dependency.
 - Configured commands are deduplicated by hash, not by masked text.
+- The spec's `test` and the app's `check` are read from config with
+  Python's `str.strip()` (existing code), before they are hashed. A run that
+  types such a value literally with an exotic character at the ends (for
+  example a no-break space) therefore has another hash and is refused; it
+  can only refuse, never accept (owner, 2026-12-12).
 - The hash is in the committed `state.json`. A configured command is already
   committed in plain text (`.specone/config.toml` or the spec's front
   matter), so its hash reveals nothing new. A secret typed only on a
@@ -110,6 +141,9 @@ uses the hash.
 - **Configured command:** the spec's front matter `test`, or the app's
   `test`, `check`, `lint` or `typecheck` in `.specone/config.toml`.
 - **Guard:** a rule that refuses a state change (CLI-WORKFLOW).
+- **Whitespace (AC01):** space, tab and newline, the characters a shell
+  splits words on. Other characters, such as a no-break space, stay part of
+  the hashed command, because the shell runs them as part of a word.
 
 ## Open questions
 
@@ -119,3 +153,6 @@ uses the hash.
   The end-review scope item of `2026-12-06-self-build-friction.md` was
   dropped: a review with uncommitted feature files never counts for done,
   and done is refused until they are committed.
+- 2026-12-12: Reopened after verify spec sync (owner: change the spec): AC01 names all six run schemas; AC02 green may also match a configured test command (CLI-WORKFLOW-AC05) and names `green_missing`; AC03 states the grouping limit for runs from before v0.21.0. Code change kept: the mismatch message on the `--no-behavior-change` refusal, only for a run that matches no configured command.
+- 2026-12-12: Reopened after the final verify spec sync (owner: make the hint best-effort): AC02 the "different command" hint is best-effort help, never part of the refusal decision; AC03 a malformed-hash run is its own group and can only refuse. No code change.
+- 2026-12-12: Done (full lane); change note changes/2026-12-12-run-hash.md.

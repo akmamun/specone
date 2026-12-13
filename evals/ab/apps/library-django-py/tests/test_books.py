@@ -13,9 +13,7 @@ class BooksTest(LibraryTestCase):
     def test_list(self):
         self.book("A")
         self.book("B")
-        self.assertEqual(
-            [b["title"] for b in self.client.get("/books/").json()], ["A", "B"]
-        )
+        self.assertEqual([b["title"] for b in self.client.get("/books/").json()], ["A", "B"])
 
     def test_missing_fields_are_400(self):
         res = self.client.post("/books/", {"title": ""})

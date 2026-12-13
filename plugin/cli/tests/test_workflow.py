@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+from specone.secrets import mask_local_paths
 from specone.spec import parse_spec
 from tests.flow_support import (
     ac_ids,
@@ -1630,7 +1631,8 @@ class TestrunAC04Test(WorkflowCase):
         self.assertEqual(payload["id"], SPEC)
         got = payload["run"]
         self.assertEqual(got["phase"], "red")
-        self.assertEqual(got["command"], command)
+        # CLI-HARDENING-AC08: the stored command has local paths masked.
+        self.assertEqual(got["command"], mask_local_paths(command, root))
         self.assertEqual(got["exit_code"], 3)
         self.assertFalse(got["timed_out"])
         self.assertTrue(got["matched"])
@@ -1712,10 +1714,14 @@ class TestrunAC04Test(WorkflowCase):
         code, payload = self.run_testrun(root, "--phase", "green")
         self.assertEqual(code, 0, payload)
         got = payload["run"]
-        self.assertEqual(got["command"], command)
+        # CLI-HARDENING-AC08: the stored command has local paths masked.
+        self.assertEqual(got["command"], mask_local_paths(command, root))
         self.assertEqual(got["cwd"], "apps/api")
         printed = got["output_tail"].strip().removeprefix("cwd=")
-        self.assertEqual(Path(printed).resolve(), (root / "apps" / "api").resolve())
+        # CLI-HARDENING-AC08: the stored output tail has the project root masked.
+        app_dir = str((root / "apps" / "api").resolve())
+        self.assertEqual(printed, mask_local_paths(app_dir, root))
+        self.assertTrue(printed.startswith("<project>"), printed)
 
     def test_CLI_WORKFLOW_AC04_cmd_overrides_config(self) -> None:
         # CLI-WORKFLOW-AC04: --cmd is used instead of [[apps]].test.
@@ -1726,7 +1732,8 @@ class TestrunAC04Test(WorkflowCase):
         command = py_cmd("print('given')")
         code, payload = self.run_testrun(root, "--phase", "green", "--cmd", command)
         self.assertEqual(code, 0, payload)
-        self.assertEqual(payload["run"]["command"], command)
+        # CLI-HARDENING-AC08: the stored command has local paths masked.
+        self.assertEqual(payload["run"]["command"], mask_local_paths(command, root))
         self.assertIn("given", payload["run"]["output_tail"])
 
     def test_CLI_WORKFLOW_AC04_no_command_is_usage_error(self) -> None:
@@ -2690,9 +2697,11 @@ class SpecTestCommandTest(WorkflowCase):
         write_state(root, SPEC, state="implementing", history=path_to("implementing"))
         code, payload = self.cli(root, "testrun", SPEC, "--phase", "green")
         self.assertEqual(code, 0, payload)
-        self.assertEqual(payload["run"]["command"], spec_cmd)
+        # CLI-HARDENING-AC08: the stored command has local paths masked.
+        self.assertEqual(payload["run"]["command"], mask_local_paths(spec_cmd, root))
         code, payload = self.cli(root, "testrun", SPEC, "--phase", "green", "--cmd", app_cmd)
-        self.assertEqual(payload["run"]["command"], app_cmd)  # --cmd still wins
+        # --cmd still wins
+        self.assertEqual(payload["run"]["command"], mask_local_paths(app_cmd, root))
 
     def test_CLI_WORKFLOW_AC05_spec_test_counts_for_red_and_green(self) -> None:
         # CLI-WORKFLOW-AC05: with an app test that cannot run locally, red and

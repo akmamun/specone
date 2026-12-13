@@ -24,9 +24,7 @@ def read_json(request: HttpRequest) -> dict[str, Any]:
     return data
 
 
-def _text(
-    data: dict[str, Any], name: str, errors: dict[str, list[str]], max_length: int
-) -> str:
+def _text(data: dict[str, Any], name: str, errors: dict[str, list[str]], max_length: int) -> str:
     value = data.get(name)
     if not isinstance(value, str) or not value.strip():
         errors[name] = ["This field is required."]

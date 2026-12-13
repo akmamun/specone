@@ -16,9 +16,7 @@ def list_products(store: Store = Depends(get_store)) -> list[dict[str, Any]]:
 
 
 @router.post("", status_code=201)
-def create_product(
-    product: ProductIn, store: Store = Depends(get_store)
-) -> dict[str, Any]:
+def create_product(product: ProductIn, store: Store = Depends(get_store)) -> dict[str, Any]:
     return store.add_product(product)
 
 

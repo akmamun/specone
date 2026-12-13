@@ -38,9 +38,7 @@ class RequestValidationError(Exception):
         self.errors = errors
 
 
-def invalid(
-    loc: list[Any], msg: str, kind: str = "value_error"
-) -> RequestValidationError:
+def invalid(loc: list[Any], msg: str, kind: str = "value_error") -> RequestValidationError:
     return RequestValidationError([{"loc": loc, "msg": msg, "type": kind}])
 
 
@@ -138,9 +136,7 @@ def _check(hint: Any, value: Any, info: FieldInfo, loc: list[Any]) -> Any:
 
 def _limits(size: int, info: FieldInfo, loc: list[Any], unit: str) -> None:
     if info.min_length is not None and size < info.min_length:
-        raise invalid(
-            loc, f"Should have at least {info.min_length} {unit}", "too_short"
-        )
+        raise invalid(loc, f"Should have at least {info.min_length} {unit}", "too_short")
     if info.max_length is not None and size > info.max_length:
         raise invalid(loc, f"Should have at most {info.max_length} {unit}", "too_long")
 
@@ -265,9 +261,7 @@ class FastAPI(APIRouter):
             result = route.endpoint(**_arguments(route.endpoint, request))
             if isinstance(result, Response):
                 return result
-            return Response(
-                route.status_code, None if route.status_code == 204 else result
-            )
+            return Response(route.status_code, None if route.status_code == 204 else result)
         if allowed:
             raise HTTPException(405, "Method Not Allowed")
         raise HTTPException(404, "Not Found")
@@ -287,9 +281,7 @@ def _arguments(endpoint: Callable[..., Any], request: Request) -> dict[str, Any]
             raw = request.path_params[name]
             if hint is int:
                 if not raw.isdigit():
-                    raise invalid(
-                        ["path", name], "Input should be a valid integer", "int_parsing"
-                    )
+                    raise invalid(["path", name], "Input should be a valid integer", "int_parsing")
                 kwargs[name] = int(raw)
             else:
                 kwargs[name] = raw

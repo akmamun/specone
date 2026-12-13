@@ -9,6 +9,91 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-13
+
+### Added
+
+- **Go projects are detected.** `specone init` and `specone stack detect` read
+  `go.mod` as text (Go is never run): Go version, toolchain, module path,
+  `go test ./...`, `go vet ./...` and test files `**/*_test.go`. In `apps`
+  knowledge mode each Go package folder is a module (GO-STACK).
+- **Go test names prove ACs.** A leading `Test` is a word boundary, so
+  `TestLOGIN_AC03_...` proves `LOGIN-AC03` (GO-STACK).
+- **`specone audit` checks Go modules** against OSV (ecosystem `Go`): every
+  go.mod `require`, also `// indirect`; go.sum confirms the version;
+  `replace` is followed and a local `replace` is not checkable. Go
+  dependencies are also listed in stack-deps.md (GO-AUDIT).
+- **`lock_missing` warning:** a Go app with no go.sum gets a warning, not an
+  error (GO-AUDIT).
+- **`run.command_sha256`:** every `specone testrun` records the SHA-256 of
+  the exact command that ran; the `command` field stays masked (RUN-HASH).
+- **`specone metrics summary`** gives, per lane, the number of finished
+  specs and the median, minimum and maximum of tokens, agent runs, build
+  time, verify rounds and waived findings. It writes nothing
+  (METRICS-BASELINE).
+- **`specone metrics add --agents <k>`** records how many agents a step ran;
+  `metrics record` adds lane, tokens per step, agent runs, build time,
+  findings by status and failed verify rounds to each spec's summary
+  (METRICS-BASELINE).
+- **Replan guard.** A full-lane build asks the owner before it adds a
+  sensitive file (such as `.specone/`, `.github/`, the spec's own folder, a
+  package, lock or test file), a file already replanned once, a file after
+  three automatic replans, or several files at once. Automatic replans are
+  listed under `## Auto-replans` in `design.md` (REPLAN-GUARD).
+
+### Changed
+
+- **Recorded runs are compared by hash.** The red-to-green rule, the
+  `--no-behavior-change` green check, the done guard, the `check` rule and
+  the `testrun` note compare `command_sha256`, not masked text, so a forged
+  command that masks to the same text no longer counts. Runs from before
+  v0.21.0, with no hash, still match by masked text (RUN-HASH).
+- **Implementer scope by lane.** In the quick lane any non-test file the
+  task needs may change; a full-lane `blocked` with `file` replans once
+  without a question; a pattern that does not fit stops the implementer
+  instead of a second way; it runs only its ACs' test files while coding;
+  every agent's `maxTurns` is 80 (IMPLEMENTER-WORDING).
+- **Skill wording.** One free-text rule (text from the user, a file, an agent
+  or a placeholder goes on stdin); verify names both test commands; done
+  stops early on an open major; the spec reviewer checks that every
+  Requirement has an AC (SKILL-WORDING).
+- **Docs-only pull requests skip the macOS and Windows test steps**; the
+  `os-tests` checks still report. `make lint` and `make format` cover
+  `evals/` (CI-HYGIENE).
+- **Prompt suggestions are best-effort.** Claude Code skips them in some
+  turns; the `Next:` line always has the command.
+- One CLI helper reads text values from git and one review Action helper
+  checks a file inside the head tree; no behavior change (MINORS-CLEANUP).
+
+### Fixed
+- `specone audit --sarif` refuses a spec's files, the specs folder, `.git/`
+  and `.specone/` (except `.specone/reports/`), so an audit report cannot
+  overwrite `review.sarif` (CLI-HARDENING).
+- Damaged `metrics.json`, `state.json` or `review.sarif` give a clean error
+  naming the file instead of `internal error`; no `Infinity` or `NaN` is
+  written (CLI-HARDENING).
+- Every read of a user-named or specone-owned file is bounded and refuses a
+  symlink on every OS; stdin is limited in bytes; `map --fill` keeps CRLF
+  (CLI-HARDENING).
+- `specone new` refuses line breaks in the title, owner and app; duplicate
+  spec IDs are refused by state-changing commands (CLI-HARDENING).
+- `stack detect --test-command` writes the line in the app's table and keeps
+  the config valid TOML (CLI-HARDENING).
+- Stored test runs mask the project root and home folder (CLI-HARDENING).
+- CI runs the macOS and Windows tests unless the change check says docs
+  only; the test fixture copies only tracked files (CLI-HARDENING).
+- The review Action ignores a symlinked `.specone` folder or config, and a
+  non-UTF-8 spec or config gives a one-line error (ACTION-HARDENING).
+
+- **A Go build failure is not a valid red run.** `[build failed]`,
+  `[setup failed]` or no tests found is a collection error; a `--- FAIL:`,
+  `FAIL` or `panic:` line stays a normal failure (GO-STACK).
+- **The portable fix skill ships `references/test-writer.md`**
+  (SKILL-WORDING).
+- **State and metrics files are read through the bounded reader**; in
+  `specone metrics summary` an unreadable spec is listed, not fatal
+  (METRICS-BASELINE).
+
 ## [0.20.0] - 2026-12-12
 
 ### Added

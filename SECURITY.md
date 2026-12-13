@@ -26,7 +26,8 @@ specone is at 0.x, and every documented part is stable
   Python standard library. Development tools follow a 14-day release-age
   rule ([engineering standards](docs/decisions/0013-engineering-standards.md)).
 - **One network call.** `specone audit` sends package names and versions
-  to OSV (osv.dev) and nothing else. No other CLI command uses the network.
+  to OSV (osv.dev) and nothing else; for Go the name is the module path,
+  also for a private module. No other CLI command uses the network.
 - **Never writes through a link.** specone's own files (state, metrics,
   stack notes) are written so a committed symlink cannot redirect them
   outside the project.

@@ -1,10 +1,10 @@
 ---
 id: METRICS-BASELINE
 title: Measure every build the same way
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [docs/cli-json.md, docs/schemas/metrics-1.schema.json, docs/schemas/metrics-summary-1.schema.json, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/templates/skills/specone-spec/SKILL.md, plugin/skills/spec/SKILL.md, specs/features/cli-metrics/spec.md]
 tests: []
 depends_on: [CLI-METRICS, CLI-STATE, CLI-FINDINGS]
 last_reviewed: 2026-12-12
@@ -97,6 +97,20 @@ on single runs.
 - Tokens and agent runs are never estimated; a missing value stays null.
   This spec does not make tokens recorded more often; `with_tokens` shows the
   gap.
+- `build_seconds` is also null when a history time cannot be parsed (the
+  same safe default as `seconds_per_state`).
+- `metrics summary` uses a stored summary value only when it is null or a
+  finite number of 0 or more (integers up to 10^15); any other value, or a
+  state or metrics file that cannot be parsed, lists the spec in
+  `unreadable`.
+- `load_state` and `load_metrics` (used by every command that loads these
+  files) read through the project's bounded reader: a file over 1 MB or a
+  symlink is refused with a message naming the file (security review fix).
+  The one-time format migration in `upgrade.py` still reads them directly
+  (follow-up).
+- A stored summary that is not an object is listed in `unreadable`. A
+  `spec.md` that cannot be loaded is left out of `metrics summary`, as
+  `specone status` already does (owner, 2026-12-12).
 - `specone.metrics/1` only gains fields (D0011). The first `metrics record`
   after the upgrade rewrites a summary that lacks the new fields, once.
 - A waived finding is counted as waived; specone does not judge whether the
@@ -128,3 +142,6 @@ on single runs.
 ## History
 
 - 2026-12-12: Created from the v0.21.0 plan (owner: "all fixes go into 21").
+- 2026-12-12: Constraints: build_seconds null on an unparsable time; summary values must be finite numbers of 0 or more, else the spec is listed in `unreadable` (review fixes).
+- 2026-12-12: Verify spec sync (owner): Constraints for the bounded reader on every state/metrics read, a non-object summary listed as unreadable, and unloadable spec.md files left out.
+- 2026-12-12: Done (full lane); change note changes/2026-12-12-metrics-baseline.md.

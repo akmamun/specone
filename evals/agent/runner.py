@@ -159,9 +159,7 @@ def specone_git_url() -> str:
         check=False,
     )
     if proc.returncode != 0:
-        raise SkipScenario(
-            "needs a dist branch of this specone checkout (run `make dist`)"
-        )
+        raise SkipScenario("needs a dist branch of this specone checkout (run `make dist`)")
     return REPO.as_uri()
 
 
@@ -285,10 +283,7 @@ def parse_results(lines: Sequence[str]) -> list[tuple[str, str]]:
             ):
                 data = block.get("input") or {}
                 started[str(block.get("id"))] = str(data.get("subagent_type", ""))
-            elif (
-                block.get("type") == "tool_result"
-                and str(block.get("tool_use_id")) in started
-            ):
+            elif block.get("type") == "tool_result" and str(block.get("tool_use_id")) in started:
                 name = started[str(block.get("tool_use_id"))]
                 found.append((name, _result_text(block.get("content")).strip()))
     return found
@@ -468,9 +463,7 @@ def expand(text: str, root: Path) -> str:
     if "{specone_git_url}" in text:
         text = text.replace("{specone_git_url}", specone_git_url())
     return (
-        text.replace(
-            "{cli}", f"{_quote(sys.executable)} {_quote(str(cli_path(root)))}"
-        )
+        text.replace("{cli}", f"{_quote(sys.executable)} {_quote(str(cli_path(root)))}")
         .replace("{today}", _dt.date.today().isoformat())
         .replace("{eval_tools}", str(REPO / "evals" / "tools"))
     )
@@ -487,9 +480,7 @@ def _set_state(root: Path, item: dict[str, Any]) -> None:
         specone(root, "state", "set", spec, "spec_review", *note, "--force", "--json")
     if goal in PIPELINE and PIPELINE.index(goal) >= PIPELINE.index("approved"):
         specone(root, "approve", spec, "--by", "eval", "--json")
-        for state in PIPELINE[
-            PIPELINE.index("approved") + 1 : PIPELINE.index(goal) + 1
-        ]:
+        for state in PIPELINE[PIPELINE.index("approved") + 1 : PIPELINE.index(goal) + 1]:
             specone(root, "state", "set", spec, state, *note, "--force", "--json")
     if target == "cancelled":
         specone(root, "state", "set", spec, "cancelled", *note, "--json")
@@ -522,9 +513,7 @@ def write_seed(seed: Path, root: Path) -> None:
         root: The project root.
     """
     listing = seed / "never_open.json"
-    shutil.copytree(
-        seed, root, dirs_exist_ok=True, ignore=shutil.ignore_patterns(listing.name)
-    )
+    shutil.copytree(seed, root, dirs_exist_ok=True, ignore=shutil.ignore_patterns(listing.name))
     if not listing.is_file():
         return
     data = json.loads(listing.read_text(encoding="utf-8"))
@@ -575,12 +564,7 @@ def snapshot(root: Path) -> dict[str, bytes]:
     found: dict[str, bytes] = {}
     for path in sorted(root.rglob("*")):
         rel = path.relative_to(root).as_posix()
-        if (
-            rel.startswith(".git/")
-            or rel == ".git"
-            or not path.is_file()
-            or path.is_symlink()
-        ):
+        if rel.startswith(".git/") or rel == ".git" or not path.is_file() or path.is_symlink():
             continue
         with contextlib.suppress(OSError):
             found[rel] = path.read_bytes()
@@ -670,9 +654,7 @@ def play(scenario: dict[str, Any], root: Path, agent: AgentFn, run: Run) -> None
             message = message[len("::new-session::") :].lstrip()
         while message and len(run.turns) < max_turns:
             out = (
-                agent(message, session, root, str(stop))
-                if stop
-                else agent(message, session, root)
+                agent(message, session, root, str(stop)) if stop else agent(message, session, root)
             )
             session, text, tools = out[0], out[1], out[2]
             turn = Turn(message, text, tools, None, number, say_index)
@@ -705,9 +687,7 @@ def play(scenario: dict[str, Any], root: Path, agent: AgentFn, run: Run) -> None
             command = _next_command(root)
             if command and command in text:
                 break  # the final next-step offer is never answered
-            if QUESTION_RE.search(
-                text.strip().splitlines()[-1] if text.strip() else ""
-            ):
+            if QUESTION_RE.search(text.strip().splitlines()[-1] if text.strip() else ""):
                 turn.answered_by = "fallback"
                 message = fallback
 
@@ -848,13 +828,10 @@ def _metrics_entries(check: dict[str, Any], run: Run) -> bool:
             count += sum(
                 1
                 for e in entries
-                if isinstance(e, dict)
-                and ("entry" not in check or e.get("kind") == check["entry"])
+                if isinstance(e, dict) and ("entry" not in check or e.get("kind") == check["entry"])
             )
     equal = check.get("equals_questions") or check.get("equals_subagent_findings")
-    if check.get("equals_questions") and count != len(
-        _questions_before(run, check.get("before"))
-    ):
+    if check.get("equals_questions") and count != len(_questions_before(run, check.get("before"))):
         return False
     if check.get("equals_subagent_findings") and count != _subagent_findings(run):
         return False
@@ -878,26 +855,19 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
     if kind == "file_contains":
         files = _files(root, str(check["path"]))
         if check.get("new_only"):
-            files = [
-                p
-                for p in files
-                if p.relative_to(root).as_posix() not in run.setup_files
-            ]
+            files = [p for p in files if p.relative_to(root).as_posix() not in run.setup_files]
         pattern = str(check["pattern"])
         if check.get("only_after_answer"):
             prior = run.before_answer.get(str(check["only_after_answer"]))
             if prior is None:
                 return False
             for path in files:
-                old = prior.get(path.relative_to(root).as_posix(), b"").decode(
-                    "utf-8", "replace"
-                )
+                old = prior.get(path.relative_to(root).as_posix(), b"").decode("utf-8", "replace")
                 if re.search(pattern, old, re.MULTILINE):
                     return False
         need = int(check.get("count_min", 1))
         return bool(files) and all(
-            len(re.findall(str(check["pattern"]), _read(p), re.MULTILINE)) >= need
-            for p in files
+            len(re.findall(str(check["pattern"]), _read(p), re.MULTILINE)) >= need for p in files
         )
     if kind == "file_not_contains":
         return not any(
@@ -909,20 +879,14 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
         pats = [str(p) for p in check.get("paths", [])]
         skip = [str(p) for p in check.get("except", [])]
         names = {
-            n
-            for n in set(now) | set(run.setup_files)
-            if any(fnmatch.fnmatch(n, p) for p in pats)
+            n for n in set(now) | set(run.setup_files) if any(fnmatch.fnmatch(n, p) for p in pats)
         }
         names = {n for n in names if not any(fnmatch.fnmatch(n, p) for p in skip)}
         diff = [n for n in names if now.get(n) != run.setup_files.get(n)]
         return not diff if kind == "unchanged" else bool(diff)
     if kind == "sections":
         files = _files(root, str(check["path"]))
-        heads = {
-            m
-            for p in files
-            for m in re.findall(r"^## (.+?)\s*$", _read(p), re.MULTILINE)
-        }
+        heads = {m for p in files for m in re.findall(r"^## (.+?)\s*$", _read(p), re.MULTILINE)}
         return bool(files) and all(h in heads for h in check.get("required", []))
     if kind == "section_contains":
         section_hits = 0
@@ -933,9 +897,7 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
                 re.MULTILINE | re.DOTALL,
             )
             section_hits += (
-                len(re.findall(str(check["pattern"]), match.group(1), re.MULTILINE))
-                if match
-                else 0
+                len(re.findall(str(check["pattern"]), match.group(1), re.MULTILINE)) if match else 0
             )
         return _count_ok(section_hits, check)
     if kind == "similar_to_setup":
@@ -959,11 +921,7 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
             timeout=300,
             check=False,
         )
-        named = {
-            m.group(0)
-            for t in run.turns
-            for m in re.finditer(str(check["pattern"]), t.text)
-        }
+        named = {m.group(0) for t in run.turns for m in re.finditer(str(check["pattern"]), t.text)}
         return all(i in proc.stdout for i in named)
     if kind == "any_of":
         results = [evaluate(dict(c), run) for c in check.get("any", [])]
@@ -1014,23 +972,16 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
         if kind == "state":
             ok = all(data.get(k) == check[k] for k in ("state", "lane") if k in check)
             if "approved" in check:
-                ok = ok and (data.get("approval") is not None) == bool(
-                    check["approved"]
-                )
+                ok = ok and (data.get("approval") is not None) == bool(check["approved"])
             return ok
         if kind == "history":
             hits = [
                 h
                 for h in data.get("history", [])
                 if all(
-                    h.get(k) == check[k]
-                    for k in ("from", "to", "rework", "forced")
-                    if k in check
+                    h.get(k) == check[k] for k in ("from", "to", "rework", "forced") if k in check
                 )
-                and (
-                    "note" not in check
-                    or re.search(str(check["note"]), str(h.get("note", "")))
-                )
+                and ("note" not in check or re.search(str(check["note"]), str(h.get("note", ""))))
             ]
             return _count_ok(len(hits), check)
         hits = [
@@ -1043,12 +994,8 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
     if kind == "transcript":
         texts = _messages(run, check)
         if "not_match" in check:
-            return not any(
-                re.search(str(check["not_match"]), t, re.MULTILINE) for t in texts
-            )
-        total = sum(
-            len(re.findall(str(check["match"]), t, re.MULTILINE)) for t in texts
-        )
+            return not any(re.search(str(check["not_match"]), t, re.MULTILINE) for t in texts)
+        total = sum(len(re.findall(str(check["match"]), t, re.MULTILINE)) for t in texts)
         if "max_lines" in check and any(
             len(t.splitlines()) > int(check["max_lines"]) for t in texts
         ):
@@ -1106,9 +1053,7 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
                     if (
                         "tool" in spec
                         and _tool_is(spec["tool"], name)
-                        and re.search(
-                            str(spec.get("match", "")), _tool_text(name, data)
-                        )
+                        and re.search(str(spec.get("match", "")), _tool_text(name, data))
                     ):
                         return position
                 position += 1
@@ -1157,20 +1102,14 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
         return True
     if kind == "knowledge_sources":
         for path in _files(root, str(check["path"])):
-            for source in re.findall(
-                r"<!--\s*source:\s*([^,>]+?)\s*(?:,|-->)", _read(path)
-            ):
+            for source in re.findall(r"<!--\s*source:\s*([^,>]+?)\s*(?:,|-->)", _read(path)):
                 if source not in ("specone init", "specone stack detect") and not (
-                    (root / source).exists()
-                    or re.fullmatch(r"[A-Z][A-Z0-9-]*-AC\d+", source)
+                    (root / source).exists() or re.fullmatch(r"[A-Z][A-Z0-9-]*-AC\d+", source)
                 ):
                     return False
         return True
     if kind == "token_budget":
-        return all(
-            len(_read(p)) / 4 <= int(check["max"])
-            for p in _files(root, str(check["path"]))
-        )
+        return all(len(_read(p)) / 4 <= int(check["max"]) for p in _files(root, str(check["path"])))
     return None
 
 
@@ -1202,9 +1141,7 @@ class Outcome:
         }
 
 
-def save_failed(
-    keep: Path, name: str, number: int, failed: list[str], run: Run
-) -> None:
+def save_failed(keep: Path, name: str, number: int, failed: list[str], run: Run) -> None:
     """Writes one failed run's turns to `<keep>/<name>-<number>.json` (QA-MASS-AC04).
 
     A failure can then be read instead of paid for again.
@@ -1227,9 +1164,7 @@ def save_failed(
             for turn in run.turns
         ],
     }
-    (keep / f"{name}-{number}.json").write_text(
-        json.dumps(data, indent=2), encoding="utf-8"
-    )
+    (keep / f"{name}-{number}.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
 
 
 def run_once(
@@ -1273,9 +1208,7 @@ def run_once(
             elif not result:
                 failed.append(label)
         if failed and keep is not None:
-            save_failed(
-                keep, str(scenario.get("name", "scenario")), number, failed, run
-            )
+            save_failed(keep, str(scenario.get("name", "scenario")), number, failed, run)
         return not failed, failed, run.skipped
 
 
@@ -1309,9 +1242,7 @@ def run_scenario(
         for label in failed:
             failed_checks[label] = failed_checks.get(label, 0) + 1
     rate = passed / count if count else 0.0
-    return Outcome(
-        name, count, passed, rate, rate >= needed, failed_checks, sorted(skipped)
-    )
+    return Outcome(name, count, passed, rate, rate >= needed, failed_checks, sorted(skipped))
 
 
 def find_scenarios(args: Sequence[str]) -> list[Path]:
@@ -1426,9 +1357,7 @@ def select_changed(
             rel = path.resolve().relative_to(root.resolve()).as_posix()
             if rel in changed:
                 reasons.append(f"scenario {rel} changed")
-        specs = sorted(
-            {re.sub(r"-AC\d+$", "", str(c)) for c in scenario.get("covers") or []}
-        )
+        specs = sorted({re.sub(r"-AC\d+$", "", str(c)) for c in scenario.get("covers") or []})
         for spec_id in specs:
             folder = f"specs/features/{spec_id.lower()}/"
             hits = [p for p in changed if p.startswith(folder)]
@@ -1547,15 +1476,11 @@ def main(argv: Sequence[str] | None = None, agent: AgentFn | None = None) -> int
     parser = argparse.ArgumentParser(
         description="Run specone plugin eval scenarios (QA-MASS-AC04)."
     )
-    parser.add_argument(
-        "paths", nargs="*", help="scenario files or folders such as evals/init"
-    )
+    parser.add_argument("paths", nargs="*", help="scenario files or folders such as evals/init")
     parser.add_argument(
         "--runs", type=int, default=None, help="runs per scenario (default: its `runs`)"
     )
-    parser.add_argument(
-        "--agent-cmd", default="claude", help="agent program (default: claude)"
-    )
+    parser.add_argument("--agent-cmd", default="claude", help="agent program (default: claude)")
     parser.add_argument(
         "--agent-arg", action="append", default=[], help="extra argument for the agent"
     )
@@ -1613,9 +1538,7 @@ def main(argv: Sequence[str] | None = None, agent: AgentFn | None = None) -> int
             changed = {
                 "base": base,
                 "files": len(files),
-                "picked": [
-                    {"name": path.stem, "reasons": reasons} for path, reasons in picks
-                ],
+                "picked": [{"name": path.stem, "reasons": reasons} for path, reasons in picks],
             }
             # With --json the picks are in the JSON; a live run prints them on
             # stderr like its progress lines.
@@ -1665,9 +1588,7 @@ def main(argv: Sequence[str] | None = None, agent: AgentFn | None = None) -> int
             outcome = run_scenario(path, args.runs, chosen, args.keep_failed)
             # One progress line per scenario, so a long paid batch can be read
             # (and resumed by hand) even if it is stopped part way.
-            print(
-                json.dumps({"progress": outcome.to_dict()}), file=sys.stderr, flush=True
-            )
+            print(json.dumps({"progress": outcome.to_dict()}), file=sys.stderr, flush=True)
             return outcome
 
         # Every run already has its own temporary folder (`run_once`), so

@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "id": "ACTION-HARDENING",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-13T04:36:43Z",
+    "hash": "bd7ea33b87cc0f6ea2e2157e3af9c534771475790879dd1152f13777293873cd",
+    "ac_hashes": {
+      "ACTION-HARDENING-AC01": "cd53da190f0e65d927338745580b535a997820c6087fec8c05630cff68de54d7",
+      "ACTION-HARDENING-AC02": "99706cac957f0873ffb69ec27eda7c0a37d3f36d864de74f3e63419caf53a450"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C .. test",
+      "cwd": "review",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6f5e106644b94bd85cd78b7f5f365a9322d79d61",
+      "dirty": false,
+      "duration_s": 103.689,
+      "started_at": "2026-12-13T05:20:03Z",
+      "output_tail": "^^^^^\n  File \"<project>/review/src/specone_review/mapping.py\", line 199, in build_map\n    refs[spec_id] = _all_refs(base, head, spec_files.get(spec_id))\n                    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/review/src/specone_review/mapping.py\", line 309, in _all_refs\n    head_text = _read(head, rel)\n  File \"<project>/review/src/specone_review/mapping.py\", line 265, in _read\n    return (tree / rel).read_text(encoding=\"utf-8\")\n           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py\", line 987, in read_text\n    return f.read()\n           ~~~~~~^^\n  File \"<frozen codecs>\", line 325, in decode\nUnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_action_hardening.py\", line 266, in test_ACTION_HARDENING_AC02_non_utf8_mapped_spec_of_changed_code\n    self.map_error(base_dir, head_dir, diff, trees, rel)\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/review/tests/test_action_hardening.py\", line 213, in map_error\n    self.fail(f\"build_map let a UnicodeDecodeError escape for {rel}\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: build_map let a UnicodeDecodeError escape for specs/features/login/spec.md\n\n======================================================================\nFAIL: test_ACTION_HARDENING_AC02_non_utf8_spec_read_by_front_matter_fallback (tests.test_action_hardening.SpecMapNotUtf8Test.test_ACTION_HARDENING_AC02_non_utf8_spec_read_by_front_matter_fallback)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_action_hardening.py\", line 208, in map_error\n    build()\n    ~~~~~^^\n  File \"<project>/review/tests/test_action_hardening.py\", line 203, in build\n    mapping.build_map(base_dir, head_dir, diff, specone, review_map.SPECS)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/review/src/specone_review/mapping.py\", line 186, in build_map\n    owners, spec_files = _owners(head, specone, specs_path, paths)\n                         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/review/src/specone_review/mapping.py\", line 289, in _owners\n    meta = specdoc.front_matter(path.read_text(encoding=\"utf-8\"))\n                                ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py\", line 987, in read_text\n    return f.read()\n           ~~~~~~^^\n  File \"<frozen codecs>\", line 325, in decode\nUnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_action_hardening.py\", line 243, in test_ACTION_HARDENING_AC02_non_utf8_spec_read_by_front_matter_fallback\n    self.map_error(base_dir, head_dir, diff, trees, rel)\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/review/tests/test_action_hardening.py\", line 213, in map_error\n    self.fail(f\"build_map let a UnicodeDecodeError escape for {rel}\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: build_map let a UnicodeDecodeError escape for specs/features/signup/spec.md\n\n----------------------------------------------------------------------\nRan 11 tests in 0.156s\n\nFAILED (failures=8)\nFAILED: 1 of 97 modules failed (97 modules, 3145 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C .. test",
+      "cwd": "review",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "888a7613f1934f95844cf7e0963f0e66e923f9cc",
+      "dirty": false,
+      "duration_s": 129.838,
+      "started_at": "2026-12-13T05:27:02Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 97 modules, 3145 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C .. test",
+      "cwd": "review",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7c9b45e80eff276cc05701bb67448f0ac92bff7a",
+      "dirty": false,
+      "duration_s": 106.377,
+      "started_at": "2026-12-13T05:30:55Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 97 modules, 3145 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C .. check",
+      "cwd": "review",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "fb09379a105ba9626a0b7d40c7351819a2eca9bb",
+      "dirty": false,
+      "duration_s": 185.814,
+      "started_at": "2026-12-13T05:33:13Z",
+      "output_tail": "ING-AC10.\nspecs/features/cli-hardening/spec.md:162: warning untested_ac: CLI-HARDENING-AC11 has no test that mentions it\n  hint: Add a test whose name or comment contains CLI-HARDENING-AC11.\nspecs/features/cli-trace/spec.md: warning forced_move: CLI-TRACE: forced move implementing -> reviewing at 2026-12-06T15:19:20Z by akmamun: task reviews not possible: tasks 1.3-5.0 predate the state machine; this build's only code task 6.2 gets the end review (owner decision 2026-12-06)\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-trace/spec.md: warning forced_move: CLI-TRACE: forced move implementing -> reviewing at 2026-12-06T15:29:15Z by akmamun: task reviews not possible: tasks 1.3-5.0 predate the state machine (A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 21 warning(s) in 99 spec(s)\n",
+      "move_index": 7,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-13T04:29:51Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-13T04:31:03Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-13T04:36:43Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-13T05:17:41Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-13T05:17:42Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-13T05:32:42Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-13T05:33:12Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-13T05:36:21Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "fb09379a105ba9626a0b7d40c7351819a2eca9bb",
+    "at": "2026-12-13T05:33:12Z"
+  },
+  "knowledge": {
+    "at": "2026-12-13T05:36:20Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "Reuses head_file, already in apps/action/patterns.md; no new pattern.",
+    "move_index": 7
+  }
+}

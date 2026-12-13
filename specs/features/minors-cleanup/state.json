@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "MINORS-CLEANUP",
-  "state": "approved",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -24,7 +24,143 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5c0444cfa7c68a813299f2e6fa23042ad52de552",
+      "dirty": false,
+      "duration_s": 121.93,
+      "started_at": "2026-12-12T13:40:46Z",
+      "output_tail": "ur_checks_call_head_file (tests.test_minors_cleanup.HeadFileUsersTest.test_MINORS_CLEANUP_AC03_four_checks_call_head_file) [store._code_at_head]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_minors_cleanup.py\", line 186, in test_MINORS_CLEANUP_AC03_four_checks_call_head_file\n    self.assertTrue(_calls_name(func, \"head_file\"), f\"{name} does not call head_file\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : store._code_at_head does not call head_file\n\n======================================================================\nFAIL: test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check (tests.test_minors_cleanup.HeadFileUsersTest.test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check) [fork._read_texts]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_minors_cleanup.py\", line 191, in test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check\n    self.assertFalse(\n    ~~~~~~~~~~~~~~~~^\n        _calls_name(func, \"is_relative_to\"), f\"{name} still checks by hand\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: True is not false : fork._read_texts still checks by hand\n\n======================================================================\nFAIL: test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check (tests.test_minors_cleanup.HeadFileUsersTest.test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check) [run._texts]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_minors_cleanup.py\", line 191, in test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check\n    self.assertFalse(\n    ~~~~~~~~~~~~~~~~^\n        _calls_name(func, \"is_relative_to\"), f\"{name} still checks by hand\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: True is not false : run._texts still checks by hand\n\n======================================================================\nFAIL: test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check (tests.test_minors_cleanup.HeadFileUsersTest.test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check) [run._ac_lines]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_minors_cleanup.py\", line 191, in test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check\n    self.assertFalse(\n    ~~~~~~~~~~~~~~~~^\n        _calls_name(func, \"is_relative_to\"), f\"{name} still checks by hand\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: True is not false : run._ac_lines still checks by hand\n\n======================================================================\nFAIL: test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check (tests.test_minors_cleanup.HeadFileUsersTest.test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check) [store._code_at_head]\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_minors_cleanup.py\", line 191, in test_MINORS_CLEANUP_AC03_four_checks_drop_their_own_check\n    self.assertFalse(\n    ~~~~~~~~~~~~~~~~^\n        _calls_name(func, \"is_relative_to\"), f\"{name} still checks by hand\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: True is not false : store._code_at_head still checks by hand\n\n----------------------------------------------------------------------\nRan 12 tests in 1.594s\n\nFAILED (failures=16)\nFAILED: 2 of 93 modules failed (93 modules, 3090 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2199e58713206d8bf07ec99f3c21d44d4d5c7f2d",
+      "dirty": false,
+      "duration_s": 112.19,
+      "started_at": "2026-12-12T13:49:36Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_minors_cleanup (exit 1) ====\n......F......\n======================================================================\nFAIL: test_MINORS_CLEANUP_AC02_no_other_decoded_git_text (tests.test_minors_cleanup.OneTextGitHelperAC02Test.test_MINORS_CLEANUP_AC02_no_other_decoded_git_text)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_minors_cleanup.py\", line 254, in test_MINORS_CLEANUP_AC02_no_other_decoded_git_text\n    self.assertEqual(extra, {}, \"decode git output with secrets.git_text instead\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'approve.py:_baseline_fields': [219], 'co[68 chars]265]} != {}\n+ {}\n- {'approve.py:_baseline_fields': [219],\n-  'context.py:_sparse_checkout': [1216],\n-  'findings.py:_older_changed': [1265]} : decode git output with secrets.git_text instead\n\n----------------------------------------------------------------------\nRan 13 tests in 3.425s\n\nFAILED (failures=1)\n==== FAILED review: tests.test_minors_cleanup (exit 1) ====\n......F......\n======================================================================\nFAIL: test_MINORS_CLEANUP_AC03_symlink_loop_gives_none (tests.test_minors_cleanup.HeadFileTest.test_MINORS_CLEANUP_AC03_symlink_loop_gives_none)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_minors_cleanup.py\", line 154, in test_MINORS_CLEANUP_AC03_symlink_loop_gives_none\n    found = head_file(self.head, \"loop-a/x.txt\")\n  File \"<project>/review/src/specone_review/workspace.py\", line 70, in head_file\n    path = (head / rel).resolve()\n  File \"<project>/review/tests/test_minors_cleanup.py\", line 149, in loop_resolve\n    raise RuntimeError(\"Symlink loop from 'loop-a'\")\nRuntimeError: Symlink loop from 'loop-a'\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_minors_cleanup.py\", line 156, in test_MINORS_CLEANUP_AC03_symlink_loop_gives_none\n    self.fail(\"head_file raised on a symlink loop instead of giving None\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: head_file raised on a symlink loop instead of giving None\n\n----------------------------------------------------------------------\nRan 13 tests in 0.984s\n\nFAILED (failures=1)\nFAILED: 2 of 93 modules failed (93 modules, 3091 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9e30a303ef891f0e46ef7cb28ccbaa83d0d86fea",
+      "dirty": false,
+      "duration_s": 109.839,
+      "started_at": "2026-12-12T13:55:44Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 93 modules, 3091 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b13ebbc43c0c467231b1615166b834764fd5ba5b",
+      "dirty": false,
+      "duration_s": 112.693,
+      "started_at": "2026-12-12T14:01:23Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_minors_cleanup (exit 1) ====\n......F......\n======================================================================\nFAIL: test_MINORS_CLEANUP_AC02_no_other_decoded_git_text (tests.test_minors_cleanup.OneTextGitHelperAC02Test.test_MINORS_CLEANUP_AC02_no_other_decoded_git_text)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_minors_cleanup.py\", line 281, in test_MINORS_CLEANUP_AC02_no_other_decoded_git_text\n    self.assertEqual(extra, {}, \"decode git output with secrets.git_text instead\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'context.py:_secret_copies: rev-parse -q [80 chars]149]} != {}\n+ {}\n- {'context.py:_secret_copies: rev-parse -q --verify': [1108],\n-  'context.py:uncommitted_files: rev-parse --show-toplevel': [1149]} : decode git output with secrets.git_text instead\n\n----------------------------------------------------------------------\nRan 13 tests in 3.887s\n\nFAILED (failures=1)\nFAILED: 1 of 93 modules failed (93 modules, 3091 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0601b5d6aa09a25770bff71b03a42fa7230e6564",
+      "dirty": false,
+      "duration_s": 113.928,
+      "started_at": "2026-12-12T14:05:29Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 93 modules, 3091 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "cddb7122e27ad4b2d39fc0d8dedae23492e37d73",
+      "dirty": false,
+      "duration_s": 150.685,
+      "started_at": "2026-12-12T14:14:43Z",
+      "output_tail": "broad: `init sets a Claude Code default only when the key is absent` has Paths that match 1829 files (more than 10)\n  hint: List only the files the pattern is about, not a whole folder tree.\nspecs/features/cli-trace/spec.md: warning forced_move: CLI-TRACE: forced move implementing -> reviewing at 2026-12-06T15:19:20Z by akmamun: task reviews not possible: tasks 1.3-5.0 predate the state machine; this build's only code task 6.2 gets the end review (owner decision 2026-12-06)\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-trace/spec.md: warning forced_move: CLI-TRACE: forced move implementing -> reviewing at 2026-12-06T15:29:15Z by akmamun: task reviews not possible: tasks 1.3-5.0 predate the state machine (A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 10 warning(s) in 94 spec(s)\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2bc7473dbca449a6eaf2719624747586afb505b5",
+      "dirty": false,
+      "duration_s": 111.336,
+      "started_at": "2026-12-12T14:21:17Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_minors_cleanup (exit 1) ====\n......F......\n======================================================================\nFAIL: test_MINORS_CLEANUP_AC02_no_other_decoded_git_text (tests.test_minors_cleanup.OneTextGitHelperAC02Test.test_MINORS_CLEANUP_AC02_no_other_decoded_git_text)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_minors_cleanup.py\", line 319, in test_MINORS_CLEANUP_AC02_no_other_decoded_git_text\n    self.assertEqual(extra, {}, \"decode git output with secrets.git_text instead\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'context.py:_secret_copies: hash-object --': [1094]} != {}\n- {'context.py:_secret_copies: hash-object --': [1094]}\n+ {} : decode git output with secrets.git_text instead\n\n----------------------------------------------------------------------\nRan 13 tests in 4.150s\n\nFAILED (failures=1)\nFAILED: 1 of 93 modules failed (93 modules, 3091 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 10,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6d9eb557ab811befa99d154cdb6573787d9581ba",
+      "dirty": false,
+      "duration_s": 127.195,
+      "started_at": "2026-12-12T14:27:37Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 93 modules, 3091 tests, 10 workers\n",
+      "move_index": 10,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b266a719b69a36193ad5ac4ed366645cfbdbf92f",
+      "dirty": false,
+      "duration_s": 148.513,
+      "started_at": "2026-12-12T14:30:43Z",
+      "output_tail": "broad: `init sets a Claude Code default only when the key is absent` has Paths that match 1830 files (more than 10)\n  hint: List only the files the pattern is about, not a whole folder tree.\nspecs/features/cli-trace/spec.md: warning forced_move: CLI-TRACE: forced move implementing -> reviewing at 2026-12-06T15:19:20Z by akmamun: task reviews not possible: tasks 1.3-5.0 predate the state machine; this build's only code task 6.2 gets the end review (owner decision 2026-12-06)\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-trace/spec.md: warning forced_move: CLI-TRACE: forced move implementing -> reviewing at 2026-12-06T15:29:15Z by akmamun: task reviews not possible: tasks 1.3-5.0 predate the state machine (A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 10 warning(s) in 94 spec(s)\n",
+      "move_index": 12,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -52,6 +188,109 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-12T13:36:44Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-12T13:36:45Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T13:57:34Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-12T13:59:26Z",
+      "by": "specone",
+      "note": "review fixes: two context.py text reads use git_text; context test compares a git-derived value; head_file .. note in Constraints",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T14:13:39Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-12T14:14:42Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-12T14:20:42Z",
+      "by": "specone",
+      "note": "spec sync (owner): narrow the AC02 scope wording; fix context.py:1094",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T14:29:45Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-12T14:30:42Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-12T14:33:38Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "branch_base": "c1335f1ac36dfec2ded0e16486982bfb08c929b8",
+  "last_review": {
+    "commit": "b266a719b69a36193ad5ac4ed366645cfbdbf92f",
+    "at": "2026-12-12T14:30:42Z"
+  },
+  "knowledge": {
+    "at": "2026-12-12T14:33:36Z",
+    "by": "specone",
+    "summary": "apps/action/patterns.md: Git wrapper, log_line, GitHubClient, _invalid, head_file (new file)\napps/cli/patterns.md: git_text is the one text git helper\napps/action/stack.md, stack-deps.md: written by specone stack detect (new)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 12
+  }
 }

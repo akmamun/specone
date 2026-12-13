@@ -1,0 +1,277 @@
+{
+  "schema_version": 1,
+  "id": "REPLAN-GUARD",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-12T15:50:09Z",
+    "hash": "b73198eb87e8e72ade9c84dbb0d6ae5dd88893ef2a0f0e5f6045e108108ed824",
+    "ac_hashes": {
+      "REPLAN-GUARD-AC01": "94fd7ecb0d21fa2ba0814ee6af5fd4102ed8a25ae205053aee67352163e73198",
+      "REPLAN-GUARD-AC02": "f84650d6a65d09a4ffa2b643be6b357b904a90ab8144832ae1cffeebaa99044b",
+      "REPLAN-GUARD-AC03": "642788d2eda1de514c305ae974bfd935e1d6cc55163082ca0083a6fadf1f4a54"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0b92f4b355cfe239c6c28575e5968ead5b9f2847",
+      "dirty": false,
+      "duration_s": 110.541,
+      "started_at": "2026-12-12T14:47:14Z",
+      "output_tail": "er_file_and_cap_read_design) (copy='portable')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_replan_guard.py\", line 183, in test_REPLAN_GUARD_AC02_once_per_file_and_cap_read_design\n    self.assertIn(AUTO_REPLANS, results, \"the guard does not read `## Auto-replans`\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`## Auto-replans`' not found in '- A full-lane implementer `blocked` with `file` (a path outside Files to change): ask nothing; stop and return status `replan` with `reason` `<file>: <why>`, once per file. A second `blocked` for the same file after that replan is asked like any other `blocked` below. - `{\"status\": \"blocked\", ...}` from any agent (also one without `file`, or with `pattern`): show `reason` and `question` (and `test`, `file` or `pattern`), ask, then start a fresh agent with the answer. If the user cannot answer now, run `specone state set <ID> blocked --question - --json` (stdin: <text>) and stop. The next run returns with the `--note` move in step 3. - `{\"status\": \"handoff\", ...}` (the agent reached `max_tool_calls`), or an agent that ends without a valid envelope (its turn limit): run `specone handoff <ID> --note - --json` (stdin: <notes, or \\'agent stopped at its turn limit\\'>), then a fresh agent for the same task. A second invalid envelope for the same task: stop and ask.' : the guard does not read `## Auto-replans`\n\n======================================================================\nFAIL: test_REPLAN_GUARD_AC03_plan_records_auto_replan (tests.test_replan_guard.ReplanGuardTextTest.test_REPLAN_GUARD_AC03_plan_records_auto_replan) (copy='plugin')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_replan_guard.py\", line 204, in test_REPLAN_GUARD_AC03_plan_records_auto_replan\n    self.assertIn(AUTO_REPLANS, step, \"step 6 does not write `## Auto-replans`\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`## Auto-replans`' not found in '6. **Write `design.md`** next to `spec.md`. For a revision, edit the file in place and change only what the reason needs; keep checked tasks checked and keep task numbers. Then run `specone validate <ID> --json`: fix each `plan_source_missing` (a `reuse:` citation that does not exist) with the real `file:line` or `new pattern: <why>`, at most 3 tries, then ask the user (CLI-KNOWLEDGE-AC05).' : step 6 does not write `## Auto-replans`\n\n======================================================================\nFAIL: test_REPLAN_GUARD_AC03_plan_records_auto_replan (tests.test_replan_guard.ReplanGuardTextTest.test_REPLAN_GUARD_AC03_plan_records_auto_replan) (copy='portable')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_replan_guard.py\", line 204, in test_REPLAN_GUARD_AC03_plan_records_auto_replan\n    self.assertIn(AUTO_REPLANS, step, \"step 6 does not write `## Auto-replans`\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`## Auto-replans`' not found in '6. **Write `design.md`** next to `spec.md`. For a revision, edit the file in place and change only what the reason needs; keep checked tasks checked and keep task numbers. Then run `specone validate <ID> --json`: fix each `plan_source_missing` (a `reuse:` citation that does not exist) with the real `file:line` or `new pattern: <why>`, at most 3 tries, then ask the user (CLI-KNOWLEDGE-AC05).' : step 6 does not write `## Auto-replans`\n\n----------------------------------------------------------------------\nRan 5 tests in 0.021s\n\nFAILED (failures=10)\nFAILED: 1 of 94 modules failed (94 modules, 3096 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "48614f7e4a8ed125dfba671910dafc876a2bdd99",
+      "dirty": false,
+      "duration_s": 105.177,
+      "started_at": "2026-12-12T14:52:00Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 94 modules, 3096 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2d38dc97f01789aebc35269838f6db6796ffaa86",
+      "dirty": false,
+      "duration_s": 107.242,
+      "started_at": "2026-12-12T15:51:59Z",
+      "output_tail": "------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_replan_guard.py\", line 304, in test_REPLAN_GUARD_AC02_several_files_at_once_are_asked\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        any(re.search(r\"\\bask\", s) for s in parts),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"the changed-file route does not ask for several changed files\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: False is not true : the changed-file route does not ask for several changed files\n\n======================================================================\nFAIL: test_REPLAN_GUARD_AC03_plan_adds_one_file_and_creates_heading (tests.test_replan_guard.ReplanGuardTextTest.test_REPLAN_GUARD_AC03_plan_adds_one_file_and_creates_heading) (copy='plugin')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_replan_guard.py\", line 363, in test_REPLAN_GUARD_AC03_plan_adds_one_file_and_creates_heading\n    self.assertRegex(\n    ~~~~~~~~~~~~~~~~^\n        step,\n        ^^^^^\n        r\"\\b(?:exactly|only) (?:the |that )?one file\\b\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"step 6 does not add exactly the one file\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Regex didn't match: '\\\\b(?:exactly|only) (?:the |that )?one file\\\\b' not found in '6. **Write `design.md`** next to `spec.md`. For a revision, edit the file in place and change only what the reason needs; keep checked tasks checked and keep task numbers. When the reason came from an automatic replan, also add `- <file>` (the path from the repository root, no leading `./`) under `## Auto-replans` in `design.md`; a replan the owner approved after a question adds no line. Then run `specone validate <ID> --json`: fix each `plan_source_missing` (a `reuse:` citation that does not exist) with the real `file:line` or `new pattern: <why>`, at most 3 tries, then ask the user (CLI-KNOWLEDGE-AC05).' : step 6 does not add exactly the one file\n\n======================================================================\nFAIL: test_REPLAN_GUARD_AC03_plan_adds_one_file_and_creates_heading (tests.test_replan_guard.ReplanGuardTextTest.test_REPLAN_GUARD_AC03_plan_adds_one_file_and_creates_heading) (copy='portable')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_replan_guard.py\", line 363, in test_REPLAN_GUARD_AC03_plan_adds_one_file_and_creates_heading\n    self.assertRegex(\n    ~~~~~~~~~~~~~~~~^\n        step,\n        ^^^^^\n        r\"\\b(?:exactly|only) (?:the |that )?one file\\b\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"step 6 does not add exactly the one file\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Regex didn't match: '\\\\b(?:exactly|only) (?:the |that )?one file\\\\b' not found in '6. **Write `design.md`** next to `spec.md`. For a revision, edit the file in place and change only what the reason needs; keep checked tasks checked and keep task numbers. When the reason came from an automatic replan, also add `- <file>` (the path from the repository root, no leading `./`) under `## Auto-replans` in `design.md`; a replan the owner approved after a question adds no line. Then run `specone validate <ID> --json`: fix each `plan_source_missing` (a `reuse:` citation that does not exist) with the real `file:line` or `new pattern: <why>`, at most 3 tries, then ask the user (CLI-KNOWLEDGE-AC05).' : step 6 does not add exactly the one file\n\n----------------------------------------------------------------------\nRan 13 tests in 0.058s\n\nFAILED (failures=24)\nFAILED: 1 of 94 modules failed (94 modules, 3104 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "925522d4f31607726b9c374954a8f92f277c41fe",
+      "dirty": false,
+      "duration_s": 112.328,
+      "started_at": "2026-12-12T16:01:28Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 94 modules, 3104 tests, 10 workers\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ca967b29b8aa45cf76f90fdc9acdca3d3f12482e",
+      "dirty": false,
+      "duration_s": 117.761,
+      "started_at": "2026-12-12T16:04:59Z",
+      "output_tail": "ot a plain relative path (absolute, or with a `.` or `..` part), is asked too, and so is more than one file outside the plan at once. When the owner approves an asked file, return `replan` with `reason` `owner approved: <file>: <answer>`. - `{\"status\": \"blocked\", ...}` from any agent (also one without `file`, or with `pattern`): show `reason` and `question` (and `test`, `file` or `pattern`), ask, then start a fresh agent with the answer. If the user cannot answer now, run `specone state set <ID> blocked --question - --json` (stdin: <text>) and stop. The next run returns with the `--note` move in step 3. - `{\"status\": \"handoff\", ...}` (the agent reached `max_tool_calls`), or an agent that ends without a valid envelope (its turn limit): run `specone handoff <ID> --note - --json` (stdin: <notes, or \\'agent stopped at its turn limit\\'>), then a fresh agent for the same task. A second invalid envelope for the same task: stop and ask.' : the guard does not ask for a colon\n\n======================================================================\nFAIL: test_REPLAN_GUARD_AC01_colon_or_owner_prefix_is_asked (tests.test_replan_guard.ReplanGuardTextTest.test_REPLAN_GUARD_AC01_colon_or_owner_prefix_is_asked) (copy='portable')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_replan_guard.py\", line 297, in test_REPLAN_GUARD_AC01_colon_or_owner_prefix_is_asked\n    self.assertRegex(results, r\"\\bcolon\\b\", \"the guard does not ask for a colon\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: '\\\\bcolon\\\\b' not found in '- A full-lane implementer `blocked` with `file` (a path outside Files to change): apply the Replan guard below; when it passes, ask nothing; stop and return status `replan` with `reason` `<file>: <why>`, once per file. A second `blocked` for the same file after that replan is asked like any other `blocked` below. - **Replan guard** (before any `replan` for a file). A sensitive file is asked like any other `blocked` below, never `replan`: any file under `.specone/`, `.github/`, `.claude/` or `.agents/`; any file in the spec\\'s own folder; a file named `Makefile`, `AGENTS.md`, `CLAUDE.md`, `pyproject.toml`, `setup.py`, `setup.cfg`, `requirements*.txt`, `Pipfile`, `package.json`, `go.mod`, `go.sum`, `Cargo.toml`, `Gemfile`, `pom.xml`, `build.gradle*`, `*.lock` or `*-lock.*`, matched on the file name at any depth; a test file as defined under Tests in `full-lane.md`. Compare names without regard to letter case. Also ask instead of `replan` when `## Auto-replans` in `design.md` already lists the file or already has three entries; a missing list counts as zero. A `file` with a line break, or not a plain relative path (absolute, or with a `.` or `..` part), is asked too, and so is more than one file outside the plan at once. When the owner approves an asked file, return `replan` with `reason` `owner approved: <file>: <answer>`. - `{\"status\": \"blocked\", ...}` from any agent (also one without `file`, or with `pattern`): show `reason` and `question` (and `test`, `file` or `pattern`), ask, then start a fresh agent with the answer. If the user cannot answer now, run `specone state set <ID> blocked --question - --json` (stdin: <text>) and stop. The next run returns with the `--note` move in step 3. - `{\"status\": \"handoff\", ...}` (the agent reached `max_tool_calls`), or an agent that ends without a valid envelope (its turn limit): run `specone handoff <ID> --note - --json` (stdin: <notes, or \\'agent stopped at its turn limit\\'>), then a fresh agent for the same task. A second invalid envelope for the same task: stop and ask.' : the guard does not ask for a colon\n\n----------------------------------------------------------------------\nRan 14 tests in 0.054s\n\nFAILED (failures=2)\nFAILED: 1 of 94 modules failed (94 modules, 3105 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "19b667ab714c63c9ae04f6db3be55533f3998857",
+      "dirty": false,
+      "duration_s": 121.238,
+      "started_at": "2026-12-12T16:07:04Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 94 modules, 3105 tests, 10 workers\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c54e5ef53c1eac2797724ddd14baa92607cf7ab5",
+      "dirty": false,
+      "duration_s": 115.771,
+      "started_at": "2026-12-12T16:09:48Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 94 modules, 3105 tests, 10 workers\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "023988c7d30244b307a472c107870009a86b0c2e",
+      "dirty": false,
+      "duration_s": 152.813,
+      "started_at": "2026-12-12T16:12:18Z",
+      "output_tail": "broad: `init sets a Claude Code default only when the key is absent` has Paths that match 1839 files (more than 10)\n  hint: List only the files the pattern is about, not a whole folder tree.\nspecs/features/cli-trace/spec.md: warning forced_move: CLI-TRACE: forced move implementing -> reviewing at 2026-12-06T15:19:20Z by akmamun: task reviews not possible: tasks 1.3-5.0 predate the state machine; this build's only code task 6.2 gets the end review (owner decision 2026-12-06)\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-trace/spec.md: warning forced_move: CLI-TRACE: forced move implementing -> reviewing at 2026-12-06T15:29:15Z by akmamun: task reviews not possible: tasks 1.3-5.0 predate the state machine (A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 10 warning(s) in 95 spec(s)\n",
+      "move_index": 11,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-12T14:38:03Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-12T14:38:22Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-12T14:45:22Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-12T14:45:42Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-12T14:45:42Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "spec_review",
+      "at": "2026-12-12T14:58:10Z",
+      "by": "specone",
+      "note": "task review: owner changed AC01 (spec folder and agent files sensitive); re-approval",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-12T15:50:09Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-12T15:50:23Z",
+      "by": "specone",
+      "note": "plan revised for task-review fixes",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-12T15:50:23Z",
+      "by": "specone",
+      "note": "start fixes",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T16:12:07Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-12T16:12:18Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-12T16:15:15Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "branch_base": "51720b63274a021fbfb4258cfc0a430d7066ab5c",
+  "previous_ac_hashes": {
+    "REPLAN-GUARD-AC01": "6366b981140affb36c4052eadccdd44dd50d2b4d72988d861a8f5fc48c80b3d7",
+    "REPLAN-GUARD-AC02": "f84650d6a65d09a4ffa2b643be6b357b904a90ab8144832ae1cffeebaa99044b",
+    "REPLAN-GUARD-AC03": "642788d2eda1de514c305ae974bfd935e1d6cc55163082ca0083a6fadf1f4a54"
+  },
+  "last_review": {
+    "commit": "023988c7d30244b307a472c107870009a86b0c2e",
+    "at": "2026-12-12T16:12:17Z"
+  },
+  "knowledge": {
+    "at": "2026-12-12T16:15:14Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "Skill text only; the guard lives in the skill files themselves and adds no reusable code pattern, module note or stack change.",
+    "move_index": 11
+  }
+}

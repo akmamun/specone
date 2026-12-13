@@ -19,9 +19,7 @@ class QueryDict(dict[str, list[str]]):
 
 
 class HttpRequest:
-    def __init__(
-        self, method: str, path: str, query: str = "", body: bytes = b""
-    ) -> None:
+    def __init__(self, method: str, path: str, query: str = "", body: bytes = b"") -> None:
         self.method = method.upper()
         self.path = path
         self.GET = QueryDict(parse_qs(query, keep_blank_values=True))

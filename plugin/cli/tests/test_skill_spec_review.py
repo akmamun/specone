@@ -777,9 +777,10 @@ class ReviewFixesTest(unittest.TestCase):
 
     def test_SKILL_SPEC_REVIEW_AC01_agent_turn_limit_enforced(self) -> None:
         # SKILL-SPEC-REVIEW-AC01: the agent's tool-call limit is a maxTurns field
-        # (enforced by Claude Code), with the handoff text kept for other tools.
+        # (enforced by Claude Code), with the handoff text kept for other tools;
+        # maxTurns is 80 (IMPLEMENTER-WORDING-AC05).
         fields, body = agent_fields()
-        self.assertEqual(str(fields["maxTurns"]), "60")
+        self.assertEqual(str(fields["maxTurns"]), "80")
         self.assertIn("return `handoff`", normalize(body))
 
     def test_SKILL_SPEC_REVIEW_AC01_every_finding_is_recorded(self) -> None:

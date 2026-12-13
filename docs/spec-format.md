@@ -87,8 +87,9 @@ A test is linked to an AC by naming its ID in the test file: in a test name
 (`# LOGIN-AC03`). An underscore or hyphen counts as a word boundary;
 `LOGIN-AC031` is not `LOGIN-AC03`. Test files are found by the default
 patterns (`**/test_*.py`, `**/*_test.py`, `**/tests/**/*.py`,
-`**/*.test.{js,ts,jsx,tsx}`, `**/*.spec.{js,ts,jsx,tsx}`) and the spec's
-`tests` globs. `specone validate --require-tests` makes an untested AC an
+`**/*.test.{js,ts,jsx,tsx}`, `**/*.spec.{js,ts,jsx,tsx}`, `**/*_test.go`)
+and the spec's `tests` globs. A leading `Test` is also a boundary
+(`TestLOGIN_AC03_...` proves LOGIN-AC03). `specone validate --require-tests` makes an untested AC an
 error, and `specone trace` lists the tests per AC.
 
 ## Commits and pull requests

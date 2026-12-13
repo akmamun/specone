@@ -12,9 +12,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Notes JSON API")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
-    parser.add_argument(
-        "--data", help="JSON file to persist notes to (default: in memory)"
-    )
+    parser.add_argument("--data", help="JSON file to persist notes to (default: in memory)")
     args = parser.parse_args()
 
     server = create_server(args.host, args.port, store=NoteStore(path=args.data))

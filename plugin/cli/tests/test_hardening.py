@@ -189,7 +189,14 @@ class BrokenHistoryTest(HardeningCase):
         ]
         self.assertEqual(seconds_per_state(history), {"draft": 600.0})
         root = self.project()
+        # CLI-HARDENING-AC02: a non-object history item in state.json is a clean
+        # error (exit 1 naming the file); odd object entries are still skipped.
         write_state(root, SPEC, history=history)
+        code, payload = self.cli(root, "metrics", "record", SPEC)
+        self.assertEqual(code, 1, payload)
+        self.assertIn(spec_rel(SPEC, "state.json"), payload["error"])
+        self.assertNotIn("internal error", payload["error"])
+        write_state(root, SPEC, history=[entry for entry in history if isinstance(entry, dict)])
         code, payload = self.cli(root, "metrics", "record", SPEC)
         self.assertEqual(code, 0, payload)
 

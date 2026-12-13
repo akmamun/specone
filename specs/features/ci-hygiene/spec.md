@@ -1,10 +1,10 @@
 ---
 id: CI-HYGIENE
 title: CI hygiene: docs-only PRs, evals lint, one version everywhere
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [.github/workflows/ci.yml, Makefile, evals/ab/apps/library-django-py/catalog/forms.py, evals/ab/apps/library-django-py/manage.py, evals/ab/apps/library-django-py/minidjango/conf.py, evals/ab/apps/library-django-py/minidjango/db.py, evals/ab/apps/library-django-py/minidjango/http.py, evals/ab/apps/notes-api-py/notes_api/__main__.py, evals/ab/apps/notes-api-py/notes_api/errors.py, evals/ab/apps/notes-api-py/notes_api/server.py, evals/ab/apps/notes-api-py/notes_api/store.py, evals/ab/apps/notes-api-py/notes_api/validation.py, evals/ab/apps/notes-api-py/notes_api/web.py, evals/ab/apps/shop-api-fastapi-py/shop/__main__.py, evals/ab/apps/shop-api-fastapi-py/shop/framework.py, evals/ab/apps/shop-api-fastapi-py/shop/routers/cart.py, evals/ab/apps/shop-api-fastapi-py/shop/routers/orders.py, evals/ab/apps/shop-api-fastapi-py/shop/routers/products.py, evals/ab/runner.py, evals/ab/tasks/library-django-py/02-export-members-csv/reference/catalog/views.py, evals/ab/tasks/library-django-py/03-export-loans-csv/reference/catalog/views.py, evals/ab/tasks/library-django-py/03-export-loans-csv/setup/catalog/views.py, evals/ab/tasks/notes-api-py/02-search-notes/reference/notes_api/validation.py, evals/ab/tasks/notes-api-py/03-edit-note/reference/notes_api/models.py, evals/ab/tasks/notes-api-py/03-edit-note/reference/notes_api/server.py, evals/ab/tasks/notes-api-py/03-edit-note/reference/notes_api/store.py, evals/ab/tasks/notes-api-py/03-edit-note/reference/notes_api/validation.py, evals/ab/tasks/notes-api-py/04-tag-counts/reference/notes_api/server.py, evals/ab/tasks/notes-api-py/05-paginate-notes/reference/notes_api/handlers.py, evals/ab/tasks/notes-api-py/05-paginate-notes/reference/notes_api/validation.py, evals/ab/tasks/shop-api-fastapi-py/01-discount-codes/reference/shop/db.py, evals/ab/tasks/shop-api-fastapi-py/01-discount-codes/reference/shop/routers/discounts.py, evals/ab/tasks/shop-api-fastapi-py/01-discount-codes/reference/shop/routers/orders.py, evals/ab/tasks/shop-api-fastapi-py/03-order-access/reference/shop/routers/orders.py, evals/ab/tasks/shop-api-fastapi-py/04-find-products/reference/shop/routers/products.py, evals/ab/verify.py, evals/agent/runner.py, review/examples/specone-review-publish.yml, review/examples/specone-review.yml, scripts/ci_changes.py, specs/features/cli-windows/spec.md, specs/features/fork-security/design.md]
 tests: []
 depends_on: [CLI-WINDOWS, TEST-HYGIENE, FORK-SECURITY, MAKE-RELEASE]
 last_reviewed: 2026-12-12
@@ -112,10 +112,16 @@ lints `evals/` and adds one test that every version and pin agree.
 - The full CLI rule set (docstrings, types) is not applied to `evals/`; mypy
   does not cover `evals/`.
 - No change to the CI triggers or to the required check names.
-- Changes CLI-WINDOWS-AC03. Its Given becomes "a pull request to `main` that
-  changes more than docs (CI-HYGIENE-AC01), or a push to `main`", and its
-  matching Requirement line changes the same way. Needs the owner's
-  re-approval (D0034); both specs get a History line.
+- `make format` also runs `ruff check --fix --select E,F` on `evals/`, as it
+  already does for the CLI, the review Action and `scripts/` (owner,
+  2026-12-12).
+- When `GITHUB_OUTPUT` is not set (a local run), `scripts/ci_changes.py`
+  prints `code=...` to stdout; CI always sets it (owner, 2026-12-12).
+- Changes CLI-WINDOWS-AC03 in effect: on a docs-only pull request
+  (CI-HYGIENE-AC01) the macOS and Windows jobs still run and report but skip
+  their test steps. As for earlier amendments (PROOF-INPUTS, HARDENING),
+  CLI-WINDOWS gets a History line and its AC text stays as approved; the
+  owner approved this change with CI-HYGIENE (D0034).
 - Not covered (owner repo settings): the review smoke job
   (`SPECONE_REVIEW_SMOKE`). CI on other branches is not needed:
   `pull_request` and `merge_group` check everything that lands on `main`.
@@ -131,9 +137,17 @@ lints `evals/` and adds one test that every version and pin agree.
 - **Install pin:** a release tag such as `@v0.20.0` in an install command or
   example.
 - **CLI version:** `__version__` in `plugin/cli/src/specone/__init__.py`.
+- **Release tag (AC05):** a specone release named as a pin or link to use
+  now. A history note ("since vX.Y.Z") and the version comment after a
+  pinned third-party action's SHA (`# vX.Y.Z`) are not release tags.
 
 ## Open questions
 
 ## History
 
 - 2026-12-12: Created from the v0.21.0 plan (owner: "all fixes go into 21").
+- 2026-12-12: Constraint on CLI-WINDOWS-AC03 reworded to the History-line precedent (task 1.4 review); AC text unchanged.
+- 2026-12-12: Glossary entry "Release tag (AC05)" added during the build: history notes ("since vX.Y.Z") and pinned third-party action version comments are not specone release tags; AC text unchanged.
+- 2026-12-12: Review fix: `scripts/ci_changes.py` writes one stderr line when git cannot read the changed paths (it still outputs code=true, AC03).
+- 2026-12-12: Done (full lane); change note changes/2026-12-12-ci-hygiene.md.
+- 2026-12-13: CLI-HARDENING-AC09 makes os-tests fail closed (`!= 'false'`, job `if: ${{ !cancelled() }}`); AC text unchanged.
