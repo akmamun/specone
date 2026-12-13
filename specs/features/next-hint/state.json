@@ -70,6 +70,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 101 modules, 3245 tests, 10 workers\n",
       "move_index": 9,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c59c592f0733ebdce77055a0720a7097b308a47e",
+      "dirty": false,
+      "duration_s": 112.498,
+      "started_at": "2026-12-13T18:55:04Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_next_hint (exit 1) ====\n....F\n======================================================================\nFAIL: test_NEXT_HINT_AC01_text_is_exactly_what_the_user_types (tests.test_next_hint.NextHintTest.test_NEXT_HINT_AC01_text_is_exactly_what_the_user_types)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_next_hint.py\", line 54, in test_NEXT_HINT_AC01_text_is_exactly_what_the_user_types\n    self.assertRegex(rule, r\"(?i)\\bbare\\b\", name)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: '(?i)\\\\bbare\\\\b' not found in 'Show one next step, taken from `specone next`. For an agent step (such as starting a feature), show its `command` (the skill, such as `/specone:spec <idea>`); show the exact `cli_command` from `specone next` only for a human-only step, in Claude Code prefixed with `!`, never your own full CLI path. Write that path out in full only in the commands you run yourself. Write a shown command whole, on one line, in a code span, with `! ` (a space after `!`) in Claude Code; never cut it or break the line. Always end every reply with exactly one `Next:` line as the last line: `Next: <text>`, where `<text>` is exactly what the user types, a `/specone:<name>` command for an agent step or `! <command>` for a human step. Use no condition word (\"if\", \"first\", \"after\") and nothing else on the line. Write a step the user takes first, such as reading the ACs, above that line.' : plugin/spec\n\n----------------------------------------------------------------------\nRan 5 tests in 0.038s\n\nFAILED (failures=1)\nFAILED: 1 of 101 modules failed (101 modules, 3245 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 11,
+      "collection_error": false
     }
   ],
   "history": [
