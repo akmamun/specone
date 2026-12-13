@@ -112,6 +112,25 @@ class UnknownLensAC01Test(FindingsCase):
         self.assert_unknown_lens(self.add_task("tasks", "1.1", [item]), "tasks")
         self.assertFalse(self.sarif.exists(), "review.sarif written for an unknown lens")
 
+    def test_FIX_BATCH_AC01_non_kebab_unknown_lens_refused_with_code(self) -> None:
+        # FIX-BATCH-AC01: a lens that is not lower-case kebab is still an unknown
+        # lens: same `unknown_lens` code and known-lens list, nothing recorded.
+        for wrong in ("Spec-Compliance", "SPEC"):
+            with self.subTest(lens=wrong):
+                before = self.state_bytes()
+                item = finding(lens=wrong, severity="minor", slug="ac-not-met", ac=None)
+                self.assert_unknown_lens(self.add(wrong, [item]), wrong)
+                self.assertFalse(self.sarif.exists(), "review.sarif written for an unknown lens")
+                self.assertEqual(self.state_bytes(), before, "state changed for an unknown lens")
+
+    def test_FIX_BATCH_AC01_non_kebab_unknown_lens_with_task_refused(self) -> None:
+        # FIX-BATCH-AC01: a task review with a non-kebab unknown lens gets `unknown_lens`.
+        before = self.state_bytes()
+        item = finding(lens="Task", severity="minor")
+        self.assert_unknown_lens(self.add_task("Task", "1.1", [item]), "Task")
+        self.assertFalse(self.sarif.exists(), "review.sarif written for an unknown lens")
+        self.assertEqual(self.state_bytes(), before, "state changed for an unknown lens")
+
     def test_FIX_BATCH_AC01_known_end_review_lenses_accepted(self) -> None:
         # FIX-BATCH-AC01: `spec-compliance` and `security` are known lenses.
         for lens in ("spec-compliance", "security"):
