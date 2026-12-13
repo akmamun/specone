@@ -6,9 +6,9 @@ None.
 
 ## Approach
 
-AC01: in the 6 user skills, change the closing rule to: the last line is `Next: <text>`, where `<text>` is exactly what the user types (`/specone:...` or `! <command>`). No 'if'/'first'/'after', nothing else on the line, earlier steps go above it. Keep the phrase 'exactly one `Next:` line' (test_next_one_step.py:49). Help's line 1 stays as it is (frozen, SKILL-HELP-AC01). Then run `make skills`.
+AC01: in the 6 user skills, change the closing rule to: the last line is `Next: <text>`, where `<text>` is exactly what the user types: `/specone:<name>` for an agent step (`specone-<name>` in portable copies, rendered by `make skills`), or for a human step the `cli_command` from `specone next`, written `! <cli_command>` in Claude Code and bare elsewhere. No 'if'/'first'/'after', nothing else on the line, earlier steps go above it. Keep the phrase 'exactly one `Next:` line' (test_next_one_step.py:49). Help's line 1 stays as it is (frozen, SKILL-HELP-AC01). Then run `make skills`.
 AC02: dropped by the owner (headless Claude Code sends no hint; see the spec's History).
-Rejected: a CLI `next-hint` command (no AC needs it); tests in evals/hint/tests under `make mass` (outside the spec's `tests` path, so not traced); a new seed under evals/seeds (the AC places the fixture in evals/hint/).
+Rejected: a CLI `next-hint` command (no AC needs it).
 
 ## Files to change
 
@@ -33,7 +33,6 @@ Rejected: a CLI `next-hint` command (no AC needs it); tests in evals/hint/tests 
 | Library or API | Version in use | How it was verified |
 |---|---|---|
 | python stdlib (argparse, tomllib, subprocess, json, importlib.util) | >=3.11 | stack.md |
-| `claude -p --output-format stream-json --verbose --resume --plugin-dir --settings` | installed CLI | code in evals/agent/runner.py:331, evals/ab/runner.py:608 |
 | `promptSuggestionEnabled` set by `specone init` | repo | code in plugin/cli/src/specone/init.py:733 |
 
 ## New dependencies
