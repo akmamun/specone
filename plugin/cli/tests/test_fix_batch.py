@@ -274,6 +274,35 @@ class PluginProvidesSkillsAC02Test(ToolsTestCase):
             self.assertNotIn("plugin_provides_skills", codes)
             self.assertIn("claude", self.recorded(root))
 
+    def test_FIX_BATCH_AC02_bare_rerun_with_recorded_claude_writes_no_skills(self) -> None:
+        # FIX-BATCH-AC02 (review finding F4): `claude` already recorded in `tools` and
+        # the plugin enabled; a bare `init` re-run (no --tools) writes no skill copies,
+        # warns, keeps the recorded `claude` (design.md: removing it is out of scope)
+        # and still does the settings work.
+        from specone.init import claude_deny_rules
+
+        with temp_dir() as tmp:
+            root = self.project(tmp)
+            self.init_ok(root, "--tools", "codex")
+            config = root / ".specone" / "config.toml"
+            text = config.read_text(encoding="utf-8")
+            self.assertIn('tools = ["codex"]', text)
+            config.write_text(
+                text.replace('tools = ["codex"]', 'tools = ["claude", "codex"]'), encoding="utf-8"
+            )
+            self.assertEqual(self.recorded(root), ["claude", "codex"])
+            (root / SETTINGS_PATH).write_text(json.dumps(PLUGIN_SETTINGS) + "\n", encoding="utf-8")
+            payload = self.init_ok(root)
+            self.assert_no_claude_skills(root, payload)
+            self.assert_plugin_warning(payload)
+            self.assertEqual(self.recorded(root), ["claude", "codex"])
+            data = json.loads((root / SETTINGS_PATH).read_text(encoding="utf-8"))
+            deny = data.get("permissions", {}).get("deny", [])
+            for rule in claude_deny_rules():
+                self.assertIn(rule, deny)
+            self.assertIs(data.get("promptSuggestionEnabled"), True, data)
+            self.assertEqual(data.get("enabledPlugins"), PLUGIN_SETTINGS["enabledPlugins"])
+
 
 # FIX-BATCH-AC03: old plan citations do not fail finished specs.
 def _ac03_history(final: str) -> list[dict[str, Any]]:
