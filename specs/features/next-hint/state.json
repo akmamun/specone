@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "NEXT-HINT",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -101,6 +101,22 @@
       "started_at": "2026-12-13T18:57:08Z",
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 101 modules, 3245 tests, 10 workers\n",
       "move_index": 11,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7ec0c3f49be02089614aff2439f91dfe9f3fc928",
+      "dirty": false,
+      "duration_s": 111.962,
+      "started_at": "2026-12-13T19:00:04Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 101 modules, 3245 tests, 10 workers\n",
+      "move_index": 13,
       "collection_error": false
     }
   ],
@@ -222,6 +238,16 @@
       "note": "review fixes design-keeps-dropped-ac02-text, design-approach-human-step-stale",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-13T19:01:56Z",
+      "by": "specone",
+      "note": "review fix: plan text only, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "b1e9d9069577c8fbdef684a191dbe0ddd3babd7d",
@@ -230,7 +256,7 @@
     "NEXT-HINT-AC02": "eeb26b1fb3ff9765bc514c147722beebcbea5efc226e6a715a46d73fd64ee235"
   },
   "last_review": {
-    "commit": "bf7c26c25537c08b2579f27b405e6fd3dfc36c9b",
-    "at": "2026-12-13T18:59:53Z"
+    "commit": "7ec0c3f49be02089614aff2439f91dfe9f3fc928",
+    "at": "2026-12-13T19:02:27Z"
   }
 }
