@@ -36,7 +36,8 @@ class NextHintTest(unittest.TestCase):
 
     def test_NEXT_HINT_AC01_text_is_exactly_what_the_user_types(self) -> None:
         # NEXT-HINT-AC01: <text> is exactly what the user types, a /specone:... command
-        # for an agent step and `! <command>` for a human step.
+        # for an agent step and, for a human step, the `cli_command` from `specone next`
+        # (`! <command>` in Claude Code, the bare command elsewhere).
         # Plugin copies name a `/specone:<name>` command; portable copies (other tools,
         # INSTALL-ANY-TOOL-AC06) name the rendered form `specone-<name>` and no plugin command.
         for name, rule in self.rules().items():
@@ -46,7 +47,11 @@ class NextHintTest(unittest.TestCase):
             else:
                 self.assertRegex(rule, r"`specone-(<name>|[a-z][a-z-]*)", name)
                 self.assertNotIn("/specone:", rule, name)
-            self.assertIn("`! <command>`", rule, name)
+            # NEXT-HINT-AC01: the human command is the `cli_command` from `specone next`,
+            # typed as `! <command>` in Claude Code and as the bare command elsewhere.
+            self.assertIn("cli_command", rule, name)
+            self.assertIn("in Claude Code", rule, name)
+            self.assertRegex(rule, r"(?i)\bbare\b", name)
             self.assertNotIn("else what you do next", rule, name)
 
     def test_NEXT_HINT_AC01_condition_words_are_forbidden(self) -> None:

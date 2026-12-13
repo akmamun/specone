@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "NEXT-HINT",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -163,11 +163,24 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-13T18:54:03Z",
+      "by": "specone",
+      "note": "review fixes portable-human-step-uses-bang, design-keeps-dropped-ac02-text",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "b1e9d9069577c8fbdef684a191dbe0ddd3babd7d",
   "previous_ac_hashes": {
     "NEXT-HINT-AC01": "34cef3ce7911d219ab04e58d8c133cd5bcc94c6c38db96f6b72e274014edab77",
     "NEXT-HINT-AC02": "eeb26b1fb3ff9765bc514c147722beebcbea5efc226e6a715a46d73fd64ee235"
+  },
+  "last_review": {
+    "commit": "96cce933364e8bd4ffa5aafc3bbc919f5259fff4",
+    "at": "2026-12-13T18:54:03Z"
   }
 }

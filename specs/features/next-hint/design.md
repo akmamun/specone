@@ -1,4 +1,4 @@
-# Design: The Next line is the exact text to type, and the hint rate is measured (NEXT-HINT)
+# Design: The Next line is the exact text to type (NEXT-HINT)
 
 ## Host plan
 
@@ -34,7 +34,6 @@ Rejected: a CLI `next-hint` command (no AC needs it); tests in evals/hint/tests 
 |---|---|---|
 | python stdlib (argparse, tomllib, subprocess, json, importlib.util) | >=3.11 | stack.md |
 | `claude -p --output-format stream-json --verbose --resume --plugin-dir --settings` | installed CLI | code in evals/agent/runner.py:331, evals/ab/runner.py:608 |
-| `claude -p --prompt-suggestions` (sends a `prompt_suggestion` message in print mode), `--max-budget-usd` | Claude Code 2.1.332 | `claude --help` on the installed CLI, 2026-12-14 |
 | `promptSuggestionEnabled` set by `specone init` | repo | code in plugin/cli/src/specone/init.py:733 |
 
 ## New dependencies
