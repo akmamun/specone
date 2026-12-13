@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -113,6 +113,21 @@
       "started_at": "2026-12-13T16:49:56Z",
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 99 modules, 3213 tests, 10 workers\n",
       "move_index": 10,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c572a14ac6f9fc5173c3c3ac7d775c4f72fa5f24",
+      "dirty": false,
+      "duration_s": 110.746,
+      "started_at": "2026-12-13T16:53:22Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 99 modules, 3213 tests, 10 workers\n",
+      "move_index": 12,
       "collection_error": false
     }
   ],
@@ -226,11 +241,21 @@
       "note": "review fixes duplicated-plan-test-helpers",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-13T16:55:14Z",
+      "by": "specone",
+      "note": "review fix duplicated-plan-test-helpers, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "cd917a9c4d7dd758c5dee151d02611884c72494e",
   "last_review": {
-    "commit": "aa10885367a1e9fbc1c51ff3d5f47ad89916bc6c",
-    "at": "2026-12-13T16:52:42Z"
+    "commit": "c572a14ac6f9fc5173c3c3ac7d775c4f72fa5f24",
+    "at": "2026-12-13T16:56:02Z"
   }
 }
