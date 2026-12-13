@@ -4,7 +4,7 @@
   "id": "CLI-HARDENING",
   "entries": [],
   "summary": {
-    "recorded_at": "2026-12-13T06:28:38Z",
+    "recorded_at": "2026-12-13T06:33:14Z",
     "questions": 0,
     "spec_findings": 0,
     "tokens": null,
@@ -12,11 +12,11 @@
       "by_severity": {
         "blocker": 0,
         "major": 2,
-        "minor": 11,
+        "minor": 12,
         "nit": 2
       },
       "by_lens": {
-        "spec-compliance": 14,
+        "spec-compliance": 15,
         "security": 1
       }
     },
@@ -26,7 +26,9 @@
       "draft": 72.0,
       "spec_review": 340.0,
       "approved": 221.0,
-      "planned": 1.0
+      "planned": 1.0,
+      "implementing": 6613.0,
+      "reviewing": 8.0
     },
     "acs": 11,
     "tested_acs": 11,
