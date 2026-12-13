@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import argparse
 import itertools
-import json
 import math
 import re
 import statistics
@@ -30,6 +29,7 @@ from specone.state import (
     find_spec,
     is_verify_failure,
     load_state,
+    loads_finite,
     local_file,
     locked,
     now_iso,
@@ -90,7 +90,7 @@ def load_metrics(project: Project, spec_id: str) -> dict[str, Any]:
     except (OSError, UnicodeDecodeError) as err:
         raise SpeconeError(f"metrics file {rel}: cannot read it: {err}") from err
     try:
-        data = json.loads(text)
+        data = loads_finite(text)
     except (ValueError, RecursionError) as err:
         raise SpeconeError(f"metrics file {rel}: not valid JSON: {err}") from err
     if not isinstance(data, dict) or not isinstance(data.get("entries"), list):
@@ -98,7 +98,32 @@ def load_metrics(project: Project, spec_id: str) -> dict[str, Any]:
     version = data.get("schema_version")
     if isinstance(version, bool) or version != SCHEMA_VERSION:
         raise SpeconeError(f"metrics file {rel}: schema_version {version!r} is not supported")
+    for index, entry in enumerate(data["entries"]):
+        problem = _bad_entry(entry)
+        if problem is not None:
+            raise SpeconeError(f"metrics file {rel}: entry {index + 1} {problem}")
     return data
+
+
+def _bad_entry(entry: object) -> str | None:
+    """Checks one stored metrics entry (CLI-HARDENING-AC02, CLI-HARDENING-AC03).
+
+    Args:
+        entry: The stored entry.
+
+    Returns:
+        What is wrong with it; None when it is valid.
+    """
+    if not isinstance(entry, dict):
+        return "is not an object"
+    step = entry.get("step")
+    if step is not None and not isinstance(step, str):
+        return "has a step that is not text"
+    if entry.get("kind") == "tokens":
+        value = entry.get("value")
+        if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= MAX_STAT:
+            return "is a tokens entry without a whole-number value of 0 or more within range"
+    return None
 
 
 def add_entry(
@@ -126,6 +151,7 @@ def add_entry(
     entry: dict[str, Any] = {"kind": kind, "value": value, "step": step, "at": now_iso()}
     if kind == "tokens":
         entry["agents"] = agents
+    load_metrics(project, spec_id)  # a damaged file is refused before the lock file is made
     with locked(local_file(project, f"{spec_id}.metrics.json")):
         doc = load_metrics(project, spec_id)
         doc["entries"].append(entry)
@@ -297,7 +323,7 @@ def _stat(values: Sequence[float | None]) -> dict[str, float | None]:
 
 
 MAX_STAT = 10**15
-"""The largest stored statistic `summary` accepts; bigger ints are bad data."""
+"""The largest stored statistic or tokens value accepted; bigger numbers are bad data."""
 
 STAT_FIELDS = ("tokens", "agent_runs", "build_seconds", "verify_rounds_total")
 
@@ -335,7 +361,7 @@ def _bad_stat(summary: dict[str, Any]) -> str | None:
         if isinstance(value, int):
             if value < 0 or value > MAX_STAT:
                 return name
-        elif not math.isfinite(value) or value < 0:
+        elif not math.isfinite(value) or not 0 <= value <= MAX_STAT:
             return name
     return None
 
@@ -494,14 +520,15 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         return project_summary(project)
     if args.metrics_action == "add":
         kind, value, agents = _entry_args(args)
-        spec = find_spec(project, args.id)
+        spec = find_spec(project, args.id, writes=True)
         spec_id = cast(str, spec.id)
         doc = add_entry(project, spec_id, kind, value, args.step, agents)
         text = f"{spec_id}: added {kind} ({len(doc['entries'])} entries)"
     else:
-        spec = find_spec(project, args.id)
+        spec = find_spec(project, args.id, writes=True)
         spec_id = cast(str, spec.id)
         path = metrics_path(project, spec_id)
+        load_metrics(project, spec_id)  # a damaged file is refused before the lock file is made
         with locked(local_file(project, f"{spec_id}.metrics.json")):
             doc = load_metrics(project, spec_id)
             old = doc.get("summary")
