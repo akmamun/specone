@@ -162,7 +162,8 @@
               "speckit_found",
               "symlinks_disabled",
               "claude_settings_invalid",
-              "unread_setting"
+              "unread_setting",
+              "record_unreadable"
             ]
           },
           "app": {

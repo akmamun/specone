@@ -580,8 +580,10 @@ or `files` entry when one file is to blame.
   `specone adopt`), `tools_ignored` (git ignores a placed skill path),
   `skills_duplicated` (a tool also reads `.claude/skills/`),
   `skills_conflict` (a placed skill folder differs from specone's, or a swap
-  left a staging folder) and `lock_missing` (a Go app has `require` lines and
-  no `go.sum`; versions then come from `go.mod`).
+  left a staging folder), `lock_missing` (a Go app has `require` lines and
+  no `go.sum`; versions then come from `go.mod`) and `record_unreadable` (a
+  spec's `state.json` or `metrics.json` is a symlink, not a regular file or
+  over 1,000,000 bytes, so the update from names before 0.6 skipped it).
 - `specone context` (in `warnings`): `app_unknown` (the spec's `app` is not in
   `[[apps]]`), `file_over_budget` (a knowledge file is over
   `file_token_budget`), `module_paths_invalid` (a module file has no valid
