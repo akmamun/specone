@@ -181,6 +181,18 @@ class DoneGuardProofTest(GitProject):
         self.assertEqual(code, 1, payload)
         self.refusal(payload, "done_verify_missing")
 
+    def test_DONE_LEAN_AC02_done_refuses_green_run_after_later_failed_verify(self) -> None:
+        # DONE-LEAN-AC02: a passing green run at HEAD is no proof once a later
+        # verify run of the same test failed; done is refused.
+        root, head = self.committed(SPEC_TEST)
+        self.ready_for_done(root)
+        failed = {**proof_run("verify", SPEC_TEST, head), "matched": False, "exit_code": 1}
+        self.set_runs(root, [self.check_ok(head), proof_run("green", SPEC_TEST, head), failed])
+        code, payload = self.move(root, SPEC, "done")
+        self.assertEqual(code, 1, payload)
+        self.refusal(payload, "done_verify_missing")
+        self.assertNotEqual(read_state(root, SPEC)["state"], "done")
+
 
 class SkipProvenTest(GitProject):
     """DONE-LEAN-AC02: `testrun --phase verify --skip-proven` runs the test only when needed."""
@@ -239,6 +251,22 @@ class SkipProvenTest(GitProject):
                 self.assertEqual(len(recorded), len(runs) + 1, recorded)
                 self.assertEqual(recorded[-1]["phase"], "verify")
                 self.assertEqual(recorded[-1]["command_sha256"], sha(PASS))
+
+    def test_DONE_LEAN_AC02_skip_proven_runs_after_later_failed_verify(self) -> None:
+        # DONE-LEAN-AC02: a passing green run at HEAD followed by a failed verify
+        # run of the same test is no proof: the test runs and a verify run is
+        # recorded; no `skipped`.
+        root, head = self.committed(PASS)
+        failed = {**proof_run("verify", PASS, head), "matched": False, "exit_code": 1}
+        runs = [proof_run("green", PASS, head), failed]
+        self.verifying(root, runs)
+        code, payload = self.skip_proven(root)
+        self.assertEqual(code, 0, payload)
+        self.assertNotIn("skipped", payload)
+        recorded = read_state(root, SPEC)["runs"]
+        self.assertEqual(len(recorded), len(runs) + 1, recorded)
+        self.assertEqual(recorded[-1]["phase"], "verify")
+        self.assertEqual(recorded[-1]["command_sha256"], sha(PASS))
 
 
 class SkillTextProvenTest(unittest.TestCase):
