@@ -15,6 +15,7 @@ from typing import Any
 
 from specone_review import globs, specdoc
 from specone_review.diff import FileDiff, Hunk
+from specone_review.errors import ReviewError
 from specone_review.specone_cli import SPEC_ID_RE, SpeconeCli, SpeconeStateError
 
 SKIP_GLOBS = (
@@ -262,7 +263,19 @@ def _spec_glob(specs_path: str) -> str:
 def _read(tree: Path, rel: str | None) -> str | None:
     if rel is None or not (tree / rel).is_file():
         return None
-    return (tree / rel).read_text(encoding="utf-8")
+    return _read_text(tree / rel, rel)
+
+
+def _read_text(path: Path, rel: str) -> str:
+    """Returns the UTF-8 text of `path`; `rel` names it in the error.
+
+    Raises:
+        ReviewError: The file is not UTF-8 text (ACTION-HARDENING-AC02).
+    """
+    try:
+        return path.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        raise ReviewError(f"{rel} is not UTF-8 text") from None
 
 
 def _owners(
@@ -286,7 +299,7 @@ def _owners(
     spec_files: dict[str, str] = {}
     for path in sorted((head / specs_path).rglob("spec.md")):
         rel = path.relative_to(head).as_posix()
-        meta = specdoc.front_matter(path.read_text(encoding="utf-8"))
+        meta = specdoc.front_matter(_read_text(path, rel))
         spec_id = meta.get("id")
         if not isinstance(spec_id, str) or not spec_id:
             continue
