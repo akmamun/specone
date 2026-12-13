@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DONE-LEAN",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -151,6 +151,22 @@
       "output_tail": ", 'no_behavior_change': False, 'refusals': [], 'allowed': ['draft'], 'state': {'id': 'DEMO', 'state': 'done', 'lane': 'full', 'approval': None, 'blocked_from': None, 'question': None, 'runs': [{'phase': 'verify', 'command': 'make check', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': '356d6dadc38b43bccf0340367955e9f9a9ee329e', 'dirty': False, 'duration_s': 0.5, 'started_at': '2026-12-01T10:00:00Z', 'output_tail': '', 'move_index': 7}, {'phase': 'green', 'command': 'pytest -q', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': '356d6dadc38b43bccf0340367955e9f9a9ee329e', 'dirty': False, 'duration_s': 0.5, 'started_at': '2026-12-01T10:00:00Z', 'output_tail': '', 'move_index': 5, 'command_sha256': 'c3b206874e8a7a233c1954889847b7d584a619e7ae1a29c44cfa2f1b06214867'}, {'phase': 'green', 'command': 'pytest -q', 'cwd': '.', 'exit_code': 1, 'timed_out': False, 'matched': False, 'commit': '356d6dadc38b43bccf0340367955e9f9a9ee329e', 'dirty': True, 'duration_s': 0.5, 'started_at': '2026-12-01T10:00:00Z', 'output_tail': '', 'move_index': 5, 'command_sha256': 'c3b206874e8a7a233c1954889847b7d584a619e7ae1a29c44cfa2f1b06214867'}], 'history': [{'from': None, 'to': 'draft', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'draft', 'to': 'spec_review', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'spec_review', 'to': 'approved', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'approved', 'to': 'planned', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'planned', 'to': 'implementing', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'implementing', 'to': 'reviewing', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'reviewing', 'to': 'verifying', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'verifying', 'to': 'done', 'at': '2026-12-13T18:15:21Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}], 'knowledge': {'at': '2026-12-01T11:00:00Z', 'by': 'specone', 'summary': None, 'nothing_new': True, 'reason': 'test', 'move_index': 7}, 'last_review': {'commit': '356d6dadc38b43bccf0340367955e9f9a9ee329e', 'at': '2026-12-13T18:15:21Z'}}}\n\n======================================================================\nFAIL: test_DONE_LEAN_AC02_skip_proven_runs_after_later_dirty_failed_green (tests.test_done_lean.SkipProvenTest.test_DONE_LEAN_AC02_skip_proven_runs_after_later_dirty_failed_green)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_lean.py\", line 330, in test_DONE_LEAN_AC02_skip_proven_runs_after_later_dirty_failed_green\n    self.assert_ran(root, runs, payload)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_done_lean.py\", line 314, in assert_ran\n    self.assertNotIn(\"skipped\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'skipped' unexpectedly found in {'schema': 'specone.testrun/1', 'ok': True, 'id': 'DEMO', 'skipped': 'proven', 'proof': {'phase': 'green', 'command': '/opt/homebrew/opt/python@3.15/bin/python3.15 -c \"raise SystemExit(0)\"', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': 'e617b08905d38a88ba6f5ae2e6710ef7ef0351c7', 'dirty': False, 'duration_s': 0.5, 'started_at': '2026-12-01T10:00:00Z', 'output_tail': '', 'move_index': 5, 'command_sha256': '30f5d8887f8ff87b684174829883f477808397e0ff89c9fb1fcbea3ed219fd07'}}\n\n----------------------------------------------------------------------\nRan 15 tests in 8.515s\n\nFAILED (failures=2)\nFAILED: 1 of 100 modules failed (100 modules, 3240 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 15,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "df8b366c738bebf1ee174645765e46bc986993e8",
+      "dirty": false,
+      "duration_s": 117.413,
+      "started_at": "2026-12-13T18:19:19Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 100 modules, 3240 tests, 10 workers\n",
+      "move_index": 15,
+      "collection_error": false
     }
   ],
   "history": [
@@ -290,12 +306,21 @@
       "note": "review fixes dirty-later-failure-ignored, skip-proven-phase-usage-untested, proof-run-window-untested",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-13T18:21:17Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "0613f1f4eca0880fda3324610913a1b11d6ec57d",
   "last_review": {
-    "commit": "1c5cd44d0c73ac31a676669bf7e9d39c383e3a1c",
-    "at": "2026-12-13T18:13:23Z"
+    "commit": "df8b366c738bebf1ee174645765e46bc986993e8",
+    "at": "2026-12-13T18:22:05Z"
   },
   "previous_ac_hashes": {
     "DONE-LEAN-AC01": "ffcb17be1bea05f525ff2eda2e20dd89a15719872039087a748ae357e235da50",
