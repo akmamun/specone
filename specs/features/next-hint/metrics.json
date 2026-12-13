@@ -1,0 +1,44 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "NEXT-HINT",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "Claude Code 2.1.332 headless emits no prompt_suggestion message (4 captures), so NEXT-HINT-AC02's eval cannot measure the hint. Keep, change or drop AC02?",
+      "step": null,
+      "at": "2026-12-13T18:32:18Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC01 /specone: in portable copies vs INSTALL-ANY-TOOL-AC06",
+      "step": null,
+      "at": "2026-12-13T18:47:51Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC01 human step outside Claude Code",
+      "step": null,
+      "at": "2026-12-13T18:47:51Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: no next step",
+      "step": null,
+      "at": "2026-12-13T18:47:52Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 Then mixes three rules; builds on NEXT-ONE-STEP-AC03",
+      "step": null,
+      "at": "2026-12-13T18:47:52Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: no Glossary",
+      "step": null,
+      "at": "2026-12-13T18:47:52Z"
+    }
+  ],
+  "summary": null
+}

@@ -27,18 +27,30 @@ exact, unconditional text to type.
 - When a skill ends a reply, the system shall end it with one `Next:` line that
   holds only the exact text the user types next.
 
+## Glossary
+
+- **Portable copy**: a `specone-*` `SKILL.md` rendered for tools other than
+  Claude Code.
+- **Agent step / human step**: a step the agent does through a skill / a step
+  only the user can run (`cli_command` from `specone next`).
+- **Hint**: Claude Code's grey suggested next prompt in the input box.
+
 ## Acceptance criteria
 
 ### NEXT-HINT-AC01: The Next line is exact and unconditional
 
 - **Given** the user-facing skills and their portable copies
 - **When** a reply ends
-- **Then** each skill tells the agent to make the last line `Next: <text>`,
-  where `<text>` is exactly what the user types (a `/specone:...` command for
-  an agent step, `! <command>` for a human step), with no condition word
-  ("if", "first", "after") and nothing else on the line; any step the user
-  takes first (such as reading the ACs) is written above that line; a test
-  checks every copy
+- **Then** each skill tells the agent, building on NEXT-ONE-STEP-AC03:
+  - the last line is `Next: <text>`, the step `specone next` gives;
+  - `<text>` is exactly what the user types: the skill command for an agent
+    step (`/specone:<name> ...` in the plugin, `specone-<name> ...` in
+    portable copies, INSTALL-ANY-TOOL-AC06) or the human command (`! <command>`
+    in Claude Code, the bare command elsewhere);
+  - no condition word ("if", "first", "after") and nothing else on the line;
+  - any step the user takes first (such as reading the ACs) goes above that
+    line;
+  - a test checks every copy
 
 ## Constraints and non-goals
 
@@ -55,3 +67,5 @@ exact, unconditional text to type.
   after a test where the hint did not match).
 - 2026-12-14: Reopened (owner): AC02 (hint-rate eval) dropped; headless Claude Code
   2.1.332 sends no `prompt_suggestion` message (docs/proposals/2026-12-14-hint-eval.md).
+- 2026-12-14: Spec review applied: portable command form, human step outside
+  Claude Code, line taken from `specone next`, Glossary.
