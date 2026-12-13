@@ -24,6 +24,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
+from specone.secrets import mask_local_paths
 from tests.eval_kinds import runner_kinds
 from tests.flow_support import (
     ac_ids,
@@ -333,9 +334,13 @@ class CliAC01Test(VerifyCase):
         code, payload = self.verify(FAIL)
         self.assertEqual((code, payload["ok"]), (1, False))
         runs = self.state()["runs"]
+        # CLI-HARDENING-AC08: the stored command has local paths masked.
         self.assertEqual(
             [(r["phase"], r["command"], r["exit_code"]) for r in runs],
-            [("verify", PASS, 0), ("verify", FAIL, 3)],
+            [
+                ("verify", mask_local_paths(PASS, self.root), 0),
+                ("verify", mask_local_paths(FAIL, self.root), 3),
+            ],
         )
         self.assertIn("never used", runs[1]["output_tail"])
 
@@ -621,7 +626,8 @@ class CliAC03Test(VerifyCase):
         self.build()
         self.verify(FAIL)
         run = self.state()["runs"][-1]
-        self.assertEqual(run["command"], FAIL)
+        # CLI-HARDENING-AC08: the stored command has local paths masked.
+        self.assertEqual(run["command"], mask_local_paths(FAIL, self.root))
         self.assertEqual(run["exit_code"], 3)
         self.assertIn("never used", run["output_tail"])
 
@@ -678,7 +684,8 @@ class CliAC03Test(VerifyCase):
                     "verify failed: lint",
                 )
                 green = self.ok("testrun", SPEC, "--phase", "green")
-                self.assertEqual(green["run"]["command"], PASS)
+                # CLI-HARDENING-AC08: the stored command has local paths masked.
+                self.assertEqual(green["run"]["command"], mask_local_paths(PASS, self.root))
                 note = "verify fix lint, no behavior change"
                 payload = self.ok(
                     "state", "set", SPEC, target, "--by", "specone", "--force", "--note", note

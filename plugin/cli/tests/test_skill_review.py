@@ -475,8 +475,14 @@ class ScopeAC01Test(ReviewCase):
         code, payload = self.scope("--base=--all")
         self.assertEqual(code, 1, payload)
         self.assertIn("is not a commit or branch", payload["error"])
+        # CLI-HARDENING-AC02: a runs item that is not an object is a clean error
+        # (exit 1 naming state.json), not a skipped record.
+        write_state(self.root, SPEC, state="reviewing", runs=["not a run"])
+        code, payload = self.scope()
+        self.assertEqual(code, 1, payload)
+        self.assertIn(spec_rel(SPEC, "state.json"), payload["error"])
+        self.assertNotIn("internal error", payload["error"])
         runs = [
-            "not a run",
             {"phase": "green", "commit": self.main},
             {"phase": "red", "commit": None},
             {"phase": "red", "commit": "--output=x"},

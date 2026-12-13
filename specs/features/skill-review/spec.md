@@ -107,3 +107,4 @@ stops the spec, is in CLI-FINDINGS.
 - 2026-12-05: Changed by owner approval of `docs/proposals/2026-12-05-fewer-agent-calls.md` items 1 and 4 (D0047): AC01 one reviewer for both lenses in the quick lane, second pass for its blockers and majors; reviewers get the `--role review` context.
 - 2026-12-07: Amended by NO-BEHAVIOR-CHANGE (D0051 item 4): AC04's no-behavior fix leaves `implementing` with `--no-behavior-change --note`, not `--force`.
 - 2026-12-07: Changed by HUMAN-ONLY (owner-approved, D0051 item 5): AC04: findings not fixed stay open (no `findings accept --by specone`); AC05: the owner runs `findings waive` with their own reason.
+- 2026-12-13: CLI-HARDENING-AC02 makes a non-object history or runs item a clean error (exit 1 naming the file); AC text unchanged.
