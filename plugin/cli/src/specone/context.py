@@ -1447,6 +1447,8 @@ def run_next(args: argparse.Namespace, project: Project) -> Result:
         )
     elif args.id is not None:
         spec = find_spec(project, args.id)
+        # A metrics.json or state.json nested too deeply is a clean error (CLI-HARDENING-AC02).
+        migrate(project, write=False, specs=[spec])
         data = next_for_spec(project, spec, load_state(project, cast(str, spec.id)))
     else:
         data = next_for_project(project)
