@@ -1,17 +1,17 @@
 ---
 id: NEXT-HINT
-title: The Next line is the exact text to type, and the hint rate is measured
+title: The Next line is the exact text to type
 status: draft
 owner: akmamun
 app: cli
-code: [plugin/skills/, evals/]
+code: [plugin/skills/]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [NEXT-ONE-STEP, INIT-SUGGEST]
 last_reviewed: 2026-12-12
 ---
 
-# The Next line is the exact text to type, and the hint rate is measured
+# The Next line is the exact text to type
 
 ## Purpose
 
@@ -20,15 +20,12 @@ box. specone ends each reply with a `Next:` line so that hint is specone's next
 step. A real two-turn test on 2026-12-12 showed the hint "show me the spec"
 instead: the reply said "read the AC first, then run the command" and the
 `Next:` line began with "if you approve". This change makes the `Next:` line the
-exact, unconditional text to type, and measures how often Claude Code's hint
-matches it.
+exact, unconditional text to type.
 
 ## Requirements
 
 - When a skill ends a reply, the system shall end it with one `Next:` line that
   holds only the exact text the user types next.
-- When the hint eval runs, the system shall report how often Claude Code's hint
-  matches that text.
 
 ## Acceptance criteria
 
@@ -43,24 +40,18 @@ matches it.
   takes first (such as reading the ACs) is written above that line; a test
   checks every copy
 
-### NEXT-HINT-AC02: The hint rate is measured
-
-- **Given** an eval in `evals/hint/` with a fixture project at three points (a
-  spec waiting for approval, a spec ready to build, nothing in progress)
-- **When** `make eval-hint RUNS=10` runs (headless Claude Code, two turns,
-  prompt suggestions on, a cost cap per run)
-- **Then** it writes a report with, per point, how many runs gave a hint equal
-  to the `Next:` text (or starting with it), the hints seen, and the total cost
-
 ## Constraints and non-goals
 
-- The eval calls a paid model: it runs only on request, never in CI, and stops
-  at its cost cap.
 - Claude Code decides the hint; this change can raise the match rate but not
-  guarantee it. The report says so.
+  guarantee it.
+- Non-goal: measuring the hint rate. Claude Code 2.1.332 sends no
+  `prompt_suggestion` message headless, so an eval has nothing to count
+  (docs/proposals/2026-12-14-hint-eval.md).
 - No new dependency.
 
 ## History
 
 - 2026-12-12: Created (owner: "make sure ... suggestion auto hint in prompt";
   after a test where the hint did not match).
+- 2026-12-14: Reopened (owner): AC02 (hint-rate eval) dropped; headless Claude Code
+  2.1.332 sends no `prompt_suggestion` message (docs/proposals/2026-12-14-hint-eval.md).
