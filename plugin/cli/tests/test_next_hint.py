@@ -37,9 +37,15 @@ class NextHintTest(unittest.TestCase):
     def test_NEXT_HINT_AC01_text_is_exactly_what_the_user_types(self) -> None:
         # NEXT-HINT-AC01: <text> is exactly what the user types, a /specone:... command
         # for an agent step and `! <command>` for a human step.
+        # Plugin copies name a `/specone:<name>` command; portable copies (other tools,
+        # INSTALL-ANY-TOOL-AC06) name the rendered form `specone-<name>` and no plugin command.
         for name, rule in self.rules().items():
             self.assertRegex(rule, r"(?i)exactly what the user types", name)
-            self.assertIn("`/specone:", rule, name)
+            if name.startswith("plugin/"):
+                self.assertRegex(rule, r"`/specone:(<name>|[a-z][a-z-]*)", name)
+            else:
+                self.assertRegex(rule, r"`specone-(<name>|[a-z][a-z-]*)", name)
+                self.assertNotIn("/specone:", rule, name)
             self.assertIn("`! <command>`", rule, name)
             self.assertNotIn("else what you do next", rule, name)
 
