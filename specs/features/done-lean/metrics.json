@@ -1,0 +1,15 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "DONE-LEAN",
+  "entries": [
+    {
+      "kind": "tokens",
+      "value": 73574,
+      "step": "plan",
+      "at": "2026-12-13T17:22:44Z",
+      "agents": null
+    }
+  ],
+  "summary": null
+}
