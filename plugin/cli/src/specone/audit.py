@@ -81,8 +81,9 @@ class Query:
     """One package version to check.
 
     Attributes:
-        ecosystem: The OSV ecosystem (`PyPI` or `npm`).
-        name: The package name (PEP 503 normalized for PyPI).
+        ecosystem: The OSV ecosystem (`PyPI`, `npm` or `Go`).
+        name: The package name (PEP 503 normalized for PyPI; the module path
+            for Go).
         version: The resolved version.
     """
 
@@ -839,8 +840,20 @@ def _error_result(errors: Sequence[FieldError]) -> Result:
     return Result(SCHEMA, _payload(0, [], [], None, errors), 1, "\n".join(lines))
 
 
-def _text(data: dict[str, Any]) -> str:
-    """Builds the text report."""
+def _indirect_checked(detection: Detection) -> bool:
+    """Tells whether a Go `// indirect` module was queried (GO-AUDIT-AC01)."""
+    return any(
+        dep.ecosystem == "go"
+        and dep.group == "indirect"
+        and dep.resolved is not None
+        and registry_version(dep.resolved)
+        for app in detection.apps
+        for dep in app.dependencies
+    )
+
+
+def _text(data: dict[str, Any], direct_only: bool) -> str:
+    """Builds the text report; `direct_only` adds the direct-dependencies line."""
     lines = [
         f"{a['severity']['level']} {a['package']} {a['version']} {a['id']} "
         f"fixed: {', '.join(a['fixed']) or 'none'}"
@@ -858,7 +871,8 @@ def _text(data: dict[str, Any]) -> str:
     lines.append(
         f"checked {data['checked']} dependency version(s), {len(data['advisories'])} advisory(ies)"
     )
-    lines.append("checked direct dependencies only")
+    if direct_only:
+        lines.append("checked direct dependencies only")
     if data["checked"]:
         lines.append(
             f"sent {data['checked']} package name(s) and version(s) to api.osv.dev "
@@ -938,4 +952,4 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             "waived": sum(1 for r in results if "suppressions" in r),
         }
     data = _payload(len(queries), advisories, not_checkable, detection, (), report_info)
-    return Result(SCHEMA, data, 0, _text(data))
+    return Result(SCHEMA, data, 0, _text(data, not _indirect_checked(detection)))

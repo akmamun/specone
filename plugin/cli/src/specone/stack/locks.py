@@ -1,7 +1,9 @@
 """Lockfile readers (spec: CLI-STACK-AC02, AC03).
 
 Each reader returns `{name: version}` for the packages in a lockfile and
-raises `ValueError` (or a subclass) on input it cannot read.
+raises `ValueError` (or a subclass) on input it cannot read, except
+`read_go_sum` (spec: GO-AUDIT-AC01), which returns a set of `(module,
+version)` pairs and never raises: lines it cannot read are skipped.
 """
 
 from __future__ import annotations

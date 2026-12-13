@@ -295,7 +295,7 @@ def detect_app(root: Path, ref: AppRef, files: frozenset[str]) -> AppStack:
 
     Returns:
         The app's stack with its warnings in the order manifest_invalid,
-        runtime_missing, runtime_conflict, no_test_command,
+        lock_missing, runtime_missing, runtime_conflict, no_test_command,
         ui_test_runner_missing.
     """
     detected = (

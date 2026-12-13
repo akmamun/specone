@@ -93,62 +93,77 @@ def safe_token(value: str) -> bool:
     return len(value) <= TOKEN_MAX and TOKEN_RE.fullmatch(value) is not None
 
 
-def requires(text: str) -> list[tuple[str, str, int, bool]]:
-    """Reads the `require` lines of `go.mod` (GO-AUDIT-AC01).
+def _odd(app: AppFiles, verb: str, number: int) -> None:
+    """Records a `require` or `replace` line that cannot be read (GO-AUDIT-AC02).
 
     Args:
+        app: The app's files; the line is recorded as invalid.
+        verb: `require` or `replace`.
+        number: The 1-based line; the value itself is never echoed.
+    """
+    reason = "has an odd shape or characters outside a module path"
+    app.fail(GO_MOD, f"{verb} on line {number} {reason}")
+
+
+def requires(app: AppFiles, text: str) -> list[tuple[str, str, int, bool]]:
+    """Reads the `require` lines of `go.mod` (GO-AUDIT-AC01, AC02).
+
+    Args:
+        app: The app's files; an odd line is recorded as invalid.
         text: The `go.mod` text.
 
     Returns:
         `(module, version, line, indirect)` per require, versions as written,
         the first one per module; lines with an odd shape or unsafe token
-        are skipped.
+        are skipped with a warning.
     """
     found: dict[str, tuple[str, str, int, bool]] = {}
     for verb, args, comment, number in statements(text):
-        if verb != "require" or len(args) != 2:
+        if verb != "require":
             continue
-        module, version = (arg.strip('"`') for arg in args)
-        if safe_token(module) and safe_token(version) and module not in found:
+        module, version = [arg.strip('"`') for arg in args] if len(args) == 2 else ["", ""]
+        if not (safe_token(module) and safe_token(version)):
+            _odd(app, verb, number)
+        elif module not in found:
             indirect = comment.split(";", 1)[0].strip() == "indirect"
             found[module] = (module, version, number, indirect)
     return list(found.values())
 
 
-def replacements(text: str) -> dict[tuple[str, str | None], tuple[str, str] | None]:
+def replacements(app: AppFiles, text: str) -> dict[tuple[str, str | None], tuple[str, str] | None]:
     """Reads the `replace` lines of `go.mod` (GO-AUDIT-AC01, AC02).
 
     Args:
+        app: The app's files; an odd line is recorded as invalid.
         text: The `go.mod` text.
 
     Returns:
         `(module, version or None)` mapped to the replacement `(module,
         version)`, or None for a local path (no version). Lines with an odd
-        shape or unsafe token are skipped.
+        shape or unsafe token are skipped with a warning.
     """
     found: dict[tuple[str, str | None], tuple[str, str] | None] = {}
-    for verb, args, _comment, _number in statements(text):
-        if verb != "replace" or "=>" not in args:
+    for verb, args, _comment, number in statements(text):
+        if verb != "replace":
             continue
-        cut = args.index("=>")
+        cut = args.index("=>") if "=>" in args else 0
         left = [arg.strip('"`') for arg in args[:cut]]
         right = [arg.strip('"`') for arg in args[cut + 1 :]]
-        if not 1 <= len(left) <= 2 or not 1 <= len(right) <= 2:
-            continue
-        if not all(safe_token(arg) for arg in left):
+        shaped = 1 <= len(left) <= 2 and 1 <= len(right) <= 2
+        local = len(right) == 1
+        if not shaped or not all(safe_token(arg) for arg in left + ([] if local else right)):
+            _odd(app, verb, number)
             continue
         key = (left[0], left[1] if len(left) == 2 else None)
-        if len(right) == 1:
-            found.setdefault(key, None)
-        elif safe_token(right[0]) and safe_token(right[1]):
-            found.setdefault(key, (right[0], right[1]))
+        found.setdefault(key, None if local else (right[0], right[1]))
     return found
 
 
-def go_dependencies(text: str, sums: set[tuple[str, str]]) -> list[Dependency]:
+def go_dependencies(app: AppFiles, text: str, sums: set[tuple[str, str]]) -> list[Dependency]:
     """Builds the Go dependencies from `go.mod` and go.sum (GO-AUDIT-AC01, AC02).
 
     Args:
+        app: The app's files; odd `require` and `replace` lines are recorded.
         text: The `go.mod` text.
         sums: The `(module, version)` pairs of go.sum (empty without one).
 
@@ -156,9 +171,9 @@ def go_dependencies(text: str, sums: set[tuple[str, str]]) -> list[Dependency]:
         One dependency per require; a replaced module is the replacement,
         a local replacement has no resolved version.
     """
-    replaced = replacements(text)
+    replaced = replacements(app, text)
     dependencies: list[Dependency] = []
-    for module, version, line, indirect in requires(text):
+    for module, version, line, indirect in requires(app, text):
         key = (module, version) if (module, version) in replaced else (module, None)
         name: str = module
         resolved: str | None = version
@@ -229,7 +244,8 @@ def detect_go(root: Path, ref: AppRef, files: frozenset[str]) -> EcosystemResult
         value, line = found["go"]
         candidates = (RuntimeValue("go", value, GO_MOD, line, is_exact(value)),)
     sum_text = app.read(GO_SUM)
-    dependencies = go_dependencies(text, read_go_sum(sum_text or "")) if text is not None else []
+    sums = read_go_sum(sum_text or "")
+    dependencies = go_dependencies(app, text, sums) if text is not None else []
     warnings = [invalid_warning(ref.name, f, r) for f, r in app.invalid]
     if dependencies and not app.has(GO_SUM):
         warnings.append(
