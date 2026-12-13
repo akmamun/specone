@@ -211,7 +211,8 @@ def _test_command_line(change: dict[str, Any]) -> str:
     return f"{app}: {change['action']} test = {command!r} in .specone/config.toml"
 
 
-_TABLE_RE = re.compile(r"^\s*\[")
+# A real table header line, so an array line that starts with `[` is not one (CLI-HARDENING-AC07).
+_TABLE_RE = re.compile(r"^\s*\[\[?[A-Za-z0-9_.\"' -]+\]\]?\s*(#.*)?$")
 _APPS_RE = re.compile(r"^\s*\[\[\s*apps\s*\]\]\s*(#.*)?$")
 _NAME_RE = re.compile(r"^\s*name\s*=\s*(.+?)\s*$")
 _TEST_RE = re.compile(r"^\s*test\s*=")
@@ -236,8 +237,10 @@ def set_test_command(
         (new text, action `set`/`replaced`/`kept`, previous command or None).
 
     Raises:
-        SpeconeError: When no `[[apps]]` table has that name (exit 1).
+        SpeconeError: When no `[[apps]]` table has that name, or the new text
+            does not parse as TOML (exit 1, CLI-HARDENING-AC07).
     """
+    newline = "\r\n" if "\r\n" in text else "\n"
     lines = text.splitlines()
     starts = [i for i, line in enumerate(lines) if _APPS_RE.match(line)]
     for start in starts:
@@ -254,10 +257,12 @@ def set_test_command(
             if not replace or lines[found] == line:
                 return text, "kept" if not replace else "replaced", previous
             lines[found] = line
-            return "\n".join(lines) + "\n", "replaced", previous
-        last = max(i for i in range(start, end) if lines[i].strip())
+            return _checked(lines, newline), "replaced", previous
+        # After the last key line, not after a comment (CLI-HARDENING-AC07).
+        keys = [i for i in range(start, end) if lines[i].strip()]
+        last = max(i for i in keys if not lines[i].lstrip().startswith("#"))
         lines.insert(last + 1, line)
-        return "\n".join(lines) + "\n", "set", None
+        return _checked(lines, newline), "set", None
     known = []
     for start in starts:
         for i in range(start + 1, len(lines)):
@@ -268,6 +273,22 @@ def set_test_command(
                 known.append(str(_toml_value(match.group(1))))
     known_text = ", ".join(known) or "none"
     raise SpeconeError(f"unknown app: {app}; known apps: {known_text}")
+
+
+def _checked(lines: list[str], newline: str) -> str:
+    """Joins the config lines and checks the result still parses as TOML (CLI-HARDENING-AC07).
+
+    Raises:
+        SpeconeError: When it does not parse; nothing is written (exit 1).
+    """
+    text = newline.join(lines) + newline
+    try:
+        tomllib.loads(text)
+    except tomllib.TOMLDecodeError as exc:
+        raise SpeconeError(
+            f"{CONFIG_PATH}: setting the test line would break the TOML ({exc}); add it by hand"
+        ) from exc
+    return text
 
 
 def _toml_value(raw: str) -> str | None:
