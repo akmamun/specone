@@ -1,14 +1,14 @@
 ---
 id: FIX-BATCH
 title: Three small bugs from real use
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/tools.py, plugin/cli/src/specone/knowledge.py]
+code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/tools.py, plugin/cli/src/specone/knowledge.py, docs/cli-json.md, docs/schemas/init-1.schema.json, plugin/cli/src/specone/init.py, specs/features/cli-findings/spec.md, specs/features/cli-knowledge/spec.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-FINDINGS, INSTALL-ANY-TOOL, CLI-KNOWLEDGE]
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-13
 ---
 
 # Three small bugs from real use
@@ -114,3 +114,4 @@ copied skills, so every command showed twice. And a finished spec failed
 - 2026-12-13: Spec review applied: exact lens source and error form (AC01),
   observable AC02 outcomes, deleted-file case (AC03), amended ACs named,
   Glossary and non-goals.
+- 2026-12-13: Done (full lane); change note changes/2026-12-13-fix-batch.md.
