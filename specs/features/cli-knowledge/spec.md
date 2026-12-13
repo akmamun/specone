@@ -79,3 +79,5 @@ Agents must not invent facts, and the same problem must get the same solution (o
 - 2026-12-02: Added for the owner plan 2026-12-02 (PROGRESS sections C.3 and C.5, recheck round 2): AC05, the plan's `reuse:` lines cite real code and every code task says `reuse:` or `new pattern:`.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS sections C.3, C.4 and C.5, recheck round 3): AC02 masks secret values and refuses a record while a source is missing; AC03 counts only a record since the last move into `verifying` and refuses done on a missing source; AC05 the plan guard refuses an unchecked plan (`plan_unchecked`).
 - 2026-12-02: ACs approved by the product owner (akmamun): "approve CLI-KNOWLEDGE and accept follow-up recommendations".
+- 2026-12-13: Amended by FIX-BATCH: for specs in `done` or `cancelled`, a
+  missing `reuse:` citation is the warning `plan_source_stale`.
