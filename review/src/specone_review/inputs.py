@@ -16,6 +16,7 @@ from typing import Literal, cast
 
 from specone_review.errors import InputError, ReviewError
 from specone_review.findings import Severity
+from specone_review.workspace import head_file
 
 MAX_CONFIG_BYTES = 1_000_000
 
@@ -95,8 +96,7 @@ def config_specs_dir(root: Path) -> str | None:
     if (
         folder.is_symlink()
         or path.is_symlink()
-        or not path.is_file()
-        or not path.resolve().is_relative_to(root.resolve())
+        or head_file(root, ".specone/config.toml") is None
         or path.stat().st_size > MAX_CONFIG_BYTES
     ):
         return None
