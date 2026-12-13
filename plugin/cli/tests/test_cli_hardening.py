@@ -276,6 +276,49 @@ class DamagedFilesAC02Test(HardeningCase):
                     self.assert_clean_error(code, output, self.SARIF)
                     self.assertEqual(snapshot(root), before)
 
+    def test_CLI_HARDENING_AC02_falsy_non_object_waiver_or_acceptance(self) -> None:
+        # CLI-HARDENING-AC02: a waiver or acceptance that is not an object is
+        # refused even when it is falsy ([], "", 0, false).
+        commands = (
+            ["findings", "waive", SPEC, "F1", "--by", "anna", "--reason", "ok"],
+            ["findings", "accept", SPEC, "F1", "--by", "anna"],
+        )
+        falsy: tuple[Any, ...] = ([], "", 0, False)
+        for field in ("waiver", "acceptance"):
+            for value in falsy:
+                for argv in commands:
+                    with self.subTest(field=field, value=value, command=argv[1]):
+                        root = self.project({self.SARIF: self.sarif_with({field: value})})
+                        write_state(root, SPEC, state="reviewing")
+                        before = snapshot(root)
+                        code, output = self.cli(root, *argv)
+                        self.assert_clean_error(code, output, self.SARIF)
+                        self.assertEqual(snapshot(root), before)
+
+    def test_CLI_HARDENING_AC02_state_get_reports_refused_metrics(self) -> None:
+        # CLI-HARDENING-AC02: `state get` reports a damaged or refused
+        # metrics.json (exit 1 naming it) instead of hiding it.
+        bad: list[Any] = [5]
+        cases: dict[str, str | None] = {
+            "not-object": metrics_doc(SPEC, bad),
+            "oversize": metrics_doc(SPEC, []).replace("{", "{" + " " * OVER, 1),
+        }
+        if os.name != "nt":
+            cases["symlink"] = None
+        for name, text in cases.items():
+            with self.subTest(case=name):
+                root = self.project()
+                write_state(root, SPEC)
+                path = root / self.METRICS
+                if text is None:
+                    real = self.tmp() / "metrics.json"
+                    real.write_text(metrics_doc(SPEC, []), encoding="utf-8")
+                    path.symlink_to(real)
+                else:
+                    path.write_text(text, encoding="utf-8")
+                code, output = self.cli(root, "state", "get", SPEC)
+                self.assert_clean_error(code, output, self.METRICS)
+
     def test_CLI_HARDENING_AC02_deep_nesting_in_init_and_next(self) -> None:
         # CLI-HARDENING-AC02: init and next on a metrics.json or state.json
         # nested deeper than Python can parse give the same clean error.
@@ -312,6 +355,18 @@ class FiniteNumbersAC03Test(HardeningCase):
                 code, output = self.cli(root, "metrics", "record", SPEC)
                 self.assert_clean_error(code, output, self.METRICS)
                 self.assert_no_inf_nan(output)
+                self.assertEqual(snapshot(root), before)
+
+    def test_CLI_HARDENING_AC03_record_refuses_bad_agents_value(self) -> None:
+        # CLI-HARDENING-AC03: a tokens `agents` value that is not a whole
+        # number of 0 or more up to 10^15: `metrics record` exits 1 naming the file.
+        for raw in (-1, 1.5, "3", True, 10**15 + 1, 2e15):
+            with self.subTest(agents=raw):
+                doc = metrics_doc(SPEC, [tokens(10, None, agents=raw)])
+                root = self.project({self.METRICS: doc})
+                before = snapshot(root)
+                code, output = self.cli(root, "metrics", "record", SPEC)
+                self.assert_clean_error(code, output, self.METRICS)
                 self.assertEqual(snapshot(root), before)
 
     def test_CLI_HARDENING_AC03_summary_lists_bad_values_unreadable(self) -> None:
@@ -372,6 +427,20 @@ def fifo_feeder(path: Path, data: bytes) -> Iterator[None]:
         thread.join(timeout=5)
 
 
+@contextlib.contextmanager
+def without_attr(obj: object, name: str) -> Iterator[None]:
+    """Removes `obj.name` for the block and puts it back after."""
+    missing = object()
+    old = getattr(obj, name, missing)
+    if old is not missing:
+        delattr(obj, name)
+    try:
+        yield
+    finally:
+        if old is not missing:
+            setattr(obj, name, old)
+
+
 class BoundedReadsAC04Test(HardeningCase):
     """CLI-HARDENING-AC04: bounded reads of input and specone files."""
 
@@ -417,6 +486,36 @@ class BoundedReadsAC04Test(HardeningCase):
             code, output = self.findings_add(root, "-")
         self.assertNotIn("internal error", output)
         self.assertEqual(code, 1, output)
+
+    def test_CLI_HARDENING_AC04_stdin_multibyte_over_the_limit_refused(self) -> None:
+        # CLI-HARDENING-AC04: the stdin limit counts bytes: multi-byte text of
+        # fewer than 1,000,000 characters but more than 1,000,000 bytes is refused.
+        root = self.project()
+        text = "é" * (LIMIT // 2 + 1)
+        self.assertLess(len(text), LIMIT)
+        self.assertGreater(len(text.encode("utf-8")), LIMIT)
+        with mock.patch("sys.stdin", io.StringIO(text)):
+            code, output = self.findings_add(root, "-")
+        self.assertNotIn("internal error", output)
+        self.assertEqual(code, 1, output)
+        self.assertIn(f"larger than {LIMIT} bytes", output)
+
+    @POSIX_ONLY
+    def test_CLI_HARDENING_AC04_read_bounded_refuses_symlink_without_nofollow(self) -> None:
+        # CLI-HARDENING-AC04: a symlink is refused even on a system without
+        # O_NOFOLLOW (the flag is removed from `os` for this test).
+        from specone import secrets
+
+        base = self.tmp()
+        real = base / "real.json"
+        real.write_text("[]", encoding="utf-8")
+        link = base / "link.json"
+        link.symlink_to(real)
+        with without_attr(os, "O_NOFOLLOW"):
+            self.assertFalse(hasattr(os, "O_NOFOLLOW"))
+            with self.assertRaises(OSError, msg="read_bounded followed a symlink"):
+                secrets.read_bounded(link, LIMIT)
+        self.assertEqual(secrets.read_bounded(real, LIMIT), b"[]")
 
     @POSIX_ONLY
     def test_CLI_HARDENING_AC04_audit_input_symlink_oversize(self) -> None:
@@ -517,6 +616,51 @@ class MapFillAC04Test(FillProject):
         self.assertIn(b"src/b.py", after)
         self.assertNotIn(b"\n", after.replace(b"\r\n", b""), "map --fill wrote LF line ends")
 
+    @POSIX_ONLY
+    def test_CLI_HARDENING_AC04_map_fill_refuses_symlink_or_oversize_spec(self) -> None:
+        # CLI-HARDENING-AC04: `map --fill` exits 1 naming a symlinked or
+        # oversize spec.md, and leaves it unchanged. Spec discovery skips a
+        # symlinked spec.md, so the link is swapped in after discovery, just
+        # before `fill` reads the file.
+        from specone import map as map_module
+        from specone import state as state_module
+        from tests.test_trace import spec_file
+
+        for case in ("symlink", "oversize"):
+            with self.subTest(case=case):
+                root = self.branch_project()
+                spec = root / spec_file("DEMO")
+                text = spec.read_text(encoding="utf-8")
+                real = Path(self.enterContext(tempfile.TemporaryDirectory())) / "spec.md"
+                real.write_text(text, encoding="utf-8")
+
+                def swap(
+                    *args: Any,
+                    _spec: Path = spec,
+                    _real: Path = real,
+                    _load: Any = state_module.load_state,
+                ) -> Any:
+                    _spec.unlink()
+                    _spec.symlink_to(_real)
+                    return _load(*args)
+
+                patch: contextlib.AbstractContextManager[Any]
+                if case == "symlink":
+                    patch = mock.patch.object(map_module, "load_state", swap)
+                    watched = real
+                else:
+                    spec.write_text(text + "\n<!--" + "x" * OVER + "-->\n", encoding="utf-8")
+                    patch = contextlib.nullcontext()
+                    watched = spec
+                before = watched.read_bytes()
+                with contextlib.chdir(root), patch:
+                    code, out, err = run_cli(["map", "--fill", "DEMO", "--json"])
+                output = out + err
+                self.assertNotIn("internal error", output)
+                self.assertEqual(code, 1, output)
+                self.assertIn(spec_file("DEMO"), output)
+                self.assertEqual(watched.read_bytes(), before, "spec.md was changed")
+
 
 # --- CLI-HARDENING-AC05 ---------------------------------------------------
 
@@ -545,6 +689,27 @@ class OneLineValuesAC05Test(HardeningCase):
                     before = snapshot(root)
                     argv = ["new", "PWRESET"] + [x for pair in args.items() for x in pair]
                     code, output = self.cli(root, *argv)
+                    self.assertEqual(code, 2, output)
+                    self.assertEqual(snapshot(root), before, "a file was written")
+
+    def test_CLI_HARDENING_AC05_owner_or_app_ending_with_or_being_a_break(self) -> None:
+        # CLI-HARDENING-AC05: an owner or app that ends with, or is only, a
+        # line break exits 2 and writes no file (no trimming hides it).
+        for char in BREAKS:
+            for flag, value in (
+                ("--owner", f"anna{char}"),
+                ("--owner", char),
+                ("--app", f"web{char}"),
+                ("--app", char),
+            ):
+                with self.subTest(flag=flag, value=repr(value)):
+                    root = self.new_root()
+                    args = {"--title": "A title", "--owner": "anna", "--app": "web"}
+                    args[flag] = value
+                    before = snapshot(root)
+                    argv = ["new", "PWRESET"] + [x for pair in args.items() for x in pair]
+                    code, output = self.cli(root, *argv)
+                    self.assertNotIn("internal error", output)
                     self.assertEqual(code, 2, output)
                     self.assertEqual(snapshot(root), before, "a file was written")
 
@@ -671,6 +836,41 @@ class ConfigTestLineAC07Test(StackTestCase):
         self.assertEqual(apps[0]["groups"], [["a", "b"], ["c"]])
         self.assertNotIn("test", apps[1])
 
+    def test_CLI_HARDENING_AC07_quoted_key_header_after_app_table(self) -> None:
+        # CLI-HARDENING-AC07: a `[tool."a/b"]` header after the app table ends
+        # it; the test line goes after the app's last key.
+        import tomllib
+
+        config = (
+            '[[apps]]\nname = "api"\npath = "api"\n\n[tool."a/b"]\nx = 1\n\n'
+            '[[apps]]\nname = "web"\npath = "web"\n'
+        )
+        code, payload, after = self.set_test(config)
+        self.assertEqual(code, 0, payload)
+        expected = config.replace('path = "api"\n', 'path = "api"\ntest = "python -m pytest"\n', 1)
+        self.assertEqual(after.decode("utf-8"), expected)
+        data = tomllib.loads(expected)
+        self.assertEqual(data["tool"]["a/b"], {"x": 1})
+
+    def test_CLI_HARDENING_AC07_one_element_array_line(self) -> None:
+        # CLI-HARDENING-AC07: a multi-line array with a line `["c"]` does not
+        # end the table; the test line goes after the app's last key.
+        import tomllib
+
+        config = (
+            '[[apps]]\nname = "api"\npath = "api"\ngroups = [\n["c"]\n]\n\n'
+            '[[apps]]\nname = "web"\npath = "web"\n'
+        )
+        code, payload, after = self.set_test(config)
+        expected = config.replace(
+            'groups = [\n["c"]\n]\n', 'groups = [\n["c"]\n]\ntest = "python -m pytest"\n', 1
+        )
+        self.assertEqual(after.decode("utf-8"), expected)
+        self.assertEqual(code, 0, payload)
+        apps = tomllib.loads(expected)["apps"]
+        self.assertEqual(apps[0]["groups"], [["c"]])
+        self.assertNotIn("test", apps[1])
+
     def test_CLI_HARDENING_AC07_crlf_line_ends_kept(self) -> None:
         # CLI-HARDENING-AC07: CRLF line ends are kept.
         import tomllib
@@ -747,6 +947,82 @@ class MaskPathsAC08Test(HardeningCase):
         tail = run["output_tail"]
         self.assertIn("<project>/ZZZ", tail)
         self.assertNotIn(str(root)[size // 2 :] + "/", tail)
+
+
+class MaskLocalPathsAC08Test(unittest.TestCase):
+    """CLI-HARDENING-AC08: `secrets.mask_local_paths` on strings (every OS)."""
+
+    ROOT = "/work/proj"
+    HOME = "/nohome/user"
+
+    def mask(self, text: str, root: str | None = None) -> str:
+        """Masks `text` with the root `root` (default ROOT) and a patched home."""
+        from specone import secrets
+
+        with mock.patch.object(Path, "home", return_value=Path(self.HOME)):
+            return secrets.mask_local_paths(text, Path(root or self.ROOT))
+
+    def test_CLI_HARDENING_AC08_path_after_non_path_characters_masked(self) -> None:
+        # CLI-HARDENING-AC08: a root path right after `/`, `file://`, `-I`,
+        # `-L`, `@` and other non-path characters is masked.
+        root = self.ROOT
+        cases = {
+            f"//{root}/a.py": "//<project>/a.py",
+            f"file://{root}/a.py": "file://<project>/a.py",
+            f"-I{root}/include": "-I<project>/include",
+            f"-L{root}/lib": "-L<project>/lib",
+            f"user@{root}/a.py": "user@<project>/a.py",
+            f"--out={root}/x": "--out=<project>/x",
+            f"at {root}:12": "at <project>:12",
+            f'("{root}/a.py")': '("<project>/a.py")',
+            f"'{root}'": "'<project>'",
+            f"{root},{root}/b": "<project>,<project>/b",
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(self.mask(text), expected)
+
+    def test_CLI_HARDENING_AC08_longer_path_ending_with_root_not_masked(self) -> None:
+        # CLI-HARDENING-AC08: only a whole path prefix matches: a longer path
+        # that only ends with the root text, or `<root>2`, is kept.
+        root = self.ROOT
+        for text in (f"/srv{root}/a.py", f"/srv/x{root}", f"{root}2/a.py", f"{root}.old"):
+            with self.subTest(text=text):
+                self.assertEqual(self.mask(text), text)
+
+    def test_CLI_HARDENING_AC08_windows_escaped_and_mixed_forms(self) -> None:
+        # CLI-HARDENING-AC08: a Windows root is masked in its `\\`-escaped form
+        # (as in JSON output) and with mixed `\` and `/` separators.
+        root = "C:\\Users\\a\\proj"
+        cases = {
+            "C:\\Users\\a\\proj\\src\\a.py": "<project>\\src\\a.py",
+            "C:\\\\Users\\\\a\\\\proj\\\\src\\\\a.py": "<project>\\\\src\\\\a.py",
+            '{"file": "C:\\\\Users\\\\a\\\\proj"}': '{"file": "<project>"}',
+            "C:\\Users\\a/proj/src/a.py": "<project>/src/a.py",
+            "C:/Users/a/proj/src/a.py": "<project>/src/a.py",
+            "C:/Users\\a\\proj\\src": "<project>\\src",
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(self.mask(text, root), expected)
+        for text in ("C:\\Users\\a\\proj2\\x", "C:\\\\Users\\\\a\\\\proj2"):
+            with self.subTest(text=text):
+                self.assertEqual(self.mask(text, root), text)
+
+    def test_CLI_HARDENING_AC08_home_masked_after_non_path_characters(self) -> None:
+        # CLI-HARDENING-AC08: the home folder becomes `~` after the root, with
+        # the same boundaries.
+        home = self.HOME
+        cases = {
+            f"file://{home}/x": "file://~/x",
+            f"-I{home}/inc": "-I~/inc",
+            f"{home}/work/proj/a": "~/work/proj/a",
+            f"{home}2/x": f"{home}2/x",
+            f"/srv{home}/x": f"/srv{home}/x",
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(self.mask(text), expected)
 
 
 # --- CLI-HARDENING-AC10 ---------------------------------------------------
@@ -828,6 +1104,23 @@ class GoVersionAC11Test(StackTestCase):
                 self.assertIn("line 3", text)
                 if value:
                     self.assertNotIn(value, text)
+
+    def test_CLI_HARDENING_AC11_go_line_without_or_with_several_values(self) -> None:
+        # CLI-HARDENING-AC11: a `go` line with no value or with several values
+        # is dropped with a manifest_invalid warning naming the line.
+        for name, line in {"no-value": "go", "several": "go 1.22 1.23"}.items():
+            with self.subTest(case=name), temp_dir() as tmp:
+                go_mod = f"module example.com/tags\n\n{line}\n"
+                root = write_files(tmp / "proj", {"go.mod": go_mod, "tags.go": "package tags\n"})
+                payload = self.detect_ok(root)
+                app = next(a for a in payload["apps"] if a["path"] == ".")
+                runtime = app["runtime"]
+                self.assertIsNone(runtime and runtime.get("value"), app)
+                warnings = [w for w in payload["warnings"] if w["code"] == "manifest_invalid"]
+                self.assertTrue(warnings, f"no manifest_invalid warning: {payload['warnings']}")
+                text = json.dumps(warnings)
+                self.assertIn("go.mod", text)
+                self.assertIn("line 3", text)
 
     def test_CLI_HARDENING_AC11_good_go_value_kept(self) -> None:
         # CLI-HARDENING-AC11: a valid value is kept without a warning.
