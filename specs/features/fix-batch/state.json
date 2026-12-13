@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -306,6 +306,24 @@
       "at": "2026-12-13T17:03:20Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-13T17:03:34Z",
+      "by": "specone",
+      "note": "plan revised: tasks 2.3, 2.4 for the AC02 spec-sync fix",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-13T17:04:11Z",
+      "by": "specone",
+      "note": "start (spec sync fix, tasks 2.3 and 2.4)",
       "rework": false,
       "forced": false
     }

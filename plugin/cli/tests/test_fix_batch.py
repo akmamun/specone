@@ -302,6 +302,25 @@ class PluginProvidesSkillsAC02Test(ToolsTestCase):
             self.assertIs(data.get("promptSuggestionEnabled"), True, data)
             self.assertEqual(data.get("enabledPlugins"), PLUGIN_SETTINGS["enabledPlugins"])
 
+    def test_FIX_BATCH_AC02_tools_claude_alone_skips_other_recorded_tools(self) -> None:
+        # FIX-BATCH-AC02 (amended 2026-12-13): with `--tools claude` alone and the
+        # plugin enabled, no skills of other recorded tools (codex) are placed or
+        # re-checked; claude is not recorded and the warning still shows.
+        with temp_dir() as tmp:
+            root = self.project(tmp)
+            self.init_ok(root, "--tools", "codex")
+            self.assertEqual(self.recorded(root), ["codex"])
+            deleted = root / ".agents" / "skills" / "specone-spec" / "SKILL.md"
+            self.assertTrue(deleted.is_file())
+            deleted.unlink()
+            payload = self.init_ok(root, "--tools", "claude")
+            self.assertFalse(deleted.exists(), "codex skill re-placed by --tools claude")
+            codex_items = [i for i in payload["tools"] if i.get("tool") == "codex"]
+            self.assertEqual(codex_items, [], "codex skills re-checked by --tools claude")
+            self.assert_no_claude_skills(root, payload)
+            self.assert_plugin_warning(payload)
+            self.assertEqual(self.recorded(root), ["codex"])
+
 
 # FIX-BATCH-AC03: old plan citations do not fail finished specs.
 def _ac03_history(final: str) -> list[dict[str, Any]]:
