@@ -8,34 +8,55 @@ A new session must be able to continue from this file alone. Read
 in [archive/PROGRESS-history-2026-12.md](archive/PROGRESS-history-2026-12.md);
 read it only when you need the reason behind an old choice.
 
-## Current state (2026-12-11)
+## Current state (2026-12-13)
 
-- **Release:** v0.20.0 (branch `release/v0.20.0`; tag the merge commit on
-  `main` after it merges, RELEASE-GUARD checks it). Latest tagged stable
-  release before it: v0.19.0 (2026-12-11). Releases are 0.x stable
-  releases (D0053, D0054); no PyPI (D0049); installs come from the
+- **Release:** v0.21.0 (branch `batch/v021` -> `release/v0.21.0`; tag the
+  merge commit on `main` after it merges, RELEASE-GUARD checks it). Latest
+  tagged stable release before it: v0.20.0 (2026-12-12). Releases are 0.x
+  stable releases (D0053, D0054); no PyPI (D0049); installs come from the
   self-hosted GitHub marketplace only.
-- **Phase:** the stable 0.x line (phases of `docs/ROADMAP.md`, see the
-  archive for each phase's record). New work is fixes and owner-requested
-  improvements only (the owner asked for the v0.20.0 items).
+- **Phase:** the stable 0.x line. New work is fixes and owner-requested
+  improvements only.
+- **v0.21.0 contents:** RUN-HASH, CI-HYGIENE, METRICS-BASELINE,
+  IMPLEMENTER-WORDING, SKILL-WORDING, MINORS-CLEANUP, REPLAN-GUARD, Go
+  support (GO-STACK, GO-AUDIT), and the final-audit fixes CLI-HARDENING and
+  ACTION-HARDENING; docs and skills name Go; prompt suggestions are
+  best-effort.
 - **v0.20.0 contents:** TEST-FAST, NEXT-ONE-STEP, PATTERN-PATHS, SKILL-TRIM,
   INIT-SUGGEST, APPROVE-NO-ID, plus CI checking this repo's own specs (#84) and
   leaner context data (#85).
-- **v0.19.0 contents:** fixes from the second pilots (pilot report
-  `docs/research/pilot-backend-2026-12-10.md`): STALE-MAIN and
-  HUMAN-NEXT-STEP (#81), MAKE-RELEASE (`make release VERSION=X.Y.Z`),
-  DOCS-MATCH-CLI (CI checks CLI flags and codes against
-  `docs/cli-json.md`) and FRICTION-FIXES.
-- **v0.18.0 contents:** SWAP-ROLLBACK-FAIL, INIT-DEFAULT-QUIET,
-  FINDING-SAME-AS, FAST-START, SPEC-PR-SYNC and APPROVE-PR (shipped as
-  `specone approve <ID> --pr <n>`; `approval import` was replaced before
-  release), `fix/<id-lower>` build branches (`specone branch`), on-demand
-  skill parts, leaner evals.
-- **In flight:** the v0.20.0 release (merge and tag); Go support specs
-  (GO-STACK, GO-AUDIT) drafted for v0.21.0.
-- **Feature freeze (owner, 2026-12-10):** the next work is fixes and
-  evidence from real use only, no new features. Accepted decisions and
-  approved ACs are frozen (D0034); propose changes in `docs/proposals/`.
+- **In flight:** merging PRs #88 (ACTION-IO), #89 (docs state), #90 (v0.21
+  specs) and the `batch/v021` branch; then `make release VERSION=0.21.0`.
+- **Feature freeze (owner, 2026-12-10):** fixes and evidence from real use
+  only. Accepted decisions and approved ACs are frozen (D0034).
+
+## v0.21.0 decisions (2026-12-12/13)
+
+- Older specs amended by this batch keep their AC text and get a History
+  line (owner): CLI-WORKFLOW, VERIFY-CHECK, CLI-WINDOWS, CLI-METRICS,
+  SKILL-IMPLEMENT, SKILL-DONE, SKILL-SPEC-REVIEW, CLI-TRACE (`**/*_test.go`,
+  `Test` boundary), CI-HYGIENE (fail closed), IMPLEMENTER-WORDING (replan
+  guard).
+- Replan guard: sensitive files (`.specone/`, `.github/`, `.claude/`,
+  `.agents/`, the spec's own folder, Makefile, AGENTS.md, CLAUDE.md,
+  package and lock files, test files), once per file, cap of three,
+  recorded in `design.md` `## Auto-replans`.
+- Go: go.mod read as text, Go never run; OSV queried with versions as
+  written (checked live: with or without `v`, `+incompatible`).
+- CI fails closed (os-tests run unless `changes` says docs only).
+- Stored run output masks the project root and home folder; the owner
+  scrubs the existing committed `state.json` files once.
+
+## v0.21.0 follow-ups
+
+- Owner: scrub `/Users/...` paths from committed `state.json` (as PR #87).
+- ACTION-IO AC03 Windows-path wording after PR #88 merges.
+- Minor open findings: GO-STACK F8 (Go signatures match any output, by
+  design), F10 (CLI-TRACE History, done but not seen by the CLI).
+- D0030 names a results file that never existed (frozen decision; note only).
+- `make setup` fails in a worktree whose `.venv` is a symlink (venv cannot be
+  re-created); install with `.venv/bin/pip install --require-hashes -r
+  requirements-dev.txt`.
 
 ## Open follow-ups
 

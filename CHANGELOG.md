@@ -64,6 +64,24 @@ The detailed log of how 0.1.0 was built is in
   checks a file inside the head tree; no behavior change (MINORS-CLEANUP).
 
 ### Fixed
+- `specone audit --sarif` refuses a spec's files, the specs folder, `.git/`
+  and `.specone/` (except `.specone/reports/`), so an audit report cannot
+  overwrite `review.sarif` (CLI-HARDENING).
+- Damaged `metrics.json`, `state.json` or `review.sarif` give a clean error
+  naming the file instead of `internal error`; no `Infinity` or `NaN` is
+  written (CLI-HARDENING).
+- Every read of a user-named or specone-owned file is bounded and refuses a
+  symlink on every OS; stdin is limited in bytes; `map --fill` keeps CRLF
+  (CLI-HARDENING).
+- `specone new` refuses line breaks in the title, owner and app; duplicate
+  spec IDs are refused by state-changing commands (CLI-HARDENING).
+- `stack detect --test-command` writes the line in the app's table and keeps
+  the config valid TOML (CLI-HARDENING).
+- Stored test runs mask the project root and home folder (CLI-HARDENING).
+- CI runs the macOS and Windows tests unless the change check says docs
+  only; the test fixture copies only tracked files (CLI-HARDENING).
+- The review Action ignores a symlinked `.specone` folder or config, and a
+  non-UTF-8 spec or config gives a one-line error (ACTION-HARDENING).
 
 - **A Go build failure is not a valid red run.** `[build failed]`,
   `[setup failed]` or no tests found is a collection error; a `--- FAIL:`,
