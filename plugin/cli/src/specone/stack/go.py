@@ -1,29 +1,65 @@
-"""Go detection: version, toolchain, module and commands (spec: GO-STACK-AC01).
+"""Go detection: version, toolchain, module, dependencies and commands.
 
-`go.mod` is read as text; Go itself is never run.
+Specs: GO-STACK-AC01 (version, toolchain, module, commands) and GO-AUDIT
+(dependencies from `require` and `replace`, versions from go.sum).
+`go.mod` and `go.sum` are read as text; Go itself is never run.
 """
 
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from pathlib import Path
 
 from specone.stack.apps import AppRef
-from specone.stack.files import AppFiles
+from specone.stack.files import AppFiles, root_rel
+from specone.stack.locks import read_go_sum
 from specone.stack.model import (
     Commands,
+    Dependency,
     EcosystemResult,
     RuntimeValue,
+    StackWarning,
     invalid_warning,
     is_exact,
 )
 
 GO_MOD = "go.mod"
+GO_SUM = "go.sum"
 GO_TEST = "go test ./..."
 GO_VET = "go vet ./..."
 GO_TEST_FILES = ("**/*_test.go",)
 TOKEN_MAX = 300
 TOKEN_RE = re.compile(r"[A-Za-z0-9.\-_~/+]+")
+# Verbs whose `verb (` opens a block of one statement per line.
+BLOCK_VERBS = ("module", "require", "replace", "exclude")
+
+
+def statements(text: str) -> Iterator[tuple[str, list[str], str, int]]:
+    """Splits `go.mod` into statements, with blocks opened up.
+
+    Args:
+        text: The `go.mod` text.
+
+    Yields:
+        The verb, its arguments, the `//` comment after them (`""` when
+        none) and the 1-based line. A line inside a `require (`, `replace (`,
+        `exclude (` or `module (` block gets the block's verb.
+    """
+    block: str | None = None
+    for number, line in enumerate(text.splitlines(), start=1):
+        code, _, comment = line.partition("//")
+        words = code.split()
+        if block is not None:
+            if words == [")"]:
+                block = None
+            elif words:
+                yield block, words, comment.strip(), number
+            continue
+        if len(words) == 2 and words[0] in BLOCK_VERBS and words[1] == "(":
+            block = words[0]
+        elif words:
+            yield words[0], words[1:], comment.strip(), number
 
 
 def directives(text: str) -> dict[str, tuple[str, int]]:
@@ -35,22 +71,13 @@ def directives(text: str) -> dict[str, tuple[str, int]]:
     Returns:
         Directive name mapped to its value (quotes and `//` comments removed)
         and 1-based line; the first one wins. A `module (` block gives the
-        path on the next line that holds one.
+        path on the next line that holds one; lines inside `require`,
+        `replace` and `exclude` blocks are never directives.
     """
     found: dict[str, tuple[str, int]] = {}
-    block = False
-    for number, line in enumerate(text.splitlines(), start=1):
-        words = line.split("//", 1)[0].split()
-        if block:
-            if words == [")"]:
-                block = False
-            elif len(words) == 1:
-                found.setdefault("module", (words[0].strip('"`'), number))
-            continue
-        if words == ["module", "("]:
-            block = True
-        elif len(words) == 2 and words[0] in ("module", "go", "toolchain"):
-            found.setdefault(words[0], (words[1].strip('"`'), number))
+    for verb, args, _comment, number in statements(text):
+        if verb in ("module", "go", "toolchain") and len(args) == 1:
+            found.setdefault(verb, (args[0].strip('"`'), number))
     return found
 
 
@@ -64,6 +91,96 @@ def safe_token(value: str) -> bool:
         True when it uses only module-path characters and is at most 300 long.
     """
     return len(value) <= TOKEN_MAX and TOKEN_RE.fullmatch(value) is not None
+
+
+def requires(text: str) -> list[tuple[str, str, int, bool]]:
+    """Reads the `require` lines of `go.mod` (GO-AUDIT-AC01).
+
+    Args:
+        text: The `go.mod` text.
+
+    Returns:
+        `(module, version, line, indirect)` per require, versions as written,
+        the first one per module; lines with an odd shape or unsafe token
+        are skipped.
+    """
+    found: dict[str, tuple[str, str, int, bool]] = {}
+    for verb, args, comment, number in statements(text):
+        if verb != "require" or len(args) != 2:
+            continue
+        module, version = (arg.strip('"`') for arg in args)
+        if safe_token(module) and safe_token(version) and module not in found:
+            indirect = comment.split(";", 1)[0].strip() == "indirect"
+            found[module] = (module, version, number, indirect)
+    return list(found.values())
+
+
+def replacements(text: str) -> dict[tuple[str, str | None], tuple[str, str] | None]:
+    """Reads the `replace` lines of `go.mod` (GO-AUDIT-AC01, AC02).
+
+    Args:
+        text: The `go.mod` text.
+
+    Returns:
+        `(module, version or None)` mapped to the replacement `(module,
+        version)`, or None for a local path (no version). Lines with an odd
+        shape or unsafe token are skipped.
+    """
+    found: dict[tuple[str, str | None], tuple[str, str] | None] = {}
+    for verb, args, _comment, _number in statements(text):
+        if verb != "replace" or "=>" not in args:
+            continue
+        cut = args.index("=>")
+        left = [arg.strip('"`') for arg in args[:cut]]
+        right = [arg.strip('"`') for arg in args[cut + 1 :]]
+        if not 1 <= len(left) <= 2 or not 1 <= len(right) <= 2:
+            continue
+        if not all(safe_token(arg) for arg in left):
+            continue
+        key = (left[0], left[1] if len(left) == 2 else None)
+        if len(right) == 1:
+            found.setdefault(key, None)
+        elif safe_token(right[0]) and safe_token(right[1]):
+            found.setdefault(key, (right[0], right[1]))
+    return found
+
+
+def go_dependencies(text: str, sums: set[tuple[str, str]]) -> list[Dependency]:
+    """Builds the Go dependencies from `go.mod` and go.sum (GO-AUDIT-AC01, AC02).
+
+    Args:
+        text: The `go.mod` text.
+        sums: The `(module, version)` pairs of go.sum (empty without one).
+
+    Returns:
+        One dependency per require; a replaced module is the replacement,
+        a local replacement has no resolved version.
+    """
+    replaced = replacements(text)
+    dependencies: list[Dependency] = []
+    for module, version, line, indirect in requires(text):
+        key = (module, version) if (module, version) in replaced else (module, None)
+        name: str = module
+        resolved: str | None = version
+        if key in replaced:
+            target = replaced[key]
+            name, resolved = target if target is not None else (module, None)
+        resolved_from = None
+        if resolved is not None:
+            resolved_from = GO_SUM if (name, resolved) in sums else GO_MOD
+        dependencies.append(
+            Dependency(
+                name=name,
+                ecosystem="go",
+                group="indirect" if indirect else "main",
+                constraint=version,
+                resolved=resolved,
+                source=GO_MOD,
+                line=line,
+                resolved_from=resolved_from,
+            )
+        )
+    return dependencies
 
 
 def _token(app: AppFiles, found: dict[str, tuple[str, int]], name: str) -> str | None:
@@ -87,7 +204,7 @@ def _token(app: AppFiles, found: dict[str, tuple[str, int]], name: str) -> str |
 
 
 def detect_go(root: Path, ref: AppRef, files: frozenset[str]) -> EcosystemResult:
-    """Detects the Go version, toolchain, module path and commands.
+    """Detects the Go version, toolchain, module path, dependencies and commands.
 
     Args:
         root: The project root.
@@ -95,7 +212,8 @@ def detect_go(root: Path, ref: AppRef, files: frozenset[str]) -> EcosystemResult
         files: The project's files.
 
     Returns:
-        What was found; `present` is False when there is no go.mod.
+        What was found; `present` is False when there is no go.mod. Requires
+        without a go.sum give a `lock_missing` warning (GO-AUDIT-AC02).
     """
     app = AppFiles(root, ref.name, ref.path, files)
     if GO_MOD not in app.names:
@@ -110,12 +228,25 @@ def detect_go(root: Path, ref: AppRef, files: frozenset[str]) -> EcosystemResult
     if "go" in found:
         value, line = found["go"]
         candidates = (RuntimeValue("go", value, GO_MOD, line, is_exact(value)),)
+    sum_text = app.read(GO_SUM)
+    dependencies = go_dependencies(text, read_go_sum(sum_text or "")) if text is not None else []
+    warnings = [invalid_warning(ref.name, f, r) for f, r in app.invalid]
+    if dependencies and not app.has(GO_SUM):
+        warnings.append(
+            StackWarning(
+                "lock_missing",
+                ref.name,
+                (root_rel(ref.path, GO_MOD),),
+                f"no go.sum for {ref.name}; Go versions are read from go.mod",
+            )
+        )
     return EcosystemResult(
         ecosystem="go",
         present=True,
         candidates=candidates,
+        dependencies=tuple(dependencies),
         commands=Commands(test=GO_TEST, lint=GO_VET),
-        warnings=tuple(invalid_warning(ref.name, f, r) for f, r in app.invalid),
+        warnings=tuple(warnings),
         module=module,
         toolchain=toolchain,
         test_files=GO_TEST_FILES,
