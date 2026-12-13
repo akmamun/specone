@@ -732,14 +732,10 @@ def verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]
     Returns:
         One short text per missing item; empty when verify passed.
     """
-    start = entered_at(state, "verifying")
     runs = [
         item
-        for item in state.get("runs", [])
-        if item.get("phase") == "verify"
-        and isinstance(item.get("move_index"), int)
-        and item["move_index"] >= start
-        and item.get("dirty") is not True  # D0051 A2: uncommitted feature files
+        for item in verify_runs(state)
+        if item.get("dirty") is not True  # D0051 A2: uncommitted feature files
     ]
     check = app_check(project, spec)
     if check is not None:
@@ -817,7 +813,8 @@ def test_proven(project: Project, spec: Spec, state: StateData) -> dict[str, Any
 
     A green run of this implementing round or a verify run since entering
     `verifying` counts when it passed, was recorded with every feature file
-    committed (`dirty` false) and only runtime files changed since its commit.
+    committed (`dirty` false) and only runtime files changed since its commit,
+    and no later green or verify run of the same command failed.
 
     Args:
         project: The project.
@@ -831,22 +828,17 @@ def test_proven(project: Project, spec: Spec, state: StateData) -> dict[str, Any
     head = secrets.git_text(project.root, "rev-parse", "--verify", "-q", "HEAD")
     if not own or not head:
         return None
-    start = entered_at(state, "verifying")
-    verifies = [
+    counted = [*green_runs(state), *verify_runs(state)]
+    runs = [
         item
         for item in state.get("runs", [])
-        if isinstance(item, dict)
-        and item.get("phase") == "verify"
-        and isinstance(item.get("move_index"), int)
-        and item["move_index"] >= start
+        if any(item is run for run in counted) and same_command(item, *own[0])
     ]
+    failed = [index for index, item in enumerate(runs) if not item.get("matched")]
     proofs = [
         item
-        for item in [*green_runs(state), *verifies]
-        if item.get("matched")
-        and item.get("dirty") is False
-        and same_command(item, *own[0])
-        and unchanged_since(project, spec, item.get("commit"), head)
+        for item in runs[failed[-1] + 1 if failed else 0 :]
+        if item.get("dirty") is False and unchanged_since(project, spec, item.get("commit"), head)
     ]
     return proofs[-1] if proofs else None
 
@@ -1108,6 +1100,26 @@ def green_runs(state: StateData) -> list[dict[str, Any]]:
         and isinstance(item.get("move_index"), int)
         and item["move_index"] >= start
         and item.get("dirty") is not True
+    ]
+
+
+def verify_runs(state: StateData) -> list[dict[str, Any]]:
+    """Lists the verify runs since the spec last entered `verifying`.
+
+    Args:
+        state: The spec's state data.
+
+    Returns:
+        The runs, oldest first.
+    """
+    start = entered_at(state, "verifying")
+    return [
+        item
+        for item in state.get("runs", [])
+        if isinstance(item, dict)
+        and item.get("phase") == "verify"
+        and isinstance(item.get("move_index"), int)
+        and item["move_index"] >= start
     ]
 
 
