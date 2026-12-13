@@ -381,7 +381,8 @@ Rules:
    reads each app's real folders and follows the framework's standard
    layout (Django: folders with `apps.py`; other Python: packages of the
    main package; Node: `app/` or `src/app/` route folders, else
-   `src/features/`, else `src/`) to write one module file per module, with
+   `src/features/`, else `src/`; Go: one module per Go package folder) to
+   write one module file per module, with
    `paths` and the `source` file that proves it. `specone context` loads a
    module file only when its `paths` overlap the spec's `code` or `tests`.
 

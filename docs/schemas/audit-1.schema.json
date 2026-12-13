@@ -37,7 +37,8 @@
           "ecosystem": {
             "enum": [
               "PyPI",
-              "npm"
+              "npm",
+              "Go"
             ]
           },
           "version": {
@@ -156,7 +157,8 @@
           "ecosystem": {
             "enum": [
               "python",
-              "node"
+              "node",
+              "go"
             ]
           },
           "constraint": {
@@ -295,7 +297,8 @@
           "ecosystem": {
             "enum": [
               "PyPI",
-              "npm"
+              "npm",
+              "Go"
             ]
           },
           "version": {

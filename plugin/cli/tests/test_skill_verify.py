@@ -24,8 +24,18 @@ import unittest
 from pathlib import Path
 from typing import Any
 
+from specone.secrets import mask_local_paths
 from tests.eval_kinds import runner_kinds
-from tests.flow_support import ac_ids, design_md, json_out, portable_skill_text, spec_md, spec_rel
+from tests.flow_support import (
+    ac_ids,
+    design_md,
+    json_out,
+    parts_text,
+    portable_skill_text,
+    spec_md,
+    spec_rel,
+    with_parts,
+)
 from tests.support import POSIX_ONLY, PY, make_project
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import section
@@ -53,19 +63,20 @@ UNSUPPORTED_KEYS = {"base_unchanged", "summary_max_words", "uncommitted", "read_
 VERIFY_SEEDS = ("todo-important-drift", "todo-important-lint-error", "todo-important-partial")
 VERIFY_CALL = '`specone testrun <ID> --phase verify --cmd "<command>" --json`'
 VALIDATE_CALL = "`specone validate <ID> --require-tests --json`"
+# SKILL-WORDING-AC02: a note with a `<placeholder>` goes on stdin, in the `(stdin: ...)` form.
 FAILED_CALL = (
-    '`specone state set <ID> implementing --by specone --note "verify failed: <check>[, <check>]"'
-    " --json`"
+    "`specone state set <ID> implementing --by specone --note - --json`"
+    " (stdin: verify failed: <check>[, <check>])"
 )
 SYNC_CALL = (
-    "`specone state set <ID> implementing --by specone"
-    ' --note "spec sync: <AC ID or file:line>" --json`'
+    "`specone state set <ID> implementing --by specone --note - --json`"
+    " (stdin: spec sync: <AC ID or file:line>)"
 )
 GREEN_CALL = "`specone testrun <ID> --phase green --json`"
 # NO-BEHAVIOR-CHANGE-AC05 amends SKILL-VERIFY-AC03: the fix leaves with the flag, not --force.
 FORCE_CALL = (
-    '`specone state set <ID> <next> --by specone --no-behavior-change --note "verify fix <check>,'
-    ' no behavior change" --json`'
+    "`specone state set <ID> <next> --by specone --no-behavior-change --note - --json`"
+    " (stdin: verify fix <check>, no behavior change)"
 )
 QUESTION_CALL = "`specone metrics add <ID> --question - --step verify --json` (stdin: <text>)"
 BLOCKED_CALL = "`specone state set <ID> blocked --question - --json` (stdin: <text>)"
@@ -85,7 +96,7 @@ def read(path: Path) -> str:
     Returns:
         Its text.
     """
-    return path.read_text(encoding="utf-8")
+    return with_parts(path)
 
 
 def steps() -> str:
@@ -94,7 +105,7 @@ def steps() -> str:
     Returns:
         The normalized section text.
     """
-    return normalize(section(read(SKILL), "Steps"))
+    return normalize(section(read(SKILL), "Steps") + "\n" + parts_text(SKILL))
 
 
 def failure() -> str:
@@ -103,7 +114,7 @@ def failure() -> str:
     Returns:
         The normalized section text.
     """
-    return normalize(section(read(SKILL), "When a check fails"))
+    return normalize(section(parts_text(SKILL), "When a check fails"))
 
 
 def scenarios() -> dict[str, dict[str, Any]]:
@@ -323,9 +334,13 @@ class CliAC01Test(VerifyCase):
         code, payload = self.verify(FAIL)
         self.assertEqual((code, payload["ok"]), (1, False))
         runs = self.state()["runs"]
+        # CLI-HARDENING-AC08: the stored command has local paths masked.
         self.assertEqual(
             [(r["phase"], r["command"], r["exit_code"]) for r in runs],
-            [("verify", PASS, 0), ("verify", FAIL, 3)],
+            [
+                ("verify", mask_local_paths(PASS, self.root), 0),
+                ("verify", mask_local_paths(FAIL, self.root), 3),
+            ],
         )
         self.assertIn("never used", runs[1]["output_tail"])
 
@@ -399,7 +414,7 @@ class SkillTextAC01Test(unittest.TestCase):
             "the skill `specone-<name>`.",
             flat,
         )
-        copy = read(PORTABLE / "SKILL.md")
+        copy = (PORTABLE / "SKILL.md").read_text(encoding="utf-8")
         self.assertEqual(copy, portable_skill_text("verify"))
 
     def test_SKILL_VERIFY_AC01_skill_runs_checks_through_cli_only(self) -> None:
@@ -430,7 +445,8 @@ class SkillTextAC01Test(unittest.TestCase):
         # and the CLI-STACK-AC07 fix, runs no other check, records nothing.
         text = steps()
         for needle in (
-            "Both are null: verify fails at once",
+            # SKILL-WORDING-AC03: "Both are null" became the two named commands.
+            "verify fails at once",
             "`[[apps]].test`",
             TEST_FIX_CALL,
             "Run no other check",
@@ -510,7 +526,7 @@ class SkillTextCheckTest(unittest.TestCase):
     def test_VERIFY_CHECK_AC02_portable_copy_has_check_branch(self) -> None:
         # VERIFY-CHECK-AC02: the placed portable copy equals the generated text
         # and carries the check branch.
-        copy = read(PORTABLE / "SKILL.md")
+        copy = (PORTABLE / "SKILL.md").read_text(encoding="utf-8")
         self.assertEqual(copy, portable_skill_text("verify"))
         self.assertIn(CHECK_CALL, normalize(copy))
 
@@ -610,7 +626,8 @@ class CliAC03Test(VerifyCase):
         self.build()
         self.verify(FAIL)
         run = self.state()["runs"][-1]
-        self.assertEqual(run["command"], FAIL)
+        # CLI-HARDENING-AC08: the stored command has local paths masked.
+        self.assertEqual(run["command"], mask_local_paths(FAIL, self.root))
         self.assertEqual(run["exit_code"], 3)
         self.assertIn("never used", run["output_tail"])
 
@@ -667,7 +684,8 @@ class CliAC03Test(VerifyCase):
                     "verify failed: lint",
                 )
                 green = self.ok("testrun", SPEC, "--phase", "green")
-                self.assertEqual(green["run"]["command"], PASS)
+                # CLI-HARDENING-AC08: the stored command has local paths masked.
+                self.assertEqual(green["run"]["command"], mask_local_paths(PASS, self.root))
                 note = "verify fix lint, no behavior change"
                 payload = self.ok(
                     "state", "set", SPEC, target, "--by", "specone", "--force", "--note", note
@@ -685,7 +703,8 @@ class CliAC03Test(VerifyCase):
         for check in ("lint", "typecheck"):
             note = f"verify fix {check}, no behavior change"
             self.assertRegex(note, pattern)
-        self.assertIn('--note "verify fix <check>, no behavior change"', normalize(read(SKILL)))
+        # SKILL-WORDING-AC02: the note goes on stdin.
+        self.assertIn("(stdin: verify fix <check>, no behavior change)", steps())
 
     def test_SKILL_VERIFY_AC03_blocked_return_needs_note(self) -> None:
         # SKILL-VERIFY-AC03 (P14-20): leaving blocked without --note exits 2;

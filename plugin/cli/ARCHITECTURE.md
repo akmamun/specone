@@ -41,7 +41,7 @@ flowchart TD
 | `upgrade.py` | `migrate`: renames the names from before 0.6 (`po_review`, `po_finding`) in spec `state.json` and `metrics.json` files; used by `init` (writes) and `next` (detects) | CLI-INIT |
 | `context.py` | `specone context` (module files by glob overlap in `apps` mode), `specone next`, `specone handoff` | CLI-CONTEXT |
 | `status.py` | `specone status` (rows: waiting for the user first, then by ID; PLUGIN-BASE-AC04) | CLI-WORKFLOW |
-| `metrics.py` | `specone metrics add|record` | CLI-METRICS |
+| `metrics.py` | `specone metrics add|record|summary`; `summary` gives medians per lane across `done` specs and writes nothing | CLI-METRICS, METRICS-BASELINE |
 | `workflow.py` | `specone new|lane|testrun`; plan, red-green and done guards | CLI-WORKFLOW |
 | `branch.py` | `specone branch <ID>`: the spec's build branch, `feat/<id-lower>` or `fix/<id-lower>` (after a `fix:` note), reusing an existing branch of that kind, else an older `specone/<id-lower>` branch; switches with `git switch` (`-c` new, `-C` when already merged) and lists the uncommitted paths it carried; `spec_branches()` is used by `findings scope` and `map --fill` | CLI-WORKFLOW |
 | `approve.py` | `specone approve [--pr N]`, AC hashes, `use_approve`/`approval_stale` guards, late-state check | CLI-APPROVE, APPROVE-PR |
@@ -52,7 +52,7 @@ flowchart TD
 | `state.py` | State file, transition table, lock, atomic write, `apply_move`, `specone state` | CLI-STATE |
 | `tools.py` | Tool table and `init --tools`: plan, link or copy the portable `specone-*` skills, `unchanged`/`update`/`conflict` (no `register`) | INSTALL-ANY-TOOL, SKILL-UPGRADE |
 | `modules.py` | Module detection for app-based knowledge: framework layouts on the walker's file list, no file opened (D0036) | CLI-INIT |
-| `stack/` | `specone stack detect` (package; inside: cmd > stackmd > detect > python, node > locks > apps > files > model) | CLI-STACK |
+| `stack/` | `specone stack detect` (package; inside: cmd > stackmd > detect > python, node, go > locks > apps > files > model) | CLI-STACK |
 | `trace.py` | Test discovery, AC mentions, `specone trace`, trace checks for validate; `compile_glob` and `globs_overlap` | CLI-TRACE |
 | `adopt.py` | `specone adopt`: Spec Kit scenarios and Superpowers plan tasks to stable AC IDs in `.specone/adopted.json`, one generated spec each in `specs_dir` (see "ADOPT" below). Imports `state`, `spec`, `secrets`, `frontmatter`; nothing imports it | ADOPT |
 | `superpowers.py` | `specone superpowers hook|newest`: the plugin's `PostToolUse` hook (plan filter, project root from the plan's path, adopt in process, `additionalContext` text capped at 9,000 characters, always exit 0) and `newest` (the newest plan in `docs/superpowers/plans/`; see "HOST-SUPERPOWERS" below). Imports `adopt`, `project` | HOST-SUPERPOWERS |
@@ -322,7 +322,7 @@ never imported or run; CLI-TRACE-AC05). Either:
 ```python
 DEFAULT_TEST_GLOBS: tuple[str, ...] = ("**/test_*.py", "**/*_test.py", "**/tests/**/*.py",
     "**/*.test.js", "**/*.test.ts", "**/*.test.jsx", "**/*.test.tsx",
-    "**/*.spec.js", "**/*.spec.ts", "**/*.spec.jsx", "**/*.spec.tsx")
+    "**/*.spec.js", "**/*.spec.ts", "**/*.spec.jsx", "**/*.spec.tsx", "**/*_test.go")
 MAX_TEST_FILE_BYTES = 1024 * 1024
 AC_REF_RE = re.compile(
     r"(?<![A-Za-z0-9])([A-Z][A-Z0-9]*(?:[-_][A-Z][A-Z0-9]*)*)[-_]AC(\d{2,3})(?![A-Za-z0-9])")

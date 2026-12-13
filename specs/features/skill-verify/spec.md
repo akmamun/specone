@@ -3,7 +3,7 @@ id: SKILL-VERIFY
 title: Verify step: tests, lint, types, traceability, spec sync
 status: draft
 owner: akmamun
-app: plugin
+app: cli
 code: [plugin/skills/verify/]
 tests: [evals/verify/]
 depends_on: [SKILL-REVIEW, CLI-WORKFLOW]
@@ -84,3 +84,4 @@ Verify is the last check before a spec is done. It proves the change works: the 
 - 2026-12-06: Changed for D0050 item 5 (owner approval with VERIFY-CHECK): AC01 applies to apps without a `check` command; an app with `check` follows VERIFY-CHECK-AC02.
 - 2026-12-07: Amended by NO-BEHAVIOR-CHANGE (D0051 item 4): AC03's no-behavior fix leaves `implementing` with `--no-behavior-change --note`, not `--force`.
 - 2026-12-07: Changed by FULL-DIFF (owner-approved, project review B1): AC02's spec sync diff comes from `specone findings scope <ID> --full` (no secret files), not a raw `git diff`.
+- 2026-12-13: CLI-HARDENING-AC08 masks local paths in the stored `command` and `output_tail` (`<project>`, `~`); AC text unchanged.

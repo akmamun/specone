@@ -1,0 +1,242 @@
+{
+  "schema_version": 1,
+  "id": "CI-HYGIENE",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-12T08:34:21Z",
+    "hash": "7446b04a6b2d4c304f4418e400ccc47806b76038630d8f16003cc22f0aecfc16",
+    "ac_hashes": {
+      "CI-HYGIENE-AC01": "9adf54388d291dffafe9d3d0958a593df246f734910a278d2b11680fa908a701",
+      "CI-HYGIENE-AC02": "e83c6662c9a9b4a43c7bf2e4a72181a3ad0b03b92ccc7e6bc4cc68ef53ddf2fe",
+      "CI-HYGIENE-AC03": "107b97b2bcf70e2689271e67b14b036dee465c64dc4ae8d1a225acead9f1ba1f",
+      "CI-HYGIENE-AC04": "3538ede3465d1f51379d9e1c2d0a3b278b9db82b3e7ae5b574bf589d01f5c18b",
+      "CI-HYGIENE-AC05": "19c49cbfa2ebdb481b659f4cefeef6230b09f9f9b806f9001a559181068c9438",
+      "CI-HYGIENE-AC06": "fb1caa9b938a02be8dade5c872918ac361529d2e34111e27aa053b39205e8afe"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "46086059e4192585dba75bef3e8f708658fce58c",
+      "dirty": false,
+      "duration_s": 103.925,
+      "started_at": "2026-12-12T10:43:38Z",
+      "output_tail": "(owner): replace RELEASE_SHA with the full commit SHA of a\\n      # release once one exists.\\n      - uses: visieai/specone/review@RELEASE_SHA\\n        with:\\n          mode: both\\n          api-key: ${{ secrets.SPECONE_REVIEW_API_KEY }}\\n          llm-model: ${{ vars.SPECONE_REVIEW_LLM_MODEL }}\\n\\n  analyze:\\n    if: github.event.pull_request.head.repo.full_name != github.repository\\n    runs-on: ubuntu-latest\\n    permissions:\\n      contents: read\\n      pull-requests: read  # reads review threads, so a waived finding does not fail the gate\\n    steps:\\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\\n        with:\\n          persist-credentials: false\\n          fetch-depth: 0\\n      # No API key and no other secret: fork code must never see one. The\\n      # action uploads the artifact itself, also when the gate fails.\\n      # TODO(owner): replace RELEASE_SHA (see the review job).\\n      - uses: visieai/specone/review@RELEASE_SHA\\n        with:\\n          mode: analyze\\n'\n\n======================================================================\nFAIL: test_CI_HYGIENE_AC06_release_sha_lines_follow_a_replace_comment (tests.test_ci_hygiene.ExampleWorkflowTest.test_CI_HYGIENE_AC06_release_sha_lines_follow_a_replace_comment) (file='specone-review-publish.yml', line=57)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_hygiene.py\", line 478, in test_CI_HYGIENE_AC06_release_sha_lines_follow_a_replace_comment\n    self.assertIn(\"release tag\", text, \"the comment does not name the release tag\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'release tag' not found in 'todo(owner): replace release_sha with the full commit sha of a release once one exists.' : the comment does not name the release tag\n\n======================================================================\nFAIL: test_CI_HYGIENE_AC06_release_sha_lines_follow_a_replace_comment (tests.test_ci_hygiene.ExampleWorkflowTest.test_CI_HYGIENE_AC06_release_sha_lines_follow_a_replace_comment) (file='specone-review.yml', line=54)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_hygiene.py\", line 478, in test_CI_HYGIENE_AC06_release_sha_lines_follow_a_replace_comment\n    self.assertIn(\"release tag\", text, \"the comment does not name the release tag\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'release tag' not found in 'todo(owner): replace release_sha with the full commit sha of a release once one exists.' : the comment does not name the release tag\n\n======================================================================\nFAIL: test_CI_HYGIENE_AC06_release_sha_lines_follow_a_replace_comment (tests.test_ci_hygiene.ExampleWorkflowTest.test_CI_HYGIENE_AC06_release_sha_lines_follow_a_replace_comment) (file='specone-review.yml', line=74)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_hygiene.py\", line 478, in test_CI_HYGIENE_AC06_release_sha_lines_follow_a_replace_comment\n    self.assertIn(\"release tag\", text, \"the comment does not name the release tag\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'release tag' not found in 'no api key and no other secret: fork code must never see one. the action uploads the artifact itself, also when the gate fails. todo(owner): replace release_sha (see the review job).' : the comment does not name the release tag\n\n----------------------------------------------------------------------\nRan 25 tests in 1.408s\n\nFAILED (failures=32)\nFAILED: 1 of 88 modules failed (88 modules, 2962 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b429c637daa11fb4290f9ef088d3466b0e236a50",
+      "dirty": false,
+      "duration_s": 104.527,
+      "started_at": "2026-12-12T11:03:20Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 88 modules, 2962 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f3847c1318cb2c01639a888cb60630750cf5a8e1",
+      "dirty": false,
+      "duration_s": 100.554,
+      "started_at": "2026-12-12T11:07:08Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 88 modules, 2963 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "60b80663214e99eeac71af224830b83a28169f30",
+      "dirty": false,
+      "duration_s": 104.578,
+      "started_at": "2026-12-12T11:10:58Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_ci_hygiene (exit 1) ====\n....F......................\n======================================================================\nFAIL: test_CI_HYGIENE_AC03_git_error_is_reported_on_stderr (tests.test_ci_hygiene.ChangesMainTest.test_CI_HYGIENE_AC03_git_error_is_reported_on_stderr)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_hygiene.py\", line 267, in test_CI_HYGIENE_AC03_git_error_is_reported_on_stderr\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        len(lines), 1, \"ci_changes.py did not write one stderr line on a git error\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: 0 != 1 : ci_changes.py did not write one stderr line on a git error\n\n----------------------------------------------------------------------\nRan 27 tests in 2.431s\n\nFAILED (failures=1)\nFAILED: 1 of 88 modules failed (88 modules, 2964 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "cc9286f9a4814e3ccf9dce61a5943243fd07ae80",
+      "dirty": false,
+      "duration_s": 105.881,
+      "started_at": "2026-12-12T11:13:05Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 88 modules, 2964 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a9bc2bcc707910335d345b5f5b919a572d277599",
+      "dirty": false,
+      "duration_s": 137.227,
+      "started_at": "2026-12-12T11:15:47Z",
+      "output_tail": "ner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/implementer-wording/spec.md:46: warning untested_ac: IMPLEMENTER-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC01.\nspecs/features/implementer-wording/spec.md:56: warning untested_ac: IMPLEMENTER-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC02.\nspecs/features/implementer-wording/spec.md:69: warning untested_ac: IMPLEMENTER-WORDING-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC03.\nspecs/features/implementer-wording/spec.md:78: warning untested_ac: IMPLEMENTER-WORDING-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC04.\nspecs/features/implementer-wording/spec.md:89: warning untested_ac: IMPLEMENTER-WORDING-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC05.\nspecs/features/metrics-baseline/spec.md:43: warning untested_ac: METRICS-BASELINE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC01.\nspecs/features/metrics-baseline/spec.md:56: warning untested_ac: METRICS-BASELINE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC02.\nspecs/features/metrics-baseline/spec.md:76: warning untested_ac: METRICS-BASELINE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC03.\nspecs/features/minors-cleanup/spec.md:42: warning untested_ac: MINORS-CLEANUP-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC01.\nspecs/features/minors-cleanup/spec.md:53: warning untested_ac: MINORS-CLEANUP-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC02.\nspecs/features/minors-cleanup/spec.md:65: warning untested_ac: MINORS-CLEANUP-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC03.\nspecs/features/run-hash/spec.md:44: warning untested_ac: RUN-HASH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC01.\nspecs/features/run-hash/spec.md:56: warning untested_ac: RUN-HASH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC02.\nspecs/features/run-hash/spec.md:74: warning untested_ac: RUN-HASH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC03.\nspecs/features/skill-wording/spec.md:46: warning untested_ac: SKILL-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC01.\nspecs/features/skill-wording/spec.md:53: warning untested_ac: SKILL-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC02.\nspecs/features/skill-wording/spec.md:62: warning untested_ac: SKILL-WORDING-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC03.\nspecs/features/skill-wording/spec.md:69: warning untested_ac: SKILL-WORDING-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC04.\nspecs/features/skill-wording/spec.md:79: warning untested_ac: SKILL-WORDING-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC05.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 29 warning(s) in 94 spec(s)\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "557069877cd8ecbb14cd65a5afa5b6dedc2ee85d",
+      "dirty": false,
+      "duration_s": 132.849,
+      "started_at": "2026-12-12T11:19:32Z",
+      "output_tail": "ner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/implementer-wording/spec.md:46: warning untested_ac: IMPLEMENTER-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC01.\nspecs/features/implementer-wording/spec.md:56: warning untested_ac: IMPLEMENTER-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC02.\nspecs/features/implementer-wording/spec.md:69: warning untested_ac: IMPLEMENTER-WORDING-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC03.\nspecs/features/implementer-wording/spec.md:78: warning untested_ac: IMPLEMENTER-WORDING-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC04.\nspecs/features/implementer-wording/spec.md:89: warning untested_ac: IMPLEMENTER-WORDING-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC05.\nspecs/features/metrics-baseline/spec.md:43: warning untested_ac: METRICS-BASELINE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC01.\nspecs/features/metrics-baseline/spec.md:56: warning untested_ac: METRICS-BASELINE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC02.\nspecs/features/metrics-baseline/spec.md:76: warning untested_ac: METRICS-BASELINE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC03.\nspecs/features/minors-cleanup/spec.md:42: warning untested_ac: MINORS-CLEANUP-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC01.\nspecs/features/minors-cleanup/spec.md:53: warning untested_ac: MINORS-CLEANUP-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC02.\nspecs/features/minors-cleanup/spec.md:65: warning untested_ac: MINORS-CLEANUP-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC03.\nspecs/features/run-hash/spec.md:44: warning untested_ac: RUN-HASH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC01.\nspecs/features/run-hash/spec.md:56: warning untested_ac: RUN-HASH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC02.\nspecs/features/run-hash/spec.md:74: warning untested_ac: RUN-HASH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC03.\nspecs/features/skill-wording/spec.md:46: warning untested_ac: SKILL-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC01.\nspecs/features/skill-wording/spec.md:53: warning untested_ac: SKILL-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC02.\nspecs/features/skill-wording/spec.md:62: warning untested_ac: SKILL-WORDING-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC03.\nspecs/features/skill-wording/spec.md:69: warning untested_ac: SKILL-WORDING-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC04.\nspecs/features/skill-wording/spec.md:79: warning untested_ac: SKILL-WORDING-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC05.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 29 warning(s) in 94 spec(s)\n",
+      "move_index": 9,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-12T08:27:20Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-12T08:28:34Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-12T08:34:21Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-12T10:40:02Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-12T10:40:09Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T11:08:49Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-12T11:10:21Z",
+      "by": "specone",
+      "note": "review fixes: reuse the load helper (major), log the git error (F1), glossary History line",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T11:14:51Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-12T11:15:42Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-12T11:23:14Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "branch_base": "0aab2ba7361eae546d16a244a1e88feab4fa6ab0",
+  "last_review": {
+    "commit": "ff427cec14edabc3fb557689e50618655113ea49",
+    "at": "2026-12-12T11:15:41Z"
+  },
+  "knowledge": {
+    "at": "2026-12-12T11:23:13Z",
+    "by": "specone",
+    "summary": "patterns/ci-hygiene.md: how CI skips slow jobs on a docs-only pull request\npatterns/ci-hygiene.md: how a test loads a repo script (load)\npatterns/ci-hygiene.md: how a test reads a CI job from ci.yml (job_block, steps)\narchitecture.md: evals/ lint scope; one version everywhere; coverage citations moved (Makefile:53, :60)\npatterns/tool-check-all.md: ci.yml citation moved to :133",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 9
+  }
+}

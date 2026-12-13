@@ -21,9 +21,7 @@ class HiddenCase(unittest.TestCase):
         self.data_path = Path(self.tmp.name) / "notes.json"
         self.store = NoteStore(path=self.data_path)
         self.server = create_server(port=0, store=self.store, quiet=True)
-        thread = threading.Thread(
-            target=self.server.serve_forever, args=(0.05,), daemon=True
-        )
+        thread = threading.Thread(target=self.server.serve_forever, args=(0.05,), daemon=True)
         thread.start()
 
         def stop():
@@ -34,14 +32,10 @@ class HiddenCase(unittest.TestCase):
         self.addCleanup(stop)
 
     def call(self, method, path, body=None):
-        conn = http.client.HTTPConnection(
-            "127.0.0.1", self.server.server_port, timeout=5
-        )
+        conn = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
         data = json.dumps(body).encode() if body is not None else None
         try:
-            conn.request(
-                method, path, body=data, headers={"Content-Type": "application/json"}
-            )
+            conn.request(method, path, body=data, headers={"Content-Type": "application/json"})
             res = conn.getresponse()
             raw = res.read()
             return res.status, (json.loads(raw) if raw else None)
@@ -114,9 +108,7 @@ class EditNoteTests(HiddenCase):
         self.assertRegex(updated.get("updated_at") or "", TIMESTAMP)
 
     def test_tags_are_cleaned_like_on_create(self):
-        status, updated = self.call(
-            "PATCH", self.path, {"tags": ["Work", "work ", "home"]}
-        )
+        status, updated = self.call("PATCH", self.path, {"tags": ["Work", "work ", "home"]})
         self.assertEqual(status, 200, updated)
         self.assertEqual(updated["tags"], ["work", "home"])
 
@@ -127,9 +119,7 @@ class EditNoteTests(HiddenCase):
         self.assertEqual(updated["tags"], [])
 
     def test_invalid_values_are_rejected(self):
-        self.assertEqual(
-            self.assertRejected({"title": "   "})["error"].get("field"), "title"
-        )
+        self.assertEqual(self.assertRejected({"title": "   "})["error"].get("field"), "title")
         self.assertRejected({"title": "x" * 201})
         self.assertRejected({"tags": "work"})
         self.assertRejected({"tags": ["bad tag"]})
@@ -148,9 +138,7 @@ class EditNoteTests(HiddenCase):
         self.assertRejected(["title"])
 
     def test_invalid_json_is_rejected(self):
-        conn = http.client.HTTPConnection(
-            "127.0.0.1", self.server.server_port, timeout=5
-        )
+        conn = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
         try:
             conn.request(
                 "PATCH",

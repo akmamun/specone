@@ -56,8 +56,9 @@ specone state set <ID> blocked --by specone --question - --json <<'EOF'
 EOF
 ```
 
-Send free text shown in quotes below this way too. If the text has a line
-`EOF`, pick another end word.
+A fixed literal note (such as `"start"`) may stay on the command line; text
+from the user, a file, an agent or a `<placeholder>` goes on stdin. If the
+text has a line `EOF`, pick another end word.
 
 Record each question you ask the user about a spec just before the message
 that asks it: `specone metrics add <ID> --question - --json`, with the
@@ -176,7 +177,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      state steps.
 7. **Reproduce.** Write one test for the fix AC, citing `<ID>-ACnn`, in the
    app's test folder. In a tool with subagents, a fresh `specone:test-writer`
-   (in other tools the agent file `references/test-writer.md`) writes it from
+   (agent file `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md`, or
+   `${CLAUDE_SKILL_DIR}/references/test-writer.md`; in other tools:
+   `references/test-writer.md` in this skill's folder) writes it from
    `specone context <ID> --json` and the bug in a few words; without
    subagents, write it yourself. Change no other file. Run
    `specone testrun <ID> --phase red --json` before any code change. It
@@ -227,10 +230,15 @@ and go to Finish. Every move out of `blocked` passes the user's answer as
 
 ## Tell the human the next step
 
-When a step is the human's, show them the exact `cli_command` from `specone
-next` (in Claude Code, prefixed with `!`), never your own full CLI path. Write
-that path out in full only in the commands you run yourself.
-Always end every reply with one line `Next:` naming the next step: the
+Show one next step, taken from `specone next`. For an agent step (such as
+starting a feature), show its `command` (the skill, such as `/specone:spec
+<idea>`); show the exact `cli_command` from `specone next` only for a
+human-only step, in Claude Code prefixed with `!`, never your own
+full CLI path. Write that path out in full only in the commands you run
+yourself.
+Write a shown command whole, on one line, in a code span, with `! ` (a space
+after `!`) in Claude Code; never cut it or break the line.
+Always end every reply with exactly one `Next:` line naming the next step: the
 human's command when the step is theirs, else what you do next.
 
 ## Without subagents or hooks

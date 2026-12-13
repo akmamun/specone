@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "id": "GO-STACK",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-12T01:46:05Z",
+    "hash": "aafb725a6afa3866cdc0640cabdd118787f4ffcda7b30eaa3fbf1bc2d8e230b4",
+    "ac_hashes": {
+      "GO-STACK-AC01": "2e92e15b14007f3f72ff1f10a3176e89d5b3079f2bebe588309fad1f79454aab",
+      "GO-STACK-AC02": "eda71c49a1b8ae8edf8c643008c695a7af9ea1be8194ddac58ed33ca4abc408b",
+      "GO-STACK-AC03": "393b15d605d6e0d38331e4556f4a1eaaa72d68c5e954bc316bd23c228d531aba"
+    },
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9acd228dfe9ceeec5542c865678fee8b59193e4d",
+      "dirty": false,
+      "duration_s": 111.476,
+      "started_at": "2026-12-12T16:22:51Z",
+      "output_tail": "payload['apps']}\")\nAssertionError: no root app in []\n\n======================================================================\nFAIL: test_GO_STACK_AC03_go_test_files_are_scanned (tests.test_go_stack.GoTraceAC03Test.test_GO_STACK_AC03_go_test_files_are_scanned)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_go_stack.py\", line 245, in test_GO_STACK_AC03_go_test_files_are_scanned\n    self.assertIn(GO_GLOB, DEFAULT_TEST_GLOBS)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '**/*_test.go' not found in ('**/test_*.py', '**/*_test.py', '**/tests/**/*.py', '**/*.test.js', '**/*.test.ts', '**/*.test.jsx', '**/*.test.tsx', '**/*.spec.js', '**/*.spec.ts', '**/*.spec.jsx', '**/*.spec.tsx')\n\n======================================================================\nFAIL: test_GO_STACK_AC03_require_tests_counts_go_tests (tests.test_go_stack.GoTraceAC03Test.test_GO_STACK_AC03_require_tests_counts_go_tests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_go_stack.py\", line 258, in test_GO_STACK_AC03_require_tests_counts_go_tests\n    self.assertEqual(self.issues(payload, \"untested_ac\"), [], payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [{'severity': 'error', 'code': 'untested_a[475 chars]2.'}] != []\n\nFirst list contains 2 additional elements.\nFirst extra element 0:\n{'severity': 'error', 'code': 'untested_ac', 'spec_id': 'TICKET-TAGS', 'file': 'specs/features/ticket-tags/spec.md', 'line': 16, 'message': 'TICKET-TAGS-AC01 has no test that mentions it', 'hint': 'Add a test whose name or comment contains TICKET-TAGS-AC01.'}\n\n+ []\n- [{'code': 'untested_ac',\n-   'file': 'specs/features/ticket-tags/spec.md',\n-   'hint': 'Add a test whose name or comment contains TICKET-TAGS-AC01.',\n-   'line': 16,\n-   'message': 'TICKET-TAGS-AC01 has no test that mentions it',\n-   'severity': 'error',\n-   'spec_id': 'TICKET-TAGS'},\n-  {'code': 'untested_ac',\n-   'file': 'specs/features/ticket-tags/spec.md',\n-   'hint': 'Add a test whose name or comment contains TICKET-TAGS-AC02.',\n-   'line': 22,\n-   'message': 'TICKET-TAGS-AC02 has no test that mentions it',\n-   'severity': 'error',\n-   'spec_id': 'TICKET-TAGS'}] : {'schema': 'specone.validate/1', 'ok': False, 'issues': [{'severity': 'error', 'code': 'untested_ac', 'spec_id': 'TICKET-TAGS', 'file': 'specs/features/ticket-tags/spec.md', 'line': 16, 'message': 'TICKET-TAGS-AC01 has no test that mentions it', 'hint': 'Add a test whose name or comment contains TICKET-TAGS-AC01.'}, {'severity': 'error', 'code': 'untested_ac', 'spec_id': 'TICKET-TAGS', 'file': 'specs/features/ticket-tags/spec.md', 'line': 22, 'message': 'TICKET-TAGS-AC02 has no test that mentions it', 'hint': 'Add a test whose name or comment contains TICKET-TAGS-AC02.'}], 'counts': {'errors': 2, 'warnings': 0, 'specs': 1}}\n\n======================================================================\nFAIL: test_GO_STACK_AC03_test_prefix_is_a_boundary (tests.test_go_stack.GoTraceAC03Test.test_GO_STACK_AC03_test_prefix_is_a_boundary)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_go_stack.py\", line 237, in test_GO_STACK_AC03_test_prefix_is_a_boundary\n    self.assertEqual(find_ac_refs(line), [ac_id(TICKET, 1)])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['TAGS-AC01'] != ['TICKET-TAGS-AC01']\n\nFirst differing element 0:\n'TAGS-AC01'\n'TICKET-TAGS-AC01'\n\n- ['TAGS-AC01']\n+ ['TICKET-TAGS-AC01']\n?   +++++++\n\n\n----------------------------------------------------------------------\nRan 11 tests in 0.400s\n\nFAILED (failures=15)\nFAILED: 2 of 95 modules failed (95 modules, 3116 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3ca7470651d0e453b09eb4f03c44e8078c369a76",
+      "dirty": false,
+      "duration_s": 100.552,
+      "started_at": "2026-12-12T16:35:48Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 95 modules, 3116 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4c7aa513f5364161401efd8fa371b84f3f88453a",
+      "dirty": false,
+      "duration_s": 114.396,
+      "started_at": "2026-12-12T16:43:23Z",
+      "output_tail": "}, 'interpreter': None, 'module': 'example.com/tags', 'toolchain': 'go1.22|x`y', 'test_files': ['**/*_test.go'], 'stack_file': '.specone/knowledge/apps/proj/stack.md', 'changed': None}\n\n======================================================================\nFAIL: test_GO_STACK_AC01_unsafe_module_or_toolchain_not_written (tests.test_go_stack.GoDetectAC01Test.test_GO_STACK_AC01_unsafe_module_or_toolchain_not_written) (case='toolchain-long')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_go_stack.py\", line 210, in test_GO_STACK_AC01_unsafe_module_or_toolchain_not_written\n    self.assertNotIn(token, json.dumps(app), app)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'go1.999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999' unexpectedly found in '{\"name\": \"proj\", \"path\": \".\", \"language\": \"go\", \"languages\": [\"go\"], \"kind\": \"other\", \"frameworks\": [], \"runtime\": {\"name\": \"go\", \"value\": \"1.22.1\", \"source\": \"go.mod\", \"line\": 3, \"exact\": true}, \"runtimes\": [{\"name\": \"go\", \"value\": \"1.22.1\", \"source\": \"go.mod\", \"line\": 3, \"exact\": true}], \"runtime_candidates\": [{\"name\": \"go\", \"value\": \"1.22.1\", \"source\": \"go.mod\", \"line\": 3, \"exact\": true}], \"package_manager\": null, \"dependencies\": [], \"commands\": {\"test\": \"go test ./...\", \"lint\": \"go vet ./...\", \"typecheck\": null}, \"interpreter\": null, \"module\": \"example.com/tags\", \"toolchain\": \"go1.999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999\", \"test_files\": [\"**/*_test.go\"], \"stack_file\": \".specone/knowledge/apps/proj/stack.md\", \"changed\": null}' : {'name': 'proj', 'path': '.', 'language': 'go', 'languages': ['go'], 'kind': 'other', 'frameworks': [], 'runtime': {'name': 'go', 'value': '1.22.1', 'source': 'go.mod', 'line': 3, 'exact': True}, 'runtimes': [{'name': 'go', 'value': '1.22.1', 'source': 'go.mod', 'line': 3, 'exact': True}], 'runtime_candidates': [{'name': 'go', 'value': '1.22.1', 'source': 'go.mod', 'line': 3, 'exact': True}], 'package_manager': None, 'dependencies': [], 'commands': {'test': 'go test ./...', 'lint': 'go vet ./...', 'typecheck': None}, 'interpreter': None, 'module': 'example.com/tags', 'toolchain': 'go1.999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999', 'test_files': ['**/*_test.go'], 'stack_file': '.specone/knowledge/apps/proj/stack.md', 'changed': None}\n\n======================================================================\nFAIL: test_GO_STACK_AC01_init_apps_mode_lists_go_modules (tests.test_go_stack.GoInitAppsModeAC01Test.test_GO_STACK_AC01_init_apps_mode_lists_go_modules)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_go_stack.py\", line 255, in test_GO_STACK_AC01_init_apps_mode_lists_go_modules\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': \"internal error: KeyError: 'go'\"}\n\n----------------------------------------------------------------------\nRan 17 tests in 0.644s\n\nFAILED (failures=15)\nFAILED: 1 of 95 modules failed (95 modules, 3122 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ae971cfef140b6e0803fa8d6d279fa80c7d00941",
+      "dirty": false,
+      "duration_s": 102.139,
+      "started_at": "2026-12-12T16:52:56Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 95 modules, 3122 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d94ae5d247faab69d488985935d278a3b8b991c7",
+      "dirty": false,
+      "duration_s": 134.765,
+      "started_at": "2026-12-12T17:32:13Z",
+      "output_tail": " task reviews not possible: tasks 1.3-5.0 predate the state machine; this build's only code task 6.2 gets the end review (owner decision 2026-12-06)\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-trace/spec.md: warning forced_move: CLI-TRACE: forced move implementing -> reviewing at 2026-12-06T15:29:15Z by akmamun: task reviews not possible: tasks 1.3-5.0 predate the state machine (A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/go-audit/spec.md:23: warning untested_ac: GO-AUDIT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains GO-AUDIT-AC01.\nspecs/features/go-audit/spec.md:31: warning untested_ac: GO-AUDIT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains GO-AUDIT-AC02.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 12 warning(s) in 97 spec(s)\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a65dff6290d5cf3154555e78f866dd367d380099",
+      "dirty": false,
+      "duration_s": 105.164,
+      "started_at": "2026-12-12T18:01:45Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 95 modules, 3122 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a65dff6290d5cf3154555e78f866dd367d380099",
+      "dirty": false,
+      "duration_s": 131.297,
+      "started_at": "2026-12-12T18:03:39Z",
+      "output_tail": " task reviews not possible: tasks 1.3-5.0 predate the state machine; this build's only code task 6.2 gets the end review (owner decision 2026-12-06)\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-trace/spec.md: warning forced_move: CLI-TRACE: forced move implementing -> reviewing at 2026-12-06T15:29:15Z by akmamun: task reviews not possible: tasks 1.3-5.0 predate the state machine (A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/go-audit/spec.md:23: warning untested_ac: GO-AUDIT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains GO-AUDIT-AC01.\nspecs/features/go-audit/spec.md:31: warning untested_ac: GO-AUDIT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains GO-AUDIT-AC02.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 12 warning(s) in 97 spec(s)\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a65dff6290d5cf3154555e78f866dd367d380099",
+      "dirty": false,
+      "duration_s": 107.425,
+      "started_at": "2026-12-12T18:13:55Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 95 modules, 3122 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-12T01:19:45Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-12T01:19:46Z",
+      "by": "specone",
+      "note": "draft",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-12T01:46:05Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-12T16:20:02Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-12T16:20:11Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T17:32:04Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-12T17:32:13Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-12T20:42:29Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "branch_base": "34c4183e1ba534a0b9e30f45a575884652a4c011",
+  "last_review": {
+    "commit": "a65dff6290d5cf3154555e78f866dd367d380099",
+    "at": "2026-12-12T18:03:39Z"
+  },
+  "knowledge": {
+    "at": "2026-12-12T17:35:02Z",
+    "by": "specone",
+    "summary": "apps/cli/patterns/go-stack.md: How we detect a language ecosystem",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 7
+  }
+}

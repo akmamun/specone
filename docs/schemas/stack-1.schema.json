@@ -24,7 +24,8 @@
           "language": {
             "enum": [
               "python",
-              "node"
+              "node",
+              "go"
             ]
           },
           "languages": {
@@ -32,7 +33,8 @@
             "items": {
               "enum": [
                 "python",
-                "node"
+                "node",
+                "go"
               ]
             }
           },
@@ -87,7 +89,8 @@
               "name": {
                 "enum": [
                   "python",
-                  "node"
+                  "node",
+                  "go"
                 ]
               },
               "value": {
@@ -124,7 +127,8 @@
                 "name": {
                   "enum": [
                     "python",
-                    "node"
+                    "node",
+                    "go"
                   ]
                 },
                 "value": {
@@ -162,7 +166,8 @@
                 "name": {
                   "enum": [
                     "python",
-                    "node"
+                    "node",
+                    "go"
                   ]
                 },
                 "value": {
@@ -237,7 +242,8 @@
                 "ecosystem": {
                   "enum": [
                     "python",
-                    "node"
+                    "node",
+                    "go"
                   ]
                 },
                 "group": {
@@ -318,6 +324,27 @@
             ],
             "description": "Python apps: the first of `python3` and `python` (Windows: `py`, `python`) that answers `--version`, else null; null for a Node-only app (CLI-STACK-AC02)."
           },
+          "module": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Go apps: the module path from the `module` line of `go.mod`, else null (GO-STACK-AC01)."
+          },
+          "toolchain": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Go apps: the `toolchain` value of `go.mod` as written (for example `go1.22.3`), else null (GO-STACK-AC01)."
+          },
+          "test_files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Go apps: the test file globs (`**/*_test.go`); empty for other apps (GO-STACK-AC01)."
+          },
           "stack_file": {
             "type": "string"
           },
@@ -375,6 +402,9 @@
           "dependencies",
           "commands",
           "interpreter",
+          "module",
+          "toolchain",
+          "test_files",
           "stack_file",
           "changed"
         ],
@@ -393,7 +423,8 @@
               "manifest_invalid",
               "no_apps",
               "no_test_command",
-              "ui_test_runner_missing"
+              "ui_test_runner_missing",
+              "lock_missing"
             ]
           },
           "app": {

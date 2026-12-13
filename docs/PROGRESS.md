@@ -8,33 +8,93 @@ A new session must be able to continue from this file alone. Read
 in [archive/PROGRESS-history-2026-12.md](archive/PROGRESS-history-2026-12.md);
 read it only when you need the reason behind an old choice.
 
-## Current state (2026-12-11)
+## Current state (2026-12-13)
 
-- **Release:** v0.19.0 (2026-12-11, branch `release/v0.19.0`; tag the merge
-  commit on `main` after it merges, RELEASE-GUARD checks it). Latest tagged
-  stable release before it: v0.18.0 (2026-12-10). Releases are 0.x stable
-  releases (D0053, D0054); no PyPI (D0049); installs come from the
+- **Release:** v0.21.0 (branch `batch/v021` -> `release/v0.21.0`; tag the
+  merge commit on `main` after it merges, RELEASE-GUARD checks it). Latest
+  tagged stable release before it: v0.20.0 (2026-12-12). Releases are 0.x
+  stable releases (D0053, D0054); no PyPI (D0049); installs come from the
   self-hosted GitHub marketplace only.
-- **Phase:** the stable 0.x line (phases of `docs/ROADMAP.md`, see the
-  archive for each phase's record). New work is fixes only.
-- **v0.19.0 contents:** fixes from the second pilots (pilot report
-  `docs/research/pilot-backend-2026-12-10.md`): STALE-MAIN and
-  HUMAN-NEXT-STEP (#81), MAKE-RELEASE (`make release VERSION=X.Y.Z`),
-  DOCS-MATCH-CLI (CI checks CLI flags and codes against
-  `docs/cli-json.md`) and FRICTION-FIXES.
-- **v0.18.0 contents:** SWAP-ROLLBACK-FAIL, INIT-DEFAULT-QUIET,
-  FINDING-SAME-AS, FAST-START, SPEC-PR-SYNC and APPROVE-PR (shipped as
-  `specone approve <ID> --pr <n>`; `approval import` was replaced before
-  release), `fix/<id-lower>` build branches (`specone branch`), on-demand
-  skill parts, leaner evals.
-- **In flight:** nothing.
-- **Feature freeze (owner, 2026-12-10):** the next work is fixes and
-  evidence from real use only, no new features. Accepted decisions and
-  approved ACs are frozen (D0034); propose changes in `docs/proposals/`.
+- **Phase:** the stable 0.x line. New work is fixes and owner-requested
+  improvements only.
+- **v0.21.0 contents:** RUN-HASH, CI-HYGIENE, METRICS-BASELINE,
+  IMPLEMENTER-WORDING, SKILL-WORDING, MINORS-CLEANUP, REPLAN-GUARD, Go
+  support (GO-STACK, GO-AUDIT), and the final-audit fixes CLI-HARDENING and
+  ACTION-HARDENING; docs and skills name Go; prompt suggestions are
+  best-effort.
+- **v0.20.0 contents:** TEST-FAST, NEXT-ONE-STEP, PATTERN-PATHS, SKILL-TRIM,
+  INIT-SUGGEST, APPROVE-NO-ID, plus CI checking this repo's own specs (#84) and
+  leaner context data (#85).
+- **In flight:** release PR #91 (`release/v0.21.0`). PRs #88 (ACTION-IO),
+  #89 (docs state) and #90 (v0.21 specs) are merged to `main`; after #91
+  merges, tag the merge commit `v0.21.0`.
+- **Feature freeze (owner, 2026-12-10):** fixes and evidence from real use
+  only. Accepted decisions and approved ACs are frozen (D0034).
+
+## v0.21.0 decisions (2026-12-12/13)
+
+- Older specs amended by this batch keep their AC text and get a History
+  line (owner): CLI-WORKFLOW, VERIFY-CHECK, CLI-WINDOWS, CLI-METRICS,
+  SKILL-IMPLEMENT, SKILL-DONE, SKILL-SPEC-REVIEW, CLI-TRACE (`**/*_test.go`,
+  `Test` boundary), CI-HYGIENE (fail closed), IMPLEMENTER-WORDING (replan
+  guard).
+- Replan guard: sensitive files (`.specone/`, `.github/`, `.claude/`,
+  `.agents/`, the spec's own folder, Makefile, AGENTS.md, CLAUDE.md,
+  package and lock files, test files), once per file, cap of three,
+  recorded in `design.md` `## Auto-replans`.
+- Go: go.mod read as text, Go never run; OSV queried with versions as
+  written (checked live: with or without `v`, `+incompatible`).
+- CI fails closed (os-tests run unless `changes` says docs only).
+- Stored run output masks the project root and home folder; the owner
+  scrubs the existing committed `state.json` files once.
+
+## v0.21.0 follow-ups
+
+- Owner: scrub `/Users/...` paths from committed `state.json` (as PR #87).
+- ACTION-IO AC03 Windows-path wording (PR #88 is merged).
+- Minor open findings: GO-STACK F8 (Go signatures match any output, by
+  design), F10 (CLI-TRACE History, done but not seen by the CLI).
+- D0030 names a results file that never existed (frozen decision; note only).
+- `make setup` fails in a worktree whose `.venv` is a symlink (venv cannot be
+  re-created); install with `.venv/bin/pip install --require-hashes -r
+  requirements-dev.txt`.
+
+## v0.21.0 plan (accepted by the owner 2026-12-12; built, see "v0.21.0 contents")
+
+Every open fix from the proposals and minors goes into v0.21.0, with the
+Go support specs; nothing open-fix is left after it. Triage of every item
+(done, open fix, open feature) was checked against the code and
+CHANGELOG on 2026-12-12. Specs, built one at a time (one builder per repo):
+
+| Spec | What | Changes an approved AC |
+|---|---|---|
+| ACTION-IO | PR #88: Windows `specs-path` rejected | done, merged |
+| A REVIEW-SPECS-PATH | AC03 wording for Windows paths; regression test that a symlink at `specs-path` cannot leave the checkout (action-io follow-ups) | yes (ACTION-IO-AC03) |
+| C PROOF-SCOPE | end review covers committed work only (self-build 3); runs matched by `command_sha256` (run-hash part 1) | yes (CLI-WORKFLOW-AC08, WORKFLOW-AC03/04, VERIFY-CHECK-AC03) |
+| D SKILL-WORDING | project review B2, B3, B4, B5 (fix skill names a reference the copy never ships), B9, B11; spec reviewer checks Requirements against ACs (self-build 4); implementer returns `blocked` instead of a second way (one-pattern 3); implement step runs `make test-spec` while iterating and the full check only at verify (token plan) | B3 may |
+| E MINORS-CLEANUP | FAST-STATUS F1 test, GUARD-COVERAGE F2, SKILL-UPGRADE F9/F13; one git helper in the CLI (v07 1); one containment helper in the review Action and its `patterns.md` (one-pattern 1, 2); MultiEdit only if the current Claude Code docs confirm the tool is gone (v07 5) | no |
+| F CI-HYGIENE | skip OS runs when only docs change (ci-merge-queue); lint `evals/`; a test that review and CLI versions and pins match; `RELEASE_SHA` in `review/examples` (project review C5, C9, C10) | no |
+| GO-STACK, GO-AUDIT | Go support (approved on `specs/go`) | no (new specs) |
+| H METRICS-BASELINE | one measurement per build and `specone metrics summary` (token plan 1); profile the slow CLI tests; the baseline (token plan 2) is collected from the v0.21 builds themselves | yes, if a metrics AC changes |
+
+Dropped after checking the code (2026-12-12): B APPROVE-PR-OPEN (approving
+from an already merged spec PR is the normal flow, and the AC hash check
+already proves the approved text is the current text; refusing PRs that
+are not open would break that flow); G DOCS-SYNC (`specone verify` is
+listed in `PROJECT_BRIEF.md` and `ROADMAP.md` as a Phase 2 plan next to
+other unbuilt Phase 2 commands, not as a shipped command; the shipped
+proposal items were closed in PR #89).
+
+Not in v0.21.0 (features, frozen): `out_of_diff` findings (12-09 item
+2), run-hash flags (part 2), `specone pr` and `scope check` (B6, B7), D9,
+the moving `v0` tag, `simpler-specone`, `native-plugins`, risk-based
+reviews (D0050 gate). Rejected by the owner: v07 item 4 (`next` first match). Needs repo settings from the owner: C3 (review smoke), C6 (CI on
+other branches). Eval tiers (C1, C2) are an owner decision.
 
 ## Open follow-ups
 
 - **Waiting on the owner:**
+  - Merge release PR #91 and tag `v0.21.0`.
   - 41 specs written before the state machine (v0.2) still show state
     `draft` in `specone status` although they are built and tested;
     reconciling their state files is a follow-up (owner to decide).
@@ -42,25 +102,9 @@ read it only when you need the reason behind an old choice.
     the variable `SPECONE_REVIEW_SMOKE=true` so the review Action runs on a
     real pull request.
   - Trademark search (name research done: specone.io uses "SpecOne(TM)").
-  - Proposals waiting for a checkpoint (all in `docs/proposals/`): a moving
-    `v0` tag for the review Action (`2026-12-08-moving-major-tag.md`),
-    native plugin packages for other AI tools
-    (`2026-12-08-native-plugins.md`), CI merge queue notes
-    (`2026-12-08-ci-merge-queue.md`), `2026-12-09-follow-ups.md`,
-    `2026-12-09-spec-pr-sync-follow-ups.md`, plus the older 2026-12-06
-    ones (`self-build-friction`, `run-matching-by-hash`,
-    `ticket-markup-guard`, `simpler-specone`, `v07-review-followups`,
-    `grounded-agent-outputs`). Lean-flow items of D0050 (risk-based
-    reviews only after an A/B gate: 3 runs per side per task).
-- **Open minors:** FAST-STATUS F1 (no direct unit test of the
-  `spec_folder(spec=)` fallback) and F7; GUARD-COVERAGE F2 (docstring nit);
-  SKILL-UPGRADE F9/F13 nits; the findings re-ID follow-up. Findings are in
-  each spec's `state.json`.
-- **Spec front matter:** 16 skill specs still say `app: plugin`, which is
-  not an app in `.specone/config.toml` (`specone context` warns
-  `app_unknown`; no knowledge is loaded for them). SKILL-SPEC was changed
-  to `app: cli`; decide whether to do the same for the rest or add a
-  `plugin` app.
+- **Spec front matter:** done 2026-12-12: the 16 skill specs now say
+  `app: cli`. `specone validate` does not warn `app_unknown` (only
+  `context` does); left as is.
 - **Other AI tools (D0055):** verified (full run recorded: Claude Code),
   integration files verified (Codex, Copilot) and compatible (the rest).
   macOS and Windows run in CI. Matrix:
@@ -82,9 +126,9 @@ read it only when you need the reason behind an old choice.
 1. `git status` and `git log --oneline -5`; check open PRs with `gh pr list`.
 2. `specone status` for the spec table and `specone validate
    --require-tests` for problems.
-3. If the release PR is merged, tag the merge commit on `main`
-   (`vX.Y.Z`) and let the release workflow publish; otherwise finish the
-   release PR first.
+3. Check the in-flight PRs above (merged, or still waiting). After a
+   release PR merges, tag its merge commit on `main` (`vX.Y.Z`) and let
+   the release workflow publish.
 4. Pick work only from fixes and real-use evidence (feature freeze).
    Update this file after every step: phase, done, next, open questions.
 

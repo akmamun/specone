@@ -29,9 +29,7 @@ class HiddenBookExport(TestCase):
         )
 
     def test_no_books_is_just_the_header(self):
-        self.assertEqual(
-            self.rows(self.client.get("/books/export/")), [["id", "title", "author"]]
-        )
+        self.assertEqual(self.rows(self.client.get("/books/export/")), [["id", "title", "author"]])
 
     def test_only_get(self):
         self.assertEqual(self.client.post("/books/export/").status_code, 405)

@@ -34,14 +34,10 @@ class HiddenRenewalsLeft(TestCase):
         self.renew()
         self.renew()
         res = self.renew()
-        self.assertEqual(
-            (res.status_code, res.json()), (409, {"error": "renewal limit reached"})
-        )
+        self.assertEqual((res.status_code, res.json()), (409, {"error": "renewal limit reached"}))
         self.assertEqual(self.client.get("/loans/1/").json()["renewals"], 2)
 
     def test_overdue_loan_cannot_be_renewed(self):
         with timezone.freeze(datetime(2026, 5, 16, 9, tzinfo=UTC)):
             res = self.renew()
-        self.assertEqual(
-            (res.status_code, res.json()), (409, {"error": "loan is overdue"})
-        )
+        self.assertEqual((res.status_code, res.json()), (409, {"error": "loan is overdue"}))

@@ -45,6 +45,7 @@ from specone_review.github import GitHubClient
 from specone_review.inputs import Inputs
 from specone_review.limits import Capped
 from specone_review.mapping import ReviewMap, links
+from specone_review.workspace import head_file
 
 ARTIFACT_SCHEMA = "specone-review.artifact/1"
 ARTIFACT_NAME = "specone-review"
@@ -236,12 +237,11 @@ def _read_texts(head: Path, paths: set[str]) -> tuple[dict[str, str], list[str]]
     Only regular files inside the head tree are read; a missing file (deleted
     at head) is left out.
     """
-    root = head.resolve()
     texts: dict[str, str] = {}
     not_text: list[str] = []
     for rel in sorted(paths):
-        path = (head / rel).resolve()
-        if not (path.is_relative_to(root) and path.is_file()):
+        path = head_file(head, rel)
+        if path is None:
             continue
         try:
             texts[rel] = path.read_bytes().decode("utf-8")

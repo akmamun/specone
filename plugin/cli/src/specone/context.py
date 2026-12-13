@@ -15,7 +15,7 @@ from typing import Any, TypeGuard, cast
 
 from specone.adopt import PLANS_DIR, SPECIFY_DIR, generated_tool
 from specone.adopt import adopt as run_adopt
-from specone.approve import changed_acs, is_stale, open_questions, reapprove_hint
+from specone.approve import changed_acs, is_stale, only_waiting, open_questions, reapprove_hint
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.findings import open_blockers
 from specone.frontmatter import FrontMatterError, parse_frontmatter
@@ -24,6 +24,7 @@ from specone.project import Project, skill_ref
 from specone.secrets import (
     COMMIT_RE,
     git,
+    git_text,
     is_regular_file,
     is_secret,
     read_bounded,
@@ -733,6 +734,7 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
     spec_command = f"{skill_ref(project, 'spec')} {spec_id}"
     build = spec_command  # owner plan 2026-12-02 (B.3): spec resumes
     approve = f"specone approve {spec_id}"
+    bare = False
     to_review = f"specone state set {spec_id} spec_review --by <name>"
     if current == "blocked":
         question = state.get("question") or "no question recorded"
@@ -773,19 +775,21 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
             to_review,
         )
     if current == "spec_review":
+        bare = only_waiting(project, spec_id)  # APPROVE-NO-ID-AC01: no ID when it is alone
+        approve = "specone approve" if bare else approve
         if (spec.path.parent / "review-request.md").exists():
             return _step(
                 spec_id,
                 "developer review",
                 "the spec waits for a developer to review and approve it with "
-                + approve_hint(spec_id),
+                + approve_hint(spec_id, bare=bare),
                 approve,
             )
         # The spec review and open questions come before approval.
         return _step(
             spec_id,
             "approve",
-            "the spec waits for review and approval with " + approve_hint(spec_id),
+            "the spec waits for review and approval with " + approve_hint(spec_id, bare=bare),
             spec_command,
             approve,
         )
@@ -926,13 +930,17 @@ def next_for_project(project: Project) -> dict[str, Any]:
                 command,
                 "specone validate --require-tests",
             )
-    reason = "no specs yet; write the first one" if not steps else "nothing to do"
     unconfirmed = _unconfirmed_stacks(project)
-    if unconfirmed:
-        reason += (
-            f" (stack.md of {', '.join(unconfirmed)} is not confirmed yet: review it, then run "
-            "specone stack detect --write --confirmed)"
+    if unconfirmed:  # NEXT-ONE-STEP-AC01: one step, before any feature
+        app = f" --app {unconfirmed[0]}" if len(unconfirmed) == 1 else ""
+        return _step(
+            None,
+            "init",
+            f"review stack.md of {', '.join(unconfirmed)}, then confirm it",
+            skill_ref(project, "init"),
+            f"specone stack detect{app} --write --confirmed",
         )
+    reason = "no specs yet; write the first one" if not steps else "nothing to do"
     return _step(
         None,
         "spec",
@@ -1082,8 +1090,8 @@ def _secret_copies(
         chunk = on_disk[start : start + 200]
         out = git(project.root, "hash-object", "--", *chunk)
         if out is None:  # one unreadable file fails the batch: hash each alone
-            each = [(path, git(project.root, "hash-object", "--", path)) for path in chunk]
-            ids = [(path, os.fsdecode(o).strip()) for path, o in each if o is not None]
+            each = [(path, git_text(project.root, "hash-object", "--", path)) for path in chunk]
+            ids = [(path, text) for path, text in each if text is not None]
         else:
             ids = list(zip(chunk, os.fsdecode(out).split(), strict=False))
         for path, blob in ids:
@@ -1096,8 +1104,7 @@ def _secret_copies(
     found: set[str] = set()
     if end and COMMIT_RE.fullmatch(end):
         for path in plain:
-            out = git(project.root, "rev-parse", "-q", "--verify", f"{end}:./{path}")
-            blob = os.fsdecode(out).strip() if out is not None else ""
+            blob = git_text(project.root, "rev-parse", "-q", "--verify", f"{end}:./{path}") or ""
             if blob in blobs:
                 found.update((path, blobs[blob]))
         return found
@@ -1135,10 +1142,10 @@ def uncommitted_files(project: Project) -> list[str] | None:
     if prefix_raw is None:
         return [DIRTY_UNKNOWN] if in_repo else None
     prefix = os.fsdecode(prefix_raw).strip()
-    top_raw = git(project.root, "rev-parse", "--show-toplevel")
-    if top_raw is None:
+    top = git_text(project.root, "rev-parse", "--show-toplevel")
+    if top is None:
         return [DIRTY_UNKNOWN]
-    if not _same_folder(Path(os.fsdecode(top_raw).strip()) / prefix, project):
+    if not _same_folder(Path(top) / prefix, project):
         return [DIRTY_OTHER_TREE]
     found = _status_paths(project, prefix)
     flagged = git(project.root, "ls-files", "-v", "-z")
@@ -1205,8 +1212,7 @@ def _changed_flagged(project: Project, listing: bytes) -> set[str]:
 
 def _sparse_checkout(project: Project) -> bool:
     """Tells whether sparse checkout is on; failure to read the config counts as off."""
-    value = git(project.root, "config", "--bool", "--get", "core.sparseCheckout")
-    return value is not None and os.fsdecode(value).strip() == "true"
+    return git_text(project.root, "config", "--bool", "--get", "core.sparseCheckout") == "true"
 
 
 def _status_paths(project: Project, prefix: str) -> set[str] | None:
@@ -1441,6 +1447,8 @@ def run_next(args: argparse.Namespace, project: Project) -> Result:
         )
     elif args.id is not None:
         spec = find_spec(project, args.id)
+        # A metrics.json or state.json nested too deeply is a clean error (CLI-HARDENING-AC02).
+        migrate(project, write=False, specs=[spec])
         data = next_for_spec(project, spec, load_state(project, cast(str, spec.id)))
     else:
         data = next_for_project(project)

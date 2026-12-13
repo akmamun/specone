@@ -31,3 +31,11 @@
 - Paths: `plugin/cli/src/specone/tools.py`
 
 <!-- source: plugin/cli/src/specone/tools.py:703, updated: 2026-12-09 -->
+
+## How we read git output as text
+
+- Use: `plugin/cli/src/specone/approve.py:765` (`secrets.git_text(...) or ""` for the current branch)
+- Helper: `git_text` in `plugin/cli/src/specone/secrets.py` (the CLI's one text git helper: decoded and stripped, None when there is no root, git is missing, fails or times out, or the output is empty; add `or ""` where empty text is wanted). `-z` listings stay on `secrets.git` (raw bytes are parsed, not text).
+- Paths: `plugin/cli/src/specone/secrets.py`
+
+<!-- source: plugin/cli/src/specone/secrets.py:245, updated: 2026-12-12 -->

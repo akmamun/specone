@@ -11,11 +11,12 @@ import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Literal, cast
 
 from specone_review.errors import InputError, ReviewError
 from specone_review.findings import Severity
+from specone_review.workspace import head_file
 
 MAX_CONFIG_BYTES = 1_000_000
 
@@ -86,14 +87,23 @@ def config_specs_dir(root: Path) -> str | None:
     """Returns `specs_dir` from `<root>/.specone/config.toml`, or None when unset.
 
     Raises:
-        ReviewError: The file is not valid TOML.
+        ReviewError: The file is not UTF-8 text or not valid TOML.
     """
-    path = root / ".specone" / "config.toml"
-    # Pull request content: never through a symlink, never a huge file (AC05).
-    if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_CONFIG_BYTES:
+    folder = root / ".specone"
+    path = folder / "config.toml"
+    # Pull request content: never through a symlink, never from outside the
+    # checkout, never a huge file (AC05, ACTION-HARDENING-AC01).
+    if (
+        folder.is_symlink()
+        or path.is_symlink()
+        or head_file(root, ".specone/config.toml") is None
+        or path.stat().st_size > MAX_CONFIG_BYTES
+    ):
         return None
     try:
         config = tomllib.loads(path.read_text(encoding="utf-8"))
+    except UnicodeDecodeError:  # ACTION-HARDENING-AC02
+        raise ReviewError(".specone/config.toml is not UTF-8 text") from None
     except tomllib.TOMLDecodeError as err:
         raise ReviewError(f".specone/config.toml is not valid TOML: {err}") from None
     value = config.get("specs_dir")
@@ -133,8 +143,8 @@ def _budget(name: str, value: str) -> Decimal:
 
 def _relative_path(name: str, value: str) -> str:
     path = PurePosixPath(value)
-    if path.is_absolute() or ".." in path.parts:
-        raise _invalid(name, value, "a path inside the repository, without `..`")
+    if path.is_absolute() or PureWindowsPath(value).drive or "\\" in value or ".." in path.parts:
+        raise _invalid(name, value, "a repository-relative path using `/`, without `..`")
     return value
 
 

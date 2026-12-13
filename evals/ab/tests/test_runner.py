@@ -116,7 +116,9 @@ class AbAC06Test(unittest.TestCase):
         )
         for side in ("a", "b"):
             with self.subTest(side=side):
-                argv = AB.agent_argv("claude", side, [], user_settings=settings_dir / "settings.json")
+                argv = AB.agent_argv(
+                    "claude", side, [], user_settings=settings_dir / "settings.json"
+                )
                 i = argv.index("--settings")
                 plugins = json.loads(argv[i + 1])["enabledPlugins"]
                 self.assertEqual(plugins, {"specone@specone": False, "other@market": False})
@@ -134,7 +136,9 @@ class AbAC06Test(unittest.TestCase):
         init = json.dumps({"type": "system", "subtype": "init", "plugins": [{"name": "specone"}]})
         self.assertIn("specone", AB.side_problem("a", [init]))
         self.assertIsNone(AB.side_problem("b", [init]))
-        plain = json.dumps({"type": "system", "subtype": "init", "plugins": [{"name": "firecrawl"}]})
+        plain = json.dumps(
+            {"type": "system", "subtype": "init", "plugins": [{"name": "firecrawl"}]}
+        )
         self.assertIsNone(AB.side_problem("a", [plain]))
         no_b = json.dumps({"type": "system", "subtype": "init", "plugins": []})
         self.assertIn("specone", AB.side_problem("b", [no_b]))
@@ -149,9 +153,7 @@ class AbAC06Test(unittest.TestCase):
         log = tmp / "log.jsonl"
         with mock.patch.dict(os.environ, {"FAKE_AB_LOG": str(log)}):
             code, out = self.run_main(["--agent-cmd", str(fake), "--json"])
-            yes_code, _ = self.run_main(
-                ["--agent-cmd", str(fake), "--dry-run", "--yes"]
-            )
+            yes_code, _ = self.run_main(["--agent-cmd", str(fake), "--dry-run", "--yes"])
         self.assertEqual((code, yes_code), (0, 0))
         self.assertFalse(log.exists())  # --dry-run wins over --yes
         report = json.loads(out)
@@ -160,9 +162,7 @@ class AbAC06Test(unittest.TestCase):
         self.assertTrue(report["dry_run"])
         self.assertEqual(len(plan["tasks"]), 30)
         self.assertEqual(plan["runs_per_side"], 3)
-        self.assertEqual(
-            plan["agent_runs"], 180
-        )  # 30 tasks x 2 sides x 3 runs (plan G.3)
+        self.assertEqual(plan["agent_runs"], 180)  # 30 tasks x 2 sides x 3 runs (plan G.3)
         self.assertEqual(plan["per_side"]["a"], {"runs": 90, "calls_min": 90})
         self.assertEqual(plan["per_side"]["b"], {"runs": 90, "calls_min": 90})
         self.assertEqual(plan["agent_calls_min"], 180)
@@ -171,9 +171,7 @@ class AbAC06Test(unittest.TestCase):
         self.assertNotIn("--plugin-dir", plan["commands"]["a"])
         self.assertIn("--plugin-dir", plan["commands"]["b"])
         _, text = self.run_main(["--task", TASK, "--runs", "2", "--dry-run"])
-        self.assertIn(
-            "dry run: 1 task(s) x 2 side(s) x 2 run(s) = 4 agent run(s)", text
-        )
+        self.assertIn("dry run: 1 task(s) x 2 side(s) x 2 run(s) = 4 agent run(s)", text)
         self.assertIn("side B: 2 run(s), at least 2 call(s)", text)
         self.assertIn("--yes", text)
 
@@ -193,9 +191,7 @@ class AbAC06Test(unittest.TestCase):
         self.assertEqual(AB.b_messages(TASK, "Add X"), ["/specone:spec Add X"])
         fix = "shop-api-fastapi-py/02-cart-quantity-bug"
         self.assertEqual(AB.b_messages(fix, "Bug"), ["/specone:fix Bug"])
-        self.assertEqual(
-            AB.b_messages("blog-next-node/02-comment-xss", "x"), ["/specone:security"]
-        )
+        self.assertEqual(AB.b_messages("blog-next-node/02-comment-xss", "x"), ["/specone:security"])
         resume = "bookings-express-node/01-cancel-booking-resume"
         self.assertEqual(AB.b_messages(resume, "x"), ["/specone:spec BOOK-CANCEL"])
 
@@ -205,23 +201,17 @@ class AbAC06Test(unittest.TestCase):
         self,
     ) -> None:
         answers = AB.load_answers(TASK_DIR / "answers.toml")
-        self.assertIn(
-            "empty list", AB.answer_for(["What if the tag is unknown?"], answers)
-        )
+        self.assertIn("empty list", AB.answer_for(["What if the tag is unknown?"], answers))
         self.assertEqual(AB.answer_for(["Anything else?"], answers), answers["default"])
         self.assertEqual(
             AB.answer_for(["Do you approve the acceptance criteria?"], answers),
             "Approved.",
         )
         self.assertTrue(AB.expected_question("Do you approve these ACs?", answers))
-        self.assertTrue(
-            AB.expected_question("Should the tag be case-sensitive?", answers)
-        )
+        self.assertTrue(AB.expected_question("Should the tag be case-sensitive?", answers))
         self.assertFalse(AB.expected_question("Shall I continue?", answers))
         self.assertEqual(
-            AB.questions(
-                "Intro.\nWhich order should results use? Suggested: oldest\nOk."
-            ),
+            AB.questions("Intro.\nWhich order should results use? Suggested: oldest\nOk."),
             ["Which order should results use? Suggested: oldest"],
         )
 
@@ -280,9 +270,7 @@ class AbAC06Test(unittest.TestCase):
         ws = tmp / "notes-api-py"
         AB.prepare_workspace(TASK, ws)
         base = AB.score(TASK, ws, tmp / "s1")
-        (ws / "notes_api" / "__init__.py").write_text(
-            "raise ImportError('broken by the agent')\n"
-        )
+        (ws / "notes_api" / "__init__.py").write_text("raise ImportError('broken by the agent')\n")
         broken = AB.score(TASK, ws, tmp / "s2")
         self.assertEqual(broken["hidden_total"], base["hidden_total"])
         self.assertGreater(broken["hidden_total"], 1)
@@ -313,12 +301,8 @@ class AbAC06Test(unittest.TestCase):
         tmp = self.tmp()
         ws = tmp / "library-django-py"
         self.assertEqual(AB.prepare_workspace(SERIES, ws, specone=True), [])
-        patterns = (
-            ws / ".specone" / "knowledge" / "common" / "patterns.md"
-        ).read_text()
-        self.assertIn(
-            "catalog/exports.py:13", patterns
-        )  # setup wins over the init starter
+        patterns = (ws / ".specone" / "knowledge" / "common" / "patterns.md").read_text()
+        self.assertIn("catalog/exports.py:13", patterns)  # setup wins over the init starter
         state = json.loads((ws / "specs/features/book-export/state.json").read_text())  # D0045
         self.assertEqual(state["state"], "done")
         test = (ws / "tests" / "test_book_export.py").read_text()
@@ -335,9 +319,7 @@ class AbAC06Test(unittest.TestCase):
         AB.prepare_workspace(task, ws)
         AB.VERIFY.overlay(AB_DIR / "tasks" / task / "reference", ws)
         result = AB.score(task, ws, tmp / "s")
-        self.assertEqual(
-            result["regressions"], 0
-        )  # the old 3-loan test is replaced, not restored
+        self.assertEqual(result["regressions"], 0)  # the old 3-loan test is replaced, not restored
         self.assertEqual(result["hidden_passed"], result["hidden_total"])
 
     # --- process scoring (plan G.2) -----------------------------------------------------
@@ -347,9 +329,7 @@ class AbAC06Test(unittest.TestCase):
         green = {"phase": "green", "exit_code": 0}
         self.assertTrue(AB.red_then_green({"runs": [red, green]}))
         self.assertFalse(AB.red_then_green({"runs": [green, red]}))
-        self.assertFalse(
-            AB.red_then_green({"runs": [{"phase": "red", "exit_code": 0}, green]})
-        )
+        self.assertFalse(AB.red_then_green({"runs": [{"phase": "red", "exit_code": 0}, green]}))
         self.assertFalse(AB.red_then_green({}))
         self.assertEqual(AB.added_lines(b"a\nb\n", b"a\nc\nb\nd\n"), [2, 4])
         self.assertEqual(AB.added_lines(None, b"x\n"), [1])
@@ -363,9 +343,7 @@ class AbAC06Test(unittest.TestCase):
         }
         self.assertTrue(AB.helper_reuse(["csv_response"], before, reused))
         copied = {**reused, "catalog/views.py": helper + b"csv_response()\n"}
-        self.assertFalse(
-            AB.helper_reuse(["csv_response"], before, copied)
-        )  # a second definition
+        self.assertFalse(AB.helper_reuse(["csv_response"], before, copied))  # a second definition
         unused = {**before, "catalog/views.py": b"import csv\n"}
         self.assertFalse(AB.helper_reuse(["csv_response"], before, unused))
         self.assertIsNone(AB.helper_reuse([], before, reused))
@@ -389,7 +367,8 @@ class AbAC06Test(unittest.TestCase):
         book_spec = (ws / "specs" / "features" / "book-export" / "spec.md").read_text()
         spec = book_spec.replace("BOOK-EXPORT", "MEMBER-EXPORT").replace(
             f"### MEMBER-EXPORT-{AC}01: Book list as CSV",
-            f"### MEMBER-EXPORT-{AC}01: Member list\n\n- **Given** x\n- **When** y\n- **Then** z\n\n"
+            f"### MEMBER-EXPORT-{AC}01: Member list\n\n"
+            "- **Given** x\n- **When** y\n- **Then** z\n\n"
             f"### MEMBER-EXPORT-{AC}02: Book list as CSV",
         )
         (spec_dir / "spec.md").write_text(spec)

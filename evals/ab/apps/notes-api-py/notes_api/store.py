@@ -45,9 +45,7 @@ class NoteStore:
         with self._lock:
             return self._notes.get(note_id)
 
-    def create(
-        self, *, title: str, body: str = "", tags: list[str] | None = None
-    ) -> Note:
+    def create(self, *, title: str, body: str = "", tags: list[str] | None = None) -> Note:
         with self._lock:
             note = Note(
                 id=self._new_id(),

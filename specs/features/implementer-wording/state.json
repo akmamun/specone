@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "id": "IMPLEMENTER-WORDING",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-12T08:34:21Z",
+    "hash": "852c99c3ce33c0bb7f8574e663fed46506bbbbb6892f4996682647bc7ad9930c",
+    "ac_hashes": {
+      "IMPLEMENTER-WORDING-AC01": "2242f425ffb03bb6308098318962a90b04a1145cacf050a0a1051aabd78a8e6c",
+      "IMPLEMENTER-WORDING-AC02": "1bfbdf4fdcd81c72c2b94b7e2ae531861c10e41e8bd24f6bea9795f5d1a73c81",
+      "IMPLEMENTER-WORDING-AC03": "2dda68ba0bd9aa78baa2c93fa7b95a38c6058f5bb2b600f753260c8e2613d16b",
+      "IMPLEMENTER-WORDING-AC04": "9a46177f081af58ad28fcf12799b8feff8ca4a65237807d7f9c80e151e937b90",
+      "IMPLEMENTER-WORDING-AC05": "0712a400c51211ba9fe877d37be2ffe821ec12a7cabdb51c8376e439957b8cdf"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7397ace3226791c72517f21a78a1cb1a7b525dc3",
+      "dirty": false,
+      "duration_s": 108.541,
+      "started_at": "2026-12-12T12:47:08Z",
+      "output_tail": "Error: '60' != '80'\n- 60\n+ 80\n\n\n======================================================================\nFAIL: test_SKILL_IMPLEMENT_AC07_agents_have_max_turns (tests.test_skill_implement.TextAC07Test.test_SKILL_IMPLEMENT_AC07_agents_have_max_turns) (agent='test-writer.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_implement.py\", line 818, in test_SKILL_IMPLEMENT_AC07_agents_have_max_turns\n    self.assertEqual(str(fields[\"maxTurns\"]), \"80\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '60' != '80'\n- 60\n+ 80\n\n\n======================================================================\nFAIL: test_SKILL_IMPLEMENT_AC07_agents_have_max_turns (tests.test_skill_implement.TextAC07Test.test_SKILL_IMPLEMENT_AC07_agents_have_max_turns) (agent='implementer.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_implement.py\", line 818, in test_SKILL_IMPLEMENT_AC07_agents_have_max_turns\n    self.assertEqual(str(fields[\"maxTurns\"]), \"80\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '60' != '80'\n- 60\n+ 80\n\n\n----------------------------------------------------------------------\nRan 56 tests in 31.843s\n\nFAILED (failures=35)\n==== FAILED cli: tests.test_skill_spec_review (exit 1) ====\n.................F...........................\n======================================================================\nFAIL: test_SKILL_SPEC_REVIEW_AC01_agent_turn_limit_enforced (tests.test_skill_spec_review.ReviewFixesTest.test_SKILL_SPEC_REVIEW_AC01_agent_turn_limit_enforced)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_spec_review.py\", line 783, in test_SKILL_SPEC_REVIEW_AC01_agent_turn_limit_enforced\n    self.assertEqual(str(fields[\"maxTurns\"]), \"80\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '60' != '80'\n- 60\n+ 80\n\n\n----------------------------------------------------------------------\nRan 45 tests in 12.095s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_skill_done (exit 1) ====\n......................F.............\n======================================================================\nFAIL: test_SKILL_DONE_AC02_agent_update_mode_scope_and_max_turns (tests.test_skill_done.SkillTextAC02Test.test_SKILL_DONE_AC02_agent_update_mode_scope_and_max_turns)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_done.py\", line 502, in test_SKILL_DONE_AC02_agent_update_mode_scope_and_max_turns\n    self.assertEqual(fields[\"maxTurns\"], \"80\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '60' != '80'\n- 60\n+ 80\n\n\n----------------------------------------------------------------------\nRan 36 tests in 10.338s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_skill_plan (exit 1) ====\n...................F............\n======================================================================\nFAIL: test_SKILL_PLAN_AC02_agent_is_read_only_with_max_turns (tests.test_skill_plan.TemplateAC02Test.test_SKILL_PLAN_AC02_agent_is_read_only_with_max_turns)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_plan.py\", line 362, in test_SKILL_PLAN_AC02_agent_is_read_only_with_max_turns\n    self.assertEqual(str(fields[\"maxTurns\"]), \"80\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '60' != '80'\n- 60\n+ 80\n\n\n----------------------------------------------------------------------\nRan 32 tests in 11.900s\n\nFAILED (failures=1)\nFAILED: 5 of 87 modules failed (87 modules, 2947 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3426f2ddb7b455697f4327abd1bb0620574fd667",
+      "dirty": false,
+      "duration_s": 113.612,
+      "started_at": "2026-12-12T12:54:13Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 87 modules, 2947 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "901dcab720f16a28280666c73510b26143735374",
+      "dirty": false,
+      "duration_s": 108.51,
+      "started_at": "2026-12-12T12:59:06Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 87 modules, 2947 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ce82f973b5da71de833518509aa641e4915c9185",
+      "dirty": false,
+      "duration_s": 143.77,
+      "started_at": "2026-12-12T13:01:08Z",
+      "output_tail": "ild (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/metrics-baseline/spec.md:43: warning untested_ac: METRICS-BASELINE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC01.\nspecs/features/metrics-baseline/spec.md:56: warning untested_ac: METRICS-BASELINE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC02.\nspecs/features/metrics-baseline/spec.md:76: warning untested_ac: METRICS-BASELINE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC03.\nspecs/features/minors-cleanup/spec.md:42: warning untested_ac: MINORS-CLEANUP-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC01.\nspecs/features/minors-cleanup/spec.md:53: warning untested_ac: MINORS-CLEANUP-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC02.\nspecs/features/minors-cleanup/spec.md:65: warning untested_ac: MINORS-CLEANUP-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC03.\nspecs/features/run-hash/spec.md:44: warning untested_ac: RUN-HASH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC01.\nspecs/features/run-hash/spec.md:56: warning untested_ac: RUN-HASH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC02.\nspecs/features/run-hash/spec.md:74: warning untested_ac: RUN-HASH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC03.\nspecs/features/skill-wording/spec.md:46: warning untested_ac: SKILL-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC01.\nspecs/features/skill-wording/spec.md:53: warning untested_ac: SKILL-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC02.\nspecs/features/skill-wording/spec.md:62: warning untested_ac: SKILL-WORDING-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC03.\nspecs/features/skill-wording/spec.md:69: warning untested_ac: SKILL-WORDING-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC04.\nspecs/features/skill-wording/spec.md:79: warning untested_ac: SKILL-WORDING-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC05.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 30 warning(s) in 94 spec(s)\n",
+      "move_index": 9,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-12T08:32:25Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-12T08:33:03Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-12T08:34:22Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-12T12:44:10Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-12T12:44:11Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T12:56:07Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-12T12:57:54Z",
+      "by": "specone",
+      "note": "review fix: AC02 test asserts ask-nothing and the without-file case (test only)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T13:00:55Z",
+      "by": "specone",
+      "note": "review fix test only, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-12T13:01:08Z",
+      "by": "specone",
+      "note": "review clean (open minors are owner decisions for the end-of-batch round)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-12T13:05:20Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "branch_base": "0aab2ba7361eae546d16a244a1e88feab4fa6ab0",
+  "last_review": {
+    "commit": "ce82f973b5da71de833518509aa641e4915c9185",
+    "at": "2026-12-12T13:01:07Z"
+  },
+  "knowledge": {
+    "at": "2026-12-12T13:05:19Z",
+    "by": "specone",
+    "summary": "architecture.md: agent turn cap 80; portable copies only via make skills; full-lane blocked-with-file replans once",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 9
+  }
+}

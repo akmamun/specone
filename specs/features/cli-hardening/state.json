@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "id": "CLI-HARDENING",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-13T04:36:43Z",
+    "hash": "83c10c315c8db3a8c4a2f6b07ee97e4b2e79026c1dffaf93ccfcc73676fbe070",
+    "ac_hashes": {
+      "CLI-HARDENING-AC01": "f598b731a627b63087347ab02926f00afab81fff6170c800f4b2eb58ae02e6a6",
+      "CLI-HARDENING-AC02": "c07f2f913f54543a4a39906866988977ef1c475c34a0e81555ac5aed657811fb",
+      "CLI-HARDENING-AC03": "17e1b001f4d8e57e4367dd2f18e0b56cec682193f548a3cd7a9dde63d8a7c7ee",
+      "CLI-HARDENING-AC04": "1ad10fcbd9bf579168ae957113e3d14b7644c734fd82fe68eb79c2ccc67cc576",
+      "CLI-HARDENING-AC05": "ce7d3078a77eac2e8b6d4ab15da7633ec41d1b44b4243c953e912800997b4ecf",
+      "CLI-HARDENING-AC06": "6269e00889647ecfd8d7ba3443a43fc22ca6328716461765f8e4d075131de1c6",
+      "CLI-HARDENING-AC07": "80f7d6a07631b147626cf522eb417ab3e4100b77ba0db2a4293887d5e39a7a47",
+      "CLI-HARDENING-AC08": "c7e868c5467ceac30ec81e69cad4ef413376ad02c868305f54cae8062055c262",
+      "CLI-HARDENING-AC09": "73e370ee8c1300f15be4227edcba664ddb62625c1a2d7126bdbde21a7bb70eab",
+      "CLI-HARDENING-AC10": "050383406991b44efb50d31e412f5355b60edb771a4750869532aad51f16be30",
+      "CLI-HARDENING-AC11": "d9ef23af7aa4ca75819288027e6aa5e3aaf8bc6b7f26e73e4f2d58ee8ca6572a"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "84ab6f00dde32e86c86184f007abf6bb4081d59f",
+      "dirty": false,
+      "duration_s": 106.415,
+      "started_at": "2026-12-13T04:50:15Z",
+      "output_tail": " recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_hygiene.py\", line 384, in test_CLI_HARDENING_AC09_os_tests_steps_after_checkout_have_the_if\n    self.assertEqual(step_if(step), STEP_IF, f\"step {step[0]!r} lacks the if\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"needs.changes.outputs.code == 'true'\" != \"needs.changes.outputs.code != 'false'\"\n- needs.changes.outputs.code == 'true'\n?                             -  ^^^\n+ needs.changes.outputs.code != 'false'\n?                            +   ^^^^\n : step 'uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0' lacks the if\n\n======================================================================\nFAIL: test_CLI_HARDENING_AC09_os_tests_steps_after_checkout_have_the_if (tests.test_ci_hygiene.CiWorkflowTest.test_CLI_HARDENING_AC09_os_tests_steps_after_checkout_have_the_if) (step='uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_hygiene.py\", line 384, in test_CLI_HARDENING_AC09_os_tests_steps_after_checkout_have_the_if\n    self.assertEqual(step_if(step), STEP_IF, f\"step {step[0]!r} lacks the if\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"needs.changes.outputs.code == 'true'\" != \"needs.changes.outputs.code != 'false'\"\n- needs.changes.outputs.code == 'true'\n?                             -  ^^^\n+ needs.changes.outputs.code != 'false'\n?                            +   ^^^^\n : step 'uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0' lacks the if\n\n======================================================================\nFAIL: test_CLI_HARDENING_AC09_os_tests_steps_after_checkout_have_the_if (tests.test_ci_hygiene.CiWorkflowTest.test_CLI_HARDENING_AC09_os_tests_steps_after_checkout_have_the_if) (step='name: Install dev tools')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_hygiene.py\", line 384, in test_CLI_HARDENING_AC09_os_tests_steps_after_checkout_have_the_if\n    self.assertEqual(step_if(step), STEP_IF, f\"step {step[0]!r} lacks the if\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"needs.changes.outputs.code == 'true'\" != \"needs.changes.outputs.code != 'false'\"\n- needs.changes.outputs.code == 'true'\n?                             -  ^^^\n+ needs.changes.outputs.code != 'false'\n?                            +   ^^^^\n : step 'name: Install dev tools' lacks the if\n\n======================================================================\nFAIL: test_CLI_HARDENING_AC09_os_tests_steps_after_checkout_have_the_if (tests.test_ci_hygiene.CiWorkflowTest.test_CLI_HARDENING_AC09_os_tests_steps_after_checkout_have_the_if) (step='name: CLI and review Action tests')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_hygiene.py\", line 384, in test_CLI_HARDENING_AC09_os_tests_steps_after_checkout_have_the_if\n    self.assertEqual(step_if(step), STEP_IF, f\"step {step[0]!r} lacks the if\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"needs.changes.outputs.code == 'true'\" != \"needs.changes.outputs.code != 'false'\"\n- needs.changes.outputs.code == 'true'\n?                             -  ^^^\n+ needs.changes.outputs.code != 'false'\n?                            +   ^^^^\n : step 'name: CLI and review Action tests' lacks the if\n\n----------------------------------------------------------------------\nRan 27 tests in 2.455s\n\nFAILED (failures=5)\nFAILED: 2 of 97 modules failed (97 modules, 3163 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a28958a76cf83a492c43885ea1e4057104f35227",
+      "dirty": false,
+      "duration_s": 107.248,
+      "started_at": "2026-12-13T05:14:29Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 97 modules, 3163 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "92459a41e4f8142b04c57de22bf3a6e303913dcd",
+      "dirty": false,
+      "duration_s": 132.696,
+      "started_at": "2026-12-13T05:29:05Z",
+      "output_tail": "HARDENING_AC05_owner_or_app_ending_with_or_being_a_break\n    self.assertEqual(code, 2, output)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 2 : {\n  \"schema\": \"specone.new/1\",\n  \"ok\": true,\n  \"id\": \"PWRESET\",\n  \"file\": \"specs/features/pwreset/spec.md\",\n  \"state_file\": \"specs/features/pwreset/state.json\",\n  \"state\": \"draft\",\n  \"lane\": \"full\"\n}\n\n\n======================================================================\nFAIL: test_CLI_HARDENING_AC05_owner_or_app_ending_with_or_being_a_break (tests.test_cli_hardening.OneLineValuesAC05Test.test_CLI_HARDENING_AC05_owner_or_app_ending_with_or_being_a_break) (flag='--owner', value=\"'anna\\\\u2029'\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_cli_hardening.py\", line 713, in test_CLI_HARDENING_AC05_owner_or_app_ending_with_or_being_a_break\n    self.assertEqual(code, 2, output)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 2 : {\n  \"schema\": \"specone.new/1\",\n  \"ok\": true,\n  \"id\": \"PWRESET\",\n  \"file\": \"specs/features/pwreset/spec.md\",\n  \"state_file\": \"specs/features/pwreset/state.json\",\n  \"state\": \"draft\",\n  \"lane\": \"full\"\n}\n\n\n======================================================================\nFAIL: test_CLI_HARDENING_AC05_owner_or_app_ending_with_or_being_a_break (tests.test_cli_hardening.OneLineValuesAC05Test.test_CLI_HARDENING_AC05_owner_or_app_ending_with_or_being_a_break) (flag='--owner', value=\"'\\\\u2029'\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_cli_hardening.py\", line 713, in test_CLI_HARDENING_AC05_owner_or_app_ending_with_or_being_a_break\n    self.assertEqual(code, 2, output)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 2 : {\n  \"schema\": \"specone.new/1\",\n  \"ok\": true,\n  \"id\": \"PWRESET\",\n  \"file\": \"specs/features/pwreset/spec.md\",\n  \"state_file\": \"specs/features/pwreset/state.json\",\n  \"state\": \"draft\",\n  \"lane\": \"full\"\n}\n\n\n======================================================================\nFAIL: test_CLI_HARDENING_AC05_owner_or_app_ending_with_or_being_a_break (tests.test_cli_hardening.OneLineValuesAC05Test.test_CLI_HARDENING_AC05_owner_or_app_ending_with_or_being_a_break) (flag='--app', value=\"'web\\\\u2029'\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_cli_hardening.py\", line 713, in test_CLI_HARDENING_AC05_owner_or_app_ending_with_or_being_a_break\n    self.assertEqual(code, 2, output)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 2 : {\n  \"schema\": \"specone.new/1\",\n  \"ok\": true,\n  \"id\": \"PWRESET\",\n  \"file\": \"specs/features/pwreset/spec.md\",\n  \"state_file\": \"specs/features/pwreset/state.json\",\n  \"state\": \"draft\",\n  \"lane\": \"full\"\n}\n\n\n======================================================================\nFAIL: test_CLI_HARDENING_AC05_owner_or_app_ending_with_or_being_a_break (tests.test_cli_hardening.OneLineValuesAC05Test.test_CLI_HARDENING_AC05_owner_or_app_ending_with_or_being_a_break) (flag='--app', value=\"'\\\\u2029'\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_cli_hardening.py\", line 713, in test_CLI_HARDENING_AC05_owner_or_app_ending_with_or_being_a_break\n    self.assertEqual(code, 2, output)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 2 : {\n  \"schema\": \"specone.new/1\",\n  \"ok\": true,\n  \"id\": \"PWRESET\",\n  \"file\": \"specs/features/pwreset/spec.md\",\n  \"state_file\": \"specs/features/pwreset/state.json\",\n  \"state\": \"draft\",\n  \"lane\": \"full\"\n}\n\n\n----------------------------------------------------------------------\nRan 43 tests in 5.480s\n\nFAILED (failures=70)\nFAILED: 1 of 97 modules failed (97 modules, 3177 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b4332843daa8a6b47b1e7b660dab5771dc2569c8",
+      "dirty": false,
+      "duration_s": 138.788,
+      "started_at": "2026-12-13T05:42:18Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 97 modules, 3177 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "17a13eb401ff9eeb12e75d9dce377b3acad551b4",
+      "dirty": false,
+      "duration_s": 152.969,
+      "started_at": "2026-12-13T06:26:04Z",
+      "output_tail": ".\nspecs/features/action-hardening/spec.md:47: warning untested_ac: ACTION-HARDENING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains ACTION-HARDENING-AC02.\nspecs/features/cli-trace/spec.md: warning forced_move: CLI-TRACE: forced move implementing -> reviewing at 2026-12-06T15:19:20Z by akmamun: task reviews not possible: tasks 1.3-5.0 predate the state machine; this build's only code task 6.2 gets the end review (owner decision 2026-12-06)\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-trace/spec.md: warning forced_move: CLI-TRACE: forced move implementing -> reviewing at 2026-12-06T15:29:15Z by akmamun: task reviews not possible: tasks 1.3-5.0 predate the state machine (A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 12 warning(s) in 99 spec(s)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "184ad88a789a810c18cef8e149b3ece4bd52f2f4",
+      "dirty": false,
+      "duration_s": 146.299,
+      "started_at": "2026-12-13T06:30:46Z",
+      "output_tail": ".\nspecs/features/action-hardening/spec.md:47: warning untested_ac: ACTION-HARDENING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains ACTION-HARDENING-AC02.\nspecs/features/cli-trace/spec.md: warning forced_move: CLI-TRACE: forced move implementing -> reviewing at 2026-12-06T15:19:20Z by akmamun: task reviews not possible: tasks 1.3-5.0 predate the state machine; this build's only code task 6.2 gets the end review (owner decision 2026-12-06)\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-trace/spec.md: warning forced_move: CLI-TRACE: forced move implementing -> reviewing at 2026-12-06T15:29:15Z by akmamun: task reviews not possible: tasks 1.3-5.0 predate the state machine (A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 12 warning(s) in 99 spec(s)\n",
+      "move_index": 7,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-13T04:29:51Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-13T04:31:03Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-13T04:36:43Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-13T04:40:24Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-13T04:40:25Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-13T06:30:38Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-13T06:30:46Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-13T06:33:15Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "branch_base": "87924821e4f5f7c83dedec2c612a0239e788bfa6",
+  "last_review": {
+    "commit": "184ad88a789a810c18cef8e149b3ece4bd52f2f4",
+    "at": "2026-12-13T06:30:46Z"
+  },
+  "knowledge": {
+    "at": "2026-12-13T06:33:14Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "Fixes reuse the bounded reader and existing error types; no new reusable pattern.",
+    "move_index": 7
+  }
+}

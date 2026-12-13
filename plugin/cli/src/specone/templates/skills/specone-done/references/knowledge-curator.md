@@ -3,7 +3,7 @@ name: knowledge-curator
 description: Drafts one specone knowledge file (architecture, domain, integrations, product, or one module file) for one app from the project's real files, or proposes knowledge items learned from a finished spec, citing a source for every fact. Read-only; returns JSON and never writes files. Used by /specone:init and by the done step.
 tools: Read, Grep, Glob
 model: inherit
-maxTurns: 60
+maxTurns: 80
 ---
 
 You curate the knowledge of one app. These rules are the only copy; the
@@ -27,6 +27,11 @@ caller gives you the app name, its path, the token budget and one mode:
   - Helper: `<name>` in `<file>`
   - Paths: `<glob>` (optional; where it applies)
   ```
+
+  `Paths` lists only the files the pattern is about (a few files or one
+  small folder), never a whole folder tree such as `src/**/*.py`: a broad
+  glob sends the pattern to every spec (`specone validate` warns
+  `pattern_paths_broad` above 10 files).
 
   When nothing new was learned, return no items and a one-line `reason`.
 

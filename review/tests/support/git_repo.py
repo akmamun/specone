@@ -88,6 +88,7 @@ def make_repo(
     head: Mapping[str, bytes],
     *,
     executable: Collection[str] = (),
+    symlinks: Mapping[str, str] | None = None,
 ) -> RealRepo:
     """Builds the repository under `root` (a folder from `tempfile.mkdtemp()`).
 
@@ -96,6 +97,9 @@ def make_repo(
         base: The base commit's files.
         head: The head commit's files (files missing here are deleted).
         executable: Head paths committed with mode 100755.
+        symlinks: Head paths committed as symlinks (mode 120000), each to
+            its target text (MINORS-CLEANUP-AC03). `os.symlink` may raise
+            `OSError` where symlinks are not allowed; callers skip then.
 
     Returns:
         The repository.
@@ -117,6 +121,10 @@ def make_repo(
     for rel in set(base) - set(head):
         (work / rel).unlink()
     _write(work, head, executable)
+    for rel, target in (symlinks or {}).items():
+        link = work / rel
+        link.parent.mkdir(parents=True, exist_ok=True)
+        os.symlink(target, link)
     _git(work, home, "add", "-A")
     _git(work, home, "commit", "--quiet", "-m", "head")
     head_sha = _git(work, home, "rev-parse", "HEAD").strip()

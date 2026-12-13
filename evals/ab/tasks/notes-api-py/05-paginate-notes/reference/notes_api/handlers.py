@@ -14,9 +14,7 @@ def health(request: Request) -> Response:
 
 
 def list_notes(request: Request) -> Response:
-    limit, offset = clean_page(
-        request.query_param("limit"), request.query_param("offset")
-    )
+    limit, offset = clean_page(request.query_param("limit"), request.query_param("offset"))
     notes = request.store.list()
     page = notes[offset : offset + limit]
     return json_response(

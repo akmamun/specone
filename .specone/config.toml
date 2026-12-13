@@ -1,15 +1,18 @@
 # specone's own config (dogfooding). Written by hand until `specone init` exists (Step 1.3).
 autonomy = "balanced"
 specs_dir = "specs/features"
+tools = ["codex"]
 
 [[apps]]
 name = "cli"
 path = "plugin/cli"
 # VERIFY-CHECK: commands run from the app folder; the Makefile is at the root.
 check = "make -C ../.. check"
+test = "make -C ../.. test"
 
 # The spec-aware PR review Action (D0038).
 [[apps]]
 name = "action"
 path = "review"
 check = "make -C .. check"
+test = "PYTHONPATH=src python3 -m unittest"

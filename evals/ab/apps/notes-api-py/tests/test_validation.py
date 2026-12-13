@@ -21,9 +21,7 @@ class ValidateNewNoteTests(unittest.TestCase):
             self.assertEqual(ctx.exception.field, field)
 
     def test_valid_note_is_cleaned(self):
-        data = validate_new_note(
-            {"title": " Hi ", "body": "x", "tags": ["A", "a", "b"]}
-        )
+        data = validate_new_note({"title": " Hi ", "body": "x", "tags": ["A", "a", "b"]})
         self.assertEqual(data, {"title": "Hi", "body": "x", "tags": ["a", "b"]})
 
     def test_body_must_be_an_object(self):

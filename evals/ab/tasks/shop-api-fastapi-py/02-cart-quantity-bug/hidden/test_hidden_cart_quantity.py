@@ -13,14 +13,10 @@ USER = {"X-User": "ana"}
 class HiddenCartQuantity(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(create_app())
-        self.client.post(
-            "/products", json={"name": "Mug", "price_cents": 1000, "stock": 9}
-        )
+        self.client.post("/products", json={"name": "Mug", "price_cents": 1000, "stock": 9})
 
     def put(self, quantity):
-        return self.client.put(
-            "/cart/items/1", json={"quantity": quantity}, headers=USER
-        ).json()
+        return self.client.put("/cart/items/1", json={"quantity": quantity}, headers=USER).json()
 
     def test_changing_the_quantity_sets_it(self):
         self.put(2)
