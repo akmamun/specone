@@ -1303,14 +1303,18 @@ def run_new(args: argparse.Namespace, project: Project) -> Result:
         The `specone.new/1` result.
 
     Raises:
-        UsageError: For an empty or multi-line title.
+        UsageError: For an empty or multi-line title, or a multi-line owner
+            or app (CLI-HARDENING-AC05: any `str.splitlines` break).
         SpeconeError: For an ID that breaks D0010 or already exists.
     """
     spec_id: str = args.id
     title: str = args.title.strip()
-    if not title or "\n" in title:
+    if not title or len(title.splitlines()) != 1:
         raise UsageError("--title must be one non-empty line")
-    if not SPEC_ID_RE.match(spec_id) or not (
+    for flag, value in (("--owner", args.owner), ("--app", args.app)):
+        if value is not None and len(value.splitlines()) > 1:
+            raise UsageError(f"{flag} must be one line")
+    if not SPEC_ID_RE.fullmatch(spec_id) or not (
         SPEC_ID_MIN_LEN <= len(root_id(spec_id)) <= SPEC_ID_MAX_LEN
     ):
         raise SpeconeError(
@@ -1401,7 +1405,7 @@ def run_lane(args: argparse.Namespace, project: Project) -> Result:
     """
     if args.check and args.lane != "quick":
         raise UsageError("--check works with the quick lane only")
-    spec = find_spec(project, args.id)
+    spec = find_spec(project, args.id, writes=True)
     spec_id = cast(str, spec.id)
     state = load_state(project, spec_id)
     previous = state["lane"]
@@ -2011,7 +2015,7 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     Raises:
         UsageError: When there is no test command.
     """
-    spec = find_spec(project, args.id)
+    spec = find_spec(project, args.id, writes=True)
     spec_id = cast(str, spec.id)
     app = app_for(project, spec)
     command = args.cmd or spec_test(spec) or (app.get("test") if app else None)
@@ -2041,10 +2045,12 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
         (not timed_out and exit_code != 0 and not collected) if phase == "red" else exit_code == 0
     )
     # The state file is committed (D.3): secret values never reach it (recheck round 3).
-    tail = cast(str, secrets.mask_secret_values(output[-OUTPUT_TAIL_CHARS:]))
+    # CLI-HARDENING-AC08: local paths are masked on the full output, then the tail is cut.
+    local = secrets.mask_local_paths(output, project.root)
+    tail = cast(str, secrets.mask_secret_values(local[-OUTPUT_TAIL_CHARS:]))
     record: dict[str, Any] = {
         "phase": phase,
-        "command": secrets.mask_secret_values(command),
+        "command": secrets.mask_secret_values(secrets.mask_local_paths(command, project.root)),
         "command_sha256": command_sha256(command),  # RUN-HASH-AC01
         "cwd": relative(cwd, project.root),
         "exit_code": exit_code,

@@ -126,6 +126,53 @@ def mask_secret_values(text: object) -> object:
     return SECRET_UNQUOTED_RE.sub(_mask_unquoted, masked)
 
 
+def _path_forms(path: Path) -> list[str]:
+    """Returns the text forms of an absolute path: as given, resolved, and with `/`."""
+    forms = {str(path), path.as_posix()}
+    try:
+        resolved = path.resolve()
+    except (OSError, RuntimeError):
+        resolved = path
+    forms |= {str(resolved), resolved.as_posix()}
+    return sorted((f for f in forms if len(f.strip("/\\")) > 0), key=len, reverse=True)
+
+
+def _mask_prefix(text: str, path: Path, mark: str) -> str:
+    """Writes `mark` for every whole `path` prefix in `text`.
+
+    A prefix matches only when no path character comes before it and a path
+    separator or the end of the name comes after it, so `<path>2` is kept.
+    """
+    for form in _path_forms(path):
+        pattern = re.compile(r"(?<![\w.\-/\\~])" + re.escape(form) + r"(?![\w.\-~])")
+        text = pattern.sub(mark, text)
+    return text
+
+
+def mask_local_paths(text: str, root: Path) -> str:
+    """Masks local folders in text that is committed (CLI-HARDENING-AC08).
+
+    The project root becomes `<project>` first, then the user's home folder
+    `~`. Only a whole path prefix matches: one followed by a path separator
+    or the end of the name, so `<root>2` is not changed.
+
+    Args:
+        text: The text, such as a test run's full output.
+        root: The project root.
+
+    Returns:
+        The masked text.
+    """
+    text = _mask_prefix(text, root, "<project>")
+    try:
+        home = Path.home()
+    except (RuntimeError, KeyError):  # no home folder known
+        return text
+    if home.parent == home:  # never mask a bare `/` or drive root
+        return text
+    return _mask_prefix(text, home, "~")
+
+
 def is_secret(name: str) -> bool:
     """Tells whether a file name matches the secret denylist.
 
