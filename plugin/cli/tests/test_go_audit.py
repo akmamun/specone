@@ -15,6 +15,7 @@ from typing import Any
 
 from tests.osv_records import DEFAULT_HITS, RECORDS, REQUESTS_GHSA, FakeOsv
 from tests.schema_check import check, load_schema
+from tests.support import run_cli
 from tests.test_audit import AuditTestCase, audit, temp_dir, write
 
 SINGLE = "github.com/single/one"
@@ -284,3 +285,79 @@ class GoOddVersionsAC02Test(GoAuditTestCase):
         deps = self.go_deps(self.detection(files))
         self.assertIn(SINGLE, deps, "go.mod require not read without go.sum")
         self.assertEqual(deps[SINGLE].resolved_from, "go.mod")
+
+
+ODD_LINE_REQUIRE = 6  # `require <module> v1.0.0 extra`: three words
+ODD_LINE_UNSAFE = 9  # a require whose module has a character outside a module path
+ODD_LINE_REPLACE = 12  # a replace whose target has a character outside a module path
+UNSAFE_MODULE = "github.com/evil/x;rm"
+UNSAFE_TARGET = "github.com/evil/y$HOME"
+
+ODD_GO_MOD = (
+    "module example.com/svc\n"  # 1
+    "\n"  # 2
+    "go 1.22\n"  # 3
+    "\n"  # 4
+    f"require {SINGLE} v1.2.3\n"  # 5
+    f"require {BLOCK} v0.4.0 extra\n"  # 6
+    "\n"  # 7
+    "require (\n"  # 8
+    f"\t{UNSAFE_MODULE} v1.0.0\n"  # 9
+    ")\n"  # 10
+    "\n"  # 11
+    f"replace {SINGLE} => {UNSAFE_TARGET} v1.5.0\n"  # 12
+)
+
+
+class GoReviewFixesTest(GoAuditTestCase):
+    """Task-review fixes for GO-AUDIT-AC01 and GO-AUDIT-AC02 (design task 3.1)."""
+
+    def test_GO_AUDIT_AC02_init_json_lock_missing_matches_init_schema(self) -> None:
+        # GO-AUDIT-AC02: `specone init --json` on a Go app with requires and no
+        # go.sum exits 0, reports `lock_missing`, and the payload fits init-1.
+        with temp_dir() as tmp:
+            root = write(tmp, go_project(with_sum=False))
+            code, out, err = run_cli(["--root", str(root), "init", "--json"])
+        try:
+            payload = json.loads(out)
+        except ValueError:
+            self.fail(f"specone init --json gave no JSON (exit {code}): {err[-300:]}")
+        self.assertEqual(code, 0, payload)
+        missing = [w for w in payload.get("warnings", []) if w.get("code") == "lock_missing"]
+        self.assertEqual([w.get("app") for w in missing], ["svc"], payload.get("warnings"))
+        self.assertEqual(check(payload, load_schema("init-1")), [], "payload does not match init-1")
+
+    def test_GO_AUDIT_AC02_odd_go_mod_lines_warn_manifest_invalid(self) -> None:
+        # GO-AUDIT-AC02: a require or replace line with an odd shape or an unsafe
+        # token gives a `manifest_invalid` warning naming go.mod and the line,
+        # without echoing the value; the good require is still read.
+        files = go_project()
+        files["svc/go.mod"] = ODD_GO_MOD
+        detection = self.detection(files)
+        invalid = [w for w in detection.warnings if w.code == "manifest_invalid" and w.app == "svc"]
+        self.assertTrue(invalid, "no manifest_invalid warning for odd go.mod lines")
+        for warning in invalid:
+            self.assertEqual(warning.files, ("svc/go.mod",))
+        text = "\n".join(w.message for w in invalid)
+        self.assertIn("go.mod", text)
+        for line in (ODD_LINE_REQUIRE, ODD_LINE_UNSAFE, ODD_LINE_REPLACE):
+            self.assertIn(f"line {line}", text, f"line {line} not named: {text}")
+        for value in (UNSAFE_MODULE, UNSAFE_TARGET, "extra", ";rm", "$HOME"):
+            self.assertNotIn(value, text, "a go.mod value is echoed in the warning")
+        self.assertIn(SINGLE, self.go_deps(detection))
+
+    def test_GO_AUDIT_AC02_good_go_mod_gives_no_manifest_invalid(self) -> None:
+        # GO-AUDIT-AC02: the well-formed go.mod (block, indirect, replace, local
+        # replace) gives no `manifest_invalid` warning.
+        detection = self.detection(go_project())
+        codes = [w.code for w in detection.warnings if w.app == "svc"]
+        self.assertNotIn("manifest_invalid", codes)
+
+    def test_GO_AUDIT_AC01_audit_text_not_direct_only_with_go_indirect(self) -> None:
+        # GO-AUDIT-AC01: when Go `// indirect` modules were checked, the text
+        # report does not say "direct dependencies only".
+        with temp_dir() as tmp:
+            code, out, err = self.cli(write(tmp, go_project()), fake=FakeOsv())
+        self.assertEqual(code, 0, err)
+        self.assertIn("checked", out)
+        self.assertNotIn("direct dependencies only", out + err)
