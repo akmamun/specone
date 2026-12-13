@@ -39,7 +39,15 @@ against OSV. Go modules are skipped, so a Go project gets no dependency check.
 ## Constraints and non-goals
 
 - Uses the existing OSV client; no Go toolchain needed; no new dependency.
+- The modules checked are the go.mod `require` lines (direct and `// indirect`);
+  go.sum only confirms a version (`resolved_from`). Querying every go.sum
+  version would report modules outside the build (task review, 2026-12-12).
+- `specone stack detect` and `specone init` also list the Go dependencies in
+  stack-deps.md and can report `lock_missing`.
+- Like Python and npm names, every module path (also a private one) is sent
+  to OSV.
 
 ## History
 
 - 2026-12-12: Created (owner: "do support for go").
+- 2026-12-12: Task review: Constraints name the checked modules, the stack-deps side effect and private paths (AC text unchanged).

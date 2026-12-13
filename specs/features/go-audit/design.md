@@ -23,6 +23,8 @@ Side effect: Go dependencies now show in stack-deps.md.
 | docs/schemas/audit-1.schema.json | `Go` / `go` in the ecosystem enums | GO-AUDIT-AC01 |
 | docs/schemas/stack-1.schema.json | `lock_missing` code | GO-AUDIT-AC02 |
 | docs/cli-json.md | `lock_missing` code | GO-AUDIT-AC02 |
+| docs/schemas/init-1.schema.json | `lock_missing` code | GO-AUDIT-AC02 |
+| plugin/cli/src/specone/stack/detect.py | warning order names `lock_missing` | GO-AUDIT-AC02 |
 
 ## Stack check
 
@@ -41,3 +43,5 @@ None.
 - [x] 2.1 `read_go_sum` in locks.py (covers: GO-AUDIT-AC01; reuse: read_python_lock (plugin/cli/src/specone/stack/locks.py:21))
 - [x] 2.2 go.py: parse require and replace, resolve, add dependencies and the `lock_missing` warning; WarningCode in model.py (covers: GO-AUDIT-AC01, GO-AUDIT-AC02; reuse: resolve (plugin/cli/src/specone/stack/python.py:343))
 - [x] 2.3 audit.py ECOSYSTEMS `go: Go`; schema enums; cli-json.md code (covers: GO-AUDIT-AC01, GO-AUDIT-AC02; reuse: collect (plugin/cli/src/specone/audit.py:109))
+- [ ] 3.1 Write failing tests for the task-review fixes: `specone init --json` on a Go app with requires and no go.sum matches init-1 (with `lock_missing`); a require or replace line with an odd shape or unsafe token gives a `manifest_invalid` warning naming go.mod and its line (no value echoed); the audit text no longer says "direct dependencies only" when Go indirect modules were checked (covers: GO-AUDIT-AC01, GO-AUDIT-AC02; reuse: test_go_audit.py helpers (plugin/cli/tests/test_go_audit.py))
+- [ ] 3.2 Fix: init-1 enum, warning for odd lines via `app.fail`, audit text and Query docstring, locks.py and detect.py docstrings (covers: GO-AUDIT-AC01, GO-AUDIT-AC02; reuse: app.fail (plugin/cli/src/specone/stack/go.py:202))
