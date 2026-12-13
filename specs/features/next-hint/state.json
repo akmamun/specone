@@ -1,9 +1,25 @@
 {
   "schema_version": 1,
   "id": "NEXT-HINT",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-13T18:50:13Z",
+    "hash": "f3eb810505ad7f7a0a910b161cb4ef160c16912cbd4a851290bb858ea73f2314",
+    "ac_hashes": {
+      "NEXT-HINT-AC01": "f3eb810505ad7f7a0a910b161cb4ef160c16912cbd4a851290bb858ea73f2314"
+    },
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -93,6 +109,15 @@
       "by": "specone",
       "note": "reopened",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-13T18:50:14Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],
