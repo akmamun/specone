@@ -52,6 +52,19 @@ from specone.state import (
 from specone.tools import CONFIG_FILE, not_proof_file
 
 SEVERITIES = ("blocker", "major", "minor", "nit")
+# FIX-BATCH-AC01: every lens specone records. The end review's lenses match
+# workflow.END_REVIEW_LENSES (workflow imports this module, so no import here),
+# `task` is the task review's, and the rest are the review Action's `Lens`.
+KNOWN_LENSES = (
+    "spec-compliance",
+    "security",
+    "task",
+    "ac-tested",
+    "ac-implemented",
+    "unrequested-change",
+    "spec-drift",
+    "correctness",
+)
 LEVELS: dict[str, str] = {"blocker": "error", "major": "error", "minor": "warning", "nit": "note"}
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -1027,6 +1040,9 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     if action == "add":
         if not SLUG_RE.match(args.lens):
             raise UsageError(f"--lens {args.lens!r} must be lower-case words joined by `-`")
+        if args.lens not in KNOWN_LENSES:  # FIX-BATCH-AC01: refuse before anything is recorded
+            known = ", ".join(KNOWN_LENSES)
+            raise UsageError(f"unknown_lens: --lens {args.lens!r} is not one of {known}")
         spec = find_spec(project, args.id, writes=True)
         lock = _local_file(project, spec)
         task = _task_arg(args.task)

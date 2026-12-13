@@ -34,7 +34,7 @@ None.
 ## Tasks
 
 - [x] 1.1 Write failing tests for FIX-BATCH-AC01 (covers: FIX-BATCH-AC01)
-- [ ] 1.2 Refuse unknown lens in `add` (covers: FIX-BATCH-AC01; reuse: END_REVIEW_LENSES (plugin/cli/src/specone/workflow.py:865), UsageError (plugin/cli/src/specone/command.py:40))
+- [x] 1.2 Refuse unknown lens in `add` (covers: FIX-BATCH-AC01; reuse: END_REVIEW_LENSES (plugin/cli/src/specone/workflow.py:865), UsageError (plugin/cli/src/specone/command.py:40))
 - [x] 2.1 Write failing tests for FIX-BATCH-AC02 (covers: FIX-BATCH-AC02)
 - [ ] 2.2 Skip claude copies when plugin enabled; add warning (covers: FIX-BATCH-AC02; reuse: claude_settings_file read (plugin/cli/src/specone/init.py:773))
 - [x] 3.1 Write failing tests for FIX-BATCH-AC03 (covers: FIX-BATCH-AC03)
