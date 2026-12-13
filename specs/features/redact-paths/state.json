@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REDACT-PATHS",
-  "state": "approved",
+  "state": "cancelled",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -58,6 +58,15 @@
       "at": "2026-12-12T02:02:54Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "cancelled",
+      "at": "2026-12-13T13:13:20Z",
+      "by": "akmamun",
+      "note": "covered by CLI-HARDENING in v0.21.0 (stored run output masks the project root and home folder); owner agreed to drop it 2026-12-13",
       "rework": false,
       "forced": false
     }
