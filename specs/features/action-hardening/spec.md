@@ -1,10 +1,10 @@
 ---
 id: ACTION-HARDENING
 title: Review Action hardening from the v0.21.0 audit
-status: draft
+status: active
 owner: akmamun
 app: action
-code: []
+code: [review/src/specone_review/inputs.py, review/src/specone_review/mapping.py]
 tests: []
 depends_on: [MINORS-CLEANUP]
 last_reviewed: 2026-12-13
@@ -75,3 +75,4 @@ both, using the existing `head_file` helper.
 - 2026-12-13: Created from the v0.21.0 final audit (owner: two fix specs in
   v0.21).
 - 2026-12-13: Spec review applied (symlinked folder ignored; base tree and other mapped files covered).
+- 2026-12-13: Done (full lane); change note changes/2026-12-13-action-hardening.md.
