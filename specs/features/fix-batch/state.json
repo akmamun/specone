@@ -24,7 +24,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1c5be95063d48a7d35b29cfde53212cfd059c2c8",
+      "dirty": false,
+      "duration_s": 119.148,
+      "started_at": "2026-12-13T16:07:15Z",
+      "output_tail": "one, 'baseline': {'file_sha256': '24d248c24cfb4aba33f4411d7ecc9f1a1d938a1b8ac7516e1cc8152f8f7ac943'}}], 'open_blockers': []}\n\n======================================================================\nFAIL: test_FIX_BATCH_AC01_unknown_lens_leaves_stored_findings_unchanged (tests.test_fix_batch.UnknownLensAC01Test.test_FIX_BATCH_AC01_unknown_lens_leaves_stored_findings_unchanged)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_fix_batch.py\", line 82, in test_FIX_BATCH_AC01_unknown_lens_leaves_stored_findings_unchanged\n    self.assert_unknown_lens(self.add(\"perf\", [finding(lens=\"perf\")]), \"perf\")\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_fix_batch.py\", line 53, in assert_unknown_lens\n    self.assertEqual(code, 2, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 2 : {'schema': 'specone.findings/1', 'ok': True, 'id': 'DEMO', 'file': 'specs/features/demo/review.sarif', 'errors': [], 'added': ['F2'], 'fixed': [], 'accepted': [], 'kept_open': [], 'findings': [{'id': 'F1', 'lens': 'security', 'severity': 'blocker', 'slug': 'sql-injection', 'file': 'src/db.py', 'line': 42, 'ac': None, 'summary': 'User input reaches the SQL query.', 'evidence': 'src/db.py:42 builds the query with an f-string.', 'verified': False, 'cwe': None, 'fix': None, 'status': 'open', 'first_seen': '2026-12-13T16:11:07Z', 'fixed_at': None, 'fixed_by': None, 'waiver': None, 'acceptance': None, 'baseline': {'file_sha256': '24d248c24cfb4aba33f4411d7ecc9f1a1d938a1b8ac7516e1cc8152f8f7ac943'}}, {'id': 'F2', 'lens': 'perf', 'severity': 'blocker', 'slug': 'sql-injection', 'file': 'src/db.py', 'line': 42, 'ac': None, 'summary': 'User input reaches the SQL query.', 'evidence': 'src/db.py:42 builds the query with an f-string.', 'verified': False, 'cwe': None, 'fix': None, 'status': 'open', 'first_seen': '2026-12-13T16:11:07Z', 'fixed_at': None, 'fixed_by': None, 'waiver': None, 'acceptance': None, 'baseline': {'file_sha256': '24d248c24cfb4aba33f4411d7ecc9f1a1d938a1b8ac7516e1cc8152f8f7ac943'}}], 'open_blockers': ['F1', 'F2']}\n\n======================================================================\nFAIL: test_FIX_BATCH_AC01_unknown_lens_with_task_refused (tests.test_fix_batch.UnknownLensAC01Test.test_FIX_BATCH_AC01_unknown_lens_with_task_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_fix_batch.py\", line 88, in test_FIX_BATCH_AC01_unknown_lens_with_task_refused\n    self.assert_unknown_lens(self.add_task(\"tasks\", \"1.1\", [item]), \"tasks\")\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_fix_batch.py\", line 53, in assert_unknown_lens\n    self.assertEqual(code, 2, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 2 : {'schema': 'specone.findings/1', 'ok': True, 'id': 'DEMO', 'file': 'specs/features/demo/review.sarif', 'errors': [], 'added': ['F1'], 'fixed': [], 'accepted': [], 'kept_open': [], 'findings': [{'id': 'F1', 'lens': 'tasks', 'severity': 'minor', 'slug': 'sql-injection', 'file': 'src/db.py', 'line': 42, 'ac': None, 'summary': 'User input reaches the SQL query.', 'evidence': 'src/db.py:42 builds the query with an f-string.', 'verified': False, 'cwe': None, 'fix': None, 'status': 'open', 'first_seen': '2026-12-13T16:11:07Z', 'fixed_at': None, 'fixed_by': None, 'waiver': None, 'acceptance': None, 'task': '1.1', 'baseline': {'file_sha256': '24d248c24cfb4aba33f4411d7ecc9f1a1d938a1b8ac7516e1cc8152f8f7ac943'}}], 'open_blockers': []}\n\n----------------------------------------------------------------------\nRan 18 tests in 1.744s\n\nFAILED (failures=12)\nFAILED: 1 of 99 modules failed (99 modules, 3208 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

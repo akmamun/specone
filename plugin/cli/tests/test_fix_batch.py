@@ -2,8 +2,9 @@
 
 AC01: `specone findings add` refuses a lens specone does not know with exit 2
 and the code `unknown_lens`, naming the wrong lens and the known ones
-(`spec-compliance`, `security`, and `task` per the owner clarification of
-2026-12-13 in the spec History). Nothing is recorded.
+(`spec-compliance`, `security`, `task` and the review Action's lenses, per
+the owner clarifications of 2026-12-13 in the spec History). Nothing is
+recorded.
 
 AC02: when `.claude/settings.json` enables `specone@specone`,
 `specone init --tools claude` writes no skill copies, keeps the settings work,
@@ -16,6 +17,7 @@ error `plan_source_missing`; specs still being planned or built keep the error.
 
 from __future__ import annotations
 
+import ast
 import json
 import tomllib
 from pathlib import Path
@@ -28,7 +30,29 @@ from tests.test_findings import SPEC, FindingsCase, finding
 from tests.test_knowledge import AC1, AC2, KnowledgeCase
 from tests.test_tools import ToolsTestCase, temp_dir, write_files
 
-KNOWN_LENSES = ("spec-compliance", "security", "task")
+# FIX-BATCH-AC01: owner clarifications of 2026-12-13 (spec History).
+REVIEW_ACTION_LENSES = (
+    "ac-tested",
+    "ac-implemented",
+    "unrequested-change",
+    "spec-drift",
+    "correctness",
+)
+KNOWN_LENSES = ("spec-compliance", "security", "task", *REVIEW_ACTION_LENSES)
+REVIEW_FINDINGS = Path(__file__).resolve().parents[3] / "review/src/specone_review/findings.py"
+
+
+def review_lens_literal() -> tuple[str, ...]:
+    """Returns the values of the review Action's `Lens` literal, read from its source."""
+    tree = ast.parse(REVIEW_FINDINGS.read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(t, ast.Name) and t.id == "Lens" for t in node.targets
+        ):
+            value = node.value
+            if isinstance(value, ast.Subscript) and isinstance(value.slice, ast.Tuple):
+                return tuple(ast.literal_eval(e) for e in value.slice.elts)
+    raise AssertionError(f"no Lens literal in {REVIEW_FINDINGS}")
 
 
 class UnknownLensAC01Test(FindingsCase):
@@ -99,6 +123,29 @@ class UnknownLensAC01Test(FindingsCase):
         item = finding(lens="task", severity="minor")
         code, payload = self.add_task("task", "1.1", [item])
         self.assertEqual(code, 0, payload)
+
+    def test_FIX_BATCH_AC01_review_action_lenses_accepted(self) -> None:
+        # FIX-BATCH-AC01 (owner clarification 2026-12-13): the review Action's lenses are known.
+        for lens in REVIEW_ACTION_LENSES:
+            item = finding(lens=lens, severity="minor", slug=f"{lens}-check")
+            code, payload = self.add(lens, [item])
+            self.assertEqual(code, 0, f"{lens}: {payload}")
+
+    def test_FIX_BATCH_AC01_known_lenses_cover_review_action_literal(self) -> None:
+        # FIX-BATCH-AC01: the CLI's KNOWN_LENSES holds every value of the review
+        # Action's `Lens` literal (review/src/specone_review/findings.py:9).
+        from specone import findings
+
+        cli_known = getattr(findings, "KNOWN_LENSES", None)
+        if cli_known is None:
+            self.fail("specone.findings.KNOWN_LENSES missing")
+        self.assertIsInstance(cli_known, tuple)
+        action = review_lens_literal()
+        self.assertEqual(set(action), set(REVIEW_ACTION_LENSES), "review Action Lens changed")
+        missing = [lens for lens in action if lens not in cli_known]
+        self.assertEqual(missing, [], "review Action lenses missing from KNOWN_LENSES")
+        missing = [lens for lens in KNOWN_LENSES if lens not in cli_known]
+        self.assertEqual(missing, [], "known lenses missing from KNOWN_LENSES")
 
 
 # FIX-BATCH-AC02: no copied skills next to the plugin.

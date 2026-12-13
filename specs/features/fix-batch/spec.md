@@ -68,3 +68,9 @@ copied skills, so every command showed twice. And a finished spec failed
 - 2026-12-13: Owner clarified AC01 (no AC text change): the task review's
   `task` lens (plugin/skills/implement/full-lane.md) is also a known lens, so
   the known lenses are `spec-compliance`, `security` and `task`.
+- 2026-12-13: Owner widened the AC01 clarification (no AC text change): the
+  known lenses are every lens specone really records: `spec-compliance`,
+  `security`, `task` and the review Action's `ac-tested`, `ac-implemented`,
+  `unrequested-change`, `spec-drift`, `correctness` (REVIEW-CHECKS-AC06 needs
+  them). Two older tests that used `quality` as "some other lens" use
+  `correctness` instead; their meaning is unchanged.
