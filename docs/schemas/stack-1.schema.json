@@ -423,7 +423,8 @@
               "manifest_invalid",
               "no_apps",
               "no_test_command",
-              "ui_test_runner_missing"
+              "ui_test_runner_missing",
+              "lock_missing"
             ]
           },
           "app": {

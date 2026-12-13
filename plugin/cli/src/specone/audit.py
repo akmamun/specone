@@ -40,7 +40,7 @@ SCHEMA = "specone.audit/1"
 OSV_API = "https://api.osv.dev/v1"
 OSV_HOST = "https://api.osv.dev"
 OSV_VULN_URL = "https://osv.dev/vulnerability/"
-ECOSYSTEMS: dict[str, str] = {"python": "PyPI", "node": "npm"}
+ECOSYSTEMS: dict[str, str] = {"python": "PyPI", "node": "npm", "go": "Go"}
 BATCH_MAX = 1000
 MAX_PAGES = 50  # pages per query; more is an unexpected answer, never a hang
 # A version a registry publishes: starts with a digit (an optional `v`), no `:`
