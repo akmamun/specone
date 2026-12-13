@@ -319,20 +319,6 @@ def _ac03_history(final: str) -> list[dict[str, Any]]:
 class PlanSourceStaleAC03Test(KnowledgeCase):
     """FIX-BATCH-AC03: a finished spec's moved `reuse:` line warns, not fails."""
 
-    def design(self, tasks: str, stack: str = "- none\n") -> str:
-        """Builds a design.md with the given Tasks and Stack check bodies."""
-        return f"# Design\n\n## Approach\n\nx\n\n## Stack check\n\n{stack}\n## Tasks\n\n{tasks}\n"
-
-    def plan_issues(self, root: Path) -> list[tuple[str, str, int]]:
-        """Returns (code, severity, line) of the plan issues for DEMO."""
-        _code, payload = self.cli(root, "validate", SPEC)
-        self.assertEqual(check(payload, load_schema("validate-1")), [], payload)
-        return sorted(
-            (i["code"], i["severity"], i["line"])
-            for i in payload["issues"]
-            if i["code"].startswith("plan_")
-        )
-
     def stale_plan(self) -> Path:
         """Builds DEMO with one live and one moved `reuse:` citation (line 15)."""
         tasks = (
