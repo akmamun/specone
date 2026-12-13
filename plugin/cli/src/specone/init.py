@@ -1263,16 +1263,19 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     root = project.root
     given = tools.parse_tools(args.tools) if args.tools is not None else ()
     recorded = recorded_tools(project.config) if project.has_config else []
-    wants_claude = "claude" in given or (not given and "claude" in recorded)
+    tools_given = args.tools is not None
+    wants_claude = "claude" in (given if tools_given else recorded)
     plugin_skills = wants_claude and claude_plugin_enabled(root)
     if plugin_skills:
         # FIX-BATCH-AC02: the plugin provides the skills; no copies, no record.
         given = tuple(name for name in given if name != "claude")
+        recorded_names = [name for name in recorded if name != "claude"]
+    else:
+        recorded_names = recorded
     # INSTALL-ANY-TOOL-AC03: record the tools; without --tools re-check the recorded ones.
+    # FIX-BATCH-AC02: with --tools, only the given tools count.
     record = tools.order_tools([*recorded, *given]) if given else None
-    names = tuple(given) if given else tuple(recorded)
-    if plugin_skills:
-        names = tuple(name for name in names if name != "claude")
+    names = tuple(given) if tools_given else tuple(recorded_names)
     refs = parse_app_args(args.app, root)
     appended: tuple[str, ...] = ()
     if project.has_config:
