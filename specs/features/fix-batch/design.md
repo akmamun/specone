@@ -17,6 +17,7 @@ None.
 |---|---|---|
 | plugin/cli/src/specone/findings.py | lens check in `add` | FIX-BATCH-AC01 |
 | plugin/cli/src/specone/init.py | plugin check, warning | FIX-BATCH-AC02 |
+| docs/schemas/init-1.schema.json | `plugin_provides_skills` in the warnings code enum (replan: the init JSON is checked against it) | FIX-BATCH-AC02 |
 | plugin/cli/src/specone/knowledge.py | stale warning | FIX-BATCH-AC03 |
 | docs/cli-json.md | 3 new codes | FIX-BATCH-AC01, FIX-BATCH-AC02, FIX-BATCH-AC03 |
 | plugin/cli/tests/test_fix_batch.py | New tests | FIX-BATCH-AC01, FIX-BATCH-AC02, FIX-BATCH-AC03 |
@@ -36,7 +37,7 @@ None.
 - [x] 1.1 Write failing tests for FIX-BATCH-AC01 (covers: FIX-BATCH-AC01)
 - [x] 1.2 Refuse unknown lens in `add` (covers: FIX-BATCH-AC01; reuse: END_REVIEW_LENSES (plugin/cli/src/specone/workflow.py:865), UsageError (plugin/cli/src/specone/command.py:40))
 - [x] 2.1 Write failing tests for FIX-BATCH-AC02 (covers: FIX-BATCH-AC02)
-- [ ] 2.2 Skip claude copies when plugin enabled; add warning (covers: FIX-BATCH-AC02; reuse: claude_settings_file read (plugin/cli/src/specone/init.py:773))
+- [x] 2.2 Skip claude copies when plugin enabled; add warning and its schema enum value (covers: FIX-BATCH-AC02; reuse: claude_settings_file read (plugin/cli/src/specone/init.py:773))
 - [x] 3.1 Write failing tests for FIX-BATCH-AC03 (covers: FIX-BATCH-AC03)
 - [ ] 3.2 `plan_source_stale` for done/cancelled (covers: FIX-BATCH-AC03; reuse: CheckContext.state (plugin/cli/src/specone/knowledge.py:332))
 - [ ] 4.1 Document `unknown_lens`, `plugin_provides_skills`, `plan_source_stale` in docs/cli-json.md (covers: FIX-BATCH-AC01, FIX-BATCH-AC02, FIX-BATCH-AC03; reuse: bad_same_as doc (docs/cli-json.md:441))
