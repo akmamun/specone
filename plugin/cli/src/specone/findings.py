@@ -447,8 +447,8 @@ def load_findings(spec: Spec) -> list[dict[str, Any]]:
                 or not isinstance(props.get("lens"), str)
                 or not isinstance(props.get("slug"), str)
                 or not isinstance(props.get("summary"), str)
-                or not isinstance(props.get("waiver") or {}, dict)
-                or not isinstance(props.get("acceptance") or {}, dict)
+                or not isinstance(props.get("waiver"), (dict, type(None)))
+                or not isinstance(props.get("acceptance"), (dict, type(None)))
             ):
                 raise bad
             findings.append(dict(props))
@@ -1108,10 +1108,14 @@ def _read_input(source: str) -> str:
     """
     limit = secrets.MAX_TEXT_BYTES
     if source == "-":
-        text = sys.stdin.read(limit + 1)
-        if len(text) > limit:
+        stream = getattr(sys.stdin, "buffer", None)  # a text-only stdin has no buffer
+        data = stream.read(limit + 1) if stream else sys.stdin.read(limit + 1).encode("utf-8")
+        if len(data) > limit:
             raise SpeconeError(f"findings input: stdin is larger than {limit} bytes")
-        return text
+        try:
+            return data.decode("utf-8")
+        except UnicodeDecodeError as err:
+            raise SpeconeError(f"findings input: stdin is not UTF-8 text: {err}") from err
     if secrets.is_secret(Path(source).name):
         raise SpeconeError(f"--input {source}: the name matches the secret denylist; not opened")
     try:

@@ -117,8 +117,6 @@ def migrate(
             path = folder / name
             rel = relative(path, project.root)
             try:
-                if path.is_symlink():  # also on Windows, where O_NOFOLLOW is missing
-                    raise OSError(f"{name} is a symlink")
                 data = _migrated(path, name, rel)
             except FileNotFoundError:
                 continue

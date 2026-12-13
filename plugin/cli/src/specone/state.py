@@ -839,6 +839,9 @@ def verify_rounds(project: Project, state: StateData) -> int:
 
     Returns:
         The count.
+
+    Raises:
+        SpeconeError: When metrics.json is damaged or refused (CLI-HARDENING-AC02).
     """
     from specone.metrics import load_metrics  # metrics imports this module
 
@@ -848,14 +851,11 @@ def verify_rounds(project: Project, state: StateData) -> int:
         if item.get("to") == "approved":
             start = index + 1
     asked: datetime | None = None
-    with contextlib.suppress(SpeconeError):
-        for entry in load_metrics(project, str(state["id"]))["entries"]:
-            if not isinstance(entry, dict):
-                continue
-            if entry.get("kind") == "question" and entry.get("step") == "verify":
-                when = parse_time(entry.get("at"))
-                if when is not None and (asked is None or when > asked):
-                    asked = when
+    for entry in load_metrics(project, str(state["id"]))["entries"]:
+        if entry.get("kind") == "question" and entry.get("step") == "verify":
+            when = parse_time(entry.get("at"))
+            if when is not None and (asked is None or when > asked):
+                asked = when
     count = 0
     for item in history[start:]:
         if not is_verify_failure(item):

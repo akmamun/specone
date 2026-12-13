@@ -123,6 +123,11 @@ def _bad_entry(entry: object) -> str | None:
         value = entry.get("value")
         if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= MAX_STAT:
             return "is a tokens entry without a whole-number value of 0 or more within range"
+        agents = entry.get("agents")
+        if agents is not None and (
+            isinstance(agents, bool) or not isinstance(agents, int) or not 0 <= agents <= MAX_STAT
+        ):
+            return "is a tokens entry whose agents is not a whole number of 0 or more within range"
     return None
 
 

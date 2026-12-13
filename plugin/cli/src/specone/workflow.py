@@ -1304,7 +1304,7 @@ def run_new(args: argparse.Namespace, project: Project) -> Result:
 
     Raises:
         UsageError: For an empty or multi-line title, or a multi-line owner
-            or app (CLI-HARDENING-AC05: any `str.splitlines` break).
+            or app, or one holding any `str.splitlines` break (CLI-HARDENING-AC05).
         SpeconeError: For an ID that breaks D0010 or already exists.
     """
     spec_id: str = args.id
@@ -1312,7 +1312,7 @@ def run_new(args: argparse.Namespace, project: Project) -> Result:
     if not title or len(title.splitlines()) != 1:
         raise UsageError("--title must be one non-empty line")
     for flag, value in (("--owner", args.owner), ("--app", args.app)):
-        if value is not None and len(value.splitlines()) > 1:
+        if value and value.splitlines() != [value]:
             raise UsageError(f"{flag} must be one line")
     if not SPEC_ID_RE.fullmatch(spec_id) or not (
         SPEC_ID_MIN_LEN <= len(root_id(spec_id)) <= SPEC_ID_MAX_LEN

@@ -75,11 +75,15 @@ def directives(text: str) -> dict[str, tuple[str, int]]:
         Directive name mapped to its value (quotes and `//` comments removed)
         and 1-based line; the first one wins. A `module (` block gives the
         path on the next line that holds one; lines inside `require`,
-        `replace` and `exclude` blocks are never directives.
+        `replace` and `exclude` blocks are never directives. A `go` line
+        with no value or several gives them joined by spaces, which is not
+        a version (CLI-HARDENING-AC11).
     """
     found: dict[str, tuple[str, int]] = {}
     for verb, args, _comment, number in statements(text):
-        if verb in ("module", "go", "toolchain") and len(args) == 1:
+        if verb == "go" and len(args) != 1:
+            found.setdefault(verb, (" ".join(args), number))
+        elif verb in ("module", "go", "toolchain") and len(args) == 1:
             found.setdefault(verb, (args[0].strip('"`'), number))
     return found
 
