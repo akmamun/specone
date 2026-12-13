@@ -23,7 +23,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C .. test",
+      "cwd": "review",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6f5e106644b94bd85cd78b7f5f365a9322d79d61",
+      "dirty": false,
+      "duration_s": 103.689,
+      "started_at": "2026-12-13T05:20:03Z",
+      "output_tail": "^^^^^\n  File \"/Users/mamun/specone-ah/review/src/specone_review/mapping.py\", line 199, in build_map\n    refs[spec_id] = _all_refs(base, head, spec_files.get(spec_id))\n                    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-ah/review/src/specone_review/mapping.py\", line 309, in _all_refs\n    head_text = _read(head, rel)\n  File \"/Users/mamun/specone-ah/review/src/specone_review/mapping.py\", line 265, in _read\n    return (tree / rel).read_text(encoding=\"utf-8\")\n           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py\", line 987, in read_text\n    return f.read()\n           ~~~~~~^^\n  File \"<frozen codecs>\", line 325, in decode\nUnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-ah/review/tests/test_action_hardening.py\", line 266, in test_ACTION_HARDENING_AC02_non_utf8_mapped_spec_of_changed_code\n    self.map_error(base_dir, head_dir, diff, trees, rel)\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-ah/review/tests/test_action_hardening.py\", line 213, in map_error\n    self.fail(f\"build_map let a UnicodeDecodeError escape for {rel}\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: build_map let a UnicodeDecodeError escape for specs/features/login/spec.md\n\n======================================================================\nFAIL: test_ACTION_HARDENING_AC02_non_utf8_spec_read_by_front_matter_fallback (tests.test_action_hardening.SpecMapNotUtf8Test.test_ACTION_HARDENING_AC02_non_utf8_spec_read_by_front_matter_fallback)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-ah/review/tests/test_action_hardening.py\", line 208, in map_error\n    build()\n    ~~~~~^^\n  File \"/Users/mamun/specone-ah/review/tests/test_action_hardening.py\", line 203, in build\n    mapping.build_map(base_dir, head_dir, diff, specone, review_map.SPECS)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-ah/review/src/specone_review/mapping.py\", line 186, in build_map\n    owners, spec_files = _owners(head, specone, specs_path, paths)\n                         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-ah/review/src/specone_review/mapping.py\", line 289, in _owners\n    meta = specdoc.front_matter(path.read_text(encoding=\"utf-8\"))\n                                ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py\", line 987, in read_text\n    return f.read()\n           ~~~~~~^^\n  File \"<frozen codecs>\", line 325, in decode\nUnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-ah/review/tests/test_action_hardening.py\", line 243, in test_ACTION_HARDENING_AC02_non_utf8_spec_read_by_front_matter_fallback\n    self.map_error(base_dir, head_dir, diff, trees, rel)\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-ah/review/tests/test_action_hardening.py\", line 213, in map_error\n    self.fail(f\"build_map let a UnicodeDecodeError escape for {rel}\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: build_map let a UnicodeDecodeError escape for specs/features/signup/spec.md\n\n----------------------------------------------------------------------\nRan 11 tests in 0.156s\n\nFAILED (failures=8)\nFAILED: 1 of 97 modules failed (97 modules, 3145 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
