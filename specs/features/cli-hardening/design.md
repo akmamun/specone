@@ -1,0 +1,65 @@
+# Design: CLI hardening from the v0.21.0 audit (CLI-HARDENING)
+
+## Host plan
+
+None.
+
+## Approach
+
+Fix each finding where it happens, using existing helpers: `read_text_bounded` for reads; `SpeconeError` naming the project-relative file for bad shapes; `json.loads(parse_constant=...)` that rejects NaN/Infinity, plus `allow_nan=False` in `write_json_atomic`. The duplicate-ID check goes in `find_spec(..., writes=True)`, only at write call sites (AC06 leaves read-only commands alone). The new `secrets.mask_local_paths` masks the stored run only, so `command_sha256` and the raw output stay as they are. The waiver field is `acceptance` in the stored finding (spec says `accepted`). AC04 adds an init warning code `record_unreadable` for a skipped upgrade file.
+
+Rejected: the duplicate check in `spec_folder`/`record_file` (it would change status/context/validate); a TOML writer package (new dependency); masking in the state writer for every field (bigger than AC08).
+
+Risk: pre-hash runs match by masked text, so masking leaves `_configured` (workflow.py:478) on `mask_secret_values` only.
+
+## Files to change
+
+| File | Change | ACs |
+|---|---|---|
+| plugin/cli/tests/test_cli_hardening.py | New: tests for AC01-AC08 and AC11 | CLI-HARDENING-AC01 |
+| plugin/cli/src/specone/audit.py | `_sarif_target` refuses specone paths, exit 2 | CLI-HARDENING-AC01 |
+| plugin/cli/src/specone/state.py | load_state item checks, NaN constants; write_json_atomic allow_nan=False; find_spec writes= | CLI-HARDENING-AC02, CLI-HARDENING-AC03, CLI-HARDENING-AC06 |
+| plugin/cli/src/specone/metrics.py | load_metrics entry checks; `_bad_stat` caps floats; writes=True | CLI-HARDENING-AC02, CLI-HARDENING-AC03, CLI-HARDENING-AC06 |
+| plugin/cli/src/specone/findings.py | load_findings summary/waiver/acceptance; bounded `_read_input`; writes=True | CLI-HARDENING-AC02, CLI-HARDENING-AC04, CLI-HARDENING-AC06 |
+| plugin/cli/src/specone/upgrade.py | bounded read, RecursionError to SpeconeError, skip warning | CLI-HARDENING-AC02, CLI-HARDENING-AC04 |
+| plugin/cli/src/specone/init.py | bounded `.gitmodules`; shows upgrade warnings | CLI-HARDENING-AC04 |
+| docs/cli-json.md | `record_unreadable` warning code | CLI-HARDENING-AC04 |
+| docs/schemas/init-1.schema.json | `record_unreadable` warning code | CLI-HARDENING-AC04 |
+| plugin/cli/src/specone/map.py | bounded read; CRLF kept | CLI-HARDENING-AC04 |
+| plugin/cli/src/specone/workflow.py | run_new one-line checks and fullmatch; writes=True for lane and testrun; masked record | CLI-HARDENING-AC05, CLI-HARDENING-AC06, CLI-HARDENING-AC08 |
+| plugin/cli/src/specone/secrets.py | `mask_local_paths` | CLI-HARDENING-AC08 |
+| plugin/cli/src/specone/stack/cmd.py | `set_test_command`: header regex, last key, CRLF, tomllib check | CLI-HARDENING-AC07 |
+| plugin/cli/src/specone/stack/go.py | check the `go` value | CLI-HARDENING-AC11 |
+| .github/workflows/ci.yml | `!= 'false'`; job `if: ${{ !cancelled() }}` | CLI-HARDENING-AC09 |
+| plugin/cli/tests/test_ci_hygiene.py | STEP_IF and job-if test | CLI-HARDENING-AC09 |
+| specs/features/ci-hygiene/spec.md | History line | CLI-HARDENING-AC09 |
+| plugin/cli/tests/git_support.py | copy_specone from `git ls-files plugin/` (test helper, written by the test-writer) | CLI-HARDENING-AC10 |
+
+## Stack check
+
+| Library or API | Version in use | How it was verified |
+|---|---|---|
+| Python stdlib (json parse_constant, allow_nan) | >=3.11 | stack.md; https://docs.python.org/3.11/library/json.html |
+| tomllib | >=3.11 | stack.md; plugin/cli/src/specone/stack/cmd.py:8 |
+| str.splitlines, re.fullmatch | >=3.11 | stack.md |
+
+## New dependencies
+
+None.
+
+## Tasks
+
+- [ ] 1.1 Write failing tests in test_cli_hardening.py: audit --sarif refusals (specs-dir-as-root case included); bad metrics/state/sarif shapes and deep nesting; NaN, 1e999 and floats over 10^15 (covers: CLI-HARDENING-AC01, CLI-HARDENING-AC02, CLI-HARDENING-AC03; reuse: test_audit.py and test_metrics_baseline.py helpers (plugin/cli/tests/test_audit.py))
+- [ ] 1.2 Write failing tests: symlink, FIFO and oversize input for findings/audit/map/init/upgrade; stdin limit; map CRLF; new line breaks; duplicate IDs for each write command (covers: CLI-HARDENING-AC04, CLI-HARDENING-AC05, CLI-HARDENING-AC06; reuse: run_cli (plugin/cli/tests/test_init.py))
+- [ ] 1.3 Write failing tests: config comment, array and CRLF cases; testrun masking incl. `<root>2`; go.mod `go` values (covers: CLI-HARDENING-AC07, CLI-HARDENING-AC08, CLI-HARDENING-AC11; reuse: test_go_stack.py helpers (plugin/cli/tests/test_go_stack.py))
+- [ ] 1.4 Update test_ci_hygiene.py STEP_IF and add the job-if test; rewrite git_support.copy_specone from `git ls-files -z plugin/` (skip missing files) with a test using an untracked and a deleted file (covers: CLI-HARDENING-AC09, CLI-HARDENING-AC10; reuse: copy_specone (plugin/cli/tests/git_support.py:115))
+- [ ] 2.1 audit.py `_sarif_target` refusals, exit 2 (covers: CLI-HARDENING-AC01; reuse: SARIF_NAME (plugin/cli/src/specone/spec.py:21))
+- [ ] 2.2 state.py load_state checks, parse_constant, allow_nan, `find_spec(writes=)` naming both folders (covers: CLI-HARDENING-AC02, CLI-HARDENING-AC03, CLI-HARDENING-AC06; reuse: load_state (plugin/cli/src/specone/state.py:416), find_spec (plugin/cli/src/specone/state.py:212))
+- [ ] 2.3 metrics.py entry checks, float cap, writes=True (covers: CLI-HARDENING-AC02, CLI-HARDENING-AC03, CLI-HARDENING-AC06; reuse: _bad_stat (plugin/cli/src/specone/metrics.py:319))
+- [ ] 2.4 findings.py load_findings checks; `_read_input` bounded, stdin capped; writes=True (covers: CLI-HARDENING-AC02, CLI-HARDENING-AC04, CLI-HARDENING-AC06; reuse: read_text_bounded (plugin/cli/src/specone/secrets.py:365))
+- [ ] 2.5 upgrade.py bounded read and warnings; init.py shows them and reads `.gitmodules` bounded; docs and schema code (covers: CLI-HARDENING-AC02, CLI-HARDENING-AC04; reuse: read_text_bounded (plugin/cli/src/specone/secrets.py:365))
+- [ ] 2.6 map.py bounded read; newline style kept (covers: CLI-HARDENING-AC04; reuse: read_text_bounded (plugin/cli/src/specone/secrets.py:365))
+- [ ] 2.7 workflow.py run_new checks; writes=True for lane and testrun; secrets.mask_local_paths on the full output, then tail (covers: CLI-HARDENING-AC05, CLI-HARDENING-AC06, CLI-HARDENING-AC08; new pattern: no path-mask helper exists)
+- [ ] 2.8 stack/cmd.py set_test_command fixes and tomllib check (covers: CLI-HARDENING-AC07; reuse: set_test_command (plugin/cli/src/specone/stack/cmd.py:220))
+- [ ] 2.9 stack/go.py check the `go` value (covers: CLI-HARDENING-AC11; reuse: _token (plugin/cli/src/specone/stack/go.py:201))
+- [ ] 2.10 ci.yml step and job `if`; ci-hygiene History line (covers: CLI-HARDENING-AC09; reuse: os-tests job (.github/workflows/ci.yml:73))
