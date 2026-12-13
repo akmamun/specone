@@ -40,7 +40,7 @@ spec that adds a command adds its schema file and its row here.
 |---|---|---|
 | `specone.error/1` | any command that cannot produce its result | [error-1.schema.json](schemas/error-1.schema.json) |
 | `specone.guard/1` | `specone guard` (SECRET-GUARD, HUMAN-ONLY: the plugin's PreToolUse hook; without `--json` it reads the hook payload on stdin and prints Claude Code's `deny` decision for a call that names a secret file, runs a human-only command (`approve`, also with `--pr`, `findings waive`, `findings accept`, `--force`, or approving a pull request with `gh pr review --approve`/`-a` or a `gh api` call that sends the review event `APPROVE` or writes a pull request review without an inline `COMMENT` or `REQUEST_CHANGES` event; best effort on the command text: it cannot see existing gh aliases or `gh alias import`) or writes a spec's `state.json` or `review.sarif`, else nothing; always exit 0) | [guard-1.schema.json](schemas/guard-1.schema.json) |
-| `specone.validate/1` | `specone validate [ids] [--require-tests [--from-state STATE]]` (with no IDs it also reports `knowledge_source_missing` errors for knowledge lines that cite a missing path or line; `test_invalid` when front matter `test` is not one command; `acs_missing` for a spec (not `deprecated`) with no AC; `pattern_paths_broad` warnings for a pattern entry whose `Paths` glob matches more than 10 files of the project (file, line and count in the message); `plan_source_missing` errors for a design.md `reuse:` citation that does not exist, and while the spec is in `approved`, `planned` or `implementing` the warnings `plan_reuse_missing` and `plan_latest_version`; `--from-state implementing`: untested ACs are errors only for specs in that state or later, a blocked spec by the state it came from; warning `forced_move` per forced move since the last approval, `waived_blocker` per waived blocker in `review.sarif`) | [validate-1.schema.json](schemas/validate-1.schema.json) |
+| `specone.validate/1` | `specone validate [ids] [--require-tests [--from-state STATE]]` (with no IDs it also reports `knowledge_source_missing` errors for knowledge lines that cite a missing path or line; `test_invalid` when front matter `test` is not one command; `acs_missing` for a spec (not `deprecated`) with no AC; `pattern_paths_broad` warnings for a pattern entry whose `Paths` glob matches more than 10 files of the project (file, line and count in the message); `plan_source_missing` errors for a design.md `reuse:` citation that does not exist (a `plan_source_stale` warning instead once the spec is `done` or `cancelled`), and while the spec is in `approved`, `planned` or `implementing` the warnings `plan_reuse_missing` and `plan_latest_version`; `--from-state implementing`: untested ACs are errors only for specs in that state or later, a blocked spec by the state it came from; warning `forced_move` per forced move since the last approval, `waived_blocker` per waived blocker in `review.sarif`) | [validate-1.schema.json](schemas/validate-1.schema.json) |
 | `specone.trace/1` | `specone trace [ids]` | [trace-1.schema.json](schemas/trace-1.schema.json) |
 | `specone.map/1` | `specone map <files...>` / `specone map --fill <id>` (adds the branch's changed files to the spec's `code` and `tests`; `fill` in the output) | [map-1.schema.json](schemas/map-1.schema.json) |
 | `specone.state/1` | `specone state get <id>` (also `verify_rounds`: the `verifying -> implementing` moves whose note starts `verify failed:` after the last move into `approved` and after the latest metrics `question` entry with step `verify`; the state file holds `last_review {commit, at}` once `specone findings add` ran) | [state-1.schema.json](schemas/state-1.schema.json) |
@@ -445,6 +445,11 @@ waived or accepted finding, is used twice in the run, or would give the
 finding the key (lens, slug, file, AC) of another stored finding.
 `specone audit` input does not accept `same_as`.
 
+`--lens` must be a known lens: `spec-compliance`, `security`, `task`,
+`ac-tested`, `ac-implemented`, `unrequested-change`, `spec-drift` or
+`correctness`. Any other value is a usage error (exit 2) with a message
+starting `unknown_lens:`; nothing is written.
+
 ## Refusals (`specone.move/1`, `specone.approve/1`, `specone.lane/1`)
 
 A refused move lists each reason as `{"code", "message", "forceable"}`.
@@ -579,6 +584,9 @@ or `files` entry when one file is to blame.
   the project), `speckit_found` (a `.specify/` folder exists; run
   `specone adopt`), `tools_ignored` (git ignores a placed skill path),
   `skills_duplicated` (a tool also reads `.claude/skills/`),
+  `plugin_provides_skills` (`.claude/settings.json` enables `specone@specone`,
+  so no Claude skill copies are written and `claude` is not recorded; the
+  settings work still runs),
   `skills_conflict` (a placed skill folder differs from specone's, or a swap
   left a staging folder), `lock_missing` (a Go app has `require` lines and
   no `go.sum`; versions then come from `go.mod`) and `record_unreadable` (a
