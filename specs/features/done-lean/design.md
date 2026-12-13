@@ -42,4 +42,4 @@ None.
 - [x] 2.3 Verify SKILL step 1 text, then `make skills` (covers: DONE-LEAN-AC02; reuse: portable_skill_text (plugin/cli/tests/flow_support.py:248))
 - [x] 2.4 docs/cli-json.md testrun/1 and done SKILL note, then `make skills` (covers: DONE-LEAN-AC01, DONE-LEAN-AC02; reuse: existing testrun/1 entry (docs/cli-json.md:55))
 - [x] 2.5 Write a failing test that the `--skip-proven` skip payload matches testrun-1.schema.json (covers: DONE-LEAN-AC02)
-- [ ] 2.6 testrun-1.schema.json allows the skip payload (covers: DONE-LEAN-AC02; reuse: existing schema (docs/schemas/testrun-1.schema.json:1))
+- [x] 2.6 testrun-1.schema.json allows the skip payload (covers: DONE-LEAN-AC02; reuse: existing schema (docs/schemas/testrun-1.schema.json:1))
