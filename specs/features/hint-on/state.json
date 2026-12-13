@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "HINT-ON",
-  "state": "draft",
+  "state": "cancelled",
   "lane": "full",
   "approval": null,
   "blocked_from": null,
@@ -14,6 +14,15 @@
       "at": "2026-12-13T18:49:46Z",
       "by": "akmamun",
       "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "cancelled",
+      "at": "2026-12-13T18:52:56Z",
+      "by": "akmamun",
+      "note": "Claude Code turns prompt suggestions on by default (promptSuggestionEnabled defaults to true), so a hook writing it adds nothing; the fix is NEXT-HINT plus updating the plugin. Owner cancelled 2026-12-14.",
       "rework": false,
       "forced": false
     }

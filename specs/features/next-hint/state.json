@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "NEXT-HINT",
-  "state": "approved",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -53,6 +53,22 @@
       "started_at": "2026-12-13T18:43:06Z",
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 101 modules, 3245 tests, 10 workers\n",
       "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "05694a978eddb23fcb41debac3d58c479dfc4262",
+      "dirty": false,
+      "duration_s": 115.16,
+      "started_at": "2026-12-13T18:50:25Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 101 modules, 3245 tests, 10 workers\n",
+      "move_index": 9,
       "collection_error": false
     }
   ],
@@ -119,6 +135,34 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-13T18:50:24Z",
+      "by": "specone",
+      "note": "spec trimmed (AC02 dropped); code for AC01 already done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-13T18:50:24Z",
+      "by": "specone",
+      "note": "spec trimmed (AC02 dropped); code for AC01 already done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-13T18:52:20Z",
+      "by": "specone",
+      "note": "spec trimmed and clarified; AC01 code unchanged",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "b1e9d9069577c8fbdef684a191dbe0ddd3babd7d",
