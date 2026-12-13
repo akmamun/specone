@@ -172,7 +172,8 @@ committed run output. This spec fixes them. Only the stored run output
 - No new dependency. Normal runs, outputs, exit codes and golden files stay
   the same, except the stored `command` and `output_tail` (AC08).
 - Read-only commands (`status`, `context`, `validate`) are not changed by
-  AC06.
+  AC06. A damaged `state.json` or `metrics.json` (AC02) also gives the
+  clean error in other commands that load it, such as `specone status`.
 - AC09 changes CI-HYGIENE-AC02 in effect; CI-HYGIENE gets a History line and
   its test is updated (owner, 2026-12-13).
 - AC08: a one-time scrub of the existing committed `state.json` files is
@@ -200,3 +201,4 @@ committed run output. This spec fixes them. Only the stored run output
 - 2026-12-13: Created from the v0.21.0 final audit (owner: two fix specs in
   v0.21, CI fails closed, mask and scrub home paths).
 - 2026-12-13: Spec review applied (`.specone/reports/` stays writable; command masked too; exact limits and commands).
+- 2026-12-13: Task review: Constraints say the clean error reaches every command that loads a damaged record.
