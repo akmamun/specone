@@ -9,6 +9,66 @@
       "step": "plan",
       "at": "2026-12-13T17:22:44Z",
       "agents": null
+    },
+    {
+      "kind": "question",
+      "value": "Spec sync workflow.py:837: a later failed run voids an earlier proof (stricter than AC02). Change code or spec?",
+      "step": "verify",
+      "at": "2026-12-13T18:06:58Z"
+    },
+    {
+      "kind": "question",
+      "value": "Spec sync workflow.py:2110: --skip-proven outside --phase verify is a usage error (no AC). Change code or spec?",
+      "step": "verify",
+      "at": "2026-12-13T18:06:58Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC01 same AC hashes vs map --fill tests (not real: FILL-KEEPS-APPROVAL-AC01)",
+      "step": null,
+      "at": "2026-12-13T18:08:57Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC01 'any other changed file' vs non-feature files",
+      "step": null,
+      "at": "2026-12-13T18:08:57Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 pattern file path has no root",
+      "step": null,
+      "at": "2026-12-13T18:08:57Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC02 clean tree, build window, that command undefined",
+      "step": null,
+      "at": "2026-12-13T18:08:57Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC02 skip output and record not stated",
+      "step": null,
+      "at": "2026-12-13T18:08:57Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: Constraints miss HARDENING-AC03 extension and apps without check",
+      "step": null,
+      "at": "2026-12-13T18:08:58Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: no Glossary",
+      "step": null,
+      "at": "2026-12-13T18:08:58Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: Requirement 2 looser than AC02",
+      "step": null,
+      "at": "2026-12-13T18:08:58Z"
     }
   ],
   "summary": null
