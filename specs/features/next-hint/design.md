@@ -48,8 +48,8 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests: every copy in `skill_texts()` has the exact-text closing rule, the condition words are forbidden, and an earlier step goes above the line (covers: NEXT-HINT-AC01; reuse: skill_texts (plugin/cli/tests/test_human_next_step.py:17))
-- [ ] 1.2 Edit the 6 plugin SKILL.md closing rules, then run `make skills` (covers: NEXT-HINT-AC01; reuse: write_skills (scripts/dist.py:575))
+- [x] 1.1 Write failing tests: every copy in `skill_texts()` has the exact-text closing rule, the condition words are forbidden, and an earlier step goes above the line (covers: NEXT-HINT-AC01; reuse: skill_texts (plugin/cli/tests/test_human_next_step.py:17))
+- [x] 1.2 Edit the 6 plugin SKILL.md closing rules, then run `make skills` (covers: NEXT-HINT-AC01; reuse: write_skills (scripts/dist.py:575))
 - [ ] 2.1 Capture one real `prompt_suggestion` stream message and the `result` cost field from the installed `claude` and record their shape in evals/hint/README.md (covers: NEXT-HINT-AC02; new pattern: records the live stream shape, nothing reads it today)
 - [ ] 2.2 Write failing tests: point setup from points.toml, agent argv (plugin dir, --prompt-suggestions, --max-budget-usd, resume), hint and cost parsing of fake stream lines, exact and prefix match counting, the report, the --max-cost stop, dry-run without --yes, and that the Makefile `eval-hint` target exists and is not in .github/workflows/ci.yml (covers: NEXT-HINT-AC02; reuse: module load (plugin/cli/tests/eval_kinds.py:17))
 - [ ] 2.3 Add the fixture and points.toml (covers: NEXT-HINT-AC02; new pattern: a fixture project for the hint eval, no seed fits)

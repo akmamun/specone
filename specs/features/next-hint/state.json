@@ -23,7 +23,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "abfb6113bec68bffc02df0ec1b0de99ad4acb012",
+      "dirty": false,
+      "duration_s": 109.281,
+      "started_at": "2026-12-13T18:30:29Z",
+      "output_tail": "=======\nFAIL: test_NEXT_HINT_AC01_last_line_is_next_text (tests.test_next_hint.NextHintTest.test_NEXT_HINT_AC01_last_line_is_next_text)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_next_hint.py\", line 34, in test_NEXT_HINT_AC01_last_line_is_next_text\n    self.assertIn(\"`Next: <text>`\", rule, name)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`Next: <text>`' not found in \"Show one next step, taken from `specone next`. For an agent step (such as starting a feature), show its `command` (the skill, such as `/specone:spec <idea>`); show the exact `cli_command` from `specone next` only for a human-only step, in Claude Code prefixed with `!`, never your own full CLI path. Write that path out in full only in the commands you run yourself. Write a shown command whole, on one line, in a code span, with `! ` (a space after `!`) in Claude Code; never cut it or break the line. Always end every reply with exactly one `Next:` line naming the next step: the human's command when the step is theirs, else what you do next.\" : plugin/spec\n\n======================================================================\nFAIL: test_NEXT_HINT_AC01_nothing_else_on_the_line (tests.test_next_hint.NextHintTest.test_NEXT_HINT_AC01_nothing_else_on_the_line)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_next_hint.py\", line 56, in test_NEXT_HINT_AC01_nothing_else_on_the_line\n    self.assertRegex(rule, r\"(?i)nothing else on the line\", name)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: '(?i)nothing else on the line' not found in \"Show one next step, taken from `specone next`. For an agent step (such as starting a feature), show its `command` (the skill, such as `/specone:spec <idea>`); show the exact `cli_command` from `specone next` only for a human-only step, in Claude Code prefixed with `!`, never your own full CLI path. Write that path out in full only in the commands you run yourself. Write a shown command whole, on one line, in a code span, with `! ` (a space after `!`) in Claude Code; never cut it or break the line. Always end every reply with exactly one `Next:` line naming the next step: the human's command when the step is theirs, else what you do next.\" : plugin/spec\n\n======================================================================\nFAIL: test_NEXT_HINT_AC01_text_is_exactly_what_the_user_types (tests.test_next_hint.NextHintTest.test_NEXT_HINT_AC01_text_is_exactly_what_the_user_types)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_next_hint.py\", line 41, in test_NEXT_HINT_AC01_text_is_exactly_what_the_user_types\n    self.assertRegex(rule, r\"(?i)exactly what the user types\", name)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: '(?i)exactly what the user types' not found in \"Show one next step, taken from `specone next`. For an agent step (such as starting a feature), show its `command` (the skill, such as `/specone:spec <idea>`); show the exact `cli_command` from `specone next` only for a human-only step, in Claude Code prefixed with `!`, never your own full CLI path. Write that path out in full only in the commands you run yourself. Write a shown command whole, on one line, in a code span, with `! ` (a space after `!`) in Claude Code; never cut it or break the line. Always end every reply with exactly one `Next:` line naming the next step: the human's command when the step is theirs, else what you do next.\" : plugin/spec\n\n----------------------------------------------------------------------\nRan 5 tests in 0.039s\n\nFAILED (failures=5)\nFAILED: 1 of 101 modules failed (101 modules, 3245 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

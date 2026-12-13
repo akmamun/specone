@@ -241,8 +241,11 @@ full CLI path. Write that path out in full only in the commands you run
 yourself.
 Write a shown command whole, on one line, in a code span, with `! ` (a space
 after `!`) in Claude Code; never cut it or break the line.
-Always end every reply with exactly one `Next:` line naming the next step: the
-human's command when the step is theirs, else what you do next.
+Always end every reply with exactly one `Next:` line as the last line:
+`Next: <text>`, where `<text>` is exactly what the user types, a `specone-<name>`
+command for an agent step or `! <command>` for a human step. Use no condition
+word ("if", "first", "after") and nothing else on the line. Write a step the
+user takes first, such as reading the ACs, above that line.
 
 ## Without subagents or hooks
 
