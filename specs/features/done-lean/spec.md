@@ -1,14 +1,14 @@
 ---
 id: DONE-LEAN
 title: The done step needs no second review and verify runs tests once
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/workflow.py, plugin/skills/verify/SKILL.md, plugin/skills/done/SKILL.md]
+code: [plugin/cli/src/specone/workflow.py, plugin/skills/verify/SKILL.md, plugin/skills/done/SKILL.md, docs/cli-json.md, docs/schemas/testrun-1.schema.json, plugin/cli/src/specone/templates/skills/specone-done/SKILL.md, plugin/cli/src/specone/templates/skills/specone-verify/SKILL.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [VERIFY-CHECK, HARDENING, SKILL-DONE]
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-14
 ---
 
 # The done step needs no second review and verify runs tests once
@@ -93,3 +93,4 @@ removes both repeats without weakening the proof.
   `--skip-proven` works with `--phase verify` only.
 - 2026-12-14: Spec review applied: exact hash and file terms, run matching
   and window, skip output, Glossary, Constraints.
+- 2026-12-14: Done (full lane); change note changes/2026-12-14-done-lean.md.
