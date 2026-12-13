@@ -25,7 +25,9 @@ REPO = Path(__file__).resolve().parents[3]
 CI = REPO / ".github" / "workflows" / "ci.yml"
 CLI_INIT = REPO / "plugin" / "cli" / "src" / "specone" / "__init__.py"
 EXAMPLES = REPO / "review" / "examples"
-STEP_IF = "needs.changes.outputs.code == 'true'"
+# CLI-HARDENING-AC09: only an explicit `false` (docs only) skips the steps.
+STEP_IF = "needs.changes.outputs.code != 'false'"
+JOB_IF = "${{ !cancelled() }}"
 
 
 def cli_version() -> str:
@@ -347,7 +349,10 @@ class CiWorkflowTest(TestCase):
             "the script step env does not pass EVENT, BASE and HEAD from the event",
         )
 
-    def test_CI_HYGIENE_AC02_os_tests_need_changes_without_job_if(self) -> None:
+    def test_CLI_HARDENING_AC09_os_tests_need_changes_and_run_unless_cancelled(self) -> None:
+        # CLI-HARDENING-AC09 (replaces CI-HYGIENE-AC02's "no job-level if"):
+        # the job needs `changes` and has `if: ${{ !cancelled() }}`, so a
+        # failed `changes` job still runs the OS tests.
         block = job_block(self.text, "os-tests")
         self.assertTrue(block, "no os-tests job in ci.yml")
         keys = job_keys(block)
@@ -355,11 +360,16 @@ class CiWorkflowTest(TestCase):
             any(re.fullmatch(r"needs:\s*(changes|\[\s*changes\s*\])", k) for k in keys),
             f"os-tests has no needs: changes: {keys}",
         )
-        self.assertFalse(
-            any(k.startswith("if:") for k in keys), "os-tests must not have a job-level if:"
+        job_ifs = [k for k in keys if k.startswith("if:")]
+        self.assertEqual(
+            [re.sub(r"^if:\s*", "", k) for k in job_ifs],
+            [JOB_IF],
+            f"os-tests needs exactly one job-level `if: {JOB_IF}`: {job_ifs}",
         )
 
-    def test_CI_HYGIENE_AC02_os_tests_steps_after_checkout_have_the_if(self) -> None:
+    def test_CLI_HARDENING_AC09_os_tests_steps_after_checkout_have_the_if(self) -> None:
+        # CLI-HARDENING-AC09 (was CI-HYGIENE-AC02): every step after checkout
+        # has `if: needs.changes.outputs.code != 'false'`.
         block = job_block(self.text, "os-tests")
         self.assertTrue(block, "no os-tests job in ci.yml")
         items = steps(block)

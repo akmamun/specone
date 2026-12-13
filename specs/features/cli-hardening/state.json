@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-HARDENING",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -67,6 +67,15 @@
       "at": "2026-12-13T04:40:24Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-13T04:40:25Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }

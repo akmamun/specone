@@ -18,9 +18,6 @@ from tests.support import script_argv
 
 CLI_DIR = Path(__file__).resolve().parents[1]
 REPO = CLI_DIR.parents[1]
-COPY_IGNORE = shutil.ignore_patterns(
-    "__pycache__", "*.pyc", ".ruff_cache", ".mypy_cache", ".coverage", ".coverage.*"
-)
 
 
 def git_env(extra: Mapping[str, str] | None = None) -> dict[str, str]:
@@ -112,12 +109,41 @@ def path_env(tmp: Path) -> dict[str, str]:
     return env
 
 
-def copy_specone(dest: Path, *, with_tests: bool = False) -> Path:
+def tracked_plugin_files(source: Path) -> list[str]:
+    """Lists the files git tracks under `plugin/` (CLI-HARDENING-AC10).
+
+    Args:
+        source: The specone checkout.
+
+    Returns:
+        The POSIX paths relative to `source`, as `git ls-files -z plugin/`
+        lists them.
+    """
+    proc = subprocess.run(
+        ["git", "ls-files", "-z", "plugin/"],
+        cwd=source,
+        env=git_env(),
+        capture_output=True,
+        timeout=60,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise AssertionError(f"git ls-files failed: {proc.stderr.decode(errors='replace')}")
+    return [name for name in proc.stdout.decode("utf-8").split("\0") if name]
+
+
+def copy_specone(dest: Path, *, with_tests: bool = False, source: Path = REPO) -> Path:
     """Copies the files of a specone checkout that a user of specone needs.
+
+    Only the files git tracks under `plugin/` are copied, with their
+    working-tree content; a tracked file missing from the working tree (or
+    removed while copying) is skipped, so a concurrent write or an untracked
+    file never fails or leaks into the copy (CLI-HARDENING-AC10).
 
     Args:
         dest: The new folder.
         with_tests: Also copy `plugin/cli/tests` (as a source checkout has).
+        source: The specone checkout to copy; this repository by default.
 
     Returns:
         `dest`, holding `specone`, `LICENSE`, `README.md`,
@@ -125,17 +151,21 @@ def copy_specone(dest: Path, *, with_tests: bool = False) -> Path:
     """
     dest.mkdir(parents=True)
     for name in ("specone", "LICENSE", "README.md"):
-        shutil.copy2(REPO / name, dest / name)
+        shutil.copy2(source / name, dest / name)
     (dest / ".claude-plugin").mkdir()
-    shutil.copy2(REPO / ".claude-plugin" / "marketplace.json", dest / ".claude-plugin")
-
-    def ignore(folder: str, names: list[str]) -> set[str]:
-        skipped = set(COPY_IGNORE(folder, names))
-        if not with_tests and Path(folder).name == "cli":
-            skipped.add("tests")
-        return skipped
-
-    shutil.copytree(REPO / "plugin", dest / "plugin", ignore=ignore)
+    shutil.copy2(source / ".claude-plugin" / "marketplace.json", dest / ".claude-plugin")
+    for rel in tracked_plugin_files(source):
+        if not with_tests and rel.startswith("plugin/cli/tests/"):
+            continue
+        src = source / rel
+        if not (src.is_symlink() or src.is_file()):
+            continue
+        target = dest / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            shutil.copy2(src, target, follow_symlinks=False)
+        except FileNotFoundError:
+            continue
     return dest
 
 
