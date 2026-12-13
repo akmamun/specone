@@ -10,11 +10,11 @@ read it only when you need the reason behind an old choice.
 
 ## Current state (2026-12-13)
 
-- **Release:** v0.21.0 (branch `batch/v021` -> `release/v0.21.0`; tag the
-  merge commit on `main` after it merges, RELEASE-GUARD checks it). Latest
-  tagged stable release before it: v0.20.0 (2026-12-12). Releases are 0.x
-  stable releases (D0053, D0054); no PyPI (D0049); installs come from the
-  self-hosted GitHub marketplace only.
+- **Release:** v0.21.0 (2026-12-13, PR #91, tagged on its merge commit
+  `7042aed`; release workflow green, GitHub release published). The one
+  before it: v0.20.0 (2026-12-12). Releases are 0.x stable releases (D0053,
+  D0054); no PyPI (D0049); installs come from the self-hosted GitHub
+  marketplace only.
 - **Phase:** the stable 0.x line. New work is fixes and owner-requested
   improvements only.
 - **v0.21.0 contents:** RUN-HASH, CI-HYGIENE, METRICS-BASELINE,
@@ -25,9 +25,7 @@ read it only when you need the reason behind an old choice.
 - **v0.20.0 contents:** TEST-FAST, NEXT-ONE-STEP, PATTERN-PATHS, SKILL-TRIM,
   INIT-SUGGEST, APPROVE-NO-ID, plus CI checking this repo's own specs (#84) and
   leaner context data (#85).
-- **In flight:** release PR #91 (`release/v0.21.0`). PRs #88 (ACTION-IO),
-  #89 (docs state) and #90 (v0.21 specs) are merged to `main`; after #91
-  merges, tag the merge commit `v0.21.0`.
+- **In flight:** nothing. Next work: the v0.21.0 follow-ups below.
 - **Feature freeze (owner, 2026-12-10):** fixes and evidence from real use
   only. Accepted decisions and approved ACs are frozen (D0034).
 
@@ -94,7 +92,6 @@ other branches). Eval tiers (C1, C2) are an owner decision.
 ## Open follow-ups
 
 - **Waiting on the owner:**
-  - Merge release PR #91 and tag `v0.21.0`.
   - 41 specs written before the state machine (v0.2) still show state
     `draft` in `specone status` although they are built and tested;
     reconciling their state files is a follow-up (owner to decide).
