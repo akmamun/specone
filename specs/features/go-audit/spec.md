@@ -1,10 +1,10 @@
 ---
 id: GO-AUDIT
 title: specone audit checks Go modules
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/audit.py, plugin/cli/src/specone/stack/]
+code: [plugin/cli/src/specone/audit.py, plugin/cli/src/specone/stack/, docs/cli-json.md, docs/schemas/audit-1.schema.json, docs/schemas/init-1.schema.json, docs/schemas/stack-1.schema.json]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-AUDIT, GO-STACK]
@@ -51,3 +51,4 @@ against OSV. Go modules are skipped, so a Go project gets no dependency check.
 
 - 2026-12-12: Created (owner: "do support for go").
 - 2026-12-12: Task review: Constraints name the checked modules, the stack-deps side effect and private paths (AC text unchanged).
+- 2026-12-13: Done (full lane); change note changes/2026-12-13-go-audit.md.
