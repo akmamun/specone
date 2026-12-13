@@ -139,3 +139,4 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 - 2026-12-07: Amended by PROOF-INPUTS (D0051 item 3): `.specone/config.toml` counts as a feature file for done and for runs at HEAD (AC03), but not for the quick-lane count (AC08).
 - 2026-12-07: Changed by HARDENING (owner-approved): AC03's review at HEAD compares the AC and test-field hash, so the done step's own edits keep it current; AC08's quick-lane count reads the spec's branch by ref when another branch is checked out; runs list ignored test-loader files.
 - 2026-12-12: Changed by RUN-HASH (owner-approved): AC04 a run also records `command_sha256`, the SHA-256 of the raw command; AC03 and AC05 match runs to commands, and group runs per command, by that hash, and by masked text only for runs recorded before it.
+- 2026-12-13: CLI-HARDENING-AC08 masks local paths in the stored `command` and `output_tail` (`<project>`, `~`); AC text unchanged.
