@@ -272,4 +272,5 @@ rule there is the instruction in each skill.
 
 `specone audit` is the only command that uses the network. It sends
 package names and versions to OSV (osv.dev) and nothing else; git URLs and
-local paths are never sent.
+local paths are never sent. For Go the name is the module path, also for a
+private module.

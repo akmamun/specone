@@ -139,7 +139,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    dependency with its `reason`. Show the `checked` count and every
    `warnings` message. With `checked` 0, say "No dependency manifest was
    checked." so an empty list is never read as safe. Only direct
-   dependencies are checked; say so. With a path, say in one line "The dependency check is
+   dependencies are checked for Python and npm; say so. For Go, every
+   go.mod `require` is checked, also `// indirect`. With a path, say in one line "The dependency check is
    project-wide." and still show every advisory; never filter by path.
    Never add, drop or change an advisory, never compare versions yourself,
    and never use WebFetch or WebSearch for an advisory.
@@ -187,7 +188,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      detected manager's own command (`npm install <pkg>@<v>`, `pnpm add
      <pkg>@<v>`, `yarn add <pkg>@<v>`); Python, change the pin on the
      manifest line the CLI names (`advisories[].apps[].source`, `line`),
-     then run the detected manager's install. Install nothing else. With
+     then run the detected manager's install; Go,
+     `go get <module>@<upgrade_to>`, then `go mod tidy`. Install nothing
+     else. With
      `upgrade_to: null`, say "no fixed version published" and offer no
      upgrade. Several picked advisories on one package: propose the
      package's `packages[].upgrade_to` from the same `specone audit` output

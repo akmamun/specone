@@ -25,7 +25,8 @@ the plugin it is `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; elsewhere
    follow its rules. Where the file you edit already does it another way,
    the file's own style wins.
 3. Write tests for each AC the task covers. Each test names its AC ID in
-   its name, docstring or a comment, for example `# SHOP-AC03`. Test
+   its name, docstring or a comment, for example `# SHOP-AC03`; in Go,
+   `func TestSHOP_AC03_...` in a `*_test.go` file. Test
    behavior a caller can see, and the edge and failure cases the AC names.
    Put the tests in a file that matches the spec's `tests` paths and the
    project's test file naming (for example `*.test.js`, `test_*.py`).
@@ -36,8 +37,9 @@ the plugin it is `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; elsewhere
    assertion failure and not a load error. For example, in Node:
    `try { mod = require("./export.js"); } catch { assert.fail("src/todos/export.js missing"); }`;
    in Python: import inside the test and call `self.fail("...")` on
-   `ImportError`. Do not put the error text of the failed load into the
-   message. A top-level import of a module that does not exist yet makes
+   `ImportError`; in Go, add a stub that compiles and fails, because a
+   missing symbol is a build failure, not a valid red run. Do not put the
+   error text of the failed load into the message. A top-level import of a module that does not exist yet makes
    the whole file fail to load, and that red run does not count.
 5. Run only the new tests with the app's test command. Check that each one
    fails **for the right reason**: an assertion that the behavior is

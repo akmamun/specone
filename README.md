@@ -55,7 +55,8 @@ files and tasks that cover every AC).
 
 ## Quick start
 
-You need Python 3.11 or newer and git. In Claude Code, install once:
+You need Python 3.11 or newer and git. specone detects Python, Node
+(JavaScript and TypeScript) and Go projects. In Claude Code, install once:
 
 ```text
 /plugin install specone --marketplace visieai/specone#v0.20.0
