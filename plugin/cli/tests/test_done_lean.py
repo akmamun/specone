@@ -40,6 +40,8 @@ SPEC_TEST = "pytest -q"
 PASS = f'{PY} -c "raise SystemExit(0)"'
 # The round of runs that began when DEMO last entered implementing.
 GREEN_INDEX = len(path_to("implementing"))
+# The first move_index at which verify runs count: after DEMO entered verifying.
+VERIFY_INDEX = len(path_to("verifying"))
 PROVEN_NEEDLES = (
     "`--skip-proven`",
     "the spec's front matter `test` with `--phase verify --skip-proven`",
@@ -194,6 +196,40 @@ class DoneGuardProofTest(GitProject):
         self.refusal(payload, "done_verify_missing")
         self.assertNotEqual(read_state(root, SPEC)["state"], "done")
 
+    def test_DONE_LEAN_AC02_done_refuses_green_run_after_later_dirty_failed_green(self) -> None:
+        # DONE-LEAN-AC02: a later failed green run of the same test counts as a
+        # later failure even when it was recorded with `dirty` true; the earlier
+        # clean passing green run at HEAD is no proof and done is refused.
+        root, head = self.committed(SPEC_TEST)
+        self.ready_for_done(root)
+        failed = {
+            **proof_run("green", SPEC_TEST, head, dirty=True),
+            "matched": False,
+            "exit_code": 1,
+        }
+        self.set_runs(root, [self.check_ok(head), proof_run("green", SPEC_TEST, head), failed])
+        code, payload = self.move(root, SPEC, "done")
+        self.assertEqual(code, 1, payload)
+        self.refusal(payload, "done_verify_missing")
+        self.assertNotEqual(read_state(root, SPEC)["state"], "done")
+
+    def test_DONE_LEAN_AC02_done_refuses_runs_before_the_window(self) -> None:
+        # DONE-LEAN-AC02: only green runs since the spec last entered
+        # `implementing` and verify runs since it last entered `verifying`
+        # count; a clean passing run at HEAD from before either is no proof.
+        for phase, index in (("green", GREEN_INDEX - 1), ("verify", VERIFY_INDEX - 1)):
+            with self.subTest(phase=phase):
+                root, head = self.committed(SPEC_TEST)
+                self.ready_for_done(root)
+                early = {**proof_run(phase, SPEC_TEST, head), "move_index": index}
+                self.set_runs(root, [self.check_ok(head), early])
+                code, payload = self.move(root, SPEC, "done")
+                self.assertEqual(code, 1, payload)
+                self.assertIn(
+                    f"`{SPEC_TEST}`", self.refusal(payload, "done_verify_missing")["message"]
+                )
+                self.assertNotEqual(read_state(root, SPEC)["state"], "done")
+
 
 class SkipProvenTest(GitProject):
     """DONE-LEAN-AC02: `testrun --phase verify --skip-proven` runs the test only when needed."""
@@ -272,6 +308,54 @@ class SkipProvenTest(GitProject):
         self.assertEqual(len(recorded), len(runs) + 1, recorded)
         self.assertEqual(recorded[-1]["phase"], "verify")
         self.assertEqual(recorded[-1]["command_sha256"], sha(PASS))
+
+    def assert_ran(self, root: Path, runs: list[dict[str, Any]], payload: dict[str, Any]) -> None:
+        """Asserts the test ran and one verify run of it was recorded after `runs`."""
+        self.assertNotIn("skipped", payload)
+        recorded = read_state(root, SPEC)["runs"]
+        self.assertEqual(len(recorded), len(runs) + 1, recorded)
+        self.assertEqual(recorded[-1]["phase"], "verify")
+        self.assertEqual(recorded[-1]["command_sha256"], sha(PASS))
+
+    def test_DONE_LEAN_AC02_skip_proven_runs_after_later_dirty_failed_green(self) -> None:
+        # DONE-LEAN-AC02: a later failed green run of the same test recorded with
+        # `dirty` true is still a later failure: the earlier clean passing green
+        # run at HEAD is no proof, so the test runs; no `skipped`.
+        root, head = self.committed(PASS)
+        failed = {**proof_run("green", PASS, head, dirty=True), "matched": False, "exit_code": 1}
+        runs = [proof_run("green", PASS, head), failed]
+        self.verifying(root, runs)
+        code, payload = self.skip_proven(root)
+        self.assertEqual(code, 0, payload)
+        self.assert_ran(root, runs, payload)
+
+    def test_DONE_LEAN_AC02_skip_proven_runs_when_proof_is_before_the_window(self) -> None:
+        # DONE-LEAN-AC02: a clean passing green run at HEAD from before the spec
+        # last entered `implementing`, or a verify run from before it last
+        # entered `verifying`, is no proof: the test runs; no `skipped`.
+        for phase, index in (("green", GREEN_INDEX - 1), ("verify", VERIFY_INDEX - 1)):
+            with self.subTest(phase=phase):
+                root, head = self.committed(PASS)
+                runs = [{**proof_run(phase, PASS, head), "move_index": index}]
+                self.verifying(root, runs)
+                code, payload = self.skip_proven(root)
+                self.assertEqual(code, 0, payload)
+                self.assert_ran(root, runs, payload)
+
+    def test_DONE_LEAN_AC02_skip_proven_needs_phase_verify(self) -> None:
+        # DONE-LEAN-AC02: --skip-proven works with --phase verify only; with
+        # `green` or `red` it is a usage error (exit 2) and nothing is recorded.
+        for phase in ("green", "red"):
+            with self.subTest(phase=phase):
+                root, head = self.committed(PASS)
+                runs = [proof_run("green", PASS, head)]
+                self.verifying(root, runs)
+                argv = ["testrun", SPEC, "--phase", phase, "--skip-proven", "--root", str(root)]
+                code, payload = json_out(argv)
+                self.assertEqual(code, 2, payload)
+                self.assertIn("--skip-proven", str(payload))
+                self.assertNotIn("skipped", payload)
+                self.assertEqual(read_state(root, SPEC)["runs"], runs)
 
 
 class SkillTextProvenTest(unittest.TestCase):
