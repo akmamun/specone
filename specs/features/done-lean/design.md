@@ -39,4 +39,4 @@ None.
 - [x] 2.1 Write failing tests for DONE-LEAN-AC02: done accepts green/verify proof at HEAD, refuses dirty/old-commit; testrun --skip-proven skips/runs; skill text in every copy; update the VERIFY-CHECK-AC02 skill needles (test_skill_verify.py:484) to the amended text (covers: DONE-LEAN-AC02)
 - [x] 2.2 Add test_proven, use it in _check_problems, add --skip-proven (covers: DONE-LEAN-AC02; reuse: green_runs (plugin/cli/src/specone/workflow.py:1031), same_command (plugin/cli/src/specone/workflow.py:520), _command_pairs (plugin/cli/src/specone/workflow.py:477))
 - [x] 2.3 Verify SKILL step 1 text, then `make skills` (covers: DONE-LEAN-AC02; reuse: portable_skill_text (plugin/cli/tests/flow_support.py:248))
-- [ ] 2.4 docs/cli-json.md testrun/1 and done SKILL note, then `make skills` (covers: DONE-LEAN-AC01, DONE-LEAN-AC02; reuse: existing testrun/1 entry (docs/cli-json.md:55))
+- [x] 2.4 docs/cli-json.md testrun/1 and done SKILL note, then `make skills` (covers: DONE-LEAN-AC01, DONE-LEAN-AC02; reuse: existing testrun/1 entry (docs/cli-json.md:55))
