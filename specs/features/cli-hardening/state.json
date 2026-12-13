@@ -32,7 +32,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "84ab6f00dde32e86c86184f007abf6bb4081d59f",
+      "dirty": false,
+      "duration_s": 106.415,
+      "started_at": "2026-12-13T04:50:15Z",
+      "output_tail": " recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_ci_hygiene.py\", line 384, in test_CLI_HARDENING_AC09_os_tests_steps_after_checkout_have_the_if\n    self.assertEqual(step_if(step), STEP_IF, f\"step {step[0]!r} lacks the if\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"needs.changes.outputs.code == 'true'\" != \"needs.changes.outputs.code != 'false'\"\n- needs.changes.outputs.code == 'true'\n?                             -  ^^^\n+ needs.changes.outputs.code != 'false'\n?                            +   ^^^^\n : step 'uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0' lacks the if\n\n======================================================================\nFAIL: test_CLI_HARDENING_AC09_os_tests_steps_after_checkout_have_the_if (tests.test_ci_hygiene.CiWorkflowTest.test_CLI_HARDENING_AC09_os_tests_steps_after_checkout_have_the_if) (step='uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_ci_hygiene.py\", line 384, in test_CLI_HARDENING_AC09_os_tests_steps_after_checkout_have_the_if\n    self.assertEqual(step_if(step), STEP_IF, f\"step {step[0]!r} lacks the if\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"needs.changes.outputs.code == 'true'\" != \"needs.changes.outputs.code != 'false'\"\n- needs.changes.outputs.code == 'true'\n?                             -  ^^^\n+ needs.changes.outputs.code != 'false'\n?                            +   ^^^^\n : step 'uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0' lacks the if\n\n======================================================================\nFAIL: test_CLI_HARDENING_AC09_os_tests_steps_after_checkout_have_the_if (tests.test_ci_hygiene.CiWorkflowTest.test_CLI_HARDENING_AC09_os_tests_steps_after_checkout_have_the_if) (step='name: Install dev tools')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_ci_hygiene.py\", line 384, in test_CLI_HARDENING_AC09_os_tests_steps_after_checkout_have_the_if\n    self.assertEqual(step_if(step), STEP_IF, f\"step {step[0]!r} lacks the if\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"needs.changes.outputs.code == 'true'\" != \"needs.changes.outputs.code != 'false'\"\n- needs.changes.outputs.code == 'true'\n?                             -  ^^^\n+ needs.changes.outputs.code != 'false'\n?                            +   ^^^^\n : step 'name: Install dev tools' lacks the if\n\n======================================================================\nFAIL: test_CLI_HARDENING_AC09_os_tests_steps_after_checkout_have_the_if (tests.test_ci_hygiene.CiWorkflowTest.test_CLI_HARDENING_AC09_os_tests_steps_after_checkout_have_the_if) (step='name: CLI and review Action tests')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-v021/plugin/cli/tests/test_ci_hygiene.py\", line 384, in test_CLI_HARDENING_AC09_os_tests_steps_after_checkout_have_the_if\n    self.assertEqual(step_if(step), STEP_IF, f\"step {step[0]!r} lacks the if\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"needs.changes.outputs.code == 'true'\" != \"needs.changes.outputs.code != 'false'\"\n- needs.changes.outputs.code == 'true'\n?                             -  ^^^\n+ needs.changes.outputs.code != 'false'\n?                            +   ^^^^\n : step 'name: CLI and review Action tests' lacks the if\n\n----------------------------------------------------------------------\nRan 27 tests in 2.455s\n\nFAILED (failures=5)\nFAILED: 2 of 97 modules failed (97 modules, 3163 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

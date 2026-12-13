@@ -29,12 +29,14 @@ import specone.findings as findings
 from specone import __version__
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.findings import FieldError
+from specone.metrics import METRICS_FILE
 from specone.project import Project
 from specone.secrets import is_secret, mask_secret_values
+from specone.spec import SARIF_NAME
 from specone.stack.detect import apps_from_config, detect
 from specone.stack.files import pep503
 from specone.stack.model import Detection
-from specone.state import write_json_atomic
+from specone.state import STATE_FILE, write_json_atomic
 
 SCHEMA = "specone.audit/1"
 OSV_API = "https://api.osv.dev/v1"
@@ -48,6 +50,8 @@ MAX_PAGES = 50  # pages per query; more is an unexpected answer, never a hang
 REGISTRY_VERSION_RE = re.compile(r"^v?\d[0-9A-Za-z.+!_-]*$")
 URL_USERINFO_RE = re.compile(r"(?<=://)[^/@\s]+@")
 WORKERS = 8
+# The files in a spec folder that `--sarif` must never overwrite (CLI-HARDENING-AC01).
+SPEC_FILE_NAMES = frozenset({SARIF_NAME, STATE_FILE, METRICS_FILE, "spec.md"})
 TIMEOUT_SECONDS = 30
 MAX_BODY = 16 * 1024 * 1024
 LEVELS = ("critical", "high", "medium", "low", "unknown")
@@ -752,7 +756,30 @@ def _sarif_target(project: Project, raw: str) -> tuple[Path, str]:
         raise SpeconeError(f"--sarif {raw}: must be a file inside the project root {root}")
     if is_secret(path.name):
         raise SpeconeError(f"--sarif {raw}: the name matches the secret denylist")
-    return path, path.relative_to(root).as_posix()
+    rel = path.relative_to(root).as_posix()
+    if _specone_owned(project, root, path):
+        raise UsageError(f"--sarif {rel}: refusing to overwrite a specone file; pick another path")
+    return path, rel
+
+
+def _specone_owned(project: Project, root: Path, path: Path) -> bool:
+    """Tells whether specone owns `path` (CLI-HARDENING-AC01).
+
+    True for a spec file, a path under the specs folder or `.git/`, or under
+    `.specone/` outside `.specone/reports/`.
+
+    Parts compare case-folded, for case-insensitive file systems.
+    """
+    parts = tuple(part.casefold() for part in path.relative_to(root).parts)
+    if parts[0] == ".git":
+        return True
+    if parts[0] == ".specone":
+        return parts[:2] != (".specone", "reports") or len(parts) == 2
+    specs = project.specs_dir.resolve()
+    if specs == root:
+        return parts[-1] in SPEC_FILE_NAMES
+    spec_parts = tuple(part.casefold() for part in specs.relative_to(root).parts)
+    return parts[: len(spec_parts)] == spec_parts
 
 
 def _read_report_input(source: str) -> tuple[list[object], object]:
