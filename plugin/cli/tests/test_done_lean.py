@@ -20,6 +20,7 @@ from unittest import mock
 
 from tests.flow_support import json_out, portable_skill_text, read_state, spec_md, write_state
 from tests.git_support import git, git_env
+from tests.schema_check import check, load_schema
 from tests.support import PY
 from tests.test_plugin_files import normalize
 from tests.test_skill_verify import PORTABLE, SKILL, steps
@@ -228,6 +229,8 @@ class SkipProvenTest(GitProject):
                 self.assertEqual(proof.get("phase"), phase, proof)
                 self.assertEqual(proof.get("commit"), head, proof)
                 self.assertEqual(read_state(root, SPEC)["runs"], runs)
+                # DONE-LEAN-AC02: the skip payload still matches specone.testrun/1.
+                self.assertEqual(check(payload, load_schema("testrun-1")), [], payload)
 
     def test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven(self) -> None:
         # DONE-LEAN-AC02: no run, a dirty run, an old-commit run or a failed run
@@ -251,6 +254,8 @@ class SkipProvenTest(GitProject):
                 self.assertEqual(len(recorded), len(runs) + 1, recorded)
                 self.assertEqual(recorded[-1]["phase"], "verify")
                 self.assertEqual(recorded[-1]["command_sha256"], sha(PASS))
+                # DONE-LEAN-AC02: a normal verify run payload still matches specone.testrun/1.
+                self.assertEqual(check(payload, load_schema("testrun-1")), [], payload)
 
     def test_DONE_LEAN_AC02_skip_proven_runs_after_later_failed_verify(self) -> None:
         # DONE-LEAN-AC02: a passing green run at HEAD followed by a failed verify
