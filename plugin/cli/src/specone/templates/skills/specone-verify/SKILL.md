@@ -82,9 +82,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      2. Run no other test, lint or typecheck command; unset lint and
      typecheck are not reported as `skipped`. A `check` must include the
      tests. A result with `"skipped": "proven"` counts as a pass:
-     `--skip-proven` found a clean passing run of it at HEAD. Verify passes only when every run
-     passes. A run over the 900 s
-     timeout fails as `timed_out`. The rules of step 2 for exit codes and
+     `--skip-proven` found a clean passing run of it at HEAD with no later
+     failed run. Verify passes only when every run passes. A run over the
+     900 s timeout fails as `timed_out`. The rules of step 2 for exit codes and
      `validate` apply. Any failed run: go to "When a check fails"; else go
      on with step 3.
    - Neither the spec's front matter `test` nor the app's `test` is set:
