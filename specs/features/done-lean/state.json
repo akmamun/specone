@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "id": "DONE-LEAN",
-  "state": "approved",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-12T02:04:21Z",
-    "hash": "2eac0aaa15cfe8ca48e5d7cc1d5fc03d7c1d62c32a5d266d06b865ab29000b59",
+    "at": "2026-12-13T18:09:35Z",
+    "hash": "aebcd17806501797979dae63bd2fcbef45b82c7b32b49427eb246587c6f8a70d",
     "ac_hashes": {
-      "DONE-LEAN-AC01": "ffcb17be1bea05f525ff2eda2e20dd89a15719872039087a748ae357e235da50",
-      "DONE-LEAN-AC02": "392ca2ea95105627241515e8048b22258b940dd956ee1d0705e5e8d54d61cab0"
+      "DONE-LEAN-AC01": "3135732bc2cb3952c5316616dda470ffb7f6d8597db3c7a86868b0302ece7745",
+      "DONE-LEAN-AC02": "010c9d81a034f4f603689bf5f4c1b08fae928e95582feddf557bb6525afdc405"
     },
     "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
     "test_field_hashes": {
@@ -23,7 +23,184 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bdc896426fe78f2b0e3b3e4cee47c92671efdd6a",
+      "dirty": false,
+      "duration_s": 114.836,
+      "started_at": "2026-12-13T17:25:46Z",
+      "output_tail": "_nothing_when_proven) (phase='green')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_lean.py\", line 211, in test_DONE_LEAN_AC02_skip_proven_records_nothing_when_proven\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --skip-proven'}\n\n======================================================================\nFAIL: test_DONE_LEAN_AC02_skip_proven_records_nothing_when_proven (tests.test_done_lean.SkipProvenTest.test_DONE_LEAN_AC02_skip_proven_records_nothing_when_proven) (phase='verify')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_lean.py\", line 211, in test_DONE_LEAN_AC02_skip_proven_records_nothing_when_proven\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --skip-proven'}\n\n======================================================================\nFAIL: test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven (tests.test_done_lean.SkipProvenTest.test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven) (case='none')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_lean.py\", line 236, in test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --skip-proven'}\n\n======================================================================\nFAIL: test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven (tests.test_done_lean.SkipProvenTest.test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven) (case='dirty')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_lean.py\", line 236, in test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --skip-proven'}\n\n======================================================================\nFAIL: test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven (tests.test_done_lean.SkipProvenTest.test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven) (case='old')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_lean.py\", line 236, in test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --skip-proven'}\n\n======================================================================\nFAIL: test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven (tests.test_done_lean.SkipProvenTest.test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven) (case='failed')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_lean.py\", line 236, in test_DONE_LEAN_AC02_skip_proven_runs_when_not_proven\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --skip-proven'}\n\n----------------------------------------------------------------------\nRan 8 tests in 3.150s\n\nFAILED (failures=15)\nFAILED: 3 of 100 modules failed (100 modules, 3233 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "14cf04a2556ad2d18fbeda0106f054be511700d9",
+      "dirty": false,
+      "duration_s": 117.499,
+      "started_at": "2026-12-13T17:47:14Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 100 modules, 3235 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "957e791a3badaed3e89598a57a3fd9918c97ce5b",
+      "dirty": false,
+      "duration_s": 115.679,
+      "started_at": "2026-12-13T17:54:11Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 100 modules, 3235 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "93902ae0a9abc0aaf5267c5b13b3b773c14b6340",
+      "dirty": false,
+      "duration_s": 117.972,
+      "started_at": "2026-12-13T17:59:58Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 100 modules, 3235 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "637aae74ed653253efbb7ef44c57699b30c042e1",
+      "dirty": false,
+      "duration_s": 184.287,
+      "started_at": "2026-12-13T18:02:42Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 100 modules, 3235 tests, 10 workers\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "637aae74ed653253efbb7ef44c57699b30c042e1",
+      "dirty": false,
+      "duration_s": 207.552,
+      "started_at": "2026-12-13T18:02:35Z",
+      "output_tail": "ave recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/init-nudge/spec.md:34: warning untested_ac: INIT-NUDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC01.\nspecs/features/init-nudge/spec.md:46: warning untested_ac: INIT-NUDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC02.\nspecs/features/init-nudge/spec.md:53: warning untested_ac: INIT-NUDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC03.\nspecs/features/next-hint/spec.md:35: warning untested_ac: NEXT-HINT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-HINT-AC01.\nspecs/features/next-hint/spec.md:46: warning untested_ac: NEXT-HINT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-HINT-AC02.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/req-wording/spec.md:31: warning untested_ac: REQ-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REQ-WORDING-AC01.\nspecs/features/req-wording/spec.md:40: warning untested_ac: REQ-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REQ-WORDING-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/stack-drift/spec.md:37: warning untested_ac: STACK-DRIFT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC01.\nspecs/features/stack-drift/spec.md:47: warning untested_ac: STACK-DRIFT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC02.\nspecs/features/stack-drift/spec.md:55: warning untested_ac: STACK-DRIFT-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC03.\nspecs/features/step-knowledge/spec.md:32: warning untested_ac: STEP-KNOWLEDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC01.\nspecs/features/step-knowledge/spec.md:41: warning untested_ac: STEP-KNOWLEDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC02.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 30 warning(s) in 109 spec(s)\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1c5cd44d0c73ac31a676669bf7e9d39c383e3a1c",
+      "dirty": false,
+      "duration_s": 116.943,
+      "started_at": "2026-12-13T18:09:46Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 100 modules, 3235 tests, 10 workers\n",
+      "move_index": 13,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "33694e6a04c40062f190bd148b9b23ee590b7991",
+      "dirty": false,
+      "duration_s": 106.299,
+      "started_at": "2026-12-13T18:14:40Z",
+      "output_tail": ", 'no_behavior_change': False, 'refusals': [], 'allowed': ['draft'], 'state': {'id': 'DEMO', 'state': 'done', 'lane': 'full', 'approval': None, 'blocked_from': None, 'question': None, 'runs': [{'phase': 'verify', 'command': 'make check', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': '356d6dadc38b43bccf0340367955e9f9a9ee329e', 'dirty': False, 'duration_s': 0.5, 'started_at': '2026-12-01T10:00:00Z', 'output_tail': '', 'move_index': 7}, {'phase': 'green', 'command': 'pytest -q', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': '356d6dadc38b43bccf0340367955e9f9a9ee329e', 'dirty': False, 'duration_s': 0.5, 'started_at': '2026-12-01T10:00:00Z', 'output_tail': '', 'move_index': 5, 'command_sha256': 'c3b206874e8a7a233c1954889847b7d584a619e7ae1a29c44cfa2f1b06214867'}, {'phase': 'green', 'command': 'pytest -q', 'cwd': '.', 'exit_code': 1, 'timed_out': False, 'matched': False, 'commit': '356d6dadc38b43bccf0340367955e9f9a9ee329e', 'dirty': True, 'duration_s': 0.5, 'started_at': '2026-12-01T10:00:00Z', 'output_tail': '', 'move_index': 5, 'command_sha256': 'c3b206874e8a7a233c1954889847b7d584a619e7ae1a29c44cfa2f1b06214867'}], 'history': [{'from': None, 'to': 'draft', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'draft', 'to': 'spec_review', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'spec_review', 'to': 'approved', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'approved', 'to': 'planned', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'planned', 'to': 'implementing', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'implementing', 'to': 'reviewing', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'reviewing', 'to': 'verifying', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'verifying', 'to': 'done', 'at': '2026-12-13T18:15:21Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}], 'knowledge': {'at': '2026-12-01T11:00:00Z', 'by': 'specone', 'summary': None, 'nothing_new': True, 'reason': 'test', 'move_index': 7}, 'last_review': {'commit': '356d6dadc38b43bccf0340367955e9f9a9ee329e', 'at': '2026-12-13T18:15:21Z'}}}\n\n======================================================================\nFAIL: test_DONE_LEAN_AC02_skip_proven_runs_after_later_dirty_failed_green (tests.test_done_lean.SkipProvenTest.test_DONE_LEAN_AC02_skip_proven_runs_after_later_dirty_failed_green)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_lean.py\", line 330, in test_DONE_LEAN_AC02_skip_proven_runs_after_later_dirty_failed_green\n    self.assert_ran(root, runs, payload)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_done_lean.py\", line 314, in assert_ran\n    self.assertNotIn(\"skipped\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'skipped' unexpectedly found in {'schema': 'specone.testrun/1', 'ok': True, 'id': 'DEMO', 'skipped': 'proven', 'proof': {'phase': 'green', 'command': '/opt/homebrew/opt/python@3.15/bin/python3.15 -c \"raise SystemExit(0)\"', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': 'e617b08905d38a88ba6f5ae2e6710ef7ef0351c7', 'dirty': False, 'duration_s': 0.5, 'started_at': '2026-12-01T10:00:00Z', 'output_tail': '', 'move_index': 5, 'command_sha256': '30f5d8887f8ff87b684174829883f477808397e0ff89c9fb1fcbea3ed219fd07'}}\n\n----------------------------------------------------------------------\nRan 15 tests in 8.515s\n\nFAILED (failures=2)\nFAILED: 1 of 100 modules failed (100 modules, 3240 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 15,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "df8b366c738bebf1ee174645765e46bc986993e8",
+      "dirty": false,
+      "duration_s": 117.413,
+      "started_at": "2026-12-13T18:19:19Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 100 modules, 3240 tests, 10 workers\n",
+      "move_index": 15,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "45166c4d7b769626798e862fe2ab87ee553bf631",
+      "dirty": false,
+      "duration_s": 184.141,
+      "started_at": "2026-12-13T18:22:11Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 100 modules, 3240 tests, 10 workers\n",
+      "move_index": 17,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "45166c4d7b769626798e862fe2ab87ee553bf631",
+      "dirty": false,
+      "duration_s": 202.085,
+      "started_at": "2026-12-13T18:22:11Z",
+      "output_tail": "ave recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/init-nudge/spec.md:34: warning untested_ac: INIT-NUDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC01.\nspecs/features/init-nudge/spec.md:46: warning untested_ac: INIT-NUDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC02.\nspecs/features/init-nudge/spec.md:53: warning untested_ac: INIT-NUDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC03.\nspecs/features/next-hint/spec.md:35: warning untested_ac: NEXT-HINT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-HINT-AC01.\nspecs/features/next-hint/spec.md:46: warning untested_ac: NEXT-HINT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-HINT-AC02.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/req-wording/spec.md:31: warning untested_ac: REQ-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REQ-WORDING-AC01.\nspecs/features/req-wording/spec.md:40: warning untested_ac: REQ-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REQ-WORDING-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/stack-drift/spec.md:37: warning untested_ac: STACK-DRIFT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC01.\nspecs/features/stack-drift/spec.md:47: warning untested_ac: STACK-DRIFT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC02.\nspecs/features/stack-drift/spec.md:55: warning untested_ac: STACK-DRIFT-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC03.\nspecs/features/step-knowledge/spec.md:32: warning untested_ac: STEP-KNOWLEDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC01.\nspecs/features/step-knowledge/spec.md:41: warning untested_ac: STEP-KNOWLEDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC02.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 30 warning(s) in 109 spec(s)\n",
+      "move_index": 17,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -51,6 +228,160 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-13T17:22:39Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-13T17:22:49Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-13T17:56:07Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-13T17:57:57Z",
+      "by": "specone",
+      "note": "review fixes done-skill-unwrapped-line",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-13T18:01:57Z",
+      "by": "specone",
+      "note": "review fix done-skill-unwrapped-line, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-13T18:02:30Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-13T18:07:13Z",
+      "by": "specone",
+      "note": "reopened",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-13T18:09:35Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-13T18:09:46Z",
+      "by": "specone",
+      "note": "spec amended at verify; code unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-13T18:09:46Z",
+      "by": "specone",
+      "note": "spec amended at verify; code unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-13T18:11:44Z",
+      "by": "specone",
+      "note": "spec sync: AC02 text amended to match the code, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-13T18:13:23Z",
+      "by": "specone",
+      "note": "review fixes dirty-later-failure-ignored, skip-proven-phase-usage-untested, proof-run-window-untested",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-13T18:21:17Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-13T18:22:06Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-13T18:27:49Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "branch_base": "0613f1f4eca0880fda3324610913a1b11d6ec57d",
+  "last_review": {
+    "commit": "df8b366c738bebf1ee174645765e46bc986993e8",
+    "at": "2026-12-13T18:22:05Z"
+  },
+  "previous_ac_hashes": {
+    "DONE-LEAN-AC01": "ffcb17be1bea05f525ff2eda2e20dd89a15719872039087a748ae357e235da50",
+    "DONE-LEAN-AC02": "392ca2ea95105627241515e8048b22258b940dd956ee1d0705e5e8d54d61cab0"
+  },
+  "knowledge": {
+    "at": "2026-12-13T18:27:48Z",
+    "by": "specone",
+    "summary": "architecture.md: test_proven and --skip-proven proof rules; check-branch line points to them\narchitecture.md: done guard ignores the spec's pr.md and changes/*.md\npatterns/done-lean.md: documenting a JSON output with two shapes without oneOf",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 17
+  }
 }
