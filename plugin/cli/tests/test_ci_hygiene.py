@@ -17,6 +17,7 @@ from pathlib import Path
 from unittest import TestCase
 
 from tests.git_support import git, git_env
+from tests.support import rmtree_force
 from tests.test_ci_tool_check import job_block, steps
 from tests.test_test_fast import SCRIPTS, load
 from tests.test_test_hygiene import MAKEFILE, make_recipe
@@ -254,7 +255,7 @@ class ChangesMainTest(TestCase):
     def test_CI_HYGIENE_AC03_outside_a_git_repository_gives_code_true(self) -> None:
         (self.repo / "docs" / "a.md").write_text("b\n", encoding="utf-8")
         head = self.commit("docs")
-        shutil.rmtree(self.repo / ".git")
+        rmtree_force(self.repo / ".git")  # git objects are read-only on Windows
         self.assertEqual(self.run_main("pull_request", self.base, head), "true")
 
     def test_CI_HYGIENE_AC03_git_error_is_reported_on_stderr(self) -> None:
