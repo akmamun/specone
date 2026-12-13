@@ -57,6 +57,24 @@ def read_python_lock(name: str, text: str) -> dict[str, str]:
     return found
 
 
+def read_go_sum(text: str) -> set[tuple[str, str]]:
+    """Reads a Go `go.sum` (spec: GO-AUDIT-AC01).
+
+    Args:
+        text: The go.sum text.
+
+    Returns:
+        Each `(module, version)` once, versions as written. `/go.mod` lines
+        and lines that are not `<module> <version> <hash>` are skipped.
+    """
+    found: set[tuple[str, str]] = set()
+    for line in text.splitlines():
+        words = line.split()
+        if len(words) == 3 and not words[1].endswith("/go.mod"):
+            found.add((words[0], words[1]))
+    return found
+
+
 _NOT_REGISTRY = (
     "git+",
     "git:",
