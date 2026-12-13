@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "NEXT-HINT",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -58,6 +58,15 @@
       "at": "2026-12-13T18:28:20Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-13T18:28:32Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }

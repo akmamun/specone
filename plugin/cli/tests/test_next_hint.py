@@ -1,0 +1,66 @@
+"""Tests for NEXT-HINT: the Next line is the exact text to type."""
+
+from __future__ import annotations
+
+import unittest
+
+from tests.test_human_next_step import skill_texts
+
+RULE_START = "end every reply with exactly one `Next:` line"
+
+
+def closing_rule(text: str) -> str:
+    """The closing Next rule paragraph, flattened to one line ('' when missing)."""
+    for block in text.split("\n\n"):
+        flat = " ".join(block.split())
+        if RULE_START in flat:
+            return flat
+    return ""
+
+
+class NextHintTest(unittest.TestCase):
+    def rules(self) -> dict[str, str]:
+        texts = skill_texts()
+        # NEXT-HINT-AC01: every copy is checked, the 6 user skills and their portable copies.
+        self.assertEqual(len(texts), 12)
+        out = {name: closing_rule(text) for name, text in texts.items()}
+        for name, rule in out.items():
+            self.assertTrue(rule, f"{name}: no closing `Next:` rule paragraph")
+        return out
+
+    def test_NEXT_HINT_AC01_last_line_is_next_text(self) -> None:
+        # NEXT-HINT-AC01: the last line is `Next: <text>`.
+        for name, rule in self.rules().items():
+            self.assertIn("`Next: <text>`", rule, name)
+            self.assertRegex(rule, r"(?i)\blast line\b", name)
+
+    def test_NEXT_HINT_AC01_text_is_exactly_what_the_user_types(self) -> None:
+        # NEXT-HINT-AC01: <text> is exactly what the user types, a /specone:... command
+        # for an agent step and `! <command>` for a human step.
+        for name, rule in self.rules().items():
+            self.assertRegex(rule, r"(?i)exactly what the user types", name)
+            self.assertIn("`/specone:", rule, name)
+            self.assertIn("`! <command>`", rule, name)
+            self.assertNotIn("else what you do next", rule, name)
+
+    def test_NEXT_HINT_AC01_condition_words_are_forbidden(self) -> None:
+        # NEXT-HINT-AC01: no condition word ("if", "first", "after") on the line.
+        for name, rule in self.rules().items():
+            self.assertRegex(rule, r"(?i)\bno condition word", name)
+            for word in ("if", "first", "after"):
+                self.assertRegex(rule, rf"[\"'`“]{word}[\"'`”]", f"{name}: {word}")
+
+    def test_NEXT_HINT_AC01_nothing_else_on_the_line(self) -> None:
+        # NEXT-HINT-AC01: nothing else on the Next line.
+        for name, rule in self.rules().items():
+            self.assertRegex(rule, r"(?i)nothing else on the line", name)
+
+    def test_NEXT_HINT_AC01_earlier_step_goes_above_the_line(self) -> None:
+        # NEXT-HINT-AC01: a step the user takes first (such as reading the ACs) is
+        # written above the Next line.
+        for name, rule in self.rules().items():
+            self.assertRegex(rule, r"(?i)\babove (that|the|this) line\b", name)
+
+
+if __name__ == "__main__":
+    unittest.main()
