@@ -31,6 +31,9 @@ GO_VET = "go vet ./..."
 GO_TEST_FILES = ("**/*_test.go",)
 TOKEN_MAX = 300
 TOKEN_RE = re.compile(r"[A-Za-z0-9.\-_~/+]+")
+# The `go` value: a version, at most 64 characters (CLI-HARDENING-AC11).
+GO_VERSION_RE = re.compile(r"[A-Za-z0-9.+-]+")
+GO_VERSION_MAX = 64
 # Verbs whose `verb (` opens a block of one statement per line.
 BLOCK_VERBS = ("module", "require", "replace", "exclude")
 
@@ -242,7 +245,10 @@ def detect_go(root: Path, ref: AppRef, files: frozenset[str]) -> EcosystemResult
     candidates: tuple[RuntimeValue, ...] = ()
     if "go" in found:
         value, line = found["go"]
-        candidates = (RuntimeValue("go", value, GO_MOD, line, is_exact(value)),)
+        if len(value) <= GO_VERSION_MAX and GO_VERSION_RE.fullmatch(value) is not None:
+            candidates = (RuntimeValue("go", value, GO_MOD, line, is_exact(value)),)
+        else:
+            app.fail(GO_MOD, f"go on line {line} is not a Go version or is too long")
     sum_text = app.read(GO_SUM)
     sums = read_go_sum(sum_text or "")
     dependencies = go_dependencies(app, text, sums) if text is not None else []
