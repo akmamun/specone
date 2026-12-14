@@ -10,12 +10,15 @@ read it only when you need the reason behind an old choice.
 
 ## Current state (2026-12-14)
 
-- **Release:** v0.23.0 (2026-12-14, release PR; tag the merge commit on
-  `main`). The one before it: v0.22.0 (2026-12-14). Releases are 0.x stable
+- **Release:** v0.24.0 (2026-12-14, release PR; tag the merge commit on
+  `main`). The ones before it: v0.23.0 and v0.22.0 (2026-12-14). Releases are 0.x stable
   releases (D0053, D0054); no PyPI (D0049); installs come from the
   self-hosted GitHub marketplace only.
 - **Phase:** the stable 0.x line. New work is fixes and owner-requested
   improvements only.
+- **v0.24.0 contents:** LEGACY-SPECS (#102): `specone next` skips specs with
+  no `state.json` (the 40 pre-state-machine specs here) except for open
+  blockers; `specone status` labels them `legacy`.
 - **v0.23.0 contents:** FIX-BATCH-TWO (#99): `--skip-proven` phase rule
   before the test-command check; no split code spans in any skill copy;
   `specone.testrun/1` requires exactly one shape (`oneOf`, supported by the
@@ -25,6 +28,27 @@ read it only when you need the reason behind an old choice.
 - **In flight:** nothing.
 - **Feature freeze (owner, 2026-12-10):** fixes and evidence from real use
   only. Accepted decisions and approved ACs are frozen (D0034).
+
+## v0.23.0 / v0.24.0 decisions (2026-12-14)
+
+- Owner: v0.23.0 is FIX-BATCH-TWO only; the six approved feature specs stay
+  on hold.
+- Owner: legacy specs are not used outside this repo, so LEGACY-SPECS (skip
+  and label) replaced recording each old spec as done (LEGACY-DONE dropped).
+- "Restore a deleted skill file" dropped before approval: a changed copy is
+  a conflict and never overwritten (INSTALL-ANY-TOOL), checked in code.
+
+## Next (owner decides at a checkpoint)
+
+- Frozen backlog (approved, not built): STACK-DRIFT, SPEC-CLAIM,
+  DONE-LESSON, INIT-NUDGE, REQ-WORDING, STEP-KNOWLEDGE.
+- Open nits: a lost `state.json` hides a spec from `specone next` (only the
+  `legacy` label in `status` remains).
+- Proposals: hint-rate eval (docs/proposals/2026-12-14-hint-eval.md);
+  security package updates (major-version flag, transitive dependencies, a CI
+  audit recipe), not written yet.
+- Owner: scrub the `/Users/...` paths in
+  `specs/features/action-io/state.json`.
 
 ## v0.23.0 decisions (2026-12-14)
 
