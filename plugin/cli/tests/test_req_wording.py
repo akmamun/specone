@@ -22,13 +22,15 @@ from pathlib import Path
 from typing import Any
 
 from tests.flow_support import GWT, ac_ids, json_out, spec_rel, write_state
-from tests.support import make_project
+from tests.support import POSIX_ONLY, make_project, run_cli
 
 CODE = "requirement_form"
 SPEC = "ALPHA"
 CONTROL = "CTRL"
 BAD = "The app should log in fast."
 GOOD = "While offline, the system shall queue edits."
+MAX_QUOTE = 200
+"""The longest quoted requirement line in a message before it is cut (review F2)."""
 
 
 def req_spec(
@@ -309,6 +311,43 @@ class RequirementFormAC01Test(ReqWordingHelpers):
                 self.assertEqual(codes[0], 1 if broken else 0, payloads[0])
                 self.assertEqual(len(self.form_issues(payloads[1], SPEC)), 1, payloads[1])
 
+    def test_REQ_WORDING_AC01_control_characters_are_shown_escaped(self) -> None:
+        # REQ-WORDING-AC01 (review F2, CWE-150): ESC, BEL and DEL in a quoted
+        # requirement are written as literal `\xNN`, in --json and in the text report.
+        raw = "The app \x1b[2Jshould\x07 log in\x7f fast."
+        text = req_spec(SPEC, f"- {raw}\n- {GOOD}\n")
+        root = self.project({SPEC: text})
+        self.move(root, SPEC, "spec_review")
+        _, payload = self.validate(root)
+        found = self.form_issues(payload, SPEC)
+        self.assertEqual(len(found), 1, found)
+        message = found[0]["message"]
+        for char, shown in (("\x1b", "\\x1b"), ("\x07", "\\x07"), ("\x7f", "\\x7f")):
+            self.assertNotIn(char, message, f"raw {shown} in json message")
+            self.assertIn(shown, message, message)
+        self.assertIn("The app \\x1b[2Jshould\\x07 log in\\x7f fast.", message)
+        _, out, _ = run_cli(["validate", "--root", str(root)])
+        self.assertIn(CODE, out, out)
+        for char in ("\x1b", "\x07", "\x7f"):
+            self.assertNotIn(char, out, f"raw control character {char!r} in text report")
+        self.assertIn("\\x1b[2Jshould\\x07", out, out)
+
+    def test_REQ_WORDING_AC01_long_quoted_line_is_cut(self) -> None:
+        # REQ-WORDING-AC01 (review F2): a quoted line over 200 characters is cut to
+        # its first 200 characters followed by `...`, in --json and in the text report.
+        raw = "The app should " + "x" * 400 + " end."
+        _, found = self.active(f"- {raw}\n")
+        self.assertEqual(len(found), 1, found)
+        message = found[0]["message"]
+        quoted = message.split(": ", 1)[1]
+        self.assertEqual(quoted, f"- {raw}"[:MAX_QUOTE] + "...", message)
+        self.assertNotIn(" end.", message)
+        root = self.project({SPEC: req_spec(SPEC, f"- {raw}\n")})
+        self.move(root, SPEC, "spec_review")
+        _, out, _ = run_cli(["validate", "--root", str(root)])
+        self.assertIn(f"- {raw}"[:MAX_QUOTE] + "...", out, out)
+        self.assertNotIn(" end.", out)
+
 
 # --- REQ-WORDING-AC02: old and generated specs are left alone --------------------
 
@@ -397,6 +436,16 @@ class ExemptSpecsAC02Test(ReqWordingHelpers):
             with self.subTest(case=name):
                 root = self.check_exempt(req_spec(SPEC, f"- {BAD}\n"), extra={state: content})
                 self.assert_only_control(root)
+
+    @POSIX_ONLY  # symlinks need privileges on Windows
+    def test_REQ_WORDING_AC02_symlinked_state_file_is_exempt(self) -> None:
+        # REQ-WORDING-AC02 (constraint, review F1): a symlinked state.json is not
+        # read, so the state cannot be determined and no warning is given.
+        root = self.check_exempt(req_spec(SPEC, f"- {BAD}\n"))
+        outside = self.tmp() / "state.json"
+        write_state(root, SPEC, state="spec_review").replace(outside)
+        (root / spec_rel(SPEC, "state.json")).symlink_to(outside)
+        self.assert_only_control(root)
 
 
 if __name__ == "__main__":
