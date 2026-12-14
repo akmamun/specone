@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "NEXT-HINT",
-  "state": "reviewing",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -230,6 +230,38 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 101 modules, 3246 tests, 10 workers\n",
       "move_index": 19,
       "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b6c248594f2a34335fe60000ca323d7c18f78d6f",
+      "dirty": false,
+      "duration_s": 172.451,
+      "started_at": "2026-12-14T00:12:02Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 101 modules, 3246 tests, 10 workers\n",
+      "move_index": 21,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b6c248594f2a34335fe60000ca323d7c18f78d6f",
+      "dirty": false,
+      "duration_s": 190.414,
+      "started_at": "2026-12-14T00:12:02Z",
+      "output_tail": " was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/init-nudge/spec.md:34: warning untested_ac: INIT-NUDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC01.\nspecs/features/init-nudge/spec.md:46: warning untested_ac: INIT-NUDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC02.\nspecs/features/init-nudge/spec.md:53: warning untested_ac: INIT-NUDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC03.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/req-wording/spec.md:31: warning untested_ac: REQ-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REQ-WORDING-AC01.\nspecs/features/req-wording/spec.md:40: warning untested_ac: REQ-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REQ-WORDING-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/stack-drift/spec.md:37: warning untested_ac: STACK-DRIFT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC01.\nspecs/features/stack-drift/spec.md:47: warning untested_ac: STACK-DRIFT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC02.\nspecs/features/stack-drift/spec.md:55: warning untested_ac: STACK-DRIFT-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC03.\nspecs/features/step-knowledge/spec.md:32: warning untested_ac: STEP-KNOWLEDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC01.\nspecs/features/step-knowledge/spec.md:41: warning untested_ac: STEP-KNOWLEDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC02.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 28 warning(s) in 109 spec(s)\n",
+      "move_index": 21,
+      "collection_error": false
     }
   ],
   "history": [
@@ -415,6 +447,24 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-14T00:11:58Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-14T00:16:26Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "b1e9d9069577c8fbdef684a191dbe0ddd3babd7d",
@@ -425,5 +475,13 @@
   "last_review": {
     "commit": "3315bfb4713931f5723eff391ebc9b8bc6495b46",
     "at": "2026-12-14T00:11:57Z"
+  },
+  "knowledge": {
+    "at": "2026-12-14T00:16:25Z",
+    "by": "specone",
+    "summary": "patterns/next-hint.md: the closing Next rule shared by the user skills\nlessons.md: wording tests check the plugin and the portable command form\nlessons.md: the prompt hint cannot be measured headless (2.1.332)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 21
   }
 }

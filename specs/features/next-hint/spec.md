@@ -1,14 +1,14 @@
 ---
 id: NEXT-HINT
 title: The Next line is the exact text to type
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/skills/]
+code: [plugin/skills/, docs/proposals/2026-12-14-hint-eval.md, plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md, plugin/cli/src/specone/templates/skills/specone-help/SKILL.md, plugin/cli/src/specone/templates/skills/specone-init/SKILL.md, plugin/cli/src/specone/templates/skills/specone-security/SKILL.md, plugin/cli/src/specone/templates/skills/specone-spec/SKILL.md, plugin/cli/src/specone/templates/skills/specone-status/SKILL.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [NEXT-ONE-STEP, INIT-SUGGEST]
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-14
 ---
 
 # The Next line is the exact text to type
@@ -69,3 +69,4 @@ exact, unconditional text to type.
   2.1.332 sends no `prompt_suggestion` message (docs/proposals/2026-12-14-hint-eval.md).
 - 2026-12-14: Spec review applied: portable command form, human step outside
   Claude Code, line taken from `specone next`, Glossary.
+- 2026-12-14: Done (full lane); change note changes/2026-12-14-next-hint.md.
