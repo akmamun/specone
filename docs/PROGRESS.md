@@ -8,26 +8,61 @@ A new session must be able to continue from this file alone. Read
 in [archive/PROGRESS-history-2026-12.md](archive/PROGRESS-history-2026-12.md);
 read it only when you need the reason behind an old choice.
 
-## Current state (2026-12-13)
+## Current state (2026-12-14)
 
-- **Release:** v0.21.0 (2026-12-13, PR #91, tagged on its merge commit
-  `7042aed`; release workflow green, GitHub release published). The one
-  before it: v0.20.0 (2026-12-12). Releases are 0.x stable releases (D0053,
-  D0054); no PyPI (D0049); installs come from the self-hosted GitHub
-  marketplace only.
+- **Release:** v0.22.0 (2026-12-14, release PR; tag the merge commit on
+  `main`). The one before it: v0.21.0 (2026-12-13). Releases are 0.x stable
+  releases (D0053, D0054); no PyPI (D0049); installs come from the
+  self-hosted GitHub marketplace only.
 - **Phase:** the stable 0.x line. New work is fixes and owner-requested
   improvements only.
+- **v0.22.0 contents:** FIX-BATCH (#94: unknown review lens refused, no
+  copied Claude skills next to the plugin, old plan citations warn on
+  finished specs), DONE-LEAN (#95: done-step files keep the review current,
+  `testrun --skip-proven` reuses a proving run so verify runs tests once),
+  NEXT-HINT (#96: every user skill ends with the exact `Next:` text, so
+  Claude Code's grey hint shows it). Users get the hints after updating the
+  plugin.
 - **v0.21.0 contents:** RUN-HASH, CI-HYGIENE, METRICS-BASELINE,
   IMPLEMENTER-WORDING, SKILL-WORDING, MINORS-CLEANUP, REPLAN-GUARD, Go
-  support (GO-STACK, GO-AUDIT), and the final-audit fixes CLI-HARDENING and
-  ACTION-HARDENING; docs and skills name Go; prompt suggestions are
-  best-effort.
-- **v0.20.0 contents:** TEST-FAST, NEXT-ONE-STEP, PATTERN-PATHS, SKILL-TRIM,
-  INIT-SUGGEST, APPROVE-NO-ID, plus CI checking this repo's own specs (#84) and
-  leaner context data (#85).
-- **In flight:** nothing. Next work: the v0.21.0 follow-ups below.
+  support (GO-STACK, GO-AUDIT), CLI-HARDENING, ACTION-HARDENING.
+- **In flight:** nothing. Next: FIX-BATCH-TWO (draft, needs owner approval)
+  for v0.23.0.
 - **Feature freeze (owner, 2026-12-10):** fixes and evidence from real use
   only. Accepted decisions and approved ACs are frozen (D0034).
+
+## v0.22.0 decisions (2026-12-13/14)
+
+- FIX-BATCH-AC01: the known lenses are every lens specone records (the end
+  review's two, `task`, the review Action's five); AC text amended and
+  re-approved at verify.
+- FIX-BATCH-AC02 widened at verify: a bare re-run with `claude` recorded
+  also skips the copies; `--tools claude` alone touches no other tool.
+- DONE-LEAN-AC02 amended at verify: a later failed run (dirty or not) voids
+  a proof; the run window; `--skip-proven` with another phase exits 2.
+- NEXT-HINT-AC02 (hint-rate eval) dropped: headless Claude Code 2.1.332 sends
+  no `prompt_suggestion` message (docs/proposals/2026-12-14-hint-eval.md).
+- HINT-ON (a hook writing `promptSuggestionEnabled`) cancelled: Claude Code
+  turns prompt suggestions on by default.
+- REDACT-PATHS cancelled: covered by CLI-HARDENING.
+
+## v0.23.0 plan
+
+- FIX-BATCH-TWO (draft):
+  `--skip-proven` phase rule before the test-command check; no split code
+  spans in skills; shared test helpers do not rerun tests; the NEXT-HINT
+  Claude Code check reads the right sentence; the schema checker supports
+  `oneOf` and testrun-1 requires exactly one shape.
+- Frozen backlog (approved, not built; owner decides at a checkpoint):
+  STACK-DRIFT, SPEC-CLAIM, DONE-LESSON, INIT-NUDGE, REQ-WORDING,
+  STEP-KNOWLEDGE (their `untested_ac` warnings are expected).
+
+## Open follow-ups (owner)
+
+- Scrub the six `/Users/...` paths left in
+  `specs/features/action-io/state.json`.
+- Update the specone plugin in other projects (old 0.19.0/0.20.0 project
+  installs give poor hints).
 
 ## v0.21.0 decisions (2026-12-12/13)
 
