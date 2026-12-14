@@ -9,6 +9,48 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-14
+
+### Added
+
+- **`specone testrun --skip-proven`:** with `--phase verify`, when the app
+  sets `check` and the command is the spec's `test`, a passing clean run of
+  it at HEAD (green since the build started, verify since entering
+  verifying, with no later failed run) is reused: nothing runs or is
+  recorded, and the output has `skipped: "proven"` and `proof`. Another
+  phase is a usage error (exit 2). The verify skill passes the flag, so a
+  project whose `check` runs the tests no longer runs them twice
+  (DONE-LEAN).
+
+### Changed
+
+- **The done step needs no second review:** the spec's own `spec.md` with
+  unchanged AC hashes, `pr.md` and `changes/*.md` no longer make the end
+  review stale (DONE-LEAN).
+- **The done guard accepts the proving run** above as the spec's `test`
+  proof (DONE-LEAN; amends VERIFY-CHECK-AC02/AC03).
+- **The `Next:` line is the exact text to type:** every user-facing skill
+  ends its reply with one `Next:` line, the step `specone next` gives: the
+  skill command for an agent step, or the `cli_command` (`! <command>` in
+  Claude Code, bare elsewhere) for a human step, with no condition words.
+  Claude Code's grey prompt hint then shows that text; update the plugin to
+  get it (NEXT-HINT).
+- **`specone init` writes no copied Claude skills next to the plugin:** when
+  `.claude/settings.json` enables `specone@specone`, no `.claude/skills`
+  copies are written and `claude` is not recorded; the report warns
+  `plugin_provides_skills`; `--tools claude` alone touches no other tool
+  (FIX-BATCH).
+
+### Fixed
+
+- **An unknown review lens is refused:** `specone findings add --lens` takes
+  only the 8 lenses specone records (`spec-compliance`, `security`, `task`
+  and the review Action's five); any other exits 2 with `unknown_lens` and
+  records nothing (FIX-BATCH).
+- **Old plan citations no longer fail finished specs:** a missing `reuse:`
+  citation in a `done` or `cancelled` spec is the warning
+  `plan_source_stale` (FIX-BATCH).
+
 ## [0.21.0] - 2026-12-13
 
 ### Added

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "FIX-BATCH-TWO",
+  "state": "draft",
+  "lane": "full",
+  "approval": null,
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-14T00:47:43Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}
