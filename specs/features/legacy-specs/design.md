@@ -61,4 +61,4 @@ None.
 
 ### Phase 3: existing tests
 
-- [ ] 3.1 Run `make -C ../.. test`; where an existing test fails only because a state-less spec was used as `draft`, write a draft state.json in its setup; change no assertion of another spec's AC (covers: LEGACY-SPECS-AC01, LEGACY-SPECS-AC02; reuse: `write_state` (plugin/cli/tests/test_workflow.py:2215))
+- [x] 3.1 Run `make -C ../.. test`; where an existing test fails only because a state-less spec was used as `draft`, write a draft state.json in its setup; change no assertion of another spec's AC (covers: LEGACY-SPECS-AC01, LEGACY-SPECS-AC02; reuse: `write_state` (plugin/cli/tests/test_workflow.py:2215))

@@ -1165,6 +1165,8 @@ class AdoptedNextTest(ContextCase):
                 spec_rel(SPEC): spec_md(SPEC),
             },
         )
+        # LEGACY-SPECS-AC02: a spec with no state.json is legacy; SPEC is a pipeline draft.
+        write_state(root, SPEC, state="draft")
         code, payload = self.cli(root, "next")
         self.assertEqual(code, 0, payload)
         self.assertEqual((payload["spec_id"], payload["action"]), (SPEC, "review spec"))

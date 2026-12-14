@@ -2216,6 +2216,8 @@ class StatusAC06Test(WorkflowCase):
         write_state(root, "CHARLIE", state="spec_review", history=path_to("spec_review"))
         write_state(root, "DELTA", state="reviewing", lane="quick", history=path_to("reviewing"))
         write_state(root, "FOXTROT", state="approved", history=path_to("approved"))
+        # LEGACY-SPECS-AC01: a spec with no state.json is legacy; ECHO is a pipeline draft.
+        write_state(root, "ECHO", state="draft")
         return root
 
     def rows(self, root: Path) -> dict[str, dict[str, Any]]:
