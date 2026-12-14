@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "id": "REQ-WORDING",
-  "state": "implementing",
-  "lane": "quick",
+  "state": "planned",
+  "lane": "full",
   "approval": {
     "by": "akmamun",
     "at": "2026-12-14T15:30:00Z",
@@ -37,6 +37,22 @@
       "duration_s": 127.308,
       "started_at": "2026-12-14T15:32:56Z",
       "output_tail": "=================================================================\nFAIL: test_REQ_WORDING_AC01_one_issue_per_bad_requirement (tests.test_req_wording.RequirementFormAC01Test.test_REQ_WORDING_AC01_one_issue_per_bad_requirement)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_req_wording.py\", line 215, in test_REQ_WORDING_AC01_one_issue_per_bad_requirement\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        sorted(i[\"line\"] for i in found), [line_of(text, item) for item in bad], found\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Lists differ: [] != [16, 17, 18]\n\nSecond list contains 3 additional elements.\nFirst extra element 0:\n16\n\n- []\n+ [16, 17, 18] : []\n\n======================================================================\nFAIL: test_REQ_WORDING_AC01_opener_is_a_whole_word (tests.test_req_wording.RequirementFormAC01Test.test_REQ_WORDING_AC01_opener_is_a_whole_word)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_req_wording.py\", line 226, in test_REQ_WORDING_AC01_opener_is_a_whole_word\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        sorted(i[\"line\"] for i in found),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        [line_of(text, \"Whenever\"), line_of(text, \"Iffy\")],\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        found,\n        ^^^^^^\n    )\n    ^\nAssertionError: Lists differ: [] != [16, 17]\n\nSecond list contains 2 additional elements.\nFirst extra element 0:\n16\n\n- []\n+ [16, 17] : []\n\n======================================================================\nFAIL: test_REQ_WORDING_AC01_other_lines_are_ignored (tests.test_req_wording.RequirementFormAC01Test.test_REQ_WORDING_AC01_other_lines_are_ignored)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_req_wording.py\", line 264, in test_REQ_WORDING_AC01_other_lines_are_ignored\n    self.assertEqual([i[\"line\"] for i in found], [line_of(text, BAD)], found)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != [18]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n18\n\n- []\n+ [18] : []\n\n======================================================================\nFAIL: test_REQ_WORDING_AC01_requirement_in_form_gives_no_warning (tests.test_req_wording.RequirementFormAC01Test.test_REQ_WORDING_AC01_requirement_in_form_gives_no_warning)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_req_wording.py\", line 202, in test_REQ_WORDING_AC01_requirement_in_form_gives_no_warning\n    self.assertEqual(len(found), 1, found)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : []\n\n======================================================================\nFAIL: test_REQ_WORDING_AC01_template_line_is_placeholder_text_only (tests.test_req_wording.RequirementFormAC01Test.test_REQ_WORDING_AC01_template_line_is_placeholder_text_only)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_req_wording.py\", line 281, in test_REQ_WORDING_AC01_template_line_is_placeholder_text_only\n    self.assertEqual([i[\"line\"] for i in found], [line_of(text, BAD)], found)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != [17]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n17\n\n- []\n+ [17] : []\n\n----------------------------------------------------------------------\nRan 18 tests in 1.944s\n\nFAILED (failures=25)\nFAILED: 1 of 104 modules failed (104 modules, 3287 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ca126b6f2aedb490726e4094e11410a183c167d4",
+      "dirty": false,
+      "duration_s": 124.141,
+      "started_at": "2026-12-14T16:13:01Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 104 modules, 3287 tests, 10 workers\n",
       "move_index": 7,
       "collection_error": false
     }
@@ -102,6 +118,24 @@
       "at": "2026-12-14T15:30:17Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "approved",
+      "at": "2026-12-14T16:15:21Z",
+      "by": "specone",
+      "note": "lane switch",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-14T16:15:41Z",
+      "by": "specone",
+      "note": "plan written",
       "rework": false,
       "forced": false
     }
