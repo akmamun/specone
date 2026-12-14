@@ -18,6 +18,28 @@ def closing_rule(text: str) -> str:
     return ""
 
 
+CLOSING_START = "Always end every reply"
+
+
+def closing_sentence(paragraph: str) -> str:
+    """The sentence of `paragraph` starting "Always end every reply" ('' when missing).
+
+    The sentence ends at the first period outside a code span that is followed by
+    a space or the end of the paragraph.
+    """
+    start = paragraph.find(CLOSING_START)
+    if start < 0:
+        return ""
+    in_code = False
+    for index in range(start, len(paragraph)):
+        char = paragraph[index]
+        if char == "`":
+            in_code = not in_code
+        elif char == "." and not in_code and paragraph[index + 1 : index + 2] in ("", " "):
+            return paragraph[start : index + 1]
+    return paragraph[start:]
+
+
 class NextHintTest(unittest.TestCase):
     def rules(self) -> dict[str, str]:
         texts = skill_texts()
@@ -56,7 +78,7 @@ class NextHintTest(unittest.TestCase):
             # NEXT-HINT-AC01: the human command is the `cli_command` from `specone next`,
             # typed as `! <command>` in Claude Code and as the bare command elsewhere.
             self.assertIn("cli_command", rule, name)
-            self.assertIn("in Claude Code", rule, name)
+            self.assertIn("in Claude Code", closing_sentence(rule), name)
             self.assertRegex(rule, r"(?i)\bbare\b", name)
             self.assertNotIn("else what you do next", rule, name)
 

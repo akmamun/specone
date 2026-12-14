@@ -1,10 +1,10 @@
 ---
 id: FIX-BATCH-TWO
 title: Small fixes and improvements found while building v0.22.0
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/workflow.py, plugin/skills/done/SKILL.md, plugin/cli/src/specone/templates/skills/specone-done/SKILL.md, docs/schemas/testrun-1.schema.json]
+code: [plugin/cli/src/specone/workflow.py, plugin/skills/done/SKILL.md, plugin/cli/src/specone/templates/skills/specone-done/SKILL.md, docs/schemas/testrun-1.schema.json, plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md, plugin/cli/src/specone/templates/skills/specone-help/SKILL.md, plugin/cli/src/specone/templates/skills/specone-implement/SKILL.md, plugin/cli/src/specone/templates/skills/specone-init/SKILL.md, plugin/cli/src/specone/templates/skills/specone-plan/SKILL.md, plugin/cli/src/specone/templates/skills/specone-review/SKILL.md, plugin/cli/src/specone/templates/skills/specone-security/SKILL.md, plugin/cli/src/specone/templates/skills/specone-spec/SKILL.md, plugin/cli/src/specone/templates/skills/specone-status/SKILL.md, plugin/cli/src/specone/templates/skills/specone-verify/SKILL.md, plugin/skills/fix/SKILL.md, plugin/skills/help/SKILL.md, plugin/skills/implement/SKILL.md, plugin/skills/init/SKILL.md, plugin/skills/plan/SKILL.md, plugin/skills/review/SKILL.md, plugin/skills/security/SKILL.md, plugin/skills/spec/SKILL.md, plugin/skills/status/SKILL.md, plugin/skills/verify/SKILL.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [INSTALL-ANY-TOOL, DONE-LEAN, NEXT-HINT, SKILL-DONE]
@@ -15,8 +15,9 @@ last_reviewed: 2026-12-14
 
 ## Purpose
 
-Building FIX-BATCH, DONE-LEAN and NEXT-HINT (v0.22.0) turned up five small
-four small problems and one improvement (AC05) that no spec covered. None changes what a user asks specone to do;
+Building FIX-BATCH, DONE-LEAN and NEXT-HINT (v0.22.0) turned up four small
+problems and one improvement (AC05) that no spec covered. None changes what a
+user asks specone to do;
 each makes an existing behavior correct, clearer or cheaper.
 
 ## Requirements
@@ -103,3 +104,4 @@ each makes an existing behavior correct, clearer or cheaper.
   next version").
 - 2026-12-14: Spec review applied: item count, Glossary, testable Thens for
   AC01-AC05, portable done copy in `code:`, Requirement 5 narrowed.
+- 2026-12-14: Done (full lane); change note changes/2026-12-14-fix-batch-two.md.

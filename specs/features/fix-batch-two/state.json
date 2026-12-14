@@ -1,12 +1,113 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH-TWO",
-  "state": "draft",
+  "state": "done",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-14T05:09:31Z",
+    "hash": "6bd1f0317fc4589df54851b5fe4e1849426db388809b8a659d1bf8529b87787a",
+    "ac_hashes": {
+      "FIX-BATCH-TWO-AC01": "73b74363e9f3cc8ad378f58681ad186694a74ab3bc18612ed04b9b694e544359",
+      "FIX-BATCH-TWO-AC02": "b7ce6c17724f656252c044708b82abadadd5013e7975c961c6fbe7e4e4d2ccaf",
+      "FIX-BATCH-TWO-AC03": "83d19be0d772895828d0632795dd06d433c6b8153ebdcab148c5521cdcf872e8",
+      "FIX-BATCH-TWO-AC04": "649840d86c4d9904d37c8ad59242a81519a604c83b0f6dd7b8420bc8e42e5f27",
+      "FIX-BATCH-TWO-AC05": "2be91765c0762bd09e835608aeefa530ea3ba8af994d055e0f0daef9715c66c6"
+    },
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9a23faf3313f603c698bb86809b561d9a1720396",
+      "dirty": false,
+      "duration_s": 121.476,
+      "started_at": "2026-12-14T05:16:53Z",
+      "output_tail": "CH_TWO_AC01_phase_rule_before_missing_test_command\n    self.assertIn(\"--skip-proven works with --phase verify only\", text)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '--skip-proven works with --phase verify only' not found in '{\\'schema\\': \\'specone.error/1\\', \\'ok\\': False, \\'error\\': \"no test command for app \\'(none)\\': set `test:` in the spec, [[apps]].test in .specone/config.toml, or pass --cmd\"}'\n\n======================================================================\nFAIL: test_FIX_BATCH_TWO_AC05_refuses_none_of_the_three (tests.test_fix_batch_two.TestrunSchemaAC05Test.test_FIX_BATCH_TWO_AC05_refuses_none_of_the_three)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_two.py\", line 115, in test_FIX_BATCH_TWO_AC05_refuses_none_of_the_three\n    self.assertTrue(self.errors(payload), \"payload with none of the three accepted\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: [] is not true : payload with none of the three accepted\n\n======================================================================\nFAIL: test_FIX_BATCH_TWO_AC05_refuses_proof_without_skipped (tests.test_fix_batch_two.TestrunSchemaAC05Test.test_FIX_BATCH_TWO_AC05_refuses_proof_without_skipped)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_two.py\", line 110, in test_FIX_BATCH_TWO_AC05_refuses_proof_without_skipped\n    self.assertTrue(self.errors(payload), \"proof without skipped accepted\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: [] is not true : proof without skipped accepted\n\n======================================================================\nFAIL: test_FIX_BATCH_TWO_AC05_refuses_run_with_proof (tests.test_fix_batch_two.TestrunSchemaAC05Test.test_FIX_BATCH_TWO_AC05_refuses_run_with_proof)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_two.py\", line 98, in test_FIX_BATCH_TWO_AC05_refuses_run_with_proof\n    self.assertTrue(self.errors(payload), \"run + proof accepted\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: [] is not true : run + proof accepted\n\n======================================================================\nFAIL: test_FIX_BATCH_TWO_AC05_refuses_run_with_skipped (tests.test_fix_batch_two.TestrunSchemaAC05Test.test_FIX_BATCH_TWO_AC05_refuses_run_with_skipped)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_two.py\", line 93, in test_FIX_BATCH_TWO_AC05_refuses_run_with_skipped\n    self.assertTrue(self.errors(payload), \"run + skipped accepted\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: [] is not true : run + skipped accepted\n\n======================================================================\nFAIL: test_FIX_BATCH_TWO_AC05_refuses_skipped_without_proof (tests.test_fix_batch_two.TestrunSchemaAC05Test.test_FIX_BATCH_TWO_AC05_refuses_skipped_without_proof)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_two.py\", line 104, in test_FIX_BATCH_TWO_AC05_refuses_skipped_without_proof\n    self.assertTrue(self.errors(payload), \"skipped without proof accepted\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: [] is not true : skipped without proof accepted\n\n----------------------------------------------------------------------\nRan 15 tests in 0.076s\n\nFAILED (failures=32)\nFAILED: 1 of 102 modules failed (102 modules, 3261 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "40bf5348f80af1f3dc0859be2fa608cf857ada76",
+      "dirty": false,
+      "duration_s": 112.006,
+      "started_at": "2026-12-14T05:29:46Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 102 modules, 3257 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "cfaf690d3f852519ad87b195e24d34cf977d3211",
+      "dirty": false,
+      "duration_s": 110.555,
+      "started_at": "2026-12-14T05:33:10Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 102 modules, 3257 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d20abae49b4cba0301e7e1c5fd52cef8ed92ba4c",
+      "dirty": false,
+      "duration_s": 104.198,
+      "started_at": "2026-12-14T05:37:44Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 102 modules, 3257 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0a5223fb62fdbc641809cc8644557178cab38719",
+      "dirty": false,
+      "duration_s": 148.621,
+      "started_at": "2026-12-14T07:09:07Z",
+      "output_tail": " was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/init-nudge/spec.md:34: warning untested_ac: INIT-NUDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC01.\nspecs/features/init-nudge/spec.md:46: warning untested_ac: INIT-NUDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC02.\nspecs/features/init-nudge/spec.md:53: warning untested_ac: INIT-NUDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC03.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/req-wording/spec.md:31: warning untested_ac: REQ-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REQ-WORDING-AC01.\nspecs/features/req-wording/spec.md:40: warning untested_ac: REQ-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REQ-WORDING-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/stack-drift/spec.md:37: warning untested_ac: STACK-DRIFT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC01.\nspecs/features/stack-drift/spec.md:47: warning untested_ac: STACK-DRIFT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC02.\nspecs/features/stack-drift/spec.md:55: warning untested_ac: STACK-DRIFT-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC03.\nspecs/features/step-knowledge/spec.md:32: warning untested_ac: STEP-KNOWLEDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC01.\nspecs/features/step-knowledge/spec.md:41: warning untested_ac: STEP-KNOWLEDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC02.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 27 warning(s) in 110 spec(s)\n",
+      "move_index": 9,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -16,6 +117,101 @@
       "note": "created",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-14T01:39:06Z",
+      "by": "specone",
+      "note": "spec review done (PR #98)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-14T05:09:31Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-14T05:12:20Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-14T05:12:23Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-14T05:35:01Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-14T05:37:19Z",
+      "by": "specone",
+      "note": "review fixes: helper indirection, skill_files name, verify indent, spec purpose",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-14T05:39:29Z",
+      "by": "specone",
+      "note": "review fixes, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-14T06:37:20Z",
+      "by": "specone",
+      "note": "review clean (F4 minor left open: file outside this change)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-14T07:12:52Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "branch_base": "01302d2bba6e704cd7db91c30eb5e3ab3b6353e4",
+  "last_review": {
+    "commit": "d20abae49b4cba0301e7e1c5fd52cef8ed92ba4c",
+    "at": "2026-12-14T06:37:20Z"
+  },
+  "knowledge": {
+    "at": "2026-12-14T07:12:51Z",
+    "by": "specone",
+    "summary": "patterns/done-lean.md: the two-shape JSON output now uses oneOf (was: no oneOf)\npatterns/fix-batch-two.md: test classes share helpers through a base class with no tests\npatterns/fix-batch-two.md: skills keep each inline code span on one line",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 9
+  }
 }

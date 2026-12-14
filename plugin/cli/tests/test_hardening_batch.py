@@ -208,8 +208,8 @@ class LoadersAC02Test(FullDiffCase):
         self.assertEqual(payload["run"].get("ignored_loaders", []), [])
 
 
-class ReviewHashAC03Test(FullDiffCase):
-    """HARDENING-AC03: the done step's own edits keep the review current."""
+class ReviewHelpers(FullDiffCase):
+    """Review helpers for HARDENING-AC03 and DONE-LEAN-AC01; defines no tests."""
 
     def reviewed(self) -> Path:
         root = self.branch()
@@ -231,6 +231,10 @@ class ReviewHashAC03Test(FullDiffCase):
     def spec_changed(self, root: Path) -> bool:
         _code, payload = self.cli(root, "findings", "scope", SPEC)
         return bool(payload["spec_changed"])
+
+
+class ReviewHashAC03Test(ReviewHelpers):
+    """HARDENING-AC03: the done step's own edits keep the review current."""
 
     def test_HARDENING_AC03_history_edit_keeps_review(self) -> None:
         # HARDENING-AC03
@@ -257,7 +261,7 @@ class ReviewHashAC03Test(FullDiffCase):
         self.assertTrue(self.spec_changed(root))
 
 
-class ReviewHashMoreAC03Test(ReviewHashAC03Test):
+class ReviewHashMoreAC03Test(ReviewHelpers):
     """HARDENING-AC03: wrapped AC lines, test fields and older reviews."""
 
     def edit(self, root: Path, old: str, new: str) -> None:
@@ -323,7 +327,7 @@ class ReviewHashMoreAC03Test(ReviewHashAC03Test):
         self.assertFalse(self.at_head(root))
 
 
-class DoneFilesAC01Test(ReviewHashAC03Test):
+class DoneFilesAC01Test(ReviewHelpers):
     """DONE-LEAN-AC01: done-step files do not make the end review stale."""
 
     PATTERN = ".specone/knowledge/apps/app/patterns/demo.md"
