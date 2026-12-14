@@ -195,5 +195,35 @@
     "ok",
     "id"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "description": "A run was recorded: `run`, and no `skipped` or `proof` (FIX-BATCH-TWO-AC05).",
+      "properties": {
+        "schema": {},
+        "ok": {},
+        "id": {},
+        "run": {}
+      },
+      "required": [
+        "run"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "description": "With `--skip-proven`, nothing ran: `skipped` and `proof`, and no `run` (FIX-BATCH-TWO-AC05).",
+      "properties": {
+        "schema": {},
+        "ok": {},
+        "id": {},
+        "skipped": {},
+        "proof": {}
+      },
+      "required": [
+        "skipped",
+        "proof"
+      ],
+      "additionalProperties": false
+    }
+  ]
 }

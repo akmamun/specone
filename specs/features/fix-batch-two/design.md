@@ -68,7 +68,7 @@ None.
 ### Phase 2: testrun schema
 
 - [x] 2.1 Write failing tests for FIX-BATCH-TWO-AC05 (two accepted payloads, four refused) and add `oneOf` to the checker with its own test (reuse: `_check` and `_SUPPORTED` (plugin/cli/tests/schema_check.py:67)) (covers: FIX-BATCH-TWO-AC05)
-- [ ] 2.2 Add the top-level `oneOf` to `testrun-1.schema.json`, keeping `properties` (new pattern: AC05 requires `oneOf`; replaces the one-object pattern at docs/schemas/testrun-1.schema.json:4) (covers: FIX-BATCH-TWO-AC05)
+- [x] 2.2 Add the top-level `oneOf` to `testrun-1.schema.json`, keeping `properties` (new pattern: AC05 requires `oneOf`; replaces the one-object pattern at docs/schemas/testrun-1.schema.json:4) (covers: FIX-BATCH-TWO-AC05)
 
 ### Phase 3: test helpers
 
