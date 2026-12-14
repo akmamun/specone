@@ -12,10 +12,12 @@ not count them as mentions of real ACs.
 from __future__ import annotations
 
 import json
+import unittest
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from tests.schema_check import check, load_schema
 from tests.support import run_cli
 
 SPECS = "specs/features"
@@ -204,6 +206,25 @@ def json_out(argv: Sequence[str]) -> tuple[int, dict[str, Any]]:
     if not isinstance(payload, dict):
         raise AssertionError(f"stdout is not a JSON object: {out!r}")
     return code, payload
+
+
+def status_rows(case: unittest.TestCase, root: Path) -> dict[str, dict[str, Any]]:
+    """Runs `specone status --json`, checks it and indexes the rows by ID.
+
+    Checks exit code 0, the `status-1` schema and the `specone.status/1` tag.
+
+    Args:
+        case: The running test, for its assertions.
+        root: The project root.
+
+    Returns:
+        Spec ID to its row.
+    """
+    code, payload = json_out(["status", "--root", str(root)])
+    case.assertEqual(code, 0, payload)
+    case.assertEqual(check(payload, load_schema("status-1")), [], payload)
+    case.assertEqual(payload["schema"], "specone.status/1")
+    return {row["id"]: row for row in payload["specs"]}
 
 
 def _run(phase: str, exit_code: int, move_index: int) -> dict[str, Any]:

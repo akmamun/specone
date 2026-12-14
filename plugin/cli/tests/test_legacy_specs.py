@@ -16,7 +16,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from tests.flow_support import spec_md, spec_rel, state_file, write_state
+from tests.flow_support import spec_md, spec_rel, state_file, status_rows, write_state
 from tests.schema_check import load_schema
 from tests.support import make_project, run_cli
 from tests.test_context import SK_ID, SK_SOURCE, ContextCase, generated_md
@@ -26,6 +26,7 @@ LEGACY_A = "ALPHA"
 LEGACY_B = "BRAVO"
 DRAFT = "XRAY"
 APPROVED = "YANKEE"
+CONFIRMED_STACK = {".specone/knowledge/apps/web/stack.md": "status: confirmed\n"}
 
 
 def legacy_files(*spec_ids: str) -> dict[str, str | bytes]:
@@ -81,7 +82,7 @@ class LegacyCase(ContextCase):
         Returns:
             Spec ID to its row.
         """
-        return {row["id"]: row for row in self.status_payload(root)["specs"]}
+        return status_rows(self, root)
 
 
 # --- LEGACY-SPECS-AC01: next skips legacy specs --------------------------------
@@ -91,8 +92,9 @@ class NextSkipsLegacyTest(LegacyCase):
     """LEGACY-SPECS-AC01: `specone next` does not offer legacy specs."""
 
     def test_LEGACY_SPECS_AC01_only_legacy_specs_is_nothing_to_do(self) -> None:
-        # LEGACY-SPECS-AC01: no host-tool folders and no stack.md (nothing unconfirmed).
-        root = make_project(self.tmp(), legacy_files(LEGACY_A, LEGACY_B))
+        # LEGACY-SPECS-AC01: no host-tool folders and a confirmed stack.
+        files = {**legacy_files(LEGACY_A, LEGACY_B), **CONFIRMED_STACK}
+        root = make_project(self.tmp(), files)
         payload = self.next_payload(root)
         self.assertIsNone(payload["spec_id"], payload)
         self.assertEqual(payload["action"], "spec", payload)

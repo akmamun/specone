@@ -119,7 +119,29 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-14T13:07:24Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-14T13:09:09Z",
+      "by": "specone",
+      "note": "review fixes: shared rows helper, AC comments, confirmed stack in AC01 test",
+      "rework": true,
+      "forced": false
     }
   ],
-  "branch_base": "51c0cc9837f31501b49f9b7b77f72b71a0e2e0fd"
+  "branch_base": "51c0cc9837f31501b49f9b7b77f72b71a0e2e0fd",
+  "last_review": {
+    "commit": "6681ad77bae4b4bfc657583842bb651d1890b49b",
+    "at": "2026-12-14T13:09:09Z"
+  }
 }

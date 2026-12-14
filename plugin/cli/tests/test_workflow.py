@@ -40,6 +40,7 @@ from tests.flow_support import (
     spec_md,
     spec_rel,
     state_file,
+    status_rows,
     write_state,
 )
 from tests.schema_check import check, load_schema
@@ -2216,7 +2217,7 @@ class StatusAC06Test(WorkflowCase):
         write_state(root, "CHARLIE", state="spec_review", history=path_to("spec_review"))
         write_state(root, "DELTA", state="reviewing", lane="quick", history=path_to("reviewing"))
         write_state(root, "FOXTROT", state="approved", history=path_to("approved"))
-        # LEGACY-SPECS-AC01: a spec with no state.json is legacy; ECHO is a pipeline draft.
+        # LEGACY-SPECS-AC02: a spec with no state.json is legacy; ECHO is a pipeline draft.
         write_state(root, "ECHO", state="draft")
         return root
 
@@ -2229,11 +2230,7 @@ class StatusAC06Test(WorkflowCase):
         Returns:
             Spec ID to its row.
         """
-        code, payload = self.cli(root, "status")
-        self.assertEqual(code, 0, payload)
-        self.assert_schema(payload, "status-1")
-        self.assertEqual(payload["schema"], "specone.status/1")
-        return {row["id"]: row for row in payload["specs"]}
+        return status_rows(self, root)
 
     def test_CLI_WORKFLOW_AC06_status_fields_and_schema(self) -> None:
         # CLI-WORKFLOW-AC06: every row has the listed fields with the right values.
