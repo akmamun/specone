@@ -62,26 +62,26 @@ None.
 
 ### Phase 1: phase rule first
 
-- [ ] 1.1 Write failing tests for FIX-BATCH-TWO-AC01 in `test_fix_batch_two.py`: app with no test command, `--phase green --skip-proven` exits 2 with the `--skip-proven` message, no "no test command" text, runs unchanged (reuse: `json_out`, `write_state`, `read_state` (plugin/cli/tests/flow_support.py:187)) (covers: FIX-BATCH-TWO-AC01)
-- [ ] 1.2 Move the phase check above the command lookup in `run_testrun` (reuse: the existing `UsageError` (plugin/cli/src/specone/workflow.py:2111)) (covers: FIX-BATCH-TWO-AC01)
+- [x] 1.1 Write failing tests for FIX-BATCH-TWO-AC01 in `test_fix_batch_two.py`: app with no test command, `--phase green --skip-proven` exits 2 with the `--skip-proven` message, no "no test command" text, runs unchanged (reuse: `json_out`, `write_state`, `read_state` (plugin/cli/tests/flow_support.py:187)) (covers: FIX-BATCH-TWO-AC01)
+- [x] 1.2 Move the phase check above the command lookup in `run_testrun` (reuse: the existing `UsageError` (plugin/cli/src/specone/workflow.py:2111)) (covers: FIX-BATCH-TWO-AC01)
 
 ### Phase 2: testrun schema
 
-- [ ] 2.1 Write failing tests for FIX-BATCH-TWO-AC05 (two accepted payloads, four refused) and add `oneOf` to the checker with its own test (reuse: `_check` and `_SUPPORTED` (plugin/cli/tests/schema_check.py:67)) (covers: FIX-BATCH-TWO-AC05)
+- [x] 2.1 Write failing tests for FIX-BATCH-TWO-AC05 (two accepted payloads, four refused) and add `oneOf` to the checker with its own test (reuse: `_check` and `_SUPPORTED` (plugin/cli/tests/schema_check.py:67)) (covers: FIX-BATCH-TWO-AC05)
 - [ ] 2.2 Add the top-level `oneOf` to `testrun-1.schema.json`, keeping `properties` (new pattern: AC05 requires `oneOf`; replaces the one-object pattern at docs/schemas/testrun-1.schema.json:4) (covers: FIX-BATCH-TWO-AC05)
 
 ### Phase 3: test helpers
 
-- [ ] 3.1 Write failing tests for FIX-BATCH-TWO-AC03: load `tests.test_hardening_batch`, each `test_HARDENING_AC03_*` name collected once; `DoneFilesAC01Test` is not a subclass of `ReviewHashAC03Test` and its helper base has no `test_` methods (new pattern: no helper counts collected test IDs; uses `unittest.defaultTestLoader`) (covers: FIX-BATCH-TWO-AC03)
+- [x] 3.1 Write failing tests for FIX-BATCH-TWO-AC03: load `tests.test_hardening_batch`, each `test_HARDENING_AC03_*` name collected once; `DoneFilesAC01Test` is not a subclass of `ReviewHashAC03Test` and its helper base has no `test_` methods (new pattern: no helper counts collected test IDs; uses `unittest.defaultTestLoader`) (covers: FIX-BATCH-TWO-AC03)
 - [ ] 3.2 In `test_hardening_batch.py`, move `reviewed`, `at_head`, `spec_changed` to a helper base class and derive the classes at `:211`, `:260`, `:326` from it (reuse: the helpers as written (plugin/cli/tests/test_hardening_batch.py:214)) (covers: FIX-BATCH-TWO-AC03)
 
 ### Phase 4: Claude Code check
 
-- [ ] 4.1 Write failing tests for FIX-BATCH-TWO-AC04: a made-up rule where only an earlier sentence says "in Claude Code" gives a closing sentence without it; all 12 copies have it in the closing sentence (reuse: `skill_texts` (plugin/cli/tests/test_human_next_step.py:17)) (covers: FIX-BATCH-TWO-AC04)
+- [x] 4.1 Write failing tests for FIX-BATCH-TWO-AC04: a made-up rule where only an earlier sentence says "in Claude Code" gives a closing sentence without it; all 12 copies have it in the closing sentence (reuse: `skill_texts` (plugin/cli/tests/test_human_next_step.py:17)) (covers: FIX-BATCH-TWO-AC04)
 - [ ] 4.2 Add `closing_sentence` to `test_next_hint.py` and use it for the "in Claude Code" check at `:59` (reuse: `closing_rule` (plugin/cli/tests/test_next_hint.py:12)) (covers: FIX-BATCH-TWO-AC04)
 
 ### Phase 5: one-line code spans
 
-- [ ] 5.1 Write failing tests for FIX-BATCH-TWO-AC02: one subTest per `plugin/skills/*/SKILL.md` and per portable `specone-*/SKILL.md`, no split code span outside fenced blocks (reuse: one subTest per copy (plugin/cli/tests/test_skill_review.py:1294), `PORTABLE` (plugin/cli/tests/test_human_next_step.py:14)) (covers: FIX-BATCH-TWO-AC02)
+- [x] 5.1 Write failing tests for FIX-BATCH-TWO-AC02: one subTest per `plugin/skills/*/SKILL.md` and per portable `specone-*/SKILL.md`, no split code span outside fenced blocks (reuse: one subTest per copy (plugin/cli/tests/test_skill_review.py:1294), `PORTABLE` (plugin/cli/tests/test_human_next_step.py:14)) (covers: FIX-BATCH-TWO-AC02)
 - [ ] 5.2 Join the split spans in `plugin/skills/done/SKILL.md`, then run `make skills` (reuse: `skills` target (Makefile:85)) (covers: FIX-BATCH-TWO-AC02)
 - [ ] 5.3 Join the split spans in the other 10 `plugin/skills/*/SKILL.md`, then run `make skills` (reuse: `skills` target (Makefile:85)) (covers: FIX-BATCH-TWO-AC02)
