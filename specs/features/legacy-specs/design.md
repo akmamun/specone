@@ -49,9 +49,9 @@ None.
 
 ### Phase 1: tests first (all in plugin/cli/tests/test_legacy_specs.py)
 
-- [ ] 1.1 Write failing tests for LEGACY-SPECS-AC01: only legacy specs gives `spec_id` null, `action` `spec`, reason `nothing to do`; plus one draft spec with state.json, output equals the project without the legacy specs; a legacy spec with an open blocker gives `fix blockers` (covers: LEGACY-SPECS-AC01; reuse: `make_project` and `run_cli` (plugin/cli/tests/support.py:108), `write_state` (plugin/cli/tests/test_context.py:806))
-- [ ] 1.2 Write failing tests for LEGACY-SPECS-AC02: row `state` `legacy`, `lane` `full`, `waiting_for` `none`, listed after waiting rows; text STATE column shows `legacy`; other rows unchanged; payload validates against status-1; with an open blocker `waiting_for` is `open_blockers`; an adopted spec without state.json is not `legacy` (covers: LEGACY-SPECS-AC02; reuse: `check` and `load_schema` (plugin/cli/tests/test_workflow.py:2232))
-- [ ] 1.3 Write tests for LEGACY-SPECS-AC03: `next <ID>`, `state get <ID>`, `state list` give `draft`, lane `full`; after `state set <ID> spec_review --by <name>` a state.json exists and `status` and `next` no longer treat the spec as legacy (covers: LEGACY-SPECS-AC03; reuse: `run_cli` (plugin/cli/tests/support.py:88))
+- [x] 1.1 Write failing tests for LEGACY-SPECS-AC01: only legacy specs gives `spec_id` null, `action` `spec`, reason `nothing to do`; plus one draft spec with state.json, output equals the project without the legacy specs; a legacy spec with an open blocker gives `fix blockers` (covers: LEGACY-SPECS-AC01; reuse: `make_project` and `run_cli` (plugin/cli/tests/support.py:108), `write_state` (plugin/cli/tests/test_context.py:806))
+- [x] 1.2 Write failing tests for LEGACY-SPECS-AC02: row `state` `legacy`, `lane` `full`, `waiting_for` `none`, listed after waiting rows; text STATE column shows `legacy`; other rows unchanged; payload validates against status-1; with an open blocker `waiting_for` is `open_blockers`; an adopted spec without state.json is not `legacy` (covers: LEGACY-SPECS-AC02; reuse: `check` and `load_schema` (plugin/cli/tests/test_workflow.py:2232))
+- [x] 1.3 Write tests for LEGACY-SPECS-AC03: `next <ID>`, `state get <ID>`, `state list` give `draft`, lane `full`; after `state set <ID> spec_review --by <name>` a state.json exists and `status` and `next` no longer treat the spec as legacy (covers: LEGACY-SPECS-AC03; reuse: `run_cli` (plugin/cli/tests/support.py:88))
 
 ### Phase 2: code
 
