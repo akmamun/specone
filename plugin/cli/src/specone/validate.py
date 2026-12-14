@@ -40,7 +40,7 @@ from specone.spec import (
     root_id,
     select,
 )
-from specone.state import StateData, load_state
+from specone.state import StateData, load_state, state_path
 
 Severity = Literal["error", "warning"]
 
@@ -552,12 +552,9 @@ def _form_checked(context: CheckContext, spec: Spec) -> bool:
     values = spec.frontmatter.values if spec.frontmatter else None
     if not _valid_id(spec.id) or spec.status == "deprecated" or generated_tool(values):
         return False
-    folder = spec.path.parent  # the loaded spec's folder, so no second load_specs
-    if not folder.resolve().is_relative_to(context.project.root.resolve()):
-        return False  # a symlink out of the project: the state is unknown
-    if not (folder / "state.json").exists():
-        return False
     try:
+        if not state_path(context.project, str(spec.id), spec=spec).exists():
+            return False  # a legacy spec: the same test as `specone status` (LEGACY-SPECS)
         return context.state(spec)["state"] not in ("done", "cancelled")
     except SpeconeError:
         return False  # a symlink or a bad state file: the state is unknown

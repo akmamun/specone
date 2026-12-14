@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REQ-WORDING",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -205,6 +205,15 @@
       "by": "specone",
       "note": "green",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-14T16:44:52Z",
+      "by": "specone",
+      "note": "review fixes F4 F5 F6",
+      "rework": true,
       "forced": false
     }
   ],
