@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH-TWO",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -74,6 +74,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 102 modules, 3257 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d20abae49b4cba0301e7e1c5fd52cef8ed92ba4c",
+      "dirty": false,
+      "duration_s": 104.198,
+      "started_at": "2026-12-14T05:37:44Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 102 modules, 3257 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
@@ -139,11 +155,21 @@
       "note": "review fixes: helper indirection, skill_files name, verify indent, spec purpose",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-14T05:39:29Z",
+      "by": "specone",
+      "note": "review fixes, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "01302d2bba6e704cd7db91c30eb5e3ab3b6353e4",
   "last_review": {
-    "commit": "cfaf690d3f852519ad87b195e24d34cf977d3211",
-    "at": "2026-12-14T05:37:18Z"
+    "commit": "d20abae49b4cba0301e7e1c5fd52cef8ed92ba4c",
+    "at": "2026-12-14T06:37:20Z"
   }
 }
