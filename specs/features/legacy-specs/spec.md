@@ -1,7 +1,7 @@
 ---
 id: LEGACY-SPECS
 title: Specs from before the state machine are not shown as waiting work
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/context.py, plugin/cli/src/specone/status.py, docs/cli-json.md, docs/schemas/status-1.schema.json]
@@ -96,3 +96,4 @@ offering them as the next step and labels them clearly.
 - 2026-12-14: Spec review applied: schema enum, exact next and status
   results, blockers still shown, adopted specs excluded, state get/list
   unchanged, Glossary.
+- 2026-12-14: Done (full lane); change note changes/2026-12-14-legacy-specs.md.
