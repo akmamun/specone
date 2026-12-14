@@ -10,26 +10,40 @@ read it only when you need the reason behind an old choice.
 
 ## Current state (2026-12-14)
 
-- **Release:** v0.22.0 (2026-12-14, release PR; tag the merge commit on
-  `main`). The one before it: v0.21.0 (2026-12-13). Releases are 0.x stable
+- **Release:** v0.23.0 (2026-12-14, release PR; tag the merge commit on
+  `main`). The one before it: v0.22.0 (2026-12-14). Releases are 0.x stable
   releases (D0053, D0054); no PyPI (D0049); installs come from the
   self-hosted GitHub marketplace only.
 - **Phase:** the stable 0.x line. New work is fixes and owner-requested
   improvements only.
-- **v0.22.0 contents:** FIX-BATCH (#94: unknown review lens refused, no
-  copied Claude skills next to the plugin, old plan citations warn on
-  finished specs), DONE-LEAN (#95: done-step files keep the review current,
-  `testrun --skip-proven` reuses a proving run so verify runs tests once),
-  NEXT-HINT (#96: every user skill ends with the exact `Next:` text, so
-  Claude Code's grey hint shows it). Users get the hints after updating the
-  plugin.
-- **v0.21.0 contents:** RUN-HASH, CI-HYGIENE, METRICS-BASELINE,
-  IMPLEMENTER-WORDING, SKILL-WORDING, MINORS-CLEANUP, REPLAN-GUARD, Go
-  support (GO-STACK, GO-AUDIT), CLI-HARDENING, ACTION-HARDENING.
-- **In flight:** nothing. Next: FIX-BATCH-TWO (draft, needs owner approval)
-  for v0.23.0.
+- **v0.23.0 contents:** FIX-BATCH-TWO (#99): `--skip-proven` phase rule
+  before the test-command check; no split code spans in any skill copy;
+  `specone.testrun/1` requires exactly one shape (`oneOf`, supported by the
+  test schema checker); HARDENING-AC03 tests run once; the NEXT-HINT check
+  reads the closing sentence only.
+- **v0.22.0 contents:** FIX-BATCH, DONE-LEAN, NEXT-HINT (see the CHANGELOG).
+- **In flight:** nothing.
 - **Feature freeze (owner, 2026-12-10):** fixes and evidence from real use
   only. Accepted decisions and approved ACs are frozen (D0034).
+
+## v0.23.0 decisions (2026-12-14)
+
+- Owner: v0.23.0 is FIX-BATCH-TWO only; the six approved feature specs stay
+  on hold.
+- "Restore a deleted skill file" dropped before approval: a changed copy is
+  a conflict and never overwritten (INSTALL-ANY-TOOL), checked in code.
+
+## Next (owner decides at a checkpoint)
+
+- Frozen backlog (approved, not built): STACK-DRIFT, SPEC-CLAIM,
+  DONE-LESSON, INIT-NUDGE, REQ-WORDING, STEP-KNOWLEDGE.
+- Open minor: `plugin/cli/ARCHITECTURE.md` lists the schema keywords without
+  `oneOf`, `minLength`, `pattern`.
+- Proposals: hint-rate eval (docs/proposals/2026-12-14-hint-eval.md);
+  security package updates (major-version flag, transitive dependencies, a CI
+  audit recipe), not written yet.
+- Owner: scrub the `/Users/...` paths in
+  `specs/features/action-io/state.json`.
 
 ## v0.22.0 decisions (2026-12-13/14)
 
