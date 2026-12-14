@@ -354,8 +354,9 @@ unknown id raises `SpeconeError("unknown spec: <id>")` (exit 1).
 
 `docs/cli-json.md` lists every schema; `docs/schemas/<command>-<n>.schema.json`
 (JSON Schema 2020-12) describes it. Schemas use only `type` (a name or list of names), `const`,
-`enum`, `properties`, `required`, `additionalProperties`, `items` and
-`minimum`, so `tests/schema_check.py` (stdlib) can check outputs against them.
+`enum`, `properties`, `required`, `additionalProperties`, `items`,
+`minimum`, `minLength`, `pattern` and `oneOf` (exactly one branch matches),
+so `tests/schema_check.py` (stdlib) can check outputs against them.
 
 ## Command discovery (2026-12-01, D0028)
 
