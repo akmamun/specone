@@ -9,6 +9,23 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-14
+
+### Changed
+
+- **The `specone.testrun/1` schema requires exactly one shape:** a payload
+  has a `run`, or `skipped` with `proof`, never both or neither; the repo's
+  test schema checker supports `oneOf` (FIX-BATCH-TWO).
+- **Skills keep every inline code span on one line** (plugin skills and the
+  portable copies for other tools), so a shown command is always copied
+  whole; a test checks every copy (FIX-BATCH-TWO).
+
+### Fixed
+
+- **`specone testrun --skip-proven` with a phase other than `verify`** is
+  refused with exit 2 before any "no test command" error, and records
+  nothing (FIX-BATCH-TWO).
+
 ## [0.22.0] - 2026-12-14
 
 ### Added
