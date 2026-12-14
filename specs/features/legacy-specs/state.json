@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "id": "LEGACY-SPECS",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-14T12:48:22Z",
+    "hash": "a944f3fce48f0861ef17988551c91a2033568e9bf1f735b7512c2ef1f3f32c2d",
+    "ac_hashes": {
+      "LEGACY-SPECS-AC01": "f5ea91348df22b7d1bb40fbff5820b6a5cb4760afc512b63fceabb20727651af",
+      "LEGACY-SPECS-AC02": "01e89bb763a7a1e5a94a7947e7dfcf89500eaadbe301f395b045e4d9a203ffe5",
+      "LEGACY-SPECS-AC03": "5611a1a572a88f8610241803a410172f89e84ec87d37070890a0eb30c2d828a4"
+    },
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c2b9bb7854aa8bc6232281df770c0e4e2d51ec7c",
+      "dirty": false,
+      "duration_s": 117.447,
+      "started_at": "2026-12-14T12:52:32Z",
+      "output_tail": "{'id': 'ALPHA', 'title': 'A test spec', 'status': 'draft', 'state': 'draft', 'lane': 'full', 'acs': 2, 'tested_acs': 0, 'open_questions': 0, 'tasks_done': None, 'tasks_total': None, 'waiting_for': 'open_blockers', 'adopted': False}\n\n======================================================================\nFAIL: test_LEGACY_SPECS_AC02_other_rows_unchanged (tests.test_legacy_specs.StatusLabelsLegacyTest.test_LEGACY_SPECS_AC02_other_rows_unchanged)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_legacy_specs.py\", line 175, in test_LEGACY_SPECS_AC02_other_rows_unchanged\n    self.assertEqual(with_legacy[LEGACY_A][\"state\"], \"legacy\", with_legacy[LEGACY_A])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'draft' != 'legacy'\n- draft\n+ legacy\n : {'id': 'ALPHA', 'title': 'A test spec', 'status': 'draft', 'state': 'draft', 'lane': 'full', 'acs': 2, 'tested_acs': 0, 'open_questions': 0, 'tasks_done': None, 'tasks_total': None, 'waiting_for': 'none', 'adopted': False}\n\n======================================================================\nFAIL: test_LEGACY_SPECS_AC02_payload_validates_against_status_schema (tests.test_legacy_specs.StatusLabelsLegacyTest.test_LEGACY_SPECS_AC02_payload_validates_against_status_schema)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_legacy_specs.py\", line 182, in test_LEGACY_SPECS_AC02_payload_validates_against_status_schema\n    self.assertIn(\"legacy\", enum[\"enum\"], \"status-1 state enum lacks legacy\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'legacy' not found in ['draft', 'spec_review', 'approved', 'planned', 'implementing', 'reviewing', 'verifying', 'done', 'blocked', 'cancelled'] : status-1 state enum lacks legacy\n\n======================================================================\nFAIL: test_LEGACY_SPECS_AC02_row_is_legacy_full_none_after_waiting_rows (tests.test_legacy_specs.StatusLabelsLegacyTest.test_LEGACY_SPECS_AC02_row_is_legacy_full_none_after_waiting_rows)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_legacy_specs.py\", line 155, in test_LEGACY_SPECS_AC02_row_is_legacy_full_none_after_waiting_rows\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        (legacy[\"state\"], legacy[\"lane\"], legacy[\"waiting_for\"]), (\"legacy\", \"full\", \"none\")\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Tuples differ: ('draft', 'full', 'none') != ('legacy', 'full', 'none')\n\nFirst differing element 0:\n'draft'\n'legacy'\n\n- ('draft', 'full', 'none')\n?   ^^ ^^\n\n+ ('legacy', 'full', 'none')\n?   ^^^ ^^\n\n\n======================================================================\nFAIL: test_LEGACY_SPECS_AC02_text_table_state_column_shows_legacy (tests.test_legacy_specs.StatusLabelsLegacyTest.test_LEGACY_SPECS_AC02_text_table_state_column_shows_legacy)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_legacy_specs.py\", line 170, in test_LEGACY_SPECS_AC02_text_table_state_column_shows_legacy\n    self.assertEqual(row[start:end].strip(), \"legacy\", out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'draft' != 'legacy'\n- draft\n+ legacy\n : ID      SPEC STATUS  STATE     LANE  TESTED  WAITING FOR\nYANKEE  draft        approved  full  0/2     build\nALPHA   draft        draft     full  0/2     none\nXRAY    draft        draft     full  0/2     none\n\n\n----------------------------------------------------------------------\nRan 12 tests in 0.355s\n\nFAILED (failures=7)\nFAILED: 1 of 103 modules failed (103 modules, 3269 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "de568e81cd4f06e84db7d45a9355745a5893235a",
+      "dirty": false,
+      "duration_s": 113.508,
+      "started_at": "2026-12-14T13:02:06Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 103 modules, 3269 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6c2beba78ecd5c913353f7e7dc9293f205028b40",
+      "dirty": false,
+      "duration_s": 112.638,
+      "started_at": "2026-12-14T13:05:10Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 103 modules, 3269 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6d696627f80378ae7042b48f1a255c6f47e712fd",
+      "dirty": false,
+      "duration_s": 117.326,
+      "started_at": "2026-12-14T13:12:03Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 103 modules, 3269 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "66ebabacae87ab5327150a9fb7a74283aec7234b",
+      "dirty": false,
+      "duration_s": 139.524,
+      "started_at": "2026-12-14T13:14:55Z",
+      "output_tail": " was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/init-nudge/spec.md:34: warning untested_ac: INIT-NUDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC01.\nspecs/features/init-nudge/spec.md:46: warning untested_ac: INIT-NUDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC02.\nspecs/features/init-nudge/spec.md:53: warning untested_ac: INIT-NUDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC03.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/req-wording/spec.md:31: warning untested_ac: REQ-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REQ-WORDING-AC01.\nspecs/features/req-wording/spec.md:40: warning untested_ac: REQ-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REQ-WORDING-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/stack-drift/spec.md:37: warning untested_ac: STACK-DRIFT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC01.\nspecs/features/stack-drift/spec.md:47: warning untested_ac: STACK-DRIFT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC02.\nspecs/features/stack-drift/spec.md:55: warning untested_ac: STACK-DRIFT-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC03.\nspecs/features/step-knowledge/spec.md:32: warning untested_ac: STEP-KNOWLEDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC01.\nspecs/features/step-knowledge/spec.md:41: warning untested_ac: STEP-KNOWLEDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC02.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 27 warning(s) in 111 spec(s)\n",
+      "move_index": 9,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-14T10:32:16Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-14T10:34:08Z",
+      "by": "specone",
+      "note": "spec review applied",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-14T12:48:22Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-14T12:50:39Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-14T12:50:46Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-14T13:07:24Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-14T13:09:09Z",
+      "by": "specone",
+      "note": "review fixes: shared rows helper, AC comments, confirmed stack in AC01 test",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-14T13:14:01Z",
+      "by": "specone",
+      "note": "review fixes in tests, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-14T13:14:52Z",
+      "by": "specone",
+      "note": "review clean (two nits left open)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-14T13:18:38Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "branch_base": "51c0cc9837f31501b49f9b7b77f72b71a0e2e0fd",
+  "last_review": {
+    "commit": "6d696627f80378ae7042b48f1a255c6f47e712fd",
+    "at": "2026-12-14T13:14:51Z"
+  },
+  "knowledge": {
+    "at": "2026-12-14T13:18:37Z",
+    "by": "specone",
+    "summary": "architecture.md: legacy specs (no state.json) are skipped by next and labelled by status\npatterns/legacy-specs.md: tests read status rows with the shared status_rows helper",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 9
+  }
+}

@@ -52,8 +52,8 @@ PLANNED_ID = "BETA"
 
 SPEC_IDS = (LATE_ID, PLANNED_ID, "GAMMA", "DELTA")
 
-STATES = {LATE_ID: "verifying", PLANNED_ID: "planned", "GAMMA": "implementing"}
-"""DELTA has no state file (draft by default)."""
+STATES = {LATE_ID: "verifying", PLANNED_ID: "planned", "GAMMA": "implementing", "DELTA": "draft"}
+"""DELTA is a pipeline draft: it has a draft state file (LEGACY-SPECS: no state file is legacy)."""
 
 DESIGNS = (LATE_ID, PLANNED_ID, "GAMMA")
 
