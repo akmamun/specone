@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REQ-WORDING",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -147,11 +147,24 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-14T16:15:46Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
     "REQ-WORDING-AC01": "5d9a7dbfadd52ab036348c7e8b361ed7528ce5802f42c9c1977ad6b6ec3c8048",
     "REQ-WORDING-AC02": "1624cc878a8c9bcef6a376aa9e2a1e11975ce7325e61a352434989514ba2d683"
   },
-  "branch_base": "55cae8be160275c62dd219857198d4cadf91f60d"
+  "branch_base": "55cae8be160275c62dd219857198d4cadf91f60d",
+  "last_review": {
+    "commit": "16ad38ed25a0b0948cba169d0a53451056a6dbd4",
+    "at": "2026-12-14T16:18:16Z"
+  }
 }
