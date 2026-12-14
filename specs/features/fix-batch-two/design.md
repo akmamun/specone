@@ -73,12 +73,12 @@ None.
 ### Phase 3: test helpers
 
 - [x] 3.1 Write failing tests for FIX-BATCH-TWO-AC03: load `tests.test_hardening_batch`, each `test_HARDENING_AC03_*` name collected once; `DoneFilesAC01Test` is not a subclass of `ReviewHashAC03Test` and its helper base has no `test_` methods (new pattern: no helper counts collected test IDs; uses `unittest.defaultTestLoader`) (covers: FIX-BATCH-TWO-AC03)
-- [ ] 3.2 In `test_hardening_batch.py`, move `reviewed`, `at_head`, `spec_changed` to a helper base class and derive the classes at `:211`, `:260`, `:326` from it (reuse: the helpers as written (plugin/cli/tests/test_hardening_batch.py:214)) (covers: FIX-BATCH-TWO-AC03)
+- [x] 3.2 In `test_hardening_batch.py`, move `reviewed`, `at_head`, `spec_changed` to a helper base class and derive the classes at `:211`, `:260`, `:326` from it (reuse: the helpers as written (plugin/cli/tests/test_hardening_batch.py:214)) (covers: FIX-BATCH-TWO-AC03)
 
 ### Phase 4: Claude Code check
 
 - [x] 4.1 Write failing tests for FIX-BATCH-TWO-AC04: a made-up rule where only an earlier sentence says "in Claude Code" gives a closing sentence without it; all 12 copies have it in the closing sentence (reuse: `skill_texts` (plugin/cli/tests/test_human_next_step.py:17)) (covers: FIX-BATCH-TWO-AC04)
-- [ ] 4.2 Add `closing_sentence` to `test_next_hint.py` and use it for the "in Claude Code" check at `:59` (reuse: `closing_rule` (plugin/cli/tests/test_next_hint.py:12)) (covers: FIX-BATCH-TWO-AC04)
+- [x] 4.2 Add `closing_sentence` to `test_next_hint.py` and use it for the "in Claude Code" check at `:59` (reuse: `closing_rule` (plugin/cli/tests/test_next_hint.py:12)) (covers: FIX-BATCH-TWO-AC04)
 
 ### Phase 5: one-line code spans
 
