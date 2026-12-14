@@ -1,0 +1,56 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "FIX-BATCH-TWO",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "scope: Purpose item count",
+      "step": null,
+      "at": "2026-12-14T01:12:47Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: no Glossary",
+      "step": null,
+      "at": "2026-12-14T01:12:47Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC05 both or neither",
+      "step": null,
+      "at": "2026-12-14T01:12:47Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: Requirement 5 broader than AC05",
+      "step": null,
+      "at": "2026-12-14T01:12:47Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC02 portable copies and code list",
+      "step": null,
+      "at": "2026-12-14T01:12:47Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC03 how to prove once",
+      "step": null,
+      "at": "2026-12-14T01:12:47Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC04 anchor sentence",
+      "step": null,
+      "at": "2026-12-14T01:12:48Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC01 rule out old behavior",
+      "step": null,
+      "at": "2026-12-14T01:12:48Z"
+    }
+  ],
+  "summary": null
+}
