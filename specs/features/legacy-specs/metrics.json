@@ -1,0 +1,62 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "LEGACY-SPECS",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: status-1 schema enum",
+      "step": null,
+      "at": "2026-12-14T10:34:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC02 counts",
+      "step": null,
+      "at": "2026-12-14T10:34:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 two no-waiting reasons",
+      "step": null,
+      "at": "2026-12-14T10:34:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: blockers",
+      "step": null,
+      "at": "2026-12-14T10:34:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: adopted specs",
+      "step": null,
+      "at": "2026-12-14T10:34:07Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: hand-written folders",
+      "step": null,
+      "at": "2026-12-14T10:34:07Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: state list and context",
+      "step": null,
+      "at": "2026-12-14T10:34:07Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: next rule order docs",
+      "step": null,
+      "at": "2026-12-14T10:34:07Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Glossary",
+      "step": null,
+      "at": "2026-12-14T10:34:07Z"
+    }
+  ],
+  "summary": null
+}
