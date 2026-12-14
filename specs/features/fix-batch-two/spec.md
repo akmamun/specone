@@ -15,8 +15,9 @@ last_reviewed: 2026-12-14
 
 ## Purpose
 
-Building FIX-BATCH, DONE-LEAN and NEXT-HINT (v0.22.0) turned up five small
-four small problems and one improvement (AC05) that no spec covered. None changes what a user asks specone to do;
+Building FIX-BATCH, DONE-LEAN and NEXT-HINT (v0.22.0) turned up four small
+problems and one improvement (AC05) that no spec covered. None changes what a
+user asks specone to do;
 each makes an existing behavior correct, clearer or cheaper.
 
 ## Requirements

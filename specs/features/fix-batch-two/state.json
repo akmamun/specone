@@ -58,6 +58,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 102 modules, 3257 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "cfaf690d3f852519ad87b195e24d34cf977d3211",
+      "dirty": false,
+      "duration_s": 110.555,
+      "started_at": "2026-12-14T05:33:10Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 102 modules, 3257 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
@@ -105,7 +121,29 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-14T05:35:01Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-14T05:37:19Z",
+      "by": "specone",
+      "note": "review fixes: helper indirection, skill_files name, verify indent, spec purpose",
+      "rework": true,
+      "forced": false
     }
   ],
-  "branch_base": "01302d2bba6e704cd7db91c30eb5e3ab3b6353e4"
+  "branch_base": "01302d2bba6e704cd7db91c30eb5e3ab3b6353e4",
+  "last_review": {
+    "commit": "cfaf690d3f852519ad87b195e24d34cf977d3211",
+    "at": "2026-12-14T05:37:18Z"
+  }
 }

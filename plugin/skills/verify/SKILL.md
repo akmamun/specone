@@ -122,8 +122,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      - behavior in the diff that no AC describes, as
        `<file>:<line>: <what it does>`;
      - an AC whose Then clause the code does not do, as
-       `<AC ID>: <what is missing>`. Without subagents, do the comparison
-       yourself as its sync mode says.
+       `<AC ID>: <what is missing>`.
+     Without subagents, do the comparison yourself as its sync mode says.
    - A mismatch is the owner's choice: read **Mismatches** in
      [failures.md](failures.md) and follow it.
 4. **Pass.** Every check passed or was skipped (lint and typecheck only,

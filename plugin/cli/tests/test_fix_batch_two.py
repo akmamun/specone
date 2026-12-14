@@ -5,14 +5,14 @@ from __future__ import annotations
 import re
 import unittest
 from collections import Counter
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 from tests.flow_support import _run, json_out, read_state, write_state
 from tests.schema_check import check, load_schema
 from tests.test_human_next_step import PORTABLE, REPO, skill_texts
-from tests.test_next_hint import CLOSING_START, closing_rule
+from tests.test_next_hint import CLOSING_START, closing_rule, closing_sentence
 from tests.test_workflow import SPEC, WorkflowCase
 
 PLUGIN_SKILLS = REPO / "plugin" / "skills"
@@ -158,23 +158,12 @@ class SharedHelpersAC03Test(unittest.TestCase):
         self.assertEqual(tests, [], f"helper base {base.__name__} defines tests")
 
 
-def closing_sentence_helper(case: unittest.TestCase) -> Callable[[str], str]:
-    """Returns `closing_sentence` from test_next_hint, or fails the test when missing."""
-    from tests import test_next_hint
-
-    helper = getattr(test_next_hint, "closing_sentence", None)
-    if helper is None:
-        case.fail("tests/test_next_hint.py has no closing_sentence helper")
-    return cast(Callable[[str], str], helper)
-
-
 class ClosingSentenceAC04Test(unittest.TestCase):
     """FIX-BATCH-TWO-AC04: the "in Claude Code" check reads the closing Next rule sentence."""
 
     def test_FIX_BATCH_TWO_AC04_earlier_sentence_does_not_count(self) -> None:
         # FIX-BATCH-TWO-AC04: a rule where only an earlier sentence says "in Claude Code"
         # gives a closing sentence without it, so such a skill fails the check.
-        closing_sentence = closing_sentence_helper(self)
         paragraph = (
             "Show the step as you would in Claude Code. Always end every reply with "
             "exactly one `Next:` line as the last line: `Next: <text>`, written "
@@ -189,7 +178,6 @@ class ClosingSentenceAC04Test(unittest.TestCase):
     def test_FIX_BATCH_TWO_AC04_every_copy_names_claude_code_in_closing_sentence(self) -> None:
         # FIX-BATCH-TWO-AC04: all 12 copies say "in Claude Code" in the sentence
         # starting "Always end every reply".
-        closing_sentence = closing_sentence_helper(self)
         texts = skill_texts()
         self.assertEqual(len(texts), 12)
         for name, text in texts.items():
@@ -229,7 +217,7 @@ def split_spans(text: str) -> list[int]:
     return out
 
 
-def skill_files() -> list[Path]:
+def all_skill_copies() -> list[Path]:
     """Every plugin skill and every portable `specone-*` copy."""
     plugin = sorted(PLUGIN_SKILLS.glob("*/SKILL.md"))
     portable = sorted(PORTABLE.glob("specone-*/SKILL.md"))
@@ -247,7 +235,7 @@ class OneLineSpansAC02Test(unittest.TestCase):
     def test_FIX_BATCH_TWO_AC02_no_split_code_span_in_any_skill(self) -> None:
         # FIX-BATCH-TWO-AC02: every plugin/skills/*/SKILL.md and every portable
         # specone-*/SKILL.md keeps each inline code span on one line.
-        files = skill_files()
+        files = all_skill_copies()
         self.assertGreaterEqual(len(files), 22)
         names = {path.parent.name for path in files}
         self.assertIn("done", names)
