@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "NEXT-HINT",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -214,6 +214,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_next_hint (exit 1) ====\n.....F\n======================================================================\nFAIL: test_NEXT_HINT_AC01_text_is_the_step_specone_next_gives (tests.test_next_hint.NextHintTest.test_NEXT_HINT_AC01_text_is_the_step_specone_next_gives)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_next_hint.py\", line 41, in test_NEXT_HINT_AC01_text_is_the_step_specone_next_gives\n    self.assertIn(\"the step `specone next` gives\", rule, name)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'the step `specone next` gives' not found in 'Show one next step, taken from `specone next`. For an agent step (such as starting a feature), show its `command` (the skill, such as `/specone:spec <idea>`); show the exact `cli_command` from `specone next` only for a human-only step, in Claude Code prefixed with `!`, never your own full CLI path. Write that path out in full only in the commands you run yourself. Write a shown command whole, on one line, in a code span, with `! ` (a space after `!`) in Claude Code; never cut it or break the line. Always end every reply with exactly one `Next:` line as the last line: `Next: <text>`, where `<text>` is exactly what the user types: a `/specone:<name>` command for an agent step; for a human step, the `cli_command` from `specone next`, written `! <cli_command>` in Claude Code and the bare `cli_command` elsewhere. Use no condition word (\"if\", \"first\", \"after\") and nothing else on the line. Write a step the user takes first, such as reading the ACs, above that line.' : plugin/spec\n\n----------------------------------------------------------------------\nRan 6 tests in 0.030s\n\nFAILED (failures=1)\nFAILED: 1 of 101 modules failed (101 modules, 3246 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 19,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3315bfb4713931f5723eff391ebc9b8bc6495b46",
+      "dirty": false,
+      "duration_s": 107.046,
+      "started_at": "2026-12-14T00:09:36Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 101 modules, 3246 tests, 10 workers\n",
+      "move_index": 19,
+      "collection_error": false
     }
   ],
   "history": [
@@ -390,6 +406,15 @@
       "note": "spec sync: NEXT-HINT-AC01 (the step specone next gives)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-14T00:11:24Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "b1e9d9069577c8fbdef684a191dbe0ddd3babd7d",
@@ -398,7 +423,7 @@
     "NEXT-HINT-AC02": "eeb26b1fb3ff9765bc514c147722beebcbea5efc226e6a715a46d73fd64ee235"
   },
   "last_review": {
-    "commit": "8de769dc024e0e45a026614573293b38a89e5598",
-    "at": "2026-12-13T19:08:33Z"
+    "commit": "3315bfb4713931f5723eff391ebc9b8bc6495b46",
+    "at": "2026-12-14T00:11:57Z"
   }
 }
