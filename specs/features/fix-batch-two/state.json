@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH-TWO",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -61,6 +61,15 @@
       "at": "2026-12-14T05:12:20Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-14T05:12:23Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }

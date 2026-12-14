@@ -2,7 +2,8 @@
 
 Supported keywords: `type` (a name or a list of names), `const`, `enum`,
 `properties`, `required`, `additionalProperties` (false only), `items`,
-`minimum`, `minLength` and `pattern` (Python `re.search`). Standard library only (D0003).
+`minimum`, `minLength`, `pattern` (Python `re.search`) and `oneOf` (exactly one
+branch must match, FIX-BATCH-TWO-AC05). Standard library only (D0003).
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ _SUPPORTED = frozenset(
         "minimum",
         "minLength",
         "pattern",
+        "oneOf",
     }
 )
 
@@ -112,6 +114,10 @@ def _check(value: object, schema: dict[str, Any], where: str, errors: list[str])
     if isinstance(value, list) and "items" in schema:
         for index, item in enumerate(value):
             _check(item, schema["items"], f"{where}/{index}", errors)
+    if "oneOf" in schema:
+        matches = sum(1 for branch in schema["oneOf"] if not check(value, branch))
+        if matches != 1:
+            errors.append(f"{where}: matches {matches} of the oneOf branches, expected exactly 1")
 
 
 def check(instance: object, schema: dict[str, Any]) -> list[str]:
