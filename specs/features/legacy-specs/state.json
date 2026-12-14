@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "LEGACY-SPECS",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -72,6 +72,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 103 modules, 3269 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6d696627f80378ae7042b48f1a255c6f47e712fd",
+      "dirty": false,
+      "duration_s": 117.326,
+      "started_at": "2026-12-14T13:12:03Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 103 modules, 3269 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
@@ -137,11 +153,21 @@
       "note": "review fixes: shared rows helper, AC comments, confirmed stack in AC01 test",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-14T13:14:01Z",
+      "by": "specone",
+      "note": "review fixes in tests, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "51c0cc9837f31501b49f9b7b77f72b71a0e2e0fd",
   "last_review": {
-    "commit": "6681ad77bae4b4bfc657583842bb651d1890b49b",
-    "at": "2026-12-14T13:09:09Z"
+    "commit": "6d696627f80378ae7042b48f1a255c6f47e712fd",
+    "at": "2026-12-14T13:14:51Z"
   }
 }
