@@ -55,6 +55,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 104 modules, 3287 tests, 10 workers\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8a3fe51eee2a88cf8f068b99e3a09a340ee952ea",
+      "dirty": false,
+      "duration_s": 142.597,
+      "started_at": "2026-12-14T16:19:17Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_req_wording (exit 1) ====\n..........F...F......\n======================================================================\nFAIL: test_REQ_WORDING_AC01_control_characters_are_shown_escaped (tests.test_req_wording.RequirementFormAC01Test.test_REQ_WORDING_AC01_control_characters_are_shown_escaped)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_req_wording.py\", line 326, in test_REQ_WORDING_AC01_control_characters_are_shown_escaped\n    self.assertNotIn(char, message, f\"raw {shown} in json message\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '\\x1b' unexpectedly found in 'requirement not in the standard form: - The app \\x1b[2Jshould\\x07 log in\\x7f fast.' : raw \\x1b in json message\n\n======================================================================\nFAIL: test_REQ_WORDING_AC01_long_quoted_line_is_cut (tests.test_req_wording.RequirementFormAC01Test.test_REQ_WORDING_AC01_long_quoted_line_is_cut)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_req_wording.py\", line 343, in test_REQ_WORDING_AC01_long_quoted_line_is_cut\n    self.assertEqual(quoted, f\"- {raw}\"[:MAX_QUOTE] + \"...\", message)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '- Th[191 chars]xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx[177 chars]end.' != '- Th[191 chars]xxxxx...'\n- - The app should xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx end.\n+ - The app should xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...\n : requirement not in the standard form: - The app should xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx end.\n\n----------------------------------------------------------------------\nRan 21 tests in 2.301s\n\nFAILED (failures=2)\nFAILED: 1 of 104 modules failed (104 modules, 3290 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 12,
+      "collection_error": false
     }
   ],
   "history": [

@@ -40,7 +40,7 @@ from specone.spec import (
     root_id,
     select,
 )
-from specone.state import StateData, load_state, state_path
+from specone.state import StateData, load_state
 
 Severity = Literal["error", "warning"]
 
@@ -69,6 +69,8 @@ _OPEN_BOX_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+\[ \]")
 _REQUIREMENT_FORM_RE = re.compile(
     r"^(?:when|while|if|where)(?![A-Za-z0-9]).*?\bthe system shall\b", re.IGNORECASE
 )
+_CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f]")
+_MAX_QUOTE = 200
 
 
 @dataclass(frozen=True)
@@ -550,12 +552,29 @@ def _form_checked(context: CheckContext, spec: Spec) -> bool:
     values = spec.frontmatter.values if spec.frontmatter else None
     if not _valid_id(spec.id) or spec.status == "deprecated" or generated_tool(values):
         return False
+    folder = spec.path.parent  # the loaded spec's folder, so no second load_specs
+    if not folder.resolve().is_relative_to(context.project.root.resolve()):
+        return False  # a symlink out of the project: the state is unknown
+    if not (folder / "state.json").exists():
+        return False
     try:
-        if not state_path(context.project, str(spec.id), spec=spec).exists():
-            return False
         return context.state(spec)["state"] not in ("done", "cancelled")
     except SpeconeError:
         return False  # a symlink or a bad state file: the state is unknown
+
+
+def _quote(line: str) -> str:
+    r"""Makes a quoted spec line safe to print (REQ-WORDING-AC01, review F2).
+
+    Args:
+        line: The line.
+
+    Returns:
+        Its first 200 characters, followed by `...` when longer, with each
+        control character written as a literal `\xNN`.
+    """
+    cut = line[:_MAX_QUOTE] + "..." if len(line) > _MAX_QUOTE else line
+    return _CONTROL_RE.sub(lambda m: f"\\x{ord(m.group()):02x}", cut)
 
 
 def _check_requirement_form(context: CheckContext, spec: Spec) -> list[Issue]:
@@ -577,7 +596,7 @@ def _check_requirement_form(context: CheckContext, spec: Spec) -> list[Issue]:
             spec.id,
             spec.rel_path,
             number,
-            f"requirement not in the standard form: {line.strip()}",
+            f"requirement not in the standard form: {_quote(line.strip())}",
             'Write it as "When/While/If/Where <trigger>, the system shall <response>."',
         )
         for number, line, text in _requirements(spec)
