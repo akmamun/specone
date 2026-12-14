@@ -34,6 +34,12 @@ class NextHintTest(unittest.TestCase):
             self.assertIn("`Next: <text>`", rule, name)
             self.assertRegex(rule, r"(?i)\blast line\b", name)
 
+    def test_NEXT_HINT_AC01_text_is_the_step_specone_next_gives(self) -> None:
+        # NEXT-HINT-AC01: the Next line is the step `specone next` gives, for both
+        # agent and human steps.
+        for name, rule in self.rules().items():
+            self.assertIn("the step `specone next` gives", rule, name)
+
     def test_NEXT_HINT_AC01_text_is_exactly_what_the_user_types(self) -> None:
         # NEXT-HINT-AC01: <text> is exactly what the user types, a /specone:... command
         # for an agent step and, for a human step, the `cli_command` from `specone next`
