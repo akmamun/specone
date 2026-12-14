@@ -12,11 +12,10 @@ from typing import Any, cast
 from tests.flow_support import _run, json_out, read_state, write_state
 from tests.schema_check import check, load_schema
 from tests.test_human_next_step import PORTABLE, REPO, skill_texts
-from tests.test_next_hint import closing_rule
+from tests.test_next_hint import CLOSING_START, closing_rule
 from tests.test_workflow import SPEC, WorkflowCase
 
 PLUGIN_SKILLS = REPO / "plugin" / "skills"
-CLOSING_START = "Always end every reply"
 
 
 class SkipProvenPhaseFirstAC01Test(WorkflowCase):
