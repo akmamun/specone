@@ -9,6 +9,8 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-14
+
 ### Changed
 
 - **Specs from before the state machine are not shown as waiting work:** a
