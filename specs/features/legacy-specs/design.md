@@ -57,7 +57,7 @@ None.
 
 - [ ] 2.1 context.py `next_for_project`: drop the step of a spec whose state file does not exist unless its action is `fix blockers`; use `not own` for the `no specs yet` reason (covers: LEGACY-SPECS-AC01, LEGACY-SPECS-AC03; reuse: `state_path` (plugin/cli/src/specone/state.py:337))
 - [x] 2.2 status.py `spec_status`: set row `state` to `legacy` when the spec is not generated and its state file does not exist; keep `waiting_for(spec, state)` on the loaded state (covers: LEGACY-SPECS-AC02, LEGACY-SPECS-AC03; reuse: `state_path` (plugin/cli/src/specone/state.py:337), `generated_tool` (plugin/cli/src/specone/status.py:75))
-- [ ] 2.3 Add `legacy` to the `state` enum in docs/schemas/status-1.schema.json and document it in docs/cli-json.md (the `specone.status/1` row and the project rule order) (covers: LEGACY-SPECS-AC01, LEGACY-SPECS-AC02; reuse: the generated-specs sentence (docs/cli-json.md:559))
+- [x] 2.3 Add `legacy` to the `state` enum in docs/schemas/status-1.schema.json and document it in docs/cli-json.md (the `specone.status/1` row and the project rule order) (covers: LEGACY-SPECS-AC01, LEGACY-SPECS-AC02; reuse: the generated-specs sentence (docs/cli-json.md:559))
 
 ### Phase 3: existing tests
 

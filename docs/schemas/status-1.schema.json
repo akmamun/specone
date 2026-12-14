@@ -38,7 +38,8 @@
               "verifying",
               "done",
               "blocked",
-              "cancelled"
+              "cancelled",
+              "legacy"
             ]
           },
           "lane": {
