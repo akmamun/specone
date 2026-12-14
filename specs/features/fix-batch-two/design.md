@@ -83,5 +83,5 @@ None.
 ### Phase 5: one-line code spans
 
 - [x] 5.1 Write failing tests for FIX-BATCH-TWO-AC02: one subTest per `plugin/skills/*/SKILL.md` and per portable `specone-*/SKILL.md`, no split code span outside fenced blocks (reuse: one subTest per copy (plugin/cli/tests/test_skill_review.py:1294), `PORTABLE` (plugin/cli/tests/test_human_next_step.py:14)) (covers: FIX-BATCH-TWO-AC02)
-- [ ] 5.2 Join the split spans in `plugin/skills/done/SKILL.md`, then run `make skills` (reuse: `skills` target (Makefile:85)) (covers: FIX-BATCH-TWO-AC02)
-- [ ] 5.3 Join the split spans in the other 10 `plugin/skills/*/SKILL.md`, then run `make skills` (reuse: `skills` target (Makefile:85)) (covers: FIX-BATCH-TWO-AC02)
+- [x] 5.2 Join the split spans in `plugin/skills/done/SKILL.md`, then run `make skills` (reuse: `skills` target (Makefile:85)) (covers: FIX-BATCH-TWO-AC02)
+- [x] 5.3 Join the split spans in the other 10 `plugin/skills/*/SKILL.md`, then run `make skills` (reuse: `skills` target (Makefile:85)) (covers: FIX-BATCH-TWO-AC02)
