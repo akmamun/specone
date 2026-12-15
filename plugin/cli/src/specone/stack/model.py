@@ -319,7 +319,8 @@ class Detection:
 
     Attributes:
         apps: The apps, sorted by path.
-        warnings: `no_apps` first (if any), then each app's warnings.
+        warnings: `no_apps` first (if any), then each app's warnings; `stack detect`
+            appends `ignore_apps_invalid` (STACK-DRIFT) after them.
     """
 
     apps: tuple[AppStack, ...]

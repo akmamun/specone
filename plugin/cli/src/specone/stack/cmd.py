@@ -40,6 +40,7 @@ from specone.validate import CheckContext, Issue, register_check
 SCHEMA = "specone.stack/1"
 CONFIG_PATH = CONFIG_FILE.as_posix()
 DETECT_HELP = "detect each app's runtime, dependencies and commands"
+IGNORE_APPS_INVALID = f"{CONFIG_PATH}: ignore_apps is not a list of strings, so it is ignored"
 NEW_APP_HINT = (
     "specone stack detect --write, or add the folder to ignore_apps in .specone/config.toml"
 )
@@ -190,7 +191,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             "ignore_apps_invalid",
             None,
             (CONFIG_PATH,),
-            f"{CONFIG_PATH}: ignore_apps is not a list of strings, so it is ignored",
+            IGNORE_APPS_INVALID,
         )
         detection = Detection(detection.apps, (*detection.warnings, invalid))
     changes = [previous_changes(project, app) for app in detection.apps]
@@ -299,15 +300,10 @@ def _with_new_apps(
     old = read_text(project.root / CONFIG_PATH)
     if not added:
         return added, old
-    newline = "\r\n" if "\r\n" in old else "\n"
+    newline = _newline(old)
     blocks = "\n".join(app_block(app) for app in added).replace("\n", newline)
     text = old + ("" if old.endswith("\n") else newline) + newline + blocks
-    try:
-        apps = tomllib.loads(text).get("apps")
-    except tomllib.TOMLDecodeError as exc:
-        raise SpeconeError(
-            f"{CONFIG_PATH}: adding the new apps would break the TOML ({exc}); add them by hand"
-        ) from exc
+    apps = _parsed_apps(text, "adding the new apps", "add them by hand")
     names = [a.get("name") for a in apps if isinstance(a, dict)] if isinstance(apps, list) else []
     expected = [ref.name for ref in refs] + [app.name for app in added]
     if sorted(map(str, names)) != sorted(expected) or len(names) != len(set(names)):
@@ -359,7 +355,7 @@ def set_test_command(
         SpeconeError: When no `[[apps]]` table has that name, or the new text
             does not parse as TOML (exit 1, CLI-HARDENING-AC07).
     """
-    newline = "\r\n" if "\r\n" in text else "\n"
+    newline = _newline(text)
     lines = text.splitlines()
     headers = _header_lines(lines)
     starts = [i for i in headers if _APPS_RE.match(lines[i])]
@@ -434,18 +430,38 @@ def _checked(lines: list[str], newline: str, app: str, command: str) -> str:
         SpeconeError: When it does not; nothing is written (exit 1).
     """
     text = newline.join(lines) + newline
-    try:
-        apps = tomllib.loads(text).get("apps")
-    except tomllib.TOMLDecodeError as exc:
-        raise SpeconeError(
-            f"{CONFIG_PATH}: setting the test line would break the TOML ({exc}); add it by hand"
-        ) from exc
+    apps = _parsed_apps(text, "setting the test line", "add it by hand")
     tests = [a.get("test") for a in apps or [] if isinstance(a, dict) and a.get("name") == app]
     if tests != [command]:
         raise SpeconeError(
             f"{CONFIG_PATH}: the test line for {app} did not land in its table; add it by hand"
         )
     return text
+
+
+def _newline(text: str) -> str:
+    """Gives the config's line ending: CRLF when the text has one, else LF."""
+    return "\r\n" if "\r\n" in text else "\n"
+
+
+def _parsed_apps(text: str, doing: str, fix: str) -> Any:
+    """Parses new config text and gives its `apps` value (CLI-HARDENING-AC07, STACK-DRIFT-AC05).
+
+    Args:
+        text: The new config text.
+        doing: What the edit does, for the error (e.g. "setting the test line").
+        fix: What to do instead (e.g. "add it by hand").
+
+    Returns:
+        The `apps` value, or None when there is none.
+
+    Raises:
+        SpeconeError: When the text does not parse as TOML; nothing is written (exit 1).
+    """
+    try:
+        return tomllib.loads(text).get("apps")
+    except tomllib.TOMLDecodeError as exc:
+        raise SpeconeError(f"{CONFIG_PATH}: {doing} would break the TOML ({exc}); {fix}") from exc
 
 
 def _toml_value(raw: str) -> str | None:
@@ -482,7 +498,7 @@ def _stack_drift_check(ctx: CheckContext) -> list[Issue]:
                 None,
                 CONFIG_PATH,
                 None,
-                f"{CONFIG_PATH}: ignore_apps is not a list of strings, so it is ignored",
+                IGNORE_APPS_INVALID,
                 'Write it as a list of folders, for example ignore_apps = ["examples/demo"].',
             )
         )
