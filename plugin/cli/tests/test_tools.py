@@ -491,6 +491,21 @@ class ParseToolsAC02Test(unittest.TestCase):
 class PlaceSkillsAC02Test(ToolsTestCase):
     """INSTALL-ANY-TOOL-AC02: placing skills with `plan_tools` / `apply_tools`."""
 
+    def test_CODEX_SPEC_WORKFLOW_AC01_selected_tool_gets_loadable_spec_skill(self) -> None:
+        # CODEX-SPEC-WORKFLOW-AC01: init installs the portable spec skill for the selected tool.
+        with temp_dir() as tmp:
+            for tool, folder in (("claude", CLAUDE_DIR), ("codex", AGENTS_DIR)):
+                with self.subTest(tool=tool):
+                    root = write_files(tmp / tool, {"app.py": "print(1)\n"})
+                    self.init_ok(root, "--tools", tool)
+
+                    installed = root / folder / "specone-spec" / "SKILL.md"
+                    self.assertTrue(installed.is_file())
+                    self.assertEqual(
+                        installed.read_bytes(),
+                        (PORTABLE / "specone-spec" / "SKILL.md").read_bytes(),
+                    )
+
     @POSIX_ONLY
     def test_INSTALL_ANY_TOOL_AC02_links_relative_inside_project(self) -> None:
         # INSTALL-ANY-TOOL-AC02: a source inside the project gives relative links.

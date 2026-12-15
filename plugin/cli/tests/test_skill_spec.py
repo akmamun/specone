@@ -569,6 +569,41 @@ class CliContractAC04Test(ProjectCase):
 class SkillTextAC05Test(unittest.TestCase):
     """SKILL-SPEC-AC05: lane, size and one next step."""
 
+    def test_CODEX_SPEC_WORKFLOW_AC05_claude_plugin_exposes_spec_entry(self) -> None:
+        # CODEX-SPEC-WORKFLOW-AC05: Claude exposes `/specone:spec` with idea and ID discovery text.
+        fields, _metadata = skill_fields(SKILL.read_text(encoding="utf-8"))
+        self.assertEqual(fields["name"], "spec")
+        self.assertIn("feature idea", fields["description"])
+        self.assertIn("spec ID", fields["description"])
+
+
+class SkillTextCodexWorkflowAC02Test(unittest.TestCase):
+    """CODEX-SPEC-WORKFLOW-AC02: source and portable metadata aid discovery."""
+
+    def test_CODEX_SPEC_WORKFLOW_AC02_skill_metadata_names_native_entry_points(self) -> None:
+        # CODEX-SPEC-WORKFLOW-AC02: idea and ID discovery plus each tool's native
+        # skill name and argument hint are present in both distributed forms.
+        source_fields, _source_metadata = skill_fields(
+            SKILL.read_text(encoding="utf-8")
+        )
+        portable_fields, _portable_metadata = skill_fields(
+            PORTABLE.read_text(encoding="utf-8")
+        )
+
+        for fields, name in (
+            (source_fields, "spec"),
+            (portable_fields, "specone-spec"),
+        ):
+            with self.subTest(name=name):
+                self.assertEqual(fields["name"], name)
+                self.assertIn("feature idea", fields["description"])
+                self.assertIn("spec ID", fields["description"])
+                self.assertEqual(
+                    fields["argument-hint"],
+                    "<idea> | <SPEC-ID> | brainstorm: <idea>",
+                )
+
+
     def test_SKILL_SPEC_AC05_limits_named_from_config(self) -> None:
         # SKILL-SPEC-AC05: all four [quick] and three [size] limits are named as
         # config keys, values read from the config, never from memory.
@@ -648,6 +683,41 @@ class SkillTextAC05Test(unittest.TestCase):
         check = checks("08-lane-refused", "transcript")[0]
         self.assertTrue(transcript_passes(check, refused))
         self.assertFalse(transcript_passes(check, "The CLI refused quick."))
+
+
+class SkillTextCodexWorkflowAC03Test(unittest.TestCase):
+    def test_CODEX_SPEC_WORKFLOW_AC03_idea_routes_through_approval_into_build(self) -> None:
+        # CODEX-SPEC-WORKFLOW-AC03: an idea enters the new-spec flow, which
+        # validates and presents the ACs for human approval before starting build.
+        text = skill_text()
+        flat = normalize(text)
+        route = normalize(section(text, "Pick the route"))
+        self.assertIn("$ARGUMENTS", route)
+        self.assertIn("Anything else: **New spec**", route)
+        self.assertIn("specone validate <ID> --json", flat)
+        self.assertIn("owner's AC approval", flat)
+        self.assertLess(
+            flat.find("owner's AC approval"),
+            flat.find("Once `approved`, go straight on with **Build**."),
+        )
+
+
+class SkillTextCodexWorkflowAC04Test(unittest.TestCase):
+    def test_CODEX_SPEC_WORKFLOW_AC04_spec_id_resumes_at_specone_next_step(self) -> None:
+        # CODEX-SPEC-WORKFLOW-AC04: an ID resumes its existing workflow from the
+        # CLI-reported step and keeps required human decisions as stop points.
+        text = skill_text()
+        route = normalize(section(text, "Pick the route"))
+        reopen = normalize((SKILL.parent / "reopen.md").read_text(encoding="utf-8"))
+        build = normalize(section(text, "Build"))
+        stop = normalize(section(text, "When to stop and ask"))
+
+        self.assertIn("One word matching the spec ID pattern", route)
+        self.assertIn("`specone state get <ID> --json`", reopen)
+        self.assertIn("`specone next <ID> --json`", build)
+        self.assertIn("start at its `step`", build)
+        self.assertIn("Stop only for", stop)
+        self.assertIn("the owner's AC approval", stop)
 
 
 class CliContractAC05Test(ProjectCase):

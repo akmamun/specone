@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CODEX-SPEC-WORKFLOW",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -79,6 +79,15 @@
       "at": "2026-12-15T12:32:19Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-15T12:41:23Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
