@@ -108,7 +108,8 @@ rule.
   regular file, cannot be read, is not UTF-8, is larger than the bounded read
   limit (`read_text_bounded`), resolves outside the project root (for example
   `.claude` symlinked outside), or has an unpaired, repeated or out-of-order
-  marker line
+  marker line; or, when init writes it (it is checked again then), a file
+  that appeared during the run, is read-only, or cannot be written
 - **When** `specone init` runs
 - **Then** the file is not changed, it is listed as skipped, and the result
   has one warning `claude_md_skipped` (files: the file) saying why
@@ -149,3 +150,6 @@ rule.
   specone suggest using it?").
 - 2026-12-14: Amended after the consistency review against v0.24.0 (owner:
   "amend, re-approve, build"); needs re-approval.
+- 2026-12-15: Spec sync: AC04 also covers the write-time re-check (a file
+  that appeared during the run, is read-only, or cannot be written; security
+  review) (owner: "change the spec"). Needs re-approval.

@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "INIT-NUDGE",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "INIT-NUDGE AC04 lists only plan-time unsafe cases; the build also skips CLAUDE.md with claude_md_skipped when it appears during the run, cannot be written, or is read-only (write-time re-check from the security review). Change the spec (add these to AC04) or the code?",
+      "step": "verify",
+      "at": "2026-12-15T05:02:29Z"
+    }
+  ],
+  "summary": null
+}
