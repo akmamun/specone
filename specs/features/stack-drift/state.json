@@ -1,9 +1,31 @@
 {
   "schema_version": 1,
   "id": "STACK-DRIFT",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-15T08:20:00Z",
+    "hash": "17fd443dc4c393bacf865a8de724421c69db8745f3facf07fd2b519efa7e9b58",
+    "ac_hashes": {
+      "STACK-DRIFT-AC01": "2a5d8830d38e34650815eeff83679206147854c842910d707b8a295dd2898b7a",
+      "STACK-DRIFT-AC02": "d90f5c5437d2ee5b6066f8271138d50215026784eb2c6964b493ef1b95e93308",
+      "STACK-DRIFT-AC03": "d8e21411e060b70b712ee0e9a43b2f6c6bcb2e074ec64be6c4b9a190dc10405d",
+      "STACK-DRIFT-AC04": "b9b7f533b40601e82a73cbb3d4efdec25c665225d54d141dbb543d714506971b",
+      "STACK-DRIFT-AC05": "96bad13287ea6314eb076ae04b29650f8f963564837c77bdc4a33517c969e956",
+      "STACK-DRIFT-AC06": "34d7bc542b6f8e2a8d02529b8002b5bb7b45374f66eac2d5792b8d3de20ddee0",
+      "STACK-DRIFT-AC07": "fa97386d9e793c9e90f22c55f07b1c638dd52b375c0343a1f942dfa1e08cba85"
+    },
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -236,6 +258,33 @@
       "by": "specone",
       "note": "reopened",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-15T08:20:00Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-15T08:20:08Z",
+      "by": "specone",
+      "note": "plan unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-15T08:20:08Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
       "forced": false
     }
   ],
