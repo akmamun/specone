@@ -1,14 +1,14 @@
 ---
 id: STACK-DRIFT
 title: specone notices a new app or language the stack file does not cover
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/stack/, plugin/cli/src/specone/context.py, plugin/cli/src/specone/validate.py, docs/cli-json.md, docs/guide.md, docs/schemas/stack-1.schema.json, plugin/cli/src/specone/templates/skills/specone-init/SKILL.md, plugin/skills/init/SKILL.md]
+code: [plugin/cli/src/specone/stack/, plugin/cli/src/specone/context.py, plugin/cli/src/specone/validate.py, docs/cli-json.md, docs/guide.md, docs/schemas/stack-1.schema.json, plugin/cli/src/specone/templates/skills/specone-init/SKILL.md, plugin/skills/init/SKILL.md, plugin/cli/src/specone/init.py, plugin/cli/src/specone/knowledge.py, specs/features/cli-stack/spec.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-STACK, CLI-INIT, NEXT-ONE-STEP, GO-STACK]
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-15
 ---
 
 # specone notices a new app or language the stack file does not cover
@@ -187,3 +187,4 @@ should too, and say so as the next step, without changing files by itself.
   path names are slugged) and refuses a config folder outside the project;
   AC07's `ignore_apps_invalid` is reported by `specone validate` with no spec
   IDs. Needs re-approval.
+- 2026-12-15: Done (full lane); change note changes/2026-12-15-stack-drift.md.
