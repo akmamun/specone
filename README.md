@@ -12,7 +12,7 @@ acceptance criterion has a test that failed first and passes now.
 what you asked. specone checks it by code, and asks you only when a
 decision is needed.
 
-**Status:** version 0.24.0, a stable release. See [Versions](#versions).
+**Status:** version 0.24.0, see [Versions](#versions).
 
 ## How it works
 
@@ -169,7 +169,7 @@ scripts, and using specone without an AI tool.
 | `specone status` | Show every spec and its next step |
 | `specone validate --require-tests --from-state implementing` | Check every spec, and fail when a spec in progress has an acceptance criterion without a test (use in CI) |
 | `specone audit` | Check dependency versions for known vulnerabilities (OSV; uses the network) |
-| `specone approve [<ID>]` | Approve a spec's ACs yourself; without the ID it approves the one spec waiting (or, when several wait, the one your current branch names); the name comes from git `user.name`, and `--by "<name>"` approves under another name, for example as the teammate on the [team route](docs/guide.md#in-a-team-someone-else-approves-the-spec-engineers-build). `specone approve <ID> --pr <n>` records an approving GitHub review of the spec's pull request. |
+| `specone approve [<ID>]` | Approve a spec's ACs yourself (name from git `user.name`, or `--by "<name>"` for another name); `--pr <n>` records an approving GitHub review of the spec's pull request ([details](docs/guide.md#in-a-team-someone-else-approves-the-spec-engineers-build)) |
 
 `specone --help` lists every command. The ones you use most (`init`,
 `status`, `next`, `validate`, `audit`) come first; the skills use the rest.
@@ -193,7 +193,8 @@ Native plugins for other tools are a proposal
 
 Verified: Claude Code. Integration files verified: OpenAI Codex and
 GitHub Copilot. Compatible: Cursor, Antigravity CLI (`agy`), Gemini CLI,
-Windsurf, Cline, OpenCode, Zed and Aider. The full table (the `--tools`
+Windsurf, Cline, OpenCode, Zed and Aider (no `--tools` name; it reads
+`AGENTS.md`). The full table (the `--tools`
 name, skills folder and how to start in each tool) is in
 [docs/install.md](docs/install.md#supported-ai-tools).
 
@@ -258,6 +259,12 @@ when one is needed, is in the [changelog](CHANGELOG.md).
 - [All documentation](docs/README.md), including the developer docs
 - [Contributing](CONTRIBUTING.md), [Security](SECURITY.md) and the
   [Changelog](CHANGELOG.md)
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. Read
+[CONTRIBUTING.md](CONTRIBUTING.md) first: setup, `make check` and the
+rules for changes.
 
 ## License
 

@@ -5,5 +5,8 @@
   "author": {
     "name": "specone authors"
   },
-  "license": "MIT"
+  "homepage": "https://github.com/visieai/specone",
+  "repository": "https://github.com/visieai/specone",
+  "license": "MIT",
+  "keywords": ["spec-driven", "acceptance-criteria", "tdd", "code-review", "specs"]
 }

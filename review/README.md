@@ -220,7 +220,7 @@ What to know:
   as the same account, so its comments could carry fake specone markers.
   If other workflows post comments, give specone-review a GitHub App token.
 - **Self-hosted runners:** hardening them is your job; follow GitHub's
-  [security hardening guide for self-hosted runners](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners).
+  [security hardening guide for self-hosted runners][gh-runners].
 - The example files use `visieai/specone/review@RELEASE_SHA`: replace it
   with `v0.24.0` or that release's full commit SHA.
 
@@ -244,4 +244,8 @@ another build. The evaluation suite is described in
 - [`ARCHITECTURE.md`](ARCHITECTURE.md): module map and interfaces
 - [`docs/decisions/review/`](../docs/decisions/review/): the Action's own decision record
 - `specs/features/` (repo root): its specs, app `action`
-- [`docs/research/review-product-research.md`](../docs/research/review-product-research.md): the research behind the Action
+- [`docs/research/review-product-research.md`][research]: the research
+  behind the Action
+
+[research]: ../docs/research/review-product-research.md
+[gh-runners]: https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners
