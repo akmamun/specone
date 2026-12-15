@@ -950,7 +950,8 @@ def claude_md_file(
     except UnicodeDecodeError:
         return skip, _claude_md_warning(rel, "it is not UTF-8")
     except OSError as error:
-        return skip, _claude_md_warning(rel, f"it cannot be read ({error})")
+        reason = error.strerror or "an OS error"
+        return skip, _claude_md_warning(rel, f"it cannot be read ({reason})")
     new = _with_rule(text, rule)
     if new is None:
         return skip, _claude_md_warning(
