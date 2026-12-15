@@ -437,6 +437,19 @@ def knowledge_mode(flag: str | None, config: Mapping[str, Any]) -> str:
     return value if value in KNOWLEDGE_MODES else DEFAULT_KNOWLEDGE_MODE
 
 
+def rule_enabled(config: Mapping[str, Any]) -> bool:
+    """Tells whether init plans the CLAUDE.md rule block (INIT-NUDGE-AC03).
+
+    Args:
+        config: The existing config (empty when there is none).
+
+    Returns:
+        False only when `[init] rule` is the TOML boolean false.
+    """
+    table = config.get("init")
+    return not (isinstance(table, dict) and table.get("rule") is False)
+
+
 def _invalid_mode(flag: str | None, config: Mapping[str, Any]) -> dict[str, Any] | None:
     """Warns when the config's `[knowledge] mode` is not a known value.
 
@@ -1304,9 +1317,16 @@ def _next_lines(apps: Sequence[AppStack], plan: InitPlan, root: Path) -> list[st
 
 
 def _report(
-    plan: InitPlan, dry_run: bool, apps: Sequence[AppStack] = (), root: Path = Path()
+    plan: InitPlan,
+    dry_run: bool,
+    apps: Sequence[AppStack] = (),
+    root: Path = Path(),
+    rule_off: bool = False,
 ) -> str:
-    """Builds the text report: paths, facts, warnings, AGENTS.md, next steps."""
+    """Builds the text report: paths, facts, warnings, AGENTS.md, next steps.
+
+    `rule_off` adds the line saying `[init] rule = false` (INIT-NUDGE-AC03).
+    """
     words = {"create": "created", "skip": "skipped", "update": "updated"}
     lines = []
     if dry_run:
@@ -1314,6 +1334,8 @@ def _report(
         lines.append("dry run: nothing is written")
     lines += [f"{words[f.action]} {f.path}" for f in plan.files]
     lines += tools.report_lines(plan.tools, dry_run)
+    if rule_off:
+        lines.append("rule: off ([init] rule = false)")
     lines += _app_lines(apps, plan)
     for w in plan.warnings:
         hint = WARNING_HINTS.get(w["code"])
@@ -1480,10 +1502,11 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             plan, files=(*plan.files, settings), warnings=(*plan.warnings, *extra_warnings)
         )
     # INIT-NUDGE-AC01: the rule block, with the tools line as it stands after this run.
+    # INIT-NUDGE-AC03: only `[init] rule = false` turns the block off.
+    rule_on = rule_enabled(project.config)
+    claude_code = settings is not None or plan.launcher.mode == "plugin"
     skills = rule_uses_skills(root, record if record is not None else recorded)
-    claude_md, claude_md_warning = claude_md_file(
-        root, settings is not None or plan.launcher.mode == "plugin", skills
-    )
+    claude_md, claude_md_warning = claude_md_file(root, rule_on and claude_code, skills)
     if claude_md is not None:
         md_warnings = (claude_md_warning,) if claude_md_warning else ()
         plan = dataclasses.replace(
@@ -1518,6 +1541,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             for app in detection.apps
         ],
         "knowledge_mode": plan.knowledge_mode,
+        "rule": "on" if rule_on else "off",
         "modules": [module.to_dict() for module in plan.modules],
         "created": paths("create"),
         "skipped": paths("skip"),
@@ -1533,4 +1557,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         "tools": [item.to_dict() for item in plan.tools],
         "knowledge_templates": knowledge_templates(root, detection.apps, plan),
     }
-    return Result(SCHEMA, data, 0, _report(plan, bool(args.dry_run), detection.apps, root))
+    report = _report(
+        plan, bool(args.dry_run), detection.apps, root, rule_off=claude_code and not rule_on
+    )
+    return Result(SCHEMA, data, 0, report)

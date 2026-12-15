@@ -61,7 +61,7 @@ None.
 ### Phase 4: turning it off
 
 - [x] 4.1 Write failing tests for INIT-NUDGE-AC03: no write, no list entry, no warning, `rule` field, report line also with `--dry-run`, non-boolean values count as on; reuse: `InitTestCase.init_ok` (plugin/cli/tests/test_init.py:249) (covers: INIT-NUDGE-AC03)
-- [ ] 4.2 Read `[init] rule`, add `rule` to the payload and the schema, print the off line in `_report`; reuse: table read as in `knowledge_mode` (plugin/cli/src/specone/init.py:423) (covers: INIT-NUDGE-AC03)
+- [x] 4.2 Read `[init] rule`, add `rule` to the payload and the schema, print the off line in `_report`; reuse: table read as in `knowledge_mode` (plugin/cli/src/specone/init.py:423) (covers: INIT-NUDGE-AC03)
 
 ### Phase 5: docs
 
