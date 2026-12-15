@@ -17,6 +17,7 @@ import re
 import shlex
 import shutil
 import stat
+import tempfile
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -882,8 +883,9 @@ def _rule_line(skills: bool) -> str:
 def _with_rule(text: str, rule: str) -> str | None:
     """Puts the rule block in `text` (INIT-NUDGE-AC01).
 
-    Markers match after trailing whitespace is stripped; existing line ends are
-    kept and added lines end with a bare line feed.
+    Lines are split on line feeds only. Markers match after trailing whitespace is
+    stripped; existing line ends are kept and added lines end with a bare line
+    feed. On replace the text ends with exactly one line end.
 
     Args:
         text: The current file text.
@@ -894,7 +896,10 @@ def _with_rule(text: str, rule: str) -> str | None:
         None when the marker lines are unpaired, repeated or out of order.
     """
     block = f"{RULE_OPEN}\n{rule}\n{RULE_CLOSE}\n"
-    lines = text.splitlines(keepends=True)
+    lines = [f"{line}\n" for line in text.split("\n")]
+    lines[-1] = lines[-1][:-1]
+    if not lines[-1]:
+        lines.pop()
     marks = [(at, line.rstrip()) for at, line in enumerate(lines)]
     marks = [(at, mark) for at, mark in marks if mark in (RULE_OPEN, RULE_CLOSE)]
     if not marks:
@@ -908,7 +913,8 @@ def _with_rule(text: str, rule: str) -> str | None:
     if [line.rstrip("\r\n") for line in lines[start + 1 : stop]] == [rule]:
         return text
     new = "".join([*lines[: start + 1], f"{rule}\n", *lines[stop:]])
-    return new if new.endswith("\n") else f"{new}\n"
+    body = new.rstrip("\r\n")
+    return f"{body}\r\n" if new[len(body) :].startswith("\r\n") else f"{body}\n"
 
 
 def claude_md_file(
@@ -946,6 +952,8 @@ def claude_md_file(
     if why is not None:
         return skip, _claude_md_warning(rel, why)
     try:
+        if os.lstat(path).st_size > MAX_TEXT_BYTES:
+            return skip, _claude_md_warning(rel, f"it is larger than {MAX_TEXT_BYTES} bytes")
         text = read_text_bounded(path)
     except UnicodeDecodeError:
         return skip, _claude_md_warning(rel, "it is not UTF-8")
@@ -979,6 +987,51 @@ def _claude_md_unsafe(root: Path, path: Path) -> str | None:
         return "it resolves outside the project root"
     if not is_regular_file(path):
         return "it is not a regular file"
+    return None
+
+
+def write_claude_md(root: Path, item: PlannedFile) -> str | None:
+    """Writes the planned `CLAUDE.md` after checking it again (INIT-NUDGE-AC04).
+
+    A new file is made with O_CREAT|O_EXCL|O_NOFOLLOW, so nothing that appeared
+    since the plan is followed or overwritten. An existing file must still be a
+    regular, non-symlink file inside the root; it is replaced through a temp
+    file in the same folder.
+
+    Args:
+        root: The project root.
+        item: The planned `create` or `update` entry.
+
+    Returns:
+        None when written, else why the file was left as it is.
+    """
+    path = root / item.path
+    data = (item.content or "").encode("utf-8")
+    if item.action == "create":
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+        try:
+            fd = os.open(path, flags, 0o644)
+        except FileExistsError:
+            return "it appeared while init was running"
+        except OSError as error:
+            return f"it cannot be written ({error.strerror or 'an OS error'})"
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+        return None
+    why = _claude_md_unsafe(root, path)
+    if why is not None:
+        return why
+    temp: str | None = None
+    try:
+        fd, temp = tempfile.mkstemp(dir=path.parent, prefix=".CLAUDE.md.", suffix=".tmp")
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+        os.chmod(temp, stat.S_IMODE(os.lstat(path).st_mode))
+        os.replace(temp, path)
+    except OSError as error:
+        if temp is not None:
+            Path(temp).unlink(missing_ok=True)
+        return f"it cannot be written ({error.strerror or 'an OS error'})"
     return None
 
 
@@ -1504,14 +1557,20 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     claude_code = settings is not None or plan.launcher.mode == "plugin"
     skills = rule_uses_skills(root, record if record is not None else recorded)
     claude_md, claude_md_warning = claude_md_file(root, rule_on and claude_code, skills)
+    if not args.dry_run:
+        apply_plan(root, plan)
+        # INIT-NUDGE-AC04: CLAUDE.md is checked again when it is written.
+        if claude_md is not None and claude_md.action != "skip":
+            why = write_claude_md(root, claude_md)
+            if why is not None:
+                claude_md = PlannedFile(claude_md.path, "skip", None, None)
+                claude_md_warning = _claude_md_warning(claude_md.path, why)
+        items = tools.apply_tools(root, items)
     if claude_md is not None:
         md_warnings = (claude_md_warning,) if claude_md_warning else ()
         plan = dataclasses.replace(
             plan, files=(*plan.files, claude_md), warnings=(*plan.warnings, *md_warnings)
         )
-    if not args.dry_run:
-        apply_plan(root, plan)
-        items = tools.apply_tools(root, items)
     migrated, unreadable = _migrate_old_names(root, write=not args.dry_run)
     plan = dataclasses.replace(plan, warnings=(*plan.warnings, *unreadable))
     if names:
