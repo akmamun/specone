@@ -1,10 +1,7 @@
 """Documentation checks for CODEX-SPEC-WORKFLOW."""
 
-from __future__ import annotations
-
 import unittest
 from pathlib import Path
-
 
 REPO = Path(__file__).resolve().parents[3]
 INSTALL_DOCS = REPO / "docs" / "install.md"

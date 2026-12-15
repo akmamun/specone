@@ -583,12 +583,8 @@ class SkillTextCodexWorkflowAC02Test(unittest.TestCase):
     def test_CODEX_SPEC_WORKFLOW_AC02_skill_metadata_names_native_entry_points(self) -> None:
         # CODEX-SPEC-WORKFLOW-AC02: idea and ID discovery plus each tool's native
         # skill name and argument hint are present in both distributed forms.
-        source_fields, _source_metadata = skill_fields(
-            SKILL.read_text(encoding="utf-8")
-        )
-        portable_fields, _portable_metadata = skill_fields(
-            PORTABLE.read_text(encoding="utf-8")
-        )
+        source_fields, _source_metadata = skill_fields(SKILL.read_text(encoding="utf-8"))
+        portable_fields, _portable_metadata = skill_fields(PORTABLE.read_text(encoding="utf-8"))
 
         for fields, name in (
             (source_fields, "spec"),
@@ -602,7 +598,6 @@ class SkillTextCodexWorkflowAC02Test(unittest.TestCase):
                     fields["argument-hint"],
                     "<idea> | <SPEC-ID> | brainstorm: <idea>",
                 )
-
 
     def test_SKILL_SPEC_AC05_limits_named_from_config(self) -> None:
         # SKILL-SPEC-AC05: all four [quick] and three [size] limits are named as

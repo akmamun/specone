@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CODEX-SPEC-WORKFLOW",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -57,6 +57,102 @@
       "started_at": "2026-12-15T13:17:03Z",
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 108 modules, 3420 tests, 10 workers\n",
       "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "c140ed43745396d64e7f4a0549a5727554eca125",
+      "dirty": false,
+      "duration_s": 155.492,
+      "started_at": "2026-12-15T13:25:19Z",
+      "output_tail": "fore merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 17 warning(s) in 112 spec(s)\nmake: *** [check] Error 1\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. lint",
+      "command_sha256": "41838de40b5bc5c42daf39c43d20ae1161b19270223f1cb7b8d3be98d464cfed",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "c140ed43745396d64e7f4a0549a5727554eca125",
+      "dirty": false,
+      "duration_s": 0.128,
+      "started_at": "2026-12-15T14:33:55Z",
+      "output_tail": "<project>/.venv/bin/ruff check plugin/cli review\nI001 [*] Import block is un-sorted or un-formatted\n --> plugin/cli/tests/test_codex_spec_workflow.py:3:1\n  |\n1 |   \"\"\"Documentation checks for CODEX-SPEC-WORKFLOW.\"\"\"\n2 |\n3 | / from __future__ import annotations\n4 | |\n5 | | import unittest\n6 | | from pathlib import Path\n  | |________________________^\nhelp: Organize imports\n  |\n7 |\n  -\n8 | REPO = Path(__file__).resolve().parents[3]\n  |\n\nFound 1 error.\n[*] 1 fixable with `--fix`.\nmake: *** [lint] Error 1\n",
+      "move_index": 10,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. lint",
+      "command_sha256": "41838de40b5bc5c42daf39c43d20ae1161b19270223f1cb7b8d3be98d464cfed",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "c140ed43745396d64e7f4a0549a5727554eca125",
+      "dirty": true,
+      "duration_s": 0.133,
+      "started_at": "2026-12-15T14:34:19Z",
+      "output_tail": "<project>/.venv/bin/ruff check plugin/cli review\nI001 [*] Import block is un-sorted or un-formatted\n --> plugin/cli/tests/test_codex_spec_workflow.py:3:1\n  |\n1 |   \"\"\"Documentation checks for CODEX-SPEC-WORKFLOW.\"\"\"\n2 |\n3 | / from pathlib import Path\n4 | | import unittest\n  | |_______________^\nhelp: Organize imports\n  |\n2 |\n  - from pathlib import Path\n3 | import unittest\n  -\n4 + from pathlib import Path\n5 |\n  |\n\nFound 1 error.\n[*] 1 fixable with `--fix`.\nmake: *** [lint] Error 1\n",
+      "move_index": 10,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. lint",
+      "command_sha256": "41838de40b5bc5c42daf39c43d20ae1161b19270223f1cb7b8d3be98d464cfed",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "c140ed43745396d64e7f4a0549a5727554eca125",
+      "dirty": true,
+      "duration_s": 0.039,
+      "started_at": "2026-12-15T14:34:26Z",
+      "output_tail": "<project>/.venv/bin/ruff check plugin/cli review\nI001 [*] Import block is un-sorted or un-formatted\n --> plugin/cli/tests/test_codex_spec_workflow.py:3:1\n  |\n1 |   \"\"\"Documentation checks for CODEX-SPEC-WORKFLOW.\"\"\"\n2 |\n3 | / import unittest\n4 | | from pathlib import Path\n  | |________________________^\nhelp: Organize imports\n  |\n5 |\n  -\n6 | REPO = Path(__file__).resolve().parents[3]\n  |\n\nFound 1 error.\n[*] 1 fixable with `--fix`.\nmake: *** [lint] Error 1\n",
+      "move_index": 10,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. lint",
+      "command_sha256": "41838de40b5bc5c42daf39c43d20ae1161b19270223f1cb7b8d3be98d464cfed",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "c140ed43745396d64e7f4a0549a5727554eca125",
+      "dirty": true,
+      "duration_s": 0.076,
+      "started_at": "2026-12-15T14:34:43Z",
+      "output_tail": "<project>/.venv/bin/ruff check plugin/cli review\nAll checks passed!\n<project>/.venv/bin/ruff format --check plugin/cli review\nunformatted: File would be reformatted\n   --> plugin/cli/tests/test_skill_spec.py:586:56\n    |\n585 |         # skill name and argument hint are present in both distributed forms.\n    -         source_fields, _source_metadata = skill_fields(\n    -             SKILL.read_text(encoding=\"utf-8\")\n    -         )\n    -         portable_fields, _portable_metadata = skill_fields(\n    -             PORTABLE.read_text(encoding=\"utf-8\")\n    -         )\n586 +         source_fields, _source_metadata = skill_fields(SKILL.read_text(encoding=\"utf-8\"))\n587 +         portable_fields, _portable_metadata = skill_fields(PORTABLE.read_text(encoding=\"utf-8\"))\n588 |\n--------------------------------------------------------------------------------\n600 |                 )\n    -\n601 |\n    |\n\n1 file would be reformatted, 269 files already formatted\nmake: *** [lint] Error 1\n",
+      "move_index": 10,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. lint",
+      "command_sha256": "41838de40b5bc5c42daf39c43d20ae1161b19270223f1cb7b8d3be98d464cfed",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c140ed43745396d64e7f4a0549a5727554eca125",
+      "dirty": true,
+      "duration_s": 0.13,
+      "started_at": "2026-12-15T14:34:51Z",
+      "output_tail": "<project>/.venv/bin/ruff check plugin/cli review\nAll checks passed!\n<project>/.venv/bin/ruff format --check plugin/cli review\n270 files already formatted\n<project>/.venv/bin/ruff check --config plugin/cli/pyproject.toml scripts\nAll checks passed!\n<project>/.venv/bin/ruff format --check --config plugin/cli/pyproject.toml scripts\n7 files already formatted\n<project>/.venv/bin/ruff check --select E,F --config plugin/cli/pyproject.toml --extend-exclude evals/seeds,evals/mass/fixtures evals\nAll checks passed!\n<project>/.venv/bin/ruff format --check --config plugin/cli/pyproject.toml --extend-exclude evals/seeds,evals/mass/fixtures evals\n186 files already formatted\n",
+      "move_index": 10,
       "collection_error": false
     }
   ],
@@ -132,6 +228,24 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-15T13:25:02Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-15T13:54:12Z",
+      "by": "specone",
+      "note": "verify failed: check",
+      "rework": true,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -140,5 +254,9 @@
     "CODEX-SPEC-WORKFLOW-AC03": "058e88067ac1070ba20673df3ba6e84ccbefc27657bdb248d468d8d653301ed7",
     "CODEX-SPEC-WORKFLOW-AC04": "df40db351f1df59e5e1304c2c83e97d8692f1c3c4623dc0e608f2f7d951e7963"
   },
-  "branch_base": "1d6f4af6b49fa9410b29add212457423961a1444"
+  "branch_base": "1d6f4af6b49fa9410b29add212457423961a1444",
+  "last_review": {
+    "commit": "c140ed43745396d64e7f4a0549a5727554eca125",
+    "at": "2026-12-15T13:24:59Z"
+  }
 }
