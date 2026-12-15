@@ -9,11 +9,17 @@ copies are compared as they are.
 
 from __future__ import annotations
 
+import contextlib
+import errno
 import json
 import os
+import stat
+import tempfile
 import unittest
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 from tests.support import POSIX_ONLY, copy_fixture, run_cli
 from tests.test_init import (
@@ -631,6 +637,157 @@ class UnsafeClaudeMdTests(InitTestCase):
             self.assert_left_alone(root, DOT_CLAUDE_MD, "marker")
             self.assertEqual((root / DOT_CLAUDE_MD).read_bytes(), existing)
             self.assertFalse((root / CLAUDE_MD).exists())
+
+    # Races and write errors after the plan (write_claude_md, INIT-NUDGE-AC04).
+
+    @contextlib.contextmanager
+    def after_plan(self, change: Callable[[], None]) -> Iterator[None]:
+        """Runs `change` right after `apply_plan`, before CLAUDE.md is written."""
+        module = init_module()
+        original = module.apply_plan
+
+        def wrapper(root: Path, plan: Any) -> None:
+            original(root, plan)
+            change()
+
+        with mock.patch.object(module, "apply_plan", wrapper):
+            yield
+
+    def assert_no_temp(self, folder: Path) -> None:
+        """No `.CLAUDE.md.*` temp file is left in `folder`."""
+        left = [p.name for p in folder.iterdir() if p.name.startswith(".CLAUDE.md.")]
+        self.assertEqual(left, [], "a temp file was left behind")
+
+    def test_INIT_NUDGE_AC04_create_file_appeared_after_plan_left_alone(self) -> None:
+        # INIT-NUDGE-AC04: a CLAUDE.md that appears between the plan and the write
+        # is not overwritten.
+        theirs = b"# Theirs\n"
+        with temp_dir() as tmp:
+            root = write_files(tmp / "proj", GIVEN)
+            with self.after_plan(lambda: (root / CLAUDE_MD).write_bytes(theirs)):
+                self.assert_left_alone(root, CLAUDE_MD, "appeared")
+            self.assertEqual((root / CLAUDE_MD).read_bytes(), theirs)
+
+    def test_INIT_NUDGE_AC04_create_open_denied_left_alone(self) -> None:
+        # INIT-NUDGE-AC04: when CLAUDE.md cannot be created (permission denied),
+        # nothing is created and the warning says it cannot be written.
+        real_open = os.open
+
+        def fake_open(path: Any, flags: int, *args: Any, **kwargs: Any) -> int:
+            if os.path.basename(os.fspath(path)) == CLAUDE_MD:
+                raise PermissionError(errno.EACCES, "Permission denied")
+            return real_open(path, flags, *args, **kwargs)
+
+        with temp_dir() as tmp:
+            root = write_files(tmp / "proj", GIVEN)
+            with mock.patch("os.open", fake_open):
+                self.assert_left_alone(root, CLAUDE_MD, "cannot be written")
+            self.assertFalse(os.path.lexists(root / CLAUDE_MD))
+
+    def test_INIT_NUDGE_AC04_create_write_error_left_alone(self) -> None:
+        # INIT-NUDGE-AC04: a write error while filling a new CLAUDE.md (disk full)
+        # gives a skip with a warning, not a traceback, and leaves no half file.
+        real_open = os.open
+        real_fdopen = os.fdopen
+        ours: set[int] = set()
+
+        class FailingHandle:
+            def __init__(self, handle: Any) -> None:
+                self.handle = handle
+
+            def __enter__(self) -> FailingHandle:
+                return self
+
+            def __exit__(self, *exc: object) -> None:
+                self.handle.close()
+
+            def write(self, data: bytes) -> int:
+                raise OSError(errno.ENOSPC, "No space left on device")
+
+            def close(self) -> None:
+                self.handle.close()
+
+        def fake_open(path: Any, flags: int, *args: Any, **kwargs: Any) -> int:
+            fd = real_open(path, flags, *args, **kwargs)
+            if os.path.basename(os.fspath(path)) == CLAUDE_MD:
+                ours.add(fd)
+            return fd
+
+        def fake_fdopen(fd: int, *args: Any, **kwargs: Any) -> Any:
+            handle = real_fdopen(fd, *args, **kwargs)
+            return FailingHandle(handle) if fd in ours else handle
+
+        with temp_dir() as tmp:
+            root = write_files(tmp / "proj", GIVEN)
+            with mock.patch("os.open", fake_open), mock.patch("os.fdopen", fake_fdopen):
+                self.assert_left_alone(root, CLAUDE_MD, "cannot be written")
+            self.assertTrue(ours, "the test did not reach the CLAUDE.md write")
+            self.assertFalse(os.path.lexists(root / CLAUDE_MD), "a half-written file was left")
+
+    @POSIX_ONLY  # symlinks
+    def test_INIT_NUDGE_AC04_update_became_symlink_after_plan_left_alone(self) -> None:
+        # INIT-NUDGE-AC04: a CLAUDE.md swapped for a symlink after the plan is not
+        # followed or replaced; the symlink and its target stay as they are.
+        target = b"# Target\n"
+
+        def swap() -> None:
+            (root / CLAUDE_MD).unlink()
+            (root / CLAUDE_MD).symlink_to(root / "real.md")
+
+        with temp_dir() as tmp:
+            root = write_files(tmp / "proj", {**GIVEN, CLAUDE_MD: "# Mine\n", "real.md": target})
+            with self.after_plan(swap):
+                self.assert_left_alone(root, CLAUDE_MD, "symlink")
+            self.assertTrue((root / CLAUDE_MD).is_symlink())
+            self.assertEqual(os.readlink(root / CLAUDE_MD), str(root / "real.md"))
+            self.assertEqual((root / "real.md").read_bytes(), target)
+
+    def test_INIT_NUDGE_AC04_update_temp_or_replace_error_left_alone(self) -> None:
+        # INIT-NUDGE-AC04: when the temp file cannot be made or the rename fails,
+        # the original bytes stay and no temp file is left in the folder.
+        existing = b"# Mine\n"
+        real_mkstemp = tempfile.mkstemp
+        real_replace = os.replace
+
+        def fake_mkstemp(*args: Any, **kwargs: Any) -> tuple[int, str]:
+            if str(kwargs.get("prefix", "")).startswith(".CLAUDE.md"):
+                raise OSError(errno.EACCES, "Permission denied")
+            return real_mkstemp(*args, **kwargs)
+
+        def fake_replace(src: Any, dst: Any, *args: Any, **kwargs: Any) -> None:
+            if os.path.basename(os.fspath(dst)) == CLAUDE_MD:
+                raise OSError(errno.EXDEV, "Cross-device link")
+            real_replace(src, dst, *args, **kwargs)
+
+        cases = {
+            "mkstemp": mock.patch("tempfile.mkstemp", fake_mkstemp),
+            "replace": mock.patch("os.replace", fake_replace),
+        }
+        for name, patcher in cases.items():
+            with self.subTest(case=name), temp_dir() as tmp:
+                root = write_files(tmp / "proj", {**GIVEN, CLAUDE_MD: existing})
+                with patcher:
+                    self.assert_left_alone(root, CLAUDE_MD, "cannot be written")
+                self.assertEqual((root / CLAUDE_MD).read_bytes(), existing)
+                self.assert_no_temp(root)
+
+    @POSIX_ONLY  # file modes
+    def test_INIT_NUDGE_AC04_update_read_only_left_alone(self) -> None:
+        # INIT-NUDGE-AC04: a read-only CLAUDE.md (mode 0444) cannot be written, so
+        # it is left as it is; the rename must not replace it.
+        if hasattr(os, "geteuid") and os.geteuid() == 0:
+            self.skipTest("root can write a mode 0444 file")
+        existing = b"# Mine\n"
+        with temp_dir() as tmp:
+            root = write_files(tmp / "proj", {**GIVEN, CLAUDE_MD: existing})
+            (root / CLAUDE_MD).chmod(0o444)
+            try:
+                self.assert_left_alone(root, CLAUDE_MD, "cannot be written")
+                self.assertEqual((root / CLAUDE_MD).read_bytes(), existing)
+                self.assertEqual(stat.S_IMODE((root / CLAUDE_MD).stat().st_mode), 0o444)
+                self.assert_no_temp(root)
+            finally:
+                (root / CLAUDE_MD).chmod(0o644)
 
 
 RULE_OFF = "[init]\nrule = false\n"

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INIT-NUDGE",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -180,6 +180,15 @@
       "by": "specone",
       "note": "green",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-15T04:48:19Z",
+      "by": "specone",
+      "note": "review fixes: write_claude_md failure-path tests, create write error, read-only file",
+      "rework": true,
       "forced": false
     }
   ],
