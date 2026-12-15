@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "STACK-DRIFT",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -241,6 +241,15 @@
       "note": "review fixes: quote per item (no list cut), one shell-safe name helper, skill test binding",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T08:11:52Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -250,7 +259,7 @@
   },
   "branch_base": "b967816969d098d2e06168fd6ed42eb04009c3b4",
   "last_review": {
-    "commit": "d55c182e9615de938fe822e1ad6464d2baeb8212",
-    "at": "2026-12-15T08:00:49Z"
+    "commit": "527fe43d556d853cb119ba5851cf15b6a52af7dc",
+    "at": "2026-12-15T08:12:45Z"
   }
 }
