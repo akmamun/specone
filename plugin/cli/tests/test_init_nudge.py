@@ -641,7 +641,7 @@ class UnsafeClaudeMdTests(InitTestCase):
     # Races and write errors after the plan (write_claude_md, INIT-NUDGE-AC04).
 
     @contextlib.contextmanager
-    def after_plan(self, change: Callable[[], None]) -> Iterator[None]:
+    def after_plan(self, change: Callable[[], object]) -> Iterator[None]:
         """Runs `change` right after `apply_plan`, before CLAUDE.md is written."""
         module = init_module()
         original = module.apply_plan
@@ -759,7 +759,7 @@ class UnsafeClaudeMdTests(InitTestCase):
                 raise OSError(errno.EXDEV, "Cross-device link")
             real_replace(src, dst, *args, **kwargs)
 
-        cases = {
+        cases: dict[str, Any] = {
             "mkstemp": mock.patch("tempfile.mkstemp", fake_mkstemp),
             "replace": mock.patch("os.replace", fake_replace),
         }
