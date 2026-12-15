@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INIT-NUDGE",
-  "state": "approved",
+  "state": "planned",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -71,11 +71,21 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-15T00:52:35Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
     "INIT-NUDGE-AC01": "88887b6b147c0f833a00119a4e55f768ea4c23bce78acabd35ace9c79ab8af24",
     "INIT-NUDGE-AC02": "777c84eb3e0b71735facd569f4c3fa4bc81656ee80a48e14420ba3719d474566",
     "INIT-NUDGE-AC03": "343f1936068f7e3fe7c492ae921f50bf7b4c492f7de862aa8e11febcfa29d2e5"
-  }
+  },
+  "branch_base": "efe0d17ba351f34acb0215f2a6812422fab6091d"
 }
