@@ -33,6 +33,7 @@ None.
 | `plugin/cli/src/specone/stack/apps.py` | `package_inits`, shared by `is_stdlib_package` and the drift check (owner approved 2026-12-15, task 1.3 review) | STACK-DRIFT-AC01 |
 | `plugin/cli/src/specone/validate.py` | `ReadCache.project_files`, the one shared file walk (owner approved 2026-12-15, task 1.3 review) | STACK-DRIFT-AC01 |
 | `plugin/cli/src/specone/knowledge.py` | use `ReadCache.project_files` (owner approved 2026-12-15, task 1.3 review) | STACK-DRIFT-AC01 |
+| `plugin/cli/src/specone/init.py` | imports `APP_NAME_RE` from validate.py (one shared safe-name rule; review fix) | STACK-DRIFT-AC05 |
 | `plugin/cli/tests/test_stack_drift.py` | New: tests for every AC | STACK-DRIFT-AC01, STACK-DRIFT-AC02, STACK-DRIFT-AC03, STACK-DRIFT-AC04, STACK-DRIFT-AC05, STACK-DRIFT-AC06, STACK-DRIFT-AC07 |
 | `plugin/cli/tests/test_stack.py` | new expectation where a confirmed stack.md is rewritten without `--confirmed` | STACK-DRIFT-AC06 |
 
@@ -87,3 +88,7 @@ None.
 
 - [x] 6.1 Add the History line to `specs/features/cli-stack/spec.md` (covers: STACK-DRIFT-AC05, STACK-DRIFT-AC06; reuse: History section (specs/features/stack-drift/spec.md:176))
 - [x] 6.2 Run `make check`; update the other pinned expectations it shows; run `specone validate` on this repo and report any `stack_new_app` to the owner (covers: STACK-DRIFT-AC01, STACK-DRIFT-AC02, STACK-DRIFT-AC03, STACK-DRIFT-AC04, STACK-DRIFT-AC05, STACK-DRIFT-AC06, STACK-DRIFT-AC07; reuse: app_check (plugin/cli/src/specone/context.py:348))
+
+## Auto-replans
+
+- plugin/cli/src/specone/init.py

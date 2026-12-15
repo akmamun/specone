@@ -36,6 +36,7 @@ from specone.stack.files import ReadError, list_files, read_text
 from specone.stack.model import AppStack, Detection
 from specone.stack.stackmd import render_stack_deps_md, render_stack_md, today
 from specone.upgrade import migrate
+from specone.validate import APP_NAME_RE
 
 SCHEMA = "specone.init/1"
 TEMPLATES = Path(__file__).parent / "templates"
@@ -73,7 +74,6 @@ COMMON_FILES = (
     "lessons.md",
     "patterns.md",
 )
-APP_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 KNOWLEDGE_MODES = ("common", "apps")
 DEFAULT_KNOWLEDGE_MODE = "common"
 MODE_RE = re.compile(r'^MODE = (".*")$', re.MULTILINE)

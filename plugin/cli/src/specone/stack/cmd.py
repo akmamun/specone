@@ -6,7 +6,6 @@ import argparse
 import itertools
 import json
 import re
-import shlex
 import tomllib
 from typing import Any
 
@@ -37,7 +36,7 @@ from specone.stack.stackmd import (
     today,
 )
 from specone.state import write_text_atomic
-from specone.validate import CheckContext, Issue, quote, register_check
+from specone.validate import APP_NAME_RE, CheckContext, Issue, escape, register_check, shell_arg
 
 SCHEMA = "specone.stack/1"
 CONFIG_PATH = CONFIG_FILE.as_posix()
@@ -277,7 +276,7 @@ def _with_new_apps(
     them; no other line changes. A name is the `find_apps` name, else the
     path with `/` turned into `-`, else that with `-2`, `-3`, ...; never one
     already in `[[apps]]` or given to another new app. A name that is no
-    `init.APP_NAME_RE` name is not used; a path that gives none is slugged
+    `validate.APP_NAME_RE` name is not used; a path that gives none is slugged
     (review F21, CWE-78).
 
     Args:
@@ -293,7 +292,7 @@ def _with_new_apps(
         SpeconeError: When the new text does not parse as TOML or does not
             list every old and new app exactly once; nothing is written (exit 1).
     """
-    from specone.init import APP_NAME_RE, app_block  # init imports the stack package
+    from specone.init import app_block  # init imports the stack package
 
     taken = {ref.name for ref in refs}
     added: list[AppStack] = []
@@ -527,9 +526,9 @@ def _stack_drift_check(ctx: CheckContext) -> list[Issue]:
                 "warning",
                 "stack_new_app",
                 None,
-                quote(manifest),
+                escape(manifest),
                 None,
-                f"{quote(ref.path)} is an app folder ({', '.join(languages)}) "
+                f"{escape(ref.path)} is an app folder ({', '.join(languages)}) "
                 f"that {CONFIG_PATH} does not cover",
                 NEW_APP_HINT,
             )
@@ -562,30 +561,22 @@ def _stack_changed(project: Project, files: frozenset[str]) -> list[Issue]:
         changes = stack_drift(text, detect_app(project.root, ref, files))
         if not changes:
             continue
-        values = quote(
-            "; ".join(
-                f"{c.name} {c.old or '-'} in stack.md, {c.new or '-'} detected" for c in changes
-            )
+        values = "; ".join(
+            f"{escape(c.name)} {escape(c.old or '-')} in stack.md, {escape(c.new or '-')} detected"
+            for c in changes
         )
         issues.append(
             Issue(
                 "warning",
                 "stack_changed",
                 None,
-                quote(stack_file),
+                escape(stack_file),
                 None,
-                f"the stack of {quote(ref.name)} changed: {values}",
-                f"specone stack detect --app {_shell_arg(ref.name)} --write",
+                f"the stack of {escape(ref.name)} changed: {values}",
+                f"specone stack detect --app {shell_arg(ref.name)} --write",
             )
         )
     return issues
-
-
-def _shell_arg(name: str) -> str:
-    """Returns an app name fit for a suggested command (review F21, CWE-78)."""
-    from specone.init import APP_NAME_RE  # init imports the stack package
-
-    return name if APP_NAME_RE.match(name) else quote(shlex.quote(name))
 
 
 def _first_manifest(ref: AppRef, files: frozenset[str]) -> tuple[str, list[str]]:

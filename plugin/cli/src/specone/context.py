@@ -9,7 +9,6 @@ from __future__ import annotations
 import argparse
 import os
 import re
-import shlex
 from collections.abc import Iterable, Mapping
 from pathlib import Path, PurePosixPath
 from typing import Any, TypeGuard, cast
@@ -56,7 +55,7 @@ from specone.trace import (
     scan_tests,
 )
 from specone.upgrade import migrate
-from specone.validate import quote
+from specone.validate import escape, shell_arg
 from specone.workflow import (
     DIRTY_OTHER_TREE,
     DIRTY_UNKNOWN,
@@ -942,13 +941,11 @@ def next_for_project(project: Project) -> dict[str, Any]:
     unconfirmed = _unconfirmed_stacks(project)
     if unconfirmed:  # NEXT-ONE-STEP-AC01: one step, before any feature
         # STACK-DRIFT review F21, F22: a safe app name in the command, no raw control characters.
-        name = unconfirmed[0]
-        safe = name if _SAFE_ARG_RE.match(name) else quote(shlex.quote(name))
-        app = f" --app {safe}" if len(unconfirmed) == 1 else ""
+        app = f" --app {shell_arg(unconfirmed[0])}" if len(unconfirmed) == 1 else ""
         return _step(
             None,
             "init",
-            f"review stack.md of {quote(', '.join(unconfirmed))}, then confirm it",
+            f"review stack.md of {', '.join(escape(n) for n in unconfirmed)}, then confirm it",
             skill_ref(project, "init"),
             f"specone stack detect{app} --write --confirmed",
         )
@@ -964,7 +961,7 @@ def next_for_project(project: Project) -> dict[str, Any]:
             None,
             "init",
             f"new app folders without an [[apps]] entry: "
-            f"{quote(', '.join(r.path for r in found))}; "
+            f"{', '.join(escape(r.path) for r in found)}; "
             "add them, then confirm each stack.md",
             skill_ref(project, "init"),
             "specone stack detect --write",
