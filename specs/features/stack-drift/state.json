@@ -28,7 +28,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2391802f34ab8b25b1ae699647c25e79d1a4a668",
+      "dirty": false,
+      "duration_s": 109.26,
+      "started_at": "2026-12-15T06:56:22Z",
+      "output_tail": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Lists differ: [] != ['.specone/knowledge/apps/core/stack.md', [34 chars].md']\n\nSecond list contains 2 additional elements.\nFirst extra element 0:\n'.specone/knowledge/apps/core/stack.md'\n\n- []\n+ ['.specone/knowledge/apps/core/stack.md',\n+  '.specone/knowledge/apps/web/stack.md'] : one stack_changed per app: []\n\n======================================================================\nFAIL: test_STACK_DRIFT_AC02_package_manager_differs (tests.test_stack_drift.StackChangedAC02Test.test_STACK_DRIFT_AC02_package_manager_differs)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_stack_drift.py\", line 404, in test_STACK_DRIFT_AC02_package_manager_differs\n    self.assertEqual(len(issues), 1, f\"one stack_changed for web: {issues}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : one stack_changed for web: []\n\n======================================================================\nFAIL: test_STACK_DRIFT_AC02_runtime_differs (tests.test_stack_drift.StackChangedAC02Test.test_STACK_DRIFT_AC02_runtime_differs)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_stack_drift.py\", line 388, in test_STACK_DRIFT_AC02_runtime_differs\n    self.assertEqual(len(issues), 1, f\"one stack_changed for core: {issues}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : one stack_changed for core: []\n\n======================================================================\nFAIL: test_STACK_DRIFT_AC02_value_on_one_side_shows_dash (tests.test_stack_drift.StackChangedAC02Test.test_STACK_DRIFT_AC02_value_on_one_side_shows_dash) (case='manager only detected')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_stack_drift.py\", line 457, in test_STACK_DRIFT_AC02_value_on_one_side_shows_dash\n    self.assertEqual(len(issues), 1, f\"{label}: one stack_changed: {issues}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : manager only detected: one stack_changed: []\n\n======================================================================\nFAIL: test_STACK_DRIFT_AC02_value_on_one_side_shows_dash (tests.test_stack_drift.StackChangedAC02Test.test_STACK_DRIFT_AC02_value_on_one_side_shows_dash) (case='manager only in stack.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_stack_drift.py\", line 457, in test_STACK_DRIFT_AC02_value_on_one_side_shows_dash\n    self.assertEqual(len(issues), 1, f\"{label}: one stack_changed: {issues}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : manager only in stack.md: one stack_changed: []\n\n======================================================================\nFAIL: test_STACK_DRIFT_AC02_value_on_one_side_shows_dash (tests.test_stack_drift.StackChangedAC02Test.test_STACK_DRIFT_AC02_value_on_one_side_shows_dash) (case='runtime only in stack.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_stack_drift.py\", line 457, in test_STACK_DRIFT_AC02_value_on_one_side_shows_dash\n    self.assertEqual(len(issues), 1, f\"{label}: one stack_changed: {issues}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : runtime only in stack.md: one stack_changed: []\n\n----------------------------------------------------------------------\nRan 45 tests in 2.601s\n\nFAILED (failures=58)\nFAILED: 1 of 106 modules failed (106 modules, 3387 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
