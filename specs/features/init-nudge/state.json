@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INIT-NUDGE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -222,6 +222,15 @@
       "note": "review fixes: write_claude_md failure-path tests, create write error, read-only file",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T05:01:07Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -231,7 +240,7 @@
   },
   "branch_base": "efe0d17ba351f34acb0215f2a6812422fab6091d",
   "last_review": {
-    "commit": "705e9a1c13e7668ffbcab555f0a8606a89dc4ccb",
-    "at": "2026-12-15T04:48:18Z"
+    "commit": "81a89471531aa1edcff07da3ca39d9816bd6d6d6",
+    "at": "2026-12-15T05:02:20Z"
   }
 }
