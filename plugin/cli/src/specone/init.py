@@ -28,7 +28,7 @@ from specone.command import Result, SpeconeError, Subparsers, UsageError, add_co
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.modules import Module, render_module, scan_modules
 from specone.project import DEFAULT_CONFIG, Project, load_config
-from specone.secrets import MAX_TEXT_BYTES, read_bounded, read_text_bounded
+from specone.secrets import MAX_TEXT_BYTES, is_regular_file, read_bounded, read_text_bounded
 from specone.stack.apps import AppRef
 from specone.stack.detect import apps_from_config, detect
 from specone.stack.files import ReadError, list_files, read_text
@@ -976,11 +976,7 @@ def _claude_md_unsafe(root: Path, path: Path) -> str | None:
         return "it is a symlink"
     if not path.resolve().is_relative_to(root.resolve()):
         return "it resolves outside the project root"
-    try:
-        mode = os.lstat(path).st_mode
-    except OSError as error:
-        return f"it cannot be checked ({error})"
-    if not stat.S_ISREG(mode):
+    if not is_regular_file(path):
         return "it is not a regular file"
     return None
 
