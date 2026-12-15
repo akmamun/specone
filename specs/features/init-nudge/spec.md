@@ -1,14 +1,14 @@
 ---
 id: INIT-NUDGE
 title: specone init adds a rule that points feature work to specone
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/init.py, plugin/cli/src/specone/templates/AGENTS.md, plugin/templates/AGENTS.md, docs/cli-json.md, docs/schemas/init-1.schema.json, docs/guide.md]
+code: [plugin/cli/src/specone/init.py, plugin/cli/src/specone/templates/AGENTS.md, plugin/templates/AGENTS.md, docs/cli-json.md, docs/schemas/init-1.schema.json, docs/guide.md, specs/features/cli-init/spec.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-INIT, INSTALL-ANY-TOOL]
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-15
 ---
 
 # specone init adds a rule that points feature work to specone
@@ -153,3 +153,4 @@ rule.
 - 2026-12-15: Spec sync: AC04 also covers the write-time re-check (a file
   that appeared during the run, is read-only, or cannot be written; security
   review) (owner: "change the spec"). Needs re-approval.
+- 2026-12-15: Done (full lane); change note changes/2026-12-15-init-nudge.md.
