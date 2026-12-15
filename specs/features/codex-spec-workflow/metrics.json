@@ -1,0 +1,38 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "CODEX-SPEC-WORKFLOW",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "Should the Codex equivalent be a `$specone-spec` skill that runs the workflow from a feature idea through the approval gate, with Codex project setup handled by `specone init`? Suggested: yes.",
+      "step": null,
+      "at": "2026-12-15T12:05:26Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "Testable: AC02 combines starting from an idea with resuming by spec ID, but does not state the observable result of either route. Specify those outcomes so each route can be checked.",
+      "step": null,
+      "at": "2026-12-15T12:06:55Z"
+    },
+    {
+      "kind": "question",
+      "value": "By prompt autofill, do you mean (1) an in-chat next-prompt hint like Claude Code's grey suggestion, or (2) make `$specone-spec` easier to discover and invoke in each tool's existing skill UI? Suggested: 2.",
+      "step": null,
+      "at": "2026-12-15T12:14:04Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "Testable: AC02 says the native interface can identify the skill, but does not define a result that a project test can verify. Specify the installed skill metadata that supports discovery.",
+      "step": null,
+      "at": "2026-12-15T12:16:15Z"
+    },
+    {
+      "kind": "question",
+      "value": "By \u201cspec 25,\u201d do you mean specone v0.25.0, and should this feature also update the plugin-distributed Claude `/specone:spec` skill alongside Codex and other skill-based tools? Suggested: yes.",
+      "step": null,
+      "at": "2026-12-15T12:21:48Z"
+    }
+  ],
+  "summary": null
+}

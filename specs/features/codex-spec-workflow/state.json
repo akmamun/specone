@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "id": "CODEX-SPEC-WORKFLOW",
+  "state": "planned",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-15T12:28:51Z",
+    "hash": "05b8981e6cdd7199c066b221a7a9465483761c55a051eb95d7592eb2b845260e",
+    "ac_hashes": {
+      "CODEX-SPEC-WORKFLOW-AC01": "ece82be0a706f274f74d957fd88a25129ada5e5e1fc9230c9176ed65602d1c36",
+      "CODEX-SPEC-WORKFLOW-AC02": "160cfe2c3366b13669a47c74411b950516becad113818d13ad918602a0a9c849",
+      "CODEX-SPEC-WORKFLOW-AC03": "058e88067ac1070ba20673df3ba6e84ccbefc27657bdb248d468d8d653301ed7",
+      "CODEX-SPEC-WORKFLOW-AC04": "df40db351f1df59e5e1304c2c83e97d8692f1c3c4623dc0e608f2f7d951e7963",
+      "CODEX-SPEC-WORKFLOW-AC05": "ccca73d07659e38ef49576a1b11893a1df2052bc517e92ca7da800f7e5fcc9f3"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-15T12:05:22Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-15T12:06:02Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-15T12:18:43Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "spec_review",
+      "at": "2026-12-15T12:26:53Z",
+      "by": "specone",
+      "note": "reopened",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-15T12:28:52Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-15T12:32:19Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "previous_ac_hashes": {
+    "CODEX-SPEC-WORKFLOW-AC01": "ece82be0a706f274f74d957fd88a25129ada5e5e1fc9230c9176ed65602d1c36",
+    "CODEX-SPEC-WORKFLOW-AC02": "160cfe2c3366b13669a47c74411b950516becad113818d13ad918602a0a9c849",
+    "CODEX-SPEC-WORKFLOW-AC03": "058e88067ac1070ba20673df3ba6e84ccbefc27657bdb248d468d8d653301ed7",
+    "CODEX-SPEC-WORKFLOW-AC04": "df40db351f1df59e5e1304c2c83e97d8692f1c3c4623dc0e608f2f7d951e7963"
+  },
+  "branch_base": "1d6f4af6b49fa9410b29add212457423961a1444"
+}
