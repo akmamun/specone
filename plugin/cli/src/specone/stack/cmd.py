@@ -22,15 +22,17 @@ from specone.stack.apps import (
     AppRef,
     is_stdlib_package,
 )
-from specone.stack.detect import apps_from_config, detect, ignored_apps, new_apps
+from specone.stack.detect import apps_from_config, detect, detect_app, ignored_apps, new_apps
 from specone.stack.files import ReadError, read_text
-from specone.stack.model import AppStack, Change, Detection
+from specone.stack.model import STACK_FILE, AppStack, Change, Detection
 from specone.stack.stackmd import (
     StackValues,
+    confirmed_date,
     diff_stack,
     parse_stack_md,
     render_stack_deps_md,
     render_stack_md,
+    stack_drift,
     today,
 )
 from specone.state import write_text_atomic
@@ -359,7 +361,7 @@ def _toml_value(raw: str) -> str | None:
 
 @register_check
 def _stack_drift_check(ctx: CheckContext) -> list[Issue]:
-    """Reports `ignore_apps_invalid` and one `stack_new_app` per new folder (STACK-DRIFT).
+    """Reports `ignore_apps_invalid`, `stack_new_app` and `stack_changed` (STACK-DRIFT).
 
     Args:
         ctx: The check context.
@@ -402,6 +404,48 @@ def _stack_drift_check(ctx: CheckContext) -> list[Issue]:
                 f"{ref.path} is an app folder ({', '.join(languages)}) "
                 f"that {CONFIG_PATH} does not cover",
                 NEW_APP_HINT,
+            )
+        )
+    issues.extend(_stack_changed(project, files))
+    return issues
+
+
+def _stack_changed(project: Project, files: frozenset[str]) -> list[Issue]:
+    """One `stack_changed` per app whose confirmed stack.md differs (STACK-DRIFT-AC02).
+
+    `detect_app` runs only for apps whose stack.md is readable and confirmed.
+
+    Args:
+        project: The project.
+        files: The project's files.
+
+    Returns:
+        The warnings, in `[[apps]]` order.
+    """
+    issues: list[Issue] = []
+    for ref in apps_from_config(project.config) or []:
+        stack_file = STACK_FILE.format(name=ref.name)
+        try:
+            text = read_text(project.root / stack_file)
+        except ReadError:
+            continue
+        if confirmed_date(text) is None:
+            continue
+        changes = stack_drift(text, detect_app(project.root, ref, files))
+        if not changes:
+            continue
+        values = "; ".join(
+            f"{c.name} {c.old or '-'} in stack.md, {c.new or '-'} detected" for c in changes
+        )
+        issues.append(
+            Issue(
+                "warning",
+                "stack_changed",
+                None,
+                stack_file,
+                None,
+                f"the stack of {ref.name} changed: {values}",
+                f"specone stack detect --app {ref.name} --write",
             )
         )
     return issues
