@@ -125,3 +125,4 @@ Plans and reviews can then check against facts, not guesses.
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS section D2)): AC06 a library (framework only in dev, test or peer groups, or the package publishes it) is `other`.
 - 2026-12-06: Changed after the v0.7 security review (CWE-59): AC04 never writes through a symlink.
 - 2026-12-07: Changed by FRONTEND-READY (owner-approved): the warning codes add `ui_test_runner_missing` for a `frontend-web` app with no UI test runner.
+- 2026-12-15: STACK-DRIFT-AC05 and AC06 amend CLI-STACK-AC04: `stack detect --write` without --app adds [[apps]] blocks for new folders, and keeps a confirmed date when only dependencies changed.

@@ -1,14 +1,14 @@
 ---
 id: STACK-DRIFT
 title: specone notices a new app or language the stack file does not cover
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/stack/, plugin/cli/src/specone/context.py, plugin/cli/src/specone/validate.py, docs/cli-json.md, docs/guide.md, docs/schemas/stack-1.schema.json, plugin/cli/src/specone/templates/skills/specone-init/SKILL.md, plugin/skills/init/SKILL.md]
+code: [plugin/cli/src/specone/stack/, plugin/cli/src/specone/context.py, plugin/cli/src/specone/validate.py, docs/cli-json.md, docs/guide.md, docs/schemas/stack-1.schema.json, plugin/cli/src/specone/templates/skills/specone-init/SKILL.md, plugin/skills/init/SKILL.md, plugin/cli/src/specone/init.py, plugin/cli/src/specone/knowledge.py, specs/features/cli-stack/spec.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-STACK, CLI-INIT, NEXT-ONE-STEP, GO-STACK]
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-15
 ---
 
 # specone notices a new app or language the stack file does not cover
@@ -104,13 +104,16 @@ should too, and say so as the next step, without changing files by itself.
   `.specone/config.toml` is listed in `updated`; the name is the first of
   these not already in `[[apps]]` nor given to another new app in this run:
   the `find_apps` name, the path with `/` replaced by `-` (the root folder's
-  own name for `.`), then that name with `-2`, `-3`, ... appended; each new
+  own name for `.`), then that name with `-2`, `-3`, ... appended, where a
+  candidate counts only when it matches `^[A-Za-z0-9][A-Za-z0-9._-]*$` (an
+  unsafe path name is slugged first); each new
   app's stack.md and stack-deps.md are written `status: unconfirmed`, also
   with `--confirmed` (a new app is never confirmed in the run that adds it);
   apps already in `[[apps]]` are written as CLI-STACK-AC04 says (with
   `--confirmed`) or as AC06 says (without it); when the new config text does
-  not parse as TOML or does not list every old and new app exactly once,
-  nothing is written and the exit code is 1
+  not parse as TOML or does not list every old and new app exactly once, or
+  the folder of `.specone/config.toml` resolves outside the project, nothing
+  is written and the exit code is 1
 
 ### STACK-DRIFT-AC06: confirmed apps stay confirmed
 
@@ -133,7 +136,8 @@ should too, and say so as the next step, without changing files by itself.
   --write` runs
 - **Then** `examples/demo` counts as covered: no `stack_new_app`, no AC04
   step, and no `[[apps]]` block is added for it; when `ignore_apps` is not a
-  list of strings, it is ignored and `specone validate` reports a warning
+  list of strings, it is ignored and `specone validate` with no spec IDs
+  reports a warning
   `ignore_apps_invalid` (`spec_id` null, `file` `.specone/config.toml`,
   `line` null) naming the key, and `specone stack detect` adds the same code
   to its `warnings`
@@ -179,3 +183,8 @@ should too, and say so as the next step, without changing files by itself.
   other language"; "do what is better, make sure standard").
 - 2026-12-12: Requirements reworded to the standard form "When <trigger>, the system shall <response>" (owner).
 - 2026-12-14: Amended after the consistency review against v0.24.0 (owner: "amend, re-approve, build"); needs re-approval.
+- 2026-12-15: Review sync: AC05 names an app only with a safe name (unsafe
+  path names are slugged) and refuses a config folder outside the project;
+  AC07's `ignore_apps_invalid` is reported by `specone validate` with no spec
+  IDs. Needs re-approval.
+- 2026-12-15: Done (full lane); change note changes/2026-12-15-stack-drift.md.

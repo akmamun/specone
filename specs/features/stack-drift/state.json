@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "id": "STACK-DRIFT",
-  "state": "approved",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-14T15:31:21Z",
+    "at": "2026-12-15T08:20:00Z",
     "hash": "17fd443dc4c393bacf865a8de724421c69db8745f3facf07fd2b519efa7e9b58",
     "ac_hashes": {
       "STACK-DRIFT-AC01": "2a5d8830d38e34650815eeff83679206147854c842910d707b8a295dd2898b7a",
@@ -28,7 +28,152 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2391802f34ab8b25b1ae699647c25e79d1a4a668",
+      "dirty": false,
+      "duration_s": 109.26,
+      "started_at": "2026-12-15T06:56:22Z",
+      "output_tail": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Lists differ: [] != ['.specone/knowledge/apps/core/stack.md', [34 chars].md']\n\nSecond list contains 2 additional elements.\nFirst extra element 0:\n'.specone/knowledge/apps/core/stack.md'\n\n- []\n+ ['.specone/knowledge/apps/core/stack.md',\n+  '.specone/knowledge/apps/web/stack.md'] : one stack_changed per app: []\n\n======================================================================\nFAIL: test_STACK_DRIFT_AC02_package_manager_differs (tests.test_stack_drift.StackChangedAC02Test.test_STACK_DRIFT_AC02_package_manager_differs)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_stack_drift.py\", line 404, in test_STACK_DRIFT_AC02_package_manager_differs\n    self.assertEqual(len(issues), 1, f\"one stack_changed for web: {issues}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : one stack_changed for web: []\n\n======================================================================\nFAIL: test_STACK_DRIFT_AC02_runtime_differs (tests.test_stack_drift.StackChangedAC02Test.test_STACK_DRIFT_AC02_runtime_differs)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_stack_drift.py\", line 388, in test_STACK_DRIFT_AC02_runtime_differs\n    self.assertEqual(len(issues), 1, f\"one stack_changed for core: {issues}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : one stack_changed for core: []\n\n======================================================================\nFAIL: test_STACK_DRIFT_AC02_value_on_one_side_shows_dash (tests.test_stack_drift.StackChangedAC02Test.test_STACK_DRIFT_AC02_value_on_one_side_shows_dash) (case='manager only detected')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_stack_drift.py\", line 457, in test_STACK_DRIFT_AC02_value_on_one_side_shows_dash\n    self.assertEqual(len(issues), 1, f\"{label}: one stack_changed: {issues}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : manager only detected: one stack_changed: []\n\n======================================================================\nFAIL: test_STACK_DRIFT_AC02_value_on_one_side_shows_dash (tests.test_stack_drift.StackChangedAC02Test.test_STACK_DRIFT_AC02_value_on_one_side_shows_dash) (case='manager only in stack.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_stack_drift.py\", line 457, in test_STACK_DRIFT_AC02_value_on_one_side_shows_dash\n    self.assertEqual(len(issues), 1, f\"{label}: one stack_changed: {issues}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : manager only in stack.md: one stack_changed: []\n\n======================================================================\nFAIL: test_STACK_DRIFT_AC02_value_on_one_side_shows_dash (tests.test_stack_drift.StackChangedAC02Test.test_STACK_DRIFT_AC02_value_on_one_side_shows_dash) (case='runtime only in stack.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_stack_drift.py\", line 457, in test_STACK_DRIFT_AC02_value_on_one_side_shows_dash\n    self.assertEqual(len(issues), 1, f\"{label}: one stack_changed: {issues}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : runtime only in stack.md: one stack_changed: []\n\n----------------------------------------------------------------------\nRan 45 tests in 2.601s\n\nFAILED (failures=58)\nFAILED: 1 of 106 modules failed (106 modules, 3387 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "cde25621a54216383844c735fbea72320e3a6d3f",
+      "dirty": false,
+      "duration_s": 110.569,
+      "started_at": "2026-12-15T07:31:17Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_pattern_paths (exit 1) ====\nF...\n======================================================================\nFAIL: test_PATTERN_PATHS_AC01_files_walked_once_for_many_entries (tests.test_pattern_paths.BroadPathsAC01Test.test_PATTERN_PATHS_AC01_files_walked_once_for_many_entries)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_pattern_paths.py\", line 63, in test_PATTERN_PATHS_AC01_files_walked_once_for_many_entries\n    self.assertEqual(len(project_walks), 1, walked.call_args_list)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : [call(PosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpg7he7em4/.specone/knowledge')),\n call(PosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpg7he7em4/.specone/knowledge'))]\n\n----------------------------------------------------------------------\nRan 4 tests in 0.343s\n\nFAILED (failures=1)\nFAILED: 1 of 106 modules failed (106 modules, 3392 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b74a8a24403ecf2eede586696bd7438c1cef3eb8",
+      "dirty": false,
+      "duration_s": 117.391,
+      "started_at": "2026-12-15T07:37:04Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 106 modules, 3392 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3f4e377067ed8ca0b4710b028ddffb3573ad81a8",
+      "dirty": false,
+      "duration_s": 118.614,
+      "started_at": "2026-12-15T07:53:03Z",
+      "output_tail": "ack detect` from manifests and lockfiles. Refresh it\nwith `specone stack detect --app core --write`.\n\n- App: `core` (`.`)\n- Kind: other\n- Frameworks: none\n- Detected: 2026-12-15\n\n## Runtime\n\n| Name | Value | Source |\n|---|---|---|\n| python | >=3.11 | pyproject.toml:3 |\n\n## Package manager\n\n| Name | Version | Source |\n|---|---|---|\n\n## Commands\n\n| Command | Run |\n|---|---|\n| test | - |\n| lint | - |\n| typecheck | - |\n\nThe 0 dependencies, with versions and sources, are in\n`stack-deps.md` next to this file (`specone context` does not load it).\n\nstatus: confirmed 2026-12-03\n\n\n======================================================================\nFAIL: test_STACK_DRIFT_AC06_no_config_writes_unconfirmed (tests.test_stack_drift.KeepConfirmedAC06Test.test_STACK_DRIFT_AC06_no_config_writes_unconfirmed) (file='.specone/knowledge/apps/core/stack-deps.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_stack_drift.py\", line 1066, in assert_status\n    self.assertEqual(last_line(text), status, text)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'status: confirmed 2026-12-03' != 'status: unconfirmed'\n- status: confirmed 2026-12-03\n+ status: unconfirmed\n : # Dependencies: core\n\n<!-- source: specone stack detect, updated: 2026-12-15 -->\n\nGenerated by `specone stack detect` with `stack.md`. `specone context` does not\nload this file. Refresh it with `specone stack detect --app core --write`.\n\n## Dependencies\n\n| Name | Group | Constraint | Resolved | Source | Resolved from |\n|---|---|---|---|---|---|\n\nstatus: confirmed 2026-12-03\n\n\n======================================================================\nFAIL: test_STACK_DRIFT_AC01_text_output_has_no_control_characters (tests.test_stack_drift.NewAppWarningAC01Test.test_STACK_DRIFT_AC01_text_output_has_no_control_characters) (command='validate')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_stack_drift.py\", line 270, in test_STACK_DRIFT_AC01_text_output_has_no_control_characters\n    self.assertNotIn(\"\\x1b\", text, f\"raw ESC in the {argv[0]} text output\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '\\x1b' unexpectedly found in 'evil\\x1b[31mred\\x07/go.mod: warning stack_new_app: evil\\x1b[31mred\\x07 is an app folder (Go) that .specone/config.toml does not cover\\n  hint: specone stack detect --write, or add the folder to ignore_apps in .specone/config.toml\\nspecs/features: warning no_specs: no specs found\\n  hint: Create one with `specone new <ID> --title \"<title>\"` (or /specone:spec), or fix `specs_dir` in .specone/config.toml.\\n0 error(s), 2 warning(s) in 0 spec(s)\\n' : raw ESC in the validate text output\n\n======================================================================\nFAIL: test_STACK_DRIFT_AC01_text_output_has_no_control_characters (tests.test_stack_drift.NewAppWarningAC01Test.test_STACK_DRIFT_AC01_text_output_has_no_control_characters) (command='next')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_stack_drift.py\", line 270, in test_STACK_DRIFT_AC01_text_output_has_no_control_characters\n    self.assertNotIn(\"\\x1b\", text, f\"raw ESC in the {argv[0]} text output\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '\\x1b' unexpectedly found in 'init: new app folders without an [[apps]] entry: evil\\x1b[31mred\\x07; add them, then confirm each stack.md\\n  cli: specone stack detect --write\\n  run: /specone:init (Claude Code; other tools: skill specone-init)\\n' : raw ESC in the next text output\n\n----------------------------------------------------------------------\nRan 53 tests in 4.534s\n\nFAILED (failures=7)\nFAILED: 1 of 106 modules failed (106 modules, 3395 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bf989e60d004603ffca1dd11b33bf43900658a47",
+      "dirty": false,
+      "duration_s": 115.427,
+      "started_at": "2026-12-15T07:56:57Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 106 modules, 3395 tests, 10 workers\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "135c1d56cc703a602b1e6e6fef6b33e451f9be27",
+      "dirty": false,
+      "duration_s": 112.955,
+      "started_at": "2026-12-15T08:02:04Z",
+      "output_tail": "  )\n    ^\nAssertionError: Lists differ: ['app[154 chars]xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...'] != ['app[154 chars]xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/package.json']\n\nFirst differing element 0:\n'apps[152 chars]xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...'\n'apps[152 chars]xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/package.json'\n\nDiff is 868 characters long. Set self.maxDiff to None to see it. : the whole manifest path, not cut: [{'severity': 'warning', 'code': 'stack_new_app', 'spec_id': None, 'file': 'apps/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...', 'line': None, 'message': 'apps/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx... is an app folder (Node) that .specone/config.toml does not cover', 'hint': 'specone stack detect --write, or add the folder to ignore_apps in .specone/config.toml'}]\n\n======================================================================\nFAIL: test_STACK_DRIFT_AC04_reason_names_every_long_folder (tests.test_stack_drift.NextNewAppsAC04Test.test_STACK_DRIFT_AC04_reason_names_every_long_folder)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_stack_drift.py\", line 651, in test_STACK_DRIFT_AC04_reason_names_every_long_folder\n    self.assert_new_app_step(payload, folders)\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_stack_drift.py\", line 633, in assert_new_app_step\n    self.assertNotIn(-1, positions, f\"reason names {folders}: {reason!r}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: -1 unexpectedly found in [43, 76, 109, 142, 175, 208, -1, -1, -1, -1] : reason names ['apps/service-00-nnnnnnnnnnnnnnn', 'apps/service-01-nnnnnnnnnnnnnnn', 'apps/service-02-nnnnnnnnnnnnnnn', 'apps/service-03-nnnnnnnnnnnnnnn', 'apps/service-04-nnnnnnnnnnnnnnn', 'apps/service-05-nnnnnnnnnnnnnnn', 'apps/service-06-nnnnnnnnnnnnnnn', 'apps/service-07-nnnnnnnnnnnnnnn', 'apps/service-08-nnnnnnnnnnnnnnn', 'apps/service-09-nnnnnnnnnnnnnnn']: 'new app folders without an [[apps]] entry: apps/service-00-nnnnnnnnnnnnnnn, apps/service-01-nnnnnnnnnnnnnnn, apps/service-02-nnnnnnnnnnnnnnn, apps/service-03-nnnnnnnnnnnnnnn, apps/service-04-nnnnnnnnnnnnnnn, apps/service-05-nnnnnnnnnnnnnnn, ap...; add them, then confirm each stack.md'\n\n======================================================================\nFAIL: test_STACK_DRIFT_AC02_long_message_names_every_value (tests.test_stack_drift.StackChangedAC02Test.test_STACK_DRIFT_AC02_long_message_names_every_value)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_stack_drift.py\", line 532, in test_STACK_DRIFT_AC02_long_message_names_every_value\n    self.assertIn(name, message, f\"{name} is named: {message!r}\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'runtime3' not found in 'the stack of web changed: runtime0 0.0.0-vvvvvvvvvvvvvvvvvvvvvvvvvvvvvv in stack.md, - detected; runtime1 1.0.0-vvvvvvvvvvvvvvvvvvvvvvvvvvvvvv in stack.md, - detected; runtime2 2.0.0-vvvvvvvvvvvvvvvvvvvvvvvvvvvvvv in stack.md,...' : runtime3 is named: 'the stack of web changed: runtime0 0.0.0-vvvvvvvvvvvvvvvvvvvvvvvvvvvvvv in stack.md, - detected; runtime1 1.0.0-vvvvvvvvvvvvvvvvvvvvvvvvvvvvvv in stack.md, - detected; runtime2 2.0.0-vvvvvvvvvvvvvvvvvvvvvvvvvvvvvv in stack.md,...'\n\n----------------------------------------------------------------------\nRan 56 tests in 4.742s\n\nFAILED (failures=3)\nFAILED: 1 of 106 modules failed (106 modules, 3398 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 11,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "028548dc8808db6fc3cbb5db591bc686ec36ef60",
+      "dirty": false,
+      "duration_s": 113.247,
+      "started_at": "2026-12-15T08:09:58Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 106 modules, 3398 tests, 10 workers\n",
+      "move_index": 11,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7015f7ed6699e88427bdba3bdef537f346680150",
+      "dirty": false,
+      "duration_s": 141.457,
+      "started_at": "2026-12-15T08:20:09Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 106 modules, 3398 tests, 10 workers\n",
+      "move_index": 16,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "acae80fadc8e5797fcfb3f06709abb17ca0b6716",
+      "dirty": false,
+      "duration_s": 153.965,
+      "started_at": "2026-12-15T08:22:33Z",
+      "output_tail": "sk reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/step-knowledge/spec.md:36: warning untested_ac: STEP-KNOWLEDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC01.\nspecs/features/step-knowledge/spec.md:47: warning untested_ac: STEP-KNOWLEDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC02.\nspecs/features/step-knowledge/spec.md:58: warning untested_ac: STEP-KNOWLEDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC03.\nspecs/features/step-knowledge/spec.md:68: warning untested_ac: STEP-KNOWLEDGE-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC04.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 21 warning(s) in 111 spec(s)\n",
+      "move_index": 18,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -74,11 +219,155 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-15T06:41:57Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-15T06:42:01Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T07:39:02Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-15T07:50:34Z",
+      "by": "specone",
+      "note": "review fixes: F21 app names, F22 control chars, F23 config containment, F13 kept date without config, F19 test helpers",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T07:58:53Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-15T08:00:50Z",
+      "by": "specone",
+      "note": "review fixes: quote per item (no list cut), one shell-safe name helper, skill test binding",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T08:11:52Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "spec_review",
+      "at": "2026-12-15T08:12:57Z",
+      "by": "specone",
+      "note": "reopened",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-15T08:20:00Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-15T08:20:08Z",
+      "by": "specone",
+      "note": "plan unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-15T08:20:08Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T08:22:31Z",
+      "by": "specone",
+      "note": "review sync: spec wording for code already built and reviewed, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-15T08:22:33Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-15T08:26:52Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
-    "STACK-DRIFT-AC01": "9938191faf09328f369d977e5f7e269532dffc1fa9332abe639ccfb9a3f9af82",
-    "STACK-DRIFT-AC02": "fef1d6f773b1f9a441997adc2e9d6c918ff395658ea13cc5a94d74617a856bc0",
-    "STACK-DRIFT-AC03": "5f26d77f872e12efc798c054a6efa1a8e76eef0ad97945899409c5d2de01efe4"
+    "STACK-DRIFT-AC01": "2a5d8830d38e34650815eeff83679206147854c842910d707b8a295dd2898b7a",
+    "STACK-DRIFT-AC02": "d90f5c5437d2ee5b6066f8271138d50215026784eb2c6964b493ef1b95e93308",
+    "STACK-DRIFT-AC03": "d8e21411e060b70b712ee0e9a43b2f6c6bcb2e074ec64be6c4b9a190dc10405d",
+    "STACK-DRIFT-AC04": "b9b7f533b40601e82a73cbb3d4efdec25c665225d54d141dbb543d714506971b",
+    "STACK-DRIFT-AC05": "96bad13287ea6314eb076ae04b29650f8f963564837c77bdc4a33517c969e956",
+    "STACK-DRIFT-AC06": "34d7bc542b6f8e2a8d02529b8002b5bb7b45374f66eac2d5792b8d3de20ddee0",
+    "STACK-DRIFT-AC07": "fa97386d9e793c9e90f22c55f07b1c638dd52b375c0343a1f942dfa1e08cba85"
+  },
+  "branch_base": "b967816969d098d2e06168fd6ed42eb04009c3b4",
+  "last_review": {
+    "commit": "7b0e220e949665c9293430ff30108349fa82799f",
+    "at": "2026-12-15T08:22:32Z"
+  },
+  "knowledge": {
+    "at": "2026-12-15T08:26:51Z",
+    "by": "specone",
+    "summary": "patterns/stack-drift.md: CLI output escapes repo names and values per item; app names in commands only through shell_arg",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 18
   }
 }

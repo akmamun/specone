@@ -10,9 +10,11 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import re
+import shlex
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict, dataclass
 from importlib import import_module
+from pathlib import Path
 from typing import Any, Literal
 
 from specone.adopt import generated_tool
@@ -26,6 +28,7 @@ from specone.command import (
     modules_calling,
 )
 from specone.project import Project, skill_ref
+from specone.secrets import walk_files
 from specone.spec import (
     AC,
     ACCEPTANCE_CRITERIA,
@@ -71,6 +74,7 @@ _REQUIREMENT_FORM_RE = re.compile(
 )
 _CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 _MAX_QUOTE = 200
+APP_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")  # an app name used as is
 
 
 @dataclass(frozen=True)
@@ -123,6 +127,19 @@ class ReadCache:
     states: dict[str, StateData | SpeconeError] = dataclasses.field(default_factory=dict)
     scans: dict[bool, object] = dataclasses.field(default_factory=dict)
     files: list[str] | None = None
+
+    def project_files(self, root: Path) -> list[str]:
+        """Walks the project's files once and keeps them (PATTERN-PATHS-AC01).
+
+        Args:
+            root: The project root.
+
+        Returns:
+            The file list, root-relative POSIX.
+        """
+        if self.files is None:
+            self.files = [relative(p, root) for p in walk_files(root)]
+        return self.files
 
 
 @dataclass(frozen=True)
@@ -560,7 +577,7 @@ def _form_checked(context: CheckContext, spec: Spec) -> bool:
         return False  # a symlink or a bad state file: the state is unknown
 
 
-def _quote(line: str) -> str:
+def quote(line: str) -> str:
     r"""Makes a quoted spec line safe to print (REQ-WORDING-AC01, review F2).
 
     Args:
@@ -570,8 +587,31 @@ def _quote(line: str) -> str:
         Its first 200 characters, followed by `...` when longer, with each
         control character written as a literal `\xNN`.
     """
-    cut = line[:_MAX_QUOTE] + "..." if len(line) > _MAX_QUOTE else line
-    return _CONTROL_RE.sub(lambda m: f"\\x{ord(m.group()):02x}", cut)
+    return escape(line[:_MAX_QUOTE] + "..." if len(line) > _MAX_QUOTE else line)
+
+
+def escape(text: str) -> str:
+    r"""Writes each control character of a text as a literal `\xNN`, with no cut.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The text, safe to print (STACK-DRIFT review).
+    """
+    return _CONTROL_RE.sub(lambda m: f"\\x{ord(m.group()):02x}", text)
+
+
+def shell_arg(name: str) -> str:
+    """Returns a name fit for a suggested shell command (review F21, CWE-78).
+
+    Args:
+        name: The name, for example an app name.
+
+    Returns:
+        The name as is when it matches `APP_NAME_RE`, else shell-quoted and escaped.
+    """
+    return name if APP_NAME_RE.match(name) else escape(shlex.quote(name))
 
 
 def _check_requirement_form(context: CheckContext, spec: Spec) -> list[Issue]:
@@ -593,7 +633,7 @@ def _check_requirement_form(context: CheckContext, spec: Spec) -> list[Issue]:
             spec.id,
             spec.rel_path,
             number,
-            f"requirement not in the standard form: {_quote(line.strip())}",
+            f"requirement not in the standard form: {quote(line.strip())}",
             'Write it as "When/While/If/Where <trigger>, the system shall <response>."',
         )
         for number, line, text in _requirements(spec)

@@ -55,6 +55,7 @@ from specone.trace import (
     scan_tests,
 )
 from specone.upgrade import migrate
+from specone.validate import escape, shell_arg
 from specone.workflow import (
     DIRTY_OTHER_TREE,
     DIRTY_UNKNOWN,
@@ -939,13 +940,31 @@ def next_for_project(project: Project) -> dict[str, Any]:
             )
     unconfirmed = _unconfirmed_stacks(project)
     if unconfirmed:  # NEXT-ONE-STEP-AC01: one step, before any feature
-        app = f" --app {unconfirmed[0]}" if len(unconfirmed) == 1 else ""
+        # STACK-DRIFT review F21, F22: a safe app name in the command, no raw control characters.
+        app = f" --app {shell_arg(unconfirmed[0])}" if len(unconfirmed) == 1 else ""
         return _step(
             None,
             "init",
-            f"review stack.md of {', '.join(unconfirmed)}, then confirm it",
+            f"review stack.md of {', '.join(escape(n) for n in unconfirmed)}, then confirm it",
             skill_ref(project, "init"),
             f"specone stack detect{app} --write --confirmed",
+        )
+    from specone.stack.detect import new_apps  # STACK-DRIFT-AC04: stack sits above context
+    from specone.stack.files import list_files
+
+    try:
+        found = new_apps(project.root, project.config, list_files(project.root))
+    except SpeconeError:
+        found = None  # a rejected [[apps]] entry: no step (STACK-DRIFT-AC04)
+    if found:  # STACK-DRIFT-AC04, AC07: folders no [[apps]] or ignore_apps entry covers
+        return _step(
+            None,
+            "init",
+            f"new app folders without an [[apps]] entry: "
+            f"{', '.join(escape(r.path) for r in found)}; "
+            "add them, then confirm each stack.md",
+            skill_ref(project, "init"),
+            "specone stack detect --write",
         )
     reason = "no specs yet; write the first one" if not own else "nothing to do"
     return _step(
