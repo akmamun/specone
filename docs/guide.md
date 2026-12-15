@@ -225,7 +225,7 @@ defaults. The CLI reads `[[apps]]`, `[quick]` `max_acs`, `max_apps` and
 | `specs_dir` | `"specs/features"` | Where spec folders live |
 | `[knowledge]` `mode`, `common_path`, `file_token_budget` | `common` (or `--knowledge`), `.specone/knowledge/common`, 1500 | Knowledge layout (`common` or `apps`), where common knowledge lives, and the size limit per knowledge file |
 | `[agents]` `max_context_tokens`, `max_tool_calls` | 40000, 60 | The context budget per task and the tool-call limit per agent |
-| `[init]` `rule` | on (not written) | Claude Code only: `false` stops `specone init` from writing the rule block in `CLAUDE.md` that points feature work to `/specone:spec` and bugs to `/specone:fix` |
+| `[init]` `rule` | on (not written) | Claude Code only: `false` stops `specone init` from writing the rule block in `CLAUDE.md` (or `.claude/CLAUDE.md`) that points feature work to `/specone:spec` and bugs to `/specone:fix` (`/specone-spec`, `/specone-fix` with skill copies) |
 
 New configs no longer get `autonomy`, the `[dependencies]` table or
 `[agents] max_failed_attempts`, since specone does not read them yet.
