@@ -204,8 +204,13 @@ def run(args: argparse.Namespace, project: Project) -> Result:
                 updated.append(CONFIG_PATH)
         date = today()
         # STACK-DRIFT-AC05: a new app is never confirmed in the run that adds it.
-        targets = [(app, args.confirmed) for app in detection.apps]
-        for app, confirmed in targets + [(app, False) for app in added]:
+        # STACK-DRIFT-AC06: without --app or --confirmed, an unchanged confirmed app keeps its date.
+        keep = args.app is None and not args.confirmed
+        targets = [
+            (app, args.confirmed, _kept_date(project, app) if keep else None)
+            for app in detection.apps
+        ]
+        for app, confirmed, kept in targets + [(app, False, None) for app in added]:
             for rel, render in (
                 (app.stack_file, render_stack_md),
                 (app.deps_file, render_stack_deps_md),
@@ -215,7 +220,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
                 # CLI-STACK-AC04: never write through a committed symlink (CWE-59).
                 if not path.parent.resolve().is_relative_to(project.root.resolve()):
                     raise SpeconeError(f"{rel}: its folder leads outside the project; fix it")
-                text = render(app, confirmed=confirmed, date=date)
+                text = render(app, confirmed=confirmed, date=date, kept=kept)
                 write_text_atomic(path, text)
                 written.append(rel)
     data = {
@@ -231,6 +236,26 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     if test_change is not None:
         text = _test_command_line(test_change) + "\n" + text
     return Result(SCHEMA, data, 0, text)
+
+
+def _kept_date(project: Project, app: AppStack) -> str | None:
+    """Returns the confirmed date to keep for an app (STACK-DRIFT-AC06).
+
+    Args:
+        project: The project.
+        app: The detected app.
+
+    Returns:
+        The old date when its stack.md is confirmed and `stack_drift` is empty, else None.
+    """
+    try:
+        text = read_text(project.root / app.stack_file)
+    except ReadError:
+        return None
+    date = confirmed_date(text)
+    if date is None or stack_drift(text, app):
+        return None
+    return date
 
 
 def _with_new_apps(
