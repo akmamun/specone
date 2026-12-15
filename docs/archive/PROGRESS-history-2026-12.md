@@ -2,7 +2,7 @@
 
 A new session must be able to continue from this file alone. Read
 `CLAUDE.md` (working rules), then `docs/PROJECT_BRIEF.md`,
-`docs/ROADMAP.md`, [`docs/USE_CASES.md`](USE_CASES.md) and
+`docs/ROADMAP.md`, [`docs/USE_CASES.md`](../USE_CASES.md) and
 `docs/decisions/` as needed.
 
 ## Current phase
@@ -207,11 +207,11 @@ workflow passed, pushed the slim `dist` branch and published the GitHub
 Release "specone v0.1.0" with the CHANGELOG 0.1.0 section as notes.
 Phase 1 (Steps 1.1 to 1.7, 2026-12-01) and the owner plan of 2026-12-02
 ("Open for the owner" below, sections A to H;
-[D0040](decisions/0040-owner-plan-2026-12-02.md)) are done.
+[D0040](../decisions/0040-owner-plan-2026-12-02.md)) are done.
 
 Release notes for the record:
 - The paid eval gate H.2 was skipped for v0.1.0
-  ([D0043](decisions/0043-skip-eval-gate-for-v0-1.md)). Every attempt on
+  ([D0043](../decisions/0043-skip-eval-gate-for-v0-1.md)). Every attempt on
   2026-12-04 hit Claude's weekly limit (`usage_limit_reached`), so there is
   no valid paid eval result; those batches are not product evidence.
 - Windows CI is waived for v0.1.0 (D0041); the root `specone.cmd` was
@@ -221,18 +221,18 @@ Release notes for the record:
   tag was moved to `0e970fc` (no release had been published from the first
   tag): test loaders now register script modules in `sys.modules` (Python
   3.11 dataclasses), CI and release set up Node 26 for the Node test seeds
-  ([D0044](decisions/0044-node-26-in-ci.md)), and the linear-time trace
+  ([D0044](../decisions/0044-node-26-in-ci.md)), and the linear-time trace
   test bound is 5 s for slow runners.
 
 - Direction: specone is the proof layer for spec-driven development plus a
-  lite flow ([D0031](decisions/0031-proof-layer.md)), defined by six use
-  cases ([D0032](decisions/0032-six-use-cases.md), [USE_CASES](USE_CASES.md)).
+  lite flow ([D0031](../decisions/0031-proof-layer.md)), defined by six use
+  cases ([D0032](../decisions/0032-six-use-cases.md), [USE_CASES](../USE_CASES.md)).
 - User commands (D0040): `/specone:spec <idea|ID>`, `/specone:fix <bug>`,
   `/specone:help`, `/specone:status`, `/specone:security [folder]`,
   `/specone:init`. Version 0.1.0 everywhere.
-- New ideas go to [proposals](proposals/) and are raised in one batch at
-  checkpoints ([D0034](decisions/0034-stability-humans-change-ai-proposes.md)).
-- Working rhythm: [CLAUDE.md](../CLAUDE.md) ("How we work", item 2).
+- New ideas go to [proposals](../proposals/) and are raised in one batch at
+  checkpoints ([D0034](../decisions/0034-stability-humans-change-ai-proposes.md)).
+- Working rhythm: [CLAUDE.md](../../CLAUDE.md) ("How we work", item 2).
 
 ## Next step
 
@@ -276,7 +276,7 @@ proposal file). A user-level global knowledge folder: not wanted
 **Owner decisions 2026-12-02 ("approve CLI-KNOWLEDGE and accept
 follow-up recommendations"):** CLI-KNOWLEDGE AC01 to AC05 approved (state
 `approved`, History line added); every recommendation in
-[2026-12-02-specone-followups](proposals/2026-12-02-specone-followups.md)
+[2026-12-02-specone-followups](../proposals/2026-12-02-specone-followups.md)
 accepted. All accepted items were built test-first before the v0.1.0
 release.
 
@@ -289,11 +289,11 @@ the exact words. "Do all" and "accept recommendations" mean the lead's
 recommendation was accepted.
 
 **A. Name and repo**
-1. Everything is named specone ([D0037](decisions/0037-rename-to-specone.md)).
+1. Everything is named specone ([D0037](../decisions/0037-rename-to-specone.md)).
    The repo is `https://github.com/visieai/specone.git` (git remote
    `origin`), private until 2026-12-05, public since.
 2. The review Action is free and lives in this repo as `review/`
-   ([D0038](decisions/0038-review-is-free-and-in-specone.md)). A paid review
+   ([D0038](../decisions/0038-review-is-free-and-in-specone.md)). A paid review
    by our own hosted model is a later idea; nothing is built for it.
 3. `adopt` (the Spec Kit and Superpowers integration) stays.
 
@@ -384,7 +384,7 @@ recommendation was accepted.
 4. Later (v0.2): `specone mcp` (an MCP server over stdio, stdlib only) and
    a "proven" badge with a per-PR report.
 
-**F. Install and release** ([D0039](decisions/0039-install-with-uv-from-git.md))
+**F. Install and release** ([D0039](../decisions/0039-install-with-uv-from-git.md))
 1. Install: `uv tool install "git+https://github.com/visieai/specone.git@v0.2.0#subdirectory=plugin/cli"`.
    Alternatives: pipx with the same URL; a git submodule on `dist` for
    teams that pin a version; the plugin from GitHub
@@ -539,7 +539,7 @@ steps, CONTRIBUTING (every version place, the release section), the evals
 README, the plugin README layout and the pilot notes. The CHANGELOG
 `[Unreleased]` section is now one release section (Added, Changed,
 Removed, Fixed); the detailed log moved to
-[history/changelog-before-0.1.0.md](history/changelog-before-0.1.0.md).
+[history/changelog-before-0.1.0.md](../history/changelog-before-0.1.0.md).
 
 **Plan sections A to G are built; H.1 recheck rounds 1, 2 and 3 fixed
 (2026-12-02).** Round 3 (end to end as a new user, correctness,
@@ -553,7 +553,7 @@ typecheck; open majors refuse done; task reviews are recorded and checked;
 knowledge record and done refuse a made-up source; the plan guard refuses
 an unchecked plan; secret values are masked in the committed state file;
 handoff notes go on stdin; new decision D0040 records plan B, C and G.
-Owner items: [2026-12-02-specone-followups](proposals/2026-12-02-specone-followups.md)
+Owner items: [2026-12-02-specone-followups](../proposals/2026-12-02-specone-followups.md)
 items 28 to 34. Round-3 checks are in the Done entry of the same date.
 
 Earlier (round 2): Round 2 (six read-only reviews: end to end, correctness,
@@ -574,7 +574,7 @@ major items. The single fixer fixed them test-first (detailed log, "Fixed
 - the quick lane uses fresh agents for tests, code and both review lenses
   when the tool has subagents (C.2); the end review passes `patterns`.
 Items that need an owner decision are
-[2026-12-02-specone-followups](proposals/2026-12-02-specone-followups.md)
+[2026-12-02-specone-followups](../proposals/2026-12-02-specone-followups.md)
 items 20 to 27 (items 12, 13, 14 and 18 are now built).
 
 Round-2 checks (2026-12-02): `make check` green (CLI 1305 tests, 96%
@@ -601,7 +601,7 @@ recheck round 1: the Quick start line is the plugin install, and
 
 **Recheck round 3 fixer pass done (2026-12-02).** Every high and major
 finding of the six round-3 reviews that was in the fixer's copy is fixed
-test-first, or moved to [2026-12-02-specone-followups](proposals/2026-12-02-specone-followups.md)
+test-first, or moved to [2026-12-02-specone-followups](../proposals/2026-12-02-specone-followups.md)
 items 28 to 34 (init files and tracked caches hidden from review, verify
 re-asking a decided behavior, STATUS/STATE columns, knowledge record
 without a changed file, `next` for an unshipped done spec, report parts
@@ -616,7 +616,7 @@ scratchpad. The round's changelog notes were already merged (no new
 
 **Final recheck fixer pass done (2026-12-02).** All findings of the final
 review, the end-to-end run and the new-user run are fixed test-first or
-moved to [2026-12-02-specone-followups](proposals/2026-12-02-specone-followups.md)
+moved to [2026-12-02-specone-followups](../proposals/2026-12-02-specone-followups.md)
 (9 items, for the next checkpoint). Checks green: `make check`, `specone
 validate --require-tests`, `make mass`, `claude plugin validate plugin`,
 the eval dry run, an install from git into a clean venv with the launcher
@@ -667,17 +667,17 @@ run by a different `python3`, and the Action's install steps.
 established standards specone adopts from its own open, versioned spec
 format, which is not a ratified or broadly adopted industry standard.
 - **Pilot checks:** pilot backend and pilot website, see
-  [pilot-notes](pilot-notes.md).
+  [pilot-notes](../pilot-notes.md).
 - **specone map** (2026-12-01): CLI-MAP built (`specone map <files...>`,
   `specone.map/1`), review findings fixed; `make check` green,
   `specone validate CLI-MAP --require-tests` 0 errors. Follow-up proposal:
   move the folder-entry rewrite (`dir/` to `dir/**`) into trace so `map`
   and `trace` share one function (CLI-MAP design Risks).
 - **Cleanup applied** (2026-12-01): 41 of 47 items of the
-  [cleanup proposal](proposals/2026-12-01-cleanup-after-proof-layer.md);
+  [cleanup proposal](../proposals/2026-12-01-cleanup-after-proof-layer.md);
   3 need no change, 3 wait for the owner (below).
 - **Pilot init** (2026-12-01): real `specone init` done in both pilot projects
-  (pilot backend and pilot website), see [pilot-notes](pilot-notes.md).
+  (pilot backend and pilot website), see [pilot-notes](../pilot-notes.md).
 - **Common knowledge inside specone** (2026-12-01, owner direction, D0035):
   starter files in `plugin/templates/knowledge/common/` (packaged copy in
   `plugin/cli/src/specone/templates/knowledge/common/`, a test keeps them
@@ -690,7 +690,7 @@ format, which is not a ratified or broadly adopted industry standard.
   updated. `~/specone-knowledge-common` is untouched and unused;
   the owner may delete it.
 - **Knowledge mode common or app-based** (2026-12-01, owner direction,
-  [D0036](decisions/0036-knowledge-mode-common-or-app-based.md)):
+  [D0036](../decisions/0036-knowledge-mode-common-or-app-based.md)):
   `[knowledge] mode = "common" | "apps"`, `specone init --knowledge`;
   `apps` mode detects modules from the real folders (Django `apps.py`,
   Python packages of the main package, Next.js/Node route or feature
@@ -939,7 +939,7 @@ format, which is not a ratified or broadly adopted industry standard.
   notes. `make check` green (branch coverage 95%), `specone validate`
   0 errors, mass matrix 0 failures. Not built (frozen text): proposal
   items 11-28 in
-  [step-1-4-review-followups](proposals/2026-12-01-step-1-4-review-followups.md)
+  [step-1-4-review-followups](../proposals/2026-12-01-step-1-4-review-followups.md)
   (done-spec reopen with stale approval, `/specone:init` for
   `test_command_not_found`, quick lane after `po_review`, and the
   e2e-found behavior items).
@@ -1055,7 +1055,7 @@ format, which is not a ratified or broadly adopted industry standard.
   `specone validate SKILL-PLAN --require-tests` 0 errors, `specone validate`
   0 errors, `make plugin-check` passes, mass matrix 0 failures. Design
   owner questions decided (Q1 -> proposal, Q2 later):
-  [step-1-6-followups](proposals/2026-12-01-step-1-6-followups.md) items
+  [step-1-6-followups](../proposals/2026-12-01-step-1-6-followups.md) items
   1-4. Open: task 3.1 (hand runs and 5-run evals need a live AI tool).
 - **Step 1.6 SKILL-IMPLEMENT built** (2026-12-01, test-first, design
   `specs/features/skill-implement/design.md` 18 of 19 tasks): final
@@ -1123,7 +1123,7 @@ format, which is not a ratified or broadly adopted industry standard.
   branch coverage 95%), `specone validate SKILL-VERIFY --require-tests` 0
   errors, `specone validate` 0 errors, `make plugin-check` passes, mass
   matrix 0 failures. Design owner question 1 decided as recommended:
-  [step-1-6-followups](proposals/2026-12-01-step-1-6-followups.md) item 12
+  [step-1-6-followups](../proposals/2026-12-01-step-1-6-followups.md) item 12
   (`verify_rounds` in `specone.state/1`). Open: task 3.1 (live evals).
 
 - **Step 1.6 SKILL-DONE built** (2026-12-01, test-first, design
@@ -1151,7 +1151,7 @@ format, which is not a ratified or broadly adopted industry standard.
   errors, `specone validate` 0 errors, `make plugin-check` passes, mass matrix
   0 failures, agent runner tests pass. Design owner questions decided as
   recommended: Q1 built (files kept, re-run rule), Q2 is
-  [step-1-6-followups](proposals/2026-12-01-step-1-6-followups.md) item 13
+  [step-1-6-followups](../proposals/2026-12-01-step-1-6-followups.md) item 13
   (`specone pr`, Phase 2). Open: tasks 3.2 and 3.3 (live evals, hand run).
 - **Step 1.6 SKILL-BUILD built** (2026-12-01, test-first, design
   `specs/features/skill-build/design.md` 17 of 19 tasks): `/specone:build`
@@ -1471,7 +1471,7 @@ format, which is not a ratified or broadly adopted industry standard.
     `tool-check-1`; `make mass`, `make bench`, `make tool-check`; CI job
     `mass`; QA-MASS front matter (`code`, `tests`) with a History line;
     READMEs (evals, corpus, ab), cli-json, ARCHITECTURE, CHANGELOG.
-  - Follow-ups: [step-1-7-qa-followups](proposals/2026-12-01-step-1-7-qa-followups.md).
+  - Follow-ups: [step-1-7-qa-followups](../proposals/2026-12-01-step-1-7-qa-followups.md).
 
 - **Step 1.7 review fixes** (2026-12-01, test-first, no frozen text
   changed): secret-masking regex made linear (CLI-FINDINGS-AC04, 100k
@@ -1489,7 +1489,7 @@ format, which is not a ratified or broadly adopted industry standard.
   CLI-VALIDATE, CLI-WORKFLOW, QA-MASS pass `--require-tests`; `make mass`
   17 fixtures 0 failures, fuzz 321 cases 0 failures, eval tool tests OK;
   specone-review `make check` 974 tests OK (95%) and with `SPECONE_EXE` OK.
-  Owner decisions: [step-1-7-followups](proposals/2026-12-01-step-1-7-followups.md)
+  Owner decisions: [step-1-7-followups](../proposals/2026-12-01-step-1-7-followups.md)
   (27 items).
 
 - **Phase 1 exit checkpoint text pass** (2026-12-01, owner-accepted
@@ -1547,7 +1547,7 @@ format, which is not a ratified or broadly adopted industry standard.
 review-fixed 2026-12-01). Phase 1 checkpoint answered 2026-12-01 (owner:
 "accept recommendations and continue with workflow"). Now: build the
 accepted code items, then Step 1.7. The code review product
-([D0033](decisions/0033-code-review-product-next.md), `~/fspec-review`)
+([D0033](../decisions/0033-code-review-product-next.md), `~/fspec-review`)
 has its own PROGRESS.**
 
 **Step 1.4 status (2026-12-01):** PLUGIN-BASE, INSTALL-ANY-TOOL,
@@ -1588,7 +1588,7 @@ is done too (2026-12-01): all 28 accepted code items built test-first**
 read-only review (14 findings) and the Python, Node and tools E2E runs are
 handled: 9 fixes built test-first (see Done, "Step 1.7 review fixes"); 27
 items that need an owner decision are in
-[step-1-7-followups](proposals/2026-12-01-step-1-7-followups.md). `make
+[step-1-7-followups](../proposals/2026-12-01-step-1-7-followups.md). `make
 check` green (1176 tests, branch coverage 96%). **Next: the Phase 1 exit
 checkpoint** (owner approval for live agent evals, the A/B benchmark and
 the backend pilot; plus the follow-up batch).
@@ -1618,12 +1618,12 @@ backend pilot (owner approval). Details in Done ("Step 1.7
 QA-MASS").
 
 - (history) Direction: specone is the proof layer for spec-driven development plus a
-  lite flow ([D0031](decisions/0031-proof-layer.md)), defined by six use
-  cases ([D0032](decisions/0032-six-use-cases.md), [USE_CASES](USE_CASES.md)).
-- Phase 1 scope is frozen; new ideas go to [proposals](proposals/) and are
+  lite flow ([D0031](../decisions/0031-proof-layer.md)), defined by six use
+  cases ([D0032](../decisions/0032-six-use-cases.md), [USE_CASES](../USE_CASES.md)).
+- Phase 1 scope is frozen; new ideas go to [proposals](../proposals/) and are
   raised in one batch at checkpoints
-  ([D0034](decisions/0034-stability-humans-change-ai-proposes.md)).
-- Working rhythm: [CLAUDE.md](../CLAUDE.md) ("How we work", item 2).
+  ([D0034](../decisions/0034-stability-humans-change-ai-proposes.md)).
+- Working rhythm: [CLAUDE.md](../../CLAUDE.md) ("How we work", item 2).
 
 
 ### Earlier "Next step" notes (history, 2026-12-01)
@@ -1647,8 +1647,8 @@ branch, no push).
    branch, no push). Earlier text kept below.
 1a. **Phase 1 exit checkpoint (answered 2026-12-01).** Step 1.7 is built, reviewed
    and review-fixed (see Done). Raise in one batch:
-   [step-1-7-followups](proposals/2026-12-01-step-1-7-followups.md) (27
-   items) and [step-1-7-qa-followups](proposals/2026-12-01-step-1-7-qa-followups.md).
+   [step-1-7-followups](../proposals/2026-12-01-step-1-7-followups.md) (27
+   items) and [step-1-7-qa-followups](../proposals/2026-12-01-step-1-7-qa-followups.md).
    Then the owner decides the paid live runs
    (agent evals 665 runs / at least 710 calls; A/B 100 runs / at least 150
    calls) and the network corpus run; then end to end on the two A/B apps
@@ -1664,15 +1664,15 @@ branch, no push).
    Host tools first: Spec Kit + Superpowers (owner, 2026-12-01).
    Owner goal for 1.4: "make sure all platform can easy to use it"; items
    beyond the approved ACs are in
-   [proposals/2026-12-01-easy-on-every-platform.md](proposals/2026-12-01-easy-on-every-platform.md).
+   [proposals/2026-12-01-easy-on-every-platform.md](../proposals/2026-12-01-easy-on-every-platform.md).
 4. Owner: review and commit the `specone init` output in both pilot projects.
 
 
 ### Checkpoint batch for the owner (history, 2026-12-01; all answered)
 
-1. [specone map proposal](proposals/2026-12-01-fspec-map.md), needed by the
+1. [specone map proposal](../proposals/2026-12-01-fspec-map.md), needed by the
    review Action. Done: CLI-MAP built (2026-12-01).
-2. [Cleanup proposals](proposals/2026-12-01-cleanup-after-proof-layer.md):
+2. [Cleanup proposals](../proposals/2026-12-01-cleanup-after-proof-layer.md):
    47 items in 4 groups (brief/roadmap, decisions, skills/evals/specs,
    root/templates). Done: applied 2026-12-01 (3 items still open).
 3. specone-review v1: 11 specs, ACs to approve, 17 open questions with
@@ -1682,7 +1682,7 @@ branch, no push).
    Superpowers). Can wait until specone work resumes. Chosen: Spec Kit + Superpowers;
    draft specs ADOPT, HOST-SPECKIT, HOST-SUPERPOWERS wait for AC approval.
 5. Real `specone init` in the pilot backend / pilot website writes files
-   (D0018); the read-only pilot passed ([pilot-notes](pilot-notes.md)). Done: init run in both repos 2026-12-01.
+   (D0018); the read-only pilot passed ([pilot-notes](../pilot-notes.md)). Done: init run in both repos 2026-12-01.
 
 **Local no-model checks (2026-12-04).** `make check` passed: CLI 1,328
 tests at 96% branch coverage and review 975 tests at 95%; lint and mypy

@@ -18,7 +18,7 @@ Every part below is stable since v0.10.0.
 | The review finding format and `review.sarif` | [findings-1 schema](schemas/findings-1.schema.json), [cli-json.md](cli-json.md#specone-findings-add-input) |
 | Every CLI `--json` output (`"schema": "specone.<command>/<n>"`) | [cli-json.md](cli-json.md), [schemas/](schemas/) |
 | The done guard's refusal codes (`done_*`) | [cli-json.md](cli-json.md#refusals-speconemove1-speconeapprove1-speconelane1) |
-| `.specone/config.toml` keys (`[[apps]]` with `test`, `lint`, `typecheck` and `check`, `[quick]`, `[size]`, `[reviewers]`, `[models]`) | [guide: all settings](guide.md#optional-settings) |
+| `.specone/config.toml` keys (`[[apps]]` with `test`, `lint`, `typecheck` and `check`, `[quick]`, `[size]`, `[reviewers]`, `[models]`, `[knowledge]`, `[agents]`, `[init]` `rule`, `specs_dir`, `ignore_apps`) | [guide: all settings](guide.md#optional-settings) |
 | Command names: the `specone` CLI commands, the Claude Code commands (`/specone:<name>`) and the portable skills (`specone-<name>`) | [README](../README.md#commands), [install.md](install.md) |
 | The review Action (inputs, outputs, publishing) | [review/README.md](../review/README.md) |
 | The Spec Kit and Superpowers integration (`specone adopt`, host plans) | [install.md](install.md#spec-kit-and-superpowers) |
@@ -30,7 +30,7 @@ listed under **Changed** with the step to take.
 
 ## Which version to install
 
-- **A tag** such as `#v0.24.0` / `@v0.24.0`: exactly that release. Use the
+- **A tag** such as `#v0.25.0` / `@v0.25.0`: exactly that release. Use the
   latest stable release named in the [README](../README.md#versions).
 - **`#dist` / `@dist`:** always the newest release, as soon as it is
   published (never unreleased work).

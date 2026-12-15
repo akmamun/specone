@@ -1,6 +1,7 @@
-# specone-review architecture
+# specone review Action: architecture
 
-Developer doc for the review Action in `review/` (users: [README](README.md)).
+Developer doc for the review Action in `review/` (command `specone-review`;
+users: [README](README.md)).
 Setup and checks are the repo's: `make setup`, then `make check` from the
 repo root ([CONTRIBUTING](../CONTRIBUTING.md)). Layout: `action.yml`,
 `src/specone_review/` (described here), `tests/`, `evals/`, `examples/`; its specs

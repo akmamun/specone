@@ -29,7 +29,7 @@
   ([full history](archive/PROGRESS-history-2026-12.md) up to 2026-12-11)
 - [Decisions](decisions/): accepted decisions; newer ones override older
   text. The review Action's own early decisions are in
-  [decisions/review](decisions/review/).
+  [decisions/review](decisions/review/). Number 0052 is unused (withdrawn).
 - [Proposals](proposals/): changes waiting for the owner (D0034)
 - [Research](research/): tools compared, plugin formats, review research
 - CLI design: [plugin/cli/ARCHITECTURE.md](../plugin/cli/ARCHITECTURE.md);
@@ -44,5 +44,5 @@
 - Evaluations: [evals/README.md](../evals/README.md)
 
 Some older documents (decisions, research, proposals, history) use the
-old name fspec and commands that were later removed or renamed. specone is the same product, renamed in
-[D0037](decisions/0037-rename-to-specone.md).
+old name fspec and commands that were later removed or renamed. specone
+is the same product, renamed in [D0037](decisions/0037-rename-to-specone.md).

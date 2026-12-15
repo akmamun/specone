@@ -46,9 +46,8 @@ run and the review Action on a real PR were also still open. The review smoke jo
 `SPECONE_REVIEW_SMOKE` repository variable, and its workflow definition alone
 does not show that it has run.
 
-**Evidence:** [docs/PROGRESS.md](../PROGRESS.md#L18-L27) and
-[docs/PROGRESS.md](../PROGRESS.md#L303-L308); [CI workflow](../../.github/workflows/ci.yml#L56-L76)
-has the smoke job disabled unless the variable is enabled.
+**Evidence:** [docs/PROGRESS.md](../PROGRESS.md) (two sections);
+[CI workflow](../../.github/workflows/ci.yml) has the smoke job disabled unless the variable is enabled.
 
 **Next action:** Resolve the open security finding, finish the feature review,
 verification and done steps, then track each remaining gate with a dated
@@ -64,8 +63,8 @@ only in the optional review smoke matrix; Windows is absent. The roadmap's v1.0
 criteria explicitly call for green CI on Linux, macOS, and Windows, so this is
 an open gate rather than a v0.8 release defect.
 
-**Evidence:** [CI workflow](../../.github/workflows/ci.yml#L12-L21) and
-[docs/PROGRESS.md](../PROGRESS.md#L303-L306).
+**Evidence:** [CI workflow](../../.github/workflows/ci.yml) and
+[docs/PROGRESS.md](../PROGRESS.md).
 
 **Next action:** Add or schedule platform validation before claiming the v1.0
 platform gate is met, including the Windows launcher/runtime behavior.
