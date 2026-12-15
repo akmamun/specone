@@ -1015,12 +1015,18 @@ def write_claude_md(root: Path, item: PlannedFile) -> str | None:
             return "it appeared while init was running"
         except OSError as error:
             return f"it cannot be written ({error.strerror or 'an OS error'})"
-        with os.fdopen(fd, "wb") as handle:
-            handle.write(data)
+        try:
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(data)
+        except OSError as error:
+            path.unlink(missing_ok=True)
+            return f"it cannot be written ({error.strerror or 'an OS error'})"
         return None
     why = _claude_md_unsafe(root, path)
     if why is not None:
         return why
+    if not os.access(path, os.W_OK):
+        return "it cannot be written (read-only)"
     temp: str | None = None
     try:
         fd, temp = tempfile.mkstemp(dir=path.parent, prefix=".CLAUDE.md.", suffix=".tmp")
