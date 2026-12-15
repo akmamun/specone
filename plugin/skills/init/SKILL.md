@@ -146,8 +146,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    changed only on approval. A rejected file stays as it is.
 
 When `specone next` gives the init step for new apps, run its
-`cli_command` (`specone stack detect --write`). Then confirm each new app
-as in step 3 (Confirm the stack).
+`cli_command` (`specone stack detect --write`). The new apps are the
+`[[apps]]` names it added; its `written` lists their stack files. Show
+each with `specone stack detect --app <name> --json`. Then confirm each new
+app as in step 3 (Confirm the stack).
 
 ## Auto mode
 

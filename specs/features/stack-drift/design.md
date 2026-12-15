@@ -86,4 +86,4 @@ None.
 ### Phase 6: close
 
 - [x] 6.1 Add the History line to `specs/features/cli-stack/spec.md` (covers: STACK-DRIFT-AC05, STACK-DRIFT-AC06; reuse: History section (specs/features/stack-drift/spec.md:176))
-- [ ] 6.2 Run `make check`; update the other pinned expectations it shows; run `specone validate` on this repo and report any `stack_new_app` to the owner (covers: STACK-DRIFT-AC01, STACK-DRIFT-AC02, STACK-DRIFT-AC03, STACK-DRIFT-AC04, STACK-DRIFT-AC05, STACK-DRIFT-AC06, STACK-DRIFT-AC07; reuse: app_check (plugin/cli/src/specone/context.py:348))
+- [x] 6.2 Run `make check`; update the other pinned expectations it shows; run `specone validate` on this repo and report any `stack_new_app` to the owner (covers: STACK-DRIFT-AC01, STACK-DRIFT-AC02, STACK-DRIFT-AC03, STACK-DRIFT-AC04, STACK-DRIFT-AC05, STACK-DRIFT-AC06, STACK-DRIFT-AC07; reuse: app_check (plugin/cli/src/specone/context.py:348))
