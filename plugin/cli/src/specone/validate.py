@@ -575,7 +575,7 @@ def _form_checked(context: CheckContext, spec: Spec) -> bool:
         return False  # a symlink or a bad state file: the state is unknown
 
 
-def _quote(line: str) -> str:
+def quote(line: str) -> str:
     r"""Makes a quoted spec line safe to print (REQ-WORDING-AC01, review F2).
 
     Args:
@@ -608,7 +608,7 @@ def _check_requirement_form(context: CheckContext, spec: Spec) -> list[Issue]:
             spec.id,
             spec.rel_path,
             number,
-            f"requirement not in the standard form: {_quote(line.strip())}",
+            f"requirement not in the standard form: {quote(line.strip())}",
             'Write it as "When/While/If/Where <trigger>, the system shall <response>."',
         )
         for number, line, text in _requirements(spec)

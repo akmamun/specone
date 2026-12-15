@@ -6,6 +6,7 @@ import argparse
 import itertools
 import json
 import re
+import shlex
 import tomllib
 from typing import Any
 
@@ -20,6 +21,7 @@ from specone.stack.apps import (
     AppRef,
     is_stdlib_package,
     package_inits,
+    slug,
 )
 from specone.stack.detect import apps_from_config, detect, detect_app, ignored_apps, new_apps
 from specone.stack.files import ReadError, list_files, names_in, read_text
@@ -35,7 +37,7 @@ from specone.stack.stackmd import (
     today,
 )
 from specone.state import write_text_atomic
-from specone.validate import CheckContext, Issue, register_check
+from specone.validate import CheckContext, Issue, quote, register_check
 
 SCHEMA = "specone.stack/1"
 CONFIG_PATH = CONFIG_FILE.as_posix()
@@ -201,12 +203,19 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         if args.app is None and refs is not None:
             added, config_text = _with_new_apps(project, refs, files)
             if added:
+                # STACK-DRIFT-AC05 (review F23): never write through a `.specone` symlink (CWE-59).
+                config_dir = (project.root / CONFIG_PATH).parent.resolve()
+                if not config_dir.is_relative_to(project.root.resolve()):
+                    raise SpeconeError(
+                        f"{CONFIG_PATH}: its folder leads outside the project; fix it"
+                    )
                 write_text_atomic(project.root / CONFIG_PATH, config_text)
                 updated.append(CONFIG_PATH)
         date = today()
         # STACK-DRIFT-AC05: a new app is never confirmed in the run that adds it.
-        # STACK-DRIFT-AC06: without --app or --confirmed, an unchanged confirmed app keeps its date.
-        keep = args.app is None and not args.confirmed
+        # STACK-DRIFT-AC06: without --app or --confirmed, an unchanged confirmed
+        # [[apps]] app keeps its date; without a config, CLI-STACK-AC04 holds.
+        keep = refs is not None and args.app is None and not args.confirmed
         targets = [
             (app, args.confirmed, _kept_date(project, app) if keep else None)
             for app in detection.apps
@@ -267,7 +276,9 @@ def _with_new_apps(
     The blocks are appended in path order, written as `specone init` writes
     them; no other line changes. A name is the `find_apps` name, else the
     path with `/` turned into `-`, else that with `-2`, `-3`, ...; never one
-    already in `[[apps]]` or given to another new app.
+    already in `[[apps]]` or given to another new app. A name that is no
+    `init.APP_NAME_RE` name is not used; a path that gives none is slugged
+    (review F21, CWE-78).
 
     Args:
         project: The project (with a config).
@@ -282,18 +293,20 @@ def _with_new_apps(
         SpeconeError: When the new text does not parse as TOML or does not
             list every old and new app exactly once; nothing is written (exit 1).
     """
-    from specone.init import app_block  # init imports the stack package
+    from specone.init import APP_NAME_RE, app_block  # init imports the stack package
 
     taken = {ref.name for ref in refs}
     added: list[AppStack] = []
     for ref in new_apps(project.root, project.config, files) or []:
         by_path = project.root.name if ref.path == "." else ref.path.replace("/", "-")
+        if not APP_NAME_RE.match(by_path):
+            by_path = slug(by_path) or "app"
         name = next(
             n
             for n in itertools.chain(
                 (ref.name, by_path), (f"{by_path}-{i}" for i in itertools.count(2))
             )
-            if n not in taken
+            if n not in taken and APP_NAME_RE.match(n)
         )
         taken.add(name)
         added.append(detect_app(project.root, AppRef(name, ref.path), files))
@@ -514,9 +527,9 @@ def _stack_drift_check(ctx: CheckContext) -> list[Issue]:
                 "warning",
                 "stack_new_app",
                 None,
-                manifest,
+                quote(manifest),
                 None,
-                f"{ref.path} is an app folder ({', '.join(languages)}) "
+                f"{quote(ref.path)} is an app folder ({', '.join(languages)}) "
                 f"that {CONFIG_PATH} does not cover",
                 NEW_APP_HINT,
             )
@@ -549,21 +562,30 @@ def _stack_changed(project: Project, files: frozenset[str]) -> list[Issue]:
         changes = stack_drift(text, detect_app(project.root, ref, files))
         if not changes:
             continue
-        values = "; ".join(
-            f"{c.name} {c.old or '-'} in stack.md, {c.new or '-'} detected" for c in changes
+        values = quote(
+            "; ".join(
+                f"{c.name} {c.old or '-'} in stack.md, {c.new or '-'} detected" for c in changes
+            )
         )
         issues.append(
             Issue(
                 "warning",
                 "stack_changed",
                 None,
-                stack_file,
+                quote(stack_file),
                 None,
-                f"the stack of {ref.name} changed: {values}",
-                f"specone stack detect --app {ref.name} --write",
+                f"the stack of {quote(ref.name)} changed: {values}",
+                f"specone stack detect --app {_shell_arg(ref.name)} --write",
             )
         )
     return issues
+
+
+def _shell_arg(name: str) -> str:
+    """Returns an app name fit for a suggested command (review F21, CWE-78)."""
+    from specone.init import APP_NAME_RE  # init imports the stack package
+
+    return name if APP_NAME_RE.match(name) else quote(shlex.quote(name))
 
 
 def _first_manifest(ref: AppRef, files: frozenset[str]) -> tuple[str, list[str]]:
