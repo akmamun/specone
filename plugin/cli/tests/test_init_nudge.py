@@ -446,12 +446,16 @@ GIVEN = {**APP, ".claude/x": ""}
 class UnsafeClaudeMdTests(InitTestCase):
     """INIT-NUDGE-AC04: an unsafe CLAUDE.md is left as it is."""
 
-    def assert_left_alone(self, root: Path, rel: str, *extra: str) -> dict[str, Any]:
+    def assert_left_alone(self, root: Path, rel: str, why: str, *extra: str) -> dict[str, Any]:
         """Runs init and checks: `rel` is skipped, one `claude_md_skipped` warning.
+
+        The warning message must say why (it holds `why`) and must hold no
+        absolute path of the project, since stored output carries no local paths.
 
         Args:
             root: The project root.
             rel: The target path (POSIX, relative to `root`).
+            why: A fragment the message must hold (the reason for this case).
             *extra: Extra arguments after `init`.
 
         Returns:
@@ -464,13 +468,16 @@ class UnsafeClaudeMdTests(InitTestCase):
         self.assertEqual(len(found), 1, f"want one {SKIP_CODE} warning: {payload['warnings']}")
         self.assertEqual(found[0]["files"], [rel])
         self.assertIsInstance(found[0]["message"], str)
-        self.assertTrue(found[0]["message"].strip(), "the warning must say why")
+        message = found[0]["message"]
+        self.assertIn(why, message, "the warning must say why")
+        for local in {str(root), str(root.resolve())}:
+            self.assertNotIn(local, message, "the warning must hold no absolute path")
         return payload
 
-    def assert_bytes_left(self, root: Path, files: dict[str, bytes]) -> None:
+    def assert_bytes_left(self, root: Path, files: dict[str, bytes], why: str) -> None:
         """Runs init on `files` (plus the Given) and checks CLAUDE.md is unchanged."""
         write_files(root, {**GIVEN, **files})
-        self.assert_left_alone(root, CLAUDE_MD)
+        self.assert_left_alone(root, CLAUDE_MD, why)
         self.assertEqual((root / CLAUDE_MD).read_bytes(), files[CLAUDE_MD])
 
     @POSIX_ONLY  # symlinks
@@ -480,7 +487,7 @@ class UnsafeClaudeMdTests(InitTestCase):
         with temp_dir() as tmp:
             root = write_files(tmp / "proj", {**GIVEN, "real.md": "# Real\n"})
             (root / CLAUDE_MD).symlink_to(root / "real.md")
-            self.assert_left_alone(root, CLAUDE_MD)
+            self.assert_left_alone(root, CLAUDE_MD, "symlink")
             self.assertTrue((root / CLAUDE_MD).is_symlink())
             self.assertEqual(os.readlink(root / CLAUDE_MD), str(root / "real.md"))
             self.assertEqual((root / "real.md").read_bytes(), b"# Real\n")
@@ -492,7 +499,7 @@ class UnsafeClaudeMdTests(InitTestCase):
         with temp_dir() as tmp:
             root = write_files(tmp / "proj", GIVEN)
             (root / CLAUDE_MD).symlink_to(root / "gone.md")
-            self.assert_left_alone(root, CLAUDE_MD)
+            self.assert_left_alone(root, CLAUDE_MD, "symlink")
             self.assertTrue((root / CLAUDE_MD).is_symlink())
             self.assertFalse((root / "gone.md").exists())
             self.assertFalse((root / DOT_CLAUDE_MD).exists())
@@ -502,7 +509,7 @@ class UnsafeClaudeMdTests(InitTestCase):
         # as it is.
         with temp_dir() as tmp:
             root = write_files(tmp / "proj", {**GIVEN, f"{CLAUDE_MD}/inner.md": "x\n"})
-            self.assert_left_alone(root, CLAUDE_MD)
+            self.assert_left_alone(root, CLAUDE_MD, "not a regular file")
             self.assertTrue((root / CLAUDE_MD).is_dir())
             self.assertEqual(sorted(p.name for p in (root / CLAUDE_MD).iterdir()), ["inner.md"])
             self.assertEqual((root / CLAUDE_MD / "inner.md").read_bytes(), b"x\n")
@@ -514,7 +521,7 @@ class UnsafeClaudeMdTests(InitTestCase):
         with temp_dir() as tmp:
             root = write_files(tmp / "proj", GIVEN)
             os.mkfifo(root / CLAUDE_MD)
-            self.assert_left_alone(root, CLAUDE_MD)
+            self.assert_left_alone(root, CLAUDE_MD, "not a regular file")
             self.assertFalse((root / CLAUDE_MD).is_file())
 
     @POSIX_ONLY  # file modes
@@ -527,7 +534,7 @@ class UnsafeClaudeMdTests(InitTestCase):
             root = write_files(tmp / "proj", {**GIVEN, CLAUDE_MD: existing})
             (root / CLAUDE_MD).chmod(0)
             try:
-                self.assert_left_alone(root, CLAUDE_MD)
+                self.assert_left_alone(root, CLAUDE_MD, "cannot be read")
             finally:
                 (root / CLAUDE_MD).chmod(0o644)
             self.assertEqual((root / CLAUDE_MD).read_bytes(), existing)
@@ -535,7 +542,7 @@ class UnsafeClaudeMdTests(InitTestCase):
     def test_INIT_NUDGE_AC04_not_utf8_left_alone(self) -> None:
         # INIT-NUDGE-AC04: a CLAUDE.md that is not UTF-8 is left as it is.
         with temp_dir() as tmp:
-            self.assert_bytes_left(tmp / "proj", {CLAUDE_MD: b"# Caf\xe9\n\xff\xfe\n"})
+            self.assert_bytes_left(tmp / "proj", {CLAUDE_MD: b"# Caf\xe9\n\xff\xfe\n"}, "not UTF-8")
 
     def test_INIT_NUDGE_AC04_over_read_limit_left_alone(self) -> None:
         # INIT-NUDGE-AC04: a CLAUDE.md larger than the `read_text_bounded` limit is
@@ -544,7 +551,7 @@ class UnsafeClaudeMdTests(InitTestCase):
 
         big = b"# Big\n" + b"a" * MAX_TEXT_BYTES + b"\n"
         with temp_dir() as tmp:
-            self.assert_bytes_left(tmp / "proj", {CLAUDE_MD: big})
+            self.assert_bytes_left(tmp / "proj", {CLAUDE_MD: big}, "cannot be read")
 
     @POSIX_ONLY  # symlinks
     def test_INIT_NUDGE_AC04_claude_folder_outside_root_left_alone(self) -> None:
@@ -555,7 +562,7 @@ class UnsafeClaudeMdTests(InitTestCase):
             outside = write_files(tmp / "outside", {"CLAUDE.md": existing})
             root = write_files(tmp / "proj", APP)
             (root / ".claude").symlink_to(outside, target_is_directory=True)
-            self.assert_left_alone(root, DOT_CLAUDE_MD, "--tools", "claude")
+            self.assert_left_alone(root, DOT_CLAUDE_MD, "outside the project", "--tools", "claude")
             self.assertEqual((outside / "CLAUDE.md").read_bytes(), existing)
             self.assertFalse((root / CLAUDE_MD).exists())
 
@@ -571,14 +578,14 @@ class UnsafeClaudeMdTests(InitTestCase):
         }
         for name, text in cases.items():
             with self.subTest(case=name), temp_dir() as tmp:
-                self.assert_bytes_left(tmp / "proj", {CLAUDE_MD: text.encode()})
+                self.assert_bytes_left(tmp / "proj", {CLAUDE_MD: text.encode()}, "marker")
 
     def test_INIT_NUDGE_AC04_dot_claude_bad_markers_left_alone(self) -> None:
         # INIT-NUDGE-AC04: the same holds when `.claude/CLAUDE.md` is the target.
         existing = f"# Team\n{OPEN}\nold\n".encode()
         with temp_dir() as tmp:
             root = write_files(tmp / "proj", {**APP, DOT_CLAUDE_MD: existing})
-            self.assert_left_alone(root, DOT_CLAUDE_MD)
+            self.assert_left_alone(root, DOT_CLAUDE_MD, "marker")
             self.assertEqual((root / DOT_CLAUDE_MD).read_bytes(), existing)
             self.assertFalse((root / CLAUDE_MD).exists())
 
