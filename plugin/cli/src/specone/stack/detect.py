@@ -441,3 +441,43 @@ def apps_from_config(config: dict[str, Any]) -> list[AppRef] | None:
         )
         refs.append(AppRef(name=name, path=str(posix), configured=configured))
     return refs
+
+
+def ignored_apps(config: dict[str, Any]) -> tuple[frozenset[str], bool]:
+    """Reads the top-level `ignore_apps` list of `.specone/config.toml` (spec: STACK-DRIFT-AC07).
+
+    Args:
+        config: The loaded config.
+
+    Returns:
+        The ignored folders in the path form of `apps_from_config`, and True
+        when the key is set but is not a list of strings (then it is ignored).
+    """
+    value = config.get("ignore_apps")
+    if value is None:
+        return frozenset(), False
+    if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+        return frozenset(), True
+    return frozenset(str(PurePosixPath(v.strip() or ".")) for v in value), False
+
+
+def new_apps(root: Path, config: dict[str, Any], files: frozenset[str]) -> list[AppRef] | None:
+    """Finds the app folders no `[[apps]]` or `ignore_apps` entry covers (spec: STACK-DRIFT-AC01).
+
+    Args:
+        root: The project root.
+        config: The loaded config.
+        files: The project's files (from `list_files`).
+
+    Returns:
+        The `find_apps` apps not covered, in path order, or None when the
+        config lists no app.
+
+    Raises:
+        SpeconeError: When an `[[apps]]` entry is invalid (from `apps_from_config`).
+    """
+    refs = apps_from_config(config)
+    if refs is None:
+        return None
+    covered = {ref.path for ref in refs} | ignored_apps(config)[0]
+    return [ref for ref in find_apps(root, files) if ref.path not in covered]
