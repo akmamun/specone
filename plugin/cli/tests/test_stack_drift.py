@@ -1199,5 +1199,86 @@ class NothingChangesAC03Test(StackDriftCase):
         self.assert_unchanged(root, ["validate", "--root", str(root), "--json"])
 
 
+INIT_SKILL_COPIES = (
+    Path(__file__).resolve().parents[3] / "plugin" / "skills" / "init" / "SKILL.md",
+    Path(__file__).resolve().parents[1]
+    / "src"
+    / "specone"
+    / "templates"
+    / "skills"
+    / "specone-init"
+    / "SKILL.md",
+)
+NEW_APPS_SPAN = re.compile(r"`specone stack detect --write(?: --json)?`")
+
+
+def skill_blocks(text: str) -> list[str]:
+    """Splits skill text into paragraphs and top-level numbered steps.
+
+    Args:
+        text: The raw SKILL.md text.
+
+    Returns:
+        Each block's raw text (line breaks kept), in file order.
+    """
+    blocks: list[str] = []
+    current: list[str] = []
+    for line in text.splitlines():
+        if not line.strip() or re.match(r"\d+\. ", line):
+            if current:
+                blocks.append("\n".join(current))
+            current = [line] if line.strip() else []
+            continue
+        current.append(line)
+    if current:
+        blocks.append("\n".join(current))
+    return blocks
+
+
+class InitSkillNewAppsAC04Test(unittest.TestCase):
+    """STACK-DRIFT-AC04: the init skill handles the new-apps step of next."""
+
+    def test_STACK_DRIFT_AC04_skill_blocks_split_steps(self) -> None:
+        # STACK-DRIFT-AC04: the block splitter keeps a step's lines together
+        # and starts a new block at each numbered step or blank line.
+        text = "1. **A.** one\n   more\n2. **B.** two\n\npara\n"
+        self.assertEqual(skill_blocks(text), ["1. **A.** one\n   more", "2. **B.** two", "para"])
+
+    def test_STACK_DRIFT_AC04_init_skill_runs_cli_command_then_confirms(self) -> None:
+        # STACK-DRIFT-AC04: in both init skill copies, one passage says that
+        # when `specone next` gives the new-apps init step, the skill runs its
+        # `cli_command` (`specone stack detect --write`, one code span on one
+        # line), then confirms each new app as in step 3 (Confirm the stack).
+        for path in INIT_SKILL_COPIES:
+            with self.subTest(copy=path.name, folder=path.parent.name):
+                self.assertTrue(path.is_file(), f"{path} missing")
+                blocks = [
+                    b for b in skill_blocks(path.read_text("utf-8")) if NEW_APPS_SPAN.search(b)
+                ]
+                self.assertTrue(
+                    blocks,
+                    f"{path.parent.name}/SKILL.md never names the new-apps step's "
+                    "cli_command `specone stack detect --write` in one code span",
+                )
+                block = blocks[0]
+                flat = " ".join(block.split())
+                self.assertIn("specone next", flat, "the passage does not name `specone next`")
+                self.assertIn(
+                    "cli_command", flat, "the passage does not say to run its `cli_command`"
+                )
+                self.assertIn("new app", flat.lower(), "the passage does not name the new apps")
+                confirm = re.search(r"step 3|Confirm the stack", flat)
+                self.assertIsNotNone(
+                    confirm, "the passage does not point to step 3 (Confirm the stack)"
+                )
+                run = NEW_APPS_SPAN.search(flat)
+                assert run is not None and confirm is not None
+                self.assertLess(
+                    run.start(),
+                    confirm.start(),
+                    "the passage confirms the new apps before running the cli_command",
+                )
+
+
 if __name__ == "__main__":
     unittest.main()
