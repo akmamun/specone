@@ -22,7 +22,7 @@ from specone.stack.apps import (
 )
 from specone.stack.detect import apps_from_config, detect, detect_app, ignored_apps, new_apps
 from specone.stack.files import ReadError, names_in, read_text
-from specone.stack.model import STACK_FILE, AppStack, Change, Detection
+from specone.stack.model import STACK_FILE, AppStack, Change, Detection, StackWarning
 from specone.stack.stackmd import (
     StackValues,
     confirmed_date,
@@ -183,6 +183,14 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         }
     refs = apps_from_config(project.config) if project.has_config else None
     detection = detect(project.root, refs, only=args.app)
+    if project.has_config and ignored_apps(project.config)[1]:
+        invalid = StackWarning(
+            "ignore_apps_invalid",
+            None,
+            (CONFIG_PATH,),
+            f"{CONFIG_PATH}: ignore_apps is not a list of strings, so it is ignored",
+        )
+        detection = Detection(detection.apps, (*detection.warnings, invalid))
     changes = [previous_changes(project, app) for app in detection.apps]
     written: list[str] = []
     if args.write:

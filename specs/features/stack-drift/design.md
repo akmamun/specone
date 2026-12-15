@@ -69,7 +69,7 @@ None.
 ### Phase 3: detect --write
 
 - [x] 3.1 Write failing tests for STACK-DRIFT-AC05: blocks appended in path order, no other config line changes, `updated`, name rule with `-2`, new apps unconfirmed also with `--confirmed`, `apps` list without them, nothing written and exit 1 on a bad result, ignored folder not added, `ignore_apps_invalid` in `warnings` (covers: STACK-DRIFT-AC05, STACK-DRIFT-AC07)
-- [ ] 3.2 Add `ignore_apps_invalid` to `WarningCode` and to the schema enum; add it to the `warnings` of `stack detect` (covers: STACK-DRIFT-AC07; reuse: StackWarning (plugin/cli/src/specone/stack/model.py:15))
+- [x] 3.2 Add `ignore_apps_invalid` to `WarningCode` and to the schema enum; add it to the `warnings` of `stack detect` (covers: STACK-DRIFT-AC07; reuse: StackWarning (plugin/cli/src/specone/stack/model.py:15))
 - [ ] 3.3 Build and check the new config text in `stack/cmd.py`, with `app_block` imported inside the function, then write it before the stack files (covers: STACK-DRIFT-AC05; reuse: _checked (plugin/cli/src/specone/stack/cmd.py:310))
 - [x] 3.4 Write failing tests for STACK-DRIFT-AC06: dates on the `updated:` and `Detected:` lines, old confirmed date kept without a runtime or package-manager change, `unconfirmed` otherwise (covers: STACK-DRIFT-AC06)
 - [ ] 3.5 Give both renderers the kept confirmed date and use it in the write loop; update the CLI-STACK-AC04 expectations in `test_stack.py` that this changes (covers: STACK-DRIFT-AC06; reuse: render_stack_md (plugin/cli/src/specone/stack/stackmd.py:44))

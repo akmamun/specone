@@ -20,6 +20,7 @@ WarningCode = Literal[
     "no_test_command",
     "ui_test_runner_missing",
     "lock_missing",
+    "ignore_apps_invalid",
 ]
 
 STACK_FILE = ".specone/knowledge/apps/{name}/stack.md"

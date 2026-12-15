@@ -424,7 +424,8 @@
               "no_apps",
               "no_test_command",
               "ui_test_runner_missing",
-              "lock_missing"
+              "lock_missing",
+              "ignore_apps_invalid"
             ]
           },
           "app": {
