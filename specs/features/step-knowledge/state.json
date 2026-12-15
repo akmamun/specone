@@ -5,11 +5,13 @@
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-12T05:27:12Z",
-    "hash": "9e7b21176ea5be38ddedf5ed230ae9a5f19fd3b6b2585968257aa914c02a9db6",
+    "at": "2026-12-14T15:31:22Z",
+    "hash": "550ad0788540387c0ca2d62e42814abe45eb31d01eac5a7913d9ddedc2c23cd7",
     "ac_hashes": {
-      "STEP-KNOWLEDGE-AC01": "e533e24b151118120a9f670a23bc2c76c1f88abfca2e16fad53c79910f8421d8",
-      "STEP-KNOWLEDGE-AC02": "2b8825d28d5bff110d47a0bb456bf5be6221a8f7ac3182dd83adc85a9360cb42"
+      "STEP-KNOWLEDGE-AC01": "69f0f4f69f5f090bc704d4d6a4bbd359aa87de9d8fab97684919ad68e16236e8",
+      "STEP-KNOWLEDGE-AC02": "0686e900260623459520df6372f8e6a73d5aab0e807839a2d4d11ce44ec6d5e4",
+      "STEP-KNOWLEDGE-AC03": "0b4f56ebb8e8b3f5e3223ca1e2c84181e52519fba212f052f9c31ac34ece7efd",
+      "STEP-KNOWLEDGE-AC04": "473bc2e71f0c9ea77f0ee03424d6cdb68d9a1d8d76576c39e625907013c7a37d"
     },
     "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
     "test_field_hashes": {
@@ -51,6 +53,28 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "spec_review",
+      "at": "2026-12-14T14:21:02Z",
+      "by": "specone",
+      "note": "Owner 2026-12-14: amend ACs after the consistency review against v0.24.0; re-approval needed.",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-14T15:31:22Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "previous_ac_hashes": {
+    "STEP-KNOWLEDGE-AC01": "e533e24b151118120a9f670a23bc2c76c1f88abfca2e16fad53c79910f8421d8",
+    "STEP-KNOWLEDGE-AC02": "2b8825d28d5bff110d47a0bb456bf5be6221a8f7ac3182dd83adc85a9360cb42"
+  }
 }

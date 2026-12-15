@@ -134,6 +134,14 @@ languages are not checked. `placeholder_text` (error) marks text left from the `
 Given/When/Then line that is only `...`, the sample requirement), so an
 unfilled spec cannot be approved.
 
+`requirement_form` (warning): a requirement in `## Requirements` that does
+not read "When/While/If/Where <trigger>, the system shall <response>", with
+the line of the requirement's first line. The message quotes that line,
+cut to 200 characters followed by `...`, with each control character written
+as `\xNN`. Only specs with a `state.json` that
+are not `done` or `cancelled` are checked; legacy, generated (`specone adopt`)
+and `deprecated` specs are not. The exit code does not change.
+
 ## specone.trace/1
 
 ```json

@@ -5,12 +5,16 @@
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-12T02:00:49Z",
-    "hash": "e9b1e752df7a6e579045e9bee7d7b4ec1ca4a9efddb26d5f31e7b5c9a4b71a8b",
+    "at": "2026-12-14T15:31:21Z",
+    "hash": "17fd443dc4c393bacf865a8de724421c69db8745f3facf07fd2b519efa7e9b58",
     "ac_hashes": {
-      "STACK-DRIFT-AC01": "9938191faf09328f369d977e5f7e269532dffc1fa9332abe639ccfb9a3f9af82",
-      "STACK-DRIFT-AC02": "fef1d6f773b1f9a441997adc2e9d6c918ff395658ea13cc5a94d74617a856bc0",
-      "STACK-DRIFT-AC03": "5f26d77f872e12efc798c054a6efa1a8e76eef0ad97945899409c5d2de01efe4"
+      "STACK-DRIFT-AC01": "2a5d8830d38e34650815eeff83679206147854c842910d707b8a295dd2898b7a",
+      "STACK-DRIFT-AC02": "d90f5c5437d2ee5b6066f8271138d50215026784eb2c6964b493ef1b95e93308",
+      "STACK-DRIFT-AC03": "d8e21411e060b70b712ee0e9a43b2f6c6bcb2e074ec64be6c4b9a190dc10405d",
+      "STACK-DRIFT-AC04": "b9b7f533b40601e82a73cbb3d4efdec25c665225d54d141dbb543d714506971b",
+      "STACK-DRIFT-AC05": "96bad13287ea6314eb076ae04b29650f8f963564837c77bdc4a33517c969e956",
+      "STACK-DRIFT-AC06": "34d7bc542b6f8e2a8d02529b8002b5bb7b45374f66eac2d5792b8d3de20ddee0",
+      "STACK-DRIFT-AC07": "fa97386d9e793c9e90f22c55f07b1c638dd52b375c0343a1f942dfa1e08cba85"
     },
     "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
     "test_field_hashes": {
@@ -52,6 +56,29 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "spec_review",
+      "at": "2026-12-14T14:21:02Z",
+      "by": "specone",
+      "note": "Owner 2026-12-14: amend ACs after the consistency review against v0.24.0; re-approval needed.",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-14T15:31:21Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "previous_ac_hashes": {
+    "STACK-DRIFT-AC01": "9938191faf09328f369d977e5f7e269532dffc1fa9332abe639ccfb9a3f9af82",
+    "STACK-DRIFT-AC02": "fef1d6f773b1f9a441997adc2e9d6c918ff395658ea13cc5a94d74617a856bc0",
+    "STACK-DRIFT-AC03": "5f26d77f872e12efc798c054a6efa1a8e76eef0ad97945899409c5d2de01efe4"
+  }
 }

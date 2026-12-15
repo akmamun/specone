@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DONE-LESSON",
-  "state": "approved",
+  "state": "cancelled",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -49,6 +49,15 @@
       "at": "2026-12-12T05:27:12Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "cancelled",
+      "at": "2026-12-14T14:21:01Z",
+      "by": "specone",
+      "note": "Owner 2026-12-14: dropped; the done step's knowledge curator already writes lessons.md (consistency review).",
       "rework": false,
       "forced": false
     }

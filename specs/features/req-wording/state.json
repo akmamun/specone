@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "id": "REQ-WORDING",
-  "state": "approved",
-  "lane": "quick",
+  "state": "done",
+  "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-12T05:27:12Z",
-    "hash": "a8c166f87330f20e242ec52e6287957d2bfffedffb380c2eac9d0c3cb6492db5",
+    "at": "2026-12-15T00:45:14Z",
+    "hash": "89663a7758781274afa97cf87b4f7b3f1791c797e6955fb6ab9138305904fc32",
     "ac_hashes": {
-      "REQ-WORDING-AC01": "5d9a7dbfadd52ab036348c7e8b361ed7528ce5802f42c9c1977ad6b6ec3c8048",
-      "REQ-WORDING-AC02": "1624cc878a8c9bcef6a376aa9e2a1e11975ce7325e61a352434989514ba2d683"
+      "REQ-WORDING-AC01": "ac5435d8515c3e80d5d3372fed5ecb3352ba204a0a82b59556cd54d5d3d8aa4f",
+      "REQ-WORDING-AC02": "71c2c4f21958171e1111af6671b9988be0c9c0f58dfed9367fb9f983e6d56c7e"
     },
     "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
     "test_field_hashes": {
@@ -23,7 +23,200 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "42cc63ccf953c9140744858f5a6dc003a9097889",
+      "dirty": false,
+      "duration_s": 127.308,
+      "started_at": "2026-12-14T15:32:56Z",
+      "output_tail": "=================================================================\nFAIL: test_REQ_WORDING_AC01_one_issue_per_bad_requirement (tests.test_req_wording.RequirementFormAC01Test.test_REQ_WORDING_AC01_one_issue_per_bad_requirement)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_req_wording.py\", line 215, in test_REQ_WORDING_AC01_one_issue_per_bad_requirement\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        sorted(i[\"line\"] for i in found), [line_of(text, item) for item in bad], found\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Lists differ: [] != [16, 17, 18]\n\nSecond list contains 3 additional elements.\nFirst extra element 0:\n16\n\n- []\n+ [16, 17, 18] : []\n\n======================================================================\nFAIL: test_REQ_WORDING_AC01_opener_is_a_whole_word (tests.test_req_wording.RequirementFormAC01Test.test_REQ_WORDING_AC01_opener_is_a_whole_word)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_req_wording.py\", line 226, in test_REQ_WORDING_AC01_opener_is_a_whole_word\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        sorted(i[\"line\"] for i in found),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        [line_of(text, \"Whenever\"), line_of(text, \"Iffy\")],\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        found,\n        ^^^^^^\n    )\n    ^\nAssertionError: Lists differ: [] != [16, 17]\n\nSecond list contains 2 additional elements.\nFirst extra element 0:\n16\n\n- []\n+ [16, 17] : []\n\n======================================================================\nFAIL: test_REQ_WORDING_AC01_other_lines_are_ignored (tests.test_req_wording.RequirementFormAC01Test.test_REQ_WORDING_AC01_other_lines_are_ignored)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_req_wording.py\", line 264, in test_REQ_WORDING_AC01_other_lines_are_ignored\n    self.assertEqual([i[\"line\"] for i in found], [line_of(text, BAD)], found)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != [18]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n18\n\n- []\n+ [18] : []\n\n======================================================================\nFAIL: test_REQ_WORDING_AC01_requirement_in_form_gives_no_warning (tests.test_req_wording.RequirementFormAC01Test.test_REQ_WORDING_AC01_requirement_in_form_gives_no_warning)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_req_wording.py\", line 202, in test_REQ_WORDING_AC01_requirement_in_form_gives_no_warning\n    self.assertEqual(len(found), 1, found)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : []\n\n======================================================================\nFAIL: test_REQ_WORDING_AC01_template_line_is_placeholder_text_only (tests.test_req_wording.RequirementFormAC01Test.test_REQ_WORDING_AC01_template_line_is_placeholder_text_only)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_req_wording.py\", line 281, in test_REQ_WORDING_AC01_template_line_is_placeholder_text_only\n    self.assertEqual([i[\"line\"] for i in found], [line_of(text, BAD)], found)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != [17]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n17\n\n- []\n+ [17] : []\n\n----------------------------------------------------------------------\nRan 18 tests in 1.944s\n\nFAILED (failures=25)\nFAILED: 1 of 104 modules failed (104 modules, 3287 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ca126b6f2aedb490726e4094e11410a183c167d4",
+      "dirty": false,
+      "duration_s": 124.141,
+      "started_at": "2026-12-14T16:13:01Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 104 modules, 3287 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8a3fe51eee2a88cf8f068b99e3a09a340ee952ea",
+      "dirty": false,
+      "duration_s": 142.597,
+      "started_at": "2026-12-14T16:19:17Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_req_wording (exit 1) ====\n..........F...F......\n======================================================================\nFAIL: test_REQ_WORDING_AC01_control_characters_are_shown_escaped (tests.test_req_wording.RequirementFormAC01Test.test_REQ_WORDING_AC01_control_characters_are_shown_escaped)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_req_wording.py\", line 326, in test_REQ_WORDING_AC01_control_characters_are_shown_escaped\n    self.assertNotIn(char, message, f\"raw {shown} in json message\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '\\x1b' unexpectedly found in 'requirement not in the standard form: - The app \\x1b[2Jshould\\x07 log in\\x7f fast.' : raw \\x1b in json message\n\n======================================================================\nFAIL: test_REQ_WORDING_AC01_long_quoted_line_is_cut (tests.test_req_wording.RequirementFormAC01Test.test_REQ_WORDING_AC01_long_quoted_line_is_cut)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_req_wording.py\", line 343, in test_REQ_WORDING_AC01_long_quoted_line_is_cut\n    self.assertEqual(quoted, f\"- {raw}\"[:MAX_QUOTE] + \"...\", message)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '- Th[191 chars]xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx[177 chars]end.' != '- Th[191 chars]xxxxx...'\n- - The app should xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx end.\n+ - The app should xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...\n : requirement not in the standard form: - The app should xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx end.\n\n----------------------------------------------------------------------\nRan 21 tests in 2.301s\n\nFAILED (failures=2)\nFAILED: 1 of 104 modules failed (104 modules, 3290 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 12,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a8260e249155e0de4b4b77f7a575fe7696b4e96b",
+      "dirty": false,
+      "duration_s": 110.656,
+      "started_at": "2026-12-14T16:41:25Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 104 modules, 3290 tests, 10 workers\n",
+      "move_index": 12,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2d429080a227c1e35aa4c4703102d993b02b5ac3",
+      "dirty": false,
+      "duration_s": 114.919,
+      "started_at": "2026-12-14T16:45:04Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 104 modules, 3290 tests, 10 workers\n",
+      "move_index": 14,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a8b4400b719c28d1b6c44c043d43b49699bbcc0d",
+      "dirty": false,
+      "duration_s": 141.425,
+      "started_at": "2026-12-15T00:24:53Z",
+      "output_tail": "\nspecs/features/init-nudge/spec.md:43: warning untested_ac: INIT-NUDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC01.\nspecs/features/init-nudge/spec.md:78: warning untested_ac: INIT-NUDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC02.\nspecs/features/init-nudge/spec.md:91: warning untested_ac: INIT-NUDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC03.\nspecs/features/init-nudge/spec.md:105: warning untested_ac: INIT-NUDGE-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC04.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/stack-drift/spec.md:45: warning untested_ac: STACK-DRIFT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC01.\nspecs/features/stack-drift/spec.md:62: warning untested_ac: STACK-DRIFT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC02.\nspecs/features/stack-drift/spec.md:78: warning untested_ac: STACK-DRIFT-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC03.\nspecs/features/stack-drift/spec.md:84: warning untested_ac: STACK-DRIFT-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC04.\nspecs/features/stack-drift/spec.md:95: warning untested_ac: STACK-DRIFT-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC05.\nspecs/features/stack-drift/spec.md:115: warning untested_ac: STACK-DRIFT-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC06.\nspecs/features/stack-drift/spec.md:127: warning untested_ac: STACK-DRIFT-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC07.\nspecs/features/step-knowledge/spec.md:36: warning untested_ac: STEP-KNOWLEDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC01.\nspecs/features/step-knowledge/spec.md:47: warning untested_ac: STEP-KNOWLEDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC02.\nspecs/features/step-knowledge/spec.md:58: warning untested_ac: STEP-KNOWLEDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC03.\nspecs/features/step-knowledge/spec.md:68: warning untested_ac: STEP-KNOWLEDGE-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC04.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 32 warning(s) in 111 spec(s)\n",
+      "move_index": 16,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e8e89ec557c141f654cb4bfe6c83f02da6dcfa5e",
+      "dirty": false,
+      "duration_s": 110.485,
+      "started_at": "2026-12-15T00:29:41Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 104 modules, 3290 tests, 10 workers\n",
+      "move_index": 20,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c65c8cfe8485dbea61e91ed02113a021069f9572",
+      "dirty": false,
+      "duration_s": 140.307,
+      "started_at": "2026-12-15T00:31:47Z",
+      "output_tail": "\nspecs/features/init-nudge/spec.md:43: warning untested_ac: INIT-NUDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC01.\nspecs/features/init-nudge/spec.md:78: warning untested_ac: INIT-NUDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC02.\nspecs/features/init-nudge/spec.md:91: warning untested_ac: INIT-NUDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC03.\nspecs/features/init-nudge/spec.md:105: warning untested_ac: INIT-NUDGE-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC04.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/stack-drift/spec.md:45: warning untested_ac: STACK-DRIFT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC01.\nspecs/features/stack-drift/spec.md:62: warning untested_ac: STACK-DRIFT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC02.\nspecs/features/stack-drift/spec.md:78: warning untested_ac: STACK-DRIFT-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC03.\nspecs/features/stack-drift/spec.md:84: warning untested_ac: STACK-DRIFT-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC04.\nspecs/features/stack-drift/spec.md:95: warning untested_ac: STACK-DRIFT-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC05.\nspecs/features/stack-drift/spec.md:115: warning untested_ac: STACK-DRIFT-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC06.\nspecs/features/stack-drift/spec.md:127: warning untested_ac: STACK-DRIFT-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC07.\nspecs/features/step-knowledge/spec.md:36: warning untested_ac: STEP-KNOWLEDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC01.\nspecs/features/step-knowledge/spec.md:47: warning untested_ac: STEP-KNOWLEDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC02.\nspecs/features/step-knowledge/spec.md:58: warning untested_ac: STEP-KNOWLEDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC03.\nspecs/features/step-knowledge/spec.md:68: warning untested_ac: STEP-KNOWLEDGE-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC04.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 32 warning(s) in 111 spec(s)\n",
+      "move_index": 22,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4f75740c2c13104eb0179e9e279293288ee4ed4f",
+      "dirty": false,
+      "duration_s": 111.401,
+      "started_at": "2026-12-15T00:36:27Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 104 modules, 3290 tests, 10 workers\n",
+      "move_index": 26,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d193e081fbcbe948259ef856842a11f8a6219628",
+      "dirty": false,
+      "duration_s": 143.812,
+      "started_at": "2026-12-15T00:38:20Z",
+      "output_tail": "\nspecs/features/init-nudge/spec.md:43: warning untested_ac: INIT-NUDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC01.\nspecs/features/init-nudge/spec.md:78: warning untested_ac: INIT-NUDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC02.\nspecs/features/init-nudge/spec.md:91: warning untested_ac: INIT-NUDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC03.\nspecs/features/init-nudge/spec.md:105: warning untested_ac: INIT-NUDGE-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC04.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/stack-drift/spec.md:45: warning untested_ac: STACK-DRIFT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC01.\nspecs/features/stack-drift/spec.md:62: warning untested_ac: STACK-DRIFT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC02.\nspecs/features/stack-drift/spec.md:78: warning untested_ac: STACK-DRIFT-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC03.\nspecs/features/stack-drift/spec.md:84: warning untested_ac: STACK-DRIFT-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC04.\nspecs/features/stack-drift/spec.md:95: warning untested_ac: STACK-DRIFT-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC05.\nspecs/features/stack-drift/spec.md:115: warning untested_ac: STACK-DRIFT-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC06.\nspecs/features/stack-drift/spec.md:127: warning untested_ac: STACK-DRIFT-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC07.\nspecs/features/step-knowledge/spec.md:36: warning untested_ac: STEP-KNOWLEDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC01.\nspecs/features/step-knowledge/spec.md:47: warning untested_ac: STEP-KNOWLEDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC02.\nspecs/features/step-knowledge/spec.md:58: warning untested_ac: STEP-KNOWLEDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC03.\nspecs/features/step-knowledge/spec.md:68: warning untested_ac: STEP-KNOWLEDGE-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC04.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 32 warning(s) in 111 spec(s)\n",
+      "move_index": 28,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e385266626beccdcfedd6c109a10f59d435e9ccc",
+      "dirty": false,
+      "duration_s": 110.241,
+      "started_at": "2026-12-15T00:45:23Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 104 modules, 3290 tests, 10 workers\n",
+      "move_index": 32,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f31aa14fc636b354b2b4922aeac37975b4b504ee",
+      "dirty": false,
+      "duration_s": 169.417,
+      "started_at": "2026-12-15T00:47:15Z",
+      "output_tail": "\nspecs/features/init-nudge/spec.md:43: warning untested_ac: INIT-NUDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC01.\nspecs/features/init-nudge/spec.md:78: warning untested_ac: INIT-NUDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC02.\nspecs/features/init-nudge/spec.md:91: warning untested_ac: INIT-NUDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC03.\nspecs/features/init-nudge/spec.md:105: warning untested_ac: INIT-NUDGE-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC04.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/stack-drift/spec.md:45: warning untested_ac: STACK-DRIFT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC01.\nspecs/features/stack-drift/spec.md:62: warning untested_ac: STACK-DRIFT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC02.\nspecs/features/stack-drift/spec.md:78: warning untested_ac: STACK-DRIFT-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC03.\nspecs/features/stack-drift/spec.md:84: warning untested_ac: STACK-DRIFT-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC04.\nspecs/features/stack-drift/spec.md:95: warning untested_ac: STACK-DRIFT-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC05.\nspecs/features/stack-drift/spec.md:115: warning untested_ac: STACK-DRIFT-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC06.\nspecs/features/stack-drift/spec.md:127: warning untested_ac: STACK-DRIFT-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC07.\nspecs/features/step-knowledge/spec.md:36: warning untested_ac: STEP-KNOWLEDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC01.\nspecs/features/step-knowledge/spec.md:47: warning untested_ac: STEP-KNOWLEDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC02.\nspecs/features/step-knowledge/spec.md:58: warning untested_ac: STEP-KNOWLEDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC03.\nspecs/features/step-knowledge/spec.md:68: warning untested_ac: STEP-KNOWLEDGE-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC04.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 32 warning(s) in 111 spec(s)\n",
+      "move_index": 34,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -60,6 +253,306 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "spec_review",
+      "at": "2026-12-14T14:21:01Z",
+      "by": "specone",
+      "note": "Owner 2026-12-14: amend ACs after the consistency review against v0.24.0; re-approval needed.",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-14T15:30:00Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-14T15:30:17Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "approved",
+      "at": "2026-12-14T16:15:21Z",
+      "by": "specone",
+      "note": "lane switch",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-14T16:15:41Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-14T16:15:42Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-14T16:15:46Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-14T16:18:21Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-14T16:43:16Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-14T16:44:52Z",
+      "by": "specone",
+      "note": "review fixes F4 F5 F6",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-14T17:57:36Z",
+      "by": "specone",
+      "note": "review fix F4 F5 F6, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-15T00:24:45Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-15T00:29:22Z",
+      "by": "specone",
+      "note": "reopened",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-15T00:29:30Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-15T00:29:36Z",
+      "by": "specone",
+      "note": "plan unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-15T00:29:36Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T00:31:32Z",
+      "by": "specone",
+      "note": "spec sync: Constraint added for code already built and tested, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-15T00:31:47Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-15T00:36:08Z",
+      "by": "specone",
+      "note": "reopened",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-15T00:36:17Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-15T00:36:26Z",
+      "by": "specone",
+      "note": "plan unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-15T00:36:26Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T00:38:19Z",
+      "by": "specone",
+      "note": "spec sync: column-0 rule added to the spec for code already built and tested, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-15T00:38:20Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-15T00:45:05Z",
+      "by": "specone",
+      "note": "reopened",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-15T00:45:15Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-15T00:45:22Z",
+      "by": "specone",
+      "note": "plan unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-15T00:45:22Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T00:47:13Z",
+      "by": "specone",
+      "note": "spec sync: parser rules added to the spec for code already built and tested, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-15T00:47:14Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-15T00:52:05Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "previous_ac_hashes": {
+    "REQ-WORDING-AC01": "ac5435d8515c3e80d5d3372fed5ecb3352ba204a0a82b59556cd54d5d3d8aa4f",
+    "REQ-WORDING-AC02": "71c2c4f21958171e1111af6671b9988be0c9c0f58dfed9367fb9f983e6d56c7e"
+  },
+  "branch_base": "55cae8be160275c62dd219857198d4cadf91f60d",
+  "last_review": {
+    "commit": "e015f4ef02c535d02ca3a055805340da416769b8",
+    "at": "2026-12-15T00:47:14Z"
+  },
+  "knowledge": {
+    "at": "2026-12-15T00:52:03Z",
+    "by": "specone",
+    "summary": "patterns/req-wording.md: validate quotes spec text through _quote (cut and escape)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 34
+  }
 }

@@ -46,7 +46,9 @@ and non-goals are required; the others are recommended.
 
 1. `## Purpose`: who needs it and why, one paragraph.
 2. `## Users and scenarios`
-3. `## Requirements`: "When <trigger>, the system shall <response>."
+3. `## Requirements`: "When <trigger>, the system shall <response>." The
+   opener is one of When, While, If or Where; `specone validate` warns
+   `requirement_form` about a requirement in another form.
 4. `## Acceptance criteria`
 5. `## Constraints and non-goals`
 6. `## Glossary`
