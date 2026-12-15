@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INIT-NUDGE",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -130,6 +130,15 @@
       "by": "specone",
       "note": "green",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-15T04:36:00Z",
+      "by": "specone",
+      "note": "review fixes: over-limit reason, marker split, final newline, write re-check, design nit",
+      "rework": true,
       "forced": false
     }
   ],

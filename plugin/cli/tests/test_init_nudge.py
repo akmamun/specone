@@ -355,6 +355,48 @@ class ClaudeRuleTests(InitTestCase):
             self.assertEqual(self.listed(again, CLAUDE_MD), ["skipped"])
             self.assertEqual(snapshot(root), before)
 
+    def test_INIT_NUDGE_AC01_replace_ends_with_exactly_one_newline(self) -> None:
+        # INIT-NUDGE-AC01 (Constraints: "A written file ends with exactly one
+        # newline"): on replace, several trailing newlines and a missing final
+        # newline both give a file that ends with exactly one newline.
+        cases = {
+            "newlines after close": (
+                f"# Mine\n\n{OPEN}\nold rule\n{CLOSE}\n\n\n",
+                f"# Mine\n\n{PLUGIN_BLOCK}",
+            ),
+            "newlines after text": (
+                f"# Mine\n\n{OPEN}\nold rule\n{CLOSE}\nafter\n\n\n",
+                f"# Mine\n\n{PLUGIN_BLOCK}after\n",
+            ),
+            "no final newline": (
+                f"# Mine\n\n{OPEN}\nold rule\n{CLOSE}",
+                f"# Mine\n\n{PLUGIN_BLOCK}",
+            ),
+        }
+        for name, (before, after) in cases.items():
+            with self.subTest(case=name), temp_dir() as tmp:
+                root = write_files(tmp / "proj", {**APP, ".claude/x": "", CLAUDE_MD: before})
+                payload = self.init_ok(root)
+                self.assertEqual(self.listed(payload, CLAUDE_MD), ["updated"])
+                self.assertEqual((root / CLAUDE_MD).read_text(encoding="utf-8"), after)
+
+    def test_INIT_NUDGE_AC01_marker_after_non_newline_separator_is_no_marker_line(
+        self,
+    ) -> None:
+        # INIT-NUDGE-AC01: lines are split on `\n` only. Marker text after a form
+        # feed, vertical tab or U+2028 on the same line is not a marker line, so
+        # the file has no markers: the block is appended and the bytes before it
+        # are kept.
+        for name, sep in {"form feed": "\x0c", "vertical tab": "\x0b", "U+2028": "\u2028"}.items():
+            existing = f"note{sep}{OPEN}\nold rule\nend{sep}{CLOSE}\n".encode()
+            with self.subTest(case=name), temp_dir() as tmp:
+                root = write_files(tmp / "proj", {**APP, ".claude/x": "", CLAUDE_MD: existing})
+                payload = self.init_ok(root)
+                self.assertEqual(self.listed(payload, CLAUDE_MD), ["updated"])
+                data = (root / CLAUDE_MD).read_bytes()
+                self.assertTrue(data.startswith(existing), "the original bytes must be kept")
+                self.assertEqual(data, existing + b"\n" + PLUGIN_BLOCK.encode())
+
     # CRLF
 
     def test_INIT_NUDGE_AC01_crlf_markers_match_and_line_ends_kept(self) -> None:
@@ -551,7 +593,8 @@ class UnsafeClaudeMdTests(InitTestCase):
 
         big = b"# Big\n" + b"a" * MAX_TEXT_BYTES + b"\n"
         with temp_dir() as tmp:
-            self.assert_bytes_left(tmp / "proj", {CLAUDE_MD: big}, "cannot be read")
+            # The warning says the file is too large, not a generic read error.
+            self.assert_bytes_left(tmp / "proj", {CLAUDE_MD: big}, "larger than")
 
     @POSIX_ONLY  # symlinks
     def test_INIT_NUDGE_AC04_claude_folder_outside_root_left_alone(self) -> None:
