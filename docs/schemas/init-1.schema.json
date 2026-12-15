@@ -164,7 +164,8 @@
               "claude_settings_invalid",
               "unread_setting",
               "record_unreadable",
-              "plugin_provides_skills"
+              "plugin_provides_skills",
+              "claude_md_skipped"
             ]
           },
           "app": {

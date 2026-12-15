@@ -56,7 +56,7 @@ None.
 ### Phase 3: unsafe files
 
 - [x] 3.1 Write failing tests for INIT-NUDGE-AC04, one per unsafe case, file bytes unchanged; reuse: `POSIX_ONLY` (plugin/cli/tests/test_init.py:34) for symlink cases (covers: INIT-NUDGE-AC04)
-- [ ] 3.2 Return skip plus `claude_md_skipped` for each case; add the code to the schema enum and docs/cli-json.md; reuse: warning dict shape of `_plugin_warning` (plugin/cli/src/specone/init.py:768), inside-root check as in `parse_app_args` (plugin/cli/src/specone/init.py:272) (covers: INIT-NUDGE-AC04)
+- [x] 3.2 Return skip plus `claude_md_skipped` for each case; add the code to the schema enum and docs/cli-json.md; reuse: warning dict shape of `_plugin_warning` (plugin/cli/src/specone/init.py:768), inside-root check as in `parse_app_args` (plugin/cli/src/specone/init.py:272) (covers: INIT-NUDGE-AC04)
 
 ### Phase 4: turning it off
 

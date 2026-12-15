@@ -915,8 +915,8 @@ def claude_md_file(
             (`rule_uses_skills`).
 
     Returns:
-        The planned file (None when not wanted) and a warning (always None
-        for now).
+        The planned file (None when not wanted) and a warning (None, or
+        `claude_md_skipped` when the target is unsafe, INIT-NUDGE-AC04).
     """
     if not want:
         return None, None
@@ -929,14 +929,57 @@ def claude_md_file(
         content = f"@{AGENTS_PATH}\n\n{RULE_OPEN}\n{rule}\n{RULE_CLOSE}\n"
         return PlannedFile(rel, "create", content, None), None
     skip = PlannedFile(rel, "skip", None, None)
+    why = _claude_md_unsafe(root, path)
+    if why is not None:
+        return skip, _claude_md_warning(rel, why)
     try:
         text = read_text_bounded(path)
-    except (OSError, UnicodeDecodeError):
-        return skip, None
+    except UnicodeDecodeError:
+        return skip, _claude_md_warning(rel, "it is not UTF-8")
+    except OSError as error:
+        return skip, _claude_md_warning(rel, f"it cannot be read ({error})")
     new = _with_rule(text, rule)
-    if new is None or new == text:
+    if new is None:
+        return skip, _claude_md_warning(
+            rel, "its specone:rule marker lines are unpaired, repeated or out of order"
+        )
+    if new == text:
         return skip, None
     return PlannedFile(rel, "update", new, None), None
+
+
+def _claude_md_unsafe(root: Path, path: Path) -> str | None:
+    """Says why an existing `CLAUDE.md` target must be left alone (INIT-NUDGE-AC04).
+
+    Args:
+        root: The project root.
+        path: The existing target path.
+
+    Returns:
+        The reason (a symlink, not a regular file, or outside the project
+        root), or None when the file may be read.
+    """
+    if path.is_symlink():
+        return "it is a symlink"
+    if not path.resolve().is_relative_to(root.resolve()):
+        return "it resolves outside the project root"
+    try:
+        mode = os.lstat(path).st_mode
+    except OSError as error:
+        return f"it cannot be checked ({error})"
+    if not stat.S_ISREG(mode):
+        return "it is not a regular file"
+    return None
+
+
+def _claude_md_warning(rel: str, why: str) -> dict[str, Any]:
+    """The `claude_md_skipped` warning (INIT-NUDGE-AC04)."""
+    return {
+        "code": "claude_md_skipped",
+        "app": None,
+        "files": [rel],
+        "message": f"{rel} left as it is: {why}; add the specone rule block by hand",
+    }
 
 
 def _launcher_file(root: Path, launcher: Launcher) -> PlannedFile:
@@ -1438,11 +1481,14 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         )
     # INIT-NUDGE-AC01: the rule block, with the tools line as it stands after this run.
     skills = rule_uses_skills(root, record if record is not None else recorded)
-    claude_md, _claude_md_warning = claude_md_file(
+    claude_md, claude_md_warning = claude_md_file(
         root, settings is not None or plan.launcher.mode == "plugin", skills
     )
     if claude_md is not None:
-        plan = dataclasses.replace(plan, files=(*plan.files, claude_md))
+        md_warnings = (claude_md_warning,) if claude_md_warning else ()
+        plan = dataclasses.replace(
+            plan, files=(*plan.files, claude_md), warnings=(*plan.warnings, *md_warnings)
+        )
     if not args.dry_run:
         apply_plan(root, plan)
         items = tools.apply_tools(root, items)
