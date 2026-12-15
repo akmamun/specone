@@ -2,6 +2,8 @@
 autonomy = "balanced"
 specs_dir = "specs/features"
 tools = ["codex"]
+# The root only holds dev tooling (requirements-dev.txt), not an app (STACK-DRIFT-AC07).
+ignore_apps = ["."]
 
 [[apps]]
 name = "cli"
