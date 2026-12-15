@@ -65,4 +65,4 @@ None.
 
 ### Phase 5: docs
 
-- [ ] 5.1 Document `rule` and the `CLAUDE.md` entry in docs/cli-json.md, add the `[init] rule` row to docs/guide.md, add the CLI-INIT History line; reuse: the existing init section and settings table (covers: INIT-NUDGE-AC01, INIT-NUDGE-AC03)
+- [x] 5.1 Document `rule` and the `CLAUDE.md` entry in docs/cli-json.md, add the `[init] rule` row to docs/guide.md, add the CLI-INIT History line; reuse: the existing init section and settings table (covers: INIT-NUDGE-AC01, INIT-NUDGE-AC03)
