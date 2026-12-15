@@ -26,7 +26,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d77cbc458f98e546b5838797bcc82f578ea6d2c1",
+      "dirty": false,
+      "duration_s": 136.989,
+      "started_at": "2026-12-15T13:03:11Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_codex_spec_workflow (exit 1) ====\nF\n======================================================================\nFAIL: test_CODEX_SPEC_WORKFLOW_AC02_supported_tools_show_native_invocations (tests.test_codex_spec_workflow.SpecWorkflowInstallDocsTest.test_CODEX_SPEC_WORKFLOW_AC02_supported_tools_show_native_invocations)\nCODEX-SPEC-WORKFLOW-AC02: docs show tool-native skill invocations.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_codex_spec_workflow.py\", line 30, in test_CODEX_SPEC_WORKFLOW_AC02_supported_tools_show_native_invocations\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        \"$specone-spec\" in codex_invocation or \"/skills\" in codex_invocation,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"Codex docs should show its explicit skill picker invocation\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: False is not true : Codex docs should show its explicit skill picker invocation\n\n----------------------------------------------------------------------\nRan 1 test in 0.005s\n\nFAILED (failures=1)\nFAILED: 1 of 108 modules failed (108 modules, 3420 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
