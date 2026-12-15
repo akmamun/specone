@@ -81,7 +81,7 @@ None.
 ### Phase 5: docs and skill
 
 - [x] 5.1 Update `docs/cli-json.md` (next rule, three codes) and `docs/guide.md` (`ignore_apps`) until the DOCS-MATCH-CLI test passes (covers: STACK-DRIFT-AC01, STACK-DRIFT-AC02, STACK-DRIFT-AC04, STACK-DRIFT-AC07; reuse: refusal and warning codes test (plugin/cli/tests/test_cli_core.py:431))
-- [ ] 5.2 Write a failing test for the init skill text in both copies, then edit `plugin/skills/init/SKILL.md` and run `make skills` (covers: STACK-DRIFT-AC04; reuse: SKILL_COPIES (plugin/cli/tests/test_skill_review.py:1294))
+- [x] 5.2 Write a failing test for the init skill text in both copies, then edit `plugin/skills/init/SKILL.md` and run `make skills` (covers: STACK-DRIFT-AC04; reuse: SKILL_COPIES (plugin/cli/tests/test_skill_review.py:1294))
 
 ### Phase 6: close
 

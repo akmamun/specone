@@ -145,6 +145,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    file is shown as a unified diff (lines starting with `-` and `+`) and
    changed only on approval. A rejected file stays as it is.
 
+When `specone next` gives the init step for new apps, run its
+`cli_command` (`specone stack detect --write`). Then confirm each new app
+as in step 3 (Confirm the stack).
+
 ## Auto mode
 
 `specone-spec`, `specone-fix` and `specone-security` load this skill with the argument `auto`
