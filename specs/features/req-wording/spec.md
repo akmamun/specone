@@ -59,7 +59,8 @@ shall <response>." Nothing checks it, so drafts drift from the form; on
 
 ## Constraints and non-goals
 
-- A requirement is one top-level list item in `## Requirements`, with any
+- A requirement is one top-level list item in `## Requirements` (its list
+  marker starts at column 0), with any
   list marker validate already accepts (`-`, `*`, `+`, `1.`, `1)`). Its
   following indented lines, nested list items included, are joined to it
   with one space before the check. Other lines are ignored.
@@ -99,3 +100,5 @@ shall <response>." Nothing checks it, so drafts drift from the form; on
   section is a non-goal. Needs re-approval.
 - 2026-12-15: Spec sync: added the Constraint on how the quoted line is
   cut and escaped (owner: "change the spec"). Needs re-approval.
+- 2026-12-15: Spec sync: top-level means the list marker starts at column 0
+  (owner: "change the spec"). Needs re-approval.
