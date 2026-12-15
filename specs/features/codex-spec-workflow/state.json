@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CODEX-SPEC-WORKFLOW",
-  "state": "implementing",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -154,6 +154,38 @@
       "output_tail": "<project>/.venv/bin/ruff check plugin/cli review\nAll checks passed!\n<project>/.venv/bin/ruff format --check plugin/cli review\n270 files already formatted\n<project>/.venv/bin/ruff check --config plugin/cli/pyproject.toml scripts\nAll checks passed!\n<project>/.venv/bin/ruff format --check --config plugin/cli/pyproject.toml scripts\n7 files already formatted\n<project>/.venv/bin/ruff check --select E,F --config plugin/cli/pyproject.toml --extend-exclude evals/seeds,evals/mass/fixtures evals\nAll checks passed!\n<project>/.venv/bin/ruff format --check --config plugin/cli/pyproject.toml --extend-exclude evals/seeds,evals/mass/fixtures evals\n186 files already formatted\n",
       "move_index": 10,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7314071cf01683210e8242dc2ea283f9468a4186",
+      "dirty": false,
+      "duration_s": 130.765,
+      "started_at": "2026-12-15T15:14:03Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 108 modules, 3420 tests, 10 workers\n",
+      "move_index": 10,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7314071cf01683210e8242dc2ea283f9468a4186",
+      "dirty": false,
+      "duration_s": 185.378,
+      "started_at": "2026-12-15T15:16:42Z",
+      "output_tail": "pproval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 17 warning(s) in 112 spec(s)\n",
+      "move_index": 12,
+      "collection_error": false
     }
   ],
   "history": [
@@ -246,6 +278,34 @@
       "note": "verify failed: check",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T15:16:18Z",
+      "by": "specone",
+      "note": "verify fix lint, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-15T15:16:37Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-15T15:23:50Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -256,7 +316,15 @@
   },
   "branch_base": "1d6f4af6b49fa9410b29add212457423961a1444",
   "last_review": {
-    "commit": "c140ed43745396d64e7f4a0549a5727554eca125",
-    "at": "2026-12-15T13:24:59Z"
+    "commit": "7314071cf01683210e8242dc2ea283f9468a4186",
+    "at": "2026-12-15T15:16:37Z"
+  },
+  "knowledge": {
+    "at": "2026-12-15T15:23:18Z",
+    "by": "specone",
+    "summary": "App knowledge: `specone init --tools codex` installs the spec skill under `.agents/skills/`; users invoke it as `$specone-spec` or select it from `/skills` (source: docs/install.md:141).",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 12
   }
 }

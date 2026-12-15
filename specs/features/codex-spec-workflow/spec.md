@@ -1,10 +1,10 @@
 ---
 id: CODEX-SPEC-WORKFLOW
 title: Supported AI tools can discover and run the specone spec workflow
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [README.md, docs/install.md]
 tests: []
 depends_on: []
 last_reviewed: 2026-12-15
@@ -109,3 +109,4 @@ interface and is outside this spec.
 ## History
 
 - 2026-12-15: Created.
+- 2026-12-15: Done (full lane); change note changes/2026-12-15-codex-spec-workflow.md.
