@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import re
 import tomllib
@@ -21,7 +22,7 @@ from specone.stack.apps import (
     package_inits,
 )
 from specone.stack.detect import apps_from_config, detect, detect_app, ignored_apps, new_apps
-from specone.stack.files import ReadError, names_in, read_text
+from specone.stack.files import ReadError, list_files, names_in, read_text
 from specone.stack.model import STACK_FILE, AppStack, Change, Detection, StackWarning
 from specone.stack.stackmd import (
     StackValues,
@@ -182,7 +183,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             "previous": previous,
         }
     refs = apps_from_config(project.config) if project.has_config else None
-    detection = detect(project.root, refs, only=args.app)
+    files = list_files(project.root)
+    detection = detect(project.root, refs, only=args.app, files=files)
     if project.has_config and ignored_apps(project.config)[1]:
         invalid = StackWarning(
             "ignore_apps_invalid",
@@ -194,8 +196,16 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     changes = [previous_changes(project, app) for app in detection.apps]
     written: list[str] = []
     if args.write:
+        added: list[AppStack] = []
+        if args.app is None and refs is not None:
+            added, config_text = _with_new_apps(project, refs, files)
+            if added:
+                write_text_atomic(project.root / CONFIG_PATH, config_text)
+                updated.append(CONFIG_PATH)
         date = today()
-        for app in detection.apps:
+        # STACK-DRIFT-AC05: a new app is never confirmed in the run that adds it.
+        targets = [(app, args.confirmed) for app in detection.apps]
+        for app, confirmed in targets + [(app, False) for app in added]:
             for rel, render in (
                 (app.stack_file, render_stack_md),
                 (app.deps_file, render_stack_deps_md),
@@ -205,7 +215,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
                 # CLI-STACK-AC04: never write through a committed symlink (CWE-59).
                 if not path.parent.resolve().is_relative_to(project.root.resolve()):
                     raise SpeconeError(f"{rel}: its folder leads outside the project; fix it")
-                text = render(app, confirmed=args.confirmed, date=date)
+                text = render(app, confirmed=confirmed, date=date)
                 write_text_atomic(path, text)
                 written.append(rel)
     data = {
@@ -221,6 +231,66 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     if test_change is not None:
         text = _test_command_line(test_change) + "\n" + text
     return Result(SCHEMA, data, 0, text)
+
+
+def _with_new_apps(
+    project: Project, refs: list[AppRef], files: frozenset[str]
+) -> tuple[list[AppStack], str]:
+    """Builds the config text with one `[[apps]]` block per new folder (STACK-DRIFT-AC05).
+
+    The blocks are appended in path order, written as `specone init` writes
+    them; no other line changes. A name is the `find_apps` name, else the
+    path with `/` turned into `-`, else that with `-2`, `-3`, ...; never one
+    already in `[[apps]]` or given to another new app.
+
+    Args:
+        project: The project (with a config).
+        refs: The `[[apps]]` entries of the config.
+        files: The project's files.
+
+    Returns:
+        The detected new apps and the new config text (the old text when
+        there is no new app).
+
+    Raises:
+        SpeconeError: When the new text does not parse as TOML or does not
+            list every old and new app exactly once; nothing is written (exit 1).
+    """
+    from specone.init import app_block  # init imports the stack package
+
+    taken = {ref.name for ref in refs}
+    added: list[AppStack] = []
+    for ref in new_apps(project.root, project.config, files) or []:
+        by_path = project.root.name if ref.path == "." else ref.path.replace("/", "-")
+        name = next(
+            n
+            for n in itertools.chain(
+                (ref.name, by_path), (f"{by_path}-{i}" for i in itertools.count(2))
+            )
+            if n not in taken
+        )
+        taken.add(name)
+        added.append(detect_app(project.root, AppRef(name, ref.path), files))
+    old = read_text(project.root / CONFIG_PATH)
+    if not added:
+        return added, old
+    newline = "\r\n" if "\r\n" in old else "\n"
+    blocks = "\n".join(app_block(app) for app in added).replace("\n", newline)
+    text = old + ("" if old.endswith("\n") else newline) + newline + blocks
+    try:
+        apps = tomllib.loads(text).get("apps")
+    except tomllib.TOMLDecodeError as exc:
+        raise SpeconeError(
+            f"{CONFIG_PATH}: adding the new apps would break the TOML ({exc}); add them by hand"
+        ) from exc
+    names = [a.get("name") for a in apps if isinstance(a, dict)] if isinstance(apps, list) else []
+    expected = [ref.name for ref in refs] + [app.name for app in added]
+    if sorted(map(str, names)) != sorted(expected) or len(names) != len(set(names)):
+        raise SpeconeError(
+            f"{CONFIG_PATH}: the new [[apps]] blocks did not land as one entry per app; "
+            "add them by hand"
+        )
+    return added, text
 
 
 def _test_command_line(change: dict[str, Any]) -> str:

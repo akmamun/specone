@@ -374,13 +374,19 @@ def detect_app(root: Path, ref: AppRef, files: frozenset[str]) -> AppStack:
     )
 
 
-def detect(root: Path, refs: Sequence[AppRef] | None = None, only: str | None = None) -> Detection:
+def detect(
+    root: Path,
+    refs: Sequence[AppRef] | None = None,
+    only: str | None = None,
+    files: frozenset[str] | None = None,
+) -> Detection:
     """Detects the stack of every app (or of one app).
 
     Args:
         root: The project root.
         refs: The apps to detect; None finds them with `find_apps`.
         only: Keep only the app with this name.
+        files: The project's files; None lists them with `list_files`.
 
     Returns:
         The apps and their warnings; `no_apps` when there is no app.
@@ -388,7 +394,7 @@ def detect(root: Path, refs: Sequence[AppRef] | None = None, only: str | None = 
     Raises:
         UsageError: When `only` names no app (exit 2).
     """
-    files = list_files(root)
+    files = list_files(root) if files is None else files
     apps = list(refs) if refs is not None else find_apps(root, files)
     if only is not None:
         known = [a.name for a in apps]
