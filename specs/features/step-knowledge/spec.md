@@ -85,9 +85,10 @@ test and implement steps their own bundle.
   - in `implement/full-lane.md`, both `--task` commands of Tests (lines 22
     and 29) read `specone context <ID> --task <n> --role <role> --json`,
     followed by "`<role>` is `test` for a test task and `implement` for a
-    code task"; the task reviewer's `patterns` call (line 76) passes no
+    code task"; the task reviewer's `patterns` call passes no
     `--role`;
-  - the review skill keeps `--role review`;
+  - the review skill and the two reviewer agents (`reviewer-spec-compliance.md`,
+    `reviewer-security.md`) keep `--role review`;
   and the generated copies equal `make skills` output
 
 ## Constraints and non-goals
@@ -126,3 +127,6 @@ test and implement steps their own bundle.
 
 - 2026-12-12: Created (owner: "add all 4").
 - 2026-12-14: Amended after the consistency review against v0.24.0 (owner: "amend, re-approve, build"); needs re-approval.
+- 2026-12-15: Spec sync: AC04 names the two reviewer agents that keep
+  `--role review` and drops a stale line number (owner: "change the spec"
+  pattern). Needs re-approval.
