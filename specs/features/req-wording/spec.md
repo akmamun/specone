@@ -1,14 +1,14 @@
 ---
 id: REQ-WORDING
 title: validate warns about requirements not in the standard form
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/validate.py, docs/cli-json.md, docs/spec-format.md, plugin/cli/ARCHITECTURE.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-VALIDATE, LEGACY-SPECS]
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-15
 ---
 
 # validate warns about requirements not in the standard form
@@ -108,3 +108,4 @@ shall <response>." Nothing checks it, so drafts drift from the form; on
   (owner: "change the spec"). Needs re-approval.
 - 2026-12-15: Spec sync: the check reads the section as the shared spec
   parser gives it (owner: "change the spec"). Needs re-approval.
+- 2026-12-15: Done (full lane); change note changes/2026-12-15-req-wording.md.

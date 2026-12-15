@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REQ-WORDING",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -198,6 +198,22 @@
       "started_at": "2026-12-15T00:45:23Z",
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 104 modules, 3290 tests, 10 workers\n",
       "move_index": 32,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f31aa14fc636b354b2b4922aeac37975b4b504ee",
+      "dirty": false,
+      "duration_s": 169.417,
+      "started_at": "2026-12-15T00:47:15Z",
+      "output_tail": "\nspecs/features/init-nudge/spec.md:43: warning untested_ac: INIT-NUDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC01.\nspecs/features/init-nudge/spec.md:78: warning untested_ac: INIT-NUDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC02.\nspecs/features/init-nudge/spec.md:91: warning untested_ac: INIT-NUDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC03.\nspecs/features/init-nudge/spec.md:105: warning untested_ac: INIT-NUDGE-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC04.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/stack-drift/spec.md:45: warning untested_ac: STACK-DRIFT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC01.\nspecs/features/stack-drift/spec.md:62: warning untested_ac: STACK-DRIFT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC02.\nspecs/features/stack-drift/spec.md:78: warning untested_ac: STACK-DRIFT-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC03.\nspecs/features/stack-drift/spec.md:84: warning untested_ac: STACK-DRIFT-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC04.\nspecs/features/stack-drift/spec.md:95: warning untested_ac: STACK-DRIFT-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC05.\nspecs/features/stack-drift/spec.md:115: warning untested_ac: STACK-DRIFT-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC06.\nspecs/features/stack-drift/spec.md:127: warning untested_ac: STACK-DRIFT-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC07.\nspecs/features/step-knowledge/spec.md:36: warning untested_ac: STEP-KNOWLEDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC01.\nspecs/features/step-knowledge/spec.md:47: warning untested_ac: STEP-KNOWLEDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC02.\nspecs/features/step-knowledge/spec.md:58: warning untested_ac: STEP-KNOWLEDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC03.\nspecs/features/step-knowledge/spec.md:68: warning untested_ac: STEP-KNOWLEDGE-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC04.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 32 warning(s) in 111 spec(s)\n",
+      "move_index": 34,
       "collection_error": false
     }
   ],
@@ -511,6 +527,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-15T00:52:05Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -521,5 +546,13 @@
   "last_review": {
     "commit": "e015f4ef02c535d02ca3a055805340da416769b8",
     "at": "2026-12-15T00:47:14Z"
+  },
+  "knowledge": {
+    "at": "2026-12-15T00:52:03Z",
+    "by": "specone",
+    "summary": "patterns/req-wording.md: validate quotes spec text through _quote (cut and escape)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 34
   }
 }
