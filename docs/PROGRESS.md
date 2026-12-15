@@ -8,26 +8,37 @@ A new session must be able to continue from this file alone. Read
 in [archive/PROGRESS-history-2026-12.md](archive/PROGRESS-history-2026-12.md);
 read it only when you need the reason behind an old choice.
 
-## Current state (2026-12-14)
+## Current state (2026-12-15)
 
-- **Release:** v0.24.0 (2026-12-14, release PR; tag the merge commit on
-  `main`). The ones before it: v0.23.0 and v0.22.0 (2026-12-14). Releases are 0.x stable
-  releases (D0053, D0054); no PyPI (D0049); installs come from the
-  self-hosted GitHub marketplace only.
-- **Phase:** the stable 0.x line. New work is fixes and owner-requested
-  improvements only.
-- **v0.24.0 contents:** LEGACY-SPECS (#102): `specone next` skips specs with
-  no `state.json` (the 40 pre-state-machine specs here) except for open
-  blockers; `specone status` labels them `legacy`.
-- **v0.23.0 contents:** FIX-BATCH-TWO (#99): `--skip-proven` phase rule
-  before the test-command check; no split code spans in any skill copy;
-  `specone.testrun/1` requires exactly one shape (`oneOf`, supported by the
-  test schema checker); HARDENING-AC03 tests run once; the NEXT-HINT check
-  reads the closing sentence only.
-- **v0.22.0 contents:** FIX-BATCH, DONE-LEAN, NEXT-HINT (see the CHANGELOG).
+- **Release:** v0.25.0 (2026-12-15, release PR; tag the merge commit on
+  `main`). The ones before it: v0.24.0, v0.23.0 and v0.22.0 (2026-12-14).
+  Releases are 0.x stable releases (D0053, D0054); no PyPI (D0049); installs
+  come from the self-hosted GitHub marketplace only.
+- **Phase:** the stable 0.x line.
+- **v0.25.0 contents:** REQ-WORDING (#104), INIT-NUDGE (#105), STACK-DRIFT
+  (#106), STEP-KNOWLEDGE (#107), and a docs-standards pass (see the
+  CHANGELOG).
+- **v0.24.0 contents:** LEGACY-SPECS (#102).
 - **In flight:** nothing.
-- **Feature freeze (owner, 2026-12-10):** fixes and evidence from real use
-  only. Accepted decisions and approved ACs are frozen (D0034).
+- **Feature freeze:** lifted by the owner on 2026-12-14 for the approved
+  feature specs; after v0.25.0, new features only when the owner asks.
+
+## v0.25.0 decisions (2026-12-14/15)
+
+- Owner: the six approved feature specs were checked against v0.24.0 first;
+  four were amended and re-approved, DONE-LESSON was cancelled (the done
+  step's knowledge curator already writes lessons), SPEC-CLAIM is deferred
+  (its record would live outside the project root; needs a redesign).
+- Owner: model per step: implementation agents on Opus, planning on Fable,
+  reviews on Fable.
+- Owner: build speed: only blockers and real majors start another review
+  round; targeted tests between fix steps, the full suite only for recorded
+  runs.
+- Owner: this repo sets `ignore_apps = ["."]` (the root only holds dev
+  tooling).
+- Owner: docs pass: pilot notes trimmed to lessons, more config keys in the
+  stable contract, the code-of-conduct private route kept on purpose.
+- Open, non-blocking findings stay recorded in each spec's review.sarif.
 
 ## v0.23.0 / v0.24.0 decisions (2026-12-14)
 

@@ -9,6 +9,42 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Added
+
+- **New app folders and stack changes are noticed (STACK-DRIFT):**
+  `specone validate` (no spec IDs) warns `stack_new_app` for an app folder
+  that no `[[apps]]` entry covers and `stack_changed` when an app's detected
+  runtime or package manager differs from its confirmed stack.md; neither
+  changes the exit code or writes a file. `specone next` gives an `init` step
+  with `cli_command` `specone stack detect --write`, which appends the new
+  `[[apps]]` blocks (safe names only), writes them unconfirmed and keeps an
+  existing confirmed date when only dependencies changed. `ignore_apps =
+  [...]` in `.specone/config.toml` declines folders (`ignore_apps_invalid`
+  for a bad value). Repo names and values in output are escaped.
+- **`specone init` points feature work to specone (INIT-NUDGE):** in a
+  project set up for Claude Code, init writes a short marked rule block into
+  `CLAUDE.md` (or `.claude/CLAUDE.md`): start a feature with `/specone:spec`
+  and a bug with `/specone:fix` (`/specone-spec`, `/specone-fix` with skill
+  copies). A new `CLAUDE.md` starts with `@AGENTS.md`. `[init] rule = false`
+  turns it off; `specone.init/1` reports `rule`. An unsafe `CLAUDE.md` is left
+  as it is with `claude_md_skipped`. The AGENTS.md template says small edits
+  need no spec.
+- **`validate` warns about requirements not in the standard form
+  (REQ-WORDING):** `requirement_form` for a requirement that does not read
+  "When/While/If/Where <trigger>, the system shall <response>"; legacy,
+  generated and deprecated specs are left alone.
+
+### Changed
+
+- **Each build step gets only the knowledge it uses (STEP-KNOWLEDGE):**
+  `specone context --role` accepts `plan`, `test` and `implement` besides
+  `review`; each keeps only its knowledge files (role table in
+  docs/cli-json.md). The plan, test-writer, implementer, fix and full-lane
+  steps pass their role. `specone.context/1` gains the new `role` values.
+- **Docs:** plugin and marketplace metadata (homepage, repository,
+  keywords), Contributor Covenant 2.1, more config keys in the stable
+  contract (docs/contract.md), and link fixes.
+
 ## [0.24.0] - 2026-12-14
 
 ### Changed
