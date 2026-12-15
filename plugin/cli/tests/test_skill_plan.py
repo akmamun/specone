@@ -309,7 +309,8 @@ class SkillTextAC01Test(unittest.TestCase):
         # SKILL-PLAN-AC01: every pipeline state has a route; quick lane gets the
         # D0017 sentence; early states name /specone:spec, later ones /specone:build.
         step = normalize(section(skill_text(), "Steps").split("2. **", 1)[0])
-        self.assertIn("`specone context <ID> --json`", step)
+        # STEP-KNOWLEDGE-AC04: the step 1 call passes `--role plan`.
+        self.assertIn("`specone context <ID> --role plan --json`", step)
         self.assertIn("The quick lane skips planning (D0017).", step)
         self.assertIn("write nothing", step)
         for state in STATES:

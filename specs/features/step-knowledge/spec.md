@@ -1,14 +1,14 @@
 ---
 id: STEP-KNOWLEDGE
 title: Each build step gets only the knowledge it uses
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/context.py, plugin/skills/, plugin/agents/, docs/cli-json.md, docs/schemas/context-1.schema.json]
+code: [plugin/cli/src/specone/context.py, plugin/skills/, plugin/agents/, docs/cli-json.md, docs/schemas/context-1.schema.json, plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md, plugin/cli/src/specone/templates/skills/specone-fix/references/test-writer.md, plugin/cli/src/specone/templates/skills/specone-implement/full-lane.md, plugin/cli/src/specone/templates/skills/specone-implement/references/implementer.md, plugin/cli/src/specone/templates/skills/specone-implement/references/test-writer.md, plugin/cli/src/specone/templates/skills/specone-plan/SKILL.md, plugin/cli/src/specone/templates/skills/specone-plan/references/architect.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-CONTEXT]
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-15
 ---
 
 # Each build step gets only the knowledge it uses
@@ -85,9 +85,10 @@ test and implement steps their own bundle.
   - in `implement/full-lane.md`, both `--task` commands of Tests (lines 22
     and 29) read `specone context <ID> --task <n> --role <role> --json`,
     followed by "`<role>` is `test` for a test task and `implement` for a
-    code task"; the task reviewer's `patterns` call (line 76) passes no
+    code task"; the task reviewer's `patterns` call passes no
     `--role`;
-  - the review skill keeps `--role review`;
+  - the review skill and the two reviewer agents (`reviewer-spec-compliance.md`,
+    `reviewer-security.md`) keep `--role review`;
   and the generated copies equal `make skills` output
 
 ## Constraints and non-goals
@@ -126,3 +127,7 @@ test and implement steps their own bundle.
 
 - 2026-12-12: Created (owner: "add all 4").
 - 2026-12-14: Amended after the consistency review against v0.24.0 (owner: "amend, re-approve, build"); needs re-approval.
+- 2026-12-15: Spec sync: AC04 names the two reviewer agents that keep
+  `--role review` and drops a stale line number (owner: "change the spec"
+  pattern). Needs re-approval.
+- 2026-12-15: Done (full lane); change note changes/2026-12-15-step-knowledge.md.

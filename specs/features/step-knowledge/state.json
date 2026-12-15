@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "id": "STEP-KNOWLEDGE",
-  "state": "approved",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-14T15:31:22Z",
+    "at": "2026-12-15T08:44:51Z",
     "hash": "550ad0788540387c0ca2d62e42814abe45eb31d01eac5a7913d9ddedc2c23cd7",
     "ac_hashes": {
       "STEP-KNOWLEDGE-AC01": "69f0f4f69f5f090bc704d4d6a4bbd359aa87de9d8fab97684919ad68e16236e8",
@@ -25,7 +25,88 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "82c33f1f86aa73ac7b7914c47ad0b60742fa8d18",
+      "dirty": false,
+      "duration_s": 116.163,
+      "started_at": "2026-12-15T08:31:53Z",
+      "output_tail": "e next task. Run `specone findings scope <ID> --task <n> --json` first and give the reviewer only its `diff_file`, the spec path, `design.md` and the `patterns` from `specone context <ID> --task <n> --json`. Record its findings with `specone findings add <ID> --lens task --task <n> --input <file> --json`. A blocker or major finding is fixed right after the current task, before the next one starts (a fresh implementer with the finding, a commit, then the task reviewer for task N again, so the CLI marks the finding fixed). With one code task, only the end review runs. Never run a green testrun per task: the one green run is step 8.'\n\n======================================================================\nFAIL: test_STEP_KNOWLEDGE_AC04_plan_step_one_and_handoff_pass_plan (tests.test_step_knowledge.SkillsAskForRoleTest.test_STEP_KNOWLEDGE_AC04_plan_step_one_and_handoff_pass_plan) (copy='plugin/skills/plan/SKILL.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_step_knowledge.py\", line 443, in test_STEP_KNOWLEDGE_AC04_plan_step_one_and_handoff_pass_plan\n    self.assertIn(\"`specone context <ID> --role plan --json`\", step1)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`specone context <ID> --role plan --json`' not found in '1. **Check it should run.** Run `specone context <ID> --json` once and read `state.lane` and `state.state`. - `state.lane` is `quick`: write nothing and say \"The quick lane skips planning (D0017).\" Return. - `state.state` is `implementing` and `/specone:spec` passed a reason (an out-of-plan file from implement\\'s scope lock): go on; it is a revision. - `state.state` is not `approved` or `planned` otherwise: write nothing, print the state and one command: - `draft`, `spec_review`: `/specone:spec <ID>` - `implementing`, `reviewing`, `verifying`, `blocked`: `/specone:spec <ID>` - `done`, `cancelled`: the step from `specone next <ID> --json` Return. - `planned` with no reason for change: there is nothing to plan. Return with `next: implement`. - `approved`, or `planned` or `implementing` with a reason: go on. '\n\n======================================================================\nFAIL: test_STEP_KNOWLEDGE_AC04_plan_step_one_and_handoff_pass_plan (tests.test_step_knowledge.SkillsAskForRoleTest.test_STEP_KNOWLEDGE_AC04_plan_step_one_and_handoff_pass_plan) (copy='plugin/cli/src/specone/templates/skills/specone-plan/SKILL.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_step_knowledge.py\", line 443, in test_STEP_KNOWLEDGE_AC04_plan_step_one_and_handoff_pass_plan\n    self.assertIn(\"`specone context <ID> --role plan --json`\", step1)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`specone context <ID> --role plan --json`' not found in '1. **Check it should run.** Run `specone context <ID> --json` once and read `state.lane` and `state.state`. - `state.lane` is `quick`: write nothing and say \"The quick lane skips planning (D0017).\" Return. - `state.state` is `implementing` and `specone-spec` passed a reason (an out-of-plan file from implement\\'s scope lock): go on; it is a revision. - `state.state` is not `approved` or `planned` otherwise: write nothing, print the state and one command: - `draft`, `spec_review`: `specone-spec <ID>` - `implementing`, `reviewing`, `verifying`, `blocked`: `specone-spec <ID>` - `done`, `cancelled`: the step from `specone next <ID> --json` Return. - `planned` with no reason for change: there is nothing to plan. Return with `next: implement`. - `approved`, or `planned` or `implementing` with a reason: go on. '\n\n----------------------------------------------------------------------\nRan 16 tests in 1.067s\n\nFAILED (failures=39)\nFAILED: 2 of 107 modules failed (107 modules, 3414 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2d8920a98b5bf3c39f69f20ec99d0105bd640467",
+      "dirty": false,
+      "duration_s": 120.716,
+      "started_at": "2026-12-15T08:35:38Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 107 modules, 3414 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "02cde86418e70c73041f10e9a6f06d71a8ee66c0",
+      "dirty": false,
+      "duration_s": 145.242,
+      "started_at": "2026-12-15T08:39:15Z",
+      "output_tail": "pproval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 17 warning(s) in 111 spec(s)\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7a824cd621e68482e92db1274b59501a93a01a61",
+      "dirty": false,
+      "duration_s": 115.05,
+      "started_at": "2026-12-15T08:44:59Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 107 modules, 3414 tests, 10 workers\n",
+      "move_index": 13,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6f890a2ad5105c12f27859278ed80e577efaec8a",
+      "dirty": false,
+      "duration_s": 142.987,
+      "started_at": "2026-12-15T08:46:57Z",
+      "output_tail": "pproval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 17 warning(s) in 111 spec(s)\n",
+      "move_index": 15,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -71,10 +152,125 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-15T08:27:29Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-15T08:27:29Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T08:37:44Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-15T08:39:10Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-15T08:42:48Z",
+      "by": "specone",
+      "note": "reopened",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-15T08:44:51Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-15T08:44:59Z",
+      "by": "specone",
+      "note": "plan unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-15T08:44:59Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T08:46:55Z",
+      "by": "specone",
+      "note": "spec sync: AC04 wording for code already built and reviewed, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-15T08:46:57Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-15T08:49:58Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
-    "STEP-KNOWLEDGE-AC01": "e533e24b151118120a9f670a23bc2c76c1f88abfca2e16fad53c79910f8421d8",
-    "STEP-KNOWLEDGE-AC02": "2b8825d28d5bff110d47a0bb456bf5be6221a8f7ac3182dd83adc85a9360cb42"
+    "STEP-KNOWLEDGE-AC01": "69f0f4f69f5f090bc704d4d6a4bbd359aa87de9d8fab97684919ad68e16236e8",
+    "STEP-KNOWLEDGE-AC02": "0686e900260623459520df6372f8e6a73d5aab0e807839a2d4d11ce44ec6d5e4",
+    "STEP-KNOWLEDGE-AC03": "0b4f56ebb8e8b3f5e3223ca1e2c84181e52519fba212f052f9c31ac34ece7efd",
+    "STEP-KNOWLEDGE-AC04": "473bc2e71f0c9ea77f0ee03424d6cdb68d9a1d8d76576c39e625907013c7a37d"
+  },
+  "branch_base": "065d1646c2c566193bcb180d64ff0d90de12d8ae",
+  "last_review": {
+    "commit": "63982b54f9e0e54cc6277b47b426a6701ff2487e",
+    "at": "2026-12-15T08:46:56Z"
+  },
+  "knowledge": {
+    "at": "2026-12-15T08:49:57Z",
+    "by": "specone",
+    "summary": "patterns/step-knowledge.md: steps ask for their role's knowledge through one ROLE_KNOWLEDGE table",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 15
   }
 }

@@ -78,8 +78,15 @@ DEFAULT_MAX_CONTEXT_TOKENS = 40000
 DEFAULT_COMMON_PATH = ".specone/knowledge/common"
 APPS_KNOWLEDGE_PATH = Path(".specone") / "knowledge" / "apps"
 MODULES_DIR = "modules"
-# The knowledge a reviewer reads (CLI-CONTEXT-AC08): versions and written rules.
-REVIEW_KNOWLEDGE = ("stack.md", "conventions.md")
+# The knowledge each role reads (CLI-CONTEXT-AC08, STEP-KNOWLEDGE-AC01): file names
+# kept from the common and the app folder, then file names kept from the app folder
+# only. Matching module files are kept for every role.
+ROLE_KNOWLEDGE: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    "plan": (("stack.md", "architecture.md", "conventions.md"), ()),
+    "test": (("stack.md", "conventions.md"), ()),
+    "implement": (("stack.md", "conventions.md"), ("lessons.md",)),
+    "review": (("stack.md", "conventions.md"), ()),
+}
 MAX_FILE_BYTES = 1_000_000
 IN_PROGRESS = ("planned", "implementing", "reviewing", "verifying")
 _SAFE_ARG_RE = re.compile(r"^[A-Za-z0-9_./-]+$")  # a path that is safe in a shell command
@@ -484,6 +491,24 @@ def _task_files(
     return rows
 
 
+def _role_keeps(role: str, path: str, app_folders: list[str]) -> bool:
+    """Tells whether a role keeps a knowledge file (STEP-KNOWLEDGE-AC01).
+
+    Args:
+        role: A key of `ROLE_KNOWLEDGE`.
+        path: The file's root-relative POSIX path.
+        app_folders: The app's knowledge folder, from `knowledge_folders`.
+
+    Returns:
+        True for a module file, a kept name, or a kept app-only name in the app folder.
+    """
+    names, app_names = ROLE_KNOWLEDGE[role]
+    posix = PurePosixPath(path)
+    if MODULES_DIR in posix.parts or posix.name in names:
+        return True
+    return posix.name in app_names and posix.parent.as_posix() in app_folders
+
+
 def build_context(
     project: Project,
     spec: Spec,
@@ -498,7 +523,8 @@ def build_context(
         spec: The spec (must have an ID).
         task_id: The `--task` value, or None.
         loaded: The result of `load_specs` when the caller already has it.
-        role: `review` for the smaller reviewer bundle (CLI-CONTEXT-AC08), or None.
+        role: A `ROLE_KNOWLEDGE` key for that role's knowledge bundle
+            (CLI-CONTEXT-AC08, STEP-KNOWLEDGE-AC01), or None for all of it.
 
     Returns:
         The payload fields other than `schema` and `ok`.
@@ -550,13 +576,8 @@ def build_context(
         folders,
     )
     knowledge = [row for row in knowledge if not is_patterns_file(str(row["path"]), folders)]
-    if role == "review":  # CLI-CONTEXT-AC08: stack, conventions and matching modules only
-        knowledge = [
-            row
-            for row in knowledge
-            if PurePosixPath(str(row["path"])).name in REVIEW_KNOWLEDGE
-            or MODULES_DIR in PurePosixPath(str(row["path"])).parts
-        ]
+    if role is not None:  # STEP-KNOWLEDGE-AC01: only the role's files and matching modules
+        knowledge = [row for row in knowledge if _role_keeps(role, str(row["path"]), folders)]
     handoff_path = runtime_dir(project, STATE_DIR) / f"{spec_id}.handoff.md"
     handoff = file_tokens(project, handoff_path)
     files = _dedupe(
@@ -1382,7 +1403,9 @@ def register(subparsers: Subparsers) -> None:
     parser = add_command(subparsers, "context", "everything a skill needs about one spec")
     parser.add_argument("id", metavar="ID", help="spec ID")
     parser.add_argument("--task", help="task number in design.md, for example 1.3")
-    parser.add_argument("--role", choices=["review"], help="only what a reviewer needs")
+    parser.add_argument(
+        "--role", choices=list(ROLE_KNOWLEDGE), help="only the knowledge files that step uses"
+    )
     parser.set_defaults(run=run_context)
 
     parser = add_command(subparsers, "next", "suggest the next step", needs_config=False)
