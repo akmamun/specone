@@ -28,7 +28,7 @@ from specone.command import Result, SpeconeError, Subparsers, UsageError, add_co
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.modules import Module, render_module, scan_modules
 from specone.project import DEFAULT_CONFIG, Project, load_config
-from specone.secrets import MAX_TEXT_BYTES, read_bounded
+from specone.secrets import MAX_TEXT_BYTES, read_bounded, read_text_bounded
 from specone.stack.apps import AppRef
 from specone.stack.detect import apps_from_config, detect
 from specone.stack.files import ReadError, list_files, read_text
@@ -829,6 +829,114 @@ def claude_settings_file(
     return PlannedFile(
         CLAUDE_SETTINGS_PATH, "update", json.dumps(data, indent=2) + "\n", None
     ), None
+
+
+CLAUDE_MD_PATH = "CLAUDE.md"
+DOT_CLAUDE_MD_PATH = ".claude/CLAUDE.md"
+RULE_OPEN = "<!-- specone:rule -->"
+RULE_CLOSE = "<!-- /specone:rule -->"
+RULE_TEXT = (
+    "For a new feature or a behaviour change, start with `{spec} <idea>`; for a bug, "
+    "`{fix} <bug>`. Small edits (typos, renames, docs) need no spec."
+)
+
+
+def rule_uses_skills(root: Path, tool_names: Sequence[str]) -> bool:
+    """Chooses the command form of the rule block (INIT-NUDGE-AC01).
+
+    Args:
+        root: The project root.
+        tool_names: The config's `tools` line after this run.
+
+    Returns:
+        True for the `/specone-spec` skill form: the plugin is not enabled in
+        `.claude/settings.json` and `claude` is in the tools line or a
+        `.claude/skills/specone-spec` entry exists. False for the plugin form.
+    """
+    if claude_plugin_enabled(root):
+        return False
+    skill = root / ".claude" / "skills" / "specone-spec"
+    return "claude" in tool_names or os.path.lexists(skill)
+
+
+def _rule_line(skills: bool) -> str:
+    """The rule text in the skill or the plugin command form (INIT-NUDGE-AC01)."""
+    if skills:
+        return RULE_TEXT.format(spec="/specone-spec", fix="/specone-fix")
+    return RULE_TEXT.format(spec="/specone:spec", fix="/specone:fix")
+
+
+def _with_rule(text: str, rule: str) -> str | None:
+    """Puts the rule block in `text` (INIT-NUDGE-AC01).
+
+    Markers match after trailing whitespace is stripped; existing line ends are
+    kept and added lines end with a bare line feed.
+
+    Args:
+        text: The current file text.
+        rule: The rule line, without a line end.
+
+    Returns:
+        The new text (the same text when the block already holds the rule), or
+        None when the marker lines are unpaired, repeated or out of order.
+    """
+    block = f"{RULE_OPEN}\n{rule}\n{RULE_CLOSE}\n"
+    lines = text.splitlines(keepends=True)
+    marks = [(at, line.rstrip()) for at, line in enumerate(lines)]
+    marks = [(at, mark) for at, mark in marks if mark in (RULE_OPEN, RULE_CLOSE)]
+    if not marks:
+        if not text:
+            return block
+        end = "" if text.endswith("\n") else "\n"
+        return f"{text}{end}\n{block}"
+    if [mark for _at, mark in marks] != [RULE_OPEN, RULE_CLOSE]:
+        return None
+    start, stop = marks[0][0], marks[1][0]
+    if [line.rstrip("\r\n") for line in lines[start + 1 : stop]] == [rule]:
+        return text
+    new = "".join([*lines[: start + 1], f"{rule}\n", *lines[stop:]])
+    return new if new.endswith("\n") else f"{new}\n"
+
+
+def claude_md_file(
+    root: Path, want: bool, skills: bool
+) -> tuple[PlannedFile | None, dict[str, Any] | None]:
+    """Plans the specone rule block in `CLAUDE.md` (INIT-NUDGE-AC01).
+
+    The target is the root `CLAUDE.md`; when it is missing and
+    `.claude/CLAUDE.md` exists, it is that file. A missing target is created
+    with an `@AGENTS.md` import, a blank line and the block.
+
+    Args:
+        root: The project root.
+        want: Whether the project is set up for Claude Code (the settings
+            file test, or launcher mode `plugin`).
+        skills: Whether the rule uses the skill command form
+            (`rule_uses_skills`).
+
+    Returns:
+        The planned file (None when not wanted) and a warning (always None
+        for now).
+    """
+    if not want:
+        return None, None
+    rel = CLAUDE_MD_PATH
+    if not os.path.lexists(root / rel) and os.path.lexists(root / DOT_CLAUDE_MD_PATH):
+        rel = DOT_CLAUDE_MD_PATH
+    path = root / rel
+    rule = _rule_line(skills)
+    if not os.path.lexists(path):
+        content = f"@{AGENTS_PATH}\n\n{RULE_OPEN}\n{rule}\n{RULE_CLOSE}\n"
+        return PlannedFile(rel, "create", content, None), None
+    skip = PlannedFile(rel, "skip", None, None)
+    try:
+        text = read_text_bounded(path)
+    except (OSError, UnicodeDecodeError):
+        return skip, None
+    new = _with_rule(text, rule)
+    if new is None or new == text:
+        return skip, None
+    return PlannedFile(rel, "update", new, None), None
 
 
 def _launcher_file(root: Path, launcher: Launcher) -> PlannedFile:
