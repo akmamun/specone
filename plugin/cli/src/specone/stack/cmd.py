@@ -6,12 +6,23 @@ import argparse
 import json
 import re
 import tomllib
+from pathlib import PurePosixPath
 from typing import Any
 
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command, global_flags
 from specone.project import CONFIG_PATH as CONFIG_FILE
 from specone.project import Project, load_project
-from specone.stack.detect import apps_from_config, detect
+from specone.secrets import walk_files
+from specone.spec import relative
+from specone.stack.apps import (
+    GO_MARKERS,
+    NODE_MARKERS,
+    PYTHON_MARKERS,
+    REQUIREMENTS_RE,
+    AppRef,
+    is_stdlib_package,
+)
+from specone.stack.detect import apps_from_config, detect, ignored_apps, new_apps
 from specone.stack.files import ReadError, read_text
 from specone.stack.model import AppStack, Change, Detection
 from specone.stack.stackmd import (
@@ -23,10 +34,14 @@ from specone.stack.stackmd import (
     today,
 )
 from specone.state import write_text_atomic
+from specone.validate import CheckContext, Issue, register_check
 
 SCHEMA = "specone.stack/1"
 CONFIG_PATH = CONFIG_FILE.as_posix()
 DETECT_HELP = "detect each app's runtime, dependencies and commands"
+NEW_APP_HINT = (
+    "specone stack detect --write, or add the folder to ignore_apps in .specone/config.toml"
+)
 
 
 def register(subparsers: Subparsers) -> None:
@@ -337,3 +352,88 @@ def _toml_value(raw: str) -> str | None:
     except tomllib.TOMLDecodeError:
         return None
     return value if isinstance(value, str) else None
+
+
+# --- STACK-DRIFT: validate warns about apps the config does not cover ----------------
+
+
+@register_check
+def _stack_drift_check(ctx: CheckContext) -> list[Issue]:
+    """Reports `ignore_apps_invalid` and one `stack_new_app` per new folder (STACK-DRIFT).
+
+    Args:
+        ctx: The check context.
+
+    Returns:
+        The warnings; nothing when spec IDs were given.
+    """
+    if ctx.selected_ids:
+        return []
+    project = ctx.project
+    issues: list[Issue] = []
+    if ignored_apps(project.config)[1]:
+        issues.append(
+            Issue(
+                "warning",
+                "ignore_apps_invalid",
+                None,
+                CONFIG_PATH,
+                None,
+                f"{CONFIG_PATH}: ignore_apps is not a list of strings, so it is ignored",
+                'Write it as a list of folders, for example ignore_apps = ["examples/demo"].',
+            )
+        )
+    if ctx.cache.files is None:
+        ctx.cache.files = [relative(p, project.root) for p in walk_files(project.root)]
+    files = frozenset(ctx.cache.files)
+    try:
+        found = new_apps(project.root, project.config, files)
+    except SpeconeError:
+        return issues  # a rejected [[apps]] entry: neither warning (STACK-DRIFT-AC01)
+    for ref in found or []:
+        manifest, languages = _first_manifest(ref, files)
+        issues.append(
+            Issue(
+                "warning",
+                "stack_new_app",
+                None,
+                manifest,
+                None,
+                f"{ref.path} is an app folder ({', '.join(languages)}) "
+                f"that {CONFIG_PATH} does not cover",
+                NEW_APP_HINT,
+            )
+        )
+    return issues
+
+
+def _first_manifest(ref: AppRef, files: frozenset[str]) -> tuple[str, list[str]]:
+    """Names a new app folder's first manifest and its languages, from file names only.
+
+    Args:
+        ref: The app folder.
+        files: The project's files.
+
+    Returns:
+        The first manifest in `detect_app` order (its `__init__.py` for a
+        stdlib package) and the languages in Python, Node, Go order.
+    """
+    prefix = "" if ref.path == "." else f"{ref.path}/"
+    names = {rel[len(prefix) :] for rel in files if rel.startswith(prefix)}
+    names = {name for name in names if "/" not in name}
+    python = [n for n in PYTHON_MARKERS if n in names]
+    python += sorted(n for n in names if REQUIREMENTS_RE.match(n))
+    node = [n for n in NODE_MARKERS if n in names]
+    go = [n for n in GO_MARKERS if n in names]
+    stdlib = not python and is_stdlib_package(files, ref.path)
+    if stdlib:
+        python = sorted(
+            rel[len(prefix) :]
+            for rel in files
+            if rel.startswith(prefix)
+            and PurePosixPath(rel).name == "__init__.py"
+            and rel[len(prefix) :].count("/") == 1
+            and not rel[len(prefix) :].startswith("tests/")
+        )
+    languages = [lang for lang, found in (("Python", python), ("Node", node), ("Go", go)) if found]
+    return prefix + (python + node + go)[0], languages

@@ -51,29 +51,29 @@ None.
 
 ### Phase 1: covered folders and the validate warnings
 
-- [ ] 1.1 Write failing tests for STACK-DRIFT-AC01 and the covered part of AC07 in `test_stack_drift.py`: one issue per folder in path order, file, message languages, hint, exit code, no issue with spec IDs or without `[[apps]]`, `ignore_apps`, `ignore_apps_invalid` (covers: STACK-DRIFT-AC01, STACK-DRIFT-AC07)
+- [x] 1.1 Write failing tests for STACK-DRIFT-AC01 and the covered part of AC07 in `test_stack_drift.py`: one issue per folder in path order, file, message languages, hint, exit code, no issue with spec IDs or without `[[apps]]`, `ignore_apps`, `ignore_apps_invalid` (covers: STACK-DRIFT-AC01, STACK-DRIFT-AC07)
 - [x] 1.2 Add `ignored_apps` and `new_apps` to `stack/detect.py` (covers: STACK-DRIFT-AC01, STACK-DRIFT-AC07; reuse: apps_from_config (plugin/cli/src/specone/stack/detect.py:410))
-- [ ] 1.3 Add the drift check to `stack/cmd.py`: `stack_new_app` and `ignore_apps_invalid`, first manifest and languages from the marker names, file list from the check cache (covers: STACK-DRIFT-AC01, STACK-DRIFT-AC07; reuse: ReadCache.files (plugin/cli/src/specone/knowledge.py:251))
-- [ ] 1.4 Write failing tests for STACK-DRIFT-AC02: runtime and package manager differ, one side `-`, no issue for dependencies, test command, missing, unreadable or unconfirmed stack.md (covers: STACK-DRIFT-AC02)
+- [x] 1.3 Add the drift check to `stack/cmd.py`: `stack_new_app` and `ignore_apps_invalid`, first manifest and languages from the marker names, file list from the check cache (covers: STACK-DRIFT-AC01, STACK-DRIFT-AC07; reuse: ReadCache.files (plugin/cli/src/specone/knowledge.py:251))
+- [x] 1.4 Write failing tests for STACK-DRIFT-AC02: runtime and package manager differ, one side `-`, no issue for dependencies, test command, missing, unreadable or unconfirmed stack.md (covers: STACK-DRIFT-AC02)
 - [ ] 1.5 Add `confirmed_date` and `stack_drift` to `stack/stackmd.py` (covers: STACK-DRIFT-AC02; reuse: diff_stack (plugin/cli/src/specone/stack/stackmd.py:217))
 - [ ] 1.6 Report `stack_changed` in the drift check, one `detect_app` per confirmed app (covers: STACK-DRIFT-AC02; reuse: detect_app (plugin/cli/src/specone/stack/detect.py:288))
 
 ### Phase 2: next
 
-- [ ] 2.1 Write failing tests for STACK-DRIFT-AC04 and AC07 in next: the step fields, each earlier step wins, a rejected `[[apps]]` entry skips it, an ignored folder gives no step (covers: STACK-DRIFT-AC04, STACK-DRIFT-AC07)
+- [x] 2.1 Write failing tests for STACK-DRIFT-AC04 and AC07 in next: the step fields, each earlier step wins, a rejected `[[apps]]` entry skips it, an ignored folder gives no step (covers: STACK-DRIFT-AC04, STACK-DRIFT-AC07)
 - [ ] 2.2 Add the step to `next_for_project` after the unconfirmed-stack step, importing `new_apps` inside the function (covers: STACK-DRIFT-AC04, STACK-DRIFT-AC07; reuse: _unconfirmed_stacks (plugin/cli/src/specone/context.py:831))
 
 ### Phase 3: detect --write
 
-- [ ] 3.1 Write failing tests for STACK-DRIFT-AC05: blocks appended in path order, no other config line changes, `updated`, name rule with `-2`, new apps unconfirmed also with `--confirmed`, `apps` list without them, nothing written and exit 1 on a bad result, ignored folder not added, `ignore_apps_invalid` in `warnings` (covers: STACK-DRIFT-AC05, STACK-DRIFT-AC07)
+- [x] 3.1 Write failing tests for STACK-DRIFT-AC05: blocks appended in path order, no other config line changes, `updated`, name rule with `-2`, new apps unconfirmed also with `--confirmed`, `apps` list without them, nothing written and exit 1 on a bad result, ignored folder not added, `ignore_apps_invalid` in `warnings` (covers: STACK-DRIFT-AC05, STACK-DRIFT-AC07)
 - [ ] 3.2 Add `ignore_apps_invalid` to `WarningCode` and to the schema enum; add it to the `warnings` of `stack detect` (covers: STACK-DRIFT-AC07; reuse: StackWarning (plugin/cli/src/specone/stack/model.py:15))
 - [ ] 3.3 Build and check the new config text in `stack/cmd.py`, with `app_block` imported inside the function, then write it before the stack files (covers: STACK-DRIFT-AC05; reuse: _checked (plugin/cli/src/specone/stack/cmd.py:310))
-- [ ] 3.4 Write failing tests for STACK-DRIFT-AC06: dates on the `updated:` and `Detected:` lines, old confirmed date kept without a runtime or package-manager change, `unconfirmed` otherwise (covers: STACK-DRIFT-AC06)
+- [x] 3.4 Write failing tests for STACK-DRIFT-AC06: dates on the `updated:` and `Detected:` lines, old confirmed date kept without a runtime or package-manager change, `unconfirmed` otherwise (covers: STACK-DRIFT-AC06)
 - [ ] 3.5 Give both renderers the kept confirmed date and use it in the write loop; update the CLI-STACK-AC04 expectations in `test_stack.py` that this changes (covers: STACK-DRIFT-AC06; reuse: render_stack_md (plugin/cli/src/specone/stack/stackmd.py:44))
 
 ### Phase 4: nothing changes by itself
 
-- [ ] 4.1 Write tests for STACK-DRIFT-AC03: every file under `.specone/` is byte-identical after `validate` and after `next`, with both warnings present; fix any write they find (covers: STACK-DRIFT-AC03)
+- [x] 4.1 Write tests for STACK-DRIFT-AC03: every file under `.specone/` is byte-identical after `validate` and after `next`, with both warnings present; fix any write they find (covers: STACK-DRIFT-AC03)
 
 ### Phase 5: docs and skill
 
