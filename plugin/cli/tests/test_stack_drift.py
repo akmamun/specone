@@ -167,6 +167,19 @@ class NewAppWarningAC01Test(StackDriftCase):
         self.assertIn("multi", issues[0]["message"])
         self.assert_languages_in_order(issues[0]["message"], ["Python", "Node", "Go"])
 
+    def test_STACK_DRIFT_AC01_long_folder_path_file_not_cut(self) -> None:
+        # STACK-DRIFT-AC01: the issue `file` is the real manifest path, also
+        # when the folder path is longer than 200 characters (review F24).
+        folder = "apps/" + "x" * 200
+        manifest = f"{folder}/package.json"
+        self.assertGreater(len(manifest), 200)
+        issues = self.new_app_issues(self.project({manifest: PACKAGE_JSON}))
+        self.assertEqual(
+            [i.get("file") for i in issues],
+            [manifest],
+            f"the whole manifest path, not cut: {issues}",
+        )
+
     def test_STACK_DRIFT_AC01_python_manifest_order(self) -> None:
         # STACK-DRIFT-AC01: setup.py comes before requirements*.txt, and
         # requirements files are taken by name.
@@ -502,6 +515,24 @@ class StackChangedAC02Test(StackDriftCase):
                     stands_alone(message, "-"), f"{label}: `-` for the missing side: {message!r}"
                 )
 
+    def test_STACK_DRIFT_AC02_long_message_names_every_value(self) -> None:
+        # STACK-DRIFT-AC02: every differing value is named, also when the
+        # joined message is longer than 200 characters (review F24).
+        extra = [(f"runtime{i}", f"{i}.0.0-" + "v" * 30) for i in range(6)]
+        files = {
+            CONFIG: ROOT_APP + WEB_APP,
+            "web/package.json": WEB_PACKAGE_JSON,
+            stack_file("web"): stack_md("web", [("node", ">=18"), *extra], ("pnpm", "8.1.0")),
+        }
+        issues = self.changed_issues(self.project(files))
+        self.assertEqual(len(issues), 1, f"one stack_changed for web: {issues}")
+        message = issues[0]["message"]
+        self.assertGreater(len(message), 200, message)
+        for name, value in extra:
+            self.assertIn(name, message, f"{name} is named: {message!r}")
+            self.assertIn(value, message, f"{value} is named whole: {message!r}")
+        self.assertFalse(message.endswith("..."), f"message is cut: {message!r}")
+
     def test_STACK_DRIFT_AC02_exit_code_unchanged(self) -> None:
         # STACK-DRIFT-AC02: the warning does not change the exit code, also
         # when another issue is an error.
@@ -608,6 +639,18 @@ class NextNewAppsAC04Test(StackDriftCase):
         payload = self.next_step(self.project(NEW_APP_FILES))
         self.assert_new_app_step(payload, ["apps/web", "svc"])
         self.assertEqual(payload.get("command"), "/specone:init", payload)
+
+    def test_STACK_DRIFT_AC04_reason_names_every_long_folder(self) -> None:
+        # STACK-DRIFT-AC04: the reason names every new folder, in path order
+        # and not cut, also when the list is longer than 200 characters
+        # (review F24).
+        folders = [f"apps/service-{i:02d}-" + "n" * 15 for i in range(10)]
+        self.assertGreater(len(", ".join(folders)), 200)
+        files: dict[str, str | bytes] = {f"{f}/package.json": PACKAGE_JSON for f in folders}
+        payload = self.next_step(self.project(files))
+        self.assert_new_app_step(payload, folders)
+        reason = str(payload.get("reason", ""))
+        self.assertNotIn("...", reason, f"the folder list is cut: {reason!r}")
 
     def test_STACK_DRIFT_AC04_command_is_the_placed_init_skill(self) -> None:
         # STACK-DRIFT-AC04: command names the init skill as the other init
@@ -1272,6 +1315,35 @@ INIT_SKILL_COPIES = (
 NEW_APPS_SPAN = re.compile(r"`specone stack detect --write(?: --json)?`")
 
 
+NUMBERED_STEP = re.compile(r"^\d+\. ")
+
+
+def new_apps_paragraph(steps: str) -> str:
+    """Returns the paragraph of the Steps section that holds the new-apps run.
+
+    The paragraph runs from the blank line or numbered step before the line
+    with the `specone stack detect --write` code span to the next blank line
+    or numbered step.
+
+    Args:
+        steps: The Steps section text.
+
+    Returns:
+        The paragraph text, or "" when no line holds the code span.
+    """
+    lines = steps.splitlines()
+    hit = next((n for n, line in enumerate(lines) if NEW_APPS_SPAN.search(line)), None)
+    if hit is None:
+        return ""
+    start = hit
+    while start > 0 and lines[start - 1].strip() and not NUMBERED_STEP.match(lines[start]):
+        start -= 1
+    end = hit + 1
+    while end < len(lines) and lines[end].strip() and not NUMBERED_STEP.match(lines[end]):
+        end += 1
+    return "\n".join(lines[start:end])
+
+
 class InitSkillNewAppsAC04Test(unittest.TestCase):
     """STACK-DRIFT-AC04: the init skill handles the new-apps step of next."""
 
@@ -1291,27 +1363,26 @@ class InitSkillNewAppsAC04Test(unittest.TestCase):
                     f"{path.parent.name}/SKILL.md never names the new-apps step's "
                     "cli_command `specone stack detect --write` in one code span",
                 )
-                flat = normalize(steps)
+                flat = normalize(new_apps_paragraph(steps))
                 run = NEW_APPS_SPAN.search(flat)
                 assert run is not None
                 para_start = flat.rfind("specone next", 0, run.start())
                 self.assertGreaterEqual(
-                    para_start, 0, "the passage does not name `specone next` before the run"
-                )
-                self.assertLess(
-                    run.start() - para_start, 200, "`specone next` is not in the same passage"
+                    para_start, 0, "the paragraph does not name `specone next` before the run"
                 )
                 passage = flat[para_start:]
                 self.assertIn(
                     "cli_command",
                     flat[para_start : run.start()],
-                    "the passage does not say to run its `cli_command`",
+                    "the paragraph does not say to run its `cli_command`",
                 )
-                self.assertIn("new app", passage.lower(), "the passage does not name the new apps")
+                self.assertIn(
+                    "new app", passage.lower(), "the paragraph does not name the new apps"
+                )
                 confirm = re.search(r"step 3|Confirm the stack", flat[run.end() :])
                 self.assertIsNotNone(
                     confirm,
-                    "the passage does not confirm the new apps (step 3) after the cli_command",
+                    "the paragraph does not confirm the new apps (step 3) after the cli_command",
                 )
 
 
