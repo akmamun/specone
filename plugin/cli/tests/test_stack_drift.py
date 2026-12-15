@@ -19,7 +19,9 @@ from pathlib import Path
 from typing import Any
 
 from tests.flow_support import json_out, spec_md, spec_rel, write_state
-from tests.support import make_project, run_cli
+from tests.support import POSIX_ONLY, make_project, run_cli
+from tests.test_plugin_files import normalize
+from tests.test_skill_spec import section
 from tests.test_stack import patched_today
 from tests.test_upgrade import OLD_STATE
 from tests.test_validate import spec_file, spec_text
@@ -29,6 +31,10 @@ ROOT_APP = '[[apps]]\nname = "core"\npath = "."\n'
 PYPROJECT = '[project]\nname = "core"\nrequires-python = ">=3.11"\n'
 PACKAGE_JSON = '{"name": "web", "version": "1.0.0"}\n'
 GO_MOD = "module example.com/svc\n\ngo 1.22\n"
+# The app name rule of `specone init` (init.APP_NAME_RE).
+SAFE_APP_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+# Every character a suggested command may hold when it names an app.
+SAFE_COMMAND = re.compile(r"^[A-Za-z0-9 ._-]+$")
 NEW_APP_HINT = (
     "specone stack detect --write, or add the folder to ignore_apps in .specone/config.toml"
 )
@@ -76,12 +82,26 @@ class StackDriftCase(unittest.TestCase):
         Returns:
             The exit code and the decoded stdout.
         """
-        code, out, err = run_cli(["validate", "--root", str(root), "--json", *args])
-        try:
-            payload: dict[str, Any] = json.loads(out)
-        except ValueError:
-            self.fail(f"stdout is not one JSON document: {out!r}; stderr: {err!r}")
-        return code, payload
+        return json_out(["validate", "--root", str(root), *args])
+
+    def detect(self, root: Path, *args: str) -> tuple[int, dict[str, Any]]:
+        """Runs `specone stack detect --root <root> --json <args>`.
+
+        Args:
+            root: The project root.
+            *args: More arguments (`--write`, `--confirmed`, `--app`).
+
+        Returns:
+            The exit code and the decoded stdout.
+        """
+        return json_out(["stack", "detect", "--root", str(root), *args])
+
+    def snapshot(self, root: Path) -> dict[str, bytes]:
+        """Returns every file under `.specone/` with its bytes."""
+        base = root / ".specone"
+        return {
+            p.relative_to(root).as_posix(): p.read_bytes() for p in base.rglob("*") if p.is_file()
+        }
 
     def new_app_issues(self, root: Path, *args: str) -> list[dict[str, Any]]:
         """Runs validate and returns its `stack_new_app` issues.
@@ -231,6 +251,25 @@ class NewAppWarningAC01Test(StackDriftCase):
         self.assertEqual(len(self.new_app_issues(valid)), 1, "a valid entry reports it")
         rejected = self.project({CONFIG: '[[apps]]\nname = "core"\n', "svc/go.mod": GO_MOD})
         self.assertEqual(self.new_app_issues(rejected), [])
+
+    @POSIX_ONLY
+    def test_STACK_DRIFT_AC01_text_output_has_no_control_characters(self) -> None:
+        # STACK-DRIFT-AC01 (review F22): a new folder whose name holds ESC and
+        # BEL is named in the text output of validate and next with each
+        # control character written as `\xNN` (as validate's _quote does).
+        folder = "evil\x1b[31mred\x07"
+        try:
+            root = self.project({f"{folder}/go.mod": GO_MOD})
+        except OSError:
+            self.skipTest("the filesystem refuses control characters in folder names")
+        self.assertEqual(len(self.new_app_issues(root)), 1, "the folder is a new app")
+        for argv in (["validate", "--root", str(root)], ["next", "--root", str(root)]):
+            with self.subTest(command=argv[0]):
+                _code, out, err = run_cli(argv)
+                text = out + err
+                self.assertNotIn("\x1b", text, f"raw ESC in the {argv[0]} text output")
+                self.assertNotIn("\x07", text, f"raw BEL in the {argv[0]} text output")
+                self.assertIn("\\x1b", text, f"{argv[0]} does not show ESC as \\x1b")
 
 
 class IgnoreAppsAC07Test(StackDriftCase):
@@ -686,23 +725,6 @@ def last_line(text: str) -> str:
 class DetectWriteAddsAppsAC05Test(StackDriftCase):
     """STACK-DRIFT-AC05 and AC07: `stack detect --write` adds the new apps."""
 
-    def detect(self, root: Path, *args: str) -> tuple[int, dict[str, Any]]:
-        """Runs `specone stack detect --root <root> --json <args>`.
-
-        Args:
-            root: The project root.
-            *args: More arguments (`--write`, `--confirmed`, `--app`).
-
-        Returns:
-            The exit code and the decoded stdout.
-        """
-        code, out, err = run_cli(["stack", "detect", "--root", str(root), "--json", *args])
-        try:
-            payload: dict[str, Any] = json.loads(out)
-        except ValueError:
-            self.fail(f"stdout is not one JSON document: {out!r}; stderr: {err!r}")
-        return code, payload
-
     def config_text(self, root: Path) -> str:
         """Returns the project's config text."""
         return (root / CONFIG).read_text(encoding="utf-8")
@@ -740,13 +762,6 @@ class DetectWriteAddsAppsAC05Test(StackDriftCase):
         self.assertEqual(code, 0, err)
         entries = tomllib.loads((tmp / CONFIG).read_text(encoding="utf-8")).get("apps", [])
         return {e["path"]: {k: v for k, v in e.items() if k != "name"} for e in entries}
-
-    def snapshot(self, root: Path) -> dict[str, bytes]:
-        """Returns every file under `.specone/` with its bytes."""
-        base = root / ".specone"
-        return {
-            p.relative_to(root).as_posix(): p.read_bytes() for p in base.rglob("*") if p.is_file()
-        }
 
     def test_STACK_DRIFT_AC05_blocks_appended_in_path_order(self) -> None:
         # STACK-DRIFT-AC05: one [[apps]] block per new folder, in path order,
@@ -898,6 +913,55 @@ class DetectWriteAddsAppsAC05Test(StackDriftCase):
                     self.config_text(root),
                 )
 
+    @POSIX_ONLY
+    def test_STACK_DRIFT_AC05_unsafe_folder_name_gets_safe_app_name(self) -> None:
+        # STACK-DRIFT-AC05 (review F21, CWE-78): a new folder whose name is no
+        # safe app name gets a name matching init.APP_NAME_RE in its [[apps]]
+        # block, and the commands specone then suggests for it (next
+        # cli_command, stack_changed hint) hold only safe characters.
+        for folder in ("bad name;x", "a$b"):
+            with self.subTest(folder=folder):
+                try:
+                    root = self.project({f"{folder}/go.mod": GO_MOD})
+                except OSError:
+                    self.skipTest("the filesystem refuses this folder name")
+                code, payload = self.detect(root, "--write")
+                self.assertEqual(code, 0, payload)
+                added = [a for a in self.config_apps(root) if a.get("path") == folder]
+                self.assertEqual(len(added), 1, self.config_text(root))
+                name = str(added[0].get("name"))
+                self.assertRegex(name, SAFE_APP_NAME, "the new app name is not a safe name")
+                code, step = json_out(["next", "--root", str(root)])
+                self.assertEqual(code, 0, step)
+                command = str(step.get("cli_command") or "")
+                self.assertRegex(command, SAFE_COMMAND, f"unsafe next cli_command: {step}")
+                stack = root / stack_file(name)
+                text = stack.read_text(encoding="utf-8")
+                stack.write_text(text.replace("status: unconfirmed", CONFIRMED), encoding="utf-8")
+                (root / folder / "go.mod").write_text(GO_MOD.replace("1.22", "1.23"))
+                changed = issues_of(self.validate(root)[1], "stack_changed")
+                self.assertEqual(len(changed), 1, changed)
+                self.assertRegex(changed[0]["hint"], SAFE_COMMAND, "unsafe stack_changed hint")
+
+    @POSIX_ONLY
+    def test_STACK_DRIFT_AC05_specone_symlink_outside_writes_nothing(self) -> None:
+        # STACK-DRIFT-AC05 (review F23, CWE-59): with `.specone` a symlink to
+        # a folder outside the project, `stack detect --write` writes nothing
+        # outside the project and exits 1.
+        outside = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        (outside / "config.toml").write_text(ROOT_APP, encoding="utf-8")
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        root = tmp
+        (root / "svc").mkdir()
+        (root / "svc" / "go.mod").write_text(GO_MOD, encoding="utf-8")
+        (root / "pyproject.toml").write_text(PYPROJECT, encoding="utf-8")
+        (root / ".specone").symlink_to(outside, target_is_directory=True)
+        before = {p: p.read_bytes() for p in outside.rglob("*") if p.is_file()}
+        code, _out, _err = run_cli(["stack", "detect", "--root", str(root), "--json", "--write"])
+        after = {p: p.read_bytes() for p in outside.rglob("*") if p.is_file()}
+        self.assertEqual(after, before, "a file outside the project was written")
+        self.assertEqual(code, 1, "a .specone folder outside the project exits 1")
+
     def test_STACK_DRIFT_AC07_ignored_folder_not_added(self) -> None:
         # STACK-DRIFT-AC07: an ignored folder counts as covered; no [[apps]]
         # block is added for it, the other new folder is.
@@ -959,23 +1023,6 @@ def deps_md(app: str, rows: tuple[tuple[str, str], ...] = (), status: str = KEPT
 
 class KeepConfirmedAC06Test(StackDriftCase):
     """STACK-DRIFT-AC06: confirmed apps stay confirmed."""
-
-    def detect(self, root: Path, *args: str) -> tuple[int, dict[str, Any]]:
-        """Runs `specone stack detect --root <root> --json <args>`.
-
-        Args:
-            root: The project root.
-            *args: More arguments (`--write`).
-
-        Returns:
-            The exit code and the decoded stdout.
-        """
-        code, out, err = run_cli(["stack", "detect", "--root", str(root), "--json", *args])
-        try:
-            payload: dict[str, Any] = json.loads(out)
-        except ValueError:
-            self.fail(f"stdout is not one JSON document: {out!r}; stderr: {err!r}")
-        return code, payload
 
     def write_run(self, root: Path) -> dict[str, Any]:
         """Runs `specone stack detect --write` on the run date.
@@ -1072,6 +1119,26 @@ class KeepConfirmedAC06Test(StackDriftCase):
                 self.assert_run_dates(root, "core")
                 self.assert_status(root, "core", KEPT)
 
+    def test_STACK_DRIFT_AC06_no_config_writes_unconfirmed(self) -> None:
+        # STACK-DRIFT-AC06 (review F13): the kept date is only for an [[apps]]
+        # app; with no .specone/config.toml, `--write` without --confirmed
+        # writes a confirmed, unchanged stack.md `status: unconfirmed`
+        # (CLI-STACK-AC04 unchanged).
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        files = {
+            "pyproject.toml": PYPROJECT,
+            stack_file("core"): stack_md("core", [("python", ">=3.11")], None, KEPT),
+            deps_file("core"): deps_md("core"),
+        }
+        root = tmp / "core"
+        for rel, content in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(content, encoding="utf-8", newline="\n")
+        self.assertFalse((root / CONFIG).exists(), "the project has no config")
+        self.assertEqual(self.changed_names(root, "core"), [])
+        self.write_run(root)
+        self.assert_status(root, "core", "status: unconfirmed")
+
     def test_STACK_DRIFT_AC06_runtime_change_writes_unconfirmed(self) -> None:
         # STACK-DRIFT-AC06: a runtime entry in `changed` writes both files
         # `status: unconfirmed`, with the run's date on the date lines.
@@ -1127,13 +1194,6 @@ DRIFT_FILES: dict[str, str | bytes] = {
 
 class NothingChangesAC03Test(StackDriftCase):
     """STACK-DRIFT-AC03: validate and next change no file under `.specone/`."""
-
-    def snapshot(self, root: Path) -> dict[str, bytes]:
-        """Returns every file under `.specone/` with its bytes."""
-        base = root / ".specone"
-        return {
-            p.relative_to(root).as_posix(): p.read_bytes() for p in base.rglob("*") if p.is_file()
-        }
 
     def drift_project(self) -> Path:
         """Writes a project where both warnings apply and proves they do.
@@ -1212,71 +1272,46 @@ INIT_SKILL_COPIES = (
 NEW_APPS_SPAN = re.compile(r"`specone stack detect --write(?: --json)?`")
 
 
-def skill_blocks(text: str) -> list[str]:
-    """Splits skill text into paragraphs and top-level numbered steps.
-
-    Args:
-        text: The raw SKILL.md text.
-
-    Returns:
-        Each block's raw text (line breaks kept), in file order.
-    """
-    blocks: list[str] = []
-    current: list[str] = []
-    for line in text.splitlines():
-        if not line.strip() or re.match(r"\d+\. ", line):
-            if current:
-                blocks.append("\n".join(current))
-            current = [line] if line.strip() else []
-            continue
-        current.append(line)
-    if current:
-        blocks.append("\n".join(current))
-    return blocks
-
-
 class InitSkillNewAppsAC04Test(unittest.TestCase):
     """STACK-DRIFT-AC04: the init skill handles the new-apps step of next."""
 
-    def test_STACK_DRIFT_AC04_skill_blocks_split_steps(self) -> None:
-        # STACK-DRIFT-AC04: the block splitter keeps a step's lines together
-        # and starts a new block at each numbered step or blank line.
-        text = "1. **A.** one\n   more\n2. **B.** two\n\npara\n"
-        self.assertEqual(skill_blocks(text), ["1. **A.** one\n   more", "2. **B.** two", "para"])
-
     def test_STACK_DRIFT_AC04_init_skill_runs_cli_command_then_confirms(self) -> None:
-        # STACK-DRIFT-AC04: in both init skill copies, one passage says that
-        # when `specone next` gives the new-apps init step, the skill runs its
-        # `cli_command` (`specone stack detect --write`, one code span on one
-        # line), then confirms each new app as in step 3 (Confirm the stack).
+        # STACK-DRIFT-AC04: in both init skill copies, one paragraph of the
+        # Steps section says that when `specone next` gives the new-apps init
+        # step, the skill runs its `cli_command` (`specone stack detect
+        # --write`, one code span on one line), then confirms each new app as
+        # in step 3 (Confirm the stack).
         for path in INIT_SKILL_COPIES:
             with self.subTest(copy=path.name, folder=path.parent.name):
                 self.assertTrue(path.is_file(), f"{path} missing")
-                blocks = [
-                    b for b in skill_blocks(path.read_text("utf-8")) if NEW_APPS_SPAN.search(b)
-                ]
+                steps = section(path.read_text("utf-8"), "Steps")
+                lines = [line for line in steps.splitlines() if NEW_APPS_SPAN.search(line)]
                 self.assertTrue(
-                    blocks,
+                    lines,
                     f"{path.parent.name}/SKILL.md never names the new-apps step's "
                     "cli_command `specone stack detect --write` in one code span",
                 )
-                block = blocks[0]
-                flat = " ".join(block.split())
-                self.assertIn("specone next", flat, "the passage does not name `specone next`")
-                self.assertIn(
-                    "cli_command", flat, "the passage does not say to run its `cli_command`"
-                )
-                self.assertIn("new app", flat.lower(), "the passage does not name the new apps")
-                confirm = re.search(r"step 3|Confirm the stack", flat)
-                self.assertIsNotNone(
-                    confirm, "the passage does not point to step 3 (Confirm the stack)"
-                )
+                flat = normalize(steps)
                 run = NEW_APPS_SPAN.search(flat)
-                assert run is not None and confirm is not None
+                assert run is not None
+                para_start = flat.rfind("specone next", 0, run.start())
+                self.assertGreaterEqual(
+                    para_start, 0, "the passage does not name `specone next` before the run"
+                )
                 self.assertLess(
-                    run.start(),
-                    confirm.start(),
-                    "the passage confirms the new apps before running the cli_command",
+                    run.start() - para_start, 200, "`specone next` is not in the same passage"
+                )
+                passage = flat[para_start:]
+                self.assertIn(
+                    "cli_command",
+                    flat[para_start : run.start()],
+                    "the passage does not say to run its `cli_command`",
+                )
+                self.assertIn("new app", passage.lower(), "the passage does not name the new apps")
+                confirm = re.search(r"step 3|Confirm the stack", flat[run.end() :])
+                self.assertIsNotNone(
+                    confirm,
+                    "the passage does not confirm the new apps (step 3) after the cli_command",
                 )
 
 
