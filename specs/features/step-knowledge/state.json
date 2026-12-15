@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "STEP-KNOWLEDGE",
-  "state": "approved",
+  "state": "planned",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -71,10 +71,20 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-15T08:27:29Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
     "STEP-KNOWLEDGE-AC01": "e533e24b151118120a9f670a23bc2c76c1f88abfca2e16fad53c79910f8421d8",
     "STEP-KNOWLEDGE-AC02": "2b8825d28d5bff110d47a0bb456bf5be6221a8f7ac3182dd83adc85a9360cb42"
-  }
+  },
+  "branch_base": "065d1646c2c566193bcb180d64ff0d90de12d8ae"
 }
