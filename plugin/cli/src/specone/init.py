@@ -1231,7 +1231,14 @@ def _next_lines(apps: Sequence[AppStack], plan: InitPlan, root: Path) -> list[st
     if plan.launcher.mode == "absolute":
         # launcher_absolute says to keep the launcher out of git (it works only here).
         add.append(f"':(exclude){LAUNCHER_PATH}'")
-    add += [AGENTS_PATH, *folders]
+    add += [AGENTS_PATH]
+    # INIT-NUDGE-AC01: name the rule file when init created or updated it.
+    add += [
+        f.path
+        for f in plan.files
+        if f.path in (CLAUDE_MD_PATH, DOT_CLAUDE_MD_PATH) and f.action != "skip"
+    ]
+    add += folders
     if (root / ".gitmodules").is_file():
         add.append(".gitmodules")
     spec_hint = hint.format(skill="specone-spec", plugin="spec <idea>")
@@ -1429,6 +1436,13 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         plan = dataclasses.replace(
             plan, files=(*plan.files, settings), warnings=(*plan.warnings, *extra_warnings)
         )
+    # INIT-NUDGE-AC01: the rule block, with the tools line as it stands after this run.
+    skills = rule_uses_skills(root, record if record is not None else recorded)
+    claude_md, _claude_md_warning = claude_md_file(
+        root, settings is not None or plan.launcher.mode == "plugin", skills
+    )
+    if claude_md is not None:
+        plan = dataclasses.replace(plan, files=(*plan.files, claude_md))
     if not args.dry_run:
         apply_plan(root, plan)
         items = tools.apply_tools(root, items)

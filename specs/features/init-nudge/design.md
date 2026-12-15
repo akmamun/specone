@@ -51,7 +51,7 @@ None.
 
 - [x] 2.1 Write failing tests for INIT-NUDGE-AC01: Given cases, target file choice, create, append, replace, same text skipped, CRLF, both command forms, `--dry-run`, `git add` line; reuse: `write_files` (plugin/cli/tests/test_init.py:106), `snapshot` (plugin/cli/tests/test_init.py:127) (covers: INIT-NUDGE-AC01)
 - [x] 2.2 Add `claude_md_file` and the form choice; reuse: `claude_settings_file` shape (plugin/cli/src/specone/init.py:778), `claude_plugin_enabled` (plugin/cli/src/specone/init.py:750), `recorded_tools` (plugin/cli/src/specone/init.py:327), `read_text_bounded` (plugin/cli/src/specone/secrets.py:444) (covers: INIT-NUDGE-AC01)
-- [ ] 2.3 Wire it into `run` next to the settings file and name the file in `_next_lines`; reuse: `dataclasses.replace` on the plan (plugin/cli/src/specone/init.py:1321), `apply_plan` (plugin/cli/src/specone/init.py:1052) (covers: INIT-NUDGE-AC01)
+- [x] 2.3 Wire it into `run` next to the settings file and name the file in `_next_lines`; reuse: `dataclasses.replace` on the plan (plugin/cli/src/specone/init.py:1321), `apply_plan` (plugin/cli/src/specone/init.py:1052) (covers: INIT-NUDGE-AC01)
 
 ### Phase 3: unsafe files
 
