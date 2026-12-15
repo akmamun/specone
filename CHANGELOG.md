@@ -43,6 +43,10 @@ The detailed log of how 0.1.0 was built is in
   `review`; each keeps only its knowledge files (role table in
   docs/cli-json.md). The plan, test-writer, implementer, fix and full-lane
   steps pass their role. `specone.context/1` gains the new `role` values.
+- **Codex users start specone with `$specone-spec` (CODEX-SPEC-WORKFLOW):**
+  the README and `docs/install.md` show Codex's native skill invocation
+  (`$specone-<name>`, or choose it from `/skills`); other skill tools still
+  ask for the skill `specone-<name>`. Docs only; the skills are unchanged.
 - **Docs:** plugin and marketplace metadata (homepage, repository,
   keywords), Contributor Covenant 2.1, more config keys in the stable
   contract (docs/contract.md), and link fixes.
