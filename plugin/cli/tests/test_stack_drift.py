@@ -623,6 +623,19 @@ class NextNewAppsAC04Test(StackDriftCase):
         payload = self.next_step(root)
         self.assertEqual((payload.get("spec_id"), payload.get("action")), ("DEMO", "review spec"))
 
+    def test_STACK_DRIFT_AC04_prove_step_wins(self) -> None:
+        # STACK-DRIFT-AC04: the prove step (host specs adopted and current)
+        # is returned instead of the new-apps step.
+        from tests.adopt_support import LOGIN_PLAN, SP_LOGIN
+
+        self.assert_new_app_step(self.next_step(self.project(NEW_APP_FILES)), ["apps/web", "svc"])
+        root = self.project({**NEW_APP_FILES, SP_LOGIN: LOGIN_PLAN})
+        code, _out, err = run_cli(["--root", str(root), "adopt"])
+        self.assertEqual(code, 0, err)
+        payload = self.next_step(root)
+        self.assertEqual((payload.get("spec_id"), payload.get("action")), (None, "prove"))
+        self.assertEqual(payload.get("cli_command"), "specone validate --require-tests", payload)
+
     def test_STACK_DRIFT_AC04_rejected_or_missing_apps_entry_gives_no_step(self) -> None:
         # STACK-DRIFT-AC04 (with AC01 constraints): no step without a valid
         # [[apps]] entry; the plain spec step follows.
@@ -852,6 +865,38 @@ class DetectWriteAddsAppsAC05Test(StackDriftCase):
         code, _out, _err = run_cli(["stack", "detect", "--root", str(root), "--json", "--write"])
         self.assertEqual(code, 1, "a bad config result exits 1")
         self.assertEqual(self.snapshot(root), before, "nothing under .specone/ is written")
+
+    def test_STACK_DRIFT_AC05_duplicate_names_write_nothing(self) -> None:
+        # STACK-DRIFT-AC05: when the new config text does not list every old
+        # and new app exactly once (two old entries share a name), nothing is
+        # written and the exit code is 1.
+        config = ROOT_APP + '\n[[apps]]\nname = "core"\npath = "lib"\n'
+        root = self.project({CONFIG: config, "lib/go.mod": GO_MOD, "svc/go.mod": GO_MOD})
+        before = self.snapshot(root)
+        code, _out, _err = run_cli(["stack", "detect", "--root", str(root), "--json", "--write"])
+        self.assertEqual(code, 1, "a config that lists an app twice exits 1")
+        self.assertEqual(self.snapshot(root), before, "nothing under .specone/ is written")
+
+    def test_STACK_DRIFT_AC05_root_app_named_after_root_folder(self) -> None:
+        # STACK-DRIFT-AC05: the new root app (path `.`) takes its find_apps
+        # name, which is the root folder's own name without a package.json
+        # name; when that is taken, the path name for `.` is the root folder's
+        # name too, so `-2` follows.
+        svc = {"svc/go.mod": GO_MOD, "pyproject.toml": PYPROJECT}
+        for label, sub_name, suffix in (("free", "svc", ""), ("taken", None, "-2")):
+            with self.subTest(root_name=label):
+                tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+                root = tmp / "myproj"
+                name = sub_name or root.name
+                config = f'[[apps]]\nname = "{name}"\npath = "svc"\n'
+                make_project(root, {CONFIG: config, **svc})
+                code, payload = self.detect(root, "--write")
+                self.assertEqual(code, 0, payload)
+                self.assertEqual(
+                    [(a.get("name"), a.get("path")) for a in self.config_apps(root)],
+                    [(name, "svc"), (f"myproj{suffix}", ".")],
+                    self.config_text(root),
+                )
 
     def test_STACK_DRIFT_AC07_ignored_folder_not_added(self) -> None:
         # STACK-DRIFT-AC07: an ignored folder counts as covered; no [[apps]]
