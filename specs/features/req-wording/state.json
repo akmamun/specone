@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REQ-WORDING",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -405,6 +405,25 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T00:38:19Z",
+      "by": "specone",
+      "note": "spec sync: column-0 rule added to the spec for code already built and tested, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-15T00:38:20Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -413,7 +432,7 @@
   },
   "branch_base": "55cae8be160275c62dd219857198d4cadf91f60d",
   "last_review": {
-    "commit": "71246162bdfcb814f3eaef20251bdbd8e2f27125",
-    "at": "2026-12-15T00:31:46Z"
+    "commit": "39f6cbf525f21ca11f0ce90f287beca92a526bfb",
+    "at": "2026-12-15T00:38:20Z"
   }
 }
