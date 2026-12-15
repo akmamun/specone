@@ -85,6 +85,13 @@
         "apps"
       ]
     },
+    "rule": {
+      "enum": [
+        "on",
+        "off"
+      ],
+      "description": "`off` when `.specone/config.toml` has `[init] rule = false` (the TOML boolean); then no CLAUDE.md rule block is planned (INIT-NUDGE-AC03)."
+    },
     "modules": {
       "type": "array",
       "items": {
@@ -164,7 +171,8 @@
               "claude_settings_invalid",
               "unread_setting",
               "record_unreadable",
-              "plugin_provides_skills"
+              "plugin_provides_skills",
+              "claude_md_skipped"
             ]
           },
           "app": {
@@ -277,6 +285,7 @@
     "dry_run",
     "apps",
     "knowledge_mode",
+    "rule",
     "modules",
     "created",
     "skipped",

@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "id": "INIT-NUDGE",
-  "state": "approved",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-14T15:31:21Z",
+    "at": "2026-12-15T06:29:30Z",
     "hash": "55fb2b88b6223e9f35bfb27ace34d1b6f4d5b9de8d1a53309a2ba207a723b7a2",
     "ac_hashes": {
       "INIT-NUDGE-AC01": "23d6d1b95d2f4487a893d26aed090424eadf0b22ac25c3c30418e2020c27b1cb",
@@ -25,7 +25,168 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9052b3e8f294d6a7530e0b264c2fe0fc7cfa3f54",
+      "dirty": false,
+      "duration_s": 108.75,
+      "started_at": "2026-12-15T00:59:19Z",
+      "output_tail": "\\xe9\\n\\xff\\xfe\\n\"})\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 473, in assert_bytes_left\n    self.assert_left_alone(root, CLAUDE_MD)\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 462, in assert_left_alone\n    self.assertEqual(lists, [\"skipped\"], f\"{rel} must be listed as skipped only\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != ['skipped']\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n'skipped'\n\n- []\n+ ['skipped'] : CLAUDE.md must be listed as skipped only\n\n======================================================================\nFAIL: test_INIT_NUDGE_AC04_over_read_limit_left_alone (tests.test_init_nudge.UnsafeClaudeMdTests.test_INIT_NUDGE_AC04_over_read_limit_left_alone)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 547, in test_INIT_NUDGE_AC04_over_read_limit_left_alone\n    self.assert_bytes_left(tmp / \"proj\", {CLAUDE_MD: big})\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 473, in assert_bytes_left\n    self.assert_left_alone(root, CLAUDE_MD)\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 462, in assert_left_alone\n    self.assertEqual(lists, [\"skipped\"], f\"{rel} must be listed as skipped only\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != ['skipped']\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n'skipped'\n\n- []\n+ ['skipped'] : CLAUDE.md must be listed as skipped only\n\n======================================================================\nFAIL: test_INIT_NUDGE_AC04_symlink_left_alone (tests.test_init_nudge.UnsafeClaudeMdTests.test_INIT_NUDGE_AC04_symlink_left_alone)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 483, in test_INIT_NUDGE_AC04_symlink_left_alone\n    self.assert_left_alone(root, CLAUDE_MD)\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 462, in assert_left_alone\n    self.assertEqual(lists, [\"skipped\"], f\"{rel} must be listed as skipped only\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != ['skipped']\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n'skipped'\n\n- []\n+ ['skipped'] : CLAUDE.md must be listed as skipped only\n\n======================================================================\nFAIL: test_INIT_NUDGE_AC04_unreadable_left_alone (tests.test_init_nudge.UnsafeClaudeMdTests.test_INIT_NUDGE_AC04_unreadable_left_alone)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 530, in test_INIT_NUDGE_AC04_unreadable_left_alone\n    self.assert_left_alone(root, CLAUDE_MD)\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 462, in assert_left_alone\n    self.assertEqual(lists, [\"skipped\"], f\"{rel} must be listed as skipped only\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != ['skipped']\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n'skipped'\n\n- []\n+ ['skipped'] : CLAUDE.md must be listed as skipped only\n\n----------------------------------------------------------------------\nRan 44 tests in 2.852s\n\nFAILED (failures=63)\nFAILED: 2 of 105 modules failed (105 modules, 3334 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "973569d384eac28af967b2ce91a31f424d58a989",
+      "dirty": false,
+      "duration_s": 109.55,
+      "started_at": "2026-12-15T04:31:30Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 105 modules, 3334 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d09edc60f945ae477577493af18835f3f6d59efe",
+      "dirty": false,
+      "duration_s": 107.659,
+      "started_at": "2026-12-15T04:36:55Z",
+      "output_tail": "separator_is_no_marker_line) (case='U+2028')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 397, in test_INIT_NUDGE_AC01_marker_after_non_newline_separator_is_no_marker_line\n    self.assertTrue(data.startswith(existing), \"the original bytes must be kept\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : the original bytes must be kept\n\n======================================================================\nFAIL: test_INIT_NUDGE_AC01_replace_ends_with_exactly_one_newline (tests.test_init_nudge.ClaudeRuleTests.test_INIT_NUDGE_AC01_replace_ends_with_exactly_one_newline) (case='newlines after close')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 381, in test_INIT_NUDGE_AC01_replace_ends_with_exactly_one_newline\n    self.assertEqual((root / CLAUDE_MD).read_text(encoding=\"utf-8\"), after)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '# Mi[154 chars]os, renames, docs) need no spec.\\n<!-- /specone:rule -->\\n\\n\\n' != '# Mi[154 chars]os, renames, docs) need no spec.\\n<!-- /specone:rule -->\\n'\n  # Mine\n  \n  <!-- specone:rule -->\n  For a new feature or a behaviour change, start with `/specone:spec <idea>`; for a bug, `/specone:fix <bug>`. Small edits (typos, renames, docs) need no spec.\n  <!-- /specone:rule -->\n- \n- \n\n\n======================================================================\nFAIL: test_INIT_NUDGE_AC01_replace_ends_with_exactly_one_newline (tests.test_init_nudge.ClaudeRuleTests.test_INIT_NUDGE_AC01_replace_ends_with_exactly_one_newline) (case='newlines after text')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 381, in test_INIT_NUDGE_AC01_replace_ends_with_exactly_one_newline\n    self.assertEqual((root / CLAUDE_MD).read_text(encoding=\"utf-8\"), after)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '# Mi[161 chars]ames, docs) need no spec.\\n<!-- /specone:rule -->\\nafter\\n\\n\\n' != '# Mi[161 chars]ames, docs) need no spec.\\n<!-- /specone:rule -->\\nafter\\n'\n  # Mine\n  \n  <!-- specone:rule -->\n  For a new feature or a behaviour change, start with `/specone:spec <idea>`; for a bug, `/specone:fix <bug>`. Small edits (typos, renames, docs) need no spec.\n  <!-- /specone:rule -->\n  after\n- \n- \n\n\n======================================================================\nFAIL: test_INIT_NUDGE_AC04_over_read_limit_left_alone (tests.test_init_nudge.UnsafeClaudeMdTests.test_INIT_NUDGE_AC04_over_read_limit_left_alone)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 597, in test_INIT_NUDGE_AC04_over_read_limit_left_alone\n    self.assert_bytes_left(tmp / \"proj\", {CLAUDE_MD: big}, \"larger than\")\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 522, in assert_bytes_left\n    self.assert_left_alone(root, CLAUDE_MD, why)\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 514, in assert_left_alone\n    self.assertIn(why, message, \"the warning must say why\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'larger than' not found in 'CLAUDE.md left as it is: it cannot be read (an OS error); add the specone rule block by hand' : the warning must say why\n\n----------------------------------------------------------------------\nRan 46 tests in 3.656s\n\nFAILED (failures=6)\nFAILED: 1 of 105 modules failed (105 modules, 3336 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "97037cbafed01c7447d1cf200fa2e7c284146a8b",
+      "dirty": false,
+      "duration_s": 108.226,
+      "started_at": "2026-12-15T04:44:38Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 105 modules, 3336 tests, 10 workers\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "39de51cb68ed0e20cb6e9489552b301b03e622c7",
+      "dirty": false,
+      "duration_s": 105.228,
+      "started_at": "2026-12-15T04:49:35Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_init_nudge (exit 1) ====\n........................................F.........F.\n======================================================================\nFAIL: test_INIT_NUDGE_AC04_create_write_error_left_alone (tests.test_init_nudge.UnsafeClaudeMdTests.test_INIT_NUDGE_AC04_create_write_error_left_alone)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 723, in test_INIT_NUDGE_AC04_create_write_error_left_alone\n    self.assert_left_alone(root, CLAUDE_MD, \"cannot be written\")\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 512, in assert_left_alone\n    payload = self.init_ok(root, *extra)\n  File \"<project>/plugin/cli/tests/test_init.py\", line 260, in init_ok\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'internal error: OSError: [Errno 28] No space left on device'}\n\n======================================================================\nFAIL: test_INIT_NUDGE_AC04_update_read_only_left_alone (tests.test_init_nudge.UnsafeClaudeMdTests.test_INIT_NUDGE_AC04_update_read_only_left_alone)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 785, in test_INIT_NUDGE_AC04_update_read_only_left_alone\n    self.assert_left_alone(root, CLAUDE_MD, \"cannot be written\")\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 514, in assert_left_alone\n    self.assertEqual(lists, [\"skipped\"], f\"{rel} must be listed as skipped only\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['updated'] != ['skipped']\n\nFirst differing element 0:\n'updated'\n'skipped'\n\n- ['updated']\n+ ['skipped'] : CLAUDE.md must be listed as skipped only\n\n----------------------------------------------------------------------\nRan 52 tests in 4.108s\n\nFAILED (failures=2)\nFAILED: 1 of 105 modules failed (105 modules, 3342 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 11,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9f89f72f8ba92b2bf4fd265a3e5fab5964cf8a1b",
+      "dirty": false,
+      "duration_s": 122.499,
+      "started_at": "2026-12-15T04:59:04Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 105 modules, 3342 tests, 10 workers\n",
+      "move_index": 11,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "598aef1a813a78a3388f99882732d0d16da144b6",
+      "dirty": false,
+      "duration_s": 116.89,
+      "started_at": "2026-12-15T06:29:40Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 105 modules, 3342 tests, 10 workers\n",
+      "move_index": 17,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "faa60ca2c55b6d8b10c8d558aa693daaacf76619",
+      "dirty": false,
+      "duration_s": 143.996,
+      "started_at": "2026-12-15T06:31:39Z",
+      "output_tail": "12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/stack-drift/spec.md:45: warning untested_ac: STACK-DRIFT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC01.\nspecs/features/stack-drift/spec.md:62: warning untested_ac: STACK-DRIFT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC02.\nspecs/features/stack-drift/spec.md:78: warning untested_ac: STACK-DRIFT-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC03.\nspecs/features/stack-drift/spec.md:84: warning untested_ac: STACK-DRIFT-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC04.\nspecs/features/stack-drift/spec.md:95: warning untested_ac: STACK-DRIFT-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC05.\nspecs/features/stack-drift/spec.md:115: warning untested_ac: STACK-DRIFT-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC06.\nspecs/features/stack-drift/spec.md:127: warning untested_ac: STACK-DRIFT-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC07.\nspecs/features/step-knowledge/spec.md:36: warning untested_ac: STEP-KNOWLEDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC01.\nspecs/features/step-knowledge/spec.md:47: warning untested_ac: STEP-KNOWLEDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC02.\nspecs/features/step-knowledge/spec.md:58: warning untested_ac: STEP-KNOWLEDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC03.\nspecs/features/step-knowledge/spec.md:68: warning untested_ac: STEP-KNOWLEDGE-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC04.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 28 warning(s) in 111 spec(s)\n",
+      "move_index": 19,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0eb668b4c7a8e9dda466b413de26d0ce589a9660",
+      "dirty": false,
+      "duration_s": 112.735,
+      "started_at": "2026-12-15T06:35:25Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 105 modules, 3342 tests, 10 workers\n",
+      "move_index": 20,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "93cc3acce8928b47be88f3c41f4771f32167cb01",
+      "dirty": false,
+      "duration_s": 134.903,
+      "started_at": "2026-12-15T06:37:20Z",
+      "output_tail": "12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/stack-drift/spec.md:45: warning untested_ac: STACK-DRIFT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC01.\nspecs/features/stack-drift/spec.md:62: warning untested_ac: STACK-DRIFT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC02.\nspecs/features/stack-drift/spec.md:78: warning untested_ac: STACK-DRIFT-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC03.\nspecs/features/stack-drift/spec.md:84: warning untested_ac: STACK-DRIFT-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC04.\nspecs/features/stack-drift/spec.md:95: warning untested_ac: STACK-DRIFT-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC05.\nspecs/features/stack-drift/spec.md:115: warning untested_ac: STACK-DRIFT-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC06.\nspecs/features/stack-drift/spec.md:127: warning untested_ac: STACK-DRIFT-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC07.\nspecs/features/step-knowledge/spec.md:36: warning untested_ac: STEP-KNOWLEDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC01.\nspecs/features/step-knowledge/spec.md:47: warning untested_ac: STEP-KNOWLEDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC02.\nspecs/features/step-knowledge/spec.md:58: warning untested_ac: STEP-KNOWLEDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC03.\nspecs/features/step-knowledge/spec.md:68: warning untested_ac: STEP-KNOWLEDGE-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC04.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 28 warning(s) in 111 spec(s)\n",
+      "move_index": 22,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -71,11 +232,189 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-15T00:52:35Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-15T00:52:38Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T04:33:20Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-15T04:36:00Z",
+      "by": "specone",
+      "note": "review fixes: over-limit reason, marker split, final newline, write re-check, design nit",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T04:46:27Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-15T04:48:19Z",
+      "by": "specone",
+      "note": "review fixes: write_claude_md failure-path tests, create write error, read-only file",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T05:01:07Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-15T05:02:21Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-15T06:28:54Z",
+      "by": "specone",
+      "note": "reopened",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-15T06:29:30Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-15T06:29:39Z",
+      "by": "specone",
+      "note": "plan unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-15T06:29:40Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T06:31:37Z",
+      "by": "specone",
+      "note": "spec sync: AC04 wording added for code already built and tested, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-15T06:31:38Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-15T06:35:24Z",
+      "by": "specone",
+      "note": "spec sync: docs/cli-json.md claude_md_skipped lists the write-time cases",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T06:37:18Z",
+      "by": "specone",
+      "note": "spec sync fix: docs/cli-json.md wording only, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-15T06:37:19Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-15T06:41:24Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
-    "INIT-NUDGE-AC01": "88887b6b147c0f833a00119a4e55f768ea4c23bce78acabd35ace9c79ab8af24",
-    "INIT-NUDGE-AC02": "777c84eb3e0b71735facd569f4c3fa4bc81656ee80a48e14420ba3719d474566",
-    "INIT-NUDGE-AC03": "343f1936068f7e3fe7c492ae921f50bf7b4c492f7de862aa8e11febcfa29d2e5"
+    "INIT-NUDGE-AC01": "23d6d1b95d2f4487a893d26aed090424eadf0b22ac25c3c30418e2020c27b1cb",
+    "INIT-NUDGE-AC02": "9b37a409f7fcf0faa5df923b95b6d35a0a641049ad6a79c47d76ee205f5f1d6b",
+    "INIT-NUDGE-AC03": "602267ce0229831f017abb3de1e7875cc1936cb03030651d7516eccd8a55e29d",
+    "INIT-NUDGE-AC04": "2c6b48616edb29e699c5d36a0e704ebf55f027191aff7bc1f0d61e7dec1a0098"
+  },
+  "branch_base": "efe0d17ba351f34acb0215f2a6812422fab6091d",
+  "last_review": {
+    "commit": "4764ad48621652edb75867c6c2af760a7516ab01",
+    "at": "2026-12-15T06:37:19Z"
+  },
+  "knowledge": {
+    "at": "2026-12-15T06:41:23Z",
+    "by": "specone",
+    "summary": "patterns/init-nudge.md: init writes a user-owned file safely (plan check, write-time re-check, strerror-only warnings)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 22
   }
 }

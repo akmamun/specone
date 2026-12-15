@@ -123,3 +123,4 @@ Files that already exist are left alone.
 - 2026-12-05: Changed by owner decision D0045 (per-spec files in the spec folder): AC02, `.specone/metrics/` is no longer created and `.specone/state/` holds only local, git-ignored files.
 - 2026-12-06: Changed by owner decision D0048 (rename `po_review` to `spec_review`): new AC07, `specone init` updates old state and metrics files once.
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
+- 2026-12-15: Amended by INIT-NUDGE (INIT-NUDGE-AC01): CLI-INIT-AC03 ("Never overwrite"): the marked rule block (`<!-- specone:rule -->` to `<!-- /specone:rule -->`) in `CLAUDE.md` or `.claude/CLAUDE.md` is one more thing init may write in an existing file; `[init] rule = false` turns it off (INIT-NUDGE-AC03). No AC text changed.

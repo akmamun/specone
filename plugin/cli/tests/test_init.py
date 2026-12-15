@@ -915,8 +915,13 @@ class NeverOverwriteTests(InitTestCase):
             (root / ".gitmodules").write_text("", encoding="utf-8")
             code, out, _err = run_cli(["--root", str(root), "init", "--tools", "claude"])
             steps = out[out.index("next:") :]
-            self.assertIn(
-                f"git add .specone {exclude} AGENTS.md .claude/skills/specone-* .gitmodules", steps
+            # INIT-NUDGE-AC01: init created CLAUDE.md here, so the git add line names it too.
+            add_line = next(line for line in steps.splitlines() if "commit: git add " in line)
+            added = add_line.split("commit: git add ", 1)[1]
+            self.assertIn("CLAUDE.md", added.split())
+            self.assertEqual(
+                added.replace(" CLAUDE.md", ""),
+                f".specone {exclude} AGENTS.md .claude/skills/specone-* .gitmodules",
             )
             self.assertNotIn(" .claude ", steps)
             self.assertIn("/specone-init in Claude Code", steps)
