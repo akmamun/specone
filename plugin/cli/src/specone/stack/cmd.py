@@ -6,14 +6,11 @@ import argparse
 import json
 import re
 import tomllib
-from pathlib import PurePosixPath
 from typing import Any
 
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command, global_flags
 from specone.project import CONFIG_PATH as CONFIG_FILE
 from specone.project import Project, load_project
-from specone.secrets import walk_files
-from specone.spec import relative
 from specone.stack.apps import (
     GO_MARKERS,
     NODE_MARKERS,
@@ -21,9 +18,10 @@ from specone.stack.apps import (
     REQUIREMENTS_RE,
     AppRef,
     is_stdlib_package,
+    package_inits,
 )
 from specone.stack.detect import apps_from_config, detect, detect_app, ignored_apps, new_apps
-from specone.stack.files import ReadError, read_text
+from specone.stack.files import ReadError, names_in, read_text
 from specone.stack.model import STACK_FILE, AppStack, Change, Detection
 from specone.stack.stackmd import (
     StackValues,
@@ -385,9 +383,7 @@ def _stack_drift_check(ctx: CheckContext) -> list[Issue]:
                 'Write it as a list of folders, for example ignore_apps = ["examples/demo"].',
             )
         )
-    if ctx.cache.files is None:
-        ctx.cache.files = [relative(p, project.root) for p in walk_files(project.root)]
-    files = frozenset(ctx.cache.files)
+    files = frozenset(ctx.cache.project_files(project.root))
     try:
         found = new_apps(project.root, project.config, files)
     except SpeconeError:
@@ -463,21 +459,12 @@ def _first_manifest(ref: AppRef, files: frozenset[str]) -> tuple[str, list[str]]
         stdlib package) and the languages in Python, Node, Go order.
     """
     prefix = "" if ref.path == "." else f"{ref.path}/"
-    names = {rel[len(prefix) :] for rel in files if rel.startswith(prefix)}
-    names = {name for name in names if "/" not in name}
+    names = set(names_in(files, ref.path))
     python = [n for n in PYTHON_MARKERS if n in names]
     python += sorted(n for n in names if REQUIREMENTS_RE.match(n))
     node = [n for n in NODE_MARKERS if n in names]
     go = [n for n in GO_MARKERS if n in names]
-    stdlib = not python and is_stdlib_package(files, ref.path)
-    if stdlib:
-        python = sorted(
-            rel[len(prefix) :]
-            for rel in files
-            if rel.startswith(prefix)
-            and PurePosixPath(rel).name == "__init__.py"
-            and rel[len(prefix) :].count("/") == 1
-            and not rel[len(prefix) :].startswith("tests/")
-        )
+    if not python and is_stdlib_package(files, ref.path):
+        python = sorted(rel[len(prefix) :] for rel in package_inits(files, ref.path))
     languages = [lang for lang, found in (("Python", python), ("Node", node), ("Go", go)) if found]
     return prefix + (python + node + go)[0], languages

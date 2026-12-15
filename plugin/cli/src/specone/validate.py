@@ -13,6 +13,7 @@ import re
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict, dataclass
 from importlib import import_module
+from pathlib import Path
 from typing import Any, Literal
 
 from specone.adopt import generated_tool
@@ -26,6 +27,7 @@ from specone.command import (
     modules_calling,
 )
 from specone.project import Project, skill_ref
+from specone.secrets import walk_files
 from specone.spec import (
     AC,
     ACCEPTANCE_CRITERIA,
@@ -123,6 +125,19 @@ class ReadCache:
     states: dict[str, StateData | SpeconeError] = dataclasses.field(default_factory=dict)
     scans: dict[bool, object] = dataclasses.field(default_factory=dict)
     files: list[str] | None = None
+
+    def project_files(self, root: Path) -> list[str]:
+        """Walks the project's files once and keeps them (PATTERN-PATHS-AC01).
+
+        Args:
+            root: The project root.
+
+        Returns:
+            The file list, root-relative POSIX.
+        """
+        if self.files is None:
+            self.files = [relative(p, root) for p in walk_files(root)]
+        return self.files
 
 
 @dataclass(frozen=True)

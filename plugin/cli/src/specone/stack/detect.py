@@ -431,7 +431,7 @@ def apps_from_config(config: dict[str, Any]) -> list[AppRef] | None:
         path = entry.get("path") if isinstance(entry, dict) else None
         if not isinstance(name, str) or not name or not isinstance(path, str):
             raise SpeconeError(f"config: [[apps]] entry {index} needs a string name and path")
-        posix = PurePosixPath(path.strip() or ".")
+        posix = _app_path(path)
         if posix.is_absolute() or ".." in posix.parts or "/" in name or name in (".", ".."):
             raise SpeconeError(f"config: [[apps]] entry {index} has an invalid name or path")
         configured = tuple(
@@ -441,6 +441,18 @@ def apps_from_config(config: dict[str, Any]) -> list[AppRef] | None:
         )
         refs.append(AppRef(name=name, path=str(posix), configured=configured))
     return refs
+
+
+def _app_path(value: str) -> PurePosixPath:
+    """Turns a configured folder into the path form of `[[apps]]` (spec: STACK-DRIFT-AC07).
+
+    Args:
+        value: The folder as written in the config.
+
+    Returns:
+        The trimmed POSIX path, `.` when empty.
+    """
+    return PurePosixPath(value.strip() or ".")
 
 
 def ignored_apps(config: dict[str, Any]) -> tuple[frozenset[str], bool]:
@@ -458,7 +470,7 @@ def ignored_apps(config: dict[str, Any]) -> tuple[frozenset[str], bool]:
         return frozenset(), False
     if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
         return frozenset(), True
-    return frozenset(str(PurePosixPath(v.strip() or ".")) for v in value), False
+    return frozenset(str(_app_path(v)) for v in value), False
 
 
 def new_apps(root: Path, config: dict[str, Any], files: frozenset[str]) -> list[AppRef] | None:
