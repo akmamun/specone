@@ -1,26 +1,9 @@
 {
   "schema_version": 1,
   "id": "REQ-WORDING",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-15T00:36:17Z",
-    "hash": "89663a7758781274afa97cf87b4f7b3f1791c797e6955fb6ab9138305904fc32",
-    "ac_hashes": {
-      "REQ-WORDING-AC01": "ac5435d8515c3e80d5d3372fed5ecb3352ba204a0a82b59556cd54d5d3d8aa4f",
-      "REQ-WORDING-AC02": "71c2c4f21958171e1111af6671b9988be0c9c0f58dfed9367fb9f983e6d56c7e"
-    },
-    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
-    "test_field_hashes": {
-      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -166,6 +149,22 @@
       "started_at": "2026-12-15T00:36:27Z",
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 104 modules, 3290 tests, 10 workers\n",
       "move_index": 26,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d193e081fbcbe948259ef856842a11f8a6219628",
+      "dirty": false,
+      "duration_s": 143.812,
+      "started_at": "2026-12-15T00:38:20Z",
+      "output_tail": "\nspecs/features/init-nudge/spec.md:43: warning untested_ac: INIT-NUDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC01.\nspecs/features/init-nudge/spec.md:78: warning untested_ac: INIT-NUDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC02.\nspecs/features/init-nudge/spec.md:91: warning untested_ac: INIT-NUDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC03.\nspecs/features/init-nudge/spec.md:105: warning untested_ac: INIT-NUDGE-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC04.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/stack-drift/spec.md:45: warning untested_ac: STACK-DRIFT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC01.\nspecs/features/stack-drift/spec.md:62: warning untested_ac: STACK-DRIFT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC02.\nspecs/features/stack-drift/spec.md:78: warning untested_ac: STACK-DRIFT-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC03.\nspecs/features/stack-drift/spec.md:84: warning untested_ac: STACK-DRIFT-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC04.\nspecs/features/stack-drift/spec.md:95: warning untested_ac: STACK-DRIFT-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC05.\nspecs/features/stack-drift/spec.md:115: warning untested_ac: STACK-DRIFT-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC06.\nspecs/features/stack-drift/spec.md:127: warning untested_ac: STACK-DRIFT-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC07.\nspecs/features/step-knowledge/spec.md:36: warning untested_ac: STEP-KNOWLEDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC01.\nspecs/features/step-knowledge/spec.md:47: warning untested_ac: STEP-KNOWLEDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC02.\nspecs/features/step-knowledge/spec.md:58: warning untested_ac: STEP-KNOWLEDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC03.\nspecs/features/step-knowledge/spec.md:68: warning untested_ac: STEP-KNOWLEDGE-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC04.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 32 warning(s) in 111 spec(s)\n",
+      "move_index": 28,
       "collection_error": false
     }
   ],
@@ -423,6 +422,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-15T00:45:05Z",
+      "by": "specone",
+      "note": "reopened",
+      "rework": true,
       "forced": false
     }
   ],

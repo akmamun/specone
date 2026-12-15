@@ -14,6 +14,12 @@
       "value": "Spec sync mismatch: a Requirements list item indented by 1-3 spaces is not treated as a requirement (top-level = column 0 in the code); the spec does not say what top-level means. Change the code or the spec?",
       "step": "verify",
       "at": "2026-12-15T00:35:43Z"
+    },
+    {
+      "kind": "question",
+      "value": "Spec sync mismatch: fenced code blocks are dropped from Requirements by the existing parser, so lines in a fence are never requirements or joined lines; the spec does not say so. Change the spec (one Constraint line covering all inherited parser rules) or the code?",
+      "step": "verify",
+      "at": "2026-12-15T00:42:46Z"
     }
   ],
   "summary": null

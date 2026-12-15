@@ -64,6 +64,10 @@ shall <response>." Nothing checks it, so drafts drift from the form; on
   list marker validate already accepts (`-`, `*`, `+`, `1.`, `1)`). Its
   following indented lines, nested list items included, are joined to it
   with one space before the check. Other lines are ignored.
+- The check reads the section as the spec parser gives it to every
+  validate check: fenced code blocks are left out, only the first
+  `## Requirements` section counts, a blank line does not end a requirement,
+  and lines are split as `str.splitlines()` splits them.
 - The opener is a whole word ("Whenever" is not "When"); leading bold
   markers are ignored and matching ignores letter case, as for
   Given/When/Then (CLI-VALIDATE-AC03). "the system shall" must come after
@@ -102,3 +106,5 @@ shall <response>." Nothing checks it, so drafts drift from the form; on
   cut and escaped (owner: "change the spec"). Needs re-approval.
 - 2026-12-15: Spec sync: top-level means the list marker starts at column 0
   (owner: "change the spec"). Needs re-approval.
+- 2026-12-15: Spec sync: the check reads the section as the shared spec
+  parser gives it (owner: "change the spec"). Needs re-approval.
