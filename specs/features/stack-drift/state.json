@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "STACK-DRIFT",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -191,6 +191,15 @@
       "note": "review fixes: F21 app names, F22 control chars, F23 config containment, F13 kept date without config, F19 test helpers",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T07:58:53Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -200,7 +209,7 @@
   },
   "branch_base": "b967816969d098d2e06168fd6ed42eb04009c3b4",
   "last_review": {
-    "commit": "71165f2bb94e74c24d6b684f95f190f0e6f34f32",
-    "at": "2026-12-15T07:44:08Z"
+    "commit": "d55c182e9615de938fe822e1ad6464d2baeb8212",
+    "at": "2026-12-15T08:00:49Z"
   }
 }
