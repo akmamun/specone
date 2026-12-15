@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "STACK-DRIFT",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -302,6 +302,25 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T08:22:31Z",
+      "by": "specone",
+      "note": "review sync: spec wording for code already built and reviewed, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-15T08:22:33Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -315,7 +334,7 @@
   },
   "branch_base": "b967816969d098d2e06168fd6ed42eb04009c3b4",
   "last_review": {
-    "commit": "527fe43d556d853cb119ba5851cf15b6a52af7dc",
-    "at": "2026-12-15T08:12:45Z"
+    "commit": "7b0e220e949665c9293430ff30108349fa82799f",
+    "at": "2026-12-15T08:22:32Z"
   }
 }
