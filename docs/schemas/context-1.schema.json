@@ -19,10 +19,13 @@
         "null"
       ],
       "enum": [
+        "plan",
+        "test",
+        "implement",
         "review",
         null
       ],
-      "description": "`review` with `--role review` (CLI-CONTEXT-AC08), else null"
+      "description": "the `--role` value (`plan`, `test`, `implement`, `review`; CLI-CONTEXT-AC08, STEP-KNOWLEDGE-AC03), else null"
     },
     "spec": {
       "type": "object",
