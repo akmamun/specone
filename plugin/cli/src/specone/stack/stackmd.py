@@ -236,3 +236,44 @@ def diff_stack(old: Mapping[str, str | None], app: AppStack) -> list[Change]:
         elif old[key] != new[key][0]:
             changes.append(Change(key, old[key], new[key][0], new[key][1]))
     return changes
+
+
+def confirmed_date(text: str) -> str | None:
+    """Returns the date of a stack.md that ends with `status: confirmed <date>` (STACK-DRIFT-AC02).
+
+    Args:
+        text: The stack.md text.
+
+    Returns:
+        The date, or None when the last non-empty line is not a confirmed status.
+    """
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if not lines:
+        return None
+    match = re.fullmatch(r"status: confirmed (\S+)", lines[-1])
+    return match.group(1) if match else None
+
+
+def stack_drift(text: str, app: AppStack) -> list[Change]:
+    """Lists the runtime and package-manager rows that differ from a detection (STACK-DRIFT-AC02).
+
+    Dependencies (also an old stack.md's Dependencies table) and commands are
+    not compared.
+
+    Args:
+        text: The stack.md text.
+        app: The app as detected now.
+
+    Returns:
+        The changes from `diff_stack`, for runtime and package-manager keys only.
+    """
+    kept: list[str] = []
+    in_dependencies = False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            in_dependencies = SECTIONS.get(line[3:].strip().lower()) == "deps"
+        if not in_dependencies:
+            kept.append(line)
+    old = parse_stack_md("\n".join(kept))
+    keys = set(old) | {runtime.name for runtime in app.runtimes} | {"package-manager"}
+    return [change for change in diff_stack(old, app) if change.name in keys]

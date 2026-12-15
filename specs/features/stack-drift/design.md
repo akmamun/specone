@@ -55,7 +55,7 @@ None.
 - [x] 1.2 Add `ignored_apps` and `new_apps` to `stack/detect.py` (covers: STACK-DRIFT-AC01, STACK-DRIFT-AC07; reuse: apps_from_config (plugin/cli/src/specone/stack/detect.py:410))
 - [x] 1.3 Add the drift check to `stack/cmd.py`: `stack_new_app` and `ignore_apps_invalid`, first manifest and languages from the marker names, file list from the check cache (covers: STACK-DRIFT-AC01, STACK-DRIFT-AC07; reuse: ReadCache.files (plugin/cli/src/specone/knowledge.py:251))
 - [x] 1.4 Write failing tests for STACK-DRIFT-AC02: runtime and package manager differ, one side `-`, no issue for dependencies, test command, missing, unreadable or unconfirmed stack.md (covers: STACK-DRIFT-AC02)
-- [ ] 1.5 Add `confirmed_date` and `stack_drift` to `stack/stackmd.py` (covers: STACK-DRIFT-AC02; reuse: diff_stack (plugin/cli/src/specone/stack/stackmd.py:217))
+- [x] 1.5 Add `confirmed_date` and `stack_drift` to `stack/stackmd.py` (covers: STACK-DRIFT-AC02; reuse: diff_stack (plugin/cli/src/specone/stack/stackmd.py:217))
 - [ ] 1.6 Report `stack_changed` in the drift check, one `detect_app` per confirmed app (covers: STACK-DRIFT-AC02; reuse: detect_app (plugin/cli/src/specone/stack/detect.py:288))
 
 ### Phase 2: next
