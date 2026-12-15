@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REQ-WORDING",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -318,6 +318,25 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T00:31:32Z",
+      "by": "specone",
+      "note": "spec sync: Constraint added for code already built and tested, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-15T00:31:47Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -326,7 +345,7 @@
   },
   "branch_base": "55cae8be160275c62dd219857198d4cadf91f60d",
   "last_review": {
-    "commit": "5bc526ac7d0c3f106658ace4cd9066a886006381",
-    "at": "2026-12-15T00:24:44Z"
+    "commit": "71246162bdfcb814f3eaef20251bdbd8e2f27125",
+    "at": "2026-12-15T00:31:46Z"
   }
 }
