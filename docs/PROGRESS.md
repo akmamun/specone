@@ -11,12 +11,14 @@ read it only when you need the reason behind an old choice.
 ## Current state (2026-12-15)
 
 - **Release:** v0.25.0 (2026-12-15, release PR; tag the merge commit on
-  `main`). The ones before it: v0.24.0, v0.23.0 and v0.22.0 (2026-12-14).
+  `main`). Owner decision 2026-12-15: CODEX-SPEC-WORKFLOW is folded into
+  v0.25.0; the first v0.25.0 tag and GitHub release are deleted and the tag
+  is re-made on the merge commit that includes it. The ones before it: v0.24.0, v0.23.0 and v0.22.0 (2026-12-14).
   Releases are 0.x stable releases (D0053, D0054); no PyPI (D0049); installs
   come from the self-hosted GitHub marketplace only.
 - **Phase:** the stable 0.x line.
 - **v0.25.0 contents:** REQ-WORDING (#104), INIT-NUDGE (#105), STACK-DRIFT
-  (#106), STEP-KNOWLEDGE (#107), and a docs-standards pass (see the
+  (#106), STEP-KNOWLEDGE (#107), CODEX-SPEC-WORKFLOW (docs only), and a docs-standards pass (see the
   CHANGELOG).
 - **v0.24.0 contents:** LEGACY-SPECS (#102).
 - **In flight:** nothing.

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.25.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "CODEX-SPEC-WORKFLOW",
+        "last_review": {
+          "commit": "7314071cf01683210e8242dc2ea283f9468a4186",
+          "spec_sha256": "b771f52298ddbb028f2db7f5132270daa24504f57ff9d8c8408e8d9bf31fbf9d",
+          "ac_sha256": "9bd38e81ccbe708257007d8ea114e82c156042eb98b86ea9afc6fbf22f6b0420",
+          "at": "2026-12-15T15:16:37Z",
+          "lenses": {
+            "spec-compliance": "7314071cf01683210e8242dc2ea283f9468a4186",
+            "security": "7314071cf01683210e8242dc2ea283f9468a4186"
+          },
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}
