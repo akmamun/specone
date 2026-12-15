@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REQ-WORDING",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -231,6 +231,16 @@
       "note": "review fixes F4 F5 F6",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-14T17:57:36Z",
+      "by": "specone",
+      "note": "review fix F4 F5 F6, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "previous_ac_hashes": {
@@ -239,7 +249,7 @@
   },
   "branch_base": "55cae8be160275c62dd219857198d4cadf91f60d",
   "last_review": {
-    "commit": "a5d685eb8d5ef4afc761330af4e2d2ce84393991",
-    "at": "2026-12-14T16:44:46Z"
+    "commit": "5bc526ac7d0c3f106658ace4cd9066a886006381",
+    "at": "2026-12-15T00:24:44Z"
   }
 }
