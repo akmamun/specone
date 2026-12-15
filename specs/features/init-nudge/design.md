@@ -44,23 +44,23 @@ None.
 
 ### Phase 1: AGENTS.md
 
-- [ ] 1.1 Write failing tests for INIT-NUDGE-AC02 in test_init_nudge.py: both copies identical, sentence place, shown section, no rule markers, existing file unchanged; reuse: `InitTestCase` (plugin/cli/tests/test_init.py:226), `REPO_AGENTS` (plugin/cli/tests/test_init.py:39) (covers: INIT-NUDGE-AC02)
-- [ ] 1.2 Add the sentence to both AGENTS.md copies; reuse: `agents_section` (plugin/cli/src/specone/init.py:508) unchanged (covers: INIT-NUDGE-AC02)
+- [x] 1.1 Write failing tests for INIT-NUDGE-AC02 in test_init_nudge.py: both copies identical, sentence place, shown section, no rule markers, existing file unchanged; reuse: `InitTestCase` (plugin/cli/tests/test_init.py:226), `REPO_AGENTS` (plugin/cli/tests/test_init.py:39) (covers: INIT-NUDGE-AC02)
+- [x] 1.2 Add the sentence to both AGENTS.md copies; reuse: `agents_section` (plugin/cli/src/specone/init.py:508) unchanged (covers: INIT-NUDGE-AC02)
 
 ### Phase 2: the rule block
 
-- [ ] 2.1 Write failing tests for INIT-NUDGE-AC01: Given cases, target file choice, create, append, replace, same text skipped, CRLF, both command forms, `--dry-run`, `git add` line; reuse: `write_files` (plugin/cli/tests/test_init.py:106), `snapshot` (plugin/cli/tests/test_init.py:127) (covers: INIT-NUDGE-AC01)
+- [x] 2.1 Write failing tests for INIT-NUDGE-AC01: Given cases, target file choice, create, append, replace, same text skipped, CRLF, both command forms, `--dry-run`, `git add` line; reuse: `write_files` (plugin/cli/tests/test_init.py:106), `snapshot` (plugin/cli/tests/test_init.py:127) (covers: INIT-NUDGE-AC01)
 - [ ] 2.2 Add `claude_md_file` and the form choice; reuse: `claude_settings_file` shape (plugin/cli/src/specone/init.py:778), `claude_plugin_enabled` (plugin/cli/src/specone/init.py:750), `recorded_tools` (plugin/cli/src/specone/init.py:327), `read_text_bounded` (plugin/cli/src/specone/secrets.py:444) (covers: INIT-NUDGE-AC01)
 - [ ] 2.3 Wire it into `run` next to the settings file and name the file in `_next_lines`; reuse: `dataclasses.replace` on the plan (plugin/cli/src/specone/init.py:1321), `apply_plan` (plugin/cli/src/specone/init.py:1052) (covers: INIT-NUDGE-AC01)
 
 ### Phase 3: unsafe files
 
-- [ ] 3.1 Write failing tests for INIT-NUDGE-AC04, one per unsafe case, file bytes unchanged; reuse: `POSIX_ONLY` (plugin/cli/tests/test_init.py:34) for symlink cases (covers: INIT-NUDGE-AC04)
+- [x] 3.1 Write failing tests for INIT-NUDGE-AC04, one per unsafe case, file bytes unchanged; reuse: `POSIX_ONLY` (plugin/cli/tests/test_init.py:34) for symlink cases (covers: INIT-NUDGE-AC04)
 - [ ] 3.2 Return skip plus `claude_md_skipped` for each case; add the code to the schema enum and docs/cli-json.md; reuse: warning dict shape of `_plugin_warning` (plugin/cli/src/specone/init.py:768), inside-root check as in `parse_app_args` (plugin/cli/src/specone/init.py:272) (covers: INIT-NUDGE-AC04)
 
 ### Phase 4: turning it off
 
-- [ ] 4.1 Write failing tests for INIT-NUDGE-AC03: no write, no list entry, no warning, `rule` field, report line also with `--dry-run`, non-boolean values count as on; reuse: `InitTestCase.init_ok` (plugin/cli/tests/test_init.py:249) (covers: INIT-NUDGE-AC03)
+- [x] 4.1 Write failing tests for INIT-NUDGE-AC03: no write, no list entry, no warning, `rule` field, report line also with `--dry-run`, non-boolean values count as on; reuse: `InitTestCase.init_ok` (plugin/cli/tests/test_init.py:249) (covers: INIT-NUDGE-AC03)
 - [ ] 4.2 Read `[init] rule`, add `rule` to the payload and the schema, print the off line in `_report`; reuse: table read as in `knowledge_mode` (plugin/cli/src/specone/init.py:423) (covers: INIT-NUDGE-AC03)
 
 ### Phase 5: docs
