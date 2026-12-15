@@ -947,6 +947,22 @@ def next_for_project(project: Project) -> dict[str, Any]:
             skill_ref(project, "init"),
             f"specone stack detect{app} --write --confirmed",
         )
+    from specone.stack.detect import new_apps  # STACK-DRIFT-AC04: stack sits above context
+    from specone.stack.files import list_files
+
+    try:
+        found = new_apps(project.root, project.config, list_files(project.root))
+    except SpeconeError:
+        found = None  # a rejected [[apps]] entry: no step (STACK-DRIFT-AC04)
+    if found:  # STACK-DRIFT-AC04, AC07: folders no [[apps]] or ignore_apps entry covers
+        return _step(
+            None,
+            "init",
+            f"new app folders without an [[apps]] entry: {', '.join(r.path for r in found)}; "
+            "add them, then confirm each stack.md",
+            skill_ref(project, "init"),
+            "specone stack detect --write",
+        )
     reason = "no specs yet; write the first one" if not own else "nothing to do"
     return _step(
         None,

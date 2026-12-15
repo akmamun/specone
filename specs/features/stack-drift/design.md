@@ -7,7 +7,7 @@ None.
 ## Approach
 
 - `stack/detect.py`: `ignored_apps(config)` returns the covered extra paths and an invalid flag (path form of `apps_from_config`); `new_apps(root, config, files)` returns the `find_apps` folders not covered, in path order; None when there is no `[[apps]]` entry.
-- `stack/cmd.py`: one `@register_check` check (no spec IDs only) gives `stack_new_app`, `stack_changed`, `ignore_apps_invalid`. It uses `ctx.cache.files` (one walk) and runs `detect_app` only for apps whose stack.md is confirmed. `modules_calling` already searches package sources, so `validate.py` does not change.
+- `stack/cmd.py`: one `@register_check` check (no spec IDs only) gives `stack_new_app`, `stack_changed`, `ignore_apps_invalid`. It takes the one file walk from `ReadCache.project_files` (shared with the knowledge check) and runs `detect_app` only for apps whose stack.md is confirmed. `modules_calling` already searches package sources, so the check needs no wiring in `validate.py`.
 - `stack/stackmd.py`: `confirmed_date(text)` and `stack_drift(text, app)` (runtime and package-manager rows of stack.md only); renderers take an optional kept confirmed date.
 - `--write` without `--app`: build the new config text (blocks appended at the end), check it (TOML parses, every old and new app exactly once) before the first write, then write config and stack files; new apps always unconfirmed; confirmed apps keep their date when `stack_drift` is empty.
 - `context.py`: after the unconfirmed-stack step, call `new_apps` (imported inside the function) and return the `init` step.
@@ -56,7 +56,7 @@ None.
 
 - [x] 1.1 Write failing tests for STACK-DRIFT-AC01 and the covered part of AC07 in `test_stack_drift.py`: one issue per folder in path order, file, message languages, hint, exit code, no issue with spec IDs or without `[[apps]]`, `ignore_apps`, `ignore_apps_invalid` (covers: STACK-DRIFT-AC01, STACK-DRIFT-AC07)
 - [x] 1.2 Add `ignored_apps` and `new_apps` to `stack/detect.py` (covers: STACK-DRIFT-AC01, STACK-DRIFT-AC07; reuse: apps_from_config (plugin/cli/src/specone/stack/detect.py:410))
-- [x] 1.3 Add the drift check to `stack/cmd.py`: `stack_new_app` and `ignore_apps_invalid`, first manifest and languages from the marker names, file list from the check cache (covers: STACK-DRIFT-AC01, STACK-DRIFT-AC07; reuse: ReadCache.files (plugin/cli/src/specone/knowledge.py:251))
+- [x] 1.3 Add the drift check to `stack/cmd.py`: `stack_new_app` and `ignore_apps_invalid`, first manifest and languages from the marker names, file list from the check cache (covers: STACK-DRIFT-AC01, STACK-DRIFT-AC07; reuse: ReadCache.project_files (plugin/cli/src/specone/validate.py:129))
 - [x] 1.4 Write failing tests for STACK-DRIFT-AC02: runtime and package manager differ, one side `-`, no issue for dependencies, test command, missing, unreadable or unconfirmed stack.md (covers: STACK-DRIFT-AC02)
 - [x] 1.5 Add `confirmed_date` and `stack_drift` to `stack/stackmd.py` (covers: STACK-DRIFT-AC02; reuse: diff_stack (plugin/cli/src/specone/stack/stackmd.py:217))
 - [x] 1.6 Report `stack_changed` in the drift check, one `detect_app` per confirmed app (covers: STACK-DRIFT-AC02; reuse: detect_app (plugin/cli/src/specone/stack/detect.py:288))
@@ -64,7 +64,7 @@ None.
 ### Phase 2: next
 
 - [x] 2.1 Write failing tests for STACK-DRIFT-AC04 and AC07 in next: the step fields, each earlier step wins, a rejected `[[apps]]` entry skips it, an ignored folder gives no step (covers: STACK-DRIFT-AC04, STACK-DRIFT-AC07)
-- [ ] 2.2 Add the step to `next_for_project` after the unconfirmed-stack step, importing `new_apps` inside the function (covers: STACK-DRIFT-AC04, STACK-DRIFT-AC07; reuse: _unconfirmed_stacks (plugin/cli/src/specone/context.py:831))
+- [x] 2.2 Add the step to `next_for_project` after the unconfirmed-stack step, importing `new_apps` inside the function (covers: STACK-DRIFT-AC04, STACK-DRIFT-AC07; reuse: _unconfirmed_stacks (plugin/cli/src/specone/context.py:831))
 
 ### Phase 3: detect --write
 
