@@ -60,6 +60,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_pattern_paths (exit 1) ====\nF...\n======================================================================\nFAIL: test_PATTERN_PATHS_AC01_files_walked_once_for_many_entries (tests.test_pattern_paths.BroadPathsAC01Test.test_PATTERN_PATHS_AC01_files_walked_once_for_many_entries)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_pattern_paths.py\", line 63, in test_PATTERN_PATHS_AC01_files_walked_once_for_many_entries\n    self.assertEqual(len(project_walks), 1, walked.call_args_list)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : [call(PosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpg7he7em4/.specone/knowledge')),\n call(PosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpg7he7em4/.specone/knowledge'))]\n\n----------------------------------------------------------------------\nRan 4 tests in 0.343s\n\nFAILED (failures=1)\nFAILED: 1 of 106 modules failed (106 modules, 3392 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b74a8a24403ecf2eede586696bd7438c1cef3eb8",
+      "dirty": false,
+      "duration_s": 117.391,
+      "started_at": "2026-12-15T07:37:04Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 106 modules, 3392 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
