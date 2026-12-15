@@ -45,8 +45,8 @@ None.
 
 ### Phase 1: tests
 
-- [ ] 1.1 Write failing tests for the role bundles, the unchanged other fields, the usage error, the schema enum and the `docs/cli-json.md` role table in `plugin/cli/tests/test_step_knowledge.py`; reuse: the `--role review` case (plugin/cli/tests/test_context.py:570) and `check` in `plugin/cli/tests/schema_check.py` (covers: STEP-KNOWLEDGE-AC01, STEP-KNOWLEDGE-AC02, STEP-KNOWLEDGE-AC03)
-- [ ] 1.2 Write failing tests that read every `specone context` command in `plugin/skills/`, `plugin/agents/` and the generated copies, and update existing expectations that pin the old command text (search the tests first); reuse: one subTest per copy (plugin/cli/tests/test_skill_review.py:1294) (covers: STEP-KNOWLEDGE-AC04)
+- [x] 1.1 Write failing tests for the role bundles, the unchanged other fields, the usage error, the schema enum and the `docs/cli-json.md` role table in `plugin/cli/tests/test_step_knowledge.py`; reuse: the `--role review` case (plugin/cli/tests/test_context.py:570) and `check` in `plugin/cli/tests/schema_check.py` (covers: STEP-KNOWLEDGE-AC01, STEP-KNOWLEDGE-AC02, STEP-KNOWLEDGE-AC03)
+- [x] 1.2 Write failing tests that read every `specone context` command in `plugin/skills/`, `plugin/agents/` and the generated copies, and update existing expectations that pin the old command text (search the tests first); reuse: one subTest per copy (plugin/cli/tests/test_skill_review.py:1294) (covers: STEP-KNOWLEDGE-AC04)
 
 ### Phase 2: code
 
