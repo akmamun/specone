@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "STACK-DRIFT",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -141,6 +141,15 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T07:39:02Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -148,5 +157,9 @@
     "STACK-DRIFT-AC02": "fef1d6f773b1f9a441997adc2e9d6c918ff395658ea13cc5a94d74617a856bc0",
     "STACK-DRIFT-AC03": "5f26d77f872e12efc798c054a6efa1a8e76eef0ad97945899409c5d2de01efe4"
   },
-  "branch_base": "b967816969d098d2e06168fd6ed42eb04009c3b4"
+  "branch_base": "b967816969d098d2e06168fd6ed42eb04009c3b4",
+  "last_review": {
+    "commit": "71165f2bb94e74c24d6b684f95f190f0e6f34f32",
+    "at": "2026-12-15T07:44:08Z"
+  }
 }
