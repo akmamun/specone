@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INIT-NUDGE",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -292,6 +292,25 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T06:31:37Z",
+      "by": "specone",
+      "note": "spec sync: AC04 wording added for code already built and tested, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-15T06:31:38Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -302,7 +321,7 @@
   },
   "branch_base": "efe0d17ba351f34acb0215f2a6812422fab6091d",
   "last_review": {
-    "commit": "81a89471531aa1edcff07da3ca39d9816bd6d6d6",
-    "at": "2026-12-15T05:02:20Z"
+    "commit": "9e21f0c4932556277709f83ffb6e8c5db6897640",
+    "at": "2026-12-15T06:31:38Z"
   }
 }
