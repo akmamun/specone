@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "STACK-DRIFT",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -81,6 +81,15 @@
       "at": "2026-12-15T06:41:57Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-15T06:42:01Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
