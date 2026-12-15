@@ -89,6 +89,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 105 modules, 3336 tests, 10 workers\n",
       "move_index": 9,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "39de51cb68ed0e20cb6e9489552b301b03e622c7",
+      "dirty": false,
+      "duration_s": 105.228,
+      "started_at": "2026-12-15T04:49:35Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_init_nudge (exit 1) ====\n........................................F.........F.\n======================================================================\nFAIL: test_INIT_NUDGE_AC04_create_write_error_left_alone (tests.test_init_nudge.UnsafeClaudeMdTests.test_INIT_NUDGE_AC04_create_write_error_left_alone)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 723, in test_INIT_NUDGE_AC04_create_write_error_left_alone\n    self.assert_left_alone(root, CLAUDE_MD, \"cannot be written\")\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 512, in assert_left_alone\n    payload = self.init_ok(root, *extra)\n  File \"<project>/plugin/cli/tests/test_init.py\", line 260, in init_ok\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'internal error: OSError: [Errno 28] No space left on device'}\n\n======================================================================\nFAIL: test_INIT_NUDGE_AC04_update_read_only_left_alone (tests.test_init_nudge.UnsafeClaudeMdTests.test_INIT_NUDGE_AC04_update_read_only_left_alone)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 785, in test_INIT_NUDGE_AC04_update_read_only_left_alone\n    self.assert_left_alone(root, CLAUDE_MD, \"cannot be written\")\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 514, in assert_left_alone\n    self.assertEqual(lists, [\"skipped\"], f\"{rel} must be listed as skipped only\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['updated'] != ['skipped']\n\nFirst differing element 0:\n'updated'\n'skipped'\n\n- ['updated']\n+ ['skipped'] : CLAUDE.md must be listed as skipped only\n\n----------------------------------------------------------------------\nRan 52 tests in 4.108s\n\nFAILED (failures=2)\nFAILED: 1 of 105 modules failed (105 modules, 3342 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 11,
+      "collection_error": false
     }
   ],
   "history": [
