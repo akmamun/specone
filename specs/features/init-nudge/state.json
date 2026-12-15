@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INIT-NUDGE",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -352,6 +352,25 @@
       "note": "spec sync: docs/cli-json.md claude_md_skipped lists the write-time cases",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-15T06:37:18Z",
+      "by": "specone",
+      "note": "spec sync fix: docs/cli-json.md wording only, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-15T06:37:19Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -362,7 +381,7 @@
   },
   "branch_base": "efe0d17ba351f34acb0215f2a6812422fab6091d",
   "last_review": {
-    "commit": "9e21f0c4932556277709f83ffb6e8c5db6897640",
-    "at": "2026-12-15T06:31:38Z"
+    "commit": "4764ad48621652edb75867c6c2af760a7516ab01",
+    "at": "2026-12-15T06:37:19Z"
   }
 }
