@@ -1,14 +1,14 @@
 ---
 id: STEP-KNOWLEDGE
 title: Each build step gets only the knowledge it uses
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/context.py, plugin/skills/, plugin/agents/, docs/cli-json.md, docs/schemas/context-1.schema.json]
+code: [plugin/cli/src/specone/context.py, plugin/skills/, plugin/agents/, docs/cli-json.md, docs/schemas/context-1.schema.json, plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md, plugin/cli/src/specone/templates/skills/specone-fix/references/test-writer.md, plugin/cli/src/specone/templates/skills/specone-implement/full-lane.md, plugin/cli/src/specone/templates/skills/specone-implement/references/implementer.md, plugin/cli/src/specone/templates/skills/specone-implement/references/test-writer.md, plugin/cli/src/specone/templates/skills/specone-plan/SKILL.md, plugin/cli/src/specone/templates/skills/specone-plan/references/architect.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-CONTEXT]
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-15
 ---
 
 # Each build step gets only the knowledge it uses
@@ -130,3 +130,4 @@ test and implement steps their own bundle.
 - 2026-12-15: Spec sync: AC04 names the two reviewer agents that keep
   `--role review` and drops a stale line number (owner: "change the spec"
   pattern). Needs re-approval.
+- 2026-12-15: Done (full lane); change note changes/2026-12-15-step-knowledge.md.
