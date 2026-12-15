@@ -604,8 +604,9 @@ or `files` entry when one file is to blame.
   `claude_md_skipped` (the target `CLAUDE.md` or `.claude/CLAUDE.md` is a
   symlink, not a regular file, unreadable, not UTF-8, over the bounded read
   limit, outside the project root, or has unpaired, repeated or out-of-order
-  rule marker lines; `files` names it and it is left as is and listed as
-  skipped),
+  rule marker lines, or, when init writes it and checks it again, it
+  appeared during the run, is read-only or cannot be written; `files` names
+  it and it is left as is and listed as skipped),
   `skills_conflict` (a placed skill folder differs from specone's, or a swap
   left a staging folder), `lock_missing` (a Go app has `require` lines and
   no `go.sum`; versions then come from `go.mod`) and `record_unreadable` (a
