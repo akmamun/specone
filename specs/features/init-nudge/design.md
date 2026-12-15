@@ -6,7 +6,7 @@ None.
 
 ## Approach
 
-Add `claude_md_file(root, want, skills)` to `init.py`: it returns a `PlannedFile` and an optional warning, like `claude_settings_file` (init.py:778). `run` appends it to the plan with the same `want` test as line 1317, plus launcher mode `plugin`. `apply_plan` writes it. `[init] rule = false` skips the planner; `run` adds `rule` to the payload and `_report` prints the off line. `_next_lines` adds the path to `git add` when created or updated.
+Add `claude_md_file(root, want, skills)` to `init.py`: it returns a `PlannedFile` and an optional warning, like `claude_settings_file` (init.py:778). `run` appends it to the plan with the same `want` test as line 1317, plus launcher mode `plugin`. `write_claude_md` writes it after `apply_plan`, checking the target again (create with O_EXCL|O_NOFOLLOW; update through a temp file and `os.replace`). `[init] rule = false` skips the planner; `run` adds `rule` to the payload and `_report` prints the off line. `_next_lines` adds the path to `git add` when created or updated.
 
 Rejected:
 - Reuse `skill_ref` (project.py:123): its form rule differs from AC01 (no plugin or tools-line check).
