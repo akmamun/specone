@@ -77,6 +77,10 @@ shall <response>." Nothing checks it, so drafts drift from the form; on
 - LEGACY-SPECS left validate unchanged; this spec is the first validate
   check to read whether a `state.json` exists. No other validate check
   changes.
+- The message quotes the requirement's first line cut to 200 characters
+  followed by `...`, with each control character (0x00-0x1f, 0x7f-0x9f)
+  written as `\xNN`, so a spec cannot send terminal control sequences
+  (security review, 2026-12-15).
 - The template line `When ..., the system shall ...` stays the error
   `placeholder_text` only.
 - A warning, never an error. `requirement_form` is added to the validate
@@ -93,3 +97,5 @@ shall <response>." Nothing checks it, so drafts drift from the form; on
   "amend, re-approve, build"): legacy, generated and deprecated specs are
   exempt; state means `state.json`; a requirement is defined; a missing
   section is a non-goal. Needs re-approval.
+- 2026-12-15: Spec sync: added the Constraint on how the quoted line is
+  cut and escaped (owner: "change the spec"). Needs re-approval.

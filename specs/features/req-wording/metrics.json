@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "REQ-WORDING",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "Spec sync mismatch: validate.py cuts the quoted requirement line to 200 characters plus ... and writes control characters as \\xNN (security review F2); spec AC01 says only 'a message that quotes that line'. Change the code or change the spec?",
+      "step": "verify",
+      "at": "2026-12-15T00:28:37Z"
+    }
+  ],
+  "summary": null
+}
