@@ -50,6 +50,6 @@ None.
 
 ### Phase 2: code
 
-- [ ] 2.1 Role table and one filter in `plugin/cli/src/specone/context.py`, `--role` choices from the table; reuse: the review filter (plugin/cli/src/specone/context.py:553) (covers: STEP-KNOWLEDGE-AC01, STEP-KNOWLEDGE-AC02)
+- [x] 2.1 Role table and one filter in `plugin/cli/src/specone/context.py`, `--role` choices from the table; reuse: the review filter (plugin/cli/src/specone/context.py:553) (covers: STEP-KNOWLEDGE-AC01, STEP-KNOWLEDGE-AC02)
 - [x] 2.2 Widen the `role` enum in `docs/schemas/context-1.schema.json` and add the role table to `docs/cli-json.md`; reuse: the existing enum (docs/schemas/context-1.schema.json:21) (covers: STEP-KNOWLEDGE-AC03)
 - [ ] 2.3 Add `--role` to the named commands in `plugin/skills/plan/SKILL.md`, `plugin/skills/fix/SKILL.md`, `plugin/skills/implement/full-lane.md`, `plugin/agents/architect.md`, `plugin/agents/test-writer.md`, `plugin/agents/implementer.md`, then run `make skills`; reuse: `render_portable` (plugin/cli/src/specone/tools.py:390) (covers: STEP-KNOWLEDGE-AC04)
