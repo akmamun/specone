@@ -103,11 +103,14 @@ spec's `state.json`, so the evidence stays in the repository.
 
 </details>
 
-- **Another AI tool or a terminal?** Install the CLI with
+- **Using OpenAI Codex?** Follow the [Codex CLI setup](#openai-codex-cli).
+- **Another AI tool or a terminal?** Install specone with
   [uv](https://docs.astral.sh/uv/getting-started/installation/):
   `uv tool install "git+https://github.com/visieai/specone.git@v0.25.0#subdirectory=plugin/cli"`,
-  then run `specone init --tools codex` once in the project (other tools
+  then run `specone init --tools <name>` once in the project (other tools
   [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
+  Then follow the setup steps init prints (the same as Codex
+  [step 4](#openai-codex-cli)).
 - **Always the newest release:** use `#dist` (or `@dist`) instead of the
   tag, and turn on plugin auto-update.
 - **No AI tool?** `specone new <ID> --title "<title>"` writes the spec
@@ -120,6 +123,37 @@ spec's `state.json`, so the evidence stays in the repository.
 Older Claude Code, pipx, a team submodule, Windows, upgrade and uninstall:
 [docs/install.md](docs/install.md). New to spec-driven development? Read
 the one-page [guide](docs/guide.md).
+
+### OpenAI Codex CLI
+
+1. Install Codex CLI using the [official installation guide](https://developers.openai.com/codex/cli). For npm, run:
+
+   ```sh
+   npm install -g @openai/codex
+   codex --version
+   ```
+
+2. Install specone with [uv](https://docs.astral.sh/uv/getting-started/installation/):
+
+   ```sh
+   uv tool install "git+https://github.com/visieai/specone.git@v0.25.0#subdirectory=plugin/cli"
+   ```
+
+3. In a terminal, run:
+
+   ```sh
+   cd your-project
+   specone init --tools codex
+   ```
+
+4. Follow the setup steps init prints: check the detected app stacks and
+   test commands, resolve any warnings, confirm the stack with
+   `specone stack detect --write --confirmed`, fill the TODO notes in
+   `.specone/knowledge/`, and commit the files init created, including the
+   skills in `.agents/skills/`.
+
+5. Start a new Codex session and type `$specone-spec <your idea>`, or choose
+   `specone-spec` from `/skills`.
 
 ## Optional settings
 
