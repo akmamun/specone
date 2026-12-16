@@ -20,18 +20,22 @@ Rejected:
 
 Risk: existing tests that use a state-less spec as `draft` change result (task 3.1).
 
+AC04 (fix): a spec without `state.json` whose folder still holds `metrics.json`, `review.sarif`, `pr.md` or a `changes/` folder lost its state; it is not legacy. One helper, `lost_state(project, spec)` in `state.py` next to `state_path`, is used by both call sites (the AC01 rejection of a shared helper no longer holds: the check is now several lines). `next_for_project` keeps such a spec's step and gives it the reason `state.json missing`; `spec_status` shows it as `draft`. Rejected: asking git whether `state.json` was tracked (owner chose the file signal, 2026-12-16); a new `next` action or `status` state (owner: no schema change).
+
 ## Files to change
 
 | File | Change | ACs |
 |---|---|---|
-| plugin/cli/src/specone/context.py | `next_for_project`: skip legacy steps except `fix blockers`; reason from `own` | LEGACY-SPECS-AC01, LEGACY-SPECS-AC03 |
-| plugin/cli/src/specone/status.py | `spec_status`: `state` `legacy` when no state file and not adopted | LEGACY-SPECS-AC02, LEGACY-SPECS-AC03 |
+| plugin/cli/src/specone/context.py | `next_for_project`: skip legacy steps except `fix blockers`; reason from `own`; keep a lost-state spec with reason `state.json missing` | LEGACY-SPECS-AC01, LEGACY-SPECS-AC03, LEGACY-SPECS-AC04 |
+| plugin/cli/src/specone/status.py | `spec_status`: `state` `legacy` when no state file and not adopted; `draft` for a lost-state spec | LEGACY-SPECS-AC02, LEGACY-SPECS-AC03, LEGACY-SPECS-AC04 |
 | docs/schemas/status-1.schema.json | add `legacy` to the `state` enum | LEGACY-SPECS-AC02 |
-| docs/cli-json.md | `legacy` in the `specone.status/1` row; project rule order: legacy specs skipped like generated specs | LEGACY-SPECS-AC01, LEGACY-SPECS-AC02 |
+| docs/cli-json.md | `legacy` in the `specone.status/1` row; project rule order: legacy specs skipped like generated specs; a lost-state spec is not legacy | LEGACY-SPECS-AC01, LEGACY-SPECS-AC02, LEGACY-SPECS-AC04 |
 | plugin/cli/tests/test_legacy_specs.py | New: tests for all three ACs | LEGACY-SPECS-AC01, LEGACY-SPECS-AC02, LEGACY-SPECS-AC03 |
 | plugin/cli/tests/test_workflow.py | only where a state-less spec was used as `draft`: write a draft state.json in the setup | LEGACY-SPECS-AC02 |
 | plugin/cli/tests/test_context.py | only where a state-less spec was used as `draft`: write a draft state.json in the setup | LEGACY-SPECS-AC01 |
 | plugin/cli/tests/test_fast_status.py | only where a state-less spec was used as `draft` | LEGACY-SPECS-AC02 |
+| plugin/cli/src/specone/state.py | `lost_state(project, spec)`: no state file, but a specone-written file in the spec folder | LEGACY-SPECS-AC04 |
+| plugin/cli/tests/test_lost_state.py | New: tests for AC04 | LEGACY-SPECS-AC04 |
 
 ## Stack check
 
@@ -62,3 +66,8 @@ None.
 ### Phase 3: existing tests
 
 - [x] 3.1 Run `make -C ../.. test`; where an existing test fails only because a state-less spec was used as `draft`, write a draft state.json in its setup; change no assertion of another spec's AC (covers: LEGACY-SPECS-AC01, LEGACY-SPECS-AC02; reuse: `write_state` (plugin/cli/tests/test_workflow.py:2215))
+
+### Phase 4: lost state file (fix, AC04)
+
+- [ ] 4.1 Write failing tests in plugin/cli/tests/test_lost_state.py: a spec without state.json but with each of `metrics.json`, `review.sarif`, `pr.md`, `changes/` gives `next` action `review spec`, reason `state.json missing`, and status row `state` `draft`; a folder with only `spec.md` and `design.md` stays `legacy` and skipped (covers: LEGACY-SPECS-AC04; reuse: `make_project` (plugin/cli/tests/support.py:108), `run_cli` (plugin/cli/tests/support.py:88), `status_rows` (plugin/cli/tests/flow_support.py:211))
+- [ ] 4.2 Add `lost_state` to state.py; use it in context.py `next_for_project` (keep the step, reason `state.json missing`) and status.py `spec_status` (not legacy); one sentence in docs/cli-json.md at the legacy definitions (covers: LEGACY-SPECS-AC04; reuse: `record_file` (plugin/cli/src/specone/state.py:354), `_step` (plugin/cli/src/specone/context.py:643))

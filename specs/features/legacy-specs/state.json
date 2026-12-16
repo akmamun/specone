@@ -1,16 +1,17 @@
 {
   "schema_version": 1,
   "id": "LEGACY-SPECS",
-  "state": "done",
+  "state": "planned",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-14T12:48:22Z",
-    "hash": "a944f3fce48f0861ef17988551c91a2033568e9bf1f735b7512c2ef1f3f32c2d",
+    "at": "2026-12-16T00:22:18Z",
+    "hash": "77b6a7e83f3acda50bc72941102d07aec442182823e0e9dbd5dce02d5fa41130",
     "ac_hashes": {
       "LEGACY-SPECS-AC01": "f5ea91348df22b7d1bb40fbff5820b6a5cb4760afc512b63fceabb20727651af",
       "LEGACY-SPECS-AC02": "01e89bb763a7a1e5a94a7947e7dfcf89500eaadbe301f395b045e4d9a203ffe5",
-      "LEGACY-SPECS-AC03": "5611a1a572a88f8610241803a410172f89e84ec87d37070890a0eb30c2d828a4"
+      "LEGACY-SPECS-AC03": "5611a1a572a88f8610241803a410172f89e84ec87d37070890a0eb30c2d828a4",
+      "LEGACY-SPECS-AC04": "e8fcc75b371aca9f906446040cdda6c85b698f2919d34d07e894fffe0d44c19b"
     },
     "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
     "test_field_hashes": {
@@ -197,9 +198,45 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-16T00:21:32Z",
+      "by": "specone",
+      "note": "fix: a spec that lost its state.json is hidden from specone next as legacy",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-16T00:22:02Z",
+      "by": "specone",
+      "note": "fix: AC ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-16T00:22:18Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-16T00:23:03Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
     }
   ],
-  "branch_base": "51c0cc9837f31501b49f9b7b77f72b71a0e2e0fd",
+  "branch_base": "7603e3a0a75fb1e03528d5fc2f09d4b5ab215525",
   "last_review": {
     "commit": "6d696627f80378ae7042b48f1a255c6f47e712fd",
     "at": "2026-12-14T13:14:51Z"
@@ -211,5 +248,10 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 9
+  },
+  "previous_ac_hashes": {
+    "LEGACY-SPECS-AC01": "f5ea91348df22b7d1bb40fbff5820b6a5cb4760afc512b63fceabb20727651af",
+    "LEGACY-SPECS-AC02": "01e89bb763a7a1e5a94a7947e7dfcf89500eaadbe301f395b045e4d9a203ffe5",
+    "LEGACY-SPECS-AC03": "5611a1a572a88f8610241803a410172f89e84ec87d37070890a0eb30c2d828a4"
   }
 }
