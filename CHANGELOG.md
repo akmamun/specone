@@ -9,6 +9,20 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Added
+
+- Codex setup now shows how to start a feature in plain language.
+  The installed instructions group blocking questions, summarize the
+  criteria for approval and guide the build after approval.
+- `specone init` now shows prompt guidance for selected Codex and Copilot
+  tools. JSON output includes `prompt_guidance`, including on dry runs.
+
+### Fixed
+
+- Knowledge validation now checks backticked citations that begin with
+  `./`, including missing files and out-of-range line numbers.
+- Specone preserves existing specs when their state files are missing.
+
 ## [0.25.0] - 2026-12-15
 
 ### Added

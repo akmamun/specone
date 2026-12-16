@@ -105,6 +105,13 @@ class KnowledgeCase(unittest.TestCase):
 class SourcesAC01Test(KnowledgeCase):
     """CLI-KNOWLEDGE-AC01: cited knowledge sources exist."""
 
+    def test_CLI_KNOWLEDGE_AC01_backticked_relative_path_is_checked(self) -> None:
+        lessons = "- Missing `./src/missing.py:1` relative to the project root.\n"
+        root = self.project({LESSONS: lessons})
+        found = self.issues(root)
+        self.assertEqual([i["line"] for i in found], [1])
+        self.assertIn("./src/missing.py:1", " ".join(i["message"] for i in found))
+
     def test_CLI_KNOWLEDGE_AC01_missing_paths_and_lines_reported(self) -> None:
         lessons = (
             "# Lessons\n\n"

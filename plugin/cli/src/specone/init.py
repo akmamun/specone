@@ -1372,12 +1372,33 @@ def _next_lines(apps: Sequence[AppStack], plan: InitPlan, root: Path) -> list[st
     return ["", "next:", *(f"  {n}. {step}" for n, step in enumerate(steps, start=1))]
 
 
+def _prompt_guidance(names: Sequence[str]) -> list[dict[str, str]]:
+    """Describe native prompts for the effective selection without invoking tools."""
+    prompts = {
+        "codex": (
+            "Use starter prompts if shown on the Codex CLI welcome screen, "
+            "or type your own request.",
+            "https://developers.openai.com/codex/cli/",
+        ),
+        "copilot": (
+            "Start Copilot CLI in interactive mode and type your request.",
+            "https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-cli",
+        ),
+    }
+    return [
+        {"tool": name, "guidance": prompts[name][0], "docs_url": prompts[name][1]}
+        for name in tools.order_tools(names)
+        if name in prompts
+    ]
+
+
 def _report(
     plan: InitPlan,
     dry_run: bool,
     apps: Sequence[AppStack] = (),
     root: Path = Path(),
     rule_off: bool = False,
+    prompts: Sequence[dict[str, str]] = (),
 ) -> str:
     """Builds the text report: paths, facts, warnings, AGENTS.md, next steps.
 
@@ -1390,6 +1411,8 @@ def _report(
         lines.append("dry run: nothing is written")
     lines += [f"{words[f.action]} {f.path}" for f in plan.files]
     lines += tools.report_lines(plan.tools, dry_run)
+    for prompt in prompts:
+        lines.append(f"{prompt['tool']}: {prompt['guidance']} {prompt['docs_url']}")
     if rule_off:
         lines.append("rule: off ([init] rule = false)")
     lines += _app_lines(apps, plan)
@@ -1590,7 +1613,9 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     def paths(action: Action) -> list[str]:
         return [f.path for f in plan.files if f.action == action]
 
+    prompts = _prompt_guidance(names)
     data = {
+        "prompt_guidance": prompts,
         "dry_run": bool(args.dry_run),
         "apps": [
             {
@@ -1620,6 +1645,11 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         "knowledge_templates": knowledge_templates(root, detection.apps, plan),
     }
     report = _report(
-        plan, bool(args.dry_run), detection.apps, root, rule_off=claude_code and not rule_on
+        plan,
+        bool(args.dry_run),
+        detection.apps,
+        root,
+        rule_off=claude_code and not rule_on,
+        prompts=prompts,
     )
     return Result(SCHEMA, data, 0, report)

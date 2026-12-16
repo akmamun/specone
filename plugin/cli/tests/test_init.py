@@ -2201,6 +2201,90 @@ class PromptSuggestionTests(InitTestCase):
             self.assertEqual((root / "real.json").read_text(), "{}")
 
 
+class PromptGuidanceTests(InitTestCase):
+    """CLI-PROMPT-SUGGESTIONS-AC01: verified native prompt-use guidance."""
+
+    def project(self, tmp: Path) -> Path:
+        return write_files(tmp / "proj", {"pyproject.toml": '[project]\nname = "p"\n'})
+
+    def test_CLI_PROMPT_SUGGESTIONS_AC01_selected_tools_have_native_guidance(self) -> None:
+        with temp_dir() as tmp:
+            root = self.project(tmp)
+            write_files(
+                root,
+                {
+                    ".codex/config.toml": 'model = "x"\n',
+                    ".github/copilot-instructions.md": "# Existing instructions\n",
+                },
+            )
+            codex_settings = (root / ".codex/config.toml").read_bytes()
+            copilot_settings = (root / ".github/copilot-instructions.md").read_bytes()
+
+            payload = self.init_ok(root, "--tools", "codex,copilot")
+            self.assertIn("prompt_guidance", payload)
+            guidance = payload["prompt_guidance"]
+            self.assertEqual({item["tool"] for item in guidance}, {"codex", "copilot"})
+            by_tool = {item["tool"]: item for item in guidance}
+            self.assertIn("starter prompts", by_tool["codex"]["guidance"].lower())
+            self.assertEqual(
+                by_tool["codex"]["docs_url"], "https://developers.openai.com/codex/cli/"
+            )
+            self.assertIn("interactive", by_tool["copilot"]["guidance"].lower())
+            self.assertEqual(
+                by_tool["copilot"]["docs_url"],
+                "https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-cli",
+            )
+            self.assertEqual((root / ".codex/config.toml").read_bytes(), codex_settings)
+            self.assertEqual(
+                (root / ".github/copilot-instructions.md").read_bytes(), copilot_settings
+            )
+
+            code, report, error = run_cli(["--root", str(root), "init", "--tools", "codex,copilot"])
+            self.assertEqual(code, 0, error or report)
+            self.assertIn(by_tool["codex"]["docs_url"], report)
+            self.assertIn(by_tool["copilot"]["docs_url"], report)
+            self.assertIn("starter prompts", report.lower())
+            self.assertIn("interactive", report.lower())
+
+    def test_CLI_PROMPT_SUGGESTIONS_AC01_recorded_and_explicit_selection(self) -> None:
+        with temp_dir() as tmp:
+            root = self.project(tmp)
+            self.init_ok(root, "--tools", "codex")
+            for args, expected in [
+                ((), ["codex"]),
+                (("--tools", "copilot"), ["copilot"]),
+                (("--tools", "cursor"), []),
+            ]:
+                with self.subTest(args=args):
+                    payload = self.init_ok(root, "--dry-run", *args)
+                    self.assertEqual([row["tool"] for row in payload["prompt_guidance"]], expected)
+
+    def test_CLI_PROMPT_SUGGESTIONS_AC01_unselected_tools_and_dry_run(self) -> None:
+        with temp_dir() as tmp:
+            root = self.project(tmp)
+            payload = self.init_ok(root, "--tools", "claude,cursor")
+            self.assertIn("prompt_guidance", payload)
+            self.assertEqual(payload["prompt_guidance"], [])
+            code, report, error = run_cli(["--root", str(root), "init", "--tools", "claude,cursor"])
+            self.assertEqual(code, 0, error or report)
+            self.assertNotIn("developers.openai.com/codex/cli", report)
+            self.assertNotIn("docs.github.com/en/copilot", report)
+
+        with temp_dir() as tmp:
+            root = self.project(tmp)
+            write_files(
+                root,
+                {
+                    ".codex/config.toml": 'model = "x"\n',
+                    ".github/copilot-instructions.md": "# Existing instructions\n",
+                },
+            )
+            before = snapshot(root)
+            payload = self.init_ok(root, "--tools", "codex,copilot", "--dry-run")
+            self.assertEqual(len(payload["prompt_guidance"]), 2)
+            self.assertEqual(snapshot(root), before)
+
+
 # INIT-UNREAD-SETTINGS-AC01: the config keys the CLI or the skills read, as
 # "table.key" (top-level keys alone). `[[apps]]` is listed as "apps".
 READ_KEYS = frozenset(
