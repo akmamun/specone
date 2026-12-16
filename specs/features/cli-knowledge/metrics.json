@@ -8,6 +8,12 @@
       "value": "The spec branch could not be checked out because untracked working-tree files conflict with it. How should I handle those existing files so I can continue without overwriting them? Suggested: move or commit the conflicting files yourself, then tell me to resume.",
       "step": null,
       "at": "2026-12-15T16:28:02Z"
+    },
+    {
+      "kind": "question",
+      "value": "What README content should be updated? Current CLI-KNOWLEDGE plan does not cover README changes.",
+      "step": null,
+      "at": "2026-12-16T01:19:50Z"
     }
   ],
   "summary": null

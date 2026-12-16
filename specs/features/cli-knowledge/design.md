@@ -33,8 +33,10 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for knowledge source validation and record/guard behavior (covers: CLI-KNOWLEDGE-AC01, CLI-KNOWLEDGE-AC02, CLI-KNOWLEDGE-AC03)
-- [ ] 1.2 Implement source validation, record command and done guard (covers: CLI-KNOWLEDGE-AC01, CLI-KNOWLEDGE-AC02, CLI-KNOWLEDGE-AC03; reuse: check and guard registration in `plugin/cli/src/specone/knowledge.py:168`)
+- [ ] 1.1 Write failing tests for knowledge source validation (covers: CLI-KNOWLEDGE-AC01)
+- [ ] 1.2 Write failing tests for recording the knowledge step (covers: CLI-KNOWLEDGE-AC02)
+- [ ] 1.3 Write failing tests for the done guard (covers: CLI-KNOWLEDGE-AC03)
+- [ ] 1.4 Implement source validation, record command and done guard (covers: CLI-KNOWLEDGE-AC01, CLI-KNOWLEDGE-AC02, CLI-KNOWLEDGE-AC03; reuse: check and guard registration in `plugin/cli/src/specone/knowledge.py:168`)
 - [ ] 2.1 Write failing tests for matching patterns, init starter and plan citation checks (covers: CLI-KNOWLEDGE-AC04, CLI-KNOWLEDGE-AC05)
 - [ ] 2.2 Implement pattern handling and plan checks (covers: CLI-KNOWLEDGE-AC04, CLI-KNOWLEDGE-AC05; reuse: pattern file matching in `plugin/cli/src/specone/knowledge.py:225`)
 - [ ] 2.3 Add matching patterns to context assembly (covers: CLI-KNOWLEDGE-AC04; reuse: `matching_patterns` in `plugin/cli/src/specone/context.py:572`)
