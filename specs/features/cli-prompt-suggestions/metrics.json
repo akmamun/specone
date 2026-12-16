@@ -1,0 +1,26 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "CLI-PROMPT-SUGGESTIONS",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "Approve CLI-PROMPT-SUGGESTIONS-AC01? Suggested: yes.",
+      "step": null,
+      "at": "2026-12-16T04:27:40Z"
+    },
+    {
+      "kind": "question",
+      "value": "What should change in CLI-PROMPT-SUGGESTIONS-AC01 before approval?",
+      "step": null,
+      "at": "2026-12-16T04:31:22Z"
+    },
+    {
+      "kind": "question",
+      "value": "Do you explicitly approve CLI-PROMPT-SUGGESTIONS-AC01 exactly as written, or do you want changes?",
+      "step": null,
+      "at": "2026-12-16T04:31:31Z"
+    }
+  ],
+  "summary": null
+}
