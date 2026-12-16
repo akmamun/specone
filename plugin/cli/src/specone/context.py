@@ -40,6 +40,7 @@ from specone.state import (
     find_spec,
     load_state,
     locked,
+    lost_state,
     now_iso,
     runtime_dir,
     state_path,
@@ -892,6 +893,23 @@ def _adoption_stale(project: Project) -> bool:
     return any(row["action"] != "unchanged" for row in data["files"])
 
 
+def _lost(project: Project, spec: Spec, step: dict[str, Any]) -> bool:
+    """Marks the step of a spec that lost its state file (LEGACY-SPECS-AC04).
+
+    Args:
+        project: The project.
+        spec: The spec (must have an ID).
+        step: Its step from `next_for_spec`; its reason is set when lost.
+
+    Returns:
+        True when the spec lost its `state.json`.
+    """
+    if not lost_state(project, cast(str, spec.id), spec=spec):
+        return False
+    step["reason"] = "state.json missing"  # LEGACY-SPECS-AC04
+    return True
+
+
 def next_for_project(project: Project) -> dict[str, Any]:
     """Picks the single most urgent step of the project (CLI-CONTEXT-AC03).
 
@@ -928,6 +946,7 @@ def next_for_project(project: Project) -> dict[str, Any]:
         if (step := next_for_spec(project, s, load_state(project, cast(str, s.id))))["action"]
         == "fix blockers"
         or state_path(project, cast(str, s.id), spec=s).exists()
+        or _lost(project, s, step)
     ]  # LEGACY-SPECS-AC01: a spec without a state file is legacy, not waiting work
     for group in GROUPS:
         for step in steps:

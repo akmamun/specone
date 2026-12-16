@@ -351,6 +351,38 @@ def state_path(project: Project, spec_id: str, *, spec: Spec | None = None) -> P
     return record_file(project, spec_id, STATE_FILE, spec=spec)
 
 
+def lost_state(project: Project, spec_id: str, *, spec: Spec | None = None) -> bool:
+    """Tells whether a spec lost its state file (LEGACY-SPECS-AC04).
+
+    A spec folder without `state.json` that still holds a file only specone
+    writes (`metrics.json`, `review.sarif`, `pr.md` or a `changes/` folder)
+    lost its state; it is not a legacy spec.
+
+    Args:
+        project: The project.
+        spec_id: The spec ID.
+        spec: The already loaded spec with this ID, if the caller has it.
+
+    Returns:
+        True when the state file is missing but a specone-written file exists.
+
+    Raises:
+        SpeconeError: When the ID is not valid, or a checked file is a symlink.
+    """
+    if state_path(project, spec_id, spec=spec).exists():
+        return False
+    for name in ("metrics.json", "pr.md", "changes"):
+        if record_file(project, spec_id, name, spec=spec).exists():
+            return True
+    sarif = record_file(project, spec_id, "review.sarif", spec=spec)
+    if sarif.exists() and spec is not None:
+        from specone.findings import open_blockers
+
+        if not open_blockers(spec):
+            return True
+    return False
+
+
 def record_file(project: Project, spec_id: str, name: str, *, spec: Spec | None = None) -> Path:
     """Returns a per-spec file in the spec folder, refusing a symlink (D0045).
 
