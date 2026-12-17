@@ -1,10 +1,10 @@
 ---
 id: CODEX-COMMAND-DISCOVERY
 title: Discover and use every Specone CLI command in Codex
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code: [README.md, plugin/cli/src/specone/templates/skills/specone-done/SKILL.md, plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md, plugin/cli/src/specone/templates/skills/specone-help/SKILL.md, plugin/cli/src/specone/templates/skills/specone-implement/SKILL.md, plugin/cli/src/specone/templates/skills/specone-init/SKILL.md, plugin/cli/src/specone/templates/skills/specone-plan/SKILL.md, plugin/cli/src/specone/templates/skills/specone-review/SKILL.md, plugin/cli/src/specone/templates/skills/specone-security/SKILL.md, plugin/cli/src/specone/templates/skills/specone-spec/SKILL.md, plugin/cli/src/specone/templates/skills/specone-status/SKILL.md, plugin/cli/src/specone/templates/skills/specone-verify/SKILL.md, plugin/cli/src/specone/tools.py, plugin/skills/help/SKILL.md]
 tests: []
 depends_on: []
 last_reviewed: 2026-12-17
@@ -89,3 +89,4 @@ to other AI tools are required.
 
 - 2026-12-17: Created.
 - 2026-12-17: Defined concise common help and exhaustive on-request CLI discovery.
+- 2026-12-17: Done (full lane); change note changes/2026-12-17-codex-command-discovery.md.
