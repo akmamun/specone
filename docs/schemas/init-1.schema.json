@@ -271,6 +271,18 @@
         "additionalProperties": false
       }
     },
+    "completion_guidance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tool": {"enum": ["codex", "copilot"]},
+          "command": {"type": "string"}
+        },
+        "required": ["tool", "command"],
+        "additionalProperties": false
+      }
+    },
     "prompt_guidance": {
       "type": "array",
       "items": {
@@ -308,6 +320,7 @@
     "agents_section",
     "launcher",
     "tools",
+    "completion_guidance",
     "prompt_guidance",
     "knowledge_templates"
   ],
