@@ -31,7 +31,7 @@ approves it, plan (`design.md`), write the failing test and record it
 `specone-<name>` in `.agents/skills/` or `.claude/skills/` (placed by
 `specone init --tools`); with the Claude Code plugin it is `/specone:<name>`.
 
-In Codex, route plain feature requests such as “Add CSV export for the current report”
+In Codex, route plain feature requests such as "Add CSV export for the current report"
 directly to `specone-spec` with the user's words. No command is needed.
 Answer questions and reviews without starting a feature. Route bug reports
 to `specone-fix`. Respect requests for advice or a draft only.

@@ -9,9 +9,16 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
-## [0.26.0] - 2026-12-16
+## [0.26.0] - 2026-12-17
 
 ### Added
+
+- `specone init` shows shell completion commands for the selected Codex and
+  Copilot tools. JSON clients can read `completion_guidance`.
+- `specone status` and `specone next` show shared build activity across Git
+  worktrees. A warning identifies work elsewhere. Use `specone handoff ID
+  --takeover` to record a handover. Set `[agents] stall_hours` to change
+  the six-hour inactivity threshold.
 
 - Codex setup now shows how to start a feature in plain language.
   The installed instructions group blocking questions, summarize the

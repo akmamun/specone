@@ -153,7 +153,7 @@ the one-page [guide](docs/guide.md).
    `.specone/knowledge/`, and commit the files init created, including the
    skills in `.agents/skills/`.
 
-5. Start a new Codex session and ask “Add CSV export for the current report”.
+5. Start a new Codex session and ask "Add CSV export for the current report".
    The project instructions route feature requests to `specone-spec`.
    Review the summary and approve the criteria before the build starts.
    If you maintain your own `AGENTS.md`, include the routing instructions
