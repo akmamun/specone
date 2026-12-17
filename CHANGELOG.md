@@ -9,6 +9,15 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.26.1] - 2026-12-17
+
+### Fixed
+
+- Codex now shows chat commands with a single `$` prefix. Use `$specone-help`
+  for common workflows and `$specone-help all` for the full CLI inventory.
+  The full guide requests the next step and command list in parallel.
+  Specific operations use the project launcher and retain approval checks.
+
 ## [0.26.0] - 2026-12-17
 
 ### Added
