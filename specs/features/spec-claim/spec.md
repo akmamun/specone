@@ -1,14 +1,14 @@
 ---
 id: SPEC-CLAIM
 title: specone shows who is building a spec and warns about parallel or stalled builds
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/status.py]
+code: [plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/status.py, docs/cli-json.md, docs/guide.md, docs/schemas/handoff-1.schema.json, docs/schemas/move-1.schema.json, docs/schemas/next-1.schema.json, docs/schemas/status-1.schema.json, docs/schemas/testrun-1.schema.json, plugin/cli/src/specone/claims.py, plugin/cli/src/specone/state.py]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-WORKFLOW, CLI-CONTEXT, NEXT-ONE-STEP]
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-17
 ---
 
 # specone shows who is building a spec and warns about parallel or stalled builds
@@ -83,3 +83,4 @@ informs; it never blocks or deletes anything.
 
 - 2026-12-12: Created (owner: "yes", after a stalled build was taken over by
   hand).
+- 2026-12-17: Done (full lane); change note changes/2026-12-17-spec-claim.md.
