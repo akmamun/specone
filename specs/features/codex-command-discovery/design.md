@@ -42,7 +42,7 @@ None.
 ## Tasks
 
 - [x] 1.1 Write failing Codex command discovery tests (covers: CODEX-COMMAND-DISCOVERY-AC01, CODEX-COMMAND-DISCOVERY-AC02, CODEX-COMMAND-DISCOVERY-AC03; reuse: `run_cli` (`plugin/cli/tests/support.py:1`))
-- [ ] 1.2 Update the source help skill and Codex quick start (covers: CODEX-COMMAND-DISCOVERY-AC01, CODEX-COMMAND-DISCOVERY-AC02, CODEX-COMMAND-DISCOVERY-AC03; reuse: grouped CLI help (`plugin/cli/src/specone/cli.py:142`))
+- [x] 1.2 Update the source help skill and Codex quick start (covers: CODEX-COMMAND-DISCOVERY-AC01, CODEX-COMMAND-DISCOVERY-AC02, CODEX-COMMAND-DISCOVERY-AC03; reuse: grouped CLI help (`plugin/cli/src/specone/cli.py:142`))
 - [ ] 1.3 Regenerate portable skills and run the CLI test suite (covers: CODEX-COMMAND-DISCOVERY-AC01, CODEX-COMMAND-DISCOVERY-AC02, CODEX-COMMAND-DISCOVERY-AC03; reuse: `make skills` (`Makefile:85`))
 
 ## Auto-replans

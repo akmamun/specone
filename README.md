@@ -162,6 +162,11 @@ the one-page [guide](docs/guide.md).
    You can also type `$specone-spec <your idea>`, or choose
    `specone-spec` from `/skills`.
 
+   For the short command guide, type `$specone-help`. To see the complete
+   CLI command list, type `$specone-help all`. You can also describe an
+   advanced Specone operation in plain language; Codex checks that command's
+   built-in help before using the project launcher.
+
 ### GitHub Copilot
 
 1. Install specone with [uv](https://docs.astral.sh/uv/getting-started/installation/):
@@ -202,8 +207,7 @@ Details: [docs/guide.md](docs/guide.md#optional-settings).
 
 ### Where you type what
 
-One specone, three ways to call it. Each tool names commands its own way, so the
-format differs but the word stays the same:
+Use the syntax for your tool.
 
 | Where | How you call it | Example |
 |---|---|---|
@@ -217,21 +221,22 @@ terminal commands for you.
 
 ### In your AI tool
 
-| Command | What it does |
-|---|---|
-| `/specone:spec <idea or ID>` | Build a feature from an idea, all the way to done. With an ID, it resumes or changes that spec |
-| `/specone:fix <bug>` | Fix a bug with a test that failed first and keeps it fixed |
-| `/specone:status` | Show your specs: what state each is in, what waits for you, how to fix each problem |
-| `/specone:help` | List the commands and say the one next step |
-| `/specone:security [folder]` | Review the code and audit the dependencies for security problems |
-| `/specone:init` | Set up again, or change settings |
+| Codex | Claude Code | What it does |
+|---|---|---|
+| `$specone-spec <idea or ID>` | `/specone:spec <idea or ID>` | Build a feature from an idea, all the way to done. With an ID, it resumes or changes that spec |
+| `$specone-fix <bug>` | `/specone:fix <bug>` | Fix a bug with a test that failed first and keeps it fixed |
+| `$specone-status` | `/specone:status` | Show your specs: what state each is in, what waits for you, how to fix each problem |
+| `$specone-help` | `/specone:help` | List the commands and say the one next step |
+| `$specone-security [folder]` | `/specone:security [folder]` | Review the code and audit the dependencies for security problems |
+| `$specone-init` | `/specone:init` | Set up again, or change settings |
 
 A stopped run (a question, your approval) goes on with the same command.
 
 ### In a terminal and CI
 
-You rarely type these yourself: the skills run them. They are for CI,
-scripts, and using specone without an AI tool.
+Use `specone` if it is on your PATH. Otherwise, from the project root,
+use `.specone/bin/specone` (Windows `.specone/bin/specone.cmd`).
+For example, `specone status` and `.specone/bin/specone status` both show project status.
 
 | Command | What it does |
 |---|---|
