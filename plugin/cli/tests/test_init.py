@@ -2679,3 +2679,53 @@ class InitDefaultQuietTests(UnreadWarningsMixin, InitTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CompletionGuidanceTests(InitTestCase):
+    def test_selected_commands(self) -> None:
+        # covers: CLI-SHELL-COMPLETION-AC01, CLI-SHELL-COMPLETION-AC02, CLI-SHELL-COMPLETION-AC03
+        for selection in ("codex", "copilot", "copilot,codex", "claude", "cursor", ""):
+            with self.subTest(selection=selection), temp_dir() as tmp:
+                root = write_files(tmp / "proj", {"pyproject.toml": "[project]\n"})
+                args = ["--tools", selection] if selection else []
+                data = self.init_ok(root, *args)
+                expected = {name for name in selection.split(",") if name in ("codex", "copilot")}
+                rows = data.get("completion_guidance")
+                self.assertCountEqual(
+                    rows or [],
+                    [{"tool": n, "command": f"{n} completion <shell>"} for n in expected],
+                )
+                self.assertIsInstance(rows, list)
+                code, report, err = run_cli(["--root", str(root), "init"])
+                self.assertEqual(code, 0, err)
+                for name in ("codex", "copilot"):
+                    self.assertEqual(
+                        report.count(f"{name} completion <shell>"), int(name in expected)
+                    )
+                if expected:
+                    self.assertIn("source", report)
+                    self.assertIn("script", report)
+                    self.assertEqual(
+                        self.init_ok(root, "--tools", "cursor", "--dry-run")["completion_guidance"],
+                        [],
+                    )
+
+    def test_shell_untouched(self) -> None:
+        # covers: CLI-SHELL-COMPLETION-AC04
+        from unittest.mock import patch
+
+        with temp_dir() as tmp:
+            root = write_files(tmp / "proj", {"pyproject.toml": "[project]\n"})
+            home = write_files(tmp / "home", {".zshrc": "# mine", ".bashrc": "# bash"})
+            before = snapshot(home)
+            with (
+                patch.dict(os.environ, {"HOME": str(home), "USERPROFILE": str(home)}),
+                patch.object(subprocess, "Popen", wraps=subprocess.Popen) as launch,
+            ):
+                for args in (["--dry-run"], []):
+                    data = self.init_ok(root, "--tools", "codex,copilot", *args)
+                    self.assertEqual(snapshot(home), before)
+                    self.assertFalse(
+                        any("completion" in str(call.args) for call in launch.call_args_list)
+                    )
+                    self.assertEqual(len(data.get("completion_guidance", [])), 2)
