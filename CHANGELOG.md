@@ -9,6 +9,8 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.26.1] - 2026-12-17
+
 ### Fixed
 
 - Codex now shows chat commands with a single `$` prefix. Use `$specone-help`
