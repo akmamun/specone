@@ -29,6 +29,6 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Add failing tests for selected guidance and side effects (covers: CLI-SHELL-COMPLETION-AC01, CLI-SHELL-COMPLETION-AC02, CLI-SHELL-COMPLETION-AC03, CLI-SHELL-COMPLETION-AC04)
-- [ ] 1.2 Implement completion guidance in init text and JSON (covers: CLI-SHELL-COMPLETION-AC01, CLI-SHELL-COMPLETION-AC02, CLI-SHELL-COMPLETION-AC03, CLI-SHELL-COMPLETION-AC04; reuse: `tools.order_tools` (`plugin/cli/src/specone/init.py:1390`))
+- [x] 1.1 Add failing tests for selected guidance and side effects (covers: CLI-SHELL-COMPLETION-AC01, CLI-SHELL-COMPLETION-AC02, CLI-SHELL-COMPLETION-AC03, CLI-SHELL-COMPLETION-AC04)
+- [x] 1.2 Implement completion guidance in init text and JSON (covers: CLI-SHELL-COMPLETION-AC01, CLI-SHELL-COMPLETION-AC02, CLI-SHELL-COMPLETION-AC03, CLI-SHELL-COMPLETION-AC04; reuse: `tools.order_tools` (`plugin/cli/src/specone/init.py:1390`))
 - [ ] 1.3 Update schema and CLI JSON docs (covers: CLI-SHELL-COMPLETION-AC02; reuse: `prompt_guidance` (`docs/schemas/init-1.schema.json:274`))

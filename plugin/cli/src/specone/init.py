@@ -1399,6 +1399,7 @@ def _report(
     root: Path = Path(),
     rule_off: bool = False,
     prompts: Sequence[dict[str, str]] = (),
+    completions: Sequence[dict[str, str]] = (),
 ) -> str:
     """Builds the text report: paths, facts, warnings, AGENTS.md, next steps.
 
@@ -1413,6 +1414,11 @@ def _report(
     lines += tools.report_lines(plan.tools, dry_run)
     for prompt in prompts:
         lines.append(f"{prompt['tool']}: {prompt['guidance']} {prompt['docs_url']}")
+    if completions:
+        lines.append("Shell completion: replace <shell> with your shell name.")
+        for item in completions:
+            lines.append(f"  {item['tool']}: {item['command']}")
+        lines.append("Each command prints a script. Save or source it as your shell requires.")
     if rule_off:
         lines.append("rule: off ([init] rule = false)")
     lines += _app_lines(apps, plan)
@@ -1614,8 +1620,14 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         return [f.path for f in plan.files if f.action == action]
 
     prompts = _prompt_guidance(names)
+    completions = [
+        {"tool": name, "command": f"{name} completion <shell>"}
+        for name in tools.order_tools(names)
+        if name in ("codex", "copilot")
+    ]
     data = {
         "prompt_guidance": prompts,
+        "completion_guidance": completions,
         "dry_run": bool(args.dry_run),
         "apps": [
             {
@@ -1651,5 +1663,6 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         root,
         rule_off=claude_code and not rule_on,
         prompts=prompts,
+        completions=completions,
     )
     return Result(SCHEMA, data, 0, report)

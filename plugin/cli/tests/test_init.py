@@ -2677,10 +2677,6 @@ class InitDefaultQuietTests(UnreadWarningsMixin, InitTestCase):
         )
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class CompletionGuidanceTests(InitTestCase):
     def test_selected_commands(self) -> None:
         # covers: CLI-SHELL-COMPLETION-AC01, CLI-SHELL-COMPLETION-AC02, CLI-SHELL-COMPLETION-AC03
@@ -2729,3 +2725,7 @@ class CompletionGuidanceTests(InitTestCase):
                         any("completion" in str(call.args) for call in launch.call_args_list)
                     )
                     self.assertEqual(len(data.get("completion_guidance", [])), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

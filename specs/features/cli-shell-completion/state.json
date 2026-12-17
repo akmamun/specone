@@ -25,7 +25,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e5a0fc4a8e0fced9a0a40da81a91eaa505c6ac80",
+      "dirty": true,
+      "duration_s": 148.809,
+      "started_at": "2026-12-17T00:45:24Z",
+      "output_tail": "---------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init.py\", line 2698, in test_selected_commands\n    self.assertIsInstance(rows, list)\n    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: None is not an instance of <class 'list'>\n\n======================================================================\nFAIL: test_selected_commands (tests.test_init.CompletionGuidanceTests.test_selected_commands) (selection='cursor')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init.py\", line 2698, in test_selected_commands\n    self.assertIsInstance(rows, list)\n    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: None is not an instance of <class 'list'>\n\n======================================================================\nFAIL: test_selected_commands (tests.test_init.CompletionGuidanceTests.test_selected_commands) (selection='')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init.py\", line 2698, in test_selected_commands\n    self.assertIsInstance(rows, list)\n    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: None is not an instance of <class 'list'>\n\n======================================================================\nFAIL: test_shell_untouched (tests.test_init.CompletionGuidanceTests.test_shell_untouched)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init.py\", line 2731, in test_shell_untouched\n    self.assertEqual(len(data.get(\"completion_guidance\", [])), 2)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 2\n\n----------------------------------------------------------------------\nRan 120 tests in 28.513s\n\nFAILED (failures=7)\n==== FAILED cli: tests.test_test_hygiene (exit 1) ====\n.....F..................\n======================================================================\nFAIL: test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file (tests.test_test_hygiene.NoMadeUpAcIdsTest.test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_hygiene.py\", line 282, in test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file\n    self.assertEqual(found, [], f\"test files name AC IDs no spec defines: {found}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['plugin/cli/tests/test_codex_simple.py:23[313 chars]pec'] != []\n\nFirst list contains 4 additional elements.\nFirst extra element 0:\n'plugin/cli/tests/test_codex_simple.py:23: CODEX-SIMPLE-AC01 is not defined by any spec'\n\n+ []\n- ['plugin/cli/tests/test_codex_simple.py:23: CODEX-SIMPLE-AC01 is not defined '\n-  'by any spec',\n-  'plugin/cli/tests/test_codex_simple.py:33: CODEX-SIMPLE-AC02 is not defined '\n-  'by any spec',\n-  'plugin/cli/tests/test_codex_simple.py:40: CODEX-SIMPLE-AC03 is not defined '\n-  'by any spec',\n-  'plugin/cli/tests/test_codex_simple.py:55: CODEX-SIMPLE-AC04 is not defined '\n-  'by any spec'] : test files name AC IDs no spec defines: ['plugin/cli/tests/test_codex_simple.py:23: CODEX-SIMPLE-AC01 is not defined by any spec', 'plugin/cli/tests/test_codex_simple.py:33: CODEX-SIMPLE-AC02 is not defined by any spec', 'plugin/cli/tests/test_codex_simple.py:40: CODEX-SIMPLE-AC03 is not defined by any spec', 'plugin/cli/tests/test_codex_simple.py:55: CODEX-SIMPLE-AC04 is not defined by any spec']\n\n----------------------------------------------------------------------\nRan 24 tests in 2.580s\n\nFAILED (failures=1)\nFAILED: 2 of 110 modules failed (110 modules, 3433 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
