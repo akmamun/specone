@@ -216,6 +216,8 @@
         "schema": {},
         "ok": {},
         "id": {},
+        "claim": {},
+        "warnings": {},
         "run": {}
       },
       "required": [
