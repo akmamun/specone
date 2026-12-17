@@ -55,6 +55,8 @@ class CodexCommandDiscoveryTests(unittest.TestCase):
             with self.subTest(command=name):
                 code, command_help, error = run_cli(["--root", str(self.root), name, "--help"])
                 self.assertEqual(code, 0, f"{name}: {command_help}{error}")
+        self.assertIn("in parallel", help_text)
+        self.assertIn("one root help call", help_text)
         self.assertIn("specone --help", help_text)
         self.assertIn("<command> --help", help_text)
 
