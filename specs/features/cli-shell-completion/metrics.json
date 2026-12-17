@@ -1,0 +1,26 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "CLI-SHELL-COMPLETION",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "Which approach should the spec cover, and should it apply only to Copilot and Codex while leaving Claude unchanged?",
+      "step": null,
+      "at": "2026-12-16T01:48:48Z"
+    },
+    {
+      "kind": "question",
+      "value": "Should the shell-completion instructions also appear in specone.init/1 JSON output, or only in the human-readable report? Suggested: both.",
+      "step": null,
+      "at": "2026-12-16T01:49:58Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC02 requires a selected completion tool in its Given, but its Then also describes the empty result when neither tool is selected.",
+      "step": null,
+      "at": "2026-12-16T04:19:51Z"
+    }
+  ],
+  "summary": null
+}
