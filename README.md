@@ -103,15 +103,14 @@ spec's `state.json`, so the evidence stays in the repository.
 
 </details>
 
-- **Using OpenAI Codex?** Follow the [Codex CLI setup](#openai-codex-cli).
+- **Using OpenAI Codex?** Follow the [Specone setup for Codex](#openai-codex-cli).
 - **Using GitHub Copilot?** Follow the [Copilot setup](#github-copilot).
 - **Another AI tool or a terminal?** Install specone with
   [uv](https://docs.astral.sh/uv/getting-started/installation/):
   `uv tool install "git+https://github.com/visieai/specone.git@v0.26.1#subdirectory=plugin/cli"`,
   then run `specone init --tools <name>` once in the project (other tools
   [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
-  Then follow the setup steps init prints (the same as Codex
-  [step 4](#openai-codex-cli)).
+  Follow the setup steps printed by `specone init`.
 - **Always the newest release:** use `#dist` (or `@dist`) instead of the
   tag, and turn on plugin auto-update.
 - **No AI tool?** `specone new <ID> --title "<title>"` writes the spec
@@ -127,40 +126,32 @@ the one-page [guide](docs/guide.md).
 
 ### OpenAI Codex CLI
 
-1. Install Codex CLI using the [official installation guide](https://developers.openai.com/codex/cli). For npm, run:
-
-   ```sh
-   npm install -g @openai/codex
-   codex --version
-   ```
-
-2. Install specone with [uv](https://docs.astral.sh/uv/getting-started/installation/):
+1. Install specone with [uv](https://docs.astral.sh/uv/getting-started/installation/):
 
    ```sh
    uv tool install "git+https://github.com/visieai/specone.git@v0.26.1#subdirectory=plugin/cli"
    ```
 
-3. In a terminal, run:
+2. In a terminal, run:
 
    ```sh
    cd your-project
    specone init --tools codex
    ```
 
-4. Follow the setup steps init prints: check the detected app stacks and
+3. Follow the setup steps init prints: check the detected app stacks and
    test commands, resolve any warnings, confirm the stack with
    `specone stack detect --write --confirmed`, fill the TODO notes in
    `.specone/knowledge/`, and commit the files init created, including the
    skills in `.agents/skills/`.
 
-5. Start a new Codex session and ask "Add CSV export for the current report".
+4. Start a new Codex session and type `$specone-spec Add CSV export for the current report`.
    The project instructions route feature requests to `specone-spec`.
    Review the summary and approve the criteria before the build starts.
    If you maintain your own `AGENTS.md`, include the routing instructions
    from the [project template](plugin/cli/src/specone/templates/AGENTS.md).
 
-   You can also type `$specone-spec <your idea>`, or choose
-   `specone-spec` from `/skills`.
+   You can also choose `specone-spec` from `/skills` or describe the feature in plain language.
 
    For the short command guide, type `$specone-help`. To see the complete
    CLI command list, type `$specone-help all`. You can also describe an
