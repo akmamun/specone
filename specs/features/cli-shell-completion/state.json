@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-SHELL-COMPLETION",
-  "state": "implementing",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -40,6 +40,86 @@
       "started_at": "2026-12-17T00:45:24Z",
       "output_tail": "---------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init.py\", line 2698, in test_selected_commands\n    self.assertIsInstance(rows, list)\n    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: None is not an instance of <class 'list'>\n\n======================================================================\nFAIL: test_selected_commands (tests.test_init.CompletionGuidanceTests.test_selected_commands) (selection='cursor')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init.py\", line 2698, in test_selected_commands\n    self.assertIsInstance(rows, list)\n    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: None is not an instance of <class 'list'>\n\n======================================================================\nFAIL: test_selected_commands (tests.test_init.CompletionGuidanceTests.test_selected_commands) (selection='')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init.py\", line 2698, in test_selected_commands\n    self.assertIsInstance(rows, list)\n    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: None is not an instance of <class 'list'>\n\n======================================================================\nFAIL: test_shell_untouched (tests.test_init.CompletionGuidanceTests.test_shell_untouched)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init.py\", line 2731, in test_shell_untouched\n    self.assertEqual(len(data.get(\"completion_guidance\", [])), 2)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 2\n\n----------------------------------------------------------------------\nRan 120 tests in 28.513s\n\nFAILED (failures=7)\n==== FAILED cli: tests.test_test_hygiene (exit 1) ====\n.....F..................\n======================================================================\nFAIL: test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file (tests.test_test_hygiene.NoMadeUpAcIdsTest.test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_hygiene.py\", line 282, in test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file\n    self.assertEqual(found, [], f\"test files name AC IDs no spec defines: {found}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['plugin/cli/tests/test_codex_simple.py:23[313 chars]pec'] != []\n\nFirst list contains 4 additional elements.\nFirst extra element 0:\n'plugin/cli/tests/test_codex_simple.py:23: CODEX-SIMPLE-AC01 is not defined by any spec'\n\n+ []\n- ['plugin/cli/tests/test_codex_simple.py:23: CODEX-SIMPLE-AC01 is not defined '\n-  'by any spec',\n-  'plugin/cli/tests/test_codex_simple.py:33: CODEX-SIMPLE-AC02 is not defined '\n-  'by any spec',\n-  'plugin/cli/tests/test_codex_simple.py:40: CODEX-SIMPLE-AC03 is not defined '\n-  'by any spec',\n-  'plugin/cli/tests/test_codex_simple.py:55: CODEX-SIMPLE-AC04 is not defined '\n-  'by any spec'] : test files name AC IDs no spec defines: ['plugin/cli/tests/test_codex_simple.py:23: CODEX-SIMPLE-AC01 is not defined by any spec', 'plugin/cli/tests/test_codex_simple.py:33: CODEX-SIMPLE-AC02 is not defined by any spec', 'plugin/cli/tests/test_codex_simple.py:40: CODEX-SIMPLE-AC03 is not defined by any spec', 'plugin/cli/tests/test_codex_simple.py:55: CODEX-SIMPLE-AC04 is not defined by any spec']\n\n----------------------------------------------------------------------\nRan 24 tests in 2.580s\n\nFAILED (failures=1)\nFAILED: 2 of 110 modules failed (110 modules, 3433 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "2b896cd36cd6b5aae1678e84018e3c3c702a6205",
+      "dirty": false,
+      "duration_s": 151.556,
+      "started_at": "2026-12-17T00:48:20Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_test_hygiene (exit 1) ====\n.....F..................\n======================================================================\nFAIL: test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file (tests.test_test_hygiene.NoMadeUpAcIdsTest.test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_hygiene.py\", line 282, in test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file\n    self.assertEqual(found, [], f\"test files name AC IDs no spec defines: {found}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['plugin/cli/tests/test_codex_simple.py:23[313 chars]pec'] != []\n\nFirst list contains 4 additional elements.\nFirst extra element 0:\n'plugin/cli/tests/test_codex_simple.py:23: CODEX-SIMPLE-AC01 is not defined by any spec'\n\n+ []\n- ['plugin/cli/tests/test_codex_simple.py:23: CODEX-SIMPLE-AC01 is not defined '\n-  'by any spec',\n-  'plugin/cli/tests/test_codex_simple.py:33: CODEX-SIMPLE-AC02 is not defined '\n-  'by any spec',\n-  'plugin/cli/tests/test_codex_simple.py:40: CODEX-SIMPLE-AC03 is not defined '\n-  'by any spec',\n-  'plugin/cli/tests/test_codex_simple.py:55: CODEX-SIMPLE-AC04 is not defined '\n-  'by any spec'] : test files name AC IDs no spec defines: ['plugin/cli/tests/test_codex_simple.py:23: CODEX-SIMPLE-AC01 is not defined by any spec', 'plugin/cli/tests/test_codex_simple.py:33: CODEX-SIMPLE-AC02 is not defined by any spec', 'plugin/cli/tests/test_codex_simple.py:40: CODEX-SIMPLE-AC03 is not defined by any spec', 'plugin/cli/tests/test_codex_simple.py:55: CODEX-SIMPLE-AC04 is not defined by any spec']\n\n----------------------------------------------------------------------\nRan 24 tests in 3.204s\n\nFAILED (failures=1)\nFAILED: 1 of 110 modules failed (110 modules, 3433 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "d968503dcd7d3f58af41f09770da9eae565c744a",
+      "dirty": false,
+      "duration_s": 153.194,
+      "started_at": "2026-12-17T00:51:03Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_dist (exit 1) ====\n.......................................E...\n======================================================================\nERROR: test_SKILL_UPGRADE_AC01_releases_leaves_out_a_tag_at_head (tests.test_dist.SkillReleasesTest.test_SKILL_UPGRADE_AC01_releases_leaves_out_a_tag_at_head)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py\", line 1054, in __exit__\n    self.cleanup()\n    ~~~~~~~~~~~~^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py\", line 1058, in cleanup\n    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py\", line 1038, in _rmtree\n    _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/shutil.py\", line 859, in rmtree\n    _rmtree_impl(path, dir_fd, onexc)\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/shutil.py\", line 721, in _rmtree_safe_fd\n    _rmtree_safe_fd_step(stack, onexc)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/shutil.py\", line 803, in _rmtree_safe_fd_step\n    onexc(func, path, err, direntry=orig_entry, dir_fd=parent_fd)\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/shutil.py\", line 754, in _rmtree_safe_fd_step\n    os.rmdir(name, dir_fd=dirfd)\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nOSError: [Errno 66] Directory not empty: '/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpghx3ucqv/specone/.git'\n\n----------------------------------------------------------------------\nRan 43 tests in 55.841s\n\nFAILED (errors=1)\nFAILED: 1 of 110 modules failed (110 modules, 3433 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d968503dcd7d3f58af41f09770da9eae565c744a",
+      "dirty": false,
+      "duration_s": 147.993,
+      "started_at": "2026-12-17T00:53:43Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 110 modules, 3433 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "d968503dcd7d3f58af41f09770da9eae565c744a",
+      "dirty": false,
+      "duration_s": 123.435,
+      "started_at": "2026-12-17T00:56:19Z",
+      "output_tail": "fore merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 17 warning(s) in 115 spec(s)\nmake: *** [check] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d968503dcd7d3f58af41f09770da9eae565c744a",
+      "dirty": false,
+      "duration_s": 179.201,
+      "started_at": "2026-12-17T01:02:13Z",
+      "output_tail": "pproval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 17 warning(s) in 115 spec(s)\n",
+      "move_index": 7,
       "collection_error": false
     }
   ],
@@ -88,7 +168,46 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-17T00:56:12Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-17T00:56:19Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-17T01:05:22Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
-  "branch_base": "b2858ff7a93b6e0dec99e711f0fb02b2bfcfc1b7"
+  "branch_base": "b2858ff7a93b6e0dec99e711f0fb02b2bfcfc1b7",
+  "last_review": {
+    "commit": "d968503dcd7d3f58af41f09770da9eae565c744a",
+    "at": "2026-12-17T00:56:19Z"
+  },
+  "knowledge": {
+    "at": "2026-12-17T01:05:21Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "Uses existing init selection and report conventions.",
+    "move_index": 7
+  }
 }

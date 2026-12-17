@@ -1,15 +1,18 @@
 ---
 id: CLI-SHELL-COMPLETION
 title: Tool-specific shell completion guidance
-status: draft
+status: active
 owner: akmamun
 app: cli
 tests: [plugin/cli/tests/test_init.py]
 depends_on: []
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-17
 code:
   - plugin/cli/src/specone/init.py
   - docs/cli-json.md
+  - docs/schemas/init-1.schema.json
+  - specs/features/codex-simple/design.md
+  - specs/features/codex-simple/spec.md
 ---
 
 # Tool-specific shell completion guidance
@@ -95,3 +98,4 @@ changing the developer's shell configuration.
 ## History
 
 - 2026-12-16: Created.
+- 2026-12-17: Done (full lane); change note changes/2026-12-17-cli-shell-completion.md.
