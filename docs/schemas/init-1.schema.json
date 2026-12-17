@@ -271,6 +271,31 @@
         "additionalProperties": false
       }
     },
+    "completion_guidance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tool": {"enum": ["codex", "copilot"]},
+          "command": {"type": "string"}
+        },
+        "required": ["tool", "command"],
+        "additionalProperties": false
+      }
+    },
+    "prompt_guidance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tool": {"enum": ["codex", "copilot"]},
+          "guidance": {"type": "string"},
+          "docs_url": {"type": "string"}
+        },
+        "required": ["tool", "guidance", "docs_url"],
+        "additionalProperties": false
+      }
+    },
     "knowledge_templates": {
       "type": "array",
       "items": {
@@ -295,6 +320,8 @@
     "agents_section",
     "launcher",
     "tools",
+    "completion_guidance",
+    "prompt_guidance",
     "knowledge_templates"
   ],
   "additionalProperties": false

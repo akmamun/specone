@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-KNOWLEDGE",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -40,6 +40,25 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-15T16:27:36Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-16T01:19:25Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "branch_base": "32dc1c915e881c55967ea532558a18824f753a8f"
 }

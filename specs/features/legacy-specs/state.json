@@ -1,16 +1,17 @@
 {
   "schema_version": 1,
   "id": "LEGACY-SPECS",
-  "state": "done",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-14T12:48:22Z",
-    "hash": "a944f3fce48f0861ef17988551c91a2033568e9bf1f735b7512c2ef1f3f32c2d",
+    "at": "2026-12-16T00:22:18Z",
+    "hash": "77b6a7e83f3acda50bc72941102d07aec442182823e0e9dbd5dce02d5fa41130",
     "ac_hashes": {
       "LEGACY-SPECS-AC01": "f5ea91348df22b7d1bb40fbff5820b6a5cb4760afc512b63fceabb20727651af",
       "LEGACY-SPECS-AC02": "01e89bb763a7a1e5a94a7947e7dfcf89500eaadbe301f395b045e4d9a203ffe5",
-      "LEGACY-SPECS-AC03": "5611a1a572a88f8610241803a410172f89e84ec87d37070890a0eb30c2d828a4"
+      "LEGACY-SPECS-AC03": "5611a1a572a88f8610241803a410172f89e84ec87d37070890a0eb30c2d828a4",
+      "LEGACY-SPECS-AC04": "e8fcc75b371aca9f906446040cdda6c85b698f2919d34d07e894fffe0d44c19b"
     },
     "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
     "test_field_hashes": {
@@ -103,6 +104,22 @@
       "started_at": "2026-12-14T13:14:55Z",
       "output_tail": " was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/init-nudge/spec.md:34: warning untested_ac: INIT-NUDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC01.\nspecs/features/init-nudge/spec.md:46: warning untested_ac: INIT-NUDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC02.\nspecs/features/init-nudge/spec.md:53: warning untested_ac: INIT-NUDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC03.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/req-wording/spec.md:31: warning untested_ac: REQ-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REQ-WORDING-AC01.\nspecs/features/req-wording/spec.md:40: warning untested_ac: REQ-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REQ-WORDING-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/stack-drift/spec.md:37: warning untested_ac: STACK-DRIFT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC01.\nspecs/features/stack-drift/spec.md:47: warning untested_ac: STACK-DRIFT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC02.\nspecs/features/stack-drift/spec.md:55: warning untested_ac: STACK-DRIFT-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC03.\nspecs/features/step-knowledge/spec.md:32: warning untested_ac: STEP-KNOWLEDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC01.\nspecs/features/step-knowledge/spec.md:41: warning untested_ac: STEP-KNOWLEDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC02.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 27 warning(s) in 111 spec(s)\n",
       "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "029b3e90f32c14a5b624056bad199b9c783a0c3f",
+      "dirty": true,
+      "duration_s": 117.486,
+      "started_at": "2026-12-16T00:23:43Z",
+      "output_tail": "^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'ALPHA' : {'schema': 'specone.next/1', 'ok': True, 'spec_id': None, 'action': 'spec', 'reason': 'nothing to do', 'command': '/specone:spec <idea>', 'cli_command': 'specone new <ID> --title \"<title>\"', 'step': None}\n\n======================================================================\nFAIL: test_LEGACY_SPECS_AC04_next_gives_lost_state_spec (tests.test_lost_state.LostStateTest.test_LEGACY_SPECS_AC04_next_gives_lost_state_spec) (file='changes/2026-12-16-alpha.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_lost_state.py\", line 44, in test_LEGACY_SPECS_AC04_next_gives_lost_state_spec\n    self.assertEqual(payload[\"spec_id\"], LOST, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'ALPHA' : {'schema': 'specone.next/1', 'ok': True, 'spec_id': None, 'action': 'spec', 'reason': 'nothing to do', 'command': '/specone:spec <idea>', 'cli_command': 'specone new <ID> --title \"<title>\"', 'step': None}\n\n======================================================================\nFAIL: test_LEGACY_SPECS_AC04_status_shows_lost_state_spec_as_draft (tests.test_lost_state.LostStateTest.test_LEGACY_SPECS_AC04_status_shows_lost_state_spec_as_draft) (file='metrics.json')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_lost_state.py\", line 54, in test_LEGACY_SPECS_AC04_status_shows_lost_state_spec_as_draft\n    self.assertEqual(self.rows(root)[LOST][\"state\"], \"draft\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'legacy' != 'draft'\n- legacy\n+ draft\n\n\n======================================================================\nFAIL: test_LEGACY_SPECS_AC04_status_shows_lost_state_spec_as_draft (tests.test_lost_state.LostStateTest.test_LEGACY_SPECS_AC04_status_shows_lost_state_spec_as_draft) (file='review.sarif')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_lost_state.py\", line 54, in test_LEGACY_SPECS_AC04_status_shows_lost_state_spec_as_draft\n    self.assertEqual(self.rows(root)[LOST][\"state\"], \"draft\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'legacy' != 'draft'\n- legacy\n+ draft\n\n\n======================================================================\nFAIL: test_LEGACY_SPECS_AC04_status_shows_lost_state_spec_as_draft (tests.test_lost_state.LostStateTest.test_LEGACY_SPECS_AC04_status_shows_lost_state_spec_as_draft) (file='pr.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_lost_state.py\", line 54, in test_LEGACY_SPECS_AC04_status_shows_lost_state_spec_as_draft\n    self.assertEqual(self.rows(root)[LOST][\"state\"], \"draft\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'legacy' != 'draft'\n- legacy\n+ draft\n\n\n======================================================================\nFAIL: test_LEGACY_SPECS_AC04_status_shows_lost_state_spec_as_draft (tests.test_lost_state.LostStateTest.test_LEGACY_SPECS_AC04_status_shows_lost_state_spec_as_draft) (file='changes/2026-12-16-alpha.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_lost_state.py\", line 54, in test_LEGACY_SPECS_AC04_status_shows_lost_state_spec_as_draft\n    self.assertEqual(self.rows(root)[LOST][\"state\"], \"draft\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'legacy' != 'draft'\n- legacy\n+ draft\n\n\n----------------------------------------------------------------------\nRan 3 tests in 0.450s\n\nFAILED (failures=8)\nFAILED: 1 of 109 modules failed (109 modules, 3423 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 15,
       "collection_error": false
     }
   ],
@@ -197,9 +214,54 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-16T00:21:32Z",
+      "by": "specone",
+      "note": "fix: a spec that lost its state.json is hidden from specone next as legacy",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-16T00:22:02Z",
+      "by": "specone",
+      "note": "fix: AC ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-16T00:22:18Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-16T00:23:03Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-16T00:23:15Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
     }
   ],
-  "branch_base": "51c0cc9837f31501b49f9b7b77f72b71a0e2e0fd",
+  "branch_base": "7603e3a0a75fb1e03528d5fc2f09d4b5ab215525",
   "last_review": {
     "commit": "6d696627f80378ae7042b48f1a255c6f47e712fd",
     "at": "2026-12-14T13:14:51Z"
@@ -211,5 +273,10 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 9
+  },
+  "previous_ac_hashes": {
+    "LEGACY-SPECS-AC01": "f5ea91348df22b7d1bb40fbff5820b6a5cb4760afc512b63fceabb20727651af",
+    "LEGACY-SPECS-AC02": "01e89bb763a7a1e5a94a7947e7dfcf89500eaadbe301f395b045e4d9a203ffe5",
+    "LEGACY-SPECS-AC03": "5611a1a572a88f8610241803a410172f89e84ec87d37070890a0eb30c2d828a4"
   }
 }

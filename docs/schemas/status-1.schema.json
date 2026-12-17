@@ -15,6 +15,19 @@
       "items": {
         "type": "object",
         "properties": {
+          "claim": {
+            "type": "object",
+            "required": ["folder", "branch", "tool", "at", "stalled", "history"],
+            "properties": {
+              "folder": {"type": "string"},
+              "branch": {"type": "string"},
+              "tool": {"type": "string"},
+              "at": {"type": "string"},
+              "stalled": {"type": "boolean"},
+              "history": {"type": "array", "items": {"type": "object"}}
+            }
+          },
+          "warnings": {"type": "array", "items": {"type": "object"}},
           "id": {
             "type": "string"
           },

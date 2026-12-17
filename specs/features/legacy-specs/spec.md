@@ -28,11 +28,14 @@ offering them as the next step and labels them clearly.
   has no `state.json`.
 - When `specone status` lists specs, the system shall show a spec that has no
   `state.json` as `legacy`, not `draft`.
+- If a spec has no `state.json` but still holds a file only specone writes,
+  the system shall treat it as a draft that lost its state, not as legacy.
 
 ## Glossary
 
 - **Legacy spec**: a spec folder whose `spec.md` exists, whose `state.json`
-  does not, and that is not a generated spec (`generated: specone adopt`).
+  does not, that is not a generated spec (`generated: specone adopt`), and
+  that holds no file only specone writes (AC04).
 - **Waiting spec**: a spec for which `specone next` gives a step other than
   `done` or `cancelled`, or whose status row has `waiting_for` other than
   `none`.
@@ -70,6 +73,17 @@ offering them as the next step and labels them clearly.
   `specone state set <ID> spec_review --by <name>` the spec has a
   `state.json` and is no longer legacy in `status` or `next`
 
+### LEGACY-SPECS-AC04: a spec that lost its state file still shows
+
+- **Given** a spec without `state.json` whose folder still holds a file only
+  specone writes (`metrics.json`, `review.sarif`, `pr.md` or a `changes/`
+  folder), and no other waiting spec
+- **When** `specone next --json` and `specone status --json` run
+- **Then** `next` gives that spec with action `review spec` and reason
+  `state.json missing`; its status row has `state` `draft`, not `legacy`;
+  and a spec folder with only `spec.md` and `design.md` stays legacy
+  (AC01, AC02)
+
 ## Constraints and non-goals
 
 - No new dependency.
@@ -97,3 +111,4 @@ offering them as the next step and labels them clearly.
   results, blockers still shown, adopted specs excluded, state get/list
   unchanged, Glossary.
 - 2026-12-14: Done (full lane); change note changes/2026-12-14-legacy-specs.md.
+- 2026-12-16: Fix: a spec that lost its `state.json` was hidden as legacy (AC04).

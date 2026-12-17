@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "id": "CODEX-SIMPLE",
+  "state": "verifying",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-16T16:58:21Z",
+    "hash": "4f9878d7c6f062ae45c269a25914c46134f19ffdbdc0c836311ae0137c5bd754",
+    "ac_hashes": {
+      "CODEX-SIMPLE-AC01": "27d6d8457414e15eb1225ddc4e9fb031dda690003b721eea70af10320179b6de",
+      "CODEX-SIMPLE-AC02": "f16facc6a7f5bb3cd00480a22f7c9c64b6f99d25ebd09535c9e0436984c43c70",
+      "CODEX-SIMPLE-AC03": "eb696a5653c764947f55212c5bacb483e91a27325191822d4c4747b8cbc885e2",
+      "CODEX-SIMPLE-AC04": "9d2b711fc5e4ab21cf5c8d1bbcb31c0aafa568ae46053ca0b0c27d9ca38b6449"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2508312aed877e6cc6c97900b12de5c3e0086090",
+      "dirty": true,
+      "duration_s": 157.759,
+      "started_at": "2026-12-16T16:59:12Z",
+      "output_tail": " this step (D0017); human approval still applies. Go to step 3. - `full` lane: run `specone context <ID> --json`. If this skill is named `specone-spec`, or no `specone:spec-reviewer` agent exists, do the review as in **Without subagents or hooks**. Otherwise start the read-only `specone:spec-reviewer` agent in a fresh context, with the model `[models] light` from `.specone/config.toml` (skip it when the value is `inherit` or missing; other tools ignore it). Give it only the spec ID, the path of `spec.md` (`spec.file`), the knowledge file paths (`knowledge[].path`) and the `spec.md` paths of the specs in `depends_on`: for each ID in `spec.frontmatter.depends_on`, take `spec.file` from `specone context <dep> --json`. Never pass the conversation. Its checklist lives only in its agent file. - Its result `blocked`: ask its `question`, then start a fresh agent with the answer. `handoff`: start one fresh agent with the same inputs plus its `notes`. Not this JSON: one fresh retry, then the review as in **Without subagents or hooks**. - It returns JSON with `findings` (`ac`, `check`, `problem`, `suggestion`) and `questions`. Record each finding once, before you show it: `specone metrics add <ID> --spec-finding - --json` (stdin: <check>: <problem>). 2. **Apply the findings.** You apply every finding whose suggestion is clear; the agent never edits. Then run `specone validate <ID> --json` and fix every error until `counts.errors` is 0. Show what you changed, one line per finding. Ask only the agent\\'s `questions` and the findings that need the owner\\'s choice, in one batch with the approval below. 3. **Open questions.** `specone approve` refuses a spec with an open `- [ ]` item. Ask about each one in the same batch, write the answer into the spec, and remove or tick the item. Validate again. 4. **Who approves?** Read `reviewers.spec` in `.specone/config.toml`. `self`: take the self route below without asking who approves. `developer`: take the developer route without asking. Only when it is unset (or has another value), ask one question: \"Approve it yourself, or send it to a developer?\" Suggested: yourself (on the same line). - Self: name the lane, show the AC list (ID and title), get an explicit yes (Suggested: yes), then ask the owner to approve by running, at the prompt, `! specone approve <ID>` (the approver name comes from `git config user.name`; add `--by \"<name>\"` only to approve under another name; write the CLI path in full). If this skill is named `specone-spec`, show the command without `! `, to run in a terminal. The approval is the owner\\'s act: never run `specone approve` yourself (the plugin\\'s hook refuses it). When the owner says it ran, run `specone state get <ID> --json`. Still not `approved`: say so, show each `refusals[].message` the command printed (with `!` it is in the chat; otherwise ask the owner to paste it), fix it with the user, then show the command again and do not go on. Never pass `--force`, and never change the state another way. Once `approved`, go straight on with **Build**. - Developer: write `review-request.md` next to `spec.md` (D0004) with: the AC list to review, the open points, the rejected findings with the reason, and the command the developer runs to approve (in a terminal: `specone approve <ID>`). Leave the spec in `spec_review` and never run `specone approve` on this route. The developer\\'s `specone approve` renames the file to `review-request.done.md`. When the team reviews on GitHub, the owner can instead run, in a terminal, `specone approve <ID> --pr <number>` after a reviewer with write access approved the spec pull request. Never run `specone approve` yourself, with or without `--pr`, and never approve a pull request with `gh` (the plugin\\'s hook refuses both). Go to **Finish**.'\n\n----------------------------------------------------------------------\nRan 4 tests in 0.591s\n\nFAILED (failures=4)\nFAILED: 3 of 110 modules failed (110 modules, 3430 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "2508312aed877e6cc6c97900b12de5c3e0086090",
+      "dirty": true,
+      "duration_s": 168.984,
+      "started_at": "2026-12-16T17:01:56Z",
+      "output_tail": "d': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-plan', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-review', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-security', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-spec', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-status', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-verify', 'method': 'copy'}], 'knowledge_templates': ['.specone/knowledge/apps/proj/architecture.md', '.specone/knowledge/apps/proj/domain.md', '.specone/knowledge/apps/proj/integrations.md', '.specone/knowledge/apps/proj/lessons.md', '.specone/knowledge/apps/proj/product.md', '.specone/knowledge/apps/proj/workflow.md', '.specone/knowledge/common/README.md', '.specone/knowledge/common/conventions.md', '.specone/knowledge/common/dependency-policy.md', '.specone/knowledge/common/lessons.md', '.specone/knowledge/common/patterns.md', '.specone/knowledge/common/review-checklist.md', '.specone/knowledge/common/security.md']}\n\n----------------------------------------------------------------------\nRan 117 tests in 32.771s\n\nFAILED (failures=3)\n==== FAILED cli: tests.test_init_nudge (exit 1) ====\nF...................................................\n======================================================================\nFAIL: test_INIT_NUDGE_AC02_both_copies_byte_identical (tests.test_init_nudge.AgentsTemplateTests.test_INIT_NUDGE_AC02_both_copies_byte_identical)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_nudge.py\", line 56, in test_INIT_NUDGE_AC02_both_copies_byte_identical\n    self.assertEqual(CLI_AGENTS.read_bytes(), REPO_AGENTS.read_bytes())\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: b'# W[1640 chars]>`.\\n\\nIn Codex, route plain feature requests [1866 chars]`.\\n' != b'# W[1640 chars]>`.\\nStart a feature with the skill `specone-s[1538 chars]`.\\n'\n\n----------------------------------------------------------------------\nRan 52 tests in 8.354s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_knowledge (exit 1) ====\n..................F....\n======================================================================\nFAIL: test_CLI_KNOWLEDGE_AC01_backticked_relative_path_is_checked (tests.test_knowledge.SourcesAC01Test.test_CLI_KNOWLEDGE_AC01_backticked_relative_path_is_checked)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_knowledge.py\", line 112, in test_CLI_KNOWLEDGE_AC01_backticked_relative_path_is_checked\n    self.assertEqual([i[\"line\"] for i in found], [1])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != [1]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n1\n\n- []\n+ [1]\n?  +\n\n\n----------------------------------------------------------------------\nRan 23 tests in 4.910s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_skill_trim (exit 1) ====\n.....F\n======================================================================\nFAIL: test_skill_trim_ac01_route_is_20_percent_smaller_than_v019 (tests.test_skill_trim.RouteSize.test_skill_trim_ac01_route_is_20_percent_smaller_than_v019)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_trim.py\", line 34, in test_skill_trim_ac01_route_is_20_percent_smaller_than_v019\n    self.assertLessEqual(route_bytes(), V019_BYTES * 0.8)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 53878 not less than or equal to 53531.200000000004\n\n----------------------------------------------------------------------\nRan 6 tests in 0.029s\n\nFAILED (failures=1)\nFAILED: 4 of 110 modules failed (110 modules, 3430 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "2508312aed877e6cc6c97900b12de5c3e0086090",
+      "dirty": true,
+      "duration_s": 314.504,
+      "started_at": "2026-12-16T17:08:11Z",
+      "output_tail": "from <project>/plugin/cli/bin/specone, outside this project; it works only on this machine (not in clones or CI); add specone as a git submodule or install the plugin, or keep .specone/bin/specone out of git'}, {'code': 'skills_duplicated', 'app': None, 'files': [], 'message': 'cursor also reads .claude/skills/, so with claude in --tools every specone-* skill shows twice there; leave claude or cursor out of --tools'}], 'agents_section': None, 'launcher': {'path': '.specone/bin/specone', 'mode': 'absolute', 'target': '<project>/plugin/cli/bin/specone'}, 'tools': [{'tool': 'claude', 'path': '.claude/skills/specone-done', 'method': 'copy'}, {'tool': 'claude', 'path': '.claude/skills/specone-fix', 'method': 'copy'}, {'tool': 'claude', 'path': '.claude/skills/specone-help', 'method': 'copy'}, {'tool': 'claude', 'path': '.claude/skills/specone-implement', 'method': 'copy'}, {'tool': 'claude', 'path': '.claude/skills/specone-init', 'method': 'copy'}, {'tool': 'claude', 'path': '.claude/skills/specone-plan', 'method': 'copy'}, {'tool': 'claude', 'path': '.claude/skills/specone-review', 'method': 'copy'}, {'tool': 'claude', 'path': '.claude/skills/specone-security', 'method': 'copy'}, {'tool': 'claude', 'path': '.claude/skills/specone-spec', 'method': 'copy'}, {'tool': 'claude', 'path': '.claude/skills/specone-status', 'method': 'copy'}, {'tool': 'claude', 'path': '.claude/skills/specone-verify', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-done', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-fix', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-help', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-implement', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-init', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-plan', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-review', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-security', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-spec', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-status', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-verify', 'method': 'copy'}], 'knowledge_templates': ['.specone/knowledge/apps/proj/architecture.md', '.specone/knowledge/apps/proj/domain.md', '.specone/knowledge/apps/proj/integrations.md', '.specone/knowledge/apps/proj/lessons.md', '.specone/knowledge/apps/proj/product.md', '.specone/knowledge/apps/proj/workflow.md', '.specone/knowledge/common/README.md', '.specone/knowledge/common/conventions.md', '.specone/knowledge/common/dependency-policy.md', '.specone/knowledge/common/lessons.md', '.specone/knowledge/common/patterns.md', '.specone/knowledge/common/review-checklist.md', '.specone/knowledge/common/security.md']}\n\n----------------------------------------------------------------------\nRan 117 tests in 51.729s\n\nFAILED (failures=2)\n==== FAILED cli: tests.test_knowledge (exit 1) ====\n..................F....\n======================================================================\nFAIL: test_CLI_KNOWLEDGE_AC01_backticked_relative_path_is_checked (tests.test_knowledge.SourcesAC01Test.test_CLI_KNOWLEDGE_AC01_backticked_relative_path_is_checked)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_knowledge.py\", line 112, in test_CLI_KNOWLEDGE_AC01_backticked_relative_path_is_checked\n    self.assertEqual([i[\"line\"] for i in found], [1])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != [1]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n1\n\n- []\n+ [1]\n?  +\n\n\n----------------------------------------------------------------------\nRan 23 tests in 8.296s\n\nFAILED (failures=1)\nFAILED: 2 of 110 modules failed (110 modules, 3430 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2508312aed877e6cc6c97900b12de5c3e0086090",
+      "dirty": true,
+      "duration_s": 240.343,
+      "started_at": "2026-12-16T17:25:24Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 110 modules, 3431 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2508312aed877e6cc6c97900b12de5c3e0086090",
+      "dirty": true,
+      "duration_s": 268.056,
+      "started_at": "2026-12-16T17:33:04Z",
+      "output_tail": "pproval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 21 warning(s) in 115 spec(s)\n",
+      "move_index": 7,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-16T16:52:42Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-16T16:53:12Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-16T16:58:21Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-16T16:59:12Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-16T16:59:12Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-16T17:29:31Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-16T17:29:41Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "2508312aed877e6cc6c97900b12de5c3e0086090",
+    "at": "2026-12-16T17:29:40Z"
+  }
+}

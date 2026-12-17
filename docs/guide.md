@@ -227,6 +227,7 @@ and `[agents]` `max_context_tokens`; the skills read the rest (`[quick]`
 | `specs_dir` | `"specs/features"` | Where spec folders live |
 | `ignore_apps` | none (not written) | Folders that are not apps, for example `["examples/demo"]`: `specone validate` does not warn `stack_new_app` for them, `specone next` does not suggest adding them and `specone stack detect --write` does not add them to `[[apps]]` |
 | `[knowledge]` `mode`, `common_path`, `file_token_budget` | `common` (or `--knowledge`), `.specone/knowledge/common`, 1500 | Knowledge layout (`common` or `apps`), where common knowledge lives, and the size limit per knowledge file |
+| `[agents]` `stall_hours` | 6 | Hours of inactivity before a build is marked stalled. Use a positive number. |
 | `[agents]` `max_context_tokens`, `max_tool_calls` | 40000, 60 | The context budget per task and the tool-call limit per agent |
 | `[init]` `rule` | on (not written) | Claude Code only: `false` stops `specone init` from writing the rule block in `CLAUDE.md` (or `.claude/CLAUDE.md`) that points feature work to `/specone:spec` and bugs to `/specone:fix` (`/specone-spec`, `/specone-fix` with skill copies) |
 
@@ -252,3 +253,11 @@ review of each pull request.
 Keep it. `specone adopt` gives Spec Kit scenarios and Superpowers plan
 tasks stable AC IDs, and `specone validate --require-tests` shows which
 have no test. See [install.md](install.md#spec-kit-and-superpowers).
+
+## Working across Git worktrees
+
+Use `specone next ID` or `specone status` to see the build folder, branch,
+tool and last activity. A stalled build may still be running. Check with
+the owner before using `specone handoff ID --takeover --by Codex`.
+This records the previous owner in local history and writes a handoff note.
+Warnings allow work to continue. Separate clones do not share this history.

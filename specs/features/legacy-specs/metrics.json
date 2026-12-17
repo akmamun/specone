@@ -56,6 +56,18 @@
       "value": "readability: Glossary",
       "step": null,
       "at": "2026-12-14T10:34:07Z"
+    },
+    {
+      "kind": "question",
+      "value": "Lost state.json fix: how to tell a lost state from a legacy spec, and what next shows for it?",
+      "step": null,
+      "at": "2026-12-16T00:19:10Z"
+    },
+    {
+      "kind": "question",
+      "value": "Approve LEGACY-SPECS-AC04?",
+      "step": null,
+      "at": "2026-12-16T00:22:05Z"
     }
   ],
   "summary": {

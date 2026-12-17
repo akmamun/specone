@@ -12,7 +12,7 @@ acceptance criterion has a test that failed first and passes now.
 what you asked. specone checks it by code, and asks you only when a
 decision is needed.
 
-**Status:** version 0.25.0, see [Versions](#versions).
+**Status:** version 0.26.0, see [Versions](#versions).
 
 ## How it works
 
@@ -59,7 +59,7 @@ You need Python 3.11 or newer and git. specone detects Python, Node
 (JavaScript and TypeScript) and Go projects. In Claude Code, install once:
 
 ```text
-/plugin install specone --marketplace visieai/specone#v0.25.0
+/plugin install specone --marketplace visieai/specone#v0.26.0
 ```
 
 Then, in your project:
@@ -104,9 +104,10 @@ spec's `state.json`, so the evidence stays in the repository.
 </details>
 
 - **Using OpenAI Codex?** Follow the [Codex CLI setup](#openai-codex-cli).
+- **Using GitHub Copilot?** Follow the [Copilot setup](#github-copilot).
 - **Another AI tool or a terminal?** Install specone with
   [uv](https://docs.astral.sh/uv/getting-started/installation/):
-  `uv tool install "git+https://github.com/visieai/specone.git@v0.25.0#subdirectory=plugin/cli"`,
+  `uv tool install "git+https://github.com/visieai/specone.git@v0.26.0#subdirectory=plugin/cli"`,
   then run `specone init --tools <name>` once in the project (other tools
   [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
   Then follow the setup steps init prints (the same as Codex
@@ -136,7 +137,7 @@ the one-page [guide](docs/guide.md).
 2. Install specone with [uv](https://docs.astral.sh/uv/getting-started/installation/):
 
    ```sh
-   uv tool install "git+https://github.com/visieai/specone.git@v0.25.0#subdirectory=plugin/cli"
+   uv tool install "git+https://github.com/visieai/specone.git@v0.26.0#subdirectory=plugin/cli"
    ```
 
 3. In a terminal, run:
@@ -152,8 +153,41 @@ the one-page [guide](docs/guide.md).
    `.specone/knowledge/`, and commit the files init created, including the
    skills in `.agents/skills/`.
 
-5. Start a new Codex session and type `$specone-spec <your idea>`, or choose
+5. Start a new Codex session and ask "Add CSV export for the current report".
+   The project instructions route feature requests to `specone-spec`.
+   Review the summary and approve the criteria before the build starts.
+   If you maintain your own `AGENTS.md`, include the routing instructions
+   from the [project template](plugin/cli/src/specone/templates/AGENTS.md).
+
+   You can also type `$specone-spec <your idea>`, or choose
    `specone-spec` from `/skills`.
+
+### GitHub Copilot
+
+1. Install specone with [uv](https://docs.astral.sh/uv/getting-started/installation/):
+
+   ```sh
+   uv tool install "git+https://github.com/visieai/specone.git@v0.26.0#subdirectory=plugin/cli"
+   ```
+
+2. In a terminal, run:
+
+   ```sh
+   cd your-project
+   specone init --tools copilot
+   ```
+
+3. Follow the setup steps init prints: check the detected app stacks and
+   test commands, resolve any warnings, confirm the stack with
+   `specone stack detect --write --confirmed`, fill the TODO notes in
+   `.specone/knowledge/`, and commit the files init created, including the
+   skills in `.agents/skills/`.
+
+4. Start a new Copilot chat and ask for the `specone-spec` skill, for example:
+   "use the skill specone-spec: users can reset their password by email".
+
+In VS Code, enable `chat.useAgentsMdFile` so Copilot reads the project
+instructions in `AGENTS.md`.
 
 ## Optional settings
 
@@ -275,7 +309,7 @@ It is free, with no paid tier. Setup: [review/README.md](review/README.md).
 
 ## Versions
 
-The latest stable release is v0.25.0, and releases follow semantic
+The latest stable release is v0.26.0, and releases follow semantic
 versioning. The spec format, the CLI and its JSON output, the settings, the
 commands, the review Action and the Spec Kit and Superpowers integration are
 stable: none of them breaks without a notice one release ahead
