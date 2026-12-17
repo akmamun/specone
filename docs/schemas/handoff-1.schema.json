@@ -4,6 +4,18 @@
   "description": "Output of `specone handoff <id> --note <text> --json` (CLI-CONTEXT-AC04).",
   "type": "object",
   "properties": {
+    "claim": {
+      "type": "object",
+      "required": ["folder", "branch", "tool", "at", "stalled", "history"],
+      "properties": {
+        "folder": {"type": "string"},
+        "branch": {"type": "string"},
+        "tool": {"type": "string"},
+        "at": {"type": "string"},
+        "stalled": {"type": "boolean"},
+        "history": {"type": "array", "items": {"type": "object"}}
+      }
+    },
     "schema": {
       "const": "specone.handoff/1"
     },

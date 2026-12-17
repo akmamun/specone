@@ -32,5 +32,5 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing worktree tests (covers: SPEC-CLAIM-AC01, SPEC-CLAIM-AC02, SPEC-CLAIM-AC03, SPEC-CLAIM-AC04; reuse: WorkflowCase (`plugin/cli/tests/test_workflow.py:144`))
-- [ ] 1.2 Implement shared claims, reporting, handoff and contracts (covers: SPEC-CLAIM-AC01, SPEC-CLAIM-AC02, SPEC-CLAIM-AC03, SPEC-CLAIM-AC04; reuse: locked and write_json_atomic at `plugin/cli/src/specone/state.py:591`)
+- [x] 1.1 Write failing worktree tests (covers: SPEC-CLAIM-AC01, SPEC-CLAIM-AC02, SPEC-CLAIM-AC03, SPEC-CLAIM-AC04; reuse: WorkflowCase (`plugin/cli/tests/test_workflow.py:144`))
+- [x] 1.2 Implement shared claims, reporting, handoff and contracts (covers: SPEC-CLAIM-AC01, SPEC-CLAIM-AC02, SPEC-CLAIM-AC03, SPEC-CLAIM-AC04; reuse: locked and write_json_atomic at `plugin/cli/src/specone/state.py:591`)

@@ -122,7 +122,10 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     Returns:
         The `specone.status/1` result (always exit 0).
     """
+    from specone.claims import Claims
+
     rows = status_rows(project)
+    claims = Claims(project)
     table = [("ID", "SPEC STATUS", "STATE", "LANE", "TESTED", "WAITING FOR")]
     table += [
         (
@@ -147,5 +150,9 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             f"(or {skill_ref(project, 'spec')})"
         )
     else:
+        for row in rows:
+            sid = row["id"]
+            if message := claims.describe(sid, row, claims.read(sid)):
+                lines.append(f"{sid}: {message}")
         text = "\n".join(lines)
     return Result(SCHEMA, {"specs": rows}, 0, text)

@@ -1093,6 +1093,17 @@ def move_result(project: Project, spec_id: str, outcome: MoveResult) -> Result:
     }
     if outcome.moved:
         lines = [f"{spec_id}: {outcome.frm} -> {outcome.to}"]
+        if outcome.to in ("planned", "implementing", "done", "cancelled"):
+            from specone.claims import Claims
+
+            claims = Claims(project)
+            claim = claims.record(
+                spec_id,
+                outcome.state["history"][-1]["by"],
+                finish=outcome.to in ("done", "cancelled"),
+            )
+            if message := claims.describe(spec_id, data, claim):
+                lines.append(message)
         lines += [f"forced past: {r.message}" for r in outcome.refusals]
     else:
         lines = [f"refused: {r.message}" for r in outcome.refusals]

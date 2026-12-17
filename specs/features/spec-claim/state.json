@@ -25,7 +25,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "665cf92c352c6d61bdd0dbc964f15f9df8ee4e73",
+      "dirty": false,
+      "duration_s": 151.411,
+      "started_at": "2026-12-17T01:10:07Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_claims (exit 1) ====\nFFFF\n======================================================================\nFAIL: test_active (tests.test_claims.ClaimTests.test_active)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_claims.py\", line 25, in test_active\n    self.assertIn(\"claim\", row)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 'claim' not found in {'id': 'DEMO', 'title': 'A test spec', 'status': 'draft', 'state': 'planned', 'lane': 'full', 'acs': 2, 'tested_acs': 0, 'open_questions': 0, 'tasks_done': 0, 'tasks_total': 2, 'waiting_for': 'none', 'adopted': False}\n\n======================================================================\nFAIL: test_parallel (tests.test_claims.ClaimTests.test_parallel)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_claims.py\", line 46, in test_parallel\n    self.assertIn(\"build_elsewhere\", str(data))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'build_elsewhere' not found in \"{'schema': 'specone.next/1', 'ok': True, 'spec_id': 'DEMO', 'action': 'start build', 'reason': 'the spec is approved and not started', 'command': '/specone:spec DEMO', 'cli_command': 'specone state set DEMO planned --by <name>', 'step': 'plan'}\"\n\n======================================================================\nFAIL: test_stalled (tests.test_claims.ClaimTests.test_stalled)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_claims.py\", line 54, in test_stalled\n    self.assertTrue(path.exists())\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_takeover (tests.test_claims.ClaimTests.test_takeover)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_claims.py\", line 66, in test_takeover\n    self.assertEqual(code, 0, data)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'the following arguments are required: --note'}\n\n----------------------------------------------------------------------\nRan 4 tests in 1.344s\n\nFAILED (failures=4)\nFAILED: 1 of 111 modules failed (111 modules, 3437 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

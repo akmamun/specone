@@ -652,3 +652,18 @@ or `files` entry when one file is to blame.
   `paths` list), `knowledge_mode_invalid` (as for init).
 - Module scan (`init`, `context`): `no_modules` (an app has no modules by its
   layout) and `modules_capped` (only the first modules by path are kept).
+
+## Shared worktree activity
+
+In Git, a successful move to planned or implementing and each executed
+`testrun` record local activity. Use `--by` to identify the tool on a test
+run or takeover. The default is `unknown`. The optional `claim` on move,
+testrun, next, takeover and each status row contains `folder`, `branch`,
+`tool`, UTC time `at`, `stalled` and `history`. Each history entry includes
+the previous folder, branch, tool, last activity and `handed_over_at`.
+After the owner finishes or cancels the build, the active claim disappears.
+
+When another folder or branch owns the build, `warnings` contains
+`{code: "build_elsewhere", message}`. The command keeps its normal exit
+status. Wait or use `specone handoff ID --takeover` with an optional note.
+Missing Git metadata or unavailable storage leaves normal commands usable.
