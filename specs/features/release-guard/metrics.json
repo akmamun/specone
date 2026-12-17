@@ -44,6 +44,12 @@
       "value": "scope: origin/main is not defined for the tag-triggered checkout",
       "step": null,
       "at": "2026-12-08T01:15:55Z"
+    },
+    {
+      "kind": "question",
+      "value": "Approve revised RELEASE-GUARD-AC02 to validate the tag and version first, run both checks independently with read-only permissions, and allow publication only after both succeed? AC01 and AC03 remain unchanged.",
+      "step": null,
+      "at": "2026-12-17T16:42:02Z"
     }
   ],
   "summary": {
