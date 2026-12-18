@@ -993,13 +993,13 @@ class ReleaseWorkflowTest(unittest.TestCase):
                     self.assertEqual(ci_pins.setdefault(name, ref), ref)
         self.assertIn("actions/checkout", ci_pins)
 
-    def test_INSTALL_ANY_TOOL_AC01_ci_runs_on_push_and_pr_to_main(self) -> None:
+    def test_INSTALL_ANY_TOOL_AC01_ci_runs_on_pr_to_main_and_merge_queue(self) -> None:
+        # CI-FAST-AC03: no run on a push to main; the merge queue tests what lands.
         text = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
         yaml_shape(text)
         self.assertRegex(
             text,
-            r"(?m)^on:\n  push:\n    branches: \[main\]\n  pull_request:\n"
-            r"    branches: \[main\]$",
+            r"(?m)^on:\n  pull_request:\n    branches: \[main\]\n  merge_group:$",
         )
         for job in ("check", "mass", "os-tests"):
             with self.subTest(job=job):
