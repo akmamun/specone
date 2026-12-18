@@ -34,7 +34,8 @@ flowchart LR
   Spec --> Approve --> Build --> Ship
 ```
 
-Small changes skip the plan and the spec review.
+The quick lane skips the separate spec review and plan. You still approve
+the criteria. Code review runs in the `verifying` state before verification.
 
 ## What you do
 
@@ -126,18 +127,20 @@ It stops only for:
   attempts, 3 green failures);
 - anything that would install a package, push or touch secrets.
 
-A stopped run resumes with the same command: `/specone:spec <ID>`.
+Resume with `$specone-spec <ID>` in Codex or `/specone:spec <ID>` in Claude Code.
+Use `specone next <ID>` in a terminal to see the current step.
 
-The steps, each done by a **fresh agent** that starts only from
-`specone context <ID>` and returns a short summary:
+The agent reads `specone context <ID>` before building. In the full lane
+it writes the plan first. In both lanes it runs `specone branch <ID>`
+and enters `implementing` before recording the failing tests.
 
 | Step | What happens |
 |---|---|
 | Plan | Tasks, each with "reuse: ..." (an existing helper) or "new pattern: <why>" |
-| Tests | Tests for each AC; `specone testrun --phase red` records them failing |
-| Code | One task at a time until green; a reviewer checks each finished task while the next one starts |
+| Tests | Tests for each AC; `specone testrun <ID> --phase red` records them failing |
+| Code | Implement the change, then run `specone testrun <ID> --phase green` with the same configured test command as red |
 | Review | Two reviewers check the whole diff, one for spec compliance and one for security (in the quick lane, one reviewer checks both) |
-| Verify | The app's `check` command (or tests, lint and type check in parallel) on committed code; every AC traced to a passing test |
+| Verify | Record the app check with `specone testrun <ID> --phase verify --cmd "<check>"` or run the configured test, lint and type checks separately. Then run `specone validate <ID> --require-tests` and compare the change with the spec |
 | Knowledge | New facts and patterns, each citing a real `file:line` (or "nothing new" with a reason) |
 | Done | Change note and PR description; every commit is a Conventional Commit |
 
@@ -145,7 +148,7 @@ In Claude Code, the simple jobs (the spec review and the knowledge step)
 run on the faster model `[models] light` in `.specone/config.toml`
 (default `sonnet`; set it to `inherit` to use your main model everywhere).
 Other AI tools ignore this setting. Reviewers get only
-the knowledge they need (`specone context --role review`).
+the knowledge they need (`specone context <ID> --role review`).
 
 A step that grows long writes a handoff note (`specone handoff`) and a
 new agent continues, so no agent works from a full, stale context.
