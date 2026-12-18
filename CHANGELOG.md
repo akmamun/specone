@@ -9,6 +9,8 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-18
+
 ### Changed
 
 - macOS and Windows CI now run both test suites in parallel by module.
