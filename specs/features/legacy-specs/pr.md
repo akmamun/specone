@@ -22,6 +22,8 @@ fix(LEGACY-SPECS): preserve specs that lost their state
 | red | `make -C ../.. test` | 2 | 2026-12-16T00:23:43Z |
 | green | `make -C ../.. test` | 0 | 2026-12-16T00:55:00Z |
 
+Verify: `make -C ../.. check` passed at e8339e96 (2026-12-18, recorded in `state.json`); spec sync has no mismatches.
+
 ## Review
 
 7 findings: blocker 0, major 1, minor 1, nit 5. Fixed 6, open 1 (nit F7), waived 0, accepted 0. By lens: task 1, security 1, spec-compliance 5. The review of 2026-12-18 (v0.26.1) found nothing new.

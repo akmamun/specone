@@ -32,6 +32,8 @@ Shipped in v0.26.0.
 - red `make -C ../.. test` exited 2 at 2026-12-16T16:59:12Z (157.759s).
 - green `make -C ../.. test` exited 0 at 2026-12-16T17:25:24Z (240.343s).
 
+Verify: `make -C ../.. check` passed at e8339e96 (2026-12-18, recorded in `state.json`); spec sync has no mismatches.
+
 ## Review
 
 One finding: 1 nit (spec-compliance), 0 blocker, 0 major, 0 minor; security

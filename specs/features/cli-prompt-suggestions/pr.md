@@ -19,7 +19,7 @@ fix(CLI-PROMPT-SUGGESTIONS): native prompt-suggestion guidance for Codex and Cop
 | red | `make -C ../.. test` | 2 | 2026-12-16T04:47:29Z |
 | green | `make -C ../.. test` | 0 | 2026-12-16T17:22:57Z |
 
-Verify: see the verify runs recorded in `state.json`; spec sync has no mismatches.
+Verify: `make -C ../.. check` passed at e8339e96 (2026-12-18, recorded in `state.json`); spec sync has no mismatches.
 
 ## Review
 
