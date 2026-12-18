@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-KNOWLEDGE",
-  "state": "implementing",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -21,7 +21,152 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2508312aed877e6cc6c97900b12de5c3e0086090",
+      "dirty": true,
+      "duration_s": 143.109,
+      "started_at": "2026-12-16T17:16:43Z",
+      "output_tail": "from <project>/plugin/cli/bin/specone, outside this project; it works only on this machine (not in clones or CI); add specone as a git submodule or install the plugin, or keep .specone/bin/specone out of git'}, {'code': 'skills_duplicated', 'app': None, 'files': [], 'message': 'cursor also reads .claude/skills/, so with claude in --tools every specone-* skill shows twice there; leave claude or cursor out of --tools'}], 'agents_section': None, 'launcher': {'path': '.specone/bin/specone', 'mode': 'absolute', 'target': '<project>/plugin/cli/bin/specone'}, 'tools': [{'tool': 'claude', 'path': '.claude/skills/specone-done', 'method': 'copy'}, {'tool': 'claude', 'path': '.claude/skills/specone-fix', 'method': 'copy'}, {'tool': 'claude', 'path': '.claude/skills/specone-help', 'method': 'copy'}, {'tool': 'claude', 'path': '.claude/skills/specone-implement', 'method': 'copy'}, {'tool': 'claude', 'path': '.claude/skills/specone-init', 'method': 'copy'}, {'tool': 'claude', 'path': '.claude/skills/specone-plan', 'method': 'copy'}, {'tool': 'claude', 'path': '.claude/skills/specone-review', 'method': 'copy'}, {'tool': 'claude', 'path': '.claude/skills/specone-security', 'method': 'copy'}, {'tool': 'claude', 'path': '.claude/skills/specone-spec', 'method': 'copy'}, {'tool': 'claude', 'path': '.claude/skills/specone-status', 'method': 'copy'}, {'tool': 'claude', 'path': '.claude/skills/specone-verify', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-done', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-fix', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-help', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-implement', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-init', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-plan', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-review', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-security', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-spec', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-status', 'method': 'copy'}, {'tool': 'cursor', 'path': '.agents/skills/specone-verify', 'method': 'copy'}], 'knowledge_templates': ['.specone/knowledge/apps/proj/architecture.md', '.specone/knowledge/apps/proj/domain.md', '.specone/knowledge/apps/proj/integrations.md', '.specone/knowledge/apps/proj/lessons.md', '.specone/knowledge/apps/proj/product.md', '.specone/knowledge/apps/proj/workflow.md', '.specone/knowledge/common/README.md', '.specone/knowledge/common/conventions.md', '.specone/knowledge/common/dependency-policy.md', '.specone/knowledge/common/lessons.md', '.specone/knowledge/common/patterns.md', '.specone/knowledge/common/review-checklist.md', '.specone/knowledge/common/security.md']}\n\n----------------------------------------------------------------------\nRan 117 tests in 22.963s\n\nFAILED (failures=2)\n==== FAILED cli: tests.test_knowledge (exit 1) ====\n..................F....\n======================================================================\nFAIL: test_CLI_KNOWLEDGE_AC01_backticked_relative_path_is_checked (tests.test_knowledge.SourcesAC01Test.test_CLI_KNOWLEDGE_AC01_backticked_relative_path_is_checked)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_knowledge.py\", line 112, in test_CLI_KNOWLEDGE_AC01_backticked_relative_path_is_checked\n    self.assertEqual([i[\"line\"] for i in found], [1])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != [1]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n1\n\n- []\n+ [1]\n?  +\n\n\n----------------------------------------------------------------------\nRan 23 tests in 2.639s\n\nFAILED (failures=1)\nFAILED: 2 of 110 modules failed (110 modules, 3430 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 4,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2508312aed877e6cc6c97900b12de5c3e0086090",
+      "dirty": true,
+      "duration_s": 221.456,
+      "started_at": "2026-12-16T17:19:15Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 110 modules, 3431 tests, 10 workers\n",
+      "move_index": 4,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2508312aed877e6cc6c97900b12de5c3e0086090",
+      "dirty": true,
+      "duration_s": 243.776,
+      "started_at": "2026-12-16T17:26:02Z",
+      "output_tail": "pproval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 21 warning(s) in 115 spec(s)\n",
+      "move_index": 6,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "58b327a94224da160b528f4c10d78c2f0ba6963a",
+      "dirty": true,
+      "duration_s": 151.052,
+      "started_at": "2026-12-18T01:35:00Z",
+      "output_tail": "15Z by akmamun: task reviews not possible: tasks 1.3-5.0 predate the state machine (A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 13 warning(s) in 116 spec(s)\n",
+      "move_index": 6,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "env PYTHONPATH=src python3 -m unittest tests.test_knowledge.SourcesAC01Test",
+      "command_sha256": "5723d1bd17032288bcc1870cd6b469e102291bc77687d1f9ab7255e12e705232",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e8339e96f97caac916887673a5f85d5173ccf150",
+      "dirty": true,
+      "duration_s": 1.493,
+      "started_at": "2026-12-18T11:10:09Z",
+      "output_tail": "..F....\n======================================================================\nFAIL: test_CLI_KNOWLEDGE_AC01_dot_directory_citations (tests.test_knowledge.SourcesAC01Test.test_CLI_KNOWLEDGE_AC01_dot_directory_citations)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_knowledge.py\", line 123, in test_CLI_KNOWLEDGE_AC01_dot_directory_citations\n    self.assertEqual([issue[\"line\"] for issue in self.issues(root)], [2, 3, 4])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != [2, 3, 4]\n\nSecond list contains 3 additional elements.\nFirst extra element 0:\n2\n\n- []\n+ [2, 3, 4]\n\n----------------------------------------------------------------------\nRan 7 tests in 1.223s\n\nFAILED (failures=1)\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "env PYTHONPATH=src python3 -m unittest tests.test_knowledge.SourcesAC01Test",
+      "command_sha256": "5723d1bd17032288bcc1870cd6b469e102291bc77687d1f9ab7255e12e705232",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e8339e96f97caac916887673a5f85d5173ccf150",
+      "dirty": true,
+      "duration_s": 1.404,
+      "started_at": "2026-12-18T11:10:17Z",
+      "output_tail": ".......\n----------------------------------------------------------------------\nRan 7 tests in 1.157s\n\nOK\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e8339e96f97caac916887673a5f85d5173ccf150",
+      "dirty": true,
+      "duration_s": 322.691,
+      "started_at": "2026-12-18T11:10:28Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_knowledge (exit 1) ====\n...................F....\n======================================================================\nFAIL: test_CLI_KNOWLEDGE_AC01_dot_directory_citations (tests.test_knowledge.SourcesAC01Test.test_CLI_KNOWLEDGE_AC01_dot_directory_citations)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_knowledge.py\", line 123, in test_CLI_KNOWLEDGE_AC01_dot_directory_citations\n    self.assertEqual([issue[\"line\"] for issue in self.issues(root)], [2, 3, 4])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != [2, 3, 4]\n\nSecond list contains 3 additional elements.\nFirst extra element 0:\n2\n\n- []\n+ [2, 3, 4]\n\n----------------------------------------------------------------------\nRan 24 tests in 8.093s\n\nFAILED (failures=1)\nFAILED: 1 of 112 modules failed (112 modules, 3443 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e8339e96f97caac916887673a5f85d5173ccf150",
+      "dirty": true,
+      "duration_s": 256.434,
+      "started_at": "2026-12-18T11:15:55Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 112 modules, 3443 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f36d1f180b27a600be6b70abdb752b5efb03638c",
+      "dirty": false,
+      "duration_s": 150.858,
+      "started_at": "2026-12-18T11:20:54Z",
+      "output_tail": "15Z by akmamun: task reviews not possible: tasks 1.3-5.0 predate the state machine (A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 13 warning(s) in 116 spec(s)\n",
+      "move_index": 9,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": "draft",
@@ -58,7 +203,73 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-16T17:24:53Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-16T17:25:27Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-18T11:10:00Z",
+      "by": "specone",
+      "note": "Address F1 under approved AC01",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-18T11:20:18Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-18T11:20:49Z",
+      "by": "specone",
+      "note": "F1 fixed, F2 remains open",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-18T11:23:54Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
-  "branch_base": "32dc1c915e881c55967ea532558a18824f753a8f"
+  "branch_base": "32dc1c915e881c55967ea532558a18824f753a8f",
+  "last_review": {
+    "commit": "f36d1f180b27a600be6b70abdb752b5efb03638c",
+    "at": "2026-12-18T11:20:48Z"
+  },
+  "knowledge": {
+    "at": "2026-12-18T11:23:36Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "Existing citation checks and path confinement apply unchanged after recognizing dot directories.",
+    "move_index": 9
+  }
 }

@@ -9,6 +9,11 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Fixed
+
+- Knowledge validation now reports missing files and out-of-range lines in
+  backticked citations under dot directories such as `.github/` and `.specone/`.
+
 ## [0.26.2] - 2026-12-18
 
 ### Fixed

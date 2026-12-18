@@ -8,20 +8,50 @@ A new session must be able to continue from this file alone. Read
 in [archive/PROGRESS-history-2026-12.md](archive/PROGRESS-history-2026-12.md);
 read it only when you need the reason behind an old choice.
 
-## Current state (2026-12-15)
+## Current state (2026-12-18)
 
-- **Release:** v0.25.0 (2026-12-15, release PR; tag the merge commit on
-  `main`). Owner decision 2026-12-15: CODEX-SPEC-WORKFLOW is folded into
-  v0.25.0; the first v0.25.0 tag and GitHub release are deleted and the tag
-  is re-made on the merge commit that includes it. The ones before it: v0.24.0, v0.23.0 and v0.22.0 (2026-12-14).
+- **Release:** v0.26.2 merged (2026-12-18, #113, merge commit `aa2a98f4`),
+  but its tag and GitHub release are not made yet (the owner pushes the tag;
+  the release workflow runs on it). Latest published: v0.26.1 (2026-12-17,
+  #112, tag on the merge commit `58b327a9`). Before it: v0.26.0
+  (2026-12-17, #111, tag `0e564415`), v0.25.0 (2026-12-15, #109, tag
+  `318e1cc6`), v0.24.0, v0.23.0 and v0.22.0 (2026-12-14).
   Releases are 0.x stable releases (D0053, D0054); no PyPI (D0049); installs
   come from the self-hosted GitHub marketplace only.
 - **Phase:** the stable 0.x line.
+- **v0.26.2 contents:** NEXT-HINT (Codex continues approved builds
+  without resume prompts), Codex guide order, parallel release checks.
+- **v0.26.1 contents:** CODEX-COMMAND-DISCOVERY (Codex chat commands with
+  one `$` prefix; `$specone-help all` for the full CLI inventory).
+- **v0.26.0 contents:** CLI-SHELL-COMPLETION (`completion_guidance`),
+  SPEC-CLAIM (shared build activity across worktrees, `handoff --takeover`,
+  `[agents] stall_hours`), CODEX-SIMPLE, CLI-PROMPT-SUGGESTIONS
+  (`prompt_guidance`), CLI-KNOWLEDGE (`./` citations checked) and the
+  LEGACY-SPECS AC04 fix (specs that lost `state.json` are kept).
 - **v0.25.0 contents:** REQ-WORDING (#104), INIT-NUDGE (#105), STACK-DRIFT
   (#106), STEP-KNOWLEDGE (#107), CODEX-SPEC-WORKFLOW (docs only), and a docs-standards pass (see the
   CHANGELOG).
 - **v0.24.0 contents:** LEGACY-SPECS (#102).
-- **In flight:** nothing.
+- **Release check (2026-12-18):** versions, tags, GitHub releases, install
+  pins, the `dist` branch and the CHANGELOG agree through v0.26.1; CI is
+  green on every release merge. CLI-PROMPT-SUGGESTIONS, CODEX-SIMPLE and
+  LEGACY-SPECS (shipped in v0.26.0 but never closed) are now done on
+  `fix/cli-prompt-suggestions` (re-review, `make check` verify, knowledge,
+  done guard; local commits, owner approved; not pushed). CLI-KNOWLEDGE:
+  review found F1 (major, dot-folder citations unchecked); its fix is on
+  `fix/knowledge-dot-citation` (another session; owner chose that branch).
+- **Local backup:** the old uncommitted 0.26.0 candidate on this branch is
+  in `git stash` ("pre-reset local 0.26.0 candidate 2026-12-18"). Not
+  restored from it: a `test_next_hint.py` change (NEXT-HINT, since shipped
+  in v0.26.2), and init output (`.agents/`, `.claude/`, `.specone/bin/`).
+- **Unreleased (next: v0.26.3):** CLI-KNOWLEDGE fix, owner decision
+  2026-12-18: backticked citations into dot folders (`.github/...`,
+  `.specone/...`) are checked too (AC01, review finding F1).
+- **In flight:** CLI-KNOWLEDGE fix on `fix/knowledge-dot-citation`.
+  Its review raised two minors for that branch: backticked citations with
+  characters outside `[A-Za-z0-9_./-]` or starting with `../` are still
+  skipped (AC01); `knowledge record` without `--json` prints the raw
+  summary unmasked (F2, CWE-532).
 - **Feature freeze:** lifted by the owner on 2026-12-14 for the approved
   feature specs; after v0.25.0, new features only when the owner asks.
 
@@ -53,10 +83,13 @@ read it only when you need the reason behind an old choice.
 
 ## Next (owner decides at a checkpoint)
 
-- Frozen backlog (approved, not built): STACK-DRIFT, SPEC-CLAIM,
-  DONE-LESSON, INIT-NUDGE, REQ-WORDING, STEP-KNOWLEDGE.
-- Open nits: a lost `state.json` hides a spec from `specone next` (only the
-  `legacy` label in `status` remains).
+- Frozen backlog: empty. Of the six approved specs, STACK-DRIFT,
+  INIT-NUDGE, REQ-WORDING and STEP-KNOWLEDGE shipped in v0.25.0, SPEC-CLAIM
+  in v0.26.0; DONE-LESSON is cancelled.
+- The lost-`state.json` nit is fixed (LEGACY-SPECS-AC04, v0.26.0).
+- Open nit: a plain `specone validate --require-tests` reports
+  `untested_ac` errors for the cancelled specs DONE-LESSON and REDACT-PATHS
+  (CI is unaffected: it runs with `--from-state implementing`).
 - Proposals: hint-rate eval (docs/proposals/2026-12-14-hint-eval.md);
   security package updates (major-version flag, transitive dependencies, a CI
   audit recipe), not written yet.

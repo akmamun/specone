@@ -1,7 +1,7 @@
 ---
 id: CLI-PROMPT-SUGGESTIONS
 title: Native prompt-suggestion guidance for Codex and Copilot
-status: draft
+status: active
 owner: akmamun
 app: cli
 code:
@@ -12,7 +12,7 @@ code:
 test: make -C ../.. test
 tests: [plugin/cli/tests/test_init.py]
 depends_on: []
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-18
 ---
 
 # Native prompt-suggestion guidance for Codex and Copilot
@@ -54,3 +54,4 @@ Developers setting up Codex or Copilot want verified native guidance for startin
 ## History
 
 - 2026-12-16: Created.
+- 2026-12-18: Done (full lane); change note changes/2026-12-18-cli-prompt-suggestions.md.

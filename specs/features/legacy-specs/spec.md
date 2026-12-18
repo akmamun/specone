@@ -4,11 +4,11 @@ title: Specs from before the state machine are not shown as waiting work
 status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/context.py, plugin/cli/src/specone/status.py, docs/cli-json.md, docs/schemas/status-1.schema.json]
+code: [plugin/cli/src/specone/context.py, plugin/cli/src/specone/status.py, docs/cli-json.md, docs/schemas/status-1.schema.json, README.md, plugin/cli/src/specone/state.py]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-STATE, NEXT-ONE-STEP, FAST-STATUS]
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-18
 ---
 
 # Specs from before the state machine are not shown as waiting work
@@ -112,3 +112,4 @@ offering them as the next step and labels them clearly.
   unchanged, Glossary.
 - 2026-12-14: Done (full lane); change note changes/2026-12-14-legacy-specs.md.
 - 2026-12-16: Fix: a spec that lost its `state.json` was hidden as legacy (AC04).
+- 2026-12-16: Done (full lane); change note changes/2026-12-16-legacy-specs.md.
