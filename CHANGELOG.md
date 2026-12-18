@@ -9,10 +9,25 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-18
+
+### Changed
+
+- macOS and Windows CI now run both test suites in parallel by module.
+  Jobs that install development tools cache pip downloads. Pull requests
+  and merge queue entries still run CI. Merging to main skips a duplicate run.
+
+### Security
+
+- `knowledge record` masks sensitive values in terminal summaries and reasons
+  using the same rules as the saved record.
+
 ### Fixed
 
 - Knowledge validation now reports missing files and out-of-range lines in
   backticked citations under dot directories such as `.github/` and `.specone/`.
+  It also checks paths with spaces, Unicode and punctuation, and reports
+  parent-directory references as invalid.
 
 ## [0.26.2] - 2026-12-18
 
@@ -1054,7 +1069,11 @@ The first release: an early preview.
 - The launchers find Python 3.11 or newer on stock macOS (where `python3`
   is 3.9), and the project launcher works after a uv or pipx install.
 
-[Unreleased]: https://github.com/visieai/specone/compare/v0.25.0...HEAD
+[Unreleased]: https://github.com/visieai/specone/compare/v0.27.0...HEAD
+[0.27.0]: https://github.com/visieai/specone/compare/v0.26.2...v0.27.0
+[0.26.2]: https://github.com/visieai/specone/compare/v0.26.1...v0.26.2
+[0.26.1]: https://github.com/visieai/specone/compare/v0.26.0...v0.26.1
+[0.26.0]: https://github.com/visieai/specone/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/visieai/specone/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/visieai/specone/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/visieai/specone/compare/v0.22.0...v0.23.0

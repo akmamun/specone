@@ -189,9 +189,9 @@ class RepositoryTest(unittest.TestCase):
         self.assertIn("os: [macos-latest, windows-latest]", job)
         self.assertIn('python-version: "3.11"', job)
         self.assertIn("python -m pip install --require-hashes -r requirements-dev.txt", job)
-        self.assertEqual(job.count("python -m unittest discover -s tests -t ."), 2)
-        self.assertIn("cd plugin/cli && python -m unittest", job)
-        self.assertIn("cd review && python -m unittest", job)
+        # CI-FAST-AC01: both suites run through the parallel runner, not unittest discover.
+        self.assertIn("python scripts/par_tests.py plugin/cli review", job)
+        self.assertNotIn("python -m unittest discover", job)
         self.assertNotIn("continue-on-error", job)
 
 

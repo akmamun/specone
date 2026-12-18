@@ -2,11 +2,20 @@
 
 ## How CI skips slow jobs on a docs-only pull request
 
-- Use: `.github/workflows/ci.yml:88` (each `os-tests` step after checkout has `if: needs.changes.outputs.code == 'true'`; the job has `needs: changes` and no job-level `if:`, so its required check names still report)
+- Use: `.github/workflows/ci.yml:88` (each `os-tests` step after checkout has `if: needs.changes.outputs.code != 'false'`; the job has `needs: changes` and no job-level `if:`, so its required check names still report)
 - Helper: `decide` in `scripts/ci_changes.py` (the `changes` job at `.github/workflows/ci.yml:42` runs it with `fetch-depth: 0` and passes EVENT/BASE/HEAD through `env`, never inline; `code=false` only for a `pull_request` whose `git diff --name-status` paths are all docs (`is_docs`); any other event, a bad SHA or a git error gives `code=true` and one stderr line)
 - Paths: `scripts/ci_changes.py`, `.github/workflows/ci.yml`
 
 <!-- source: scripts/ci_changes.py:74, updated: 2026-12-12 -->
+
+## Parallel OS checks
+
+The macOS and Windows jobs run `python scripts/par_tests.py plugin/cli review`
+from the repository root. The runner sets each suite's working directory
+and import path. Check both job logs for module, test and worker counts.
+Pull requests and merge groups run CI. Tag releases run independent checks.
+
+<!-- source: .github/workflows/ci.yml:107, updated: 2026-12-18 -->
 
 ## How a test loads a repo script
 

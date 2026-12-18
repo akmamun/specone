@@ -122,6 +122,17 @@ class SourcesAC01Test(KnowledgeCase):
         root = self.project({LESSONS: lessons, ".github/workflows/ci.yml": "name: CI\n"})
         self.assertEqual([issue["line"] for issue in self.issues(root)], [2, 3, 4])
 
+    def test_CLI_KNOWLEDGE_AC01_non_ascii_spaces_and_parent_paths(self) -> None:
+        lessons = (
+            "Valid `docs/Café guide.md:1`\n"
+            "Too far `docs/Café guide.md:2`\n"
+            "Missing `src/a+b.py:1`\n"
+            "Outside `../outside.py:1`\n"
+            "Ignore `https://example.org/page:1` and `name`\n"
+        )
+        root = self.project({LESSONS: lessons, "docs/Café guide.md": "text\n"})
+        self.assertEqual([issue["line"] for issue in self.issues(root)], [2, 3, 4])
+
     def test_CLI_KNOWLEDGE_AC01_missing_paths_and_lines_reported(self) -> None:
         lessons = (
             "# Lessons\n\n"
@@ -250,6 +261,25 @@ class RecordAC02Test(KnowledgeCase):
         self.assertNotIn(secret, saved)
         self.assertNotIn("supersecret99", saved)
         self.assertIn("***", saved)
+
+    def test_CLI_KNOWLEDGE_AC02_plain_output_masks_both_fields(self) -> None:
+        root = self.project()
+        for args in (["--summary"], ["--nothing-new", "--reason"]):
+            with self.subTest(args=args):
+                code, out, err = run_cli(
+                    [
+                        "knowledge",
+                        "record",
+                        SPEC,
+                        *args,
+                        "API_KEY=supersecret99",
+                        "--root",
+                        str(root),
+                    ]
+                )
+                self.assertEqual(code, 0, err)
+                self.assertNotIn("supersecret99", out + err)
+                self.assertIn("***", out)
 
     def test_CLI_KNOWLEDGE_AC02_reads_stdin(self) -> None:
         root = self.project()
