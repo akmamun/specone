@@ -8,7 +8,7 @@ code: [.github/workflows/release.yml, scripts/dist.py, CONTRIBUTING.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/test_dist.py]
 depends_on: []
-last_reviewed: 2026-12-08
+last_reviewed: 2026-12-18
 ---
 
 # Release only from main, after the full checks
@@ -50,15 +50,17 @@ and run `make mass` before anything is built or published.
   names the tag and `main`, also when `origin/main` or the tag cannot be
   resolved to a commit
 
-### RELEASE-GUARD-AC02: The workflow checks main first and runs make mass before publishing
+### RELEASE-GUARD-AC02: Run independent checks in parallel before publishing
 
-- **Given** the release workflow `.github/workflows/release.yml`
-- **When** its steps are read in order
-- **Then** the `check-main` step comes right after checkout and the Python
-  setup, before the version check and every build, push and release step,
-  and a
-  `make mass` step comes after `make check` and before `make dist`, the
-  push of `dist` and the GitHub Release
+- **Given** a release tag in `.github/workflows/release.yml`
+- **When** the workflow starts
+- **Then** it checks that the tag is on main after checkout and Python setup,
+  then verifies the version before starting the test jobs
+- **And** `make check` and `make mass PY=python` run as independent jobs on
+  the same tagged commit with read-only access to repository contents
+- **And** only the publishing job may write repository contents. It runs
+  `make dist`, pushes `dist` and creates the GitHub Release only when both
+  jobs succeed. Failure, cancellation or a skipped check blocks publication.
 
 ### RELEASE-GUARD-AC03: The release rules say to tag main
 
@@ -108,3 +110,5 @@ and run `make mass` before anything is built or published.
   folder has no Makefile; the first red run could not start); AC03 no
   longer names a section, since the release rules are under another one.
 - 2026-12-08: Done (full lane); change note changes/2026-12-08-release-guard.md.
+- 2026-12-17: Proposed parallel release checks with publication gated on both results.
+- 2026-12-18: Done (full lane); change note changes/2026-12-18-release-guard.md.
