@@ -8,7 +8,7 @@ code: [plugin/skills/, docs/proposals/2026-12-14-hint-eval.md, plugin/cli/src/sp
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [NEXT-ONE-STEP, INIT-SUGGEST]
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-18
 ---
 
 # The Next line is the exact text to type
@@ -78,3 +78,4 @@ exact, unconditional text to type.
   Claude Code, line taken from `specone next`, Glossary.
 - 2026-12-14: Done (full lane); change note changes/2026-12-14-next-hint.md.
 - 2026-12-18: Proposed distinguishing progress updates from handoffs after approval.
+- 2026-12-18: Done (full lane); change note changes/2026-12-18-next-hint.md.
