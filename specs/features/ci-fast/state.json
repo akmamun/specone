@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-FAST",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -117,6 +117,24 @@
       "at": "2026-12-18T16:37:40Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-18T16:53:31Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-18T16:54:10Z",
+      "by": "specone",
+      "note": "Workflow, tests, permissions and trigger changes reviewed",
       "rework": false,
       "forced": false
     }
