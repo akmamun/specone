@@ -9,6 +9,8 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.26.2] - 2026-12-18
+
 ### Fixed
 
 - Codex continues approved builds without suggesting a resume command during
