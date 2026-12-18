@@ -1,13 +1,13 @@
 ---
 id: CODEX-SIMPLE
 title: Start a feature in Codex with plain language
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: []
 tests: []
 depends_on: []
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-18
 ---
 
 # Start a feature in Codex with plain language
@@ -72,3 +72,4 @@ None.
 ## History
 
 - 2026-12-16: Created.
+- 2026-12-18: Done (full lane); change note changes/2026-12-18-codex-simple.md.

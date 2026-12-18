@@ -32,5 +32,5 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for CLI-PROMPT-SUGGESTIONS-AC01 (covers: CLI-PROMPT-SUGGESTIONS-AC01)
-- [ ] 1.2 Add selected-tool guidance to text and JSON, schema, and docs (covers: CLI-PROMPT-SUGGESTIONS-AC01; reuse: `_report` (`plugin/cli/src/specone/init.py:1375`))
+- [x] 1.1 Write failing tests for CLI-PROMPT-SUGGESTIONS-AC01 (covers: CLI-PROMPT-SUGGESTIONS-AC01)
+- [x] 1.2 Add selected-tool guidance to text and JSON, schema, and docs (covers: CLI-PROMPT-SUGGESTIONS-AC01; reuse: `_report` (`plugin/cli/src/specone/init.py:1375`))
