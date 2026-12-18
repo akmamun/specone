@@ -112,6 +112,16 @@ class SourcesAC01Test(KnowledgeCase):
         self.assertEqual([i["line"] for i in found], [1])
         self.assertIn("./src/missing.py:1", " ".join(i["message"] for i in found))
 
+    def test_CLI_KNOWLEDGE_AC01_dot_directory_citations(self) -> None:
+        lessons = (
+            "- Valid `.github/workflows/ci.yml:1`\n"
+            "- Missing `.specone/missing.md:1`\n"
+            "- Too far `.github/workflows/ci.yml:2`\n"
+            "- Relative `./.github/workflows/ci.yml:3`\n"
+        )
+        root = self.project({LESSONS: lessons, ".github/workflows/ci.yml": "name: CI\n"})
+        self.assertEqual([issue["line"] for issue in self.issues(root)], [2, 3, 4])
+
     def test_CLI_KNOWLEDGE_AC01_missing_paths_and_lines_reported(self) -> None:
         lessons = (
             "# Lessons\n\n"
