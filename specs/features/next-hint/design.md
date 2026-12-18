@@ -45,4 +45,4 @@ None.
 - [x] 1.2 Edit the 6 plugin SKILL.md closing rules, then run `make skills` (covers: NEXT-HINT-AC01; reuse: write_skills (scripts/dist.py:575))
 
 - [x] 2.1 Reproduce the unconditional resume hint across all six skills and their generated copies (covers: NEXT-HINT-AC01; reuse: skill_texts (plugin/cli/tests/test_human_next_step.py:17))
-- [ ] 2.2 Scope the command rule to handoffs, continue active builds, and regenerate portable skills (covers: NEXT-HINT-AC01; reuse: write_skills (scripts/dist.py:575))
+- [x] 2.2 Scope the command rule to handoffs, continue active builds, and regenerate portable skills (covers: NEXT-HINT-AC01; reuse: write_skills (scripts/dist.py:575))

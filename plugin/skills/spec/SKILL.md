@@ -102,6 +102,13 @@ written here:
 
 ## Build
 
+In Codex, check the current spec state. After recorded approval, continue
+automatically through verification and completion in the selected lane.
+While a step can run, do not enter **Finish** or print a resume command.
+Run the step yourself and do not offer to run it. Keep all gates:
+changed criteria require fresh approval. When blocked, ask the blocking
+question. For a paused run, resume with the same spec ID.
+
 Run the steps of the spec's lane in order, in one go. Keep only each
 step's short result; all real progress lives in files.
 
@@ -227,17 +234,20 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 ## Tell the human the next step
 
-Show one next step, taken from `specone next`. For an agent step (such as
+During active Codex work, progress updates have no `Next:` line or command.
+Show a resume command only when a stopped run needs resuming. For a handoff,
+show one next step from `specone next`. For an agent step (such as
 starting a feature), show its `command` (the skill, such as
 `/specone:spec <idea>`); show the exact `cli_command` from `specone next`
 only for a human-only step, in Claude Code prefixed with `!`, never your own
 full CLI path. Write that path out in full only in the commands you run
 yourself. Write a shown command whole, on one line, in a code span, with
 `! ` (a space after `!`) in Claude Code; never cut it or break the line.
-Always end every reply with exactly one `Next:` line as the last line:
+Only for a command handoff, end every reply with exactly one `Next:` line
+as the last line:
 `Next: <text>`, the step `specone next` gives, where `<text>` is exactly
-what the user types: a `/specone:<name>` command for an agent step; for a
-human step, the `cli_command` from `specone next`, written `! <cli_command>`
+what the user types: a `/specone:<name>` command for an agent step (one `$` prefix in Codex);
+for a human step, the `cli_command` from `specone next`, written `! <cli_command>`
 in Claude Code and the bare `cli_command` elsewhere. Use no condition word
 ("if", "first", "after") and nothing else on the line. Write a step the user
 takes first, such as reading the ACs, above that line.
