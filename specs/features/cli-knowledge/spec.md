@@ -1,13 +1,13 @@
 ---
 id: CLI-KNOWLEDGE
 title: Knowledge: real sources, the knowledge step and patterns
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/knowledge.py]
 tests: [plugin/cli/tests/test_knowledge.py]
 depends_on: [CLI-STATE, CLI-VALIDATE, CLI-CONTEXT, CLI-INIT]
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-18
 ---
 
 # Knowledge: real sources, the knowledge step and patterns
@@ -81,3 +81,4 @@ Agents must not invent facts, and the same problem must get the same solution (o
 - 2026-12-02: ACs approved by the product owner (akmamun): "approve CLI-KNOWLEDGE and accept follow-up recommendations".
 - 2026-12-13: Amended by FIX-BATCH: for specs in `done` or `cancelled`, a
   missing `reuse:` citation is the warning `plan_source_stale`.
+- 2026-12-18: Done (full lane). See changes/2026-12-18-cli-knowledge.md.
