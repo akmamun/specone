@@ -1,0 +1,62 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "CI-FAST",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC03 removes the push trigger but CI-HYGIENE's constraint says no change to CI triggers; spec claims CI-HYGIENE unchanged",
+      "step": null,
+      "at": "2026-12-18T16:34:37Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: amending frozen CLI-WINDOWS-AC03 lacks the History-line precedent and the spec file in code:",
+      "step": null,
+      "at": "2026-12-18T16:34:37Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 only reads YAML; nothing proves the OS jobs pass under the strict runner; Windows warning fixes unbounded",
+      "step": null,
+      "at": "2026-12-18T16:34:38Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC02 asks cache: pip on changes and mass jobs, which install nothing",
+      "step": null,
+      "at": "2026-12-18T16:34:38Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: cache failure case and --require-hashes with a cache are not stated",
+      "step": null,
+      "at": "2026-12-18T16:34:38Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: without push trigger, a commit landing outside the merge queue is untested; precondition unstated",
+      "step": null,
+      "at": "2026-12-18T16:34:38Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: README CI badge uses ?branch=main and goes stale without push runs",
+      "step": null,
+      "at": "2026-12-18T16:34:38Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: \"Faster\" has no target or recorded measurement",
+      "step": null,
+      "at": "2026-12-18T16:34:38Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: glossary lacks os-tests, parallel runner, pip cache; one Purpose sentence over 25 words",
+      "step": null,
+      "at": "2026-12-18T16:34:38Z"
+    }
+  ],
+  "summary": null
+}
