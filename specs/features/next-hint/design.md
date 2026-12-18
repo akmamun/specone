@@ -6,7 +6,7 @@ None.
 
 ## Approach
 
-AC01: in the 6 user skills, change the closing rule to: the last line is `Next: <text>`, where `<text>` is exactly what the user types: `/specone:<name>` for an agent step (`specone-<name>` in portable copies, rendered by `make skills`), or for a human step the `cli_command` from `specone next`, written `! <cli_command>` in Claude Code and bare elsewhere. No 'if'/'first'/'after', nothing else on the line, earlier steps go above it. Keep the phrase 'exactly one `Next:` line' (test_next_one_step.py:49). Help's line 1 stays as it is (frozen, SKILL-HELP-AC01). Then run `make skills`.
+AC01: distinguish active Codex work from command handoffs. Continue active runs automatically, ask at gates and show a resume command only for a stopped run. For command handoffs, the last line is `Next: <text>`, where `<text>` is exactly what the user types: `/specone:<name>` for an agent step (`specone-<name>` in portable copies, rendered by `make skills`), or for a human step the `cli_command` from `specone next`, written `! <cli_command>` in Claude Code and bare elsewhere. No 'if'/'first'/'after', nothing else on the line, earlier steps go above it. Keep the phrase 'exactly one `Next:` line' (test_next_one_step.py:49). Help's line 1 stays as it is (frozen, SKILL-HELP-AC01). Then run `make skills`.
 AC02: dropped by the owner (headless Claude Code sends no hint; see the spec's History).
 Rejected: a CLI `next-hint` command (no AC needs it).
 
@@ -43,3 +43,6 @@ None.
 
 - [x] 1.1 Write failing tests: every copy in `skill_texts()` has the exact-text closing rule, the condition words are forbidden, and an earlier step goes above the line (covers: NEXT-HINT-AC01; reuse: skill_texts (plugin/cli/tests/test_human_next_step.py:17))
 - [x] 1.2 Edit the 6 plugin SKILL.md closing rules, then run `make skills` (covers: NEXT-HINT-AC01; reuse: write_skills (scripts/dist.py:575))
+
+- [x] 2.1 Reproduce the unconditional resume hint across all six skills and their generated copies (covers: NEXT-HINT-AC01; reuse: skill_texts (plugin/cli/tests/test_human_next_step.py:17))
+- [x] 2.2 Scope the command rule to handoffs, continue active builds, and regenerate portable skills (covers: NEXT-HINT-AC01; reuse: write_skills (scripts/dist.py:575))

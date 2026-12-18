@@ -18,11 +18,11 @@ def closing_rule(text: str) -> str:
     return ""
 
 
-CLOSING_START = "Always end every reply"
+CLOSING_START = "end every reply"
 
 
 def closing_sentence(paragraph: str) -> str:
-    """The sentence of `paragraph` starting "Always end every reply" ('' when missing).
+    """The closing rule starting at "end every reply" ('' when missing).
 
     The sentence ends at the first period outside a code span that is followed by
     a space or the end of the paragraph.
@@ -49,6 +49,33 @@ class NextHintTest(unittest.TestCase):
         for name, rule in out.items():
             self.assertTrue(rule, f"{name}: no closing `Next:` rule paragraph")
         return out
+
+    def test_NEXT_HINT_AC01_active_build_is_not_a_handoff(self) -> None:
+        # covers: NEXT-HINT-AC01
+        for name, rule in self.rules().items():
+            with self.subTest(skill=name):
+                self.assertNotIn("Always end every reply", rule)
+                self.assertIn("Only for a command handoff", rule)
+                self.assertIn("no `Next:` line", rule)
+                self.assertIn("one `$` prefix in Codex", rule)
+                self.assertIn("only when a stopped run needs resuming", rule)
+
+    def test_NEXT_HINT_AC01_approved_runs_continue_until_a_real_stop(self) -> None:
+        texts = skill_texts()
+        for tool in ("plugin", "portable"):
+            for skill in ("spec", "fix"):
+                name = f"{tool}/{skill}"
+                with self.subTest(skill=name):
+                    text = " ".join(texts[name].split())
+                    self.assertIn("After recorded approval, continue automatically", text)
+                    self.assertIn("changed criteria require fresh approval", text)
+                    self.assertIn("ask the blocking question", text)
+                    self.assertIn("same spec ID", text)
+                    # Finish is shared with idle command handoffs (PLUGIN-BASE).
+                    before_finish = text.split("## Finish")[0]
+                    self.assertIn("do not enter **Finish**", before_finish)
+                    self.assertIn("do not offer to run it", before_finish)
+                    self.assertIn("through verification and completion", before_finish)
 
     def test_NEXT_HINT_AC01_last_line_is_next_text(self) -> None:
         # NEXT-HINT-AC01: the last line is `Next: <text>`.

@@ -44,41 +44,45 @@
       "value": "Spec sync: the closing rule does not say the agent step's command comes from specone next (AC01: the step specone next gives). Change code or spec?",
       "step": "verify",
       "at": "2026-12-13T19:23:53Z"
+    },
+    {
+      "kind": "question",
+      "value": "Approve NEXT-HINT-AC01? After recorded approval, Codex continues active builds without resume prompts. Preserve approval and blocker gates and show a resume command only when resumption is needed.",
+      "step": null,
+      "at": "2026-12-18T00:53:20Z"
     }
   ],
   "summary": {
-    "recorded_at": "2026-12-14T00:15:51Z",
-    "questions": 2,
+    "recorded_at": "2026-12-18T01:07:17Z",
+    "questions": 3,
     "spec_findings": 5,
     "tokens": null,
     "findings": {
       "by_severity": {
         "blocker": 0,
-        "major": 1,
-        "minor": 1,
-        "nit": 2
+        "major": 0,
+        "minor": 0,
+        "nit": 0
       },
-      "by_lens": {
-        "security": 1,
-        "spec-compliance": 3
-      },
+      "by_lens": {},
       "by_status": {
         "open": 0,
-        "fixed": 4,
+        "fixed": 0,
         "waived": 0,
         "accepted": 0
       }
     },
-    "rework_loops": 5,
+    "rework_loops": 6,
     "forced_moves": 0,
     "seconds_per_state": {
       "draft": 14.0,
-      "spec_review": 850.0,
-      "approved": 134035.0,
+      "spec_review": 973.0,
+      "approved": 134066.0,
       "planned": 12.0,
-      "implementing": 2000.0,
-      "reviewing": 265.0,
-      "verifying": 18128.0
+      "implementing": 2506.0,
+      "reviewing": 274.0,
+      "verifying": 18396.0,
+      "done": 347813.0
     },
     "acs": 1,
     "tested_acs": 1,
@@ -86,7 +90,7 @@
     "lane": "full",
     "tokens_by_step": null,
     "agent_runs": null,
-    "build_seconds": 19304.0,
+    "build_seconds": 546.0,
     "verify_rounds_total": 1
   }
 }

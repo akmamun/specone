@@ -8,7 +8,7 @@ code: [plugin/skills/, docs/proposals/2026-12-14-hint-eval.md, plugin/cli/src/sp
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [NEXT-ONE-STEP, INIT-SUGGEST]
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-18
 ---
 
 # The Next line is the exact text to type
@@ -24,7 +24,7 @@ exact, unconditional text to type.
 
 ## Requirements
 
-- When a skill ends a reply, the system shall end it with one `Next:` line that
+- When a skill hands control to the user, the system shall end it with one `Next:` line that
   holds only the exact text the user types next.
 
 ## Glossary
@@ -37,15 +37,22 @@ exact, unconditional text to type.
 
 ## Acceptance criteria
 
-### NEXT-HINT-AC01: The Next line is exact and unconditional
+### NEXT-HINT-AC01: Show a command only when control returns to the user
 
 - **Given** the user-facing skills and their portable copies
-- **When** a reply ends
+- **When** a skill reports progress or hands control back to the user
 - **Then** each skill tells the agent, building on NEXT-ONE-STEP-AC03:
-  - the last line is `Next: <text>`, the step `specone next` gives;
+  - during an active Codex spec or fix run, progress updates have no
+    `Next:` or resume command. After recorded approval, continue the selected
+    lane automatically through verification and completion;
+  - keep human approval, changed-criteria review and blocker gates. Ask for
+    the required decision when blocked. Show the resume command for the same
+    ID only when the run has stopped and resuming is the next action;
+  - when handing back a command, the last line is `Next: <text>`, the step
+    `specone next` gives;
   - `<text>` is exactly what the user types: the skill command for an agent
     step (`/specone:<name> ...` in the plugin, `specone-<name> ...` in
-    portable copies, INSTALL-ANY-TOOL-AC06) or the human command (`! <command>`
+    portable copies, with one `$` prefix in Codex chat) or the human command (`! <command>`
     in Claude Code, the bare command elsewhere);
   - no condition word ("if", "first", "after") and nothing else on the line;
   - any step the user takes first (such as reading the ACs) goes above that
@@ -70,3 +77,5 @@ exact, unconditional text to type.
 - 2026-12-14: Spec review applied: portable command form, human step outside
   Claude Code, line taken from `specone next`, Glossary.
 - 2026-12-14: Done (full lane); change note changes/2026-12-14-next-hint.md.
+- 2026-12-18: Proposed distinguishing progress updates from handoffs after approval.
+- 2026-12-18: Done (full lane); change note changes/2026-12-18-next-hint.md.

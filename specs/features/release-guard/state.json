@@ -5,11 +5,11 @@
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-08T01:39:50Z",
-    "hash": "ca1ca1e1be76748137cd92abd2076d971dd4f2ed9689814ab5f5b1d147691a37",
+    "at": "2026-12-17T17:14:52Z",
+    "hash": "aa338e2c324a37544353a993e70c979bc50c970c4e43134fe22d5654bc02dcc7",
     "ac_hashes": {
       "RELEASE-GUARD-AC01": "7a7618e14fd3c772d581061c083bdb68b8ec06a01b7da8dd7bae7aa76da72a18",
-      "RELEASE-GUARD-AC02": "b49a344e545ee9ba7d2e6e42cd0ba162fabcdb72f27e9be430d854edfcd3d967",
+      "RELEASE-GUARD-AC02": "e8137632077bd2a695af7cab4126fa015a45d90ff37be9c3caecfe3b763a7645",
       "RELEASE-GUARD-AC03": "23bcfa9b4f482703743571a5c35cc196ec3e5217979396a4f624833610f16707"
     },
     "test_hash": "844753abe89649b35cfaad901410eb57d2edd3fc86e35cb8fe9885b27296f50e",
@@ -98,6 +98,54 @@
       "started_at": "2026-12-08T01:57:03Z",
       "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -m unittest discover -s tests -t . -q\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py:1029: ResourceWarning: unclosed file <_io.BufferedReader name=4>\n  del self._target, self._args, self._kwargs\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n----------------------------------------------------------------------\nRan 1602 tests in 268.194s\n\nOK (skipped=3)\ncd review && PYTHONPATH=src python3 -m unittest discover -s tests -t . -q\nspecone-review: blocker spec-drift CALC-AC01: CALC-AC01 was approved on the base branch and changed in this pull request without re-approval. Re-approve it with `specone approve` or undo the change. [spec-drift/0d2fae]\nspecone-review: 1 finding(s) at or above fail-on blocker\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 302: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 302: \"Error - Redirection to url 'file:///etc/passwd' is not allowed\">\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 403: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <_Response at 4396840016 whose fp = <tests.support.fork_case.CountingBytes object at 0x1078316c0>>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 307: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 308: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 403: 'Forbidden'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n----------------------------------------------------------------------\nRan 981 tests in 67.339s\n\nOK\n",
       "move_index": 11,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d1cbfd4041bed98ad3035f955c222e1ffdcd3872",
+      "dirty": true,
+      "duration_s": 120.509,
+      "started_at": "2026-12-17T17:15:38Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_dist (exit 1) ====\n..........................F................\n======================================================================\nFAIL: test_RELEASE_GUARD_AC02_parallel_checks_gate_publication (tests.test_dist.ReleaseGuardTest.test_RELEASE_GUARD_AC02_parallel_checks_gate_publication)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist.py\", line 1155, in test_RELEASE_GUARD_AC02_parallel_checks_gate_publication\n    self.assertEqual(set(jobs), {\"preflight\", \"check\", \"mass\", \"publish\"})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the first set but not the second:\n'release'\nItems in the second set but not the first:\n'publish'\n'mass'\n'check'\n'preflight'\n\n----------------------------------------------------------------------\nRan 43 tests in 39.093s\n\nFAILED (failures=1)\nFAILED: 1 of 112 modules failed (112 modules, 3440 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 17,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "68f9d4ff52f28d7d430502b61cd6b91ec1ecad5b",
+      "dirty": false,
+      "duration_s": 130.264,
+      "started_at": "2026-12-18T00:41:38Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 112 modules, 3440 tests, 10 workers\n",
+      "move_index": 17,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "68f9d4ff52f28d7d430502b61cd6b91ec1ecad5b",
+      "dirty": false,
+      "duration_s": 148.917,
+      "started_at": "2026-12-18T00:44:16Z",
+      "output_tail": " merging.\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/release-guard/spec.md:36: warning requirement_form: requirement not in the standard form: - When asked to check a tag whose commit is not on `main`, the release\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 14 warning(s) in 116 spec(s)\n",
+      "move_index": 19,
       "collection_error": false
     }
   ],
@@ -209,23 +257,96 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-17T16:41:50Z",
+      "by": "specone",
+      "note": "reopened",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-17T16:42:01Z",
+      "by": "specone",
+      "note": "parallel release checks",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-17T17:14:52Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-17T17:15:12Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-17T17:15:18Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-18T00:43:54Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-18T00:44:11Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-18T00:47:14Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
     "RELEASE-GUARD-AC01": "7a7618e14fd3c772d581061c083bdb68b8ec06a01b7da8dd7bae7aa76da72a18",
     "RELEASE-GUARD-AC02": "b49a344e545ee9ba7d2e6e42cd0ba162fabcdb72f27e9be430d854edfcd3d967",
-    "RELEASE-GUARD-AC03": "982fc6b44c5b2dc7bdee3a58ced2b3c5b43e547c2fd4273caa97e0e96c3049a3"
+    "RELEASE-GUARD-AC03": "23bcfa9b4f482703743571a5c35cc196ec3e5217979396a4f624833610f16707"
   },
   "last_review": {
-    "commit": "252a8f377441dd48f2ce62c15e3e951ee8397164",
-    "at": "2026-12-08T01:56:48Z"
+    "commit": "68f9d4ff52f28d7d430502b61cd6b91ec1ecad5b",
+    "at": "2026-12-18T00:44:10Z"
   },
   "knowledge": {
-    "at": "2026-12-08T02:03:19Z",
+    "at": "2026-12-18T00:47:13Z",
     "by": "specone",
-    "summary": "patterns.md: release workflow checks the tag is on main first (scripts/dist.py check-main) and runs make mass before publishing",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 11
-  }
+    "summary": null,
+    "nothing_new": true,
+    "reason": "The release uses the existing CI jobs, pinned actions and GitHub job dependencies. The updated spec and workflow describe the release-specific order.",
+    "move_index": 19
+  },
+  "branch_base": "58b327a94224da160b528f4c10d78c2f0ba6963a"
 }

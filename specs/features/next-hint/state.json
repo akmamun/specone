@@ -5,10 +5,10 @@
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-13T18:50:13Z",
-    "hash": "f3eb810505ad7f7a0a910b161cb4ef160c16912cbd4a851290bb858ea73f2314",
+    "at": "2026-12-18T00:55:22Z",
+    "hash": "8928783554607d2913c1757bcc0ee47ac89818138b11fee1d5e0f15425379ac5",
     "ac_hashes": {
-      "NEXT-HINT-AC01": "f3eb810505ad7f7a0a910b161cb4ef160c16912cbd4a851290bb858ea73f2314"
+      "NEXT-HINT-AC01": "8928783554607d2913c1757bcc0ee47ac89818138b11fee1d5e0f15425379ac5"
     },
     "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
     "test_field_hashes": {
@@ -262,6 +262,70 @@
       "output_tail": " was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/init-nudge/spec.md:34: warning untested_ac: INIT-NUDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC01.\nspecs/features/init-nudge/spec.md:46: warning untested_ac: INIT-NUDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC02.\nspecs/features/init-nudge/spec.md:53: warning untested_ac: INIT-NUDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains INIT-NUDGE-AC03.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/req-wording/spec.md:31: warning untested_ac: REQ-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REQ-WORDING-AC01.\nspecs/features/req-wording/spec.md:40: warning untested_ac: REQ-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REQ-WORDING-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/stack-drift/spec.md:37: warning untested_ac: STACK-DRIFT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC01.\nspecs/features/stack-drift/spec.md:47: warning untested_ac: STACK-DRIFT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC02.\nspecs/features/stack-drift/spec.md:55: warning untested_ac: STACK-DRIFT-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC03.\nspecs/features/step-knowledge/spec.md:32: warning untested_ac: STEP-KNOWLEDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC01.\nspecs/features/step-knowledge/spec.md:41: warning untested_ac: STEP-KNOWLEDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC02.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 28 warning(s) in 109 spec(s)\n",
       "move_index": 21,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c7beb9043b40ebc59d2dfd2fde9b3c334475f820",
+      "dirty": true,
+      "duration_s": 135.939,
+      "started_at": "2026-12-18T00:56:07Z",
+      "output_tail": "again. At most 3 red attempts in total; then show the last output tail and ask. - A run that counts: commit the test on the feature branch with the message `test(<ID>): failing test for <ID>-ACnn` and the trailer `Task: <n>` (`quick` in the quick lane, the test task number in the full lane). In the full lane, check off that test task (`- [ ]` to `- [x]`) in `design.md`. - specone exits 1 with `run.exit_code` 0 (the tests passed on the current code): say \"Bug not reproduced\", show what the test checks, and ask for exact steps or input (Suggested: the input the test used), and name the evidence that would reproduce it: the exact request or input, the logs from when it happened, the data involved, with secrets and personal data removed, and the version or commit that ran. Change no code. With new steps, change the test and run red again. If the user has none, run `specone state set <ID> blocked --by specone --question \"Bug not reproduced: exact steps or input?\" --json` and go to Finish. 8. **Finish the build.** Say one line: `red recorded: <ID>-ACnn, lane <lane>, command <the red command>`. Then load `specone:spec` with the Skill tool (in other tools `specone-spec`) and run its **Build** section for the spec, as `specone-spec <ID>` would, but skip its Finish; fix\\'s Finish is the last message. It resumes from `implementing` with the recorded red run: green with the same command, review, verify, knowledge and done. Pass `type: fix` to the done step: the change note has the line `- Type: fix` and names the fix AC as `<ID>-ACnn`. The `fix:` note in the state history keeps the type when the run resumes in another session. ## Blocked and handoff Agents run inside the build steps, and the **Build** section of `specone:spec` handles their `blocked` and `handoff` results. The fix stops only for the reasons in the **When to stop and ask** list of `specone:spec`. If the user cannot answer a question now, run `specone state set <ID> blocked --by specone --question - --json` (stdin: <text>) and go to Finish. Every move out of `blocked` passes the user\\'s answer as `--note`. ## Tell the human the next step Show one next step, taken from `specone next`. For an agent step (such as starting a feature), show its `command` (the skill, such as `specone-spec <idea>`); show the exact `cli_command` from `specone next` only for a human-only step, in Claude Code prefixed with `!`, never your own full CLI path. Write that path out in full only in the commands you run yourself. Write a shown command whole, on one line, in a code span, with `! ` (a space after `!`) in Claude Code; never cut it or break the line. Always end every reply with exactly one `Next:` line as the last line: `Next: <text>`, the step `specone next` gives, where `<text>` is exactly what the user types: a `specone-<name>` command for an agent step; for a human step, the `cli_command` from `specone next`, written `! <cli_command>` in Claude Code and the bare `cli_command` elsewhere. Use no condition word (\"if\", \"first\", \"after\") and nothing else on the line. Write a step the user takes first, such as reading the ACs, above that line. ## Without subagents or hooks Write the test, record the red run, then write the fix yourself, in that order: never edit a non-test file before the red run is recorded. Run reviews inline. Everything else is the same. ## Finish Run `specone next --json`. End with exactly one next step: its reason and its command. Offer to run it. Never make up a different step. Once the run has a spec (the one picked, or the one `specone new` made), run `specone next <ID> --json` instead, so another spec that waits cannot take the step. Before that, or when that result has no `command` (the spec is `done`), use `specone next --json`. Copy the command word for word.'\n\n----------------------------------------------------------------------\nRan 8 tests in 0.052s\n\nFAILED (failures=16)\nFAILED: 1 of 112 modules failed (112 modules, 3442 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 27,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "f3abeb1924f61e25afc76784049c61f51a27ca91",
+      "dirty": false,
+      "duration_s": 135.353,
+      "started_at": "2026-12-18T00:58:44Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_skill_trim (exit 1) ====\n.....F\n======================================================================\nFAIL: test_skill_trim_ac01_route_is_20_percent_smaller_than_v019 (tests.test_skill_trim.RouteSize.test_skill_trim_ac01_route_is_20_percent_smaller_than_v019)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_trim.py\", line 34, in test_skill_trim_ac01_route_is_20_percent_smaller_than_v019\n    self.assertLessEqual(route_bytes(), V019_BYTES * 0.8)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 54127 not less than or equal to 53531.200000000004\n\n----------------------------------------------------------------------\nRan 6 tests in 0.038s\n\nFAILED (failures=1)\nFAILED: 1 of 112 modules failed (112 modules, 3442 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 27,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "abe6baa8ddf0169a070f13dc8094306921c5b350",
+      "dirty": false,
+      "duration_s": 125.954,
+      "started_at": "2026-12-18T01:02:05Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 112 modules, 3442 tests, 10 workers\n",
+      "move_index": 27,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "abe6baa8ddf0169a070f13dc8094306921c5b350",
+      "dirty": false,
+      "duration_s": 154.943,
+      "started_at": "2026-12-18T01:04:28Z",
+      "output_tail": "15Z by akmamun: task reviews not possible: tasks 1.3-5.0 predate the state machine (A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 13 warning(s) in 116 spec(s)\n",
+      "move_index": 29,
+      "collection_error": false
     }
   ],
   "history": [
@@ -465,23 +529,94 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-18T00:53:19Z",
+      "by": "specone",
+      "note": "fix: prevent resume prompts during active Codex builds",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-18T00:53:19Z",
+      "by": "specone",
+      "note": "fix: AC ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-18T00:55:22Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-18T00:55:53Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-18T00:55:53Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-18T01:04:19Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-18T01:04:28Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-18T01:07:18Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
-  "branch_base": "b1e9d9069577c8fbdef684a191dbe0ddd3babd7d",
+  "branch_base": "58b327a94224da160b528f4c10d78c2f0ba6963a",
   "previous_ac_hashes": {
-    "NEXT-HINT-AC01": "34cef3ce7911d219ab04e58d8c133cd5bcc94c6c38db96f6b72e274014edab77",
-    "NEXT-HINT-AC02": "eeb26b1fb3ff9765bc514c147722beebcbea5efc226e6a715a46d73fd64ee235"
+    "NEXT-HINT-AC01": "f3eb810505ad7f7a0a910b161cb4ef160c16912cbd4a851290bb858ea73f2314"
   },
   "last_review": {
-    "commit": "3315bfb4713931f5723eff391ebc9b8bc6495b46",
-    "at": "2026-12-14T00:11:57Z"
+    "commit": "abe6baa8ddf0169a070f13dc8094306921c5b350",
+    "at": "2026-12-18T01:04:27Z"
   },
   "knowledge": {
-    "at": "2026-12-14T00:16:25Z",
+    "at": "2026-12-18T01:07:17Z",
     "by": "specone",
-    "summary": "patterns/next-hint.md: the closing Next rule shared by the user skills\nlessons.md: wording tests check the plugin and the portable command form\nlessons.md: the prompt hint cannot be measured headless (2.1.332)",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 21
+    "summary": null,
+    "nothing_new": true,
+    "reason": "This wording fix uses the existing handoff and approval rules, shared skill tests and portable renderer. No new API or project pattern was introduced.",
+    "move_index": 29
   }
 }

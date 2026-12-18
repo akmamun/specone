@@ -952,7 +952,7 @@ class ReleaseWorkflowTest(unittest.TestCase):
         self.assertEqual(shape["keys"], ["name", "on", "permissions", "concurrency", "jobs"])
         self.assertRegex(text, r"(?m)^  push:\n    tags: \[\"v\*\"\]$")
         self.assertRegex(text, r"(?m)^permissions:\n  contents: read$")
-        # RELEASE-GUARD-AC02: `Tag is on main` first, `make mass` right after `make check`.
+        # RELEASE-GUARD-AC02: named steps in file order. Job dependencies control execution.
         want = [
             "Tag is on main",
             "Tag matches the version",
@@ -1147,29 +1147,40 @@ class ReleaseGuardTest(DistTestCase):
         self.assertIn("vtree", out)
         self.assertIn("main", out)
 
-    def test_RELEASE_GUARD_AC02_workflow_checks_main_first_and_runs_make_mass(self) -> None:
-        # RELEASE-GUARD-AC02: `Tag is on main` right after checkout and setup-python,
-        # before the version check and every build, push and release step; `make mass`
-        # after `make check` and before `make dist`, the dist push and the Release.
+    def test_RELEASE_GUARD_AC02_parallel_checks_gate_publication(self) -> None:
+        # covers: RELEASE-GUARD-AC02
         text = (WORKFLOWS / "release.yml").read_text(encoding="utf-8")
-        steps = yaml_shape(text)["steps"]
-        self.assertIn("Tag is on main", steps)
-        self.assertEqual(steps[0], "Tag is on main")
-        self.assertIn('scripts/dist.py check-main --tag "$TAG"', text)
-        guard = text.index("scripts/dist.py check-main")
-        self.assertLess(text.index("actions/checkout@"), guard)
-        self.assertLess(text.index("actions/setup-python@"), guard)
-        self.assertLess(guard, text.index("actions/setup-node@"))
-        self.assertLess(steps.index("Tag is on main"), steps.index("Tag matches the version"))
-        self.assertIn("make mass", steps)
-        self.assertIn("make mass PY=python", text)
-        self.assertEqual(steps.index("make mass"), steps.index("make check") + 1)
-        for later in ("make dist", "Push the dist branch", "Create the GitHub Release"):
-            with self.subTest(step=later):
-                self.assertLess(steps.index("make mass"), steps.index(later))
-        self.assertLess(text.index("make check BIN="), text.index("make mass PY=python"))
-        self.assertLess(text.index("make mass PY=python"), text.index("make dist PY=python"))
-        self.assertIn("fetch-depth: 0", text)
+        parts = re.split(r"(?m)^  (\w+):\n", text.split("\njobs:\n", 1)[1])
+        jobs = dict(zip(parts[1::2], parts[2::2], strict=True))
+        self.assertEqual(set(jobs), {"preflight", "check", "mass", "publish"})
+        for name, job in jobs.items():
+            with self.subTest(job=name):
+                self.assertIn("actions/checkout@", job)
+                self.assertIn("persist-credentials: false", job)
+                self.assertIn("ref: ${{ github.sha }}", job)
+                self.assertIn("actions/setup-python@", job)
+                self.assertNotRegex(job, r"(?m)^    (if|continue-on-error):")
+                self.assertNotIn("continue-on-error: true", job)
+                if name != "publish":
+                    self.assertNotIn("contents: write", job)
+                    self.assertNotIn("github.token", job)
+        gate = jobs["preflight"]
+        self.assertIn("fetch-depth: 0", gate)
+        self.assertEqual(yaml_shape(gate)["steps"], ["Tag is on main", "Tag matches the version"])
+        self.assertIn('scripts/dist.py check-main --tag "$TAG"', gate)
+        self.assertLess(gate.index("actions/setup-python@"), gate.index("scripts/dist.py"))
+        self.assertIn("./specone --version", gate)
+        for name, command in (("check", "make check BIN="), ("mass", "make mass PY=python")):
+            job = jobs[name]
+            self.assertEqual(re.findall(r"(?m)^    needs: (.+)$", job), ["preflight"])
+            self.assertIn("run: " + command + "\n", job)
+        publish = jobs["publish"]
+        self.assertIn("needs: [check, mass]", publish)
+        self.assertIn("contents: write", publish)
+        self.assertIn("fetch-depth: 0", publish)
+        steps = ("make dist PY=python", "push origin dist", "gh release create")
+        order = [publish.index(command) for command in steps]
+        self.assertEqual(order, sorted(order))
 
     def test_RELEASE_GUARD_AC03_release_rules_say_to_tag_main(self) -> None:
         # RELEASE-GUARD-AC03: the release rules (from "How changes are made" through the
