@@ -8,7 +8,7 @@ code: [.github/workflows/release.yml, scripts/dist.py, CONTRIBUTING.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/test_dist.py]
 depends_on: []
-last_reviewed: 2026-12-08
+last_reviewed: 2026-12-18
 ---
 
 # Release only from main, after the full checks
@@ -111,3 +111,4 @@ and run `make mass` before anything is built or published.
   longer names a section, since the release rules are under another one.
 - 2026-12-08: Done (full lane); change note changes/2026-12-08-release-guard.md.
 - 2026-12-17: Proposed parallel release checks with publication gated on both results.
+- 2026-12-18: Done (full lane); change note changes/2026-12-18-release-guard.md.
