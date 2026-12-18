@@ -1,8 +1,6 @@
 name: ci
 
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
   merge_group:
@@ -28,6 +26,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
       # Node 26: the Node test seeds run `node --test <folder>` (eval Dockerfile).
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -67,7 +67,7 @@ jobs:
     # The CLI and review test suites on macOS and Windows (CLI-WINDOWS-AC03;
     # it ends the D0041 waiver), on the oldest supported Python. Lint, types, coverage and
     # Python 3.15 stay on the Linux job. No make on Windows runners, so the
-    # suites run with Python directly (bash is available on every runner).
+    # suites run with scripts/par_tests.py directly (CI-FAST-AC01).
     # A docs-only pull request skips every step after checkout, but the job
     # still runs, so its check names still report (CI-HYGIENE-AC02). Only an
     # explicit `false` skips them, and the job runs even when `changes`
@@ -91,6 +91,8 @@ jobs:
         if: needs.changes.outputs.code != 'false'
         with:
           python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: needs.changes.outputs.code != 'false'
         with:
@@ -98,24 +100,11 @@ jobs:
       - name: Install dev tools
         if: needs.changes.outputs.code != 'false'
         run: python -m pip install --require-hashes -r requirements-dev.txt
-      # Both suites run at the same time to keep the job short; each log is
-      # printed after it ends, and the step fails when either suite fails.
+      # Both suites run in parallel test modules, as `make test` does
+      # (CI-FAST-AC01); par_tests.py sets each suite's cwd and PYTHONPATH.
       - name: CLI and review Action tests
         if: needs.changes.outputs.code != 'false'
-        env:
-          PYTHONPATH: src
-        run: |
-          (cd plugin/cli && python -m unittest discover -s tests -t . -q) > cli.log 2>&1 &
-          cli=$!
-          (cd review && python -m unittest discover -s tests -t . -q) > review.log 2>&1 &
-          review=$!
-          status=0
-          wait "$cli" || status=1
-          wait "$review" || status=1
-          echo "::group::CLI tests"; cat cli.log; echo "::endgroup::"
-          echo "::group::Review Action tests"; cat review.log; echo "::endgroup::"
-          tail -n 3 cli.log review.log
-          exit "$status"
+        run: python scripts/par_tests.py plugin/cli review
 
   mass:
     # QA-MASS (D0022): the fixture matrix (AC01), the spec parser fuzz (AC03),

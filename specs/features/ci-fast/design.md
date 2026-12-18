@@ -51,16 +51,16 @@ None.
 
 ### Phase 1: tests
 
-- [ ] 1.1 Write failing tests in `plugin/cli/tests/test_ci_fast.py` for the os-tests step: runs `scripts/par_tests.py` with `plugin/cli` and `review`, no `python -m unittest discover`, step `if` kept, matrix, Python 3.11, `--require-hashes` install (covers: CI-FAST-AC01; reuse: `job_block`, `steps` (plugin/cli/tests/test_ci_tool_check.py:17, :37), `step_if`, `STEP_IF` (plugin/cli/tests/test_ci_hygiene.py:50, :30))
-- [ ] 1.2 Update `test_CLI_WINDOWS_AC03_os_tests_job_runs_both_suites` (plugin/cli/tests/test_windows.py:192-194) to assert the par_tests.py command (covers: CI-FAST-AC01; reuse: the job regex in that test (plugin/cli/tests/test_windows.py:186))
-- [ ] 1.3 Write failing tests: setup-python steps of `check` and `os-tests` have `cache: pip` and `cache-dependency-path: requirements-dev.txt`; `changes` and `mass` have no `cache:`; every `pip install` line has `--require-hashes` (covers: CI-FAST-AC02; reuse: `job_block`, `steps` (plugin/cli/tests/test_ci_tool_check.py:17, :37))
-- [ ] 1.4 Write failing tests: `on:` has `pull_request` to `main` and `merge_group`, no `push`; README badge has `badge.svg?event=merge_group` and no `?branch=main`; release.yml still has `push` with `tags: ["v*"]` (covers: CI-FAST-AC03; new pattern: no helper reads the top-level `on:` block, one small regex in the test file)
+- [x] 1.1 Write failing tests in `plugin/cli/tests/test_ci_fast.py` for the os-tests step: runs `scripts/par_tests.py` with `plugin/cli` and `review`, no `python -m unittest discover`, step `if` kept, matrix, Python 3.11, `--require-hashes` install (covers: CI-FAST-AC01; reuse: `job_block`, `steps` (plugin/cli/tests/test_ci_tool_check.py:17, :37), `step_if`, `STEP_IF` (plugin/cli/tests/test_ci_hygiene.py:50, :30))
+- [x] 1.2 Update `test_CLI_WINDOWS_AC03_os_tests_job_runs_both_suites` (plugin/cli/tests/test_windows.py:192-194) to assert the par_tests.py command (covers: CI-FAST-AC01; reuse: the job regex in that test (plugin/cli/tests/test_windows.py:186))
+- [x] 1.3 Write failing tests: setup-python steps of `check` and `os-tests` have `cache: pip` and `cache-dependency-path: requirements-dev.txt`; `changes` and `mass` have no `cache:`; every `pip install` line has `--require-hashes` (covers: CI-FAST-AC02; reuse: `job_block`, `steps` (plugin/cli/tests/test_ci_tool_check.py:17, :37))
+- [x] 1.4 Write failing tests: `on:` has `pull_request` to `main` and `merge_group`, no `push`; README badge has `badge.svg?event=merge_group` and no `?branch=main`; release.yml still has `push` with `tags: ["v*"]` (covers: CI-FAST-AC03; new pattern: no helper reads the top-level `on:` block, one small regex in the test file)
 
 ### Phase 2: change
 
-- [ ] 2.1 ci.yml os-tests: replace the test step body with `python scripts/par_tests.py plugin/cli review`, drop its `PYTHONPATH` env, update the job comments (covers: CI-FAST-AC01; reuse: `make test` command (Makefile:19))
-- [ ] 2.2 ci.yml: add the two cache keys to the setup-python steps of `check` and `os-tests` (covers: CI-FAST-AC02; new pattern: built-in setup-python option, no cache used before)
-- [ ] 2.3 ci.yml: remove `push:` from `on:`; README.md line 3 badge to `?event=merge_group`; add the History lines to cli-windows and ci-hygiene specs (covers: CI-FAST-AC03; reuse: History-line precedent (specs/features/cli-windows/spec.md:124))
+- [x] 2.1 ci.yml os-tests: replace the test step body with `python scripts/par_tests.py plugin/cli review`, drop its `PYTHONPATH` env, update the job comments (covers: CI-FAST-AC01; reuse: `make test` command (Makefile:19))
+- [x] 2.2 ci.yml: add the two cache keys to the setup-python steps of `check` and `os-tests` (covers: CI-FAST-AC02; new pattern: built-in setup-python option, no cache used before)
+- [x] 2.3 ci.yml: remove `push:` from `on:`; README.md line 3 badge to `?event=merge_group`; add the History lines to cli-windows and ci-hygiene specs (covers: CI-FAST-AC03; reuse: History-line precedent (specs/features/cli-windows/spec.md:124))
 
 ### Phase 3: evidence
 
