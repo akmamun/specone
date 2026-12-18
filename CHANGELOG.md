@@ -9,6 +9,19 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Fixed
+
+- Codex continues approved builds without suggesting a resume command during
+  progress updates. Paused builds keep the same spec ID. Human approvals,
+  changed criteria and blockers still stop the run.
+- The Codex guide starts with Specone setup and includes the required spec
+  ID in test and context examples.
+
+### Changed
+
+- Release checks run in parallel after tag and version validation. Both must
+  succeed before the publish job can build and push the distribution.
+
 ## [0.26.1] - 2026-12-17
 
 ### Fixed
