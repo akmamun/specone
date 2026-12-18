@@ -1,7 +1,7 @@
 ---
 id: CI-FAST
 title: Faster CI with no duplicate runs
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [.github/workflows/ci.yml, README.md, specs/features/ci-hygiene/spec.md, specs/features/cli-windows/spec.md]
@@ -122,3 +122,4 @@ run on `main`.
 ## History
 
 - 2026-12-18: Created.
+- 2026-12-18: Done (full lane). See [change note](changes/2026-12-18-ci-fast.md).
