@@ -44,6 +44,12 @@
       "value": "Spec sync: the closing rule does not say the agent step's command comes from specone next (AC01: the step specone next gives). Change code or spec?",
       "step": "verify",
       "at": "2026-12-13T19:23:53Z"
+    },
+    {
+      "kind": "question",
+      "value": "Approve NEXT-HINT-AC01? After recorded approval, Codex continues active builds without resume prompts. Preserve approval and blocker gates and show a resume command only when resumption is needed.",
+      "step": null,
+      "at": "2026-12-18T00:53:20Z"
     }
   ],
   "summary": {

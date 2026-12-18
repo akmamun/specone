@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "id": "NEXT-HINT",
-  "state": "done",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-13T18:50:13Z",
-    "hash": "f3eb810505ad7f7a0a910b161cb4ef160c16912cbd4a851290bb858ea73f2314",
+    "at": "2026-12-18T00:55:22Z",
+    "hash": "8928783554607d2913c1757bcc0ee47ac89818138b11fee1d5e0f15425379ac5",
     "ac_hashes": {
-      "NEXT-HINT-AC01": "f3eb810505ad7f7a0a910b161cb4ef160c16912cbd4a851290bb858ea73f2314"
+      "NEXT-HINT-AC01": "8928783554607d2913c1757bcc0ee47ac89818138b11fee1d5e0f15425379ac5"
     },
     "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
     "test_field_hashes": {
@@ -465,12 +465,56 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-18T00:53:19Z",
+      "by": "specone",
+      "note": "fix: prevent resume prompts during active Codex builds",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-18T00:53:19Z",
+      "by": "specone",
+      "note": "fix: AC ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-18T00:55:22Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-18T00:55:53Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-18T00:55:53Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
     }
   ],
-  "branch_base": "b1e9d9069577c8fbdef684a191dbe0ddd3babd7d",
+  "branch_base": "58b327a94224da160b528f4c10d78c2f0ba6963a",
   "previous_ac_hashes": {
-    "NEXT-HINT-AC01": "34cef3ce7911d219ab04e58d8c133cd5bcc94c6c38db96f6b72e274014edab77",
-    "NEXT-HINT-AC02": "eeb26b1fb3ff9765bc514c147722beebcbea5efc226e6a715a46d73fd64ee235"
+    "NEXT-HINT-AC01": "f3eb810505ad7f7a0a910b161cb4ef160c16912cbd4a851290bb858ea73f2314"
   },
   "last_review": {
     "commit": "3315bfb4713931f5723eff391ebc9b8bc6495b46",
