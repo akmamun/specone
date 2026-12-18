@@ -33,12 +33,13 @@ read it only when you need the reason behind an old choice.
   CHANGELOG).
 - **v0.24.0 contents:** LEGACY-SPECS (#102).
 - **Release check (2026-12-18):** versions, tags, GitHub releases, install
-  pins, the `dist` branch and the CHANGELOG all agree on 0.26.1; CI is green
-  on both release merges; `make test` passes on `main` (3,440 tests). Gap
-  found: CLI-KNOWLEDGE, CLI-PROMPT-SUGGESTIONS, CODEX-SIMPLE and
-  LEGACY-SPECS shipped in v0.26.0 but their specs were never moved to done
-  on `main`. Being closed on `fix/cli-prompt-suggestions` (re-review,
-  verify, done; the owner commits).
+  pins, the `dist` branch and the CHANGELOG agree through v0.26.1; CI is
+  green on every release merge. CLI-PROMPT-SUGGESTIONS, CODEX-SIMPLE and
+  LEGACY-SPECS (shipped in v0.26.0 but never closed) are now done on
+  `fix/cli-prompt-suggestions` (re-review, `make check` verify, knowledge,
+  done guard; local commits, owner approved; not pushed). CLI-KNOWLEDGE:
+  review found F1 (major, dot-folder citations unchecked); its fix is on
+  `fix/knowledge-dot-citation` (another session; owner chose that branch).
 - **Local backup:** the old uncommitted 0.26.0 candidate on this branch is
   in `git stash` ("pre-reset local 0.26.0 candidate 2026-12-18"). Not
   restored from it: a `test_next_hint.py` change (NEXT-HINT, since shipped
@@ -46,7 +47,11 @@ read it only when you need the reason behind an old choice.
 - **Unreleased (next: v0.26.3):** CLI-KNOWLEDGE fix, owner decision
   2026-12-18: backticked citations into dot folders (`.github/...`,
   `.specone/...`) are checked too (AC01, review finding F1).
-- **In flight:** the four spec closures above.
+- **In flight:** CLI-KNOWLEDGE fix on `fix/knowledge-dot-citation`.
+  Its review raised two minors for that branch: backticked citations with
+  characters outside `[A-Za-z0-9_./-]` or starting with `../` are still
+  skipped (AC01); `knowledge record` without `--json` prints the raw
+  summary unmasked (F2, CWE-532).
 - **Feature freeze:** lifted by the owner on 2026-12-14 for the approved
   feature specs; after v0.25.0, new features only when the owner asks.
 
