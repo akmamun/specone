@@ -99,6 +99,22 @@
       "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -m unittest discover -s tests -t . -q\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py:1029: ResourceWarning: unclosed file <_io.BufferedReader name=4>\n  del self._target, self._args, self._kwargs\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n----------------------------------------------------------------------\nRan 1602 tests in 268.194s\n\nOK (skipped=3)\ncd review && PYTHONPATH=src python3 -m unittest discover -s tests -t . -q\nspecone-review: blocker spec-drift CALC-AC01: CALC-AC01 was approved on the base branch and changed in this pull request without re-approval. Re-approve it with `specone approve` or undo the change. [spec-drift/0d2fae]\nspecone-review: 1 finding(s) at or above fail-on blocker\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 302: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 302: \"Error - Redirection to url 'file:///etc/passwd' is not allowed\">\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 403: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <_Response at 4396840016 whose fp = <tests.support.fork_case.CountingBytes object at 0x1078316c0>>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 307: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 308: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 403: 'Forbidden'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n----------------------------------------------------------------------\nRan 981 tests in 67.339s\n\nOK\n",
       "move_index": 11,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d1cbfd4041bed98ad3035f955c222e1ffdcd3872",
+      "dirty": true,
+      "duration_s": 120.509,
+      "started_at": "2026-12-17T17:15:38Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_dist (exit 1) ====\n..........................F................\n======================================================================\nFAIL: test_RELEASE_GUARD_AC02_parallel_checks_gate_publication (tests.test_dist.ReleaseGuardTest.test_RELEASE_GUARD_AC02_parallel_checks_gate_publication)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist.py\", line 1155, in test_RELEASE_GUARD_AC02_parallel_checks_gate_publication\n    self.assertEqual(set(jobs), {\"preflight\", \"check\", \"mass\", \"publish\"})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the first set but not the second:\n'release'\nItems in the second set but not the first:\n'publish'\n'mass'\n'check'\n'preflight'\n\n----------------------------------------------------------------------\nRan 43 tests in 39.093s\n\nFAILED (failures=1)\nFAILED: 1 of 112 modules failed (112 modules, 3440 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 17,
+      "collection_error": false
     }
   ],
   "history": [

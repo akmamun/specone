@@ -54,5 +54,5 @@ None.
 
 ### Phase 4: parallel release checks
 
-- [ ] 4.1 Test the dependency graph, ref and permissions (covers: RELEASE-GUARD-AC02; reuse: yaml_shape (plugin/cli/tests/test_dist.py:873))
+- [x] 4.1 Test the dependency graph, ref and permissions (covers: RELEASE-GUARD-AC02; reuse: yaml_shape (plugin/cli/tests/test_dist.py:873))
 - [ ] 4.2 Split preflight, check, mass and publish with explicit job dependencies (covers: RELEASE-GUARD-AC02; reuse: mass job (.github/workflows/ci.yml:124))
