@@ -1,7 +1,4 @@
-# Release on a `v*` tag (owner plan 2026-12-02, PROGRESS F.3): refuse a tag
-# whose commit is not on `main` (RELEASE-GUARD), run the checks and `make
-# mass`, build and push the slim `dist` branch (D0029), then create the GitHub
-# Release with the CHANGELOG section of that version as its notes.
+# Validate the tag once. Only publish after both independent checks succeed.
 name: release
 
 on:
@@ -16,41 +13,84 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
+  preflight:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: write   # push `dist` and create the Release
+    timeout-minutes: 5
     env:
       TAG: ${{ github.ref_name }}
     steps:
-      # Actions are pinned to commit SHAs; Dependabot proposes updates.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
-      # fetch-depth: 0 above fetches origin/main, so the tag can be checked against it.
       - name: Tag is on main
         env:
           PYTHONPATH: plugin/cli/src
         run: python scripts/dist.py check-main --tag "$TAG"
-      # Node 26: the Node test seeds run `node --test <folder>` (eval Dockerfile).
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: "26"
       - name: Tag matches the version
         run: |
           version="$(./specone --version)"
           test "$version" = "specone ${TAG#v}" || { echo "::error::tag $TAG but $version"; exit 1; }
+
+  check:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
       - name: Install dev tools
         run: python -m pip install --require-hashes -r requirements-dev.txt
       - name: make check
         run: make check BIN=
+
+  mass:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
       - name: make mass
         run: make mass PY=python
+
+  publish:
+    needs: [check, mass]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
       - name: Release notes from CHANGELOG.md
         env:
           PYTHONPATH: plugin/cli/src
