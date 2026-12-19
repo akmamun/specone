@@ -5,14 +5,20 @@
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-06T15:11:21Z",
-    "hash": "634e37c2cb56bdc1c4f37a28b7aa73072422f311ae77783f0acc7d1eefb8da72",
+    "at": "2026-12-19T05:07:48Z",
+    "hash": "f14a6bf4cbd83f9232c109aff83f57ab4b1e000abb10c44e9a666d8d645462c3",
     "ac_hashes": {
       "CLI-TRACE-AC01": "cd3807169c6f7554dffdb8d6a34524db0621a9497bbeb0b97b816d7eb6665e74",
       "CLI-TRACE-AC02": "e24263b5ee43e44149e4e7ec30fc127732bb297ef46d3e3a0792c2c94456835c",
       "CLI-TRACE-AC03": "e19c77762f50fec076ca17784676f7744ae047b91ba363a79a2ef04934b0a500",
       "CLI-TRACE-AC04": "042bcb5395217c982ee91b8d31f9e5edc87d5d8346b7d690d91e3cf1909b3750",
-      "CLI-TRACE-AC05": "5587bb6d3f3e7df041b0ec9417863c19e7ab993ab31824d1b1841a42ea919133"
+      "CLI-TRACE-AC05": "5587bb6d3f3e7df041b0ec9417863c19e7ab993ab31824d1b1841a42ea919133",
+      "CLI-TRACE-AC06": "30a8ae381fd06e7851823c7f3a066b103f0377cc6f7d9b07fb2e7374509e3500"
+    },
+    "test_hash": "771ff823b4e4e1414d7a81428370211ef184210d5767022f7a6e8f67491a3849",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "e4b85472b053aa5bf1f894bc02bb053869ad488d5ac42a6ec7665135aa72ab79"
     },
     "git": {
       "name": "akmamun",
@@ -95,6 +101,166 @@
       "started_at": "2026-12-06T15:32:31Z",
       "output_tail": "eaning up <HTTPError 307: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 308: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n----------------------------------------------------------------------\nRan 981 tests in 71.267s\n\nOK\ncd review && ~/coding_agent/.venv/bin/coverage report\nName                                        Stmts   Miss Branch BrPart  Cover   Missing\n---------------------------------------------------------------------------------------\nsrc/specone_review/checks.py                  210      5     78      7    96%   441->450, 454->456, 477, 481, 485, 487, 489\nsrc/specone_review/diff.py                    109      4     42      4    95%   84, 95, 100, 104\nsrc/specone_review/evalsuite/__main__.py        3      3      0      0     0%   3-7\nsrc/specone_review/evalsuite/baselines.py     172      9     50      5    94%   77, 131, 138, 231-240, 268-269, 289-290, 291->284\nsrc/specone_review/evalsuite/cli.py           129     32     26      2    74%   83-84, 89-91, 95-97, 117-165, 175-176, 188-189\nsrc/specone_review/evalsuite/corpus.py        263     29    124     20    87%   130-131, 138-139, 185-186, 188, 199, 201, 204, 214, 237-238, 248, 254-256, 258, 274-275, 279-280, 289-290, 293, 319->318, 360, 363-364, 369\nsrc/specone_review/evalsuite/metrics.py       106      1     42      1    99%   137\nsrc/specone_review/evalsuite/recorded.py       94      5     12      3    92%   80, 101-102, 104, 191\nsrc/specone_review/evalsuite/report.py        125      4     30      2    96%   37, 48-49, 127\nsrc/specone_review/evalsuite/stability.py      79      2     12      3    95%   75, 83, 104->102\nsrc/specone_review/evalsuite/suite.py         150      9     30      2    94%   84-85, 92, 185, 278-282\nsrc/specone_review/evalsuite/systems.py       140      2     26      2    98%   248, 295\nsrc/specone_review/findings.py                 40      2      0      0    95%   30-31\nsrc/specone_review/fork.py                    334      5    110      5    98%   229, 245, 373, 672, 792\nsrc/specone_review/gitcmd.py                   52      1     18      1    97%   78\nsrc/specone_review/github.py                  283     14     36      0    96%   532, 541-543, 558-563, 598-599, 613-614\nsrc/specone_review/github_fake.py             140      4     28      3    96%   243-244, 257->256, 260-261\nsrc/specone_review/incremental.py             114      3     26      1    97%   320, 335-336\nsrc/specone_review/inputs.py                  103      1     18      1    98%   130\nsrc/specone_review/llm.py                     139      5     20      4    94%   197->201, 214, 225, 287-288, 290\nsrc/specone_review/mapping.py                 165      5     38      5    95%   214, 277, 292, 311, 348\nsrc/specone_review/outputs.py                  21      2      8      2    86%   18, 34\nsrc/specone_review/publish.py                 186      2     56      2    98%   107, 468\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     427     12    108      8    96%   187, 199, 487, 560->572, 629, 708->706, 997-1002, 1066, 1172\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             117      4     30      3    95%   75->78, 106, 194-195, 197\nsrc/specone_review/store.py                   227      1     70      1    99%   157\n---------------------------------------------------------------------------------------\nTOTAL                                        4871    192   1294    108    95%\n\n15 files skipped due to complete coverage.\n",
       "move_index": 8,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d0775ee5a977eb5fe89ea72e611b5423c905b9c2",
+      "dirty": false,
+      "duration_s": 135.529,
+      "started_at": "2026-12-19T00:40:17Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_trace (exit 1) ====\n...F..........................................\n======================================================================\nFAIL: test_CLI_TRACE_AC06_cancelled_spec_needs_no_tests (tests.test_trace.AcceptedTraceTest.test_CLI_TRACE_AC06_cancelled_spec_needs_no_tests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 931, in test_CLI_TRACE_AC06_cancelled_spec_needs_no_tests\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        sorted((i[\"spec_id\"], i[\"severity\"]) for i in untested),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        [(\"DRAFTY\", \"error\"), (\"DRAFTY\", \"error\")],\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        payload,\n        ^^^^^^^^\n    )\n    ^\nAssertionError: Lists differ: [('DRAFTY', 'error'), ('DRAFTY', 'error'), ('GONE', 'error')] != [('DRAFTY', 'error'), ('DRAFTY', 'error')]\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n('GONE', 'error')\n\n- [('DRAFTY', 'error'), ('DRAFTY', 'error'), ('GONE', 'error')]\n?                                  -------------------\n\n+ [('DRAFTY', 'error'), ('DRAFTY', 'error')] : {'schema': 'specone.validate/1', 'ok': False, 'issues': [{'severity': 'error', 'code': 'untested_ac', 'spec_id': 'DRAFTY', 'file': 'specs/features/drafty/spec.md', 'line': 16, 'message': 'DRAFTY-AC01 has no test that mentions it', 'hint': 'Add a test whose name or comment contains DRAFTY-AC01.'}, {'severity': 'error', 'code': 'untested_ac', 'spec_id': 'DRAFTY', 'file': 'specs/features/drafty/spec.md', 'line': 22, 'message': 'DRAFTY-AC02 has no test that mentions it', 'hint': 'Add a test whose name or comment contains DRAFTY-AC02.'}, {'severity': 'error', 'code': 'untested_ac', 'spec_id': 'GONE', 'file': 'specs/features/gone/spec.md', 'line': 22, 'message': 'GONE-AC02 has no test that mentions it', 'hint': 'Add a test whose name or comment contains GONE-AC02.'}], 'counts': {'errors': 3, 'warnings': 0, 'specs': 2}}\n\n----------------------------------------------------------------------\nRan 46 tests in 3.417s\n\nFAILED (failures=1)\nFAILED: 1 of 113 modules failed (113 modules, 3457 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 14,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "3f95ae017900fe49b1562d1594a193773ab5374b",
+      "dirty": false,
+      "duration_s": 130.741,
+      "started_at": "2026-12-19T00:43:10Z",
+      "output_tail": "r untested_ac: BETA-AC02 has no test that mentions it\\n  hint: Add a test whose name or comment contains BETA-AC02.\\nspecs/features/delta/spec.md:22: warning untested_ac: DELTA-AC02 has no test that mentions it\\n  hint: Add a test whose name or comment contains DELTA-AC02.\\nspecs/features/gamma/design.md:17: warning plan_reuse_missing: the task says neither `reuse:` nor `new pattern:`\\n  hint: Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`.\\nspecs/features/gamma/spec.md:22: error untested_ac: GAMMA-AC02 has no test that mentions it\\n  hint: Add a test whose name or comment contains GAMMA-AC02.\\n2 error(s), 3 warning(s) in 4 spec(s)\\n\",\n?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      ^\n+   \"stdout\": \"specs/features/alpha/spec.md:22: warning untested_ac: ALPHA-AC02 has no test that mentions it\\n  hint: Add a test whose name or comment contains ALPHA-AC02.\\nspecs/features/beta/design.md:17: warning plan_reuse_missing: the task says neither `reuse:` nor `new pattern:`\\n  hint: Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`.\\nspecs/features/beta/spec.md:22: error untested_ac: BETA-AC02 has no test that mentions it\\n  hint: Add a test whose name or comment contains BETA-AC02.\\nspecs/features/delta/spec.md:22: warning untested_ac: DELTA-AC02 has no test that mentions it\\n  hint: Add a test whose name or comment contains DELTA-AC02.\\nspecs/features/gamma/design.md:17: warning plan_reuse_missing: the task says neither `reuse:` nor `new pattern:`\\n  hint: Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`.\\nspecs/features/gamma/spec.md:22: error untested_ac: GAMMA-AC02 has no test that mentions it\\n  hint: Add a test whose name or comment contains GAMMA-AC02.\\n2 error(s), 4 warning(s) in 4 spec(s)\\n\",\n?              ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ^\n    \"stderr\": \"\"\n   }\n  }\n : step 7: output changed\n\n----------------------------------------------------------------------\nRan 19 tests in 6.255s\n\nFAILED (failures=2)\nFAILED: 1 of 113 modules failed (113 modules, 3457 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 14,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "cd7bf36cdbbfd40674ecdb29f4077671961b7fdd",
+      "dirty": false,
+      "duration_s": 127.112,
+      "started_at": "2026-12-19T00:47:51Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 113 modules, 3457 tests, 10 workers\n",
+      "move_index": 14,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ac345cc248e7a90899d0c5f59b04826d67ef981d",
+      "dirty": false,
+      "duration_s": 116.225,
+      "started_at": "2026-12-19T00:51:27Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 113 modules, 3457 tests, 10 workers\n",
+      "move_index": 18,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "c135448934acef23e5020085f3a16bb2ad4038f8",
+      "dirty": false,
+      "duration_s": 127.498,
+      "started_at": "2026-12-19T04:51:03Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_test_hygiene (exit 1) ====\n.....F..................\n======================================================================\nFAIL: test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file (tests.test_test_hygiene.NoMadeUpAcIdsTest.test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_hygiene.py\", line 282, in test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file\n    self.assertEqual(found, [], f\"test files name AC IDs no spec defines: {found}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['plugin/cli/tests/test_trace.py:947: GONE[105 chars]pec'] != []\n\nFirst list contains 2 additional elements.\nFirst extra element 0:\n'plugin/cli/tests/test_trace.py:947: GONE-AC01 is not defined by any spec'\n\n+ []\n- ['plugin/cli/tests/test_trace.py:947: GONE-AC01 is not defined by any spec',\n-  'plugin/cli/tests/test_trace.py:947: GONE-AC02 is not defined by any spec'] : test files name AC IDs no spec defines: ['plugin/cli/tests/test_trace.py:947: GONE-AC01 is not defined by any spec', 'plugin/cli/tests/test_trace.py:947: GONE-AC02 is not defined by any spec']\n\n----------------------------------------------------------------------\nRan 24 tests in 1.972s\n\nFAILED (failures=1)\nFAILED: 1 of 113 modules failed (113 modules, 3460 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 23,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "1e0c227f0f53f18dfd2d77a2020b2a54a1ac46ef",
+      "dirty": false,
+      "duration_s": 131.154,
+      "started_at": "2026-12-19T04:55:42Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_dist (exit 1) ====\n......................................E....\n======================================================================\nERROR: test_SKILL_UPGRADE_AC01_releases_check_reads_the_committed_list (tests.test_dist.SkillReleasesTest.test_SKILL_UPGRADE_AC01_releases_check_reads_the_committed_list)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py\", line 1054, in __exit__\n    self.cleanup()\n    ~~~~~~~~~~~~^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py\", line 1058, in cleanup\n    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py\", line 1038, in _rmtree\n    _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/shutil.py\", line 859, in rmtree\n    _rmtree_impl(path, dir_fd, onexc)\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/shutil.py\", line 721, in _rmtree_safe_fd\n    _rmtree_safe_fd_step(stack, onexc)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/shutil.py\", line 803, in _rmtree_safe_fd_step\n    onexc(func, path, err, direntry=orig_entry, dir_fd=parent_fd)\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/shutil.py\", line 754, in _rmtree_safe_fd_step\n    os.rmdir(name, dir_fd=dirfd)\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nOSError: [Errno 66] Directory not empty: '/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpicvtkxh8/specone/.git/objects'\n\n----------------------------------------------------------------------\nRan 43 tests in 41.204s\n\nFAILED (errors=1)\nFAILED: 1 of 113 modules failed (113 modules, 3460 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 23,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "b9dba30dd3bc0be5759d03d214c72b3b1438c0c4",
+      "dirty": false,
+      "duration_s": 125.303,
+      "started_at": "2026-12-19T05:00:10Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_dist (exit 1) ====\n......................................E....\n======================================================================\nERROR: test_SKILL_UPGRADE_AC01_releases_check_reads_the_committed_list (tests.test_dist.SkillReleasesTest.test_SKILL_UPGRADE_AC01_releases_check_reads_the_committed_list)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py\", line 1054, in __exit__\n    self.cleanup()\n    ~~~~~~~~~~~~^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py\", line 1058, in cleanup\n    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py\", line 1038, in _rmtree\n    _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/shutil.py\", line 859, in rmtree\n    _rmtree_impl(path, dir_fd, onexc)\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/shutil.py\", line 721, in _rmtree_safe_fd\n    _rmtree_safe_fd_step(stack, onexc)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/shutil.py\", line 803, in _rmtree_safe_fd_step\n    onexc(func, path, err, direntry=orig_entry, dir_fd=parent_fd)\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/shutil.py\", line 754, in _rmtree_safe_fd_step\n    os.rmdir(name, dir_fd=dirfd)\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nOSError: [Errno 66] Directory not empty: '/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp4umj7sge/specone/.git/objects'\n\n----------------------------------------------------------------------\nRan 43 tests in 37.094s\n\nFAILED (errors=1)\nFAILED: 1 of 113 modules failed (113 modules, 3460 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 23,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b9dba30dd3bc0be5759d03d214c72b3b1438c0c4",
+      "dirty": false,
+      "duration_s": 129.695,
+      "started_at": "2026-12-19T05:03:54Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 113 modules, 3460 tests, 10 workers\n",
+      "move_index": 23,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e0bb3062cb31d5a7e5d078915bd31d8b5e308151",
+      "dirty": false,
+      "duration_s": 136.314,
+      "started_at": "2026-12-19T05:08:37Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 113 modules, 3460 tests, 10 workers\n",
+      "move_index": 28,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "56008afd8c482fcaa3c395987195dd78ef550c8e",
+      "dirty": false,
+      "duration_s": 162.81,
+      "started_at": "2026-12-19T05:11:21Z",
+      "output_tail": "   95%   118, 162, 168\nsrc/specone_review/run.py                     425     12    108      8    95%   187, 199, 487, 560->572, 629, 707->705, 996-1001, 1065, 1170\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   227      1     70      1    99%   158\n---------------------------------------------------------------------------------------\nTOTAL                                        4903    193   1302    108    95%\n\n15 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 7 warning(s) in 117 spec(s)\n",
+      "move_index": 30,
       "collection_error": false
     }
   ],
@@ -179,18 +345,227 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-19T00:38:23Z",
+      "by": "specone",
+      "note": "fix: validate --require-tests reports untested_ac errors for cancelled specs",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "draft",
+      "at": "2026-12-19T00:38:30Z",
+      "by": "specone",
+      "note": "lane quick",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-19T00:38:34Z",
+      "by": "specone",
+      "note": "fix: AC ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-19T00:39:06Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-19T00:39:14Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-19T00:50:03Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "approved",
+      "at": "2026-12-19T00:50:10Z",
+      "by": "specone",
+      "note": "lane switch",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-19T00:51:13Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-19T00:51:20Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-19T00:53:23Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "spec_review",
+      "at": "2026-12-19T04:49:46Z",
+      "by": "specone",
+      "note": "reopened",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-19T04:50:05Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-19T04:50:16Z",
+      "by": "specone",
+      "note": "plan revised: task 7.3",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-19T04:50:17Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-19T05:06:04Z",
+      "by": "specone",
+      "note": "task 7.3 adds tests for the widened AC06 only; trace.py already does it, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "spec_review",
+      "at": "2026-12-19T05:07:42Z",
+      "by": "specone",
+      "note": "reopened",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-19T05:07:48Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-19T05:07:55Z",
+      "by": "specone",
+      "note": "plan revised: task 7.4",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-19T05:07:55Z",
+      "by": "specone",
+      "note": "review fixes F10 F11 F12",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-19T05:10:54Z",
+      "by": "specone",
+      "note": "review fix F10 (AC wording), F11 F12 (test only), no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-19T05:11:11Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-19T05:15:17Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "ed2ea6cc7b6bfca26f5e77cd7c4876d018b04cf8",
-    "at": "2026-12-06T15:30:09Z"
+    "commit": "56008afd8c482fcaa3c395987195dd78ef550c8e",
+    "at": "2026-12-19T05:11:11Z"
   },
   "knowledge": {
-    "at": "2026-12-06T15:38:05Z",
+    "at": "2026-12-19T05:15:16Z",
     "by": "specone",
-    "summary": "apps/cli/architecture.md: trace never counts Markdown, spec-folder or specs_dir files as tests; tests_glob_not_tests (trace.py:582)\napps/cli/patterns.md: check a path is inside a folder by resolved path segments (trace.py:538)",
+    "summary": "architecture.md: validate gives cancelled specs no untested_ac in any mode; their ACs stay defined (CLI-TRACE-AC06)",
     "nothing_new": false,
     "reason": null,
-    "move_index": 8
-  }
+    "move_index": 30
+  },
+  "previous_ac_hashes": {
+    "CLI-TRACE-AC01": "cd3807169c6f7554dffdb8d6a34524db0621a9497bbeb0b97b816d7eb6665e74",
+    "CLI-TRACE-AC02": "e24263b5ee43e44149e4e7ec30fc127732bb297ef46d3e3a0792c2c94456835c",
+    "CLI-TRACE-AC03": "e19c77762f50fec076ca17784676f7744ae047b91ba363a79a2ef04934b0a500",
+    "CLI-TRACE-AC04": "042bcb5395217c982ee91b8d31f9e5edc87d5d8346b7d690d91e3cf1909b3750",
+    "CLI-TRACE-AC05": "5587bb6d3f3e7df041b0ec9417863c19e7ab993ab31824d1b1841a42ea919133",
+    "CLI-TRACE-AC06": "75f3685a9871ec6039cb2010edfd933bf98ed04259a6e19a8706925d8f033463"
+  },
+  "branch_base": "a6b04d27a9aea2fcaa2ada7ec51ecb241bee099d"
 }

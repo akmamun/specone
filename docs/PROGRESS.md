@@ -8,10 +8,11 @@ A new session must be able to continue from this file alone. Read
 in [archive/PROGRESS-history-2026-12.md](archive/PROGRESS-history-2026-12.md);
 read it only when you need the reason behind an old choice.
 
-## Current state (2026-12-18)
+## Current state (2026-12-19)
 
-- **Release:** v0.26.2 (2026-12-18, #113, tag `aa2a98f4`, GitHub release
-  marked Latest). Before it: v0.26.1 (2026-12-17, #112, tag `58b327a9`),
+- **Release:** v0.27.0 (2026-12-19, #116, tag on `a6b04d27`, GitHub
+  release marked Latest; `dist` on 0.27.0). Before it: v0.26.2 (2026-12-18,
+  #113, tag `aa2a98f4`), v0.26.1 (2026-12-17, #112, tag `58b327a9`),
   v0.26.0 (2026-12-17, #111, tag `0e564415`), v0.25.0 (2026-12-15, #109,
   tag `318e1cc6`), v0.24.0, v0.23.0 and v0.22.0 (2026-12-14).
   Releases are 0.x stable releases (D0053, D0054); no PyPI (D0049); installs
@@ -19,7 +20,7 @@ read it only when you need the reason behind an old choice.
   queue: enqueue a PR, a direct merge is refused.
 - **Owner decision 2026-12-18:** no v0.26.3 on its own (PR #115 closed; one
   release per batch). Published tags are never deleted (pinned installs and
-  `skill-releases.json` need them). The next release is **v0.27.0**.
+  `skill-releases.json` need them). v0.27.0 shipped as that batch.
 - **Phase:** the stable 0.x line.
 - **v0.26.2 contents:** NEXT-HINT (Codex continues approved builds
   without resume prompts), Codex guide order, parallel release checks.
@@ -34,10 +35,17 @@ read it only when you need the reason behind an old choice.
   (#106), STEP-KNOWLEDGE (#107), CODEX-SPEC-WORKFLOW (docs only), and a docs-standards pass (see the
   CHANGELOG).
 - **v0.24.0 contents:** LEGACY-SPECS (#102).
-- **v0.27.0 release batch** — #114 reconciled the four shipped spec records
-  and fixed dot-directory citations. This batch also covers terminal
-  masking, additional citation paths and CI-FAST. CI runs on pull requests
-  and merge queue entries. Release tags still trigger independent checks.
+- **v0.27.0 contents:** CI-FAST (macOS/Windows CI runs both suites in
+  parallel: Windows ~6-10 min, was 14-16; macOS ~5-6 min, was 7-11; pip
+  cache; no duplicate run on push to main), CLI-KNOWLEDGE fixes (dot-folder
+  and wider citation paths checked, `../` reported) and terminal masking of
+  `knowledge record` summaries. #114 closed the four v0.26.0 spec records.
+- **Unreleased (next batch):** CLI-TRACE-AC06 fix on `fix/cli-trace`
+  (cancelled specs get no `untested_ac` in any `validate` run). Open minor
+  F7 there is settled by the spec change; the owner may `findings accept` it.
+- **Installs (2026-12-19):** user and all three project-scope plugin installs
+  updated to 0.27.0. Pending (owner approved after the CLI-TRACE PR):
+  update `kothokai-website`'s own `.specone/bin` copy (still 0.26.1).
 - **Feature freeze:** lifted by the owner on 2026-12-14 for the approved
   feature specs; after v0.25.0, new features only when the owner asks.
 
@@ -73,9 +81,11 @@ read it only when you need the reason behind an old choice.
   INIT-NUDGE, REQ-WORDING and STEP-KNOWLEDGE shipped in v0.25.0, SPEC-CLAIM
   in v0.26.0; DONE-LESSON is cancelled.
 - The lost-`state.json` nit is fixed (LEGACY-SPECS-AC04, v0.26.0).
-- Open nit: a plain `specone validate --require-tests` reports
-  `untested_ac` errors for the cancelled specs DONE-LESSON and REDACT-PATHS
-  (CI is unaffected: it runs with `--from-state implementing`).
+- Fixed (CLI-TRACE-AC06, unreleased): a plain `specone validate
+  --require-tests` no longer reports `untested_ac` for cancelled specs.
+- Flaky: `test_dist.py` `SkillReleasesTest` once failed deleting its temp
+  git repo (`Directory not empty` in `.git/objects`, likely background
+  auto-gc); a re-run passed.
 - Proposals: hint-rate eval (docs/proposals/2026-12-14-hint-eval.md);
   security package updates (major-version flag, transitive dependencies, a CI
   audit recipe), not written yet.

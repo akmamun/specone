@@ -362,7 +362,11 @@ SEQUENCE_READS: list[list[str]] = [
 """The reads run before and after the state change in `sequence.json`."""
 
 SEQUENCE_MOVE = ["state", "set", LATE_ID, "cancelled", "--by", "tester", "--note", "x"]
-"""Cancels the late spec, which changes all three reads (its error becomes a warning)."""
+"""Cancels the late spec, which changes all three reads.
+
+After the cancel, validate reports no `untested_ac` issue for the spec, with
+or without `--require-tests` (CLI-TRACE-AC06).
+"""
 
 
 def root_forms(root: Path) -> list[str]:
