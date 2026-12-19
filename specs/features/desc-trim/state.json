@@ -23,7 +23,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3d0072bb58ec963235fc5509e023828d7523beb0",
+      "dirty": false,
+      "duration_s": 169.464,
+      "started_at": "2026-12-19T09:30:26Z",
+      "output_tail": "^^^^^^^^\n    )\n    ^\nAssertionError: False is not true : does not start with 'Internal step of /specone:spec.'\n\n======================================================================\nFAIL: test_desc_trim_ac02_starts_internal_step_ends_not_for_direct_use (tests.test_desc_trim.InternalSkillDescriptionTest.test_desc_trim_ac02_starts_internal_step_ends_not_for_direct_use) (skill='implement')\nDESC-TRIM-AC02: start and end wording of each internal-step description.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_desc_trim.py\", line 173, in test_desc_trim_ac02_starts_internal_step_ends_not_for_direct_use\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        description.startswith(SKILL_START),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        f\"does not start with {SKILL_START!r}\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: False is not true : does not start with 'Internal step of /specone:spec.'\n\n======================================================================\nFAIL: test_desc_trim_ac02_starts_internal_step_ends_not_for_direct_use (tests.test_desc_trim.InternalSkillDescriptionTest.test_desc_trim_ac02_starts_internal_step_ends_not_for_direct_use) (skill='plan')\nDESC-TRIM-AC02: start and end wording of each internal-step description.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_desc_trim.py\", line 173, in test_desc_trim_ac02_starts_internal_step_ends_not_for_direct_use\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        description.startswith(SKILL_START),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        f\"does not start with {SKILL_START!r}\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: False is not true : does not start with 'Internal step of /specone:spec.'\n\n======================================================================\nFAIL: test_desc_trim_ac02_starts_internal_step_ends_not_for_direct_use (tests.test_desc_trim.InternalSkillDescriptionTest.test_desc_trim_ac02_starts_internal_step_ends_not_for_direct_use) (skill='review')\nDESC-TRIM-AC02: start and end wording of each internal-step description.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_desc_trim.py\", line 173, in test_desc_trim_ac02_starts_internal_step_ends_not_for_direct_use\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        description.startswith(SKILL_START),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        f\"does not start with {SKILL_START!r}\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: False is not true : does not start with 'Internal step of /specone:spec.'\n\n======================================================================\nFAIL: test_desc_trim_ac02_starts_internal_step_ends_not_for_direct_use (tests.test_desc_trim.InternalSkillDescriptionTest.test_desc_trim_ac02_starts_internal_step_ends_not_for_direct_use) (skill='verify')\nDESC-TRIM-AC02: start and end wording of each internal-step description.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_desc_trim.py\", line 173, in test_desc_trim_ac02_starts_internal_step_ends_not_for_direct_use\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        description.startswith(SKILL_START),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        f\"does not start with {SKILL_START!r}\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: False is not true : does not start with 'Internal step of /specone:spec.'\n\n----------------------------------------------------------------------\nRan 10 tests in 0.245s\n\nFAILED (failures=21)\nFAILED: 1 of 116 modules failed (116 modules, 3485 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

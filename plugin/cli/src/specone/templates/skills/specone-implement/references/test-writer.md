@@ -1,6 +1,6 @@
 ---
 name: test-writer
-description: Writes failing tests for one design.md task of a specone spec. Every test cites the AC ID it proves. Writes and edits test files only. Runs the tests to check they fail for the right reason (assertions, not load, import or syntax errors). Used by the implement step of /specone:spec.
+description: Writes failing tests for one task of a specone spec, each citing the AC ID it proves, and checks they fail on assertions. Edits test files only. Used by implement and fix.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: inherit
 maxTurns: 80
