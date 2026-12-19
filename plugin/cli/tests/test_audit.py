@@ -1394,7 +1394,9 @@ class SecurityDocAC03Test(unittest.TestCase):
         flat_checks = re.sub(r"\s+", " ", text)
         self.assertRegex(flat_checks, r"(?i)every locked package")
         self.assertRegex(flat_checks, r"(?i)npm v2 or v3 `package-lock\.json`")
-        self.assertRegex(flat_checks, r"(?i)any other lockfile, or none, only the direct dependencies")
+        self.assertRegex(
+            flat_checks, r"(?i)any other lockfile, or none, only the direct dependencies"
+        )
         self.assertIn("require", text)
         self.assertIn("OSV", text)
         self.assertIn("upgrade_major", text)
