@@ -352,8 +352,10 @@ class DistWithCommitTest(DistTestCase):
         dist = dist_module()
         out = io.StringIO()
         env = {k: v for k, v in git_env().items() if not k.startswith(("GIT_AUTHOR", "GIT_COMM"))}
-        env.update(GIT_CONFIG_COUNT="3", GIT_CONFIG_KEY_2="user.useConfigOnly")
-        env["GIT_CONFIG_VALUE_2"] = "true"
+        index = env["GIT_CONFIG_COUNT"]
+        env.update(GIT_CONFIG_COUNT=str(int(index) + 1))
+        env[f"GIT_CONFIG_KEY_{index}"] = "user.useConfigOnly"
+        env[f"GIT_CONFIG_VALUE_{index}"] = "true"
         with (
             mock.patch.dict(os.environ, env, clear=True),
             contextlib.redirect_stdout(out),
@@ -914,8 +916,7 @@ class ReleaseNotesTest(unittest.TestCase):
     """INSTALL-ANY-TOOL-AC04 (owner plan 2026-12-02, PROGRESS F.3): release notes."""
 
     def notes(self, *argv: str, text: str = CHANGELOG) -> tuple[int, str]:
-        folder = Path(tempfile.mkdtemp())
-        self.addCleanup(rmtree_force, folder)
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         (folder / "CHANGELOG.md").write_text(text, encoding="utf-8")
         return run_dist_args("notes", *argv, "--repo", str(folder))
 
