@@ -62,6 +62,9 @@ The detailed log of how 0.1.0 was built is in
   runs.
 - The test suite no longer fails at random with "Directory not empty" while
   removing a temporary git project.
+- `specone audit` reads the `go mod graph` output with a limit: past 16 MiB
+  or 200,000 lines it ends `go` and warns `go_graph_unavailable`, and the
+  30-second limit holds even when a child of `go` keeps the output open.
 
 ## [0.27.0] - 2026-12-18
 
