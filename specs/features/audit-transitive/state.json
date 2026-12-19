@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-TRANSITIVE",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -284,6 +284,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 118 modules, 3568 tests, 10 workers\n",
       "move_index": 29,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bbfda55312f007f818770960461989febe24df14",
+      "dirty": true,
+      "duration_s": 135.307,
+      "started_at": "2026-12-19T17:52:39Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_audit (exit 1) ====\n...............................................................F........F.............\n======================================================================\nFAIL: test_AUDIT_TRANSITIVE_AC06_graph_killed_after_time_limit (tests.test_audit.TransitiveGoAC06Test.test_AUDIT_TRANSITIVE_AC06_graph_killed_after_time_limit) (case='pipe held')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit.py\", line 3530, in test_AUDIT_TRANSITIVE_AC06_graph_killed_after_time_limit\n    self.assertLess(elapsed, FAKE_GO_HANG_MAX / 2, f\"the run took {elapsed:.1f} s\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 5.018149916082621 not less than 2.5 : the run took 5.0 s\n\n======================================================================\nFAIL: test_AUDIT_TRANSITIVE_AC07_output_over_line_limit_unavailable (tests.test_audit.TransitiveGoAC07Test.test_AUDIT_TRANSITIVE_AC07_output_over_line_limit_unavailable)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit.py\", line 3600, in test_AUDIT_TRANSITIVE_AC07_output_over_line_limit_unavailable\n    self.assertLessEqual(\n    ~~~~~~~~~~~~~~~~~~~~^\n        go.bytes_read,\n        ^^^^^^^^^^^^^^\n        31 * len(GO_NOISE_LINE) + self.CHUNK_SLACK,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        f\"read {go.bytes_read} bytes past a 30-line limit\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: 4194304 not less than or equal to 67272 : read 4194304 bytes past a 30-line limit\n\n----------------------------------------------------------------------\nRan 86 tests in 15.804s\n\nFAILED (failures=2)\nFAILED: 1 of 118 modules failed (118 modules, 3568 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 31,
+      "collection_error": false
     }
   ],
   "history": [
@@ -556,12 +572,21 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-19T17:51:49Z",
+      "by": "specone",
+      "note": "review fixes F26-F30",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "f0135e0cc89a5a0ccb22f327910a6f6f9e725512",
   "last_review": {
-    "commit": "68e4d28469bfe5ce48fd789c82a4d933d20fa28e",
-    "at": "2026-12-19T15:47:29Z"
+    "commit": "bbfda55312f007f818770960461989febe24df14",
+    "at": "2026-12-19T17:51:48Z"
   },
   "knowledge": {
     "at": "2026-12-19T15:58:56Z",

@@ -19,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import urllib.error
 from collections.abc import Iterator, Mapping
@@ -3101,7 +3102,9 @@ class FakeGoStream(io.RawIOBase):
     def readinto(self, buffer: Any) -> int:
         """Gives graph lines (endless) or blocks until the process is killed (hang)."""
         if not self.endless:
-            self.process.killed_event.wait(FAKE_GO_HANG_MAX)
+            # A pipe held by a child of `go` stays open after the kill.
+            release = self.process.held_event if self.process.owner.holder else None
+            (release or self.process.killed_event).wait(FAKE_GO_HANG_MAX)
             return 0
         if self.process.killed or self.given >= FAKE_GO_ENDLESS_MAX:
             return 0
@@ -3120,10 +3123,6 @@ class FakeGoStream(io.RawIOBase):
         count = self.readinto(buffer)
         return bytes(buffer[:count])
 
-    def read1(self, size: int = -1) -> bytes:
-        """Gives at most `size` bytes in one read, as `BufferedReader.read1` does."""
-        return self.read(size if size >= 0 else 64 * 1024)
-
 
 class FakeGoProcess:
     """A fake `subprocess.Popen` for `go mod graph`: output, exit code, kill and wait."""
@@ -3135,6 +3134,7 @@ class FakeGoProcess:
         self.pid = 4242
         self.killed = False
         self.killed_event = threading.Event()
+        self.held_event = threading.Event()
         self.stdin = None
         self.stderr = None
         self.returncode: int | None = None
@@ -3161,12 +3161,6 @@ class FakeGoProcess:
         self.returncode = -9
         return self.returncode
 
-    def communicate(self, _input: Any = None, timeout: float | None = None) -> tuple[bytes, None]:
-        """Reads the rest of stdout and waits, as `Popen.communicate` does."""
-        out = self.stdout.read()
-        self.wait(timeout)
-        return out, None
-
     def kill(self) -> None:
         """Ends the process and records the kill."""
         self.killed = True
@@ -3174,14 +3168,6 @@ class FakeGoProcess:
         self.killed_event.set()
         if self.returncode is None:
             self.returncode = -9
-
-    def terminate(self) -> None:
-        """Ends the process like `kill`."""
-        self.kill()
-
-    def send_signal(self, _signal: int) -> None:
-        """Ends the process like `kill`."""
-        self.kill()
 
     def __enter__(self) -> FakeGoProcess:
         """Supports `with subprocess.Popen(...) as process`."""
@@ -3200,7 +3186,8 @@ class FakeGo:
     AUDIT-TRANSITIVE-AC06, AC07: answers `subprocess.run` and
     `subprocess.Popen` calls of the Go tool. `endless` gives an output that
     never ends (graph lines until killed); `hang` gives a process that writes
-    nothing and never ends until killed.
+    nothing and never ends until killed; `holder` is a hang whose pipe stays
+    open after the kill (a child of `go` holds it).
     """
 
     def __init__(
@@ -3211,13 +3198,15 @@ class FakeGo:
         *,
         endless: bool = False,
         hang: bool = False,
+        holder: bool = False,
     ) -> None:
         """Keeps the answer: the graph text and exit code, or an error to raise."""
         self.stdout = stdout
         self.returncode = returncode
         self.error = error
         self.endless = endless
-        self.hang = hang
+        self.hang = hang or holder
+        self.holder = holder
         self.calls: list[tuple[Any, dict[str, Any]]] = []
         self.popen_calls: list[tuple[Any, dict[str, Any]]] = []
         self.processes: list[FakeGoProcess] = []
@@ -3245,8 +3234,6 @@ class FakeGo:
             kwargs.get("text") or kwargs.get("universal_newlines") or kwargs.get("encoding")
         )
         stdout = self.stdout
-        if self.endless:
-            stdout = (GO_NOISE_LINE * (FAKE_GO_ENDLESS_MAX // len(GO_NOISE_LINE))).decode()
         self.bytes_read += len(stdout.encode())
         out: str | bytes = stdout if text else stdout.encode()
         err: str | bytes = "go: graph failed\n" if self.returncode else ""
@@ -3530,18 +3517,25 @@ class TransitiveGoAC06Test(GoGraphTestCase):
         # AUDIT-TRANSITIVE-AC06 (Constraints): `go mod graph` has a 30-second
         # limit; a process that never ends is killed at the limit (patched
         # small here) and the app gets one `go_graph_unavailable` warning.
+        # The limit holds by the clock, also when a child of `go` keeps the
+        # pipe open after the kill (fix F27, F29): the run ends well before the
+        # fake gives up on its own.
         self.assertEqual(audit().GO_GRAPH_TIMEOUT, 30)
-        go = FakeGo(hang=True)
-        with mock.patch.object(audit(), "GO_GRAPH_TIMEOUT", 0.2):
-            payload, fake, _tmp, _bytes = self.run_go(go)
-        self.assertEqual(len(go.popen_calls), 1, f"go Popen calls: {go.popen_calls}")
-        self.assertTrue(go.killed, "the go process that never ends was not killed")
-        self.assertEqual(sent_keys(fake), GO_KEYS)
-        graph = [w for w in payload["warnings"] if w.get("code") == "go_graph_unavailable"]
-        self.assertEqual(len(graph), 1, f"warnings: {payload['warnings']}")
-        marks = self.marks(payload)
-        for module in (GO_XRAY, GO_YANKEE):
-            self.assertEqual(marks.get(module), [(True, []), (True, [])])
+        for case, go in {"hang": FakeGo(hang=True), "pipe held": FakeGo(holder=True)}.items():
+            with self.subTest(case=case):
+                start = time.monotonic()
+                with mock.patch.object(audit(), "GO_GRAPH_TIMEOUT", 0.2):
+                    payload, fake, _tmp, _bytes = self.run_go(go)
+                elapsed = time.monotonic() - start
+                self.assertLess(elapsed, FAKE_GO_HANG_MAX / 2, f"the run took {elapsed:.1f} s")
+                self.assertEqual(len(go.popen_calls), 1, f"go Popen calls: {go.popen_calls}")
+                self.assertTrue(go.killed, "the go process that never ends was not killed")
+                self.assertEqual(sent_keys(fake), GO_KEYS)
+                graph = [w for w in payload["warnings"] if w.get("code") == "go_graph_unavailable"]
+                self.assertEqual(len(graph), 1, f"warnings: {payload['warnings']}")
+                marks = self.marks(payload)
+                for module in (GO_XRAY, GO_YANKEE):
+                    self.assertEqual(marks.get(module), [(True, []), (True, [])])
 
 
 class TransitiveGoAC07Test(GoGraphTestCase):
@@ -3596,11 +3590,18 @@ class TransitiveGoAC07Test(GoGraphTestCase):
         # warning, `via: []` and the same modules, read through Popen.
         from specone.stack import locks
 
-        noise = "".join(f"github.com/golf/noise{i}@v1.0.0 {GO_MID}@v0.3.0\n" for i in range(40))
-        go = FakeGo(GO_GRAPH + noise)
+        # Reading stops at the line limit and `go` is ended (fix F26, F30):
+        # an endless output is read only up to the limit plus one chunk.
+        go = FakeGo(endless=True)
         with mock.patch.object(locks, "LOCK_TREE_MAX_EDGES", 30):
             payload, fake, _tmp, _bytes = self.run_go(go)
         self.assertEqual(len(go.popen_calls), 1, f"go Popen calls: {go.popen_calls}")
+        self.assertTrue(go.killed, "the go process was not killed at the line limit")
+        self.assertLessEqual(
+            go.bytes_read,
+            31 * len(GO_NOISE_LINE) + self.CHUNK_SLACK,
+            f"read {go.bytes_read} bytes past a 30-line limit",
+        )
         self.unavailable(payload, fake)
 
     def test_AUDIT_TRANSITIVE_AC07_output_under_limit_names_parents(self) -> None:
