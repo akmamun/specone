@@ -4,6 +4,8 @@ Each reader returns `{name: version}` for the packages in a lockfile and
 raises `ValueError` (or a subclass) on input it cannot read, except
 `read_go_sum` (spec: GO-AUDIT-AC01), which returns a set of `(module,
 version)` pairs and never raises: lines it cannot read are skipped.
+`transitive_packages` (spec: AUDIT-TRANSITIVE-AC01) walks the dependency
+tree of an npm v2/v3, uv or Poetry lockfile.
 """
 
 from __future__ import annotations
@@ -11,6 +13,8 @@ from __future__ import annotations
 import json
 import re
 import tomllib
+from collections.abc import Callable
+from typing import Any
 
 from specone.stack.files import pep503
 
@@ -279,3 +283,180 @@ def yarn_version(entries: dict[str, str], name: str, constraint: str) -> str | N
         if spec.rfind("@") > 0 and spec[: spec.rfind("@")] == name
     }
     return versions.pop() if len(versions) == 1 else None
+
+
+# ---------------------------------------------------------------- transitive tree
+
+LockTree = dict[tuple[str, str], set[str]]
+NPM_DEPENDENCY_LISTS = ("dependencies", "optionalDependencies", "peerDependencies")
+POETRY_NOT_REGISTRY = frozenset({"git", "directory", "file", "url"})
+
+
+def transitive_packages(name: str, text: str, app_rel: str, direct: set[str]) -> LockTree | None:
+    """Lists the locked registry packages an app's direct dependencies pull in.
+
+    Spec: AUDIT-TRANSITIVE-AC01, AC02. The walk starts at each direct
+    dependency and follows the lockfile's own dependency lists. The project,
+    workspace members and non-registry entries (git, path, URL, link) are
+    never listed nor walked through; entries no direct dependency reaches are
+    left out.
+
+    Args:
+        name: The lockfile name (`package-lock.json`, `uv.lock` or
+            `poetry.lock`).
+        text: The lockfile text.
+        app_rel: The app folder relative to the lockfile's folder (`""` for
+            the same folder); used for npm only.
+        direct: The app's direct dependency names.
+
+    Returns:
+        `(name, version)` of each reachable package (PEP 503 names for
+        Python) mapped to the direct dependencies that reach it, or None for
+        an npm v1 lock or another lockfile.
+
+    Raises:
+        ValueError: When the lockfile cannot be parsed or has the wrong shape.
+    """
+    if name == "package-lock.json":
+        return _npm_tree(text, app_rel, direct)
+    if name in ("uv.lock", "poetry.lock"):
+        return _toml_tree(name, text, direct)
+    return None
+
+
+def _walk(
+    starts: dict[str, list[str]],
+    children: Callable[[str], list[str]],
+    key: Callable[[str], tuple[str, str] | None],
+) -> LockTree:
+    """Walks a lock graph from each direct dependency's entries.
+
+    Args:
+        starts: Each direct dependency mapped to its own entries.
+        children: The entries one entry depends on.
+        key: An entry's `(name, version)`, or None for a non-registry entry.
+
+    Returns:
+        Each reached registry entry's key mapped to the direct dependencies
+        that reach it; the direct entries themselves are not listed.
+    """
+    direct_nodes = {node for nodes in starts.values() for node in nodes}
+    found: LockTree = {}
+    for parent, nodes in starts.items():
+        seen = set(nodes)
+        queue = [node for node in nodes if key(node) is not None]
+        while queue:
+            for child in children(queue.pop()):
+                child_key = key(child)
+                if child in seen or child_key is None:
+                    continue
+                seen.add(child)
+                queue.append(child)
+                if child not in direct_nodes:
+                    found.setdefault(child_key, set()).add(parent)
+    return found
+
+
+def _npm_registry_entry(path: str, info: dict[str, Any]) -> tuple[str, str] | None:
+    """Gives a `package-lock.json` entry's `(name, version)`, or None when not a registry one."""
+    version, resolved = info.get("version"), info.get("resolved")
+    if info.get("link") or not isinstance(version, str) or registry_value(version) is None:
+        return None
+    if resolved is not None and not (
+        isinstance(resolved, str)
+        and resolved.startswith(("https://", "http://"))
+        and "/-/" in resolved
+        and resolved.endswith(".tgz")
+    ):
+        return None
+    name = info.get("name")
+    return (name if isinstance(name, str) else path.rpartition("node_modules/")[2]), version
+
+
+def _npm_tree(text: str, app_rel: str, direct: set[str]) -> LockTree | None:
+    """Walks a v2/v3 `package-lock.json` with npm's `node_modules` resolution."""
+    data = json.loads(text)
+    if not isinstance(data, dict):
+        raise ValueError("package-lock.json is not a JSON object")
+    packages, lock_version = data.get("packages"), data.get("lockfileVersion")
+    if not isinstance(packages, dict) or not isinstance(lock_version, int) or lock_version < 2:
+        return None
+    entries: dict[str, dict[str, Any]] = {k: v for k, v in packages.items() if isinstance(v, dict)}
+
+    def resolve(location: str, package: str) -> str | None:
+        while True:
+            path = f"{location}/node_modules/{package}" if location else f"node_modules/{package}"
+            if path in entries:
+                return path
+            if not location:
+                return None
+            location = location.rpartition("/")[0]
+
+    def children(path: str) -> list[str]:
+        names: set[str] = set()
+        for field in NPM_DEPENDENCY_LISTS:
+            table = entries[path].get(field)
+            if isinstance(table, dict):
+                names.update(table)
+        return [found for n in sorted(names) if (found := resolve(path, n)) is not None]
+
+    starts = {d: [found] for d in direct if (found := resolve(app_rel, d)) is not None}
+    return _walk(starts, children, lambda path: _npm_registry_entry(path, entries[path]))
+
+
+def _toml_registry_entry(name: str, item: dict[str, Any]) -> tuple[str, str] | None:
+    """Gives a uv or Poetry entry's `(name, version)`, or None when not a registry one."""
+    source = item.get("source")
+    if name == "uv.lock":
+        registry = isinstance(source, dict) and "registry" in source
+    else:
+        registry = not isinstance(source, dict) or source.get("type") not in POETRY_NOT_REGISTRY
+    version = str(item["version"])
+    if not registry or registry_value(version) is None:
+        return None
+    return pep503(str(item["name"])), version
+
+
+def _toml_dependencies(item: dict[str, Any]) -> list[tuple[str, str | None]]:
+    """Lists an entry's dependencies as `(PEP 503 name, version or None)`.
+
+    uv writes a list of `{name, version?}` tables; Poetry a
+    `[package.dependencies]` table keyed by name.
+    """
+    deps = item.get("dependencies")
+    if isinstance(deps, dict):
+        return [(pep503(dep), None) for dep in deps]
+    found: list[tuple[str, str | None]] = []
+    for dep in deps if isinstance(deps, list) else []:
+        if isinstance(dep, dict) and isinstance(dep.get("name"), str):
+            version = dep.get("version")
+            found.append((pep503(dep["name"]), version if isinstance(version, str) else None))
+    return found
+
+
+def _toml_tree(name: str, text: str, direct: set[str]) -> LockTree:
+    """Walks a `uv.lock` or `poetry.lock` from its `[[package]]` dependency lists."""
+    packages = tomllib.loads(text).get("package", [])
+    if not isinstance(packages, list):
+        raise ValueError(f"{name}: [[package]] is not an array of tables")
+    items = [
+        p
+        for p in packages
+        if isinstance(p, dict)
+        and isinstance(p.get("name"), str)
+        and isinstance(p.get("version"), str)
+    ]
+    by_name: dict[str, list[str]] = {}
+    for index, item in enumerate(items):
+        by_name.setdefault(pep503(item["name"]), []).append(str(index))
+
+    def children(node: str) -> list[str]:
+        found: list[str] = []
+        for dep, version in _toml_dependencies(items[int(node)]):
+            found += [
+                n for n in by_name.get(dep, []) if version in (None, items[int(n)]["version"])
+            ]
+        return found
+
+    starts = {d: by_name.get(pep503(d), []) for d in direct}
+    return _walk(starts, children, lambda node: _toml_registry_entry(name, items[int(node)]))
