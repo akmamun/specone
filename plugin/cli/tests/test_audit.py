@@ -3475,6 +3475,27 @@ print(json.dumps({"elapsed": time.monotonic() - start, "outcome": outcome}))
 """
 
 
+PDM_WORK_SCRIPT = r"""
+import json, sys, time
+sys.path.insert(0, sys.argv[1])
+from specone.stack import locks
+n, d = 50_000, 100_000
+lines = ['[metadata]', 'lock_version = "4.4.1"', '']
+deps = ", ".join('"big>=1"' for _ in range(d))
+lines += ['[[package]]', 'name = "hub"', 'version = "1.0.0"', f'dependencies = [{deps}]', '']
+for i in range(n):
+    lines += ['[[package]]', 'name = "big"', f'version = "1.{i}.0"', '']
+text = "\n".join(lines) + "\n"
+start = time.monotonic()
+try:
+    locks.transitive_packages("pdm.lock", text, ".", {"hub"}, extras={})
+    outcome = "tree"
+except ValueError:
+    outcome = "ValueError"
+print(json.dumps({"elapsed": time.monotonic() - start, "outcome": outcome}))
+"""
+
+
 class TransitiveReviewFixesTest(AuditTestCase):
     """AUDIT-TRANSITIVE-AC02 and AC04: review fixes F15, F16, F20 and F22."""
 
@@ -3551,6 +3572,44 @@ class TransitiveReviewFixesTest(AuditTestCase):
         result = json.loads(done.stdout.strip().splitlines()[-1])
         self.assertIn(result["outcome"], ("tree", "ValueError"))
         self.assertLess(result["elapsed"], 5.0, f"walk took {result['elapsed']:.1f} s")
+
+    def test_AUDIT_TRANSITIVE_AC04_crafted_pdm_lock_bounded_work(self) -> None:
+        # AUDIT-TRANSITIVE-AC04 (fix F25): a crafted pdm.lock (one entry with
+        # 100,000 equal dependency strings, 50,000 entries of that name)
+        # finishes within 5 seconds, with a tree or the edge-limit ValueError.
+        from specone.stack import locks
+
+        src = str(Path(locks.__file__).resolve().parents[2])
+        try:
+            done = subprocess.run(
+                [sys.executable, "-c", PDM_WORK_SCRIPT, src],
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            self.fail("transitive_packages on the crafted pdm.lock ran over 30 s")
+        self.assertEqual(done.returncode, 0, done.stderr[-500:])
+        result = json.loads(done.stdout.strip().splitlines()[-1])
+        self.assertIn(result["outcome"], ("tree", "ValueError"))
+        self.assertLess(result["elapsed"], 5.0, f"walk took {result['elapsed']:.1f} s")
+
+    def test_AUDIT_TRANSITIVE_AC04_bad_pyproject_keeps_pdm_tree(self) -> None:
+        # AUDIT-TRANSITIVE-AC04 (fix F23): a wrongly typed
+        # `[tool.pdm.dev-dependencies]` in the app's pyproject.toml does not
+        # drop a readable pdm.lock's tree: its packages are still sent and no
+        # `lock_tree_unreadable` warning blames the lockfile.
+        pyproject = PDM_PYPROJECT + '\n[tool.pdm]\ndev-dependencies = "not a table"\n'
+        files = {"api/pyproject.toml": pyproject, "api/pdm.lock": PDM_LOCK}
+        fake = fake_for(PDM_DIRECT | set(PDM_TRANSITIVE))
+        with temp_dir() as tmp:
+            code, out, err = self.cli(write(tmp, files), "--json", fake=fake)
+        self.assertEqual(code, 0, err)
+        payload = json.loads(out)
+        self.assertTrue(set(PDM_TRANSITIVE) <= sent_keys(fake))
+        codes = [w.get("code") for w in payload["warnings"]]
+        self.assertNotIn("lock_tree_unreadable", codes)
 
     def test_AUDIT_TRANSITIVE_AC04_pnpm_long_lock_version_not_echoed(self) -> None:
         # AUDIT-TRANSITIVE-AC04 (fix F22): a `pnpm-lock.yaml` whose
