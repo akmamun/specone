@@ -4,8 +4,9 @@ Each reader returns `{name: version}` for the packages in a lockfile and
 raises `ValueError` (or a subclass) on input it cannot read, except
 `read_go_sum` (spec: GO-AUDIT-AC01), which returns a set of `(module,
 version)` pairs and never raises: lines it cannot read are skipped.
-`transitive_packages` (spec: AUDIT-TRANSITIVE-AC01) walks the dependency
-tree of an npm v2/v3, uv or Poetry lockfile.
+`transitive_packages` (spec: AUDIT-TRANSITIVE-AC01, AC04, AC05) walks the
+dependency tree of an npm v2/v3, pnpm v6+, yarn, uv, Poetry or PDM lockfile
+and lists a `Pipfile.lock`; `go_graph_via` (AC06) reads `go mod graph`.
 """
 
 from __future__ import annotations
@@ -14,7 +15,9 @@ import json
 import posixpath
 import re
 import tomllib
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from dataclasses import field as dataclass_field
 from typing import Any
 
 from specone.stack.files import pep503
@@ -22,7 +25,6 @@ from specone.stack.files import pep503
 PYTHON_LOCKS = ("uv.lock", "poetry.lock", "pdm.lock", "Pipfile.lock")
 NODE_LOCKS = {"package-lock.json": "npm", "pnpm-lock.yaml": "pnpm", "yarn.lock": "yarn"}
 PNPM_SECTIONS = ("dependencies:", "devDependencies:", "optionalDependencies:")
-YARN_VERSION_RE = re.compile(r"""^\s+version:?\s+["']?([^"'\s]+)["']?\s*$""")
 # Dependency edges one lockfile walk may visit; more raises ValueError, so the
 # app stays direct-only with a `lock_tree_unreadable` warning (AUDIT-TRANSITIVE-AC01).
 LOCK_TREE_MAX_EDGES = 200_000
@@ -44,26 +46,49 @@ def read_python_lock(name: str, text: str) -> dict[str, str]:
     """
     found: dict[str, str] = {}
     if name == "Pipfile.lock":
-        data = json.loads(text)
-        if not isinstance(data, dict):
-            raise ValueError("Pipfile.lock is not a JSON object")
-        for section in ("default", "develop"):
-            packages = data.get(section, {})
-            if not isinstance(packages, dict):
-                raise ValueError(f"Pipfile.lock [{section}] is not an object")
-            for package, info in packages.items():
-                version = info.get("version") if isinstance(info, dict) else None
-                if isinstance(version, str):
-                    found.setdefault(pep503(package), version.lstrip("="))
+        for package, info in _pipfile_entries(text):
+            version = info.get("version") if isinstance(info, dict) else None
+            if isinstance(version, str):
+                found.setdefault(pep503(package), version.lstrip("="))
         return found
+    for item in _toml_packages(name, text):
+        found.setdefault(pep503(item["name"]), item["version"])
+    return found
+
+
+def _toml_packages(name: str, text: str) -> list[dict[str, Any]]:
+    """Gives a TOML lockfile's `[[package]]` tables that have a string name and version.
+
+    Raises:
+        ValueError: When the text is not TOML or `[[package]]` is not an array.
+    """
     packages = tomllib.loads(text).get("package", [])
     if not isinstance(packages, list):
         raise ValueError(f"{name}: [[package]] is not an array of tables")
-    for item in packages:
-        if isinstance(item, dict):
-            package, version = item.get("name"), item.get("version")
-            if isinstance(package, str) and isinstance(version, str):
-                found.setdefault(pep503(package), version)
+    return [
+        p
+        for p in packages
+        if isinstance(p, dict)
+        and isinstance(p.get("name"), str)
+        and isinstance(p.get("version"), str)
+    ]
+
+
+def _pipfile_entries(text: str) -> list[tuple[str, Any]]:
+    """Gives a `Pipfile.lock`'s `(name, info)` pairs, `default` then `develop`.
+
+    Raises:
+        ValueError: When the text is not JSON or a section is not an object.
+    """
+    data = json.loads(text)
+    if not isinstance(data, dict):
+        raise ValueError("Pipfile.lock is not a JSON object")
+    found: list[tuple[str, Any]] = []
+    for section in ("default", "develop"):
+        packages = data.get(section, {})
+        if not isinstance(packages, dict):
+            raise ValueError(f"Pipfile.lock [{section}] is not an object")
+        found += packages.items()
     return found
 
 
@@ -96,6 +121,7 @@ _NOT_REGISTRY = (
     "file:",
     "link:",
     "npm:",
+    "exec:",
     "workspace:",
     "portal:",
 )
@@ -213,7 +239,21 @@ def read_pnpm_lock(text: str, importer: str) -> dict[str, str]:
     Returns:
         Direct dependency names of the importer mapped to their versions.
     """
-    block, section_indent = _pnpm_block(text.splitlines(), importer)
+    raw = _pnpm_importer(text.splitlines(), importer)
+    return {name: version for name, value in raw.items() if (version := _pnpm_version(value))}
+
+
+def _pnpm_importer(lines: list[str], importer: str) -> dict[str, str]:
+    """Gives one importer's dependency names mapped to their raw lock values.
+
+    Args:
+        lines: The lockfile lines.
+        importer: The app folder relative to the lock folder (`.` for the same).
+
+    Returns:
+        Names mapped to the unquoted values as written (peer suffix kept).
+    """
+    block, section_indent = _pnpm_block(lines, importer)
     found: dict[str, str] = {}
     in_section = False
     package: str | None = None
@@ -228,15 +268,13 @@ def read_pnpm_lock(text: str, importer: str) -> dict[str, str]:
         elif in_section and indent == section_indent + 2:
             key, _, value = stripped.partition(":")
             package = _unquote(key)
-            version = _pnpm_version(value) if value.strip() else None
-            if version:
-                found[package] = version
+            if value.strip():
+                found[package] = _unquote(value)
                 package = None
         elif in_section and package and indent == section_indent + 4:
             key, _, value = stripped.partition(":")
-            version = _pnpm_version(value) if key == "version" else None
-            if version:
-                found[package] = version
+            if key == "version":
+                found[package] = _unquote(value)
     return found
 
 
@@ -249,21 +287,12 @@ def read_yarn_lock(text: str) -> dict[str, str]:
     Returns:
         Specs (`name@range`) mapped to their versions.
     """
-    found: dict[str, str] = {}
-    specs: list[str] = []
-    for line in text.splitlines():
-        if not line.strip() or line.lstrip().startswith("#"):
-            continue
-        if _indent(line) == 0 and line.rstrip().endswith(":"):
-            header = line.rstrip()[:-1]
-            specs = [s.strip().strip("\"'").replace("@npm:", "@") for s in header.split(",")]
-            continue
-        match = YARN_VERSION_RE.match(line)
-        if match and specs:
-            for spec in specs:
-                found[spec] = match.group(1)
-            specs = []
-    return found
+    return {
+        spec: entry.version
+        for entry in _yarn_entries(text)
+        if entry.version is not None
+        for spec in entry.specs
+    }
 
 
 def yarn_version(entries: dict[str, str], name: str, constraint: str) -> str | None:
@@ -296,35 +325,57 @@ NPM_DEPENDENCY_LISTS = ("dependencies", "optionalDependencies", "peerDependencie
 POETRY_NOT_REGISTRY = frozenset({"git", "directory", "file", "url"})
 
 
-def transitive_packages(name: str, text: str, app_rel: str, direct: set[str]) -> LockTree | None:
+def transitive_packages(
+    name: str,
+    text: str,
+    app_rel: str,
+    direct: set[str],
+    *,
+    resolved: Mapping[str, str] | None = None,
+    extras: Mapping[str, set[str]] | None = None,
+) -> LockTree | None:
     """Lists the locked registry packages an app's direct dependencies pull in.
 
-    Spec: AUDIT-TRANSITIVE-AC01, AC02. The walk starts at each direct
-    dependency and follows the lockfile's own dependency lists. The project,
-    workspace members and non-registry entries (git, path, URL, link) are
-    never listed nor walked through; entries no direct dependency reaches are
-    left out.
+    Spec: AUDIT-TRANSITIVE-AC01, AC02, AC04, AC05. The walk starts at each
+    direct dependency and follows the lockfile's own dependency lists. The
+    project, workspace members and non-registry entries (git, path, URL,
+    link) are never listed nor walked through; entries no direct dependency
+    reaches are left out. `Pipfile.lock` records no links: every registry
+    entry the app does not name is listed with no parents.
 
     Args:
-        name: The lockfile name (`package-lock.json`, `uv.lock` or
-            `poetry.lock`).
+        name: The lockfile name (`package-lock.json`, `pnpm-lock.yaml`,
+            `yarn.lock`, `uv.lock`, `poetry.lock`, `pdm.lock` or
+            `Pipfile.lock`).
         text: The lockfile text.
         app_rel: The app folder relative to the lockfile's folder (`""` for
-            the same folder); used for npm only.
+            the same folder); used for npm, pnpm and uv.
         direct: The app's direct dependency names.
+        resolved: The direct dependencies' resolved versions; yarn starts at
+            the entries with these versions.
+        extras: The extras the app requests per PEP 503 name; PDM starts at
+            the entries locked for these extras too.
 
     Returns:
         `(name, version)` of each reachable package (PEP 503 names for
         Python) mapped to the direct dependencies that reach it, or None for
-        an npm v1 lock or another lockfile.
+        an npm v1 lock, a pnpm `lockfileVersion` below 6 or another lockfile.
 
     Raises:
         ValueError: When the lockfile cannot be parsed or has the wrong shape.
     """
     if name == "package-lock.json":
         return _npm_tree(text, app_rel, direct)
+    if name == "pnpm-lock.yaml":
+        return _pnpm_tree(text, app_rel, direct)
+    if name == "yarn.lock":
+        return _yarn_tree(text, resolved or {})
     if name in ("uv.lock", "poetry.lock"):
         return _toml_tree(name, text, app_rel, direct)
+    if name == "pdm.lock":
+        return _pdm_tree(text, direct, extras or {})
+    if name == "Pipfile.lock":
+        return _pipfile_tree(text, direct)
     return None
 
 
@@ -335,8 +386,8 @@ def _walk(
 ) -> LockTree:
     """Walks a lock graph from each direct dependency's entries.
 
-    Each entry's children are read once; the edges visited across the whole
-    walk are counted against `LOCK_TREE_MAX_EDGES`.
+    Each entry's children and key are read once; the edges visited across
+    the whole walk are counted against `LOCK_TREE_MAX_EDGES`.
 
     Args:
         starts: Each direct dependency mapped to its own entries.
@@ -350,13 +401,20 @@ def _walk(
     Raises:
         ValueError: When the walk visits more than `LOCK_TREE_MAX_EDGES` edges.
     """
-    direct_keys = {k for nodes in starts.values() for n in nodes if (k := key(n)) is not None}
+    keys: dict[str, tuple[str, str] | None] = {}
+
+    def key_of(node: str) -> tuple[str, str] | None:
+        if node not in keys:
+            keys[node] = key(node)
+        return keys[node]
+
+    direct_keys = {k for nodes in starts.values() for n in nodes if (k := key_of(n)) is not None}
     cache: dict[str, list[str]] = {}
     edges = 0
     found: LockTree = {}
     for parent, nodes in starts.items():
         seen = set(nodes)
-        queue = [node for node in nodes if key(node) is not None]
+        queue = [node for node in nodes if key_of(node) is not None]
         while queue:
             node = queue.pop()
             if node not in cache:
@@ -365,8 +423,10 @@ def _walk(
             if edges > LOCK_TREE_MAX_EDGES:
                 raise ValueError(f"more than {LOCK_TREE_MAX_EDGES} dependency edges")
             for child in cache[node]:
-                child_key = key(child)
-                if child in seen or child_key is None:
+                if child in seen:
+                    continue
+                child_key = key_of(child)
+                if child_key is None:
                     continue
                 seen.add(child)
                 queue.append(child)
@@ -493,16 +553,7 @@ def _toml_tree(name: str, text: str, app_rel: str, direct: set[str]) -> LockTree
     A node is an entry's index, or `index[extra]` for a uv entry's requested
     extra, whose children are that `[package.optional-dependencies]` list.
     """
-    packages = tomllib.loads(text).get("package", [])
-    if not isinstance(packages, list):
-        raise ValueError(f"{name}: [[package]] is not an array of tables")
-    items = [
-        p
-        for p in packages
-        if isinstance(p, dict)
-        and isinstance(p.get("name"), str)
-        and isinstance(p.get("version"), str)
-    ]
+    items = _toml_packages(name, text)
     by_name: dict[str, list[str]] = {}
     for index, item in enumerate(items):
         by_name.setdefault(pep503(item["name"]), []).append(str(index))
@@ -534,3 +585,290 @@ def _toml_tree(name: str, text: str, app_rel: str, direct: set[str]) -> LockTree
         children,
         lambda node: _toml_registry_entry(name, items[int(node.partition("[")[0])]),
     )
+
+
+# ---------------------------------------------------------------- pnpm, yarn, PDM, Pipfile
+
+PNPM_DEPENDENCY_LISTS = ("dependencies:", "optionalDependencies:")
+YARN_DEPENDENCY_LISTS = ("dependencies:", "optionalDependencies:")
+YARN_PAIR_RE = re.compile(r"""^("[^"]+"|'[^']+'|[^\s:"']+):?\s+(.+)$""")
+PDM_NOT_REGISTRY = ("git", "path", "url", "editable")
+PIPFILE_NOT_REGISTRY = ("git", "path", "file", "editable")
+
+
+def _pnpm_lock_version(lines: list[str]) -> float | None:
+    """Gives a `pnpm-lock.yaml` `lockfileVersion`, or None when it has none."""
+    for line in lines:
+        if line.startswith("lockfileVersion:"):
+            try:
+                return float(_unquote(line.partition(":")[2]))
+            except ValueError:
+                raise ValueError("pnpm-lock.yaml: lockfileVersion is not a number") from None
+    return None
+
+
+def _pnpm_entries(lines: list[str], section: str) -> dict[str, dict[str, str]]:
+    """Reads the `packages:` (v6) or `snapshots:` (v9) entries.
+
+    Returns:
+        Each entry key mapped to its `dependencies` and
+        `optionalDependencies` names and raw values.
+    """
+    entries: dict[str, dict[str, str]] = {}
+    inside = in_lists = False
+    entry: dict[str, str] | None = None
+    for line in lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        indent = _indent(line)
+        if indent == 0:
+            inside, entry = stripped == section, None
+        elif inside and indent == 2:
+            key = stripped.removesuffix("{}").rstrip().removesuffix(":")
+            entry, in_lists = entries.setdefault(_unquote(key), {}), False
+        elif entry is not None and indent == 4:
+            in_lists = stripped in PNPM_DEPENDENCY_LISTS
+        elif entry is not None and in_lists and indent == 6:
+            package, _, value = stripped.partition(":")
+            entry[_unquote(package)] = _unquote(value)
+    return entries
+
+
+def _pnpm_key(node: str) -> tuple[str, str] | None:
+    """Gives a pnpm entry key's `(name, version)`, or None for a non-registry one."""
+    spec = node.removeprefix("/").split("(", 1)[0]
+    at = spec.rfind("@")
+    version = registry_value(spec[at + 1 :]) if at > 0 else None
+    return (spec[:at], version) if version else None
+
+
+def _pnpm_tree(text: str, app_rel: str, direct: set[str]) -> LockTree | None:
+    """Walks a `pnpm-lock.yaml` v6 or later; None below v6 (AUDIT-TRANSITIVE-AC02, AC04)."""
+    lines = text.splitlines()
+    version = _pnpm_lock_version(lines)
+    if version is None or version < 6:
+        return None
+    snapshots = any(line.rstrip() == "snapshots:" for line in lines)
+    entries = _pnpm_entries(lines, "snapshots:" if snapshots else "packages:")
+    prefix = "" if snapshots else "/"
+
+    def node(package: str, value: str) -> str:
+        return value if value in entries else f"{prefix}{package}@{value}"
+
+    importer = _pnpm_importer(lines, app_rel or ".")
+    starts = {d: [node(d, importer[d])] for d in direct if d in importer}
+    return _walk(
+        starts,
+        lambda n: [node(p, v) for p, v in sorted(entries[n].items())],
+        lambda n: _pnpm_key(n) if n in entries else None,
+    )
+
+
+@dataclass
+class _YarnEntry:
+    """One `yarn.lock` entry: its header specs, version, source and child specs."""
+
+    specs: list[str]
+    version: str | None = None
+    source: str | None = None
+    children: list[str] = dataclass_field(default_factory=list)
+
+
+def _yarn_spec(spec: str) -> str:
+    """Normalizes a yarn spec as `read_yarn_lock` does (`name@npm:range` -> `name@range`)."""
+    return spec.strip().strip("\"'").replace("@npm:", "@")
+
+
+def _yarn_pair(text: str) -> tuple[str, str] | None:
+    """Splits a v1 (`name "value"`) or berry (`name: value`) line."""
+    match = YARN_PAIR_RE.match(text)
+    return (_unquote(match.group(1)), _unquote(match.group(2))) if match else None
+
+
+def _yarn_child(package: str, value: str) -> str:
+    """Gives the spec a dependency line resolves to; a `patch:` goes to its npm package."""
+    if value.startswith("patch:"):
+        return _yarn_spec(value.removeprefix("patch:").split("#", 1)[0].replace("%3A", ":"))
+    return _yarn_spec(f"{package}@{value}")
+
+
+def _yarn_entries(text: str) -> list[_YarnEntry]:
+    """Reads the entries of a `yarn.lock` (v1 or berry) with a line parser."""
+    entries: list[_YarnEntry] = []
+    entry: _YarnEntry | None = None
+    in_lists = False
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        indent = _indent(line)
+        if indent == 0:
+            entry = None
+            if stripped.endswith(":") and stripped != "__metadata:":
+                entry = _YarnEntry([_yarn_spec(s) for s in stripped[:-1].split(",")])
+                entries.append(entry)
+        elif entry is not None and indent == 2:
+            in_lists = stripped in YARN_DEPENDENCY_LISTS
+            pair = _yarn_pair(stripped)
+            if pair and pair[0] == "version":
+                entry.version = pair[1]
+            elif pair and pair[0] in ("resolved", "resolution"):
+                entry.source = pair[1]
+        elif entry is not None and in_lists and indent == 4 and (pair := _yarn_pair(stripped)):
+            entry.children.append(_yarn_child(*pair))
+    return entries
+
+
+def _yarn_name(spec: str) -> str:
+    """Gives the package name of a normalized `name@range` spec."""
+    return spec[: spec.find("@", 1)] if spec.find("@", 1) > 0 else spec
+
+
+def _yarn_key(entry: _YarnEntry) -> tuple[str, str] | None:
+    """Gives a yarn entry's `(name, version)`, or None when not a registry one."""
+    version = registry_value(entry.version or "")
+    ranges = [spec[spec.find("@", 1) + 1 :] for spec in entry.specs if spec.find("@", 1) > 0]
+    source = entry.source
+    if not version or len(ranges) != len(entry.specs) or not all(map(registry_value, ranges)):
+        return None
+    if source is not None and "/-/" not in source and "@npm:" not in source:
+        return None
+    name = source[: source.find("@npm:")] if source and "@npm:" in source else ""
+    return (name or _yarn_name(entry.specs[0])), version
+
+
+def _yarn_tree(text: str, resolved: Mapping[str, str]) -> LockTree:
+    """Walks a `yarn.lock` from the entries of each direct dependency's resolved version."""
+    entries = _yarn_entries(text)
+    by_spec = {spec: str(i) for i, entry in enumerate(entries) for spec in entry.specs}
+    by_version: dict[tuple[str, str | None], list[str]] = {}
+    for i, entry in enumerate(entries):
+        for name in dict.fromkeys(map(_yarn_name, entry.specs)):
+            by_version.setdefault((name, entry.version), []).append(str(i))
+    starts = {name: by_version.get((name, version), []) for name, version in resolved.items()}
+    return _walk(
+        starts,
+        lambda n: list(dict.fromkeys(by_spec[s] for s in entries[int(n)].children if s in by_spec)),
+        lambda n: _yarn_key(entries[int(n)]),
+    )
+
+
+def _pdm_key(item: dict[str, Any]) -> tuple[str, str] | None:
+    """Gives a `pdm.lock` entry's `(name, version)`, or None when not a registry one."""
+    version = registry_value(str(item["version"]))
+    if any(item.get(k) for k in PDM_NOT_REGISTRY) or not version:
+        return None
+    return pep503(str(item["name"])), version
+
+
+def _pdm_extras(item: dict[str, Any]) -> set[str]:
+    """Gives the extras a `pdm.lock` entry is locked for (empty for the plain entry)."""
+    extras = item.get("extras")
+    return {pep503(e) for e in extras if isinstance(e, str)} if isinstance(extras, list) else set()
+
+
+def _pdm_tree(text: str, direct: set[str], extras: Mapping[str, set[str]]) -> LockTree:
+    """Walks a `pdm.lock` from its PEP 508 `dependencies` lists.
+
+    A requirement reaches the plain entries of its name and the entries
+    locked for one of the extras it requests.
+    """
+    from specone.stack.python import parse_requirement_extras  # lazy: python imports this module
+
+    items = _toml_packages("pdm.lock", text)
+    by_name: dict[str, list[int]] = {}
+    for index, item in enumerate(items):
+        by_name.setdefault(pep503(item["name"]), []).append(index)
+
+    entry_extras = [_pdm_extras(item) for item in items]
+    cache: dict[tuple[str, frozenset[str]], list[str]] = {}
+
+    def matches(name: str, wanted: frozenset[str]) -> list[str]:
+        # Each (name, extras) pair is matched once, so repeated dependency
+        # strings cost no extra scans (AUDIT-TRANSITIVE review F25).
+        if (name, wanted) not in cache:
+            cache[name, wanted] = [
+                str(i)
+                for i in by_name.get(name, [])
+                if not entry_extras[i] or entry_extras[i] & wanted
+            ]
+        return cache[name, wanted]
+
+    def children(node: str) -> list[str]:
+        deps = items[int(node)].get("dependencies")
+        pairs: dict[tuple[str, frozenset[str]], None] = {}
+        for dep in (
+            dict.fromkeys(d for d in deps if isinstance(d, str)) if isinstance(deps, list) else ()
+        ):
+            parsed = parse_requirement_extras(dep)
+            if parsed:
+                pairs[parsed[0], frozenset(parsed[2])] = None
+        found: dict[str, None] = {}
+        for name, wanted in pairs:
+            found.update(dict.fromkeys(matches(name, wanted)))
+        return list(found)
+
+    starts = {d: matches(pep503(d), frozenset(extras.get(pep503(d), ()))) for d in direct}
+    return _walk(starts, children, lambda node: _pdm_key(items[int(node)]))
+
+
+def _pipfile_tree(text: str, direct: set[str]) -> LockTree:
+    """Lists a `Pipfile.lock`'s registry entries the Pipfile does not name, with no parents.
+
+    Spec: AUDIT-TRANSITIVE-AC05. The file records no dependency links.
+    """
+    named = {pep503(d) for d in direct}
+    found: LockTree = {}
+    for package, info in _pipfile_entries(text):
+        if not isinstance(info, dict) or any(info.get(k) for k in PIPFILE_NOT_REGISTRY):
+            continue
+        locked = info.get("version")
+        version = registry_value(locked.lstrip("=")) if isinstance(locked, str) else None
+        if version and pep503(package) not in named:
+            found.setdefault((pep503(package), version), set())
+    return found
+
+
+# ---------------------------------------------------------------- Go module graph
+
+
+def _go_node(node: str) -> tuple[str, str] | None:
+    """Gives a `go mod graph` node's `(path, version)`; None for the main module."""
+    path, at, version = node.rpartition("@")
+    return (path, version) if at and path else None
+
+
+def go_graph_via(text: str, direct: Mapping[str, str], indirect: set[str]) -> dict[str, list[str]]:
+    """Names the direct requirements that pull in each `// indirect` module.
+
+    Spec: AUDIT-TRANSITIVE-AC06. The walk starts at each direct module's
+    `path@<go.mod version>` node and follows the graph edges node by node.
+
+    Args:
+        text: The `go mod graph` output (`<from> <to>` per line).
+        direct: The direct module paths mapped to their go.mod versions.
+        indirect: The `// indirect` module paths.
+
+    Returns:
+        Each indirect module mapped to the sorted direct paths whose node
+        reaches a node of that module's path (`[]` when none does).
+
+    Raises:
+        ValueError: When the output has more than `LOCK_TREE_MAX_EDGES` lines
+            or the walk visits more than that many edges.
+    """
+    edges: dict[str, list[str]] = {}
+    for number, line in enumerate(text.splitlines(), start=1):
+        if number > LOCK_TREE_MAX_EDGES:
+            raise ValueError(f"more than {LOCK_TREE_MAX_EDGES} graph lines")
+        words = line.split()
+        if len(words) == 2:
+            edges.setdefault(words[0], []).append(words[1])
+    starts = {path: [f"{path}@{version}"] for path, version in direct.items()}
+    tree = _walk(starts, lambda node: edges.get(node, []), _go_node)
+    via: dict[str, set[str]] = {module: set() for module in indirect}
+    for (path, _version), parents in tree.items():
+        if path in via:
+            via[path] |= parents
+    return {module: sorted(parents) for module, parents in via.items()}

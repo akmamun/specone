@@ -12,8 +12,9 @@ code:
   - plugin/skills/security/SKILL.md
   - plugin/cli/src/specone/templates/skills/specone-security/SKILL.md
   - docs/security.md
+  - plugin/cli/src/specone/stack/python.py
 tests: []
-depends_on: [CLI-AUDIT, AUDIT-MAJOR, SKILL-SECURE]
+depends_on: [CLI-AUDIT, AUDIT-MAJOR, SKILL-SECURE, GO-AUDIT]
 last_reviewed: 2026-12-19
 ---
 
@@ -21,7 +22,7 @@ last_reviewed: 2026-12-19
 
 ## Purpose
 
-`specone audit` checks only the packages a project names itself. A vulnerable package that one of them pulls in is never checked. This spec reads the dependency tree from npm and Python lockfiles and checks every locked package. It names the direct dependency that pulls each one in. `/specone:security` then offers the standard fixes: upgrade that parent first, or pin the fixed version with the package manager's override.
+`specone audit` checked only the packages a project names itself. A vulnerable package that one of them pulls in was never checked. This spec reads the dependency tree from npm, pnpm, yarn and Python lockfiles and checks every locked package. It names the direct dependency that pulls each one in, and for Go it names the parents of indirect modules with the Go tool when it is installed. `/specone:security` then offers the standard fixes: upgrade that parent first, or pin the fixed version with the package manager's override.
 
 ## Users and scenarios
 
@@ -30,7 +31,9 @@ last_reviewed: 2026-12-19
 
 ## Requirements
 
-- When an app has a `package-lock.json` (v2 or v3), `uv.lock` or `poetry.lock`, the system shall check every locked registry package its direct dependencies pull in, and name those direct dependencies.
+- When an app has a `package-lock.json` (v2 or v3), `pnpm-lock.yaml`, `yarn.lock`, `uv.lock`, `poetry.lock` or `pdm.lock`, the system shall check every locked registry package its direct dependencies pull in, and name those direct dependencies.
+- When an app has a `Pipfile.lock`, the system shall check every locked registry package, marking the ones its Pipfile does not name as transitive.
+- When a Go app's `go.mod` has `// indirect` modules and the `go` tool can list the module graph offline, the system shall name the direct requirements that pull each one in.
 - When the security skill proposes a fix for a transitive package, the system shall offer upgrading a parent first and the package manager's override second.
 
 ## Acceptance criteria
@@ -46,41 +49,69 @@ last_reviewed: 2026-12-19
 - **And** the text output adds `(via <names>)` to the advisory line of a transitive package
 - **And** the line "checked direct dependencies only" is left out when every npm and Python app has one of these lockfiles
 
-### AUDIT-TRANSITIVE-AC02: Other lockfiles and Go
+### AUDIT-TRANSITIVE-AC02: npm v1 and pnpm v5 locks, no lockfile, and Go without its graph
 
-- **Given** an npm or Python app with only `pnpm-lock.yaml`, `yarn.lock`, `pdm.lock`, `Pipfile.lock`, an npm v1 `package-lock.json`, or no lockfile, and a Go app whose `go.mod` has a `// indirect` `require` line
+- **Given** an npm app with only an npm v1 `package-lock.json` or a pnpm `lockfileVersion` below 6, a Python or npm app with no lockfile, and a Go app whose `go.mod` has a `// indirect` `require` line whose module graph cannot be listed (the `go` tool is missing, fails or times out)
 - **When** `specone audit --json` runs
 - **Then** only the npm or Python app's direct dependencies are checked, as before, and their rows have `transitive: false` and `via: []`
-- **And** the Go app's `require` lines are all checked, as before; a `// indirect` module's rows have `transitive: true` and `via: []` (go.mod names no parent), the others `transitive: false` and `via: []`
-- **And** the line "checked direct dependencies only" is printed by today's rule
+- **And** the Go app's `require` lines are all checked, as before; a `// indirect` module's rows have `transitive: true` and `via: []`, the others `transitive: false` and `via: []`; and `warnings` gets one `go_graph_unavailable` entry naming the Go app
+- **And** with only the npm or Python app, the line "checked direct dependencies only" is printed; with a checked Go `// indirect` module it is left out, as GO-AUDIT does today
 
 ### AUDIT-TRANSITIVE-AC03: The security skill offers parent upgrade, then override
 
 - **Given** the `/specone:security` skill text and its portable copy `specone-security` (both the same)
-- **When** it reports advisories and proposes a fix for a row with `transitive: true` and a non-empty `via`
-- **Then** its report step says transitive packages are checked for npm v2/v3 `package-lock.json`, `uv.lock` and `poetry.lock`, and only direct dependencies for other npm and Python lockfiles; it shows `(via <names>)` on each transitive advisory
-- **And** it says the package is pulled in by the names in `via`, and never installs it as a new direct dependency except as Poetry's second choice below
-- **And** it asks one question for that package with two choices. First: upgrade a parent in `via` to a version the owner picks after checking that parent's release notes; the owner types the parent and version, and it runs the same upgrade command as for a direct package. Second: pin the fixed version with the detected manager's override: npm, `"overrides": {"<package>": "<upgrade_to>"}` in `package.json`, then `npm install`; uv, `constraint-dependencies = ["<package>>=<upgrade_to>"]` under `[tool.uv]` in `pyproject.toml`, then `uv lock`; Poetry has no override, so `poetry add "<package>>=<upgrade_to>"`
-- **And** the 14-day release-age exception applies to both choices; the suggested answer is the first choice, and with `upgrade_major: true` the AUDIT-MAJOR rules apply (own message, no suggested answer)
+- **When** it reports advisories and proposes a fix for a row with `transitive: true`
+- **Then** its report step names the lockfiles whose transitive packages are checked (npm v2/v3 `package-lock.json`, `pnpm-lock.yaml` v6 or later, `yarn.lock`, `uv.lock`, `poetry.lock`, `pdm.lock`, `Pipfile.lock`), says only direct dependencies are checked with an npm v1 or pnpm v5 lock or none, says Go names parents when the `go` tool is installed, and shows `(via <names>)` on each transitive advisory
+- **And** for a row with a non-empty `via`, it says the package is pulled in by those names, and never installs it as a new direct dependency except as the Poetry or Pipfile choice in Constraints
+- **And** for such a row it asks one question with two choices. First: upgrade a parent in `via` to a version the owner picks after checking that parent's release notes; the owner types the parent and version (the parent must be in `via` and the version a plain version, else ask again), and it runs the same upgrade command as for a direct package. Second: pin `upgrade_to` with the detected manager's override, as Constraints lists, then run that manager's command
+- **And** for a row with `transitive: true` and `via: []` it asks one yes/no question with the second choice only
+- **And** the 14-day release-age exception applies to every choice; the suggested answer is the first choice (yes for a yes/no question), and with `upgrade_major: true` the AUDIT-MAJOR rules apply (own message, no suggested answer)
 - **And** after the owner's choice it changes only that and runs only that command
-- **And** a Go row (`via: []`) keeps today's fix: `go get <module>@<upgrade_to>`, then `go mod tidy`
+
+### AUDIT-TRANSITIVE-AC04: pnpm, yarn and PDM lockfiles name their parents
+
+- **Given** an app whose `pnpm-lock.yaml` (v6 or v9), `yarn.lock` (v1 or berry) or `pdm.lock` (including an entry locked for a requested extra) locks a registry package that none of its manifests names, reached through one or more of its direct dependencies, and also locks a non-registry or workspace entry
+- **When** `specone audit --json` runs
+- **Then** the registry package is checked and reported exactly as AC01 says (`transitive`, `via`, `apps[].source` the lockfile, `line` null, `checked`, `(via <names>)`), and the non-registry or workspace entry is not sent
+- **And** the line "checked direct dependencies only" is left out when every npm and Python app has a lockfile this spec reads
+
+### AUDIT-TRANSITIVE-AC05: Pipfile.lock packages are checked without parents
+
+- **Given** a Python app with a `Pipfile` and a `Pipfile.lock` whose `default` or `develop` section locks a registry package the `Pipfile` does not name, and also a git, path or file entry
+- **When** `specone audit --json` runs
+- **Then** that package's version is sent to OSV, and its rows have `transitive: true` and `via: []` (`Pipfile.lock` records no dependency links); the git, path or file entry is not sent
+- **And** `apps[].source` is the `Pipfile.lock` path and `line` is null, and the text output adds no `(via ...)` for it
+
+### AUDIT-TRANSITIVE-AC06: Go names the parents of indirect modules
+
+- **Given** a Go app whose `go.mod` has a `// indirect` `require` line, and a `go` tool that lists the module graph offline
+- **When** `specone audit --json` runs
+- **Then** the Go modules checked are still exactly the `go.mod` `require` lines (no new module versions are sent)
+- **And** each `// indirect` module's `via` lists the sorted direct module paths D whose node `D@<go.mod version>` reaches, by following `go mod graph` edges node by node (`path@version`), a node with that module's path; an indirect module that no direct node reaches keeps `via: []` with no warning
+- **And** `go.mod` and `go.sum` are byte-identical after the audit
 
 ## Constraints and non-goals
 
-- Owner decisions 2026-12-19: npm `package-lock.json` v2/v3 and Python `uv.lock` / `poetry.lock` only. pnpm, yarn, `pdm.lock`, `Pipfile.lock`, npm v1 locks and Go stay as they are (they need a YAML or custom parser, or running `go mod graph`); a later proposal. The skill names the parent and the override; no registry lookups to compute a parent version.
-- Go checks the same modules as today (GO-AUDIT): every `go.mod` `require` line, also `// indirect`. Owner decision 2026-12-19: a `// indirect` module is marked `transitive: true` with `via: []`; its fix stays `go get`.
-- `via` comes from the lockfile's own dependency lists: `packages[*].dependencies`, `optionalDependencies` and `peerDependencies` in `package-lock.json`; `[[package]].dependencies` in `uv.lock`; `[package.dependencies]` in `poetry.lock`. Development and optional dependencies are included, as in the direct audit. Names are compared as the direct audit does (PEP 503 for Python).
-- Each app checks only the locked packages reachable from its own direct dependencies, so a shared root lockfile or a workspace never gives an app another app's packages. A locked package whose parent cannot be traced in a broken or partial lockfile is left out.
+- Owner decisions 2026-12-19: npm `package-lock.json` v2/v3 and Python `uv.lock` / `poetry.lock` first; then (owner, 2026-12-19, extension for v0.28.0) `pnpm-lock.yaml`, `yarn.lock`, `pdm.lock` with parents, `Pipfile.lock` without parents, and Go parents from `go mod graph`. Only npm v1 locks and apps without a lockfile stay direct-only. The skill names the parent and the override; no registry lookups to compute a parent version.
+- Go checks the same modules as today (GO-AUDIT): every `go.mod` `require` line, also `// indirect`. The Go toolchain stays optional (GO-AUDIT): without it the audit checks the same modules and only `via` is empty. `go mod graph` runs only for a Go app with at least one checked `// indirect` module, in the app's module folder, with `GOPROXY=off`, `GOWORK=off`, `GOFLAGS=` (empty), `GOTOOLCHAIN=local`, no shell and a 30-second limit, so it never downloads modules or toolchains and never reads another workspace module. The graph only names parents; the version checked is always the `go.mod` one.
+- pnpm, yarn and PDM lockfiles are read with small line or TOML parsers (no YAML library), under the same `LOCK_TREE_MAX_EDGES` limit and `lock_tree_unreadable` warning as the other lockfiles. A pnpm `lockfileVersion` below 6 stays direct-only (like npm v1).
+- `pdm.lock` `dependencies` are PEP 508 strings: the name is the text before the first `[`, space, version operator, `;` or `@`, PEP 503 normalized; a requested extra `[x]` also follows the entry with the same name whose `extras` contain `x`.
+- Override per manager (AC03 second choice), written in the manifest beside the lockfile and merged into an existing key: npm, `"overrides": {"<package>": "<upgrade_to>"}` in `package.json`, then `npm install`; pnpm, `overrides:` in `pnpm-workspace.yaml` when that file exists, else `"pnpm": {"overrides": {...}}` in `package.json`, then `pnpm install`; yarn, `"resolutions": {"<package>": "<upgrade_to>"}` in `package.json`, then `yarn install`; uv, `constraint-dependencies = ["<package>>=<upgrade_to>"]` under `[tool.uv]` in `pyproject.toml`, then `uv lock`; PDM, `<package> = ">=<upgrade_to>"` under `[tool.pdm.resolution.overrides]` in `pyproject.toml`, then `pdm lock`; Poetry has no override, so `poetry add "<package>>=<upgrade_to>"`; Pipfile has no override, so `pipenv install "<package>>=<upgrade_to>"`; Go, `go get <module>@<upgrade_to>`, then `go mod tidy`.
+- `via` comes from the lockfile's own dependency lists: `packages[*].dependencies`, `optionalDependencies` and `peerDependencies` in `package-lock.json`; the `packages`/`snapshots` entries' `dependencies` and `optionalDependencies` in `pnpm-lock.yaml`; each entry's `dependencies` and `optionalDependencies` in `yarn.lock`; `[[package]].dependencies` in `uv.lock` and `pdm.lock`; `[package.dependencies]` in `poetry.lock`. Development and optional dependencies are included, as in the direct audit. Names are compared as the direct audit does (PEP 503 for Python).
+- Each app checks only the locked packages reachable from its own direct dependencies, so a shared root lockfile or a workspace never gives an app another app's packages. A locked package whose parent cannot be traced in a broken or partial lockfile is left out. Except `Pipfile.lock`: it records no links, so every registry entry in its `default` and `develop` sections is checked (AC05).
 - Across apps, one package version has `transitive: false` when any app has it as a direct dependency; `via` is the sorted union of every app's parents.
 - uv extras (owner, 2026-12-19, review): a dependency that asks for extras (`fastapi[standard]`) is also followed into that package's `[package.optional-dependencies]` lists for those extras only. The extras of an app's direct dependencies come from that app's own project or workspace entry in `uv.lock`, so one member's extras never reach another member's tree.
 - Unreadable tree (owner, 2026-12-19, review): when an app's supported lockfile cannot be read, parsed or walked, that app is checked direct-only and `warnings` gets one `lock_tree_unreadable` entry naming the lockfile; the "checked direct dependencies only" line is printed.
 - Work limit (owner, 2026-12-19, review): one lockfile walk visits at most 200,000 dependency edges (`LOCK_TREE_MAX_EDGES`); a larger walk is treated as an unreadable tree, so a crafted lockfile cannot hang the audit.
 - npm may lock several versions of one package (nested `node_modules`); each version is its own query.
-- Never sent to OSV: the project itself, a workspace member, and non-registry entries (uv `source` without `registry`; Poetry `[package.source]` of type git, directory, file or url; npm `link: true`, or a `resolved` value that is not a registry tarball). A non-registry transitive entry is not listed in `not_checkable` (that list is for direct dependencies).
+- Never sent to OSV: the project itself, a workspace member, and non-registry entries (uv `source` without `registry`; Poetry `[package.source]` of type git, directory, file or url; npm `link: true`, or a `resolved` value that is not a registry tarball; pnpm `link:`, `file:` or git versions; yarn `workspace:`, `file:`, `link:`, `portal:`, `exec:` or git resolutions (a `patch:` entry is walked into its `npm:` package, which is sent once); PDM entries with `git`, `path`, `url` or `editable`; Pipfile.lock entries with `git`, `path`, `file` or `editable`). A non-registry transitive entry is not listed in `not_checkable` (that list is for direct dependencies).
 - `transitive` and `via` are required fields on every advisory and `packages[]` row in `docs/schemas/audit-1.schema.json`. The change is additive; the schema name stays `specone.audit/1`. `docs/cli-json.md` describes them. The SARIF format is unchanged; a transitive advisory's location is its lockfile.
 - `docs/security.md` says what the audit checks, now including transitive packages for these lockfiles.
 - No new dependency (`json` and `tomllib` from the standard library). Only more package names and versions go to OSV, as the audit's privacy line already says.
 - Source: item 2 of `docs/proposals/2026-12-14-security-package-updates.md`.
+- PDM: `pdm.lock` does not record which extras an app asks for, so the requested extras of a direct dependency (`httpx[socks]`) come from that app's own `pyproject.toml`.
+- Go: a `go mod graph` output over `LOCK_TREE_MAX_EDGES` edges counts as a graph that cannot be listed: one `go_graph_unavailable` warning and `via: []`.
+- Go hardening: besides the four settings above, `go mod graph` also runs with `GOENV=off`, `GOVCS=*:off` and empty `GOPRIVATE`, `GONOPROXY`, `GONOSUMDB` and `GOINSECURE`, and its error output is discarded, so no user Go setting can make it fetch. A `lock_tree_unreadable` reason is cut to 200 characters. A `pyproject.toml` that cannot be read requests no extras; the `pdm.lock` tree is still walked.
 
 ## Glossary
 
@@ -90,6 +121,10 @@ last_reviewed: 2026-12-19
 - **Parent:** a direct dependency named in `via`.
 - **Override:** a package manager setting that forces one version of a transitive package (npm `overrides`, uv `constraint-dependencies`).
 - **OSV:** the public database of known vulnerabilities at osv.dev that the audit queries.
+- **`// indirect`:** a `go.mod` comment marking a module that no package of the app imports directly.
+- **Module graph:** the list of which Go module version requires which, printed by `go mod graph`.
+- **Workspace entry:** a lockfile entry for one of the project's own packages, not a published one.
+- **Non-registry entry:** a locked package that comes from git, a local path, a URL or a link, not from a package registry.
 
 ## Open questions
 
@@ -98,3 +133,6 @@ last_reviewed: 2026-12-19
 - 2026-12-19: Created; spec review applied (10 findings); owner answers: Go `// indirect` is transitive, parent upgrade is the suggested choice.
 - 2026-12-19: Constraints record the uv extras rule, the `lock_tree_unreadable` warning and the work limit (owner, review fixes; ACs unchanged).
 - 2026-12-19: Done (full lane); change note changes/2026-12-19-audit-transitive.md.
+- 2026-12-19: Reopened (owner): extended to pnpm, yarn, PDM (parents), Pipfile.lock (no parents) and Go parents from `go mod graph`; AC02 and AC03 changed, AC04-AC06 new.
+- 2026-12-19: Spec review applied (12 findings); owner: pnpm pin goes to `pnpm-workspace.yaml` when present, and a missing `go` tool also gives `go_graph_unavailable`.
+- 2026-12-19: Extension done (full lane); change note changes/2026-12-19-audit-transitive-lockfiles.md.
