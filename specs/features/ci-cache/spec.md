@@ -1,7 +1,7 @@
 ---
 id: CI-CACHE
 title: Warm the pip cache on main
-status: draft
+status: active
 owner: akmamun
 app: cli
 code:
@@ -46,6 +46,7 @@ CI-FAST turned on the pip cache, but CI no longer runs on `main`, so every cache
 - The warm job runs no tests, lint or builds, so it is not a duplicate CI run; each entry takes about a minute.
 - The matrix must change whenever `ci.yml` caches another Python setup; the AC02 test compares the two files.
 - After the merge, the first pull request's `check` and `os-tests` logs are checked for a pip cache hit and the result is noted in `docs/PROGRESS.md` (owner decision 2026-12-19; not an AC, because it can only be seen after the merge).
+- The warm job sets `timeout-minutes: 10` and `strategy.fail-fast: false`, as `ci.yml` does: a stuck run stops, and one failed platform does not cancel the others (owner, 2026-12-19, spec sync).
 - No new dependency and no new action: the same pinned `actions/checkout` and `actions/setup-python` as `ci.yml`.
 
 ## Glossary
@@ -58,3 +59,4 @@ CI-FAST turned on the pip cache, but CI no longer runs on `main`, so every cache
 
 - 2026-12-19: Created.
 - 2026-12-19: AC02 changed from a post-merge cache hit to a pre-merge key check (owner).
+- 2026-12-19: Done (quick lane); change note changes/2026-12-19-ci-cache.md.
