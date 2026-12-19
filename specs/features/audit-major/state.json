@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-MAJOR",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -152,6 +152,22 @@
       "started_at": "2026-12-19T10:25:45Z",
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 116 modules, 3503 tests, 10 workers\n",
       "move_index": 16,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1228d0ea75a462ede57b5abdf350e45dcd8bb855",
+      "dirty": false,
+      "duration_s": 179.823,
+      "started_at": "2026-12-19T10:29:56Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 116 modules, 3503 tests, 10 workers\n",
+      "move_index": 17,
       "collection_error": false
     }
   ],
@@ -308,6 +324,16 @@
       "note": "review fixes F8 F9 F10",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-19T10:32:57Z",
+      "by": "specone",
+      "note": "review fix F8 F9 F10, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "c9a2846a7ab588d159140621cee97db7d30185ac",
