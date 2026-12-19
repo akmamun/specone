@@ -1,0 +1,86 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "AUDIT-TRANSITIVE",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "Transitive ecosystems for v0.28.0? Suggested: npm + Python lockfiles",
+      "step": null,
+      "at": "2026-12-19T10:14:04Z"
+    },
+    {
+      "kind": "question",
+      "value": "What to offer for a transitive package? Suggested: name parent, offer override",
+      "step": null,
+      "at": "2026-12-19T10:14:04Z"
+    },
+    {
+      "kind": "question",
+      "value": "Hold the release to ship this in v0.28.0? Suggested: hold",
+      "step": null,
+      "at": "2026-12-19T10:14:04Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC02 marks Go // indirect modules transitive:false and prints the direct-only line, against GO-AUDIT and audit.py:890-899",
+      "step": null,
+      "at": "2026-12-19T10:16:05Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC03 forbids installing the package as a direct dependency, then Poetry's second choice does that",
+      "step": null,
+      "at": "2026-12-19T10:16:05Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: apps[].source/line (and the SARIF location) of a transitive package not defined",
+      "step": null,
+      "at": "2026-12-19T10:16:05Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: multi-app and shared workspace lockfiles: reach and merge of transitive/via not defined",
+      "step": null,
+      "at": "2026-12-19T10:16:05Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: project's own, workspace and non-registry lockfile entries could be sent to OSV",
+      "step": null,
+      "at": "2026-12-19T10:16:05Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: parent-upgrade choice has no version source, command or suggested answer",
+      "step": null,
+      "at": "2026-12-19T10:16:05Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: SKILL.md step 4 says only direct dependencies are checked for Python and npm; not covered",
+      "step": null,
+      "at": "2026-12-19T10:16:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: direct-only line rule ambiguous for multi-app projects",
+      "step": null,
+      "at": "2026-12-19T10:16:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: override entry forms (npm overrides, uv constraint-dependencies) not exact",
+      "step": null,
+      "at": "2026-12-19T10:16:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: AC01 and AC03 Then clauses are single very long sentences; glossary misses lockfile, OSV, parent",
+      "step": null,
+      "at": "2026-12-19T10:16:06Z"
+    }
+  ],
+  "summary": null
+}
