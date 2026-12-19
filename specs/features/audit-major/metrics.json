@@ -38,6 +38,12 @@
       "value": "Approve AUDIT-MAJOR?",
       "step": null,
       "at": "2026-12-19T08:16:47Z"
+    },
+    {
+      "kind": "question",
+      "value": "docs/security.md recipe hardening (fork-PR upload skip, persist-credentials false, SHA-pin note, pull_request_target warning) is not in AUDIT-MAJOR. Add a Constraints line, or remove it? Suggested: add a Constraints line",
+      "step": null,
+      "at": "2026-12-19T09:18:34Z"
     }
   ],
   "summary": null
