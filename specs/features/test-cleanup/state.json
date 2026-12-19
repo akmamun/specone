@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "TEST-CLEANUP",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -145,11 +145,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-19T12:42:14Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "6d38f91f576cab5b8b94d233b01adf1a9bf2a361",
   "last_review": {
-    "commit": "841e56ac4f53b986538346491c94973d901a3bd3",
-    "at": "2026-12-19T12:38:41Z"
+    "commit": "60ff681929be3b1f66072e7e2ce9094e5c5a5932",
+    "at": "2026-12-19T12:42:13Z"
   }
 }
