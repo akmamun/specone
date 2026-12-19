@@ -1291,8 +1291,9 @@ class TransitiveSkillAC03Test(unittest.TestCase):
 
     def test_AUDIT_TRANSITIVE_AC03_report_step_names_locks_and_via(self) -> None:
         # AUDIT-TRANSITIVE-AC03: step 4 says transitive packages are checked for
-        # npm v2/v3 package-lock.json, uv.lock and poetry.lock, only direct ones
-        # for other npm and Python lockfiles, and shows `(via <names>)`.
+        # npm v2/v3 package-lock.json, uv.lock and poetry.lock (among others),
+        # only direct ones with a pnpm v5 lock (or npm v1, or none), and shows
+        # `(via <names>)`.
         for name, text in copies().items():
             deps = numbered_step(text, 4)
             with self.subTest(copy=name):
@@ -1302,7 +1303,7 @@ class TransitiveSkillAC03Test(unittest.TestCase):
                 self.assertRegex(deps, r"v2|v3")
                 self.assertIn("Only direct dependencies are checked", deps)  # frozen needle
                 self.assertRegex(
-                    deps, r"(?i)only direct dependencies are checked[^.]*\b(other|pnpm|yarn)"
+                    deps, r"(?i)only direct dependencies are checked(?:(?!\.\s).){0,200}\bpnpm"
                 )
                 self.assertIn("(via ", deps)
                 self.assertRegex(deps, r"`(advisories\[\]\.)?transitive`")
@@ -1368,17 +1369,18 @@ class TransitiveSkillAC03Test(unittest.TestCase):
                 self.assertRegex(part, r"(?i)poetry has no override")
                 self.assertRegex(part, r'poetry add "<package>>=<upgrade_to>"')
 
-    def test_AUDIT_TRANSITIVE_AC03_release_age_both_and_major_rules(self) -> None:
-        # AUDIT-TRANSITIVE-AC03: the 14-day release-age exception applies to both
-        # choices; with `upgrade_major: true` the AUDIT-MAJOR rules apply (own
-        # message, no suggested answer).
+    def test_AUDIT_TRANSITIVE_AC03_release_age_every_choice_and_major_rules(self) -> None:
+        # AUDIT-TRANSITIVE-AC03: the 14-day release-age exception applies to every
+        # choice (the two-choice question and the yes/no one); with
+        # `upgrade_major: true` the AUDIT-MAJOR rules apply (own message, no
+        # suggested answer).
         for name, text in copies().items():
             part = transitive_part(text)
             with self.subTest(copy=name):
                 self.assertTrue(part, "step 6 says nothing about transitive packages")
                 self.assertRegex(
                     part,
-                    r"(?i)14-day release-age.{0,200}\bboth\b|\bboth\b.{0,200}14-day release-age",
+                    r"(?i)14-day release-age[^.]{0,120}\b(every|each|all)\b[^.]{0,10}choices?\b",
                 )
                 self.assertIn("upgrade_major", part)
                 self.assertRegex(
@@ -1452,6 +1454,122 @@ class TransitiveSkillAC03Test(unittest.TestCase):
         }
         self.assertEqual(transitive_part(same["plugin"]), transitive_part(same["portable"]))
         self.assertEqual(numbered_step(same["plugin"], 4), numbered_step(same["portable"], 4))
+
+
+class TransitiveExtSkillAC03Test(unittest.TestCase):
+    """AUDIT-TRANSITIVE-AC03 (extended): new lockfiles, Go parents, overrides per manager."""
+
+    LOCKS = (
+        "package-lock.json",
+        "pnpm-lock.yaml",
+        "yarn.lock",
+        "uv.lock",
+        "poetry.lock",
+        "pdm.lock",
+        "Pipfile.lock",
+    )
+
+    def test_AUDIT_TRANSITIVE_AC03_report_step_names_every_lockfile(self) -> None:
+        # AUDIT-TRANSITIVE-AC03: step 4 names the lockfiles whose transitive
+        # packages are checked: npm v2/v3 package-lock.json, pnpm-lock.yaml v6
+        # or later, yarn.lock, uv.lock, poetry.lock, pdm.lock and Pipfile.lock.
+        for name, text in copies().items():
+            deps = numbered_step(text, 4)
+            with self.subTest(copy=name):
+                for lock in self.LOCKS:
+                    self.assertIn(lock, deps)
+                self.assertRegex(deps, r"(?i)pnpm-lock\.yaml`?[^.]{0,30}\bv?6\b[^.]{0,20}later")
+                self.assertRegex(deps, r"(?i)\bv2\b[^.]{0,10}\bv3\b[^.]{0,30}package-lock\.json")
+                self.assertIn("(via ", deps)
+
+    def test_AUDIT_TRANSITIVE_AC03_direct_only_for_npm_v1_pnpm_v5_or_none(self) -> None:
+        # AUDIT-TRANSITIVE-AC03: only direct dependencies are checked with an npm
+        # v1 or pnpm v5 lock or none; yarn, pdm.lock and Pipfile.lock are no
+        # longer named as direct-only.
+        for name, text in copies().items():
+            deps = numbered_step(text, 4)
+            # a sentence ends at a period before a space, not inside `pdm.lock`
+            match = re.search(r"(?i)only direct dependencies are checked.*?\.(?=\s|$)", deps)
+            with self.subTest(copy=name):
+                self.assertIsNotNone(match, "no direct-only sentence in step 4")
+                assert match is not None
+                sentence = match.group(0)
+                self.assertRegex(sentence, r"(?i)npm v1")
+                self.assertRegex(sentence, r"(?i)pnpm v5|pnpm[^.]{0,40}(below|under|before) 6")
+                self.assertRegex(sentence, r"(?i)\bnone\b|no lock")
+                for later in ("yarn", "pdm.lock", "Pipfile.lock"):
+                    self.assertNotIn(later, sentence)
+
+    def test_AUDIT_TRANSITIVE_AC03_go_names_parents_when_tool_installed(self) -> None:
+        # AUDIT-TRANSITIVE-AC03: step 4 says Go names the parents of indirect
+        # modules (`via`) when the `go` tool is installed.
+        for name, text in copies().items():
+            deps = numbered_step(text, 4)
+            sentences = [s for s in re.split(r"(?<=\.) ", deps) if re.search(r"\bGo\b", s)]
+            with self.subTest(copy=name):
+                self.assertTrue(
+                    any(
+                        re.search(r"(?i)parent|`via`", s)
+                        and re.search(r"(?i)`go`[^.]{0,30}(tool|installed)|installed", s)
+                        for s in sentences
+                    ),
+                    f"no Go parents sentence in step 4: {sentences}",
+                )
+
+    def test_AUDIT_TRANSITIVE_AC03_never_new_direct_except_poetry_or_pipfile(self) -> None:
+        # AUDIT-TRANSITIVE-AC03: a transitive package is never installed as a new
+        # direct dependency except as the Poetry or Pipfile choice.
+        for name, text in copies().items():
+            part = transitive_part(text)
+            with self.subTest(copy=name):
+                self.assertTrue(part, "step 6 says nothing about transitive packages")
+                self.assertRegex(part, r"(?i)never[^.]{0,80}(new )?direct dependency")
+                self.assertRegex(part, r"(?i)except[^.]{0,120}\bPipfile\b")
+
+    def test_AUDIT_TRANSITIVE_AC03_overrides_for_new_managers(self) -> None:
+        # AUDIT-TRANSITIVE-AC03 (Constraints): second choice per manager: pnpm
+        # `overrides:` in pnpm-workspace.yaml when it exists, else
+        # `"pnpm": {"overrides": ...}` in package.json, then `pnpm install`; yarn
+        # `"resolutions"` then `yarn install`; PDM `[tool.pdm.resolution.overrides]`
+        # then `pdm lock`; Pipfile `pipenv install`; Go `go get`, `go mod tidy`.
+        for name, text in copies().items():
+            part = transitive_part(text)
+            with self.subTest(copy=name):
+                self.assertTrue(part, "step 6 says nothing about transitive packages")
+                self.assertRegex(part, r"`?overrides:`?[^.]{0,60}pnpm-workspace\.yaml")
+                self.assertRegex(part, r"(?i)pnpm-workspace\.yaml`?[^.]{0,40}(exists|present)")
+                self.assertRegex(
+                    part, r'"pnpm": \{ ?"overrides": \{ ?"<package>": "<upgrade_to>" ?\} ?\}'
+                )
+                self.assertIn("`pnpm install`", part)
+                self.assertRegex(part, r'"resolutions": \{ ?"<package>": "<upgrade_to>" ?\}')
+                self.assertIn("`yarn install`", part)
+                self.assertIn("[tool.pdm.resolution.overrides]", part)
+                self.assertIn('<package> = ">=<upgrade_to>"', part)
+                self.assertIn("`pdm lock`", part)
+                self.assertRegex(part, r"(?i)pipfile has no override")
+                self.assertIn('pipenv install "<package>>=<upgrade_to>"', part)
+                self.assertIn("`go get <module>@<upgrade_to>`, then `go mod tidy`", part)
+
+    def test_AUDIT_TRANSITIVE_AC03_yes_no_question_for_empty_via(self) -> None:
+        # AUDIT-TRANSITIVE-AC03: a row with `transitive: true` and `via: []` gets
+        # one yes/no question with the second choice (the override) only;
+        # suggested answer yes.
+        empty = r"`via: \[\]`|(?<!non-)empty `via`"
+        for name, text in copies().items():
+            part = transitive_part(text)
+            sentences = re.split(r"(?<=[.?!]) ", part)
+            windows = [" ".join(sentences[i : i + 2]) for i in range(len(sentences))]
+            rules = [w for w in windows if re.search(empty, w) and re.search(r"(?i)yes/no", w)]
+            with self.subTest(copy=name):
+                self.assertTrue(part, "step 6 says nothing about transitive packages")
+                self.assertTrue(rules, "no yes/no question for a row with `via: []`")
+                rule = rules[0]
+                self.assertRegex(rule, r"(?i)second choice|override")
+                self.assertRegex(rule, r"(?i)\bonly\b")
+                self.assertRegex(
+                    part, r"(?i)suggested:? yes|yes for (a|the) yes/no|yes/no[^.]{0,80}yes\b"
+                )
 
 
 if __name__ == "__main__":
