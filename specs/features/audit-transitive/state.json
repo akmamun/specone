@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-TRANSITIVE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -187,6 +187,22 @@
       "output_tail": "pt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py\", line 2465, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr,\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                        skip_check_and_raise=True)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py\", line 1464, in _check_timeout\n    raise TimeoutExpired(\n    ...<2 lines>...\n            stderr=b''.join(stderr_seq) if stderr_seq else None)\nsubprocess.TimeoutExpired: Command '['/opt/homebrew/opt/python@3.15/bin/python3.15', '-c', '\\nimport json, sys, time\\nsys.path.insert(0, sys.argv[1])\\nfrom specone.stack import locks\\nn, d = 50_000, 2_000\\nreg = \"https://registry.yarnpkg.com\"\\nlines = [\"# yarn lockfile v1\", \"\"]\\nlines.append(\", \".join(f\"big@^1.{i}.0\" for i in range(n)) + \":\")\\nlines += [\\'  version \"1.0.0\"\\', f\\'  resolved \"{reg}/big/-/big-1.0.0.tgz#aa\"\\', \"\"]\\nlines += [\"hub@^1.0.0:\", \\'  version \"1.0.0\"\\', f\\'  resolved \"{reg}/hub/-/hub-1.0.0.tgz#bb\"\\']\\nlines.append(\"  dependencies:\")\\nlines += [f\\'    big \"^1.{i}.0\"\\' for i in range(n)]\\nlines.append(\"\")\\nfor j in range(d):\\n    lines += [f\"d{j}@^1.0.0:\", \\'  version \"1.0.0\"\\', f\\'  resolved \"{reg}/d{j}/-/d{j}-1.0.0.tgz#cc\"\\']\\n    lines += [\"  dependencies:\", \\'    hub \"^1.0.0\"\\', \"\"]\\ntext = \"\\\\n\".join(lines) + \"\\\\n\"\\nresolved = {f\"d{j}\": \"1.0.0\" for j in range(d)}\\nstart = time.monotonic()\\ntry:\\n    locks.transitive_packages(\"yarn.lock\", text, \".\", set(resolved), resolved=resolved)\\n    outcome = \"tree\"\\nexcept ValueError:\\n    outcome = \"ValueError\"\\nprint(json.dumps({\"elapsed\": time.monotonic() - start, \"outcome\": outcome}))\\n', '<project>/plugin/cli/src']' timed out after 30 seconds\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit.py\", line 3549, in test_AUDIT_TRANSITIVE_AC04_crafted_yarn_lock_bounded_work\n    self.fail(\"transitive_packages on the crafted yarn.lock ran over 30 s\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: transitive_packages on the crafted yarn.lock ran over 30 s\n\n======================================================================\nFAIL: test_AUDIT_TRANSITIVE_AC04_pnpm_long_lock_version_not_echoed (tests.test_audit.TransitiveReviewFixesTest.test_AUDIT_TRANSITIVE_AC04_pnpm_long_lock_version_not_echoed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit.py\", line 3573, in test_AUDIT_TRANSITIVE_AC04_pnpm_long_lock_version_not_echoed\n    self.assertLess(len(message), 300, f\"message is {len(message)} chars\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 5091 not less than 300 : message is 5091 chars\n\n======================================================================\nFAIL: test_AUDIT_TRANSITIVE_AC04_yarn_patch_walked_exec_never_sent (tests.test_audit.TransitiveReviewFixesTest.test_AUDIT_TRANSITIVE_AC04_yarn_patch_walked_exec_never_sent) (case='yarn v1')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit.py\", line 3523, in test_AUDIT_TRANSITIVE_AC04_yarn_patch_walked_exec_never_sent\n    self.assertNotIn(\"gen\", names, \"the exec: entry was sent\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'gen' unexpectedly found in {'cookie', 'tiny', 'ms', 'express', 'cookie-parser', 'execchild', 'qs', 'gen', 'body-parser'} : the exec: entry was sent\n\n----------------------------------------------------------------------\nRan 79 tests in 36.769s\n\nFAILED (failures=11)\nFAILED: 1 of 118 modules failed (118 modules, 3561 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 19,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9762eef1671d5106675172b9f17be3d623837580",
+      "dirty": false,
+      "duration_s": 161.791,
+      "started_at": "2026-12-19T15:27:34Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 118 modules, 3561 tests, 10 workers\n",
+      "move_index": 19,
+      "collection_error": false
     }
   ],
   "history": [
@@ -359,6 +375,15 @@
       "by": "specone",
       "note": "review fixes F11 F12 F15-F22",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-19T15:32:57Z",
+      "by": "specone",
+      "note": "green after review fixes",
+      "rework": false,
       "forced": false
     }
   ],
