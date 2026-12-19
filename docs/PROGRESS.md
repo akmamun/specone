@@ -10,18 +10,47 @@ read it only when you need the reason behind an old choice.
 
 ## Current state (2026-12-19)
 
-- **Release:** v0.27.0 (2026-12-19, #116, tag on `a6b04d27`, GitHub
-  release marked Latest; `dist` on 0.27.0). Before it: v0.26.2 (2026-12-18,
-  #113, tag `aa2a98f4`), v0.26.1 (2026-12-17, #112, tag `58b327a9`),
-  v0.26.0 (2026-12-17, #111, tag `0e564415`), v0.25.0 (2026-12-15, #109,
-  tag `318e1cc6`), v0.24.0, v0.23.0 and v0.22.0 (2026-12-14).
+- **Release:** v0.28.0 (2026-12-19, release PR from `release/v0.28.0`;
+  tag on its merge commit). Before it: v0.27.0 (2026-12-19, #116, tag on
+  `a6b04d27`), v0.26.2 (2026-12-18, #113, tag `aa2a98f4`), v0.26.1
+  (2026-12-17, #112, tag `58b327a9`), v0.26.0 (2026-12-17, #111, tag
+  `0e564415`), v0.25.0 (2026-12-15, #109, tag `318e1cc6`), v0.24.0, v0.23.0
+  and v0.22.0 (2026-12-14).
   Releases are 0.x stable releases (D0053, D0054); no PyPI (D0049); installs
   come from the self-hosted GitHub marketplace only. `main` uses a merge
   queue: enqueue a PR, a direct merge is refused.
-- **Owner decision 2026-12-18:** no v0.26.3 on its own (PR #115 closed; one
-  release per batch). Published tags are never deleted (pinned installs and
-  `skill-releases.json` need them). v0.27.0 shipped as that batch.
+- **Owner decisions 2026-12-18/19:** one release per batch; no v0.26.3 and
+  no v0.27.1 (both batches shipped in the next minor). Published tags are
+  never deleted (pinned installs and `skill-releases.json` need them).
 - **Phase:** the stable 0.x line.
+- **v0.28.0 contents:** CLI-TRACE-AC06 (#118: cancelled specs get no
+  `untested_ac`; open minor F7 is settled by the spec change, the owner may
+  `findings accept` it), INIT-TEST-COMMAND (#119: `init` skips leading
+  `NAME=value` words before its PATH check), CI-CACHE (#120: `cache-warm.yml`
+  fills the pip cache on `main`; confirmed: PR #121's `check` jobs logged
+  "Cache hit" and restored it; open minor F3 is fixed in the code but was
+  outside the re-review scope), AUDIT-MAJOR (#121: `upgrade_major` in
+  `specone audit`, a separate major-upgrade question in `/specone:security`,
+  new `docs/security.md` with a hardened CI recipe; #126 skips the SARIF
+  upload on Dependabot pull requests), DESC-TRIM (#122: agent and
+  internal-step descriptions 3,967 -> 1,923 characters), AUDIT-TRANSITIVE
+  (#127, #131: transitive packages from npm v2/v3, pnpm v6+, yarn, uv,
+  Poetry and PDM lockfiles with `transitive`/`via`, `Pipfile.lock` flat,
+  Go parents from an offline `go mod graph` with a `go_graph_unavailable`
+  warning; parent upgrade or override per package manager in
+  `/specone:security`; open nit F21: the Go graph output is read whole
+  before its line limit), #130 (docs/security.md names every lockfile),
+  TEST-MEANING (#129: test-writer checks facts, not layout; implementer
+  blocks instead of reshaping), TEST-CLEANUP (#128: git background work
+  off in tests, temp folder removal retries once on `ENOTEMPTY`),
+  Dependabot #124 (`actions/setup-node` 7.2.0) and #125 (`coverage`
+  7.18.0), and the `architecture.md` knowledge trim (3,006 -> under 1,500
+  tokens).
+- **v0.27.0 contents:** CI-FAST (macOS/Windows CI runs both suites in
+  parallel: Windows ~5-12 min, was 14-16; macOS ~5-6 min, was 7-11; pip
+  cache; no duplicate run on push to main), CLI-KNOWLEDGE fixes (dot-folder
+  and wider citation paths checked, `../` reported) and terminal masking of
+  `knowledge record` summaries. #114 closed the four v0.26.0 spec records.
 - **v0.26.2 contents:** NEXT-HINT (Codex continues approved builds
   without resume prompts), Codex guide order, parallel release checks.
 - **v0.26.1 contents:** CODEX-COMMAND-DISCOVERY (Codex chat commands with
@@ -35,20 +64,11 @@ read it only when you need the reason behind an old choice.
   (#106), STEP-KNOWLEDGE (#107), CODEX-SPEC-WORKFLOW (docs only), and a docs-standards pass (see the
   CHANGELOG).
 - **v0.24.0 contents:** LEGACY-SPECS (#102).
-- **v0.27.0 contents:** CI-FAST (macOS/Windows CI runs both suites in
-  parallel: Windows ~6-10 min, was 14-16; macOS ~5-6 min, was 7-11; pip
-  cache; no duplicate run on push to main), CLI-KNOWLEDGE fixes (dot-folder
-  and wider citation paths checked, `../` reported) and terminal masking of
-  `knowledge record` summaries. #114 closed the four v0.26.0 spec records.
-- **Unreleased (next batch):** CLI-TRACE-AC06 (#118, merged: cancelled
-  specs get no `untested_ac` in any `validate` run; open minor F7 is settled
-  by the spec change, the owner may `findings accept` it) and
-  INIT-TEST-COMMAND-AC01 (`fix/init-test-command`: `init` skips leading
-  `NAME=value` words before its test-program PATH check).
-- **Installs (2026-12-19):** user and all three project-scope plugin installs
-  updated to 0.27.0. Pending (owner approved after the CLI-TRACE PR):
-  the `specone` on PATH (uv tool venv) is 0.27.0 and kothokai-website #251
-  (skill copies at 0.27.0) is merged.
+- **Follow-ups (not started, need the owner):** AUDIT-TRANSITIVE F21
+  (read `go mod graph` output with a byte limit).
+- **Installs:** update the user and project-scope plugin installs, the
+  `specone` on PATH and the pilot projects' skill copies to 0.28.0 after the
+  release (owner approval per install).
 - **Feature freeze:** lifted by the owner on 2026-12-14 for the approved
   feature specs; after v0.25.0, new features only when the owner asks.
 
