@@ -1,7 +1,7 @@
 ---
 id: AUDIT-TRANSITIVE
 title: Audit transitive dependencies from lockfiles
-status: draft
+status: active
 owner: akmamun
 app: cli
 code:
@@ -12,6 +12,7 @@ code:
   - plugin/skills/security/SKILL.md
   - plugin/cli/src/specone/templates/skills/specone-security/SKILL.md
   - docs/security.md
+  - plugin/cli/src/specone/stack/python.py
 tests: []
 depends_on: [CLI-AUDIT, AUDIT-MAJOR, SKILL-SECURE, GO-AUDIT]
 last_reviewed: 2026-12-19
@@ -134,3 +135,4 @@ last_reviewed: 2026-12-19
 - 2026-12-19: Done (full lane); change note changes/2026-12-19-audit-transitive.md.
 - 2026-12-19: Reopened (owner): extended to pnpm, yarn, PDM (parents), Pipfile.lock (no parents) and Go parents from `go mod graph`; AC02 and AC03 changed, AC04-AC06 new.
 - 2026-12-19: Spec review applied (12 findings); owner: pnpm pin goes to `pnpm-workspace.yaml` when present, and a missing `go` tool also gives `go_graph_unavailable`.
+- 2026-12-19: Extension done (full lane); change note changes/2026-12-19-audit-transitive-lockfiles.md.

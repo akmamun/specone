@@ -1,30 +1,33 @@
-feat(AUDIT-TRANSITIVE): audit transitive dependencies from lockfiles
+feat(AUDIT-TRANSITIVE): audit pnpm, yarn, PDM and Pipfile trees; Go parents
 
 ## What changed
 
-- `specone audit` checks every locked registry package an app's direct dependencies pull in, for npm v2/v3 `package-lock.json`, `uv.lock` and `poetry.lock`; advisories and `packages[]` rows have `transitive` and `via`, and the text output adds `(via ...)`.
-- Other lockfiles stay direct-only; Go `// indirect` modules are `transitive: true` with `via: []`.
-- `/specone:security` names the parent and asks: upgrade a parent (suggested) or pin with the manager's override (npm `overrides`, uv `constraint-dependencies`, Poetry `poetry add`); Go keeps `go get`.
-- Non-registry and workspace entries are never sent to OSV; an unreadable or oversized tree leaves the app direct-only with a `lock_tree_unreadable` warning.
+- `specone audit` walks `pnpm-lock.yaml` (v6+), `yarn.lock` (v1, berry) and `pdm.lock` with parents (`via`); `Pipfile.lock` entries are checked with `via: []`.
+- Go: `go mod graph` runs offline (30 s, no shell, no proxy/VCS/user env/toolchain switch) to name the parents of `// indirect` modules; `go_graph_unavailable` warns when it cannot. Checked modules never change.
+- Only npm v1, pnpm below v6 and no lockfile stay direct-only.
+- Security skill: each lockfile, override per manager, yes/no question for packages with no named parent.
+- One shared PEP 508 parser and one yarn parser; crafted lockfiles stay bounded.
 
 ## Acceptance criteria
 
 | AC | Title | Tests |
 |---|---|---|
-| AUDIT-TRANSITIVE-AC01 | Locked packages are checked and their parents named | `plugin/cli/tests/test_audit.py` |
-| AUDIT-TRANSITIVE-AC02 | Other lockfiles and Go | `plugin/cli/tests/test_audit.py` |
-| AUDIT-TRANSITIVE-AC03 | The security skill offers parent upgrade, then override | `plugin/cli/tests/test_skill_secure.py` |
+| AUDIT-TRANSITIVE-AC02 | Direct-only cases and Go warning | `plugin/cli/tests/test_audit.py` |
+| AUDIT-TRANSITIVE-AC03 | Skill names parents and overrides | `plugin/cli/tests/test_skill_secure.py` |
+| AUDIT-TRANSITIVE-AC04 | pnpm, yarn and PDM parents | `plugin/cli/tests/test_audit.py` |
+| AUDIT-TRANSITIVE-AC05 | Pipfile.lock flat | `plugin/cli/tests/test_audit.py` |
+| AUDIT-TRANSITIVE-AC06 | Go parents from go mod graph | `plugin/cli/tests/test_audit.py`, `plugin/cli/tests/test_go_audit.py` |
 
 ## Red and green
 
-| Phase | Command | Exit code | Time |
-|---|---|---|---|
-| red | `make -C ../.. test` | 2 | 136 s |
-| green | `make -C ../.. test` | 0 | 161 s |
+| Phase | Command | Exit code |
+|---|---|---|
+| red | `make -C ../.. test` | 2 |
+| green | `make -C ../.. test` | 0 |
 
 ## Review
 
-8 minor and 2 nits (spec-compliance 7, security 3) over two rounds; 9 fixed, 1 open (F8, spec wording fixed in Constraints; its cited file did not change, so it stays open for the owner to accept). Waived 0.
+25 findings this spec in total (2 major, 19 minor, 4 nit; spec-compliance 17, security 8): 23 fixed, 1 accepted by the owner (earlier round), 1 nit open (F21, Go graph output read whole before the line limit). Waived 0.
 
 ## Waivers
 
@@ -32,4 +35,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-19-audit-transitive.md](changes/2026-12-19-audit-transitive.md)
+[changes/2026-12-19-audit-transitive-lockfiles.md](changes/2026-12-19-audit-transitive-lockfiles.md)
