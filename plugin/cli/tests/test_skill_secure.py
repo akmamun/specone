@@ -1410,6 +1410,36 @@ class TransitiveSkillAC03Test(unittest.TestCase):
                     "`go get <module>@<upgrade_to>`, then `go mod tidy`", numbered_step(text, 6)
                 )
 
+    def test_AUDIT_TRANSITIVE_AC03_typed_parent_and_version_checked(self) -> None:
+        # AUDIT-TRANSITIVE-AC03 (fix F7): the typed parent must be one of the
+        # names in `via` and the typed version a plain version (digits, dots,
+        # letters, `-`, `+`); otherwise the skill asks again. Both copies.
+        for name, text in copies().items():
+            part = transitive_part(text)
+            with self.subTest(copy=name):
+                self.assertTrue(part, "step 6 says nothing about transitive packages")
+                self.assertRegex(
+                    part,
+                    r"(?i)parent[^.]{0,80}\b(must be|is|has to be)\b[^.]{0,20}"
+                    r"(one of|among|in)[^.]{0,30}(names in )?`via`",
+                    "no rule that the typed parent is one of the names in `via`",
+                )
+                self.assertRegex(
+                    part,
+                    r"(?i)version[^.]{0,40}\bplain version\b",
+                    "no rule that the typed version is a plain version",
+                )
+                self.assertRegex(
+                    part,
+                    r"(?i)plain version[^.]{0,40}\(?digits, dots, letters, `-`,? (and|or) `\+`",
+                    "plain version does not list digits, dots, letters, `-` and `+`",
+                )
+                self.assertRegex(
+                    part,
+                    r"(?i)(otherwise|else|if not)[^.]{0,40}\bask[^.]{0,10}again",
+                    "no 'otherwise ask again' rule for the typed parent and version",
+                )
+
     def test_AUDIT_TRANSITIVE_AC03_both_copies_same_text(self) -> None:
         # AUDIT-TRANSITIVE-AC03: the portable copy is the rendered plugin skill and
         # both carry the same transitive text in steps 4 and 6.

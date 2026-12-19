@@ -2122,5 +2122,204 @@ version = "1.26.0"
         self.assertEqual(check(payload, load_schema("audit-1")), [])
 
 
+# --- AUDIT-TRANSITIVE fixes: unreadable trees, uv extras, work cap ------------------
+
+UV_EXTRAS_PYPROJECT = (
+    '[project]\nname = "api"\nversion = "0.1.0"\ndependencies = ["fastapi[standard]>=0.100"]\n'
+)
+UV_EXTRAS_LOCK = """version = 1
+requires-python = ">=3.11"
+
+[[package]]
+name = "api"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [{ name = "fastapi", extra = ["standard"] }]
+
+[[package]]
+name = "fastapi"
+version = "0.110.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "starlette" }, { name = "xpkg", extra = ["e"] }]
+
+[package.optional-dependencies]
+standard = [{ name = "uvicorn" }]
+all = [{ name = "ujson" }]
+
+[[package]]
+name = "starlette"
+version = "0.36.3"
+source = { registry = "https://pypi.org/simple" }
+
+[[package]]
+name = "xpkg"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+
+[package.optional-dependencies]
+e = [{ name = "ypkg" }]
+f = [{ name = "zpkg" }]
+
+[[package]]
+name = "uvicorn"
+version = "0.27.0"
+source = { registry = "https://pypi.org/simple" }
+
+[[package]]
+name = "ujson"
+version = "5.9.0"
+source = { registry = "https://pypi.org/simple" }
+
+[[package]]
+name = "ypkg"
+version = "2.0.0"
+source = { registry = "https://pypi.org/simple" }
+
+[[package]]
+name = "zpkg"
+version = "3.0.0"
+source = { registry = "https://pypi.org/simple" }
+"""
+
+
+def web_only() -> dict[str, str]:
+    """The npm app of the AUDIT-TRANSITIVE-AC01 project alone."""
+    return {"web/package.json": NPM_PACKAGE_JSON, "web/package-lock.json": npm_lock(3)}
+
+
+def uv_only() -> dict[str, str]:
+    """The uv app of the AUDIT-TRANSITIVE-AC01 project alone."""
+    return {"api/pyproject.toml": UV_PYPROJECT, "api/uv.lock": UV_LOCK}
+
+
+class TransitiveFixAC01Test(AuditTestCase):
+    """AUDIT-TRANSITIVE-AC01: unreadable or too big trees warn; uv extras are followed."""
+
+    CASES: ClassVar[dict[str, tuple[str, set[tuple[str, str, str]], set[Any]]]] = {
+        "npm": ("web/package-lock.json", NPM_DIRECT, set(NPM_TRANSITIVE)),
+        "uv": ("api/uv.lock", UV_DIRECT, set(UV_TRANSITIVE)),
+    }
+
+    def files_for(self, case: str) -> dict[str, str]:
+        """Gives the one-app project of a case."""
+        return web_only() if case == "npm" else uv_only()
+
+    def assert_direct_only_with_warning(
+        self, case: str, files: dict[str, str], patcher: Any
+    ) -> None:
+        """Runs JSON and text audits under `patcher`; checks direct-only plus the warning."""
+        lock, direct, transitive = self.CASES[case]
+        fake = fake_for(direct | transitive)
+        with temp_dir() as tmp:
+            write(tmp, files)
+            with patcher():
+                code, out, err = self.cli(tmp, "--json", fake=fake)
+            self.assertEqual(code, 0, err)
+            payload = json.loads(out)
+            self.assertEqual(sent_keys(fake), direct, "the app is not direct-only")
+            self.assertEqual(payload["checked"], len(direct))
+            warnings = [w for w in payload["warnings"] if w.get("code") == "lock_tree_unreadable"]
+            self.assertEqual(
+                len(warnings), 1, f"no lock_tree_unreadable warning: {payload['warnings']}"
+            )
+            self.assertIn(lock, warnings[0]["message"])
+            self.assertEqual(check(payload, load_schema("audit-1")), [])
+            with patcher():
+                code, text, err = self.cli(tmp, fake=fake_for(direct))
+        self.assertEqual(code, 0, err)
+        self.assertIn("checked direct dependencies only", text)
+        self.assertIn("lock_tree_unreadable", text)
+        self.assertNotIn("(via", text)
+
+    def test_AUDIT_TRANSITIVE_AC01_unreadable_tree_warns_and_stays_direct_only(self) -> None:
+        # AUDIT-TRANSITIVE-AC01 (fix F1): a supported lockfile whose tree cannot
+        # be walked keeps the direct-only path for that app, adds a
+        # `lock_tree_unreadable` warning naming the lockfile, and prints the
+        # direct-only line.
+        module = audit()
+        self.assertTrue(hasattr(module, "transitive_packages"))
+
+        def broken(*_args: Any, **_kwargs: Any) -> Any:
+            raise ValueError("tree shape not walkable")
+
+        for case in self.CASES:
+            with self.subTest(case=case):
+                self.assert_direct_only_with_warning(
+                    case,
+                    self.files_for(case),
+                    lambda: mock.patch.object(module, "transitive_packages", broken),
+                )
+
+    def test_AUDIT_TRANSITIVE_AC01_walk_over_cap_is_unreadable_tree(self) -> None:
+        # AUDIT-TRANSITIVE-AC01 (fix F5): a lockfile whose walk needs more than
+        # `LOCK_TREE_MAX_EDGES` edges is treated like an unreadable tree.
+        from specone.stack import locks
+
+        self.assertTrue(
+            hasattr(locks, "LOCK_TREE_MAX_EDGES"), "locks.LOCK_TREE_MAX_EDGES is missing"
+        )
+        for case in self.CASES:
+            with self.subTest(case=case):
+                self.assert_direct_only_with_warning(
+                    case,
+                    self.files_for(case),
+                    lambda: mock.patch.object(locks, "LOCK_TREE_MAX_EDGES", 5),
+                )
+
+    def test_AUDIT_TRANSITIVE_AC01_shared_big_subtree_is_complete(self) -> None:
+        # AUDIT-TRANSITIVE-AC01 (fix F5): many direct dependencies sharing one
+        # big subtree still give every package with all its parents.
+        from specone.stack import locks
+
+        direct = [f"d{i:02d}" for i in range(40)]
+        chain = ["core", *[f"c{i:03d}" for i in range(150)]]
+        packages: dict[str, Any] = {
+            "": {"name": "web", "dependencies": {d: "^1.0.0" for d in direct}},
+        }
+        for d in direct:
+            packages[f"node_modules/{d}"] = npm_entry(d, "1.0.0", dependencies={"core": "^1.0.0"})
+        for here, after in zip(chain, [*chain[1:], None], strict=True):
+            deps = {"dependencies": {after: "^1.0.0"}} if after else {}
+            packages[f"node_modules/{here}"] = npm_entry(here, "1.0.0", **deps)
+        text = json.dumps({"name": "web", "lockfileVersion": 3, "packages": packages})
+        got = locks.transitive_packages("package-lock.json", text, "", set(direct))
+        self.assertIsNotNone(got)
+        assert got is not None
+        self.assertEqual(
+            {key: set(parents) for key, parents in got.items()},
+            {(name, "1.0.0"): set(direct) for name in chain},
+        )
+
+    def test_AUDIT_TRANSITIVE_AC01_uv_requested_extras_followed(self) -> None:
+        # AUDIT-TRANSITIVE-AC01 (fix F3): a uv.lock extra the project requests
+        # (`fastapi[standard]`) pulls in its optional dependencies (uvicorn,
+        # via fastapi); an extra nobody requests (`all`: ujson) does not; an
+        # extra requested on a transitive edge (`xpkg[e]`) is followed too.
+        files = {"api/pyproject.toml": UV_EXTRAS_PYPROJECT, "api/uv.lock": UV_EXTRAS_LOCK}
+        expected = {
+            ("PyPI", "fastapi", "0.110.0"),
+            ("PyPI", "starlette", "0.36.3"),
+            ("PyPI", "xpkg", "1.0.0"),
+            ("PyPI", "uvicorn", "0.27.0"),
+            ("PyPI", "ypkg", "2.0.0"),
+        }
+        fake = fake_for(expected | {("PyPI", "ujson", "5.9.0"), ("PyPI", "zpkg", "3.0.0")})
+        with temp_dir() as tmp:
+            code, out, err = self.cli(write(tmp, files), "--json", fake=fake)
+        self.assertEqual(code, 0, err)
+        payload = json.loads(out)
+        sent = sent_keys(fake)
+        self.assertIn(("PyPI", "uvicorn", "0.27.0"), sent, "requested extra not followed")
+        self.assertIn(("PyPI", "ypkg", "2.0.0"), sent, "extra on a transitive edge not followed")
+        self.assertNotIn(("PyPI", "ujson", "5.9.0"), sent, "unrequested extra followed")
+        self.assertNotIn(("PyPI", "zpkg", "3.0.0"), sent, "unrequested extra followed")
+        self.assertEqual(sent, expected)
+        by_name = {a["package"]: a for a in payload["advisories"]}
+        for name in ("uvicorn", "ypkg"):
+            with self.subTest(package=name):
+                self.assertIs(by_name[name].get("transitive"), True)
+                self.assertEqual(by_name[name].get("via"), ["fastapi"])
+
+
 if __name__ == "__main__":
     unittest.main()
