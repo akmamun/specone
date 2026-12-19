@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "TEST-CLEANUP",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -36,6 +36,22 @@
       "duration_s": 176.419,
       "started_at": "2026-12-19T12:30:21Z",
       "output_tail": "_text(encoding=\"utf-8\")\\n        parts = re.split(r\"(?m)^  (\\\\w+):\\\\n\", text.split(\"\\\\njobs:\\\\n\", 1)[1])\\n        jobs = dict(zip(parts[1::2], parts[2::2], strict=True))\\n        self.assertEqual(set(jobs), {\"preflight\", \"check\", \"mass\", \"publish\"})\\n        for name, job in jobs.items():\\n            with self.subTest(job=name):\\n                self.assertIn(\"actions/checkout@\", job)\\n                self.assertIn(\"persist-credentials: false\", job)\\n                self.assertIn(\"ref: ${{ github.sha }}\", job)\\n                self.assertIn(\"actions/setup-python@\", job)\\n                self.assertNotRegex(job, r\"(?m)^    (if|continue-on-error):\")\\n                self.assertNotIn(\"continue-on-error: true\", job)\\n                if name != \"publish\":\\n                    self.assertNotIn(\"contents: write\", job)\\n                    self.assertNotIn(\"github.token\", job)\\n        gate = jobs[\"preflight\"]\\n        self.assertIn(\"fetch-depth: 0\", gate)\\n        self.assertEqual(yaml_shape(gate)[\"steps\"], [\"Tag is on main\", \"Tag matches the version\"])\\n        self.assertIn(\\'scripts/dist.py check-main --tag \"$TAG\"\\', gate)\\n        self.assertLess(gate.index(\"actions/setup-python@\"), gate.index(\"scripts/dist.py\"))\\n        self.assertIn(\"./specone --version\", gate)\\n        for name, command in ((\"check\", \"make check BIN=\"), (\"mass\", \"make mass PY=python\")):\\n            job = jobs[name]\\n            self.assertEqual(re.findall(r\"(?m)^    needs: (.+)$\", job), [\"preflight\"])\\n            self.assertIn(\"run: \" + command + \"\\\\n\", job)\\n        publish = jobs[\"publish\"]\\n        self.assertIn(\"needs: [check, mass]\", publish)\\n        self.assertIn(\"contents: write\", publish)\\n        self.assertIn(\"fetch-depth: 0\", publish)\\n        steps = (\"make dist PY=python\", \"push origin dist\", \"gh release create\")\\n        order = [publish.index(command) for command in steps]\\n        self.assertEqual(order, sorted(order))\\n\\n    def test_RELEASE_GUARD_AC03_release_rules_say_to_tag_main(self) -> None:\\n        # RELEASE-GUARD-AC03: the release rules (from \"How changes are made\" through the\\n        # release bullets) say to tag the merge commit on main, that the workflow refuses\\n        # other tags, and that the owner can add a `v*` tag rule and `dist` protection.\\n        text = (REPO / \"CONTRIBUTING.md\").read_text(encoding=\"utf-8\")\\n        rules = section(text, \"## How changes are made\", \"## Security\")\\n        checks = {\\n            \"tag the merge commit on main\": r\"(?i)merge commit on `?main`?\",\\n            \"workflow refuses a tag not on main\": r\"(?i)refuses[^.]*tag[^.]*not on `?main`?\",\\n            \"v* tag rule\": r\"(?i)tag rule[^.]*`v\\\\*`|`v\\\\*`[^.]*tag rule\",\\n            \"dist branch protection\": (\\n                r\"(?i)branch protection[^.]*`dist`|`dist`[^.]*branch protection\"\\n            ),\\n        }\\n        for what, pattern in checks.items():\\n            with self.subTest(rule=what):\\n                self.assertIsNotNone(re.search(pattern, rules), f\"CONTRIBUTING.md: {what}\")\\n\\n\\nif __name__ == \"__main__\":\\n    unittest.main()\\n'\n\n======================================================================\nFAIL: test_TEST_CLEANUP_AC01_second_failure_names_folder_and_files (tests.test_test_cleanup.RmtreeForceAC01Test.test_TEST_CLEANUP_AC01_second_failure_names_folder_and_files)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_cleanup.py\", line 79, in test_TEST_CLEANUP_AC01_second_failure_names_folder_and_files\n    self.assertIn(\"a.txt\", message)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 'a.txt' not found in \"[Errno 66] Directory not empty: '/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpe8ldltos'\"\n\n----------------------------------------------------------------------\nRan 6 tests in 0.035s\n\nFAILED (failures=6, errors=1)\nFAILED: 1 of 117 modules failed (117 modules, 3534 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f15c6d4a196f421980a58fe5e12a00cad5f2106c",
+      "dirty": false,
+      "duration_s": 173.939,
+      "started_at": "2026-12-19T12:34:25Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 117 modules, 3534 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
     }
@@ -83,6 +99,15 @@
       "at": "2026-12-19T12:29:57Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-19T12:37:20Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
