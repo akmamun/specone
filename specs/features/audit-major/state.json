@@ -40,6 +40,22 @@
       "output_tail": "sertionError: '`packages[].upgrade_major`' not found in ' propose the CLI\\'s `upgrade_to`, never a version you picked. Ask one question per package, up to 4 per message (independent questions in one batch): \"Upgrade <package> to <upgrade_to>? It may skip the 14-day release-age rule only because it fixes <advisory ID>. Suggested: yes\". After a yes only: Node, the detected manager\\'s own command (`npm install <pkg>@<v>`, `pnpm add <pkg>@<v>`, `yarn add <pkg>@<v>`); Python, change the pin on the manifest line the CLI names (`advisories[].apps[].source`, `line`), then run the detected manager\\'s install; Go, `go get <module>@<upgrade_to>`, then `go mod tidy`. Install nothing else. With `upgrade_to: null`, say \"no fixed version published\" and offer no upgrade. Several picked advisories on one package: propose the package\\'s `packages[].upgrade_to` from the same `specone audit` output (the lowest version that fixes all of them), in one question for that package; when it is null, say that no listed version fixes all of them and ask which advisory\\'s `upgrade_to` to install (Suggested: the most severe one\\'s).'\n\n======================================================================\nFAIL: test_AUDIT_MAJOR_AC02_reads_upgrade_major_from_cli (tests.test_skill_secure.MajorUpgradeAC02Test.test_AUDIT_MAJOR_AC02_reads_upgrade_major_from_cli) (copy='portable')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_secure.py\", line 1173, in test_AUDIT_MAJOR_AC02_reads_upgrade_major_from_cli\n    self.assertIn(\"`packages[].upgrade_major`\", bullet)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`packages[].upgrade_major`' not found in ' propose the CLI\\'s `upgrade_to`, never a version you picked. Ask one question per package, up to 4 per message (independent questions in one batch): \"Upgrade <package> to <upgrade_to>? It may skip the 14-day release-age rule only because it fixes <advisory ID>. Suggested: yes\". After a yes only: Node, the detected manager\\'s own command (`npm install <pkg>@<v>`, `pnpm add <pkg>@<v>`, `yarn add <pkg>@<v>`); Python, change the pin on the manifest line the CLI names (`advisories[].apps[].source`, `line`), then run the detected manager\\'s install; Go, `go get <module>@<upgrade_to>`, then `go mod tidy`. Install nothing else. With `upgrade_to: null`, say \"no fixed version published\" and offer no upgrade. Several picked advisories on one package: propose the package\\'s `packages[].upgrade_to` from the same `specone audit` output (the lowest version that fixes all of them), in one question for that package; when it is null, say that no listed version fixes all of them and ask which advisory\\'s `upgrade_to` to install (Suggested: the most severe one\\'s).'\n\n----------------------------------------------------------------------\nRan 42 tests in 7.548s\n\nFAILED (failures=9)\n==== FAILED cli: tests.test_skill_contract (exit 1) ====\n..F.\n======================================================================\nFAIL: test_CLI_CORE_AC03_prompt_json_fields_exist_in_schemas (tests.test_skill_contract.SkillFieldsTest.test_CLI_CORE_AC03_prompt_json_fields_exist_in_schemas) (prompt='skills/security/SKILL.md', command='audit', field='advisories[].upgrade_major')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_contract.py\", line 398, in test_CLI_CORE_AC03_prompt_json_fields_exist_in_schemas\n    self.assertTrue(schema_has(schema, field), f\"{field} not in {command}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : advisories[].upgrade_major not in audit\n\n----------------------------------------------------------------------\nRan 4 tests in 0.121s\n\nFAILED (failures=1)\nFAILED: 3 of 114 modules failed (114 modules, 3481 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "83b94cb9b3df10aadc51bc11fba53a1d8f72c1f5",
+      "dirty": false,
+      "duration_s": 148.292,
+      "started_at": "2026-12-19T09:03:21Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 114 modules, 3481 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
@@ -87,7 +103,29 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-19T09:05:54Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-19T09:09:18Z",
+      "by": "specone",
+      "note": "review fixes F1-F7",
+      "rework": true,
+      "forced": false
     }
   ],
-  "branch_base": "24394cbc489ca107c0b7964c1486809572afdd04"
+  "branch_base": "24394cbc489ca107c0b7964c1486809572afdd04",
+  "last_review": {
+    "commit": "83b94cb9b3df10aadc51bc11fba53a1d8f72c1f5",
+    "at": "2026-12-19T09:09:17Z"
+  }
 }

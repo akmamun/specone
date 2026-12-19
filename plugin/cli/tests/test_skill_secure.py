@@ -44,6 +44,7 @@ from tests.osv_records import LODASH_ID, MODERATE_ID, REQUESTS_PYSEC, FakeOsv
 from tests.support import run_cli
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import section
+from tests.test_skill_wording import copies as skill_copies
 
 CLI_DIR = Path(__file__).resolve().parents[1]
 REPO = CLI_DIR.parents[1]
@@ -1132,7 +1133,7 @@ def copies() -> dict[str, str]:
     Returns:
         Copy name to the normalized text: the plugin skill and its portable copy.
     """
-    return {"plugin": flat(), "portable": normalize(read(PORTABLE / "SKILL.md"))}
+    return {label: normalize(read(path)) for label, path in skill_copies("security").items()}
 
 
 def advisory_bullet(text: str) -> str:
@@ -1207,6 +1208,19 @@ class MajorUpgradeAC02Test(unittest.TestCase):
                     bullet,
                     r"(?i)no (`Suggested:`|suggested answer)|without (a )?"
                     r"(`Suggested:`|suggested answer)",
+                )
+
+    def test_AUDIT_MAJOR_AC02_major_question_names_release_age_exception(self) -> None:
+        # AUDIT-MAJOR-AC02: the major-upgrade question still carries what the
+        # standard question says: it may skip the 14-day release-age rule only
+        # because it fixes <advisory ID>.
+        for name, text in copies().items():
+            question = " ".join(major_questions(advisory_bullet(text)))
+            with self.subTest(copy=name):
+                self.assertTrue(question, "no quoted major-upgrade question")
+                self.assertIn(
+                    "It may skip the 14-day release-age rule only because it fixes <advisory ID>.",
+                    question,
                 )
 
     def test_AUDIT_MAJOR_AC02_false_or_null_asked_as_before(self) -> None:

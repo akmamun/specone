@@ -37,6 +37,7 @@ from tests.osv_records import (
     UNRATED_ID,
     WITHDRAWN_ID,
     FakeOsv,
+    _affected,
 )
 from tests.schema_check import check, load_schema
 from tests.support import run_cli
@@ -1207,17 +1208,10 @@ MULTI_CASES: list[tuple[str, str, list[str]]] = [
 
 def major_record(ident: str, ecosystem: str, name: str, fixed: list[str]) -> dict[str, Any]:
     """Builds a made-up OSV record with an `introduced: 0` range."""
-    events: list[dict[str, str]] = [{"introduced": "0"}]
-    events += [{"fixed": f} for f in fixed]
     return {
         "id": ident,
         "summary": f"made-up issue in {name}",
-        "affected": [
-            {
-                "package": {"ecosystem": ecosystem, "name": name},
-                "ranges": [{"type": "ECOSYSTEM", "events": events}],
-            }
-        ],
+        "affected": [_affected(ecosystem, name, fixed)],
     }
 
 
@@ -1389,7 +1383,15 @@ class SecurityDocAC03Test(unittest.TestCase):
         self.assertIn("require", text)
         self.assertIn("OSV", text)
         self.assertIn("upgrade_major", text)
-        self.assertRegex(text, r"(?i)major")
+        # What upgrade_major means: the first number changes, or both versions
+        # start with 0 and the second number changes; null without upgrade_to or
+        # when the versions cannot be compared.
+        flat = re.sub(r"\s+", " ", text)
+        self.assertRegex(flat, r"(?i)first (version )?number changes")
+        self.assertRegex(flat, r"(?i)both versions start with `?0`?")
+        self.assertRegex(flat, r"(?i)second number changes")
+        self.assertRegex(flat, r"(?i)`null`[^.]{0,20}no `upgrade_to`")
+        self.assertRegex(flat, r"(?i)cannot be compared")
 
     def test_AUDIT_MAJOR_AC03_ci_recipe_runs_audit_and_uploads_sarif(self) -> None:
         # AUDIT-MAJOR-AC03 (Constraints): pinned pip install on setup-python,
