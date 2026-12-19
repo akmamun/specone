@@ -22,7 +22,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4719aa3dfe78e7537c4a5936fe1b7a8c9e366395",
+      "dirty": true,
+      "duration_s": 146.506,
+      "started_at": "2026-12-19T07:18:25Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_init_test_command (exit 1) ====\nFFF.\n======================================================================\nFAIL: test_INIT_TEST_COMMAND_AC01_env_prefix_program_missing_names_program (tests.test_init_test_command.InitTestCommandTests.test_INIT_TEST_COMMAND_AC01_env_prefix_program_missing_names_program)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_test_command.py\", line 77, in test_INIT_TEST_COMMAND_AC01_env_prefix_program_missing_names_program\n    self.assertIn(f\"`{PROGRAM}` is not on PATH\", message)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`specone-fake-runner` is not on PATH' not found in 'test command `PYTHONPATH=src FOO=1 specone-fake-runner -m unittest` for cli: `PYTHONPATH=src` is not on PATH; install it, or set `test` under [[apps]] in .specone/config.toml'\n\n======================================================================\nFAIL: test_INIT_TEST_COMMAND_AC01_env_prefix_program_on_path_no_warning (tests.test_init_test_command.InitTestCommandTests.test_INIT_TEST_COMMAND_AC01_env_prefix_program_on_path_no_warning)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_test_command.py\", line 70, in test_INIT_TEST_COMMAND_AC01_env_prefix_program_on_path_no_warning\n    self.assertEqual(found, [], \"program after NAME=value words is on PATH\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [{'code': 'test_command_not_found', 'app':[205 chars]ml'}] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n{'code': 'test_command_not_found', 'app': 'cli', 'files': [], 'message': 'test command `PYTHONPATH=src FOO=1 specone-fake-runner -m unittest` for cli: `PYTHONPATH=src` is not on PATH; install it, or set `test` under [[apps]] in .specone/config.toml'}\n\n+ []\n- [{'app': 'cli',\n-   'code': 'test_command_not_found',\n-   'files': [],\n-   'message': 'test command `PYTHONPATH=src FOO=1 specone-fake-runner -m '\n-              'unittest` for cli: `PYTHONPATH=src` is not on PATH; install it, '\n-              'or set `test` under [[apps]] in .specone/config.toml'}] : program after NAME=value words is on PATH\n\n======================================================================\nFAIL: test_INIT_TEST_COMMAND_AC01_only_env_words_no_warning (tests.test_init_test_command.InitTestCommandTests.test_INIT_TEST_COMMAND_AC01_only_env_words_no_warning)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_test_command.py\", line 84, in test_INIT_TEST_COMMAND_AC01_only_env_words_no_warning\n    self.assertEqual(found, [], \"a command of only NAME=value words has no program\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [{'code': 'test_command_not_found', 'app':[173 chars]ml'}] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n{'code': 'test_command_not_found', 'app': 'cli', 'files': [], 'message': 'test command `PYTHONPATH=src FOO=1` for cli: `PYTHONPATH=src` is not on PATH; install it, or set `test` under [[apps]] in .specone/config.toml'}\n\n+ []\n- [{'app': 'cli',\n-   'code': 'test_command_not_found',\n-   'files': [],\n-   'message': 'test command `PYTHONPATH=src FOO=1` for cli: `PYTHONPATH=src` is '\n-              'not on PATH; install it, or set `test` under [[apps]] in '\n-              '.specone/config.toml'}] : a command of only NAME=value words has no program\n\n----------------------------------------------------------------------\nRan 4 tests in 0.070s\n\nFAILED (failures=3)\nFAILED: 1 of 114 modules failed (114 modules, 3464 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
