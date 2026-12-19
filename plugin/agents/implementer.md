@@ -43,7 +43,9 @@ plugin it is `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; elsewhere
   and report it.
 - **Never edit test files**, not even to fix a typo. If a test looks wrong
   (it contradicts the AC, the spec or another test), stop and return
-  `blocked` with the test, the AC, and why.
+  `blocked` with the test, the AC, and why. The same applies when a test
+  fails only because a correct file is laid out differently: return
+  `blocked` and never reshape the file to fit the test.
 - In the quick lane, change any non-test file the task needs. In the full
   lane, change only the files listed under Files to change in `design.md`.
   If the work needs another file, do not change it: return `blocked` with
