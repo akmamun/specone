@@ -13,7 +13,15 @@ import re
 from pathlib import Path
 from unittest import TestCase
 
-from tests.test_ci_fast import INSTALL, SETUP_PYTHON, on_block, on_events, run_lines
+from tests.test_ci_fast import (
+    INSTALL,
+    SETUP_PYTHON,
+    on_block,
+    on_events,
+    run_lines,
+    top_block,
+    top_keys,
+)
 from tests.test_ci_tool_check import job_block, steps
 
 REPO = Path(__file__).resolve().parents[3]
@@ -36,25 +44,9 @@ def unquote(value: str) -> str:
     return value.strip("\"'")
 
 
-def top_block(text: str, key: str) -> list[str]:
-    """Returns the indented lines under a top-level `key:`."""
-    found = re.search(rf"^{key}:[ \t]*\n((?:[ \t]+.*\n|[ \t]*\n)*)", text, re.MULTILINE)
-    return found.group(1).splitlines() if found else []
-
-
 def job_names(text: str) -> list[str]:
     """Returns the job ids directly under the top-level `jobs:`."""
-    lines = [
-        line
-        for line in top_block(text, "jobs")
-        if line.strip() and not line.strip().startswith("#")
-    ]
-    if not lines:
-        return []
-    indent = min(len(line) - len(line.lstrip()) for line in lines)
-    return [
-        line.strip().split(":", 1)[0] for line in lines if len(line) - len(line.lstrip()) == indent
-    ]
+    return top_keys(text, "jobs")
 
 
 def sub_block(block: list[str], key: str) -> list[str]:
@@ -82,7 +74,10 @@ def parse_list(value: str) -> list[str]:
 
 
 def matrix_entries(block: list[str]) -> list[dict[str, str]]:
-    """Expands a job's `strategy.matrix` (inline or block lists, and `include:`)."""
+    """Expands a job's `strategy.matrix`: inline-list axes, or `include:` entries alone.
+
+    Other shapes fail the test, so a new ci.yml matrix shape is never misread.
+    """
     matrix = sub_block(block, "matrix")
     lines = [line for line in matrix if line.strip() and not line.strip().startswith("#")]
     if not lines:
@@ -90,43 +85,25 @@ def matrix_entries(block: list[str]) -> list[dict[str, str]]:
     indent = min(len(line) - len(line.lstrip()) for line in lines)
     axes: dict[str, list[str]] = {}
     includes: list[dict[str, str]] = []
-    current = None
     for line in lines:
-        lead = len(line) - len(line.lstrip())
         stripped = line.strip()
-        if lead == indent:
+        if len(line) - len(line.lstrip()) == indent:
             key, _, value = stripped.partition(":")
-            current = key.strip()
-            if current != "include":
-                axes[current] = parse_list(value) if value.strip() else []
+            if key.strip() != "include":
+                if not value.strip().startswith("["):
+                    raise AssertionError(f"unsupported matrix axis: {stripped}")
+                axes[key.strip()] = parse_list(value)
             continue
-        if current == "include":
-            if stripped.startswith("- "):
-                includes.append({})
-                stripped = stripped[2:]
-            if includes and ":" in stripped:
-                key, _, value = stripped.partition(":")
-                includes[-1][key.strip()] = unquote(value)
-        elif current is not None and stripped.startswith("- "):
-            axes[current].append(unquote(stripped[2:]))
-    combos = (
-        [dict(zip(axes, values, strict=True)) for values in itertools.product(*axes.values())]
-        if axes
-        else []
-    )
-    for extra in includes:
-        matched = [
-            combo
-            for combo in combos
-            if all(combo[key] == value for key, value in extra.items() if key in axes)
-            and any(key in axes for key in extra)
-        ]
-        if matched:
-            for combo in matched:
-                combo.update(extra)
-        else:
-            combos.append(dict(extra))
-    return combos or [{}]
+        if stripped.startswith("- "):
+            includes.append({})
+            stripped = stripped[2:]
+        key, _, value = stripped.partition(":")
+        includes[-1][key.strip()] = unquote(value)
+    if axes and includes:
+        raise AssertionError("unsupported matrix: axes and include together")
+    if includes:
+        return includes
+    return [dict(zip(axes, values, strict=True)) for values in itertools.product(*axes.values())]
 
 
 def resolve(value: str, combo: dict[str, str]) -> str:
@@ -147,12 +124,7 @@ def field(lines: list[str], key: str) -> str | None:
 def cached_setups(text: str, job: str) -> list[tuple[str, str, str, str]]:
     """Returns (runs-on, python-version, cache, cache-dependency-path) per cached setup."""
     block = job_block(text, job)
-    runs_on = None
-    for line in block:
-        found = re.fullmatch(r"runs-on:\s*(.*)", line.strip())
-        if found:
-            runs_on = found.group(1)
-            break
+    runs_on = field(block, "runs-on")
     out = []
     for combo in matrix_entries(block):
         for step in steps(block):

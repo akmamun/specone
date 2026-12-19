@@ -123,3 +123,4 @@ run on `main`.
 
 - 2026-12-18: Created.
 - 2026-12-18: Done (full lane). See [change note](changes/2026-12-18-ci-fast.md).
+- 2026-12-19: CI-CACHE adds a cache-only workflow on push to main (`.github/workflows/cache-warm.yml`); `ci.yml` keeps CI-FAST-AC03's triggers.
