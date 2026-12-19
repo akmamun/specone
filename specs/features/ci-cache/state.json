@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "id": "CI-CACHE",
+  "state": "done",
+  "lane": "quick",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-19T08:21:16Z",
+    "hash": "535bae2fc3b7141e8442a4f23a7fe8a89e82f25b59d809b49a5827692c0b9164",
+    "ac_hashes": {
+      "CI-CACHE-AC01": "374ca937c9c8ad04e5025c59117abfd3b4c7f9f09a67c0d9d7da50cc09757f7c",
+      "CI-CACHE-AC02": "892c9b5e1c45db90566e536d67c1b83f78a3becd88fc9375472535581226e0b4"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "66241fc22ad689743ef5733dad2b9718db3aa0bc",
+      "dirty": true,
+      "duration_s": 158.355,
+      "started_at": "2026-12-19T08:23:35Z",
+      "output_tail": "================================================================\nFAIL: test_CI_CACHE_AC01_permissions_contents_read (tests.test_ci_cache.CiCacheWorkflowTest.test_CI_CACHE_AC01_permissions_contents_read)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 223, in test_CI_CACHE_AC01_permissions_contents_read\n    text = warm_text(self)\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 189, in warm_text\n    case.fail(\".github/workflows/cache-warm.yml missing\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: .github/workflows/cache-warm.yml missing\n\n======================================================================\nFAIL: test_CI_CACHE_AC01_runs_no_tests_or_lint (tests.test_ci_cache.CiCacheWorkflowTest.test_CI_CACHE_AC01_runs_no_tests_or_lint)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 283, in test_CI_CACHE_AC01_runs_no_tests_or_lint\n    text = warm_text(self)\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 189, in warm_text\n    case.fail(\".github/workflows/cache-warm.yml missing\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: .github/workflows/cache-warm.yml missing\n\n======================================================================\nFAIL: test_CI_CACHE_AC01_runs_only_on_push_to_main_and_dispatch (tests.test_ci_cache.CiCacheWorkflowTest.test_CI_CACHE_AC01_runs_only_on_push_to_main_and_dispatch)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 205, in test_CI_CACHE_AC01_runs_only_on_push_to_main_and_dispatch\n    text = warm_text(self)\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 189, in warm_text\n    case.fail(\".github/workflows/cache-warm.yml missing\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: .github/workflows/cache-warm.yml missing\n\n======================================================================\nFAIL: test_CI_CACHE_AC01_runs_only_the_hashed_install (tests.test_ci_cache.CiCacheWorkflowTest.test_CI_CACHE_AC01_runs_only_the_hashed_install)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 268, in test_CI_CACHE_AC01_runs_only_the_hashed_install\n    job = warm_job(self)\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 194, in warm_job\n    text = warm_text(case)\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 189, in warm_text\n    case.fail(\".github/workflows/cache-warm.yml missing\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: .github/workflows/cache-warm.yml missing\n\n======================================================================\nFAIL: test_CI_CACHE_AC01_setup_python_same_pin_with_pip_cache (tests.test_ci_cache.CiCacheWorkflowTest.test_CI_CACHE_AC01_setup_python_same_pin_with_pip_cache)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 254, in test_CI_CACHE_AC01_setup_python_same_pin_with_pip_cache\n    job = warm_job(self)\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 194, in warm_job\n    text = warm_text(case)\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 189, in warm_text\n    case.fail(\".github/workflows/cache-warm.yml missing\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: .github/workflows/cache-warm.yml missing\n\n----------------------------------------------------------------------\nRan 10 tests in 0.120s\n\nFAILED (failures=8)\nFAILED: 1 of 115 modules failed (115 modules, 3475 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 8,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "328fab563100fbbf5bec0333f10c5242e6e18725",
+      "dirty": true,
+      "duration_s": 140.418,
+      "started_at": "2026-12-19T08:26:37Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 115 modules, 3475 tests, 10 workers\n",
+      "move_index": 8,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "142bae61874e7213b935b57b791475aa0f795bc7",
+      "dirty": true,
+      "duration_s": 141.151,
+      "started_at": "2026-12-19T08:31:32Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 115 modules, 3475 tests, 10 workers\n",
+      "move_index": 10,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "142bae61874e7213b935b57b791475aa0f795bc7",
+      "dirty": false,
+      "duration_s": 130.351,
+      "started_at": "2026-12-19T08:34:11Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 115 modules, 3475 tests, 10 workers\n",
+      "move_index": 10,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "142bae61874e7213b935b57b791475aa0f795bc7",
+      "dirty": false,
+      "duration_s": 170.615,
+      "started_at": "2026-12-19T08:37:25Z",
+      "output_tail": "   95%   118, 162, 168\nsrc/specone_review/run.py                     425     12    108      8    95%   187, 199, 487, 560->572, 629, 707->705, 996-1001, 1065, 1170\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   227      1     70      1    99%   158\n---------------------------------------------------------------------------------------\nTOTAL                                        4903    193   1302    108    95%\n\n15 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 7 warning(s) in 119 spec(s)\n",
+      "move_index": 11,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-19T07:52:58Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "draft",
+      "at": "2026-12-19T07:53:12Z",
+      "by": "specone",
+      "note": "lane quick",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-19T07:53:12Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-19T08:20:11Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-19T08:20:29Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "spec_review",
+      "at": "2026-12-19T08:21:10Z",
+      "by": "specone",
+      "note": "AC02 changed to a pre-merge key check (owner answer 2026-12-19)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-19T08:21:16Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-19T08:21:20Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-19T08:29:01Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-19T08:31:05Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-19T08:36:22Z",
+      "by": "specone",
+      "note": "review fix F1 F2 F3, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-19T08:53:50Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "branch_base": "24394cbc489ca107c0b7964c1486809572afdd04",
+  "previous_ac_hashes": {
+    "CI-CACHE-AC01": "374ca937c9c8ad04e5025c59117abfd3b4c7f9f09a67c0d9d7da50cc09757f7c",
+    "CI-CACHE-AC02": "08d66786b0d0341b34e09b702997083426435663b1cf278bebdd8b69ceda05e6"
+  },
+  "last_review": {
+    "commit": "142bae61874e7213b935b57b791475aa0f795bc7",
+    "at": "2026-12-19T08:37:19Z"
+  },
+  "knowledge": {
+    "at": "2026-12-19T08:53:49Z",
+    "by": "specone",
+    "summary": "patterns/ci-cache.md: How CI fills the pip cache on main (cache-warm.yml, test helpers, keep the matrix equal to ci.yml)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 11
+  }
+}

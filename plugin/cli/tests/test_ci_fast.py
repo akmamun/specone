@@ -25,21 +25,33 @@ def ci_text() -> str:
     return CI.read_text(encoding="utf-8")
 
 
-def on_block(text: str) -> list[str]:
-    """Returns the lines of the top-level `on:` block (CI-FAST-AC03)."""
-    found = re.search(r"^on:[ \t]*\n((?:[ \t]+.*\n|[ \t]*\n)*)", text, re.MULTILINE)
+def top_block(text: str, key: str) -> list[str]:
+    """Returns the indented lines under a top-level `key:` (CI-FAST-AC03, CI-CACHE)."""
+    found = re.search(rf"^{key}:[ \t]*\n((?:[ \t]+.*\n|[ \t]*\n)*)", text, re.MULTILINE)
     return found.group(1).splitlines() if found else []
 
 
-def on_events(text: str) -> list[str]:
-    """Returns the event names directly under `on:` (the least-indented keys)."""
-    lines = [line for line in on_block(text) if line.strip() and not line.strip().startswith("#")]
+def top_keys(text: str, key: str) -> list[str]:
+    """Returns the least-indented keys directly under a top-level `key:`."""
+    lines = [
+        line for line in top_block(text, key) if line.strip() and not line.strip().startswith("#")
+    ]
     if not lines:
         return []
     indent = min(len(line) - len(line.lstrip()) for line in lines)
     return [
         line.strip().split(":", 1)[0] for line in lines if len(line) - len(line.lstrip()) == indent
     ]
+
+
+def on_block(text: str) -> list[str]:
+    """Returns the lines of the top-level `on:` block (CI-FAST-AC03)."""
+    return top_block(text, "on")
+
+
+def on_events(text: str) -> list[str]:
+    """Returns the event names directly under `on:` (the least-indented keys)."""
+    return top_keys(text, "on")
 
 
 def test_step(block: list[str]) -> list[str]:

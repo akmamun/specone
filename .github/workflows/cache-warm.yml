@@ -1,0 +1,43 @@
+name: cache-warm
+
+# CI-CACHE: ci.yml runs only on pull requests and the merge queue, so the pip
+# caches it saves live on refs no other run can read. This job saves them on
+# main, where every pull request and merge-queue run can restore them. It
+# installs the development tools and runs nothing else: no tests, no lint.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  warm:
+    # One entry per Python setup that ci.yml caches (CI-CACHE-AC02 keeps the
+    # two lists equal).
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: "3.11"
+          - os: ubuntu-latest
+            python: "3.15"
+          - os: macos-latest
+            python: "3.11"
+          - os: windows-latest
+            python: "3.11"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install development tools (fills the pip cache)
+        run: python -m pip install --require-hashes -r requirements-dev.txt
