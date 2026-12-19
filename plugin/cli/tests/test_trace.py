@@ -915,6 +915,32 @@ class AcceptedTraceTest(TraceCase):
         )
         self.assertEqual(code, 0, payload)
 
+    def test_CLI_TRACE_AC06_cancelled_spec_needs_no_tests(self) -> None:
+        # CLI-TRACE-AC06: a cancelled spec gets no untested_ac; draft stays an error;
+        # a test that mentions a cancelled spec's AC is still known.
+        files: dict[str, str | bytes] = {}
+        for spec_id, state in (("GONE", "cancelled"), ("DRAFTY", "draft")):
+            files[spec_file(spec_id)] = spec_text(spec_id, [(1, "One"), (2, "Two")])
+            path, text = self.state(spec_id, state)
+            files[path] = text
+        files["tests/test_gone.py"] = f"# {ac_id('GONE', 1)}\n"
+        root = self.project(files)
+        code, payload = self.run_json(root, "validate", "--require-tests")
+        self.assertEqual(code, 1, payload)
+        untested = self.issues(payload, "untested_ac")
+        self.assertEqual(
+            sorted((i["spec_id"], i["severity"]) for i in untested),
+            [("DRAFTY", "error"), ("DRAFTY", "error")],
+            payload,
+        )
+        self.assertEqual(self.issues(payload, "unknown_ac"), [], payload)
+        only_cancelled = {k: v for k, v in files.items() if "drafty" not in k}
+        root = self.project(only_cancelled)
+        code, payload = self.run_json(root, "validate", "--require-tests")
+        self.assertEqual(self.issues(payload, "untested_ac"), [], payload)
+        self.assertEqual(self.issues(payload, "unknown_ac"), [], payload)
+        self.assertEqual(code, 0, payload)
+
     def test_CLI_TRACE_AC03_from_state_needs_require_tests(self) -> None:
         # CLI-TRACE-AC03: --from-state alone is a usage error (exit 2).
         root = self.project({spec_file("LOGIN"): spec_text("LOGIN", [(1, "A")])})
