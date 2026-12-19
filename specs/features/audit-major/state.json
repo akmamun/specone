@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-MAJOR",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -249,6 +249,22 @@
       "output_tail": "^^^^^^^^^^^^^^\nAssertionError: 'Pipfile.lock' not found in '# Security checks\\n\\n`specone audit` checks your dependencies for known vulnerabilities. The\\n`/specone:security` skill runs it for you; this page also shows how to run\\nit on every pull request in CI.\\n\\n## What the audit checks\\n\\n- **Python and npm:** every locked package, with an npm v2 or v3\\n  `package-lock.json`, a `uv.lock` or a `poetry.lock`; with any other\\n  lockfile, or none, only the direct dependencies that your manifests\\n  name, at their resolved versions.\\n- **Go:** every `require` line in `go.mod`, direct and `// indirect`.\\n- Each version is checked against OSV (osv.dev), a free public database\\n  of known vulnerabilities. This is the only network call in specone.\\n- The package names and versions sent to OSV include those in your\\n  lockfile, also packages from a private registry.\\n\\nEach advisory has `upgrade_to`, the lowest version that fixes it (null when\\nthere is none). `upgrade_major` says whether that upgrade is a major\\nversion jump from the installed version:\\n\\n- `true`: the first version number changes (`1.4.2` to `2.0.0`), or both\\n  versions start with `0` and the second number changes (`0.4.2` to\\n  `0.5.0`). A major upgrade may break your project, so check the\\n  package\\'s release notes or changelog first.\\n- `false`: a smaller upgrade (`1.4.2` to `1.4.3`).\\n- `null`: no `upgrade_to`, or the versions cannot be compared.\\n\\nEach `packages[]` row has its own `upgrade_major` for its `upgrade_to`.\\nThe text output adds `(major)` to each such upgrade line. The JSON\\nfields are in [CLI JSON output](cli-json.md#speconeaudit1).\\n\\n## Run it on every pull request\\n\\nAdd this file as `.github/workflows/specone-audit.yml`. Replace `<tag>`\\nwith a specone release tag, for example the one in\\n[Install details](install.md).\\n\\n```yaml\\nname: specone-audit\\non:\\n  pull_request:\\npermissions:\\n  contents: read\\njobs:\\n  audit:\\n    runs-on: ubuntu-latest\\n    permissions:\\n      contents: read\\n      security-events: write\\n    steps:\\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\\n        with:\\n          persist-credentials: false\\n      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\\n        with: {python-version: \"3.12\"}\\n      - run: pip install \"git+https://github.com/visieai/specone.git@<tag>#subdirectory=plugin/cli\"\\n      - run: echo \\'[]\\' | specone audit --sarif specone-audit.sarif --input -\\n      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7\\n        if: >-\\n          github.event.pull_request.head.repo.full_name == github.repository\\n          && github.actor != \\'dependabot[bot]\\'\\n        with:\\n          sarif_file: specone-audit.sarif\\n          category: specone-audit\\n```\\n\\n- `[]` on stdin is an empty list of code findings, so the report holds\\n  only dependency advisories.\\n- `security-events: write` is the permission the SARIF upload needs.\\n- Third-party actions are pinned to a full commit SHA; keep it that way.\\n- For stricter pinning, replace `<tag>` in the `pip install` line with\\n  the full commit SHA of that release.\\n\\n## When the job fails\\n\\n- The job does not fail when advisories are found: the audit exits 0 and\\n  the results show in the Security tab of your repository.\\n- The job fails when OSV cannot be reached: the audit exits 1, and no\\n  report is uploaded.\\n- On pull requests from forks the token is read-only, so the SARIF\\n  upload would fail there. The `if:` on the upload step skips it for\\n  forks. Never switch the workflow to `pull_request_target`.\\n- Pull requests that Dependabot opens also get a read-only token, so the\\n  same `if:` skips the upload for them; the audit still runs.\\n'\n\n----------------------------------------------------------------------\nRan 62 tests in 3.932s\n\nFAILED (failures=4)\nFAILED: 1 of 116 modules failed (116 modules, 3528 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 25,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f8bfad31becd4f62f5562325284687e5abd15eae",
+      "dirty": false,
+      "duration_s": 171.96,
+      "started_at": "2026-12-19T13:02:20Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 116 modules, 3528 tests, 10 workers\n",
+      "move_index": 25,
+      "collection_error": false
     }
   ],
   "history": [
@@ -476,6 +492,15 @@
       "at": "2026-12-19T12:58:54Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-19T13:05:13Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
