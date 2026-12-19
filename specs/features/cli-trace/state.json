@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-TRACE",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -474,6 +474,15 @@
       "at": "2026-12-19T05:07:55Z",
       "by": "specone",
       "note": "plan revised: task 7.4",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-19T05:07:55Z",
+      "by": "specone",
+      "note": "review fixes F10 F11 F12",
       "rework": false,
       "forced": false
     }

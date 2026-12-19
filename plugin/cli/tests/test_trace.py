@@ -918,12 +918,7 @@ class AcceptedTraceTest(TraceCase):
     def test_CLI_TRACE_AC06_cancelled_spec_needs_no_tests(self) -> None:
         # CLI-TRACE-AC06: a cancelled spec gets no untested_ac; draft stays an error;
         # a test that mentions a cancelled spec's AC is still known.
-        files: dict[str, str | bytes] = {}
-        for spec_id, state in (("GONE", "cancelled"), ("DRAFTY", "draft")):
-            files[spec_file(spec_id)] = spec_text(spec_id, [(1, "One"), (2, "Two")])
-            path, text = self.state(spec_id, state)
-            files[path] = text
-        files["tests/test_gone.py"] = f"# {ac_id('GONE', 1)}\n"
+        files = self.cancelled_and_draft()
         root = self.project(files)
         code, payload = self.run_json(root, "validate", "--require-tests")
         self.assertEqual(code, 1, payload)
@@ -944,7 +939,8 @@ class AcceptedTraceTest(TraceCase):
     def cancelled_and_draft(self) -> dict[str, str | bytes]:
         """Builds a cancelled spec GONE and a draft spec DRAFTY, both with untested ACs.
 
-        A test file mentions only the first GONE AC, so the second GONE AC and both DRAFTY ACs are untested.
+        A test file mentions only the first GONE AC, so the second GONE AC and both DRAFTY
+        ACs are untested.
 
         Returns:
             The project files for `project`.
@@ -982,9 +978,14 @@ class AcceptedTraceTest(TraceCase):
         code, payload = self.run_json(
             root, "validate", "--require-tests", "--from-state", "implementing"
         )
+        self.assertEqual(code, 0, payload)
         untested = self.issues(payload, "untested_ac")
         self.assertEqual([i for i in untested if i["spec_id"] == "GONE"], [], payload)
-        self.assertEqual(sorted(i["spec_id"] for i in untested), ["DRAFTY", "DRAFTY"], payload)
+        self.assertEqual(
+            sorted((i["spec_id"], i["severity"]) for i in untested),
+            [("DRAFTY", "warning"), ("DRAFTY", "warning")],
+            payload,
+        )
         self.assertEqual(self.issues(payload, "unknown_ac"), [], payload)
         only_cancelled = {k: v for k, v in files.items() if "drafty" not in k}
         root = self.project(only_cancelled)
