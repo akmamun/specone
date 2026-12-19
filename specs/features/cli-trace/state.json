@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
   "id": "CLI-TRACE",
-  "state": "implementing",
+  "state": "planned",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-19T04:50:05Z",
-    "hash": "71a2b26905360fbcda2ec3d8aed23de96b46ab46e3209d24adc3411896706988",
+    "at": "2026-12-19T05:07:48Z",
+    "hash": "f14a6bf4cbd83f9232c109aff83f57ab4b1e000abb10c44e9a666d8d645462c3",
     "ac_hashes": {
       "CLI-TRACE-AC01": "cd3807169c6f7554dffdb8d6a34524db0621a9497bbeb0b97b816d7eb6665e74",
       "CLI-TRACE-AC02": "e24263b5ee43e44149e4e7ec30fc127732bb297ef46d3e3a0792c2c94456835c",
       "CLI-TRACE-AC03": "e19c77762f50fec076ca17784676f7744ae047b91ba363a79a2ef04934b0a500",
       "CLI-TRACE-AC04": "042bcb5395217c982ee91b8d31f9e5edc87d5d8346b7d690d91e3cf1909b3750",
       "CLI-TRACE-AC05": "5587bb6d3f3e7df041b0ec9417863c19e7ab993ab31824d1b1841a42ea919133",
-      "CLI-TRACE-AC06": "75f3685a9871ec6039cb2010edfd933bf98ed04259a6e19a8706925d8f033463"
+      "CLI-TRACE-AC06": "30a8ae381fd06e7851823c7f3a066b103f0377cc6f7d9b07fb2e7374509e3500"
     },
     "test_hash": "771ff823b4e4e1414d7a81428370211ef184210d5767022f7a6e8f67491a3849",
     "test_field_hashes": {
@@ -439,11 +439,48 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-19T05:06:04Z",
+      "by": "specone",
+      "note": "task 7.3 adds tests for the widened AC06 only; trace.py already does it, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "spec_review",
+      "at": "2026-12-19T05:07:42Z",
+      "by": "specone",
+      "note": "reopened",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-19T05:07:48Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-19T05:07:55Z",
+      "by": "specone",
+      "note": "plan revised: task 7.4",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "bbe0e9bf053cfc87ebb3a9bceabd40be657e93f0",
-    "at": "2026-12-19T04:40:36Z"
+    "commit": "60e5d3b2dc7c1658e2d84b4d29eb8e0b195a2ed3",
+    "at": "2026-12-19T05:07:19Z"
   },
   "knowledge": {
     "at": "2026-12-06T15:38:05Z",
@@ -459,7 +496,7 @@
     "CLI-TRACE-AC03": "e19c77762f50fec076ca17784676f7744ae047b91ba363a79a2ef04934b0a500",
     "CLI-TRACE-AC04": "042bcb5395217c982ee91b8d31f9e5edc87d5d8346b7d690d91e3cf1909b3750",
     "CLI-TRACE-AC05": "5587bb6d3f3e7df041b0ec9417863c19e7ab993ab31824d1b1841a42ea919133",
-    "CLI-TRACE-AC06": "bc6eaee26cb79e7f949a961af990900fc286b554673e77ddfa24f32b9b293652"
+    "CLI-TRACE-AC06": "75f3685a9871ec6039cb2010edfd933bf98ed04259a6e19a8706925d8f033463"
   },
   "branch_base": "a6b04d27a9aea2fcaa2ada7ec51ecb241bee099d"
 }

@@ -64,7 +64,7 @@ The core promise of specone is that every AC is covered by a test. Tracing finds
 
 - **Given** a spec in state `cancelled` whose ACs no test mentions, and a spec in `draft` whose ACs no test mentions
 - **When** `specone validate --json` runs, with or without `--require-tests`, `--from-state` or spec IDs
-- **Then** the cancelled spec gets no `untested_ac` issue (neither error nor warning), so it never changes the exit code; the draft spec's untested ACs are still errors; and a test that mentions a cancelled spec's AC still counts as known (no `unknown_ac`)
+- **Then** the cancelled spec gets no `untested_ac` issue (neither error nor warning), so it never changes the exit code; the draft spec's untested ACs are still reported as CLI-TRACE-AC03 says (an error with `--require-tests` once its state is reached, a warning otherwise); and a test that mentions a cancelled spec's AC still counts as known (no `unknown_ac`)
 
 ## Constraints and non-goals
 
