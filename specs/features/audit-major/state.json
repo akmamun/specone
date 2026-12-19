@@ -56,6 +56,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 114 modules, 3481 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c30816d96f23d9edcb103f9318b2f73591844f02",
+      "dirty": false,
+      "duration_s": 171.859,
+      "started_at": "2026-12-19T09:10:18Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_skill_secure (exit 1) ====\n................FF..........................\n======================================================================\nFAIL: test_AUDIT_MAJOR_AC02_major_question_names_release_age_exception (tests.test_skill_secure.MajorUpgradeAC02Test.test_AUDIT_MAJOR_AC02_major_question_names_release_age_exception) (copy='plugin')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_secure.py\", line 1221, in test_AUDIT_MAJOR_AC02_major_question_names_release_age_exception\n    self.assertIn(\n    ~~~~~~~~~~~~~^\n        \"It may skip the 14-day release-age rule only because it fixes <advisory ID>.\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        question,\n        ^^^^^^^^^\n    )\n    ^\nAssertionError: 'It may skip the 14-day release-age rule only because it fixes <advisory ID>.' not found in 'Upgrade <package> to <upgrade_to>? This is a major-version upgrade that may break the project. Check its release notes or changelog first.'\n\n======================================================================\nFAIL: test_AUDIT_MAJOR_AC02_major_question_names_release_age_exception (tests.test_skill_secure.MajorUpgradeAC02Test.test_AUDIT_MAJOR_AC02_major_question_names_release_age_exception) (copy='portable')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_secure.py\", line 1221, in test_AUDIT_MAJOR_AC02_major_question_names_release_age_exception\n    self.assertIn(\n    ~~~~~~~~~~~~~^\n        \"It may skip the 14-day release-age rule only because it fixes <advisory ID>.\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        question,\n        ^^^^^^^^^\n    )\n    ^\nAssertionError: 'It may skip the 14-day release-age rule only because it fixes <advisory ID>.' not found in 'Upgrade <package> to <upgrade_to>? This is a major-version upgrade that may break the project. Check its release notes or changelog first.'\n\n----------------------------------------------------------------------\nRan 43 tests in 8.062s\n\nFAILED (failures=2)\nFAILED: 1 of 114 modules failed (114 modules, 3482 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [

@@ -47,11 +47,14 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: {python-version: "3.12"}
       - run: pip install "git+https://github.com/visieai/specone.git@<tag>#subdirectory=plugin/cli"
       - run: echo '[]' | specone audit --sarif specone-audit.sarif --input -
       - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        if: github.event.pull_request.head.repo.full_name == github.repository
         with:
           sarif_file: specone-audit.sarif
           category: specone-audit
@@ -61,6 +64,8 @@ jobs:
   only dependency advisories.
 - `security-events: write` is the permission the SARIF upload needs.
 - Third-party actions are pinned to a full commit SHA; keep it that way.
+- For stricter pinning, replace `<tag>` in the `pip install` line with
+  the full commit SHA of that release.
 
 ## When the job fails
 
@@ -68,3 +73,6 @@ jobs:
   the results show in the Security tab of your repository.
 - The job fails when OSV cannot be reached: the audit exits 1, and no
   report is uploaded.
+- On pull requests from forks the token is read-only, so the SARIF
+  upload would fail there. The `if:` on the upload step skips it for
+  forks. Never switch the workflow to `pull_request_target`.
