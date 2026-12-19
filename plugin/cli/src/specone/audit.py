@@ -19,6 +19,7 @@ import math
 import os
 import re
 import subprocess
+import tomllib
 import urllib.parse
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
@@ -36,9 +37,10 @@ from specone.secrets import find_program, is_secret, mask_secret_values
 from specone.spec import SARIF_NAME
 from specone.stack.detect import apps_from_config, detect
 from specone.stack.files import ReadError, pep503, read_text, root_rel
-from specone.stack.locks import LockTree, go_graph_via, pyproject_extras, transitive_packages
+from specone.stack.locks import LockTree, go_graph_via, transitive_packages
 from specone.stack.model import AppStack, Dependency, Detection
 from specone.stack.node import app_in_lock_folder
+from specone.stack.python import as_table, pep508_items, read_pyproject
 from specone.state import STATE_FILE, write_json_atomic
 
 SCHEMA = "specone.audit/1"
@@ -88,9 +90,24 @@ TREE_LOCKS = (
     "pdm.lock",
     "Pipfile.lock",
 )
-# `go mod graph` runs offline, with no workspace and no toolchain switch (AUDIT-TRANSITIVE-AC06).
-GO_GRAPH_ENV = {"GOPROXY": "off", "GOWORK": "off", "GOFLAGS": "", "GOTOOLCHAIN": "local"}
+# `go mod graph` runs offline, with no workspace, no toolchain switch, no user
+# `go env -w` file, no VCS fetch and no private or insecure module patterns
+# (AUDIT-TRANSITIVE-AC06).
+GO_GRAPH_ENV = {
+    "GOPROXY": "off",
+    "GOWORK": "off",
+    "GOFLAGS": "",
+    "GOTOOLCHAIN": "local",
+    "GOENV": "off",
+    "GOVCS": "*:off",
+    "GOPRIVATE": "",
+    "GONOPROXY": "",
+    "GONOSUMDB": "",
+    "GOINSECURE": "",
+}
 GO_GRAPH_TIMEOUT = 30
+# The longest error text a `lock_tree_unreadable` warning repeats.
+TREE_REASON_MAX = 200
 
 
 class OsvError(Exception):
@@ -172,6 +189,7 @@ def _trees(root: Path, detection: Detection) -> tuple[Trees, list[dict[str, Any]
                 )
             except (ReadError, ValueError, TypeError, RecursionError) as err:
                 reason = str(_masked(str(err).splitlines()[0] if str(err) else type(err).__name__))
+                reason = reason[:TREE_REASON_MAX]
                 warnings.append(
                     {
                         "code": "lock_tree_unreadable",
@@ -187,9 +205,29 @@ def _trees(root: Path, detection: Detection) -> tuple[Trees, list[dict[str, Any]
 
 
 def _requested_extras(root: Path, app: AppStack) -> dict[str, set[str]]:
-    """Gives the extras the app's `pyproject.toml` requests (`{}` without one)."""
+    """Gives the extras the app's `pyproject.toml` requests per name (`{}` without one).
+
+    Spec: AUDIT-TRANSITIVE-AC04. `pdm.lock` does not record them, so the
+    `[project]` dependencies, optional dependencies, `[dependency-groups]`
+    and `[tool.pdm.dev-dependencies]` are read.
+
+    Raises:
+        ValueError: When the file is not TOML or a value has the wrong type.
+    """
     path = root / app.path / "pyproject.toml"
-    return pyproject_extras(read_text(path)) if path.is_file() else {}
+    if not path.is_file():
+        return {}
+    text = read_text(path)
+    _runtimes, declared = read_pyproject(text)
+    header = "tool.pdm.dev-dependencies"
+    pdm = as_table(as_table(tomllib.loads(text).get("tool"), "[tool]").get("pdm"), "[tool.pdm]")
+    for group, items in as_table(pdm.get("dev-dependencies"), f"[{header}]").items():
+        declared += pep508_items(items, group, [], header, "pyproject.toml")
+    requested: dict[str, set[str]] = {}
+    for dep in declared:
+        if dep.extras:
+            requested.setdefault(dep.name, set()).update(dep.extras)
+    return requested
 
 
 def _go_graph(folder: Path) -> str | None:
@@ -206,8 +244,9 @@ def _go_graph(folder: Path) -> str | None:
             [program, "mod", "graph"],
             cwd=folder,
             env={**os.environ, **GO_GRAPH_ENV},
-            capture_output=True,
             stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
             text=True,
             timeout=GO_GRAPH_TIMEOUT,
             check=False,

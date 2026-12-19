@@ -19,6 +19,7 @@ None.
 
 | File | Change | ACs |
 |---|---|---|
+| plugin/cli/src/specone/stack/python.py | requirement extras reused by the PDM tree (review F11) | AC04 |
 | plugin/cli/src/specone/stack/locks.py | pnpm, yarn, pdm, Pipfile trees; new `go_graph_via` | AC04, AC05, AC06 |
 | plugin/cli/src/specone/audit.py | `TREE_LOCKS`; Go graph run, warning, marks | AC02, AC04, AC05, AC06 |
 | docs/cli-json.md | new lockfiles, Go `via`, `go_graph_unavailable` | AC02, AC04, AC05, AC06 |
@@ -58,3 +59,7 @@ None.
 - [x] 6.3 Update docs/cli-json.md: lockfiles read, Pipfile.lock without parents, Go `via`, `go_graph_unavailable` (covers: AUDIT-TRANSITIVE-AC02, AUDIT-TRANSITIVE-AC04, AUDIT-TRANSITIVE-AC05, AUDIT-TRANSITIVE-AC06; reuse: audit section (docs/cli-json.md:444))
 - [x] 7.1 Write failing tests for both skill copies in test_skill_secure.py: lockfile list, npm v1/pnpm v5 direct-only, Go parents, pnpm/yarn/PDM/Pipfile/Go overrides, yes/no question for `via: []`, exception on every choice (covers: AUDIT-TRANSITIVE-AC03; reuse: TransitiveSkillAC03Test (plugin/cli/tests/test_skill_secure.py:1289))
 - [x] 7.2 Edit SKILL.md step 4 and the Transitive package item of step 6, then run `make skills` (covers: AUDIT-TRANSITIVE-AC03; reuse: step 4 text (plugin/skills/security/SKILL.md:142), Transitive package item (plugin/skills/security/SKILL.md:213))
+
+## Auto-replans
+
+- plugin/cli/src/specone/stack/python.py

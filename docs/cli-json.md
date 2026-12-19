@@ -441,7 +441,7 @@ npm v2/v3 `package-lock.json`, a `pnpm-lock.yaml` v6 or later, a
 every locked registry package its direct dependencies pull in is queried
 too (`checked` counts them). The tree comes from the lockfile's own
 dependency lists; the project, workspace members, non-registry entries
-(git, path, URL, link, `file:`, `workspace:`) and entries no direct
+(git, path, URL, link, `file:`, `workspace:`, `exec:`) and entries no direct
 dependency reaches are never sent, and are not listed in `not_checkable`.
 A `Pipfile.lock` records no dependency links: every registry entry of its
 `default` and `develop` sections that the `Pipfile` does not name is
@@ -455,21 +455,25 @@ its advisory line when `via` is not empty. An npm v1 lock, a pnpm
 `lockfileVersion` below 6 and no lockfile keep the direct-only check. For
 a Go app with a checked `// indirect` module, `go mod graph` runs once in
 its module folder (no shell, `GOPROXY=off`, `GOWORK=off`, `GOFLAGS=`,
-`GOTOOLCHAIN=local`, 30 seconds); an `// indirect` module's `via` is the
+`GOTOOLCHAIN=local`, `GOENV=off`, `GOVCS='*:off'`, empty `GOPRIVATE`,
+`GONOPROXY`, `GONOSUMDB` and `GOINSECURE`, stderr discarded, 30 seconds); an `// indirect` module's `via` is the
 sorted direct modules whose `path@<go.mod version>` node reaches it by
 graph edges (`[]` when none does). The modules queried stay the go.mod
 `require` lines. Advisories are sorted by severity, package and ID; exit 0
 whether or not there are any. `warnings` are the stack detection warnings,
 then one `lock_tree_unreadable` warning (files: the lockfile; message
-`<lockfile>: <reason>; checked direct dependencies only`) per lockfile
+`<lockfile>: <reason>; checked direct dependencies only`, the reason cut to
+200 characters) per lockfile
 above whose tree cannot be read or walked, or needs more than 200,000
 dependency edges; that app keeps the direct-only check. Then one
 `go_graph_unavailable` warning (app: the Go app; files: its `go.mod`) per Go
 app whose graph cannot be listed (no `go` tool, a non-zero exit, the time
-limit, or more than 200,000 edges); its `// indirect` modules keep
+limit, or more than 200,000 output lines or edges); its `// indirect` modules keep
 `via: []`. In a `uv.lock`, an extra (`extra = [...]`) is followed only where
 a dependency asks for it; in a `pdm.lock`, a requested extra `[x]` also
-follows the entry locked with `x` in its `extras`.
+follows the entry locked with `x` in its `extras`; `pdm.lock` does not
+record the app's own requested extras, so they are read from the app's
+`pyproject.toml`.
 
 With `--sarif PATH --input FILE` (`-` reads stdin), the input is
 `{"findings": [...], "waivers": [{"id", "by", "reason"}]}` (a bare list is
