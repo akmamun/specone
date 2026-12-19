@@ -133,7 +133,9 @@ class DistTestCase(unittest.TestCase):
         Returns:
             The resolved folder.
         """
-        return Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        folder = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(rmtree_force, folder)
+        return folder
 
     def specone_repo(self, *, commit: bool) -> Path:
         """Writes a scratch specone repo with dev files that must stay out of `dist`.
@@ -912,7 +914,8 @@ class ReleaseNotesTest(unittest.TestCase):
     """INSTALL-ANY-TOOL-AC04 (owner plan 2026-12-02, PROGRESS F.3): release notes."""
 
     def notes(self, *argv: str, text: str = CHANGELOG) -> tuple[int, str]:
-        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        folder = Path(tempfile.mkdtemp())
+        self.addCleanup(rmtree_force, folder)
         (folder / "CHANGELOG.md").write_text(text, encoding="utf-8")
         return run_dist_args("notes", *argv, "--repo", str(folder))
 

@@ -106,9 +106,7 @@ class HelpersUsedAC01Test(unittest.TestCase):
         for name in ("test_approve_no_id.py", "test_hardening.py", "test_windows.py"):
             text = (self.TESTS / name).read_text(encoding="utf-8")
             calls = [
-                line
-                for line in text.splitlines()
-                if "subprocess.run(" in line and '"git"' in line
+                line for line in text.splitlines() if "subprocess.run(" in line and '"git"' in line
             ]
             with self.subTest(file=name):
                 self.assertTrue(calls, "no direct git call found")

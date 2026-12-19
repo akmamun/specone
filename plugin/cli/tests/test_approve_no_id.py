@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from tests.flow_support import ac_ids, design_md, read_state, spec_md, spec_rel, write_state
+from tests.git_support import git_env
 from tests.schema_check import check, load_schema
 from tests.support import make_project
 from tests.test_approve import ApproveCase, path_to
@@ -45,7 +46,7 @@ def waiting_project(
     for spec_id, state in specs.items():
         write_state(root, spec_id, state=state, history=path_to(state))
     if branch is not None:
-        subprocess.run(["git", "init", "-q", "-b", branch], cwd=root, check=True)
+        subprocess.run(["git", "init", "-q", "-b", branch], cwd=root, check=True, env=git_env())
     return root
 
 
@@ -137,8 +138,10 @@ class SeveralWaitingTest(NoIdCase):
         # APPROVE-NO-ID-AC02: a detached HEAD has no branch name.
         root = waiting_project(self, {"ONE": "spec_review", "TWO": "spec_review"}, branch="main")
         env = ["-c", "user.name=t", "-c", "user.email=t@t"]
-        subprocess.run(["git", *env, "commit", "-q", "--allow-empty", "-m", "x"], cwd=root)
-        subprocess.run(["git", "checkout", "-q", "--detach"], cwd=root, check=True)
+        subprocess.run(
+            ["git", *env, "commit", "-q", "--allow-empty", "-m", "x"], cwd=root, env=git_env()
+        )
+        subprocess.run(["git", "checkout", "-q", "--detach"], cwd=root, check=True, env=git_env())
         self.assert_several(root)
 
     def assert_several(self, root: Path) -> None:

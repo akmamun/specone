@@ -35,4 +35,4 @@ None.
 ## Tasks
 
 - [x] 1.1 Write failing tests for git_env keys and the rmtree_force retry and diagnostic, in plugin/cli/tests/test_test_cleanup.py (covers: TEST-CLEANUP-AC01)
-- [ ] 2.1 Extend git_env and rmtree_force; move test_dist temp repos and the direct git calls to the helpers (covers: TEST-CLEANUP-AC01; reuse: git_env (plugin/cli/tests/git_support.py:23), rmtree_force (plugin/cli/tests/support.py:59))
+- [x] 2.1 Extend git_env and rmtree_force; move test_dist temp repos and the direct git calls to the helpers (covers: TEST-CLEANUP-AC01; reuse: git_env (plugin/cli/tests/git_support.py:23), rmtree_force (plugin/cli/tests/support.py:59))
