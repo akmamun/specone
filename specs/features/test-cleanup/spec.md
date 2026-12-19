@@ -1,7 +1,7 @@
 ---
 id: TEST-CLEANUP
 title: Robust temp folder cleanup in the test suite
-status: draft
+status: active
 owner: akmamun
 app: cli
 code:
@@ -55,3 +55,4 @@ Two full test runs on 2026-12-19 failed with `OSError: [Errno 66] Directory not 
 ## History
 
 - 2026-12-19: Created (owner decision for v0.28.0); spec review applied (5 findings).
+- 2026-12-19: Done (full lane); change note changes/2026-12-19-test-cleanup.md.
