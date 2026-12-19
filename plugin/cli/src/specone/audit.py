@@ -36,7 +36,7 @@ from specone.spec import SARIF_NAME
 from specone.stack.detect import apps_from_config, detect
 from specone.stack.files import ReadError, pep503, read_text, root_rel
 from specone.stack.locks import LockTree, transitive_packages
-from specone.stack.model import AppStack, Detection
+from specone.stack.model import AppStack, Dependency, Detection
 from specone.stack.node import app_in_lock_folder
 from specone.state import STATE_FILE, write_json_atomic
 
@@ -116,21 +116,25 @@ def _masked(value: object) -> object:
     return mask_secret_values(URL_USERINFO_RE.sub("***@", value))
 
 
-def _trees(root: Path, detection: Detection) -> Trees:
+def _trees(root: Path, detection: Detection) -> tuple[Trees, list[dict[str, Any]]]:
     """Reads the dependency tree of each app's npm v2/v3, uv or Poetry lockfile.
 
     Spec: AUDIT-TRANSITIVE-AC01, AC02. The lockfile is the one the app's
-    direct versions came from. A lockfile that cannot be read or parsed, or
-    another lockfile, gives no tree: that app stays direct-only.
+    direct versions came from. Another lockfile gives no tree. A supported
+    lockfile whose tree cannot be read, parsed or walked (or needs more than
+    `LOCK_TREE_MAX_EDGES` edges) gives no tree and a `lock_tree_unreadable`
+    warning: that app stays direct-only.
 
     Args:
         root: The project root.
         detection: The stack detection result.
 
     Returns:
-        The trees by app and ecosystem.
+        The trees by app and ecosystem, and the `lock_tree_unreadable`
+        warnings in the `warnings` shape.
     """
     trees: Trees = {}
+    warnings: list[dict[str, Any]] = []
     for app in detection.apps:
         for ecosystem in ("node", "python"):
             deps = [d for d in app.dependencies if d.ecosystem == ecosystem]
@@ -152,20 +156,32 @@ def _trees(root: Path, detection: Detection) -> Trees:
                     app_in_lock_folder(app.path, lock),
                     {d.name for d in deps},
                 )
-            except (ReadError, ValueError, TypeError, RecursionError):
+            except (ReadError, ValueError, TypeError, RecursionError) as err:
+                reason = str(_masked(str(err).splitlines()[0] if str(err) else type(err).__name__))
+                warnings.append(
+                    {
+                        "code": "lock_tree_unreadable",
+                        "app": app.name,
+                        "files": [lock],
+                        "message": f"{lock}: {reason}; checked direct dependencies only",
+                    }
+                )
                 continue
             if tree is not None:
                 trees[(app.name, ecosystem)] = (lock, tree)
-    return trees
+    return trees, warnings
+
+
+def _dep_query(dep: Dependency) -> Query | None:
+    """Gives one dependency's query, or None without a resolved registry version."""
+    if dep.resolved is None or not registry_version(dep.resolved):
+        return None
+    return Query(ECOSYSTEMS[dep.ecosystem], dep.name, dep.resolved)
 
 
 def _direct_queries(app: AppStack) -> set[Query]:
     """Lists the queries of one app's own dependencies."""
-    return {
-        Query(ECOSYSTEMS[dep.ecosystem], dep.name, dep.resolved)
-        for dep in app.dependencies
-        if dep.resolved is not None and registry_version(dep.resolved)
-    }
+    return {query for dep in app.dependencies if (query := _dep_query(dep)) is not None}
 
 
 def _tree_queries(app: AppStack, trees: Trees) -> Iterator[tuple[Query, str, set[str]]]:
@@ -202,9 +218,9 @@ def transitive_marks(detection: Detection, trees: Trees) -> dict[Query, dict[str
     via: dict[Query, set[str]] = {}
     for app in detection.apps:
         for dep in app.dependencies:
-            if dep.resolved is None or not registry_version(dep.resolved):
+            query = _dep_query(dep)
+            if query is None:
                 continue
-            query = Query(ECOSYSTEMS[dep.ecosystem], dep.name, dep.resolved)
             if dep.ecosystem == "go" and dep.group == "indirect":
                 via.setdefault(query, set())
             else:
@@ -237,7 +253,8 @@ def collect(
     for app in detection.apps:
         for dep in app.dependencies:
             source = dep.source if app.path == "." else f"{app.path}/{dep.source}"
-            if dep.resolved is None or not registry_version(dep.resolved):
+            query = _dep_query(dep)
+            if query is None:
                 not_checkable.append(
                     {
                         "app": app.name,
@@ -252,7 +269,6 @@ def collect(
                     }
                 )
                 continue
-            query = Query(ECOSYSTEMS[dep.ecosystem], dep.name, dep.resolved)
             usage = {"app": app.name, "source": source, "line": dep.line}
             uses = queries.setdefault(query, [])
             if usage not in uses:
@@ -939,6 +955,9 @@ def packages(advisories: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     of the package: the highest of their own `upgrade_to` values, compared by
     `version_key`; null when one advisory has none. `upgrade_major` comes
     from the row's own `version` and `upgrade_to` (AUDIT-MAJOR-AC01).
+    `transitive` and `via` are copied from the package's advisories when
+    they have them (AUDIT-TRANSITIVE-AC01); advisories without them give a
+    row without them.
 
     Args:
         advisories: The advisories.
@@ -977,14 +996,18 @@ def _payload(
     detection: Detection | None,
     errors: Sequence[FieldError] = (),
     report_info: dict[str, Any] | None = None,
+    tree_warnings: Sequence[dict[str, Any]] = (),
 ) -> dict[str, Any]:
-    """Builds the `specone.audit/1` data."""
+    """Builds the `specone.audit/1` data; `tree_warnings` follow the detection warnings."""
     return {
         "checked": checked,
         "advisories": advisories,
         "packages": packages(advisories),
         "not_checkable": not_checkable,
-        "warnings": [w.to_dict() for w in detection.warnings] if detection else [],
+        "warnings": [
+            *([w.to_dict() for w in detection.warnings] if detection else []),
+            *tree_warnings,
+        ],
         "errors": [e.to_dict() for e in errors],
         "report": report_info,
     }
@@ -1100,7 +1123,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             return _error_result(errors)
     refs = apps_from_config(project.config) if project.has_config else None
     detection = detect(project.root, refs)
-    trees = _trees(project.root, detection)
+    trees, tree_warnings = _trees(project.root, detection)
     queries, not_checkable = collect(detection, trees)
     marks = transitive_marks(detection, trees)
     try:
@@ -1134,5 +1157,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             "advisories": len(results) - len(code),
             "waived": sum(1 for r in results if "suppressions" in r),
         }
-    data = _payload(len(queries), advisories, not_checkable, detection, (), report_info)
+    data = _payload(
+        len(queries), advisories, not_checkable, detection, (), report_info, tree_warnings
+    )
     return Result(SCHEMA, data, 0, _text(data, _direct_only(detection, trees)))

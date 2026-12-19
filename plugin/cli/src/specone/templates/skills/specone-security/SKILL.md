@@ -217,7 +217,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      one question for that package with two choices. First: upgrade a
      parent in `via` to a version the owner picks after checking that
      parent's release notes; the owner types the parent and its version,
-     and you run the same upgrade command as for a direct package. Second:
+     and you run the same upgrade command as for a direct package. The
+     typed parent must be one of the names in `via` and the version a
+     plain version (digits, dots, letters, `-` and `+`); otherwise ask
+     again. Second:
      pin `upgrade_to` with the detected manager's override: npm,
      `"overrides": {"<package>": "<upgrade_to>"}` in `package.json`, then
      `npm install`; uv,

@@ -450,7 +450,13 @@ lockfile and `apps[].line` is null. The text output adds `(via <names>)` to
 its advisory line. Other lockfiles (pnpm, yarn, `pdm.lock`,
 `Pipfile.lock`, npm v1) and no lockfile keep the direct-only check.
 Advisories are sorted by severity, package and ID; exit 0
-whether or not there are any. `warnings` are the stack detection warnings.
+whether or not there are any. `warnings` are the stack detection warnings,
+then one `lock_tree_unreadable` warning (files: the lockfile; message
+`<lockfile>: <reason>; checked direct dependencies only`) per npm v2/v3,
+uv or Poetry lockfile whose tree cannot be read or walked, or needs more
+than 200,000 dependency edges; that app keeps the direct-only check. In a
+`uv.lock`, an extra (`extra = [...]`) is followed only where a dependency
+asks for it.
 
 With `--sarif PATH --input FILE` (`-` reads stdin), the input is
 `{"findings": [...], "waivers": [{"id", "by", "reason"}]}` (a bare list is

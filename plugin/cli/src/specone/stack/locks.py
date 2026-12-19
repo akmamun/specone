@@ -22,6 +22,9 @@ PYTHON_LOCKS = ("uv.lock", "poetry.lock", "pdm.lock", "Pipfile.lock")
 NODE_LOCKS = {"package-lock.json": "npm", "pnpm-lock.yaml": "pnpm", "yarn.lock": "yarn"}
 PNPM_SECTIONS = ("dependencies:", "devDependencies:", "optionalDependencies:")
 YARN_VERSION_RE = re.compile(r"""^\s+version:?\s+["']?([^"'\s]+)["']?\s*$""")
+# Dependency edges one lockfile walk may visit; more raises ValueError, so the
+# app stays direct-only with a `lock_tree_unreadable` warning (AUDIT-TRANSITIVE-AC01).
+LOCK_TREE_MAX_EDGES = 200_000
 
 
 def read_python_lock(name: str, text: str) -> dict[str, str]:
@@ -331,6 +334,9 @@ def _walk(
 ) -> LockTree:
     """Walks a lock graph from each direct dependency's entries.
 
+    Each entry's children are read once; the edges visited across the whole
+    walk are counted against `LOCK_TREE_MAX_EDGES`.
+
     Args:
         starts: Each direct dependency mapped to its own entries.
         children: The entries one entry depends on.
@@ -339,20 +345,31 @@ def _walk(
     Returns:
         Each reached registry entry's key mapped to the direct dependencies
         that reach it; the direct entries themselves are not listed.
+
+    Raises:
+        ValueError: When the walk visits more than `LOCK_TREE_MAX_EDGES` edges.
     """
-    direct_nodes = {node for nodes in starts.values() for node in nodes}
+    direct_keys = {k for nodes in starts.values() for n in nodes if (k := key(n)) is not None}
+    cache: dict[str, list[str]] = {}
+    edges = 0
     found: LockTree = {}
     for parent, nodes in starts.items():
         seen = set(nodes)
         queue = [node for node in nodes if key(node) is not None]
         while queue:
-            for child in children(queue.pop()):
+            node = queue.pop()
+            if node not in cache:
+                cache[node] = children(node)
+            edges += len(cache[node])
+            if edges > LOCK_TREE_MAX_EDGES:
+                raise ValueError(f"more than {LOCK_TREE_MAX_EDGES} dependency edges")
+            for child in cache[node]:
                 child_key = key(child)
                 if child in seen or child_key is None:
                     continue
                 seen.add(child)
                 queue.append(child)
-                if child not in direct_nodes:
+                if child_key not in direct_keys:
                     found.setdefault(child_key, set()).add(parent)
     return found
 
@@ -417,25 +434,51 @@ def _toml_registry_entry(name: str, item: dict[str, Any]) -> tuple[str, str] | N
     return pep503(str(item["name"])), version
 
 
-def _toml_dependencies(item: dict[str, Any]) -> list[tuple[str, str | None]]:
-    """Lists an entry's dependencies as `(PEP 503 name, version or None)`.
+def _toml_dependencies(deps: object) -> list[tuple[str, str | None, list[str]]]:
+    """Lists dependencies as `(PEP 503 name, version or None, extras)`.
 
-    uv writes a list of `{name, version?}` tables; Poetry a
-    `[package.dependencies]` table keyed by name.
+    uv writes a list of `{name, version?, extra?}` tables; Poetry a
+    `[package.dependencies]` table keyed by name (no extras followed).
     """
-    deps = item.get("dependencies")
     if isinstance(deps, dict):
-        return [(pep503(dep), None) for dep in deps]
-    found: list[tuple[str, str | None]] = []
+        return [(pep503(dep), None, []) for dep in deps]
+    found: list[tuple[str, str | None, list[str]]] = []
     for dep in deps if isinstance(deps, list) else []:
         if isinstance(dep, dict) and isinstance(dep.get("name"), str):
-            version = dep.get("version")
-            found.append((pep503(dep["name"]), version if isinstance(version, str) else None))
+            version, extras = dep.get("version"), dep.get("extra")
+            found.append(
+                (
+                    pep503(dep["name"]),
+                    version if isinstance(version, str) else None,
+                    [e for e in extras if isinstance(e, str)] if isinstance(extras, list) else [],
+                )
+            )
     return found
 
 
+def _uv_project_extras(items: list[dict[str, Any]]) -> dict[str, set[str]]:
+    """Gives the extras the project and workspace entries of a `uv.lock` request per name."""
+    requested: dict[str, set[str]] = {}
+    for item in items:
+        source = item.get("source")
+        if not (isinstance(source, dict) and ("virtual" in source or "editable" in source)):
+            continue
+        lists = [item.get("dependencies")]
+        for field in ("optional-dependencies", "dev-dependencies"):
+            table = item.get(field)
+            lists += list(table.values()) if isinstance(table, dict) else []
+        for deps in lists:
+            for dep, _version, extras in _toml_dependencies(deps):
+                requested.setdefault(dep, set()).update(extras)
+    return requested
+
+
 def _toml_tree(name: str, text: str, direct: set[str]) -> LockTree:
-    """Walks a `uv.lock` or `poetry.lock` from its `[[package]]` dependency lists."""
+    """Walks a `uv.lock` or `poetry.lock` from its `[[package]]` dependency lists.
+
+    A node is an entry's index, or `index[extra]` for a uv entry's requested
+    extra, whose children are that `[package.optional-dependencies]` list.
+    """
     packages = tomllib.loads(text).get("package", [])
     if not isinstance(packages, list):
         raise ValueError(f"{name}: [[package]] is not an array of tables")
@@ -451,12 +494,27 @@ def _toml_tree(name: str, text: str, direct: set[str]) -> LockTree:
         by_name.setdefault(pep503(item["name"]), []).append(str(index))
 
     def children(node: str) -> list[str]:
+        index, _, extra = node.partition("[")
+        item = items[int(index)]
+        deps = item.get("dependencies")
+        if extra:
+            optional = item.get("optional-dependencies")
+            deps = optional.get(extra[:-1]) if isinstance(optional, dict) else None
         found: list[str] = []
-        for dep, version in _toml_dependencies(items[int(node)]):
-            found += [
-                n for n in by_name.get(dep, []) if version in (None, items[int(n)]["version"])
-            ]
+        for dep, version, extras in _toml_dependencies(deps):
+            for n in by_name.get(dep, []):
+                if version in (None, items[int(n)]["version"]):
+                    found += [n, *(f"{n}[{e}]" for e in extras)]
         return found
 
-    starts = {d: by_name.get(pep503(d), []) for d in direct}
-    return _walk(starts, children, lambda node: _toml_registry_entry(name, items[int(node)]))
+    requested = _uv_project_extras(items) if name == "uv.lock" else {}
+    starts: dict[str, list[str]] = {}
+    for d in direct:
+        nodes = by_name.get(pep503(d), [])
+        extras = sorted(requested.get(pep503(d), ()))
+        starts[d] = [*nodes, *(f"{n}[{e}]" for n in nodes for e in extras)]
+    return _walk(
+        starts,
+        children,
+        lambda node: _toml_registry_entry(name, items[int(node.partition("[")[0])]),
+    )
