@@ -68,7 +68,7 @@ last_reviewed: 2026-12-19
 - The recipe sends no code findings; its report holds only dependency advisories. It installs specone with `pip install "git+https://github.com/visieai/specone.git@<tag>#subdirectory=plugin/cli"` on a `actions/setup-python` runner (the install path the README documents, without `uv`, which runners do not have by default).
 - The recipe is hardened (owner, 2026-12-19, review): checkout keeps no git token (`persist-credentials: false`); the audit runs on every pull request, but the SARIF upload is skipped on pull requests from forks, whose token is read-only; every action is pinned to a full commit SHA, with a note to keep it that way; the page notes the install tag can be replaced by the release's full commit SHA and warns never to use `pull_request_target`.
 - Owner decision 2026-12-19: only items 1 and 3 of `docs/proposals/2026-12-14-security-package-updates.md`.
-- Rejected option: transitive dependencies (item 2) in this spec (`specone audit` reads only direct dependencies for Python and npm today, `plugin/cli/src/specone/stack/model.py:76`; it needs lockfile-tree parsing per ecosystem, a separate later proposal).
+- Rejected option: transitive dependencies (item 2) in this spec; they came later as AUDIT-TRANSITIVE (same release), which AC03's wording describes.
 - No routine (non-security) version updates; Dependabot and Renovate do that.
 - No new dependency. The CI recipe is documentation only; specone adds no workflow to the user's project.
 

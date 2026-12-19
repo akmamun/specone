@@ -1391,7 +1391,10 @@ class SecurityDocAC03Test(unittest.TestCase):
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, text)
-        self.assertRegex(re.sub(r"\s+", " ", text), r"(?i)every locked package")
+        flat_checks = re.sub(r"\s+", " ", text)
+        self.assertRegex(flat_checks, r"(?i)every locked package")
+        self.assertRegex(flat_checks, r"(?i)npm v2 or v3 `package-lock\.json`")
+        self.assertRegex(flat_checks, r"(?i)any other lockfile, or none, only the direct dependencies")
         self.assertIn("require", text)
         self.assertIn("OSV", text)
         self.assertIn("upgrade_major", text)
@@ -1442,14 +1445,17 @@ class SecurityDocAC03Test(unittest.TestCase):
         self.assertTrue(upload and audit)
         # Layout-free: a one-line `if:` and a folded `if: >-` block are the same
         # condition, so whitespace and the fold marker are normalized first.
-        condition = re.search(r"\bif:\s*(?:>-?\s*)?(.*?)\n\s*with:", upload[0], re.DOTALL)
-        self.assertIsNotNone(condition)
-        flat = re.sub(r"\s+", " ", condition.group(1) if condition else "")
-        self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", flat)
-        self.assertIn("github.actor != 'dependabot[bot]'", flat)
+        step = re.sub(r"\s+", " ", upload[0]).replace(">-", "")
+        self.assertIn("if:", step)
+        self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", step)
+        self.assertIn("github.actor != 'dependabot[bot]'", step)
         self.assertNotIn("dependabot", audit[0])
-        notes = self.doc().split("## When the job fails", 1)[-1]
-        self.assertRegex(notes, r"(?i)dependabot[^\n]*read-only")
+        notes = re.sub(r"\s+", " ", self.doc().split("## When the job fails", 1)[-1])
+        dependabot = [line for line in notes.split(" - ") if "Dependabot" in line]
+        self.assertEqual(len(dependabot), 1)
+        self.assertRegex(dependabot[0], r"(?i)read-only")
+        self.assertRegex(dependabot[0], r"(?i)skips the upload")
+        self.assertRegex(dependabot[0], r"(?i)audit still runs")
 
     def test_AUDIT_MAJOR_AC03_docs_readme_links_the_page(self) -> None:
         # AUDIT-MAJOR-AC03: docs/README.md links security.md.

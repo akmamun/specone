@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-MAJOR",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -299,12 +299,21 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-19T10:29:50Z",
+      "by": "specone",
+      "note": "review fixes F8 F9 F10",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "c9a2846a7ab588d159140621cee97db7d30185ac",
   "last_review": {
-    "commit": "6a371c973b46b93e891381e9941d79377c5e45c1",
-    "at": "2026-12-19T09:21:24Z"
+    "commit": "a0a795421ebe38d5b3cbecc40fe5ec2d35f5a8a4",
+    "at": "2026-12-19T10:29:36Z"
   },
   "knowledge": {
     "at": "2026-12-19T09:25:52Z",
