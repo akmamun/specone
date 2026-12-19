@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "id": "INIT-TEST-COMMAND",
+  "state": "approved",
+  "lane": "quick",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-19T07:17:32Z",
+    "hash": "b423a8d2c10e2db3e05abbc01ab7a323a8b278234d62c82214c1503ae45c8ecc",
+    "ac_hashes": {
+      "INIT-TEST-COMMAND-AC01": "b423a8d2c10e2db3e05abbc01ab7a323a8b278234d62c82214c1503ae45c8ecc"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-19T07:16:55Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "draft",
+      "at": "2026-12-19T07:17:06Z",
+      "by": "specone",
+      "note": "lane quick",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-19T07:17:09Z",
+      "by": "specone",
+      "note": "fix: init warned test_command_not_found for a test command that starts with NAME=value words; AC ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-19T07:17:32Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "branch_base": "9113904fcff5ceb40bc26197f3c203d5dd7d4967"
+}

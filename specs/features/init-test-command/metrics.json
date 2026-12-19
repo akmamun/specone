@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "INIT-TEST-COMMAND",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "Approve INIT-TEST-COMMAND-AC01?",
+      "step": null,
+      "at": "2026-12-19T07:17:10Z"
+    }
+  ],
+  "summary": null
+}
