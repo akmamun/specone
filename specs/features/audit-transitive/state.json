@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-TRANSITIVE",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -268,6 +268,22 @@
       "output_tail": "t_AUDIT_TRANSITIVE_AC06_graph_run_offline_without_shell\n    self.assertEqual(len(go.popen_calls), 1, f\"go Popen calls: {go.popen_calls}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : go Popen calls: []\n\n======================================================================\nFAIL: test_AUDIT_TRANSITIVE_AC06_graph_stderr_discarded (tests.test_audit.TransitiveGoAC06Test.test_AUDIT_TRANSITIVE_AC06_graph_stderr_discarded)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit.py\", line 3521, in test_AUDIT_TRANSITIVE_AC06_graph_stderr_discarded\n    self.assertEqual(len(go.popen_calls), 1, f\"go Popen calls: {go.popen_calls}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : go Popen calls: []\n\n======================================================================\nFAIL: test_AUDIT_TRANSITIVE_AC07_byte_limit_is_16_mib (tests.test_audit.TransitiveGoAC07Test.test_AUDIT_TRANSITIVE_AC07_byte_limit_is_16_mib)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit.py\", line 3570, in test_AUDIT_TRANSITIVE_AC07_byte_limit_is_16_mib\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        getattr(audit(), \"GO_GRAPH_MAX_BYTES\", None),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        16 * 1024 * 1024,\n        ^^^^^^^^^^^^^^^^^\n        \"audit.GO_GRAPH_MAX_BYTES is not 16 MiB\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: None != 16777216 : audit.GO_GRAPH_MAX_BYTES is not 16 MiB\n\n======================================================================\nFAIL: test_AUDIT_TRANSITIVE_AC07_output_over_byte_limit_stops_and_kills (tests.test_audit.TransitiveGoAC07Test.test_AUDIT_TRANSITIVE_AC07_output_over_byte_limit_stops_and_kills)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit.py\", line 3584, in test_AUDIT_TRANSITIVE_AC07_output_over_byte_limit_stops_and_kills\n    self.assertEqual(len(go.popen_calls), 1, f\"go Popen calls: {go.popen_calls}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : go Popen calls: []\n\n======================================================================\nFAIL: test_AUDIT_TRANSITIVE_AC07_output_over_line_limit_unavailable (tests.test_audit.TransitiveGoAC07Test.test_AUDIT_TRANSITIVE_AC07_output_over_line_limit_unavailable)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit.py\", line 3603, in test_AUDIT_TRANSITIVE_AC07_output_over_line_limit_unavailable\n    self.assertEqual(len(go.popen_calls), 1, f\"go Popen calls: {go.popen_calls}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : go Popen calls: []\n\n======================================================================\nFAIL: test_AUDIT_TRANSITIVE_AC07_output_under_limit_names_parents (tests.test_audit.TransitiveGoAC07Test.test_AUDIT_TRANSITIVE_AC07_output_under_limit_names_parents)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit.py\", line 3611, in test_AUDIT_TRANSITIVE_AC07_output_under_limit_names_parents\n    self.assertEqual(len(go.popen_calls), 1, f\"go Popen calls: {go.popen_calls}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : go Popen calls: []\n\n----------------------------------------------------------------------\nRan 86 tests in 7.567s\n\nFAILED (failures=7)\nFAILED: 1 of 118 modules failed (118 modules, 3568 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 29,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9883107c2fe9a482dcaa59de3b095b151a3abd0f",
+      "dirty": false,
+      "duration_s": 158.465,
+      "started_at": "2026-12-19T17:46:46Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 118 modules, 3568 tests, 10 workers\n",
+      "move_index": 29,
+      "collection_error": false
     }
   ],
   "history": [
@@ -529,6 +545,15 @@
       "at": "2026-12-19T17:39:39Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-19T17:49:29Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
