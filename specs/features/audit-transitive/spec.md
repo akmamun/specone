@@ -108,6 +108,8 @@ last_reviewed: 2026-12-19
 - `docs/security.md` says what the audit checks, now including transitive packages for these lockfiles.
 - No new dependency (`json` and `tomllib` from the standard library). Only more package names and versions go to OSV, as the audit's privacy line already says.
 - Source: item 2 of `docs/proposals/2026-12-14-security-package-updates.md`.
+- PDM: `pdm.lock` does not record which extras an app asks for, so the requested extras of a direct dependency (`httpx[socks]`) come from that app's own `pyproject.toml`.
+- Go: a `go mod graph` output over `LOCK_TREE_MAX_EDGES` edges counts as a graph that cannot be listed: one `go_graph_unavailable` warning and `via: []`.
 
 ## Glossary
 

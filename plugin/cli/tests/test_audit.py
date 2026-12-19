@@ -16,6 +16,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 import urllib.error
@@ -3055,7 +3056,20 @@ class TransitiveExtAC05Test(AuditTestCase):
 # PATH holds only a temporary folder (with a stand-in `go` file, or empty).
 
 REAL_RUN = subprocess.run
-GO_ENV = {"GOPROXY": "off", "GOWORK": "off", "GOFLAGS": "", "GOTOOLCHAIN": "local"}
+GO_ENV = {
+    "GOPROXY": "off",
+    "GOWORK": "off",
+    "GOFLAGS": "",
+    "GOTOOLCHAIN": "local",
+    # AUDIT-TRANSITIVE-AC06 (fix F19): no user `go env -w` file, no VCS fetch,
+    # and no inherited private or insecure module patterns.
+    "GOENV": "off",
+    "GOVCS": "*:off",
+    "GOPRIVATE": "",
+    "GONOPROXY": "",
+    "GONOSUMDB": "",
+    "GOINSECURE": "",
+}
 
 
 class FakeGo:
@@ -3234,9 +3248,20 @@ class TransitiveGoAC06Test(AuditTestCase):
         # AUDIT-TRANSITIVE-AC06 (Constraints): `go mod graph` runs once, as a
         # list of arguments with no shell, in the app's module folder, with
         # GOPROXY=off, GOWORK=off, GOFLAGS empty, GOTOOLCHAIN=local and a
-        # 30-second limit.
+        # 30-second limit; fix F19: also GOENV=off, GOVCS='*:off' and GOPRIVATE,
+        # GONOPROXY, GONOSUMDB, GOINSECURE empty, even when the caller's
+        # environment sets them.
         go = FakeGo(GO_GRAPH)
-        _payload, _fake, tmp, _bytes = self.run_go(go)
+        inherited = {
+            "GOPRIVATE": "example.com/*",
+            "GONOPROXY": "example.com/*",
+            "GONOSUMDB": "example.com/*",
+            "GOINSECURE": "example.com/*",
+            "GOVCS": "*:git",
+            "GOENV": "user-go.env",
+        }
+        with mock.patch.dict(os.environ, inherited):
+            _payload, _fake, tmp, _bytes = self.run_go(go)
         self.assertEqual(len(go.calls), 1, f"go calls: {go.calls}")
         args, kwargs = go.calls[0]
         self.assertIsInstance(args, list | tuple, "the go command is not a list of arguments")
@@ -3302,6 +3327,251 @@ class TransitiveGoAC06Test(AuditTestCase):
         self.assertEqual(sent_keys(fake), {("Go", GO_ALPHA, "v1.2.0")})
         self.assertEqual(go.calls, [])
         self.assertNotIn("go_graph_unavailable", [w.get("code") for w in payload["warnings"]])
+
+    def test_AUDIT_TRANSITIVE_AC06_graph_output_over_edge_limit_unavailable(self) -> None:
+        # AUDIT-TRANSITIVE-AC06 (fix F21): `go mod graph` output with more than
+        # `LOCK_TREE_MAX_EDGES` lines is an oversized graph, even when the walk
+        # from the direct nodes would stay small: one `go_graph_unavailable`
+        # warning, every `via` is `[]`, the same modules are checked.
+        from specone.stack import locks
+
+        noise = "".join(f"github.com/golf/noise{i}@v1.0.0 {GO_MID}@v0.3.0\n" for i in range(40))
+        with mock.patch.object(locks, "LOCK_TREE_MAX_EDGES", 30):
+            payload, fake, _tmp, _bytes = self.run_go(FakeGo(GO_GRAPH + noise))
+        self.assertEqual(sent_keys(fake), GO_KEYS)
+        graph = [w for w in payload["warnings"] if w.get("code") == "go_graph_unavailable"]
+        self.assertEqual(len(graph), 1, f"no go_graph_unavailable warning: {payload['warnings']}")
+        self.assertIn("svc", json.dumps(graph[0]))
+        marks = self.marks(payload)
+        for module in (GO_XRAY, GO_YANKEE):
+            self.assertEqual(marks.get(module), [(True, []), (True, [])])
+
+    def test_AUDIT_TRANSITIVE_AC06_graph_stderr_discarded(self) -> None:
+        # AUDIT-TRANSITIVE-AC06 (fix F21): the `go mod graph` call sends its
+        # stderr to DEVNULL, so Go's error text is never held in memory.
+        go = FakeGo(GO_GRAPH)
+        self.run_go(go)
+        self.assertEqual(len(go.calls), 1, f"go calls: {go.calls}")
+        _args, kwargs = go.calls[0]
+        self.assertIs(
+            kwargs.get("stderr", "missing"),
+            subprocess.DEVNULL,
+            f"stderr is not DEVNULL: {kwargs.get('stderr', 'missing')!r}",
+        )
+
+
+# --- AUDIT-TRANSITIVE review fixes F15, F16, F20, F22 --------------------------------
+
+YARN_PATCH = "patch:ms@npm%3A2.1.3#./.yarn/patches/ms-npm-2.1.3-abc.patch"
+YARN_BERRY_PATCH_LOCK = (
+    YARN_BERRY_LOCK.replace(
+        "    qs: 6.10.0\n  checksum: dddd",
+        "    qs: 6.10.0\n"
+        f'    ms: "{YARN_PATCH}::locator=web%40workspace%3A."\n'
+        '    gen: "exec:gen.js"\n'
+        "  checksum: dddd",
+    )
+    + f"""
+"ms@npm:2.1.3":
+  version: 2.1.3
+  resolution: "ms@npm:2.1.3"
+  dependencies:
+    tiny: 1.0.0
+  checksum: iiii
+  languageName: node
+  linkType: hard
+
+"ms@{YARN_PATCH}::locator=web%40workspace%3A.":
+  version: 2.1.3
+  resolution: "ms@{YARN_PATCH}::version=2.1.3&hash=abc123&locator=web%40workspace%3A."
+  dependencies:
+    tiny: 1.0.0
+  checksum: jjjj
+  languageName: node
+  linkType: hard
+
+"tiny@npm:1.0.0":
+  version: 1.0.0
+  resolution: "tiny@npm:1.0.0"
+  checksum: kkkk
+  languageName: node
+  linkType: hard
+
+"gen@exec:gen.js":
+  version: 1.0.0
+  resolution: "gen@exec:gen.js#exec:gen.js::hash=mmmm&locator=web%40workspace%3A."
+  dependencies:
+    execchild: 1.0.0
+  languageName: node
+  linkType: hard
+
+"execchild@npm:1.0.0":
+  version: 1.0.0
+  resolution: "execchild@npm:1.0.0"
+  checksum: llll
+  languageName: node
+  linkType: hard
+"""
+)
+YARN_V1_PATCH_LOCK = (
+    YARN_V1_LOCK.replace(
+        '    qs "6.10.0"\n',
+        '    qs "6.10.0"\n    ms "patch:ms@npm:2.1.3#./patches/ms.patch"\n    gen "exec:gen.js"\n',
+    )
+    + """
+ms@2.1.3:
+  version "2.1.3"
+  resolved "https://registry.yarnpkg.com/ms/-/ms-2.1.3.tgz#iiii"
+  integrity sha512-IIII
+  dependencies:
+    tiny "1.0.0"
+
+tiny@1.0.0:
+  version "1.0.0"
+  resolved "https://registry.yarnpkg.com/tiny/-/tiny-1.0.0.tgz#kkkk"
+  integrity sha512-KKKK
+
+"gen@exec:gen.js":
+  version "1.0.0"
+  dependencies:
+    execchild "1.0.0"
+
+execchild@1.0.0:
+  version "1.0.0"
+  resolved "https://registry.yarnpkg.com/execchild/-/execchild-1.0.0.tgz#llll"
+  integrity sha512-LLLL
+"""
+)
+YARN_PATCHED = {("npm", "ms", "2.1.3"): ["express"], ("npm", "tiny", "1.0.0"): ["express"]}
+
+# Runs in a child process, so a slow walk can be stopped: builds a crafted
+# yarn.lock (one entry with 50,000 header specs, one entry naming each of them
+# as a child, 2,000 direct dependencies) and times `transitive_packages`.
+YARN_WORK_SCRIPT = r"""
+import json, sys, time
+sys.path.insert(0, sys.argv[1])
+from specone.stack import locks
+n, d = 50_000, 2_000
+reg = "https://registry.yarnpkg.com"
+lines = ["# yarn lockfile v1", ""]
+lines.append(", ".join(f"big@^1.{i}.0" for i in range(n)) + ":")
+lines += ['  version "1.0.0"', f'  resolved "{reg}/big/-/big-1.0.0.tgz#aa"', ""]
+lines += ["hub@^1.0.0:", '  version "1.0.0"', f'  resolved "{reg}/hub/-/hub-1.0.0.tgz#bb"']
+lines.append("  dependencies:")
+lines += [f'    big "^1.{i}.0"' for i in range(n)]
+lines.append("")
+for j in range(d):
+    lines += [f"d{j}@^1.0.0:", '  version "1.0.0"', f'  resolved "{reg}/d{j}/-/d{j}-1.0.0.tgz#cc"']
+    lines += ["  dependencies:", '    hub "^1.0.0"', ""]
+text = "\n".join(lines) + "\n"
+resolved = {f"d{j}": "1.0.0" for j in range(d)}
+start = time.monotonic()
+try:
+    locks.transitive_packages("yarn.lock", text, ".", set(resolved), resolved=resolved)
+    outcome = "tree"
+except ValueError:
+    outcome = "ValueError"
+print(json.dumps({"elapsed": time.monotonic() - start, "outcome": outcome}))
+"""
+
+
+class TransitiveReviewFixesTest(AuditTestCase):
+    """AUDIT-TRANSITIVE-AC02 and AC04: review fixes F15, F16, F20 and F22."""
+
+    def test_AUDIT_TRANSITIVE_AC02_text_go_indirect_drops_direct_only_line(self) -> None:
+        # AUDIT-TRANSITIVE-AC02 (fix F15): an npm app and a Python app with no
+        # lockfile, plus a Go app with a checked `// indirect` module whose graph
+        # cannot be listed (no `go` tool): the text output leaves out "checked
+        # direct dependencies only", as GO-AUDIT does.
+        files = {
+            **GO_FILES,
+            "web/package.json": '{"name": "web", "dependencies": {"lodash": "4.17.20"}}\n',
+            "api/requirements.txt": "requests==2.19.0\n",
+        }
+        keys = {*GO_KEYS, ("npm", "lodash", "4.17.20"), ("PyPI", "requests", "2.19.0")}
+        go = FakeGo(error=FileNotFoundError(2, "No such file or directory", "go"))
+        with temp_dir() as tmp, go_tool(go, present=False):
+            code, out, err = self.cli(write(tmp, files), fake=fake_for(keys))
+        self.assertEqual(code, 0, err)
+        self.assertIn(f"checked {len(keys)} dependency version(s)", out)
+        self.assertIn("go_graph_unavailable", out)
+        self.assertNotIn("checked direct dependencies only", out)
+
+    def test_AUDIT_TRANSITIVE_AC04_yarn_patch_walked_exec_never_sent(self) -> None:
+        # AUDIT-TRANSITIVE-AC04 (fix F16): a yarn `patch:` dependency (v1 and
+        # berry) is walked into its `npm:` package, which is sent once with its
+        # own children; an `exec:` entry and what only it reaches are never sent.
+        expected = NODE_DIRECT | set(NPM_TRANSITIVE) | set(YARN_PATCHED)
+        locks = {"yarn v1": YARN_V1_PATCH_LOCK, "yarn berry": YARN_BERRY_PATCH_LOCK}
+        for case, lock in locks.items():
+            with self.subTest(case=case):
+                fake = fake_for(expected | {("npm", "gen", "1.0.0"), ("npm", "execchild", "1.0.0")})
+                files = {"web/package.json": YARN_PACKAGE_JSON, "web/yarn.lock": lock}
+                with temp_dir() as tmp:
+                    code, out, err = self.cli(write(tmp, files), "--json", fake=fake)
+                self.assertEqual(code, 0, err)
+                payload = json.loads(out)
+                sent: list[tuple[str, str, str]] = []
+                for body in fake.batch_calls():
+                    assert isinstance(body, dict)
+                    sent += [
+                        (q["package"]["ecosystem"], q["package"]["name"], q["version"])
+                        for q in body["queries"]
+                    ]
+                self.assertEqual(sent.count(("npm", "ms", "2.1.3")), 1, f"sent: {sent}")
+                names = {name for _eco, name, _v in sent}
+                self.assertNotIn("gen", names, "the exec: entry was sent")
+                self.assertNotIn("execchild", names, "an entry only exec: reaches was sent")
+                self.assertEqual(set(sent), expected)
+                rows = {(r["ecosystem"], r["name"], r["version"]): r for r in payload["packages"]}
+                for key, via in YARN_PATCHED.items():
+                    self.assertIs(rows[key].get("transitive", "missing"), True)
+                    self.assertEqual(rows[key].get("via", "missing"), via)
+                self.assertEqual(check(payload, load_schema("audit-1")), [])
+
+    def test_AUDIT_TRANSITIVE_AC04_crafted_yarn_lock_bounded_work(self) -> None:
+        # AUDIT-TRANSITIVE-AC04 (fix F20): a crafted yarn.lock (an entry with
+        # 50,000 header specs, another naming each as a child, 2,000 direct
+        # dependencies) finishes within 5 seconds, with a tree or the edge-limit
+        # ValueError; the fixture is built in code, never stored on disk.
+        from specone.stack import locks
+
+        src = str(Path(locks.__file__).resolve().parents[2])
+        try:
+            done = subprocess.run(
+                [sys.executable, "-c", YARN_WORK_SCRIPT, src],
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            self.fail("transitive_packages on the crafted yarn.lock ran over 30 s")
+        self.assertEqual(done.returncode, 0, done.stderr[-500:])
+        result = json.loads(done.stdout.strip().splitlines()[-1])
+        self.assertIn(result["outcome"], ("tree", "ValueError"))
+        self.assertLess(result["elapsed"], 5.0, f"walk took {result['elapsed']:.1f} s")
+
+    def test_AUDIT_TRANSITIVE_AC04_pnpm_long_lock_version_not_echoed(self) -> None:
+        # AUDIT-TRANSITIVE-AC04 (fix F22): a `pnpm-lock.yaml` whose
+        # `lockfileVersion` is 5,000 `x` characters gives one
+        # `lock_tree_unreadable` warning naming the lockfile; its message is
+        # under 300 characters and does not repeat the raw value.
+        raw = "x" * 5000
+        lock = PNPM_V6_LOCK.replace("lockfileVersion: '6.0'", f"lockfileVersion: '{raw}'", 1)
+        self.assertIn(raw, lock)
+        files = {"web/package.json": NODE_PACKAGE_JSON, "web/pnpm-lock.yaml": lock}
+        fake = fake_for(NODE_DIRECT | set(NPM_TRANSITIVE))
+        with temp_dir() as tmp:
+            code, out, err = self.cli(write(tmp, files), "--json", fake=fake)
+        self.assertEqual(code, 0, err)
+        payload = json.loads(out)
+        warnings = [w for w in payload["warnings"] if w.get("code") == "lock_tree_unreadable"]
+        self.assertEqual(len(warnings), 1, f"warnings: {str(payload['warnings'])[:400]}")
+        message = warnings[0]["message"]
+        self.assertIn("web/pnpm-lock.yaml", message)
+        self.assertLess(len(message), 300, f"message is {len(message)} chars")
+        self.assertNotIn("x" * 50, message)
 
 
 if __name__ == "__main__":

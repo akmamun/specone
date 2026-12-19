@@ -152,6 +152,12 @@
       "value": "contradiction: GO-AUDIT says no Go toolchain needed; not in depends_on; tool must stay optional",
       "step": null,
       "at": "2026-12-19T12:27:42Z"
+    },
+    {
+      "kind": "question",
+      "value": "F13/F14: add two Constraints lines (PDM requested extras come from the app pyproject.toml; a Go graph over LOCK_TREE_MAX_EDGES counts as unavailable)?",
+      "step": null,
+      "at": "2026-12-19T13:41:43Z"
     }
   ],
   "summary": {

@@ -10,13 +10,15 @@ looked up inside the test, so missing Go support fails as an assertion.
 from __future__ import annotations
 
 import json
+import subprocess
 from collections.abc import Mapping
 from typing import Any
+from unittest import mock
 
 from tests.osv_records import DEFAULT_HITS, RECORDS, REQUESTS_GHSA, FakeOsv
 from tests.schema_check import check, load_schema
 from tests.support import run_cli
-from tests.test_audit import AuditTestCase, audit, temp_dir, write
+from tests.test_audit import AuditTestCase, FakeGo, audit, temp_dir, write
 
 SINGLE = "github.com/single/one"
 BLOCK = "github.com/block/two"
@@ -105,7 +107,20 @@ def go_queries(queries: Mapping[Any, Any]) -> set[tuple[str, str, str]]:
 
 
 class GoAuditTestCase(AuditTestCase):
-    """Shared helpers for the GO-AUDIT tests."""
+    """Shared helpers for the GO-AUDIT tests.
+
+    AUDIT-TRANSITIVE-AC06 (fix F18): the fixtures have a `// indirect` module,
+    so the audit asks for `go mod graph`; `subprocess.run` answers every `go`
+    call with a missing-tool error, so no test runs a real `go`.
+    """
+
+    def setUp(self) -> None:
+        """Keeps the no-network patch and answers every `go` call with a fake."""
+        super().setUp()
+        self.go = FakeGo(error=FileNotFoundError(2, "No such file or directory", "go"))
+        patcher = mock.patch("subprocess.run", self.go)
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def detection(self, files: Mapping[str, str]) -> Any:
         """Runs stack detection on a temporary project."""
@@ -361,3 +376,16 @@ class GoReviewFixesTest(GoAuditTestCase):
         self.assertEqual(code, 0, err)
         self.assertIn("checked", out)
         self.assertNotIn("direct dependencies only", out + err)
+
+    def test_AUDIT_TRANSITIVE_AC06_go_audit_tests_run_no_real_go(self) -> None:
+        # AUDIT-TRANSITIVE-AC06 (fix F18): an audit of the `// indirect` fixture
+        # reaches only the fake `go`: any `go mod graph` call lands in the fake,
+        # which answers "missing tool", so one `go_graph_unavailable` warning
+        # names svc and the same modules are checked.
+        self.assertIs(subprocess.run, self.go, "subprocess.run is not the fake go")
+        code, payload, err = self.run_json(go_project(), FakeOsv())
+        self.assertEqual(code, 0, err)
+        graph = [w for w in payload["warnings"] if w.get("code") == "go_graph_unavailable"]
+        self.assertEqual(len(graph), 1, f"warnings: {payload['warnings']}")
+        self.assertIn("svc", json.dumps(graph[0]))
+        self.assertLessEqual(len(self.go.calls), 1, f"go calls: {self.go.calls}")
