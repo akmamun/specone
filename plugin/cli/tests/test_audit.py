@@ -1374,12 +1374,24 @@ class SecurityDocAC03Test(unittest.TestCase):
         return str(found[0])
 
     def test_AUDIT_MAJOR_AC03_says_what_the_audit_checks(self) -> None:
-        # AUDIT-MAJOR-AC03: direct dependencies for Python and npm, every go.mod
-        # require line for Go, against OSV; what upgrade_major means.
+        # AUDIT-MAJOR-AC03: for npm and Python every locked package with an npm
+        # v2/v3 package-lock.json, uv.lock or poetry.lock, else direct
+        # dependencies only; every go.mod require line for Go; against OSV;
+        # what upgrade_major means.
         text = self.doc()
-        for needle in ("specone audit", "direct dependencies", "Python", "npm", "go.mod"):
+        for needle in (
+            "specone audit",
+            "direct dependencies",
+            "Python",
+            "npm",
+            "go.mod",
+            "package-lock.json",
+            "uv.lock",
+            "poetry.lock",
+        ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, text)
+        self.assertRegex(re.sub(r"\s+", " ", text), r"(?i)every locked package")
         self.assertIn("require", text)
         self.assertIn("OSV", text)
         self.assertIn("upgrade_major", text)
@@ -1419,6 +1431,19 @@ class SecurityDocAC03Test(unittest.TestCase):
         self.assertRegex(text, r"(?i)exits? (with )?(code )?`?1`?")
         self.assertIn("Security tab", text)
         self.assertRegex(text, r"(?i)OSV[^.]*(cannot be reached|unreachable|can't be reached)")
+
+    def test_AUDIT_MAJOR_AC04_upload_skipped_on_dependabot_pull_requests(self) -> None:
+        # AUDIT-MAJOR-AC04: the upload step's `if:` also requires the actor is not
+        # dependabot[bot]; the audit step has no such condition; the notes say so.
+        yaml = self.workflow()
+        steps = re.split(r"\n\s*- ", yaml)
+        upload = [st for st in steps if "upload-sarif" in st]
+        audit = [st for st in steps if "specone audit" in st]
+        self.assertTrue(upload and audit)
+        self.assertRegex(upload[0], r"if:[^\n]*github\.actor != 'dependabot\[bot\]'")
+        self.assertNotIn("dependabot", audit[0])
+        notes = self.doc().split("## When the job fails", 1)[-1]
+        self.assertRegex(notes, r"(?i)dependabot[^\n]*read-only")
 
     def test_AUDIT_MAJOR_AC03_docs_readme_links_the_page(self) -> None:
         # AUDIT-MAJOR-AC03: docs/README.md links security.md.
