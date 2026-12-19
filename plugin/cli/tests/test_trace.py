@@ -944,7 +944,7 @@ class AcceptedTraceTest(TraceCase):
     def cancelled_and_draft(self) -> dict[str, str | bytes]:
         """Builds a cancelled spec GONE and a draft spec DRAFTY, both with untested ACs.
 
-        A test file mentions GONE-AC01 only, so GONE-AC02 and both DRAFTY ACs are untested.
+        A test file mentions only the first GONE AC, so the second GONE AC and both DRAFTY ACs are untested.
 
         Returns:
             The project files for `project`.
