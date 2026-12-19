@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "TEST-CLEANUP",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -53,6 +53,22 @@
       "started_at": "2026-12-19T12:34:25Z",
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 117 modules, 3534 tests, 10 workers\n",
       "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3fff151c4c78bf8981c903e72536ff9f0515e1fe",
+      "dirty": false,
+      "duration_s": 160.236,
+      "started_at": "2026-12-19T12:39:25Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 117 modules, 3534 tests, 10 workers\n",
+      "move_index": 7,
       "collection_error": false
     }
   ],
@@ -119,6 +135,16 @@
       "note": "review fixes F1-F3",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-19T12:42:06Z",
+      "by": "specone",
+      "note": "review fixes F1-F3, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "6d38f91f576cab5b8b94d233b01adf1a9bf2a361",
