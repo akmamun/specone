@@ -1,7 +1,7 @@
 ---
 id: TEST-MEANING
 title: Tests check meaning, not layout (agent rule)
-status: draft
+status: active
 owner: akmamun
 app: cli
 code:
@@ -53,3 +53,4 @@ An agent once flattened a correct, readable YAML block into one long line only b
 ## History
 
 - 2026-12-19: Created (owner decision for v0.28.0); spec review applied (4 findings; the fix skill's own text stays unchanged).
+- 2026-12-19: Done (full lane); change note changes/2026-12-19-test-meaning.md.
