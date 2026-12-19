@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-TRANSITIVE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -153,6 +153,22 @@
       "duration_s": 167.341,
       "started_at": "2026-12-19T13:24:26Z",
       "output_tail": "   self.assertRegex(\n    ~~~~~~~~~~~~~~~~^\n        part,\n        ^^^^^\n        r\"(?i)14-day release-age[^.]{0,120}\\b(every|each|all)\\b[^.]{0,10}choices?\\b\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Regex didn't match: '(?i)14-day release-age[^.]{0,120}\\\\b(every|each|all)\\\\b[^.]{0,10}choices?\\\\b' not found in 'Transitive package:** a row with `transitive: true` and a non-empty `via` is pulled in by the names in `via`; say so. Never install it as a new direct dependency, except as Poetry\\'s second choice below. Ask one question for that package with two choices. First: upgrade a parent in `via` to a version the owner picks after checking that parent\\'s release notes; the owner types the parent and its version, and you run the same upgrade command as for a direct package. The typed parent must be one of the names in `via` and the version a plain version (digits, dots, letters, `-` and `+`); otherwise ask again. Second: pin `upgrade_to` with the detected manager\\'s override: npm, `\"overrides\": {\"<package>\": \"<upgrade_to>\"}` in `package.json`, then `npm install`; uv, `constraint-dependencies = [\"<package>>=<upgrade_to>\"]` under `[tool.uv]` in `pyproject.toml`, then `uv lock`; Poetry has no override, so `poetry add \"<package>>=<upgrade_to>\"`. The 14-day release-age exception applies to both choices. Suggested: the first choice. With `upgrade_major: true`, the major rules above apply: its own message, no suggested answer. After the owner\\'s choice, change only that and run only that command. A Go row (`via: []`) keeps the Go fix above.'\n\n======================================================================\nFAIL: test_AUDIT_TRANSITIVE_AC03_release_age_every_choice_and_major_rules (tests.test_skill_secure.TransitiveSkillAC03Test.test_AUDIT_TRANSITIVE_AC03_release_age_every_choice_and_major_rules) (copy='portable')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_secure.py\", line 1381, in test_AUDIT_TRANSITIVE_AC03_release_age_every_choice_and_major_rules\n    self.assertRegex(\n    ~~~~~~~~~~~~~~~~^\n        part,\n        ^^^^^\n        r\"(?i)14-day release-age[^.]{0,120}\\b(every|each|all)\\b[^.]{0,10}choices?\\b\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Regex didn't match: '(?i)14-day release-age[^.]{0,120}\\\\b(every|each|all)\\\\b[^.]{0,10}choices?\\\\b' not found in 'Transitive package:** a row with `transitive: true` and a non-empty `via` is pulled in by the names in `via`; say so. Never install it as a new direct dependency, except as Poetry\\'s second choice below. Ask one question for that package with two choices. First: upgrade a parent in `via` to a version the owner picks after checking that parent\\'s release notes; the owner types the parent and its version, and you run the same upgrade command as for a direct package. The typed parent must be one of the names in `via` and the version a plain version (digits, dots, letters, `-` and `+`); otherwise ask again. Second: pin `upgrade_to` with the detected manager\\'s override: npm, `\"overrides\": {\"<package>\": \"<upgrade_to>\"}` in `package.json`, then `npm install`; uv, `constraint-dependencies = [\"<package>>=<upgrade_to>\"]` under `[tool.uv]` in `pyproject.toml`, then `uv lock`; Poetry has no override, so `poetry add \"<package>>=<upgrade_to>\"`. The 14-day release-age exception applies to both choices. Suggested: the first choice. With `upgrade_major: true`, the major rules above apply: its own message, no suggested answer. After the owner\\'s choice, change only that and run only that command. A Go row (`via: []`) keeps the Go fix above.'\n\n----------------------------------------------------------------------\nRan 58 tests in 12.070s\n\nFAILED (failures=14)\nFAILED: 2 of 116 modules failed (116 modules, 3545 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 17,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bcc1769aa15149e9093b0a17de26053c26b11c9e",
+      "dirty": false,
+      "duration_s": 163.616,
+      "started_at": "2026-12-19T13:34:07Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 116 modules, 3545 tests, 10 workers\n",
       "move_index": 17,
       "collection_error": false
     }
@@ -308,6 +324,15 @@
       "at": "2026-12-19T13:16:44Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-19T13:36:56Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
