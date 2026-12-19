@@ -143,3 +143,4 @@ last_reviewed: 2026-12-19
 - 2026-12-19: Reopened (owner): extended to pnpm, yarn, PDM (parents), Pipfile.lock (no parents) and Go parents from `go mod graph`; AC02 and AC03 changed, AC04-AC06 new.
 - 2026-12-19: Spec review applied (12 findings); owner: pnpm pin goes to `pnpm-workspace.yaml` when present, and a missing `go` tool also gives `go_graph_unavailable`.
 - 2026-12-19: Extension done (full lane); change note changes/2026-12-19-audit-transitive-lockfiles.md.
+- 2026-12-20: Fix done (quick lane, F21); change note changes/2026-12-20-audit-transitive-go-graph-limit.md.
