@@ -198,6 +198,38 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_dist (exit 1) ====\n......................................E....\n======================================================================\nERROR: test_SKILL_UPGRADE_AC01_releases_check_reads_the_committed_list (tests.test_dist.SkillReleasesTest.test_SKILL_UPGRADE_AC01_releases_check_reads_the_committed_list)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py\", line 1054, in __exit__\n    self.cleanup()\n    ~~~~~~~~~~~~^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py\", line 1058, in cleanup\n    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py\", line 1038, in _rmtree\n    _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/shutil.py\", line 859, in rmtree\n    _rmtree_impl(path, dir_fd, onexc)\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/shutil.py\", line 721, in _rmtree_safe_fd\n    _rmtree_safe_fd_step(stack, onexc)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/shutil.py\", line 803, in _rmtree_safe_fd_step\n    onexc(func, path, err, direntry=orig_entry, dir_fd=parent_fd)\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/shutil.py\", line 754, in _rmtree_safe_fd_step\n    os.rmdir(name, dir_fd=dirfd)\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nOSError: [Errno 66] Directory not empty: '/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpicvtkxh8/specone/.git/objects'\n\n----------------------------------------------------------------------\nRan 43 tests in 41.204s\n\nFAILED (errors=1)\nFAILED: 1 of 113 modules failed (113 modules, 3460 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 23,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "b9dba30dd3bc0be5759d03d214c72b3b1438c0c4",
+      "dirty": false,
+      "duration_s": 125.303,
+      "started_at": "2026-12-19T05:00:10Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_dist (exit 1) ====\n......................................E....\n======================================================================\nERROR: test_SKILL_UPGRADE_AC01_releases_check_reads_the_committed_list (tests.test_dist.SkillReleasesTest.test_SKILL_UPGRADE_AC01_releases_check_reads_the_committed_list)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py\", line 1054, in __exit__\n    self.cleanup()\n    ~~~~~~~~~~~~^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py\", line 1058, in cleanup\n    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py\", line 1038, in _rmtree\n    _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/shutil.py\", line 859, in rmtree\n    _rmtree_impl(path, dir_fd, onexc)\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/shutil.py\", line 721, in _rmtree_safe_fd\n    _rmtree_safe_fd_step(stack, onexc)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/shutil.py\", line 803, in _rmtree_safe_fd_step\n    onexc(func, path, err, direntry=orig_entry, dir_fd=parent_fd)\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/shutil.py\", line 754, in _rmtree_safe_fd_step\n    os.rmdir(name, dir_fd=dirfd)\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nOSError: [Errno 66] Directory not empty: '/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp4umj7sge/specone/.git/objects'\n\n----------------------------------------------------------------------\nRan 43 tests in 37.094s\n\nFAILED (errors=1)\nFAILED: 1 of 113 modules failed (113 modules, 3460 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 23,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b9dba30dd3bc0be5759d03d214c72b3b1438c0c4",
+      "dirty": false,
+      "duration_s": 129.695,
+      "started_at": "2026-12-19T05:03:54Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 113 modules, 3460 tests, 10 workers\n",
+      "move_index": 23,
+      "collection_error": false
     }
   ],
   "history": [
