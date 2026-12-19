@@ -6,8 +6,10 @@ it on every pull request in CI.
 
 ## What the audit checks
 
-- **Python and npm:** the direct dependencies that your manifests name
-  (not the packages they pull in), at their resolved versions.
+- **Python and npm:** every locked package, with an npm v2 or v3
+  `package-lock.json`, a `uv.lock` or a `poetry.lock`; with any other
+  lockfile, or none, only the direct dependencies that your manifests
+  name, at their resolved versions.
 - **Go:** every `require` line in `go.mod`, direct and `// indirect`.
 - Each version is checked against OSV (osv.dev), a free public database
   of known vulnerabilities. This is the only network call in specone.
@@ -54,7 +56,9 @@ jobs:
       - run: pip install "git+https://github.com/visieai/specone.git@<tag>#subdirectory=plugin/cli"
       - run: echo '[]' | specone audit --sarif specone-audit.sarif --input -
       - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        if: github.event.pull_request.head.repo.full_name == github.repository
+        if: >-
+          github.event.pull_request.head.repo.full_name == github.repository
+          && github.actor != 'dependabot[bot]'
         with:
           sarif_file: specone-audit.sarif
           category: specone-audit
@@ -76,3 +80,5 @@ jobs:
 - On pull requests from forks the token is read-only, so the SARIF
   upload would fail there. The `if:` on the upload step skips it for
   forks. Never switch the workflow to `pull_request_target`.
+- Pull requests that Dependabot opens also get a read-only token, so the
+  same `if:` skips the upload for them; the audit still runs.

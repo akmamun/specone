@@ -52,7 +52,13 @@ last_reviewed: 2026-12-19
 
 - **Given** the docs
 - **When** a reader opens `docs/security.md`
-- **Then** it says what `specone audit` checks (direct dependencies for Python and npm, every `go.mod` `require` line for Go, against OSV) and what `upgrade_major` means; it gives a GitHub Actions recipe that installs specone pinned to a release tag, runs `specone audit --sarif <path> --input -` with an empty findings list (`[]`) on stdin on each pull request, and uploads the SARIF report with the permission the upload needs; it says the job does not fail when advisories are found (the audit exits 0; results show in the Security tab) and fails when OSV cannot be reached (exit 1); `docs/README.md` links the page
+- **Then** it says what `specone audit` checks against OSV (for npm and Python, every locked package with an npm v2/v3 `package-lock.json`, `uv.lock` or `poetry.lock`, else direct dependencies only; for Go, every `go.mod` `require` line) and what `upgrade_major` means; it gives a GitHub Actions recipe that installs specone pinned to a release tag, runs `specone audit --sarif <path> --input -` with an empty findings list (`[]`) on stdin on each pull request, and uploads the SARIF report with the permission the upload needs; it says the job does not fail when advisories are found (the audit exits 0; results show in the Security tab) and fails when OSV cannot be reached (exit 1); `docs/README.md` links the page
+
+### AUDIT-MAJOR-AC04: The recipe skips the upload on Dependabot pull requests
+
+- **Given** the CI recipe in `docs/security.md`
+- **When** a reader reads its upload step and the "When the job fails" notes
+- **Then** the upload step's `if:` also requires `github.actor != 'dependabot[bot]'` (pull requests opened by Dependabot get a read-only token, so the upload would fail); the audit step still runs on those pull requests; and the notes say so in one line
 
 ## Constraints and non-goals
 
@@ -62,7 +68,7 @@ last_reviewed: 2026-12-19
 - The recipe sends no code findings; its report holds only dependency advisories. It installs specone with `pip install "git+https://github.com/visieai/specone.git@<tag>#subdirectory=plugin/cli"` on a `actions/setup-python` runner (the install path the README documents, without `uv`, which runners do not have by default).
 - The recipe is hardened (owner, 2026-12-19, review): checkout keeps no git token (`persist-credentials: false`); the audit runs on every pull request, but the SARIF upload is skipped on pull requests from forks, whose token is read-only; every action is pinned to a full commit SHA, with a note to keep it that way; the page notes the install tag can be replaced by the release's full commit SHA and warns never to use `pull_request_target`.
 - Owner decision 2026-12-19: only items 1 and 3 of `docs/proposals/2026-12-14-security-package-updates.md`.
-- Rejected option: transitive dependencies (item 2) in this spec (`specone audit` reads only direct dependencies for Python and npm today, `plugin/cli/src/specone/stack/model.py:76`; it needs lockfile-tree parsing per ecosystem, a separate later proposal).
+- Rejected option: transitive dependencies (item 2) in this spec; they came later as AUDIT-TRANSITIVE (same release), which AC03's wording describes.
 - No routine (non-security) version updates; Dependabot and Renovate do that.
 - No new dependency. The CI recipe is documentation only; specone adds no workflow to the user's project.
 
@@ -83,3 +89,6 @@ last_reviewed: 2026-12-19
 
 - 2026-12-19: Created.
 - 2026-12-19: Done (full lane); change note changes/2026-12-19-audit-major.md.
+- 2026-12-19: Reopened (fix): AC04, the recipe skips the SARIF upload on Dependabot pull requests (owner).
+- 2026-12-19: AC03 reworded for AUDIT-TRANSITIVE (what the audit checks), with AC04 in the same reopen (owner).
+- 2026-12-19: Done (quick lane, fix); change note changes/2026-12-19-audit-major-dependabot.md.
