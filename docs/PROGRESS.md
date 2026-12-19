@@ -40,12 +40,15 @@ read it only when you need the reason behind an old choice.
   cache; no duplicate run on push to main), CLI-KNOWLEDGE fixes (dot-folder
   and wider citation paths checked, `../` reported) and terminal masking of
   `knowledge record` summaries. #114 closed the four v0.26.0 spec records.
-- **Unreleased (next batch):** CLI-TRACE-AC06 fix on `fix/cli-trace`
-  (cancelled specs get no `untested_ac` in any `validate` run). Open minor
-  F7 there is settled by the spec change; the owner may `findings accept` it.
+- **Unreleased (next batch):** CLI-TRACE-AC06 (#118, merged: cancelled
+  specs get no `untested_ac` in any `validate` run; open minor F7 is settled
+  by the spec change, the owner may `findings accept` it) and
+  INIT-TEST-COMMAND-AC01 (`fix/init-test-command`: `init` skips leading
+  `NAME=value` words before its test-program PATH check).
 - **Installs (2026-12-19):** user and all three project-scope plugin installs
   updated to 0.27.0. Pending (owner approved after the CLI-TRACE PR):
-  update `kothokai-website`'s own `.specone/bin` copy (still 0.26.1).
+  the `specone` on PATH (uv tool venv) is 0.27.0 and kothokai-website #251
+  (skill copies at 0.27.0) is merged.
 - **Feature freeze:** lifted by the owner on 2026-12-14 for the approved
   feature specs; after v0.25.0, new features only when the owner asks.
 
