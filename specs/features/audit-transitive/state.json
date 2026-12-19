@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-TRANSITIVE",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -219,6 +219,22 @@
       "output_tail": ".................................................................FF.........\n======================================================================\nFAIL: test_AUDIT_TRANSITIVE_AC04_bad_pyproject_keeps_pdm_tree (tests.test_audit.TransitiveReviewFixesTest.test_AUDIT_TRANSITIVE_AC04_bad_pyproject_keeps_pdm_tree)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit.py\", line 3610, in test_AUDIT_TRANSITIVE_AC04_bad_pyproject_keeps_pdm_tree\n    self.assertTrue(set(PDM_TRANSITIVE) <= sent_keys(fake))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_AUDIT_TRANSITIVE_AC04_crafted_pdm_lock_bounded_work (tests.test_audit.TransitiveReviewFixesTest.test_AUDIT_TRANSITIVE_AC04_crafted_pdm_lock_bounded_work)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit.py\", line 3584, in test_AUDIT_TRANSITIVE_AC04_crafted_pdm_lock_bounded_work\n    done = subprocess.run(\n        [sys.executable, \"-c\", PDM_WORK_SCRIPT, src],\n    ...<3 lines>...\n        check=False,\n    )\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py\", line 701, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py\", line 1425, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py\", line 2465, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr,\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                        skip_check_and_raise=True)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py\", line 1464, in _check_timeout\n    raise TimeoutExpired(\n    ...<2 lines>...\n            stderr=b''.join(stderr_seq) if stderr_seq else None)\nsubprocess.TimeoutExpired: Command '['/opt/homebrew/opt/python@3.15/bin/python3.15', '-c', '\\nimport json, sys, time\\nsys.path.insert(0, sys.argv[1])\\nfrom specone.stack import locks\\nn, d = 50_000, 100_000\\nlines = [\\'[metadata]\\', \\'lock_version = \"4.4.1\"\\', \\'\\']\\ndeps = \", \".join(\\'\"big>=1\"\\' for _ in range(d))\\nlines += [\\'[[package]]\\', \\'name = \"hub\"\\', \\'version = \"1.0.0\"\\', f\\'dependencies = [{deps}]\\', \\'\\']\\nfor i in range(n):\\n    lines += [\\'[[package]]\\', \\'name = \"big\"\\', f\\'version = \"1.{i}.0\"\\', \\'\\']\\ntext = \"\\\\n\".join(lines) + \"\\\\n\"\\nstart = time.monotonic()\\ntry:\\n    locks.transitive_packages(\"pdm.lock\", text, \".\", {\"hub\"}, extras={})\\n    outcome = \"tree\"\\nexcept ValueError:\\n    outcome = \"ValueError\"\\nprint(json.dumps({\"elapsed\": time.monotonic() - start, \"outcome\": outcome}))\\n', '<project>/plugin/cli/src']' timed out after 30 seconds\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit.py\", line 3592, in test_AUDIT_TRANSITIVE_AC04_crafted_pdm_lock_bounded_work\n    self.fail(\"transitive_packages on the crafted pdm.lock ran over 30 s\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: transitive_packages on the crafted pdm.lock ran over 30 s\n\n----------------------------------------------------------------------\nRan 81 tests in 36.342s\n\nFAILED (failures=2)\nFAILED: 1 of 118 modules failed (118 modules, 3563 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 21,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "68e4d28469bfe5ce48fd789c82a4d933d20fa28e",
+      "dirty": false,
+      "duration_s": 174.516,
+      "started_at": "2026-12-19T15:44:22Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 118 modules, 3563 tests, 10 workers\n",
+      "move_index": 21,
+      "collection_error": false
     }
   ],
   "history": [
@@ -410,12 +426,30 @@
       "note": "review fixes F23 F24 F25",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-19T15:47:28Z",
+      "by": "specone",
+      "note": "green after review fixes F23-F25",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-19T15:47:29Z",
+      "by": "specone",
+      "note": "review clean except a nit",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "6d38f91f576cab5b8b94d233b01adf1a9bf2a361",
   "last_review": {
-    "commit": "1e73151aaf64c3fe7e4b463003fa274d58ce68a0",
-    "at": "2026-12-19T15:35:24Z"
+    "commit": "68e4d28469bfe5ce48fd789c82a4d933d20fa28e",
+    "at": "2026-12-19T15:47:29Z"
   },
   "knowledge": {
     "at": "2026-12-19T11:45:30Z",
