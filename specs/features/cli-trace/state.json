@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "id": "CLI-TRACE",
-  "state": "implementing",
-  "lane": "quick",
+  "state": "planned",
+  "lane": "full",
   "approval": {
     "by": "akmamun",
     "at": "2026-12-19T00:39:06Z",
@@ -276,6 +276,33 @@
       "at": "2026-12-19T00:39:14Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-19T00:50:03Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "approved",
+      "at": "2026-12-19T00:50:10Z",
+      "by": "specone",
+      "note": "lane switch",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-19T00:51:13Z",
+      "by": "specone",
+      "note": "plan written",
       "rework": false,
       "forced": false
     }

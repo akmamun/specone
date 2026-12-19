@@ -1,5 +1,9 @@
 # Design: Trace acceptance criteria to tests (CLI-TRACE)
 
+## Host plan
+
+None.
+
 ## Approach
 
 `trace.py` does three things, using the shared modules from
@@ -63,14 +67,20 @@ Rejected: parsing test frameworks (non-goal); matching only known AC IDs
 
 In `scan_tests`, after a path matches a test glob (`is_test_file`) and before it is read, skip it when it is a Markdown file (any case), inside a spec's own folder, or under the resolved `specs_dir` when that is not the project root (compared by path segments, so a symlinked folder works): it never counts as a test, even when a spec `tests` glob matches it. While scanning, record each spec `tests` pattern that matched at least one file but only excluded ones; `_trace_check` reports each as an error (`tests_glob_not_tests`, with spec ID and file), so `specone validate` fails on it. Rejected: filtering inside `_test_globs` (the default globs need the same filter, and validate needs per-pattern results).
 
+### Fix 2026-12-19 (CLI-TRACE-AC06)
+
+In `_trace_check`, the `untested_ac` loop skips a spec whose state is `cancelled` (`_is_cancelled`, read through `ctx.state`). The spec stays in `ctx.specs`, so its ACs stay defined and a test that mentions one gets no `unknown_ac`. An unreadable state file counts as not cancelled (safe side for CI). The FAST-STATUS sequence golden cancels a spec, so its two validate reads after the cancel are recaptured. Rejected: dropping cancelled specs in `load_specs` or `select` (their ACs would become `unknown_ac`); adding `cancelled` to `PIPELINE` and reusing `--from-state` (AC06 applies with no `--from-state`); a config option (no AC needs it).
+
 ## Files to change
 
 | File | Change | ACs |
 |---|---|---|
-| `plugin/cli/src/specone/trace.py` | New: discovery, mentions, command, validate checks | CLI-TRACE-AC01, CLI-TRACE-AC02, CLI-TRACE-AC03, CLI-TRACE-AC04 |
+| `plugin/cli/src/specone/trace.py` | New: discovery, mentions, command, validate checks; `_is_cancelled` skip (CLI-TRACE-AC06) | CLI-TRACE-AC01, CLI-TRACE-AC02, CLI-TRACE-AC03, CLI-TRACE-AC04 |
 | `plugin/cli/src/specone/cli.py` | Add `trace.register` to `COMMANDS` | CLI-TRACE-AC03, CLI-TRACE-AC04 |
-| `plugin/cli/tests/test_trace.py` | New tests | CLI-TRACE-AC01, CLI-TRACE-AC02, CLI-TRACE-AC03, CLI-TRACE-AC04 |
+| `plugin/cli/tests/test_trace.py` | New tests; AC06 test | CLI-TRACE-AC01, CLI-TRACE-AC02, CLI-TRACE-AC03, CLI-TRACE-AC04 |
 | `docs/schemas/trace-1.schema.json` | Already written by the architect; keep in sync | CLI-TRACE-AC04 |
+| `plugin/cli/tests/test_fast_status.py` | `SEQUENCE_MOVE` docstring names the new result | CLI-TRACE-AC06 |
+| `plugin/cli/tests/fixtures/fast_status/sequence.json` | Recapture steps 6-7 (validate reads after the cancel) | CLI-TRACE-AC06 |
 
 ## Stack check
 
@@ -79,6 +89,7 @@ In `scan_tests`, after a path matches a test glob (`is_test_file`) and before it
 | `re` lookbehind / lookahead, `finditer` (leftmost, non-overlapping) | Python 3.11+ stdlib | Python docs |
 | `os.stat`, `Path.read_bytes`, `bytes.decode("utf-8")` strict | Python 3.11+ stdlib | Python docs |
 | `specone.secrets.walk_files`, `specone.spec.load_specs`, `specone.validate.register_check` | this repo | `plugin/cli/ARCHITECTURE.md` |
+| `CheckContext.state`, `SpeconeError` | this repo | code in plugin/cli/src/specone/validate.py:171, plugin/cli/src/specone/trace.py:20 |
 
 ## New dependencies
 
@@ -117,6 +128,11 @@ None.
 
 - [x] 6.1 Write failing tests for CLI-TRACE-AC01: a `.md` file and a file under `specs_dir` that match a spec `tests` glob (and a default glob, e.g. `specs/x/test_a.py`) are not scanned and their mentions do not count; `main(["validate"])` reports an error and exits 1 for a `tests` glob that matches only such files, and no error for a glob that also matches a real test (covers: CLI-TRACE-AC01)
 - [x] 6.2 Implement the exclusion in `scan_tests`, the excluded-only pattern record in `Scan`, and the error in `_trace_check` (covers: CLI-TRACE-AC01; reuse: `relative` (plugin/cli/src/specone/spec.py:172), `Project.specs_dir` (plugin/cli/src/specone/project.py:35), `entry_glob`/`compile_glob` as in `_test_globs` (plugin/cli/src/specone/trace.py:440), `Issue` in `_trace_check` (plugin/cli/src/specone/trace.py:541))
+
+### Phase 7 (fix 2026-12-19, CLI-TRACE-AC06)
+
+- [ ] 7.1 Write failing tests for CLI-TRACE-AC06: `test_CLI_TRACE_AC06_cancelled_spec_needs_no_tests` in `test_trace.py` (cancelled: no `untested_ac`, exit 0 alone; draft: still errors; no `unknown_ac`); recapture steps 6-7 of `fixtures/fast_status/sequence.json` and update the `SEQUENCE_MOVE` docstring (covers: CLI-TRACE-AC06; reuse: `run_json`/`issues` helpers as in the AC03 from-state test (plugin/cli/tests/test_trace.py:913), `capture_sequence` (plugin/cli/tests/test_fast_status.py:410))
+- [ ] 7.2 Add `_is_cancelled` and skip cancelled specs in the `untested_ac` loop of `_trace_check` (covers: CLI-TRACE-AC06; reuse: state read as in `_from_state_reached` (plugin/cli/src/specone/trace.py:465), `CheckContext.state` (plugin/cli/src/specone/validate.py:171))
 
 ## Risks
 
