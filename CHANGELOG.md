@@ -9,6 +9,8 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-19
+
 ### Added
 
 - `specone audit` marks each advisory and package row with `upgrade_major`:
