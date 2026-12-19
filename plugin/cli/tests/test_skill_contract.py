@@ -218,6 +218,7 @@ FIELD_READS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
             "advisories[].severity.level",
             "advisories[].fixed",
             "advisories[].upgrade_to",
+            "advisories[].upgrade_major",  # AUDIT-MAJOR-AC02
             "not_checkable[].reason",
             "checked",
             "warnings",

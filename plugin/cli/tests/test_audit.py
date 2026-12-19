@@ -14,6 +14,7 @@ import importlib
 import io
 import json
 import os
+import re
 import tempfile
 import unittest
 import urllib.error
@@ -36,6 +37,7 @@ from tests.osv_records import (
     UNRATED_ID,
     WITHDRAWN_ID,
     FakeOsv,
+    _affected,
 )
 from tests.schema_check import check, load_schema
 from tests.support import run_cli
@@ -1160,6 +1162,7 @@ class PackagesAC03Test(AuditTestCase):
                     "version": "2.19.0",
                     "advisories": ["A-1", "A-2"],
                     "upgrade_to": "2.25.1",
+                    "upgrade_major": False,  # AUDIT-MAJOR-AC01: 2.19.0 -> 2.25.1 is not major
                 }
             ],
         )
@@ -1181,6 +1184,246 @@ class PackagesAC03Test(AuditTestCase):
         with temp_dir() as tmp:
             code, out, _err = self.cli(write(tmp, PROJECT), fake=FakeOsv())
         self.assertIn("checked direct dependencies only", out)
+
+
+# AUDIT-MAJOR: made-up advisories (like every record in osv_records.py).
+GO_MODULE = "github.com/golf/seven"
+MAJOR_CASES: list[tuple[str, str, str, str, list[str], str | None, bool | None]] = [
+    # (id, ecosystem, package, installed, fixed, upgrade_to, upgrade_major), AC01 order
+    ("MAJ-2099-1", "PyPI", "alpha", "1.4.2", ["1.4.3"], "1.4.3", False),
+    ("MAJ-2099-2", "PyPI", "bravo", "1.4.2", ["2.0.0"], "2.0.0", True),
+    ("MAJ-2099-3", "PyPI", "charlie", "0.4.2", ["0.5.0"], "0.5.0", True),
+    ("MAJ-2099-4", "PyPI", "delta", "0.4.2", ["0.4.3"], "0.4.3", False),
+    ("MAJ-2099-5", "Go", GO_MODULE, "v1.2.0", ["v1.3.0"], "v1.3.0", False),
+    ("MAJ-2099-6", "PyPI", "echo", "1.4.2", [], None, None),
+]
+MULTI_CASES: list[tuple[str, str, list[str]]] = [
+    # (id, package, fixed): two advisories per package version
+    ("MAJ-2099-7", "multi", ["1.4.3"]),
+    ("MAJ-2099-8", "multi", ["2.0.0"]),
+    ("MAJ-2099-9", "duo", ["1.4.3"]),
+    ("MAJ-2099-10", "duo", ["1.4.4"]),
+]
+
+
+def major_record(ident: str, ecosystem: str, name: str, fixed: list[str]) -> dict[str, Any]:
+    """Builds a made-up OSV record with an `introduced: 0` range."""
+    return {
+        "id": ident,
+        "summary": f"made-up issue in {name}",
+        "affected": [_affected(ecosystem, name, fixed)],
+    }
+
+
+def major_project() -> tuple[dict[str, str], FakeOsv]:
+    """Builds the AUDIT-MAJOR-AC01 project (Python and Go apps) and its fake OSV."""
+    pins = [c for c in MAJOR_CASES if c[1] == "PyPI"]
+    lines = [f"{name}=={version}" for _i, _e, name, version, *_ in pins]
+    lines += ["multi==1.4.2", "duo==1.4.2"]
+    go_mod = f"module example.com/svc\n\ngo 1.22\n\nrequire {GO_MODULE} v1.2.0\n"
+    go_sum = f"{GO_MODULE} v1.2.0 h1:{'A' * 43}=\n{GO_MODULE} v1.2.0/go.mod h1:{'B' * 43}=\n"
+    files = {
+        "api/requirements.txt": "\n".join(lines) + "\n",
+        "svc/go.mod": go_mod,
+        "svc/go.sum": go_sum,
+        "svc/main.go": "package main\n",
+    }
+    hits: dict[tuple[str, str, str], list[str]] = {}
+    records: dict[str, dict[str, Any]] = {}
+    for ident, ecosystem, name, version, fixed, _up, _major in MAJOR_CASES:
+        hits[(ecosystem, name, version)] = [ident]
+        records[ident] = major_record(ident, ecosystem, name, fixed)
+    for ident, name, fixed in MULTI_CASES:
+        hits.setdefault(("PyPI", name, "1.4.2"), []).append(ident)
+        records[ident] = major_record(ident, "PyPI", name, fixed)
+    return files, FakeOsv(hits=hits, records=records)
+
+
+class UpgradeMajorAC01Test(AuditTestCase):
+    """AUDIT-MAJOR-AC01: `upgrade_major` on advisories and `packages[]` rows."""
+
+    def payload(self) -> dict[str, Any]:
+        """Runs `specone audit --json` on the AC01 project."""
+        files, fake = major_project()
+        with temp_dir() as tmp:
+            code, out, err = self.cli(write(tmp, files), "--json", fake=fake)
+        self.assertEqual(code, 0, err)
+        return dict(json.loads(out))
+
+    def test_AUDIT_MAJOR_AC01_advisories_mark_major_jumps(self) -> None:
+        # AUDIT-MAJOR-AC01: false, true, true, false, false (Go v prefix), null.
+        payload = self.payload()
+        by_id = {a["id"]: a for a in payload["advisories"]}
+        for ident, _eco, name, _version, _fixed, upgrade, major in MAJOR_CASES:
+            with self.subTest(package=name):
+                self.assertIn(ident, by_id, f"no advisory for {name}")
+                item = by_id[ident]
+                self.assertEqual(item["upgrade_to"], upgrade)
+                self.assertIn("upgrade_major", item, "advisory has no upgrade_major")
+                self.assertIs(item["upgrade_major"], major)
+
+    def test_AUDIT_MAJOR_AC01_two_advisory_package_row_is_major(self) -> None:
+        # AUDIT-MAJOR-AC01: the row's own version and upgrade_to (1.4.2 -> 2.0.0) give true.
+        payload = self.payload()
+        rows = {(r["name"], r["version"]): r for r in payload["packages"]}
+        multi = rows[("multi", "1.4.2")]
+        self.assertEqual(multi["advisories"], ["MAJ-2099-7", "MAJ-2099-8"])
+        self.assertEqual(multi["upgrade_to"], "2.0.0")
+        self.assertIn("upgrade_major", multi, "packages[] row has no upgrade_major")
+        self.assertIs(multi["upgrade_major"], True)
+        self.assertIs(rows[("duo", "1.4.2")]["upgrade_major"], False)
+        self.assertIsNone(rows[("echo", "1.4.2")]["upgrade_major"])  # upgrade_to null
+        for row in payload["packages"]:
+            with self.subTest(row=row["name"]):
+                self.assertIn("upgrade_major", row)
+
+    def test_AUDIT_MAJOR_AC01_payload_matches_schema_with_required_field(self) -> None:
+        # AUDIT-MAJOR-AC01 (Constraints): required boolean-or-null on advisories and rows.
+        schema = load_schema("audit-1")
+        for key in ("advisories", "packages"):
+            with self.subTest(key=key):
+                items = schema["properties"][key]["items"]
+                self.assertIn("upgrade_major", items["properties"], f"{key}: not in the schema")
+                self.assertIn("upgrade_major", items["required"], f"{key}: not required")
+                kinds = items["properties"]["upgrade_major"]["type"]
+                self.assertEqual(sorted(kinds), ["boolean", "null"])
+        payload = self.payload()
+        self.assertEqual(check(payload, schema), [])
+        self.assertEqual(payload["schema"], "specone.audit/1")
+
+    def test_AUDIT_MAJOR_AC01_text_marks_major_upgrade_lines(self) -> None:
+        # AUDIT-MAJOR-AC01: `(major)` on each upgrade line whose upgrade_major is true.
+        files, fake = major_project()
+        with temp_dir() as tmp:
+            code, out, err = self.cli(write(tmp, files), fake=fake)
+        self.assertEqual(code, 0, err)
+        lines = out.splitlines()
+        self.assertIn("upgrade multi 1.4.2 to 2.0.0 (fixes 2) (major)", lines)
+        self.assertIn("upgrade duo 1.4.2 to 1.4.4 (fixes 2)", lines)
+
+    def test_AUDIT_MAJOR_AC01_major_rule_edge_cases(self) -> None:
+        # AUDIT-MAJOR-AC01 (Constraints): a missing number counts as 0; 0.0.x is
+        # not marked; versions that cannot be compared give null.
+        mod = audit()
+        cases = [
+            ("1", ["2.0"], "2.0", True),
+            ("0", ["0.1"], "0.1", True),
+            ("0.0.1", ["0.0.2"], "0.0.2", False),
+            ("1.0+local", ["2.0.0"], None, None),
+        ]
+        for version, fixed, upgrade, major in cases:
+            with self.subTest(version=version, fixed=fixed):
+                record = major_record("MAJ-2099-11", "PyPI", "kilo", fixed)
+                item = mod.advisory(record, mod.Query("PyPI", "kilo", version))
+                self.assertEqual(item["upgrade_to"], upgrade)
+                self.assertIn("upgrade_major", item, "advisory has no upgrade_major")
+                self.assertIs(item["upgrade_major"], major)
+
+    def test_AUDIT_MAJOR_AC01_row_uses_own_version_and_upgrade_to(self) -> None:
+        # AUDIT-MAJOR-AC01 (Constraints): the row's flag comes from its own version
+        # and upgrade_to, not from its advisories' flags; null when upgrade_to is null.
+        mod = audit()
+
+        def adv(
+            ident: str, version: str, upgrade: str | None, major: bool | None
+        ) -> dict[str, Any]:
+            return {
+                "id": ident,
+                "package": "lima",
+                "ecosystem": "npm",
+                "version": version,
+                "fixed": [upgrade] if upgrade else [],
+                "upgrade_to": upgrade,
+                "upgrade_major": major,
+            }
+
+        rows = mod.packages(
+            [adv("A-1", "1.4.2", "1.4.3", False), adv("A-2", "1.4.2", "2.0.0", True)]
+        )
+        self.assertIs(rows[0].get("upgrade_major", "missing"), True)
+        rows = mod.packages(
+            [adv("A-1", "1.4.2", "1.4.3", False), adv("A-2", "1.4.2", "1.5.0", False)]
+        )
+        self.assertIs(rows[0].get("upgrade_major", "missing"), False)
+        rows = mod.packages([adv("A-1", "1.4.2", "2.0.0", True), adv("A-3", "1.4.2", None, None)])
+        self.assertIsNone(rows[0].get("upgrade_major", "missing"))
+        # flags on the advisories are ignored: the row works its own out
+        rows = mod.packages([adv("A-1", "0.4.2", "0.5.0", False)])
+        self.assertIs(rows[0].get("upgrade_major", "missing"), True)
+
+
+REPO = Path(__file__).resolve().parents[3]
+SECURITY_DOC = REPO / "docs" / "security.md"
+
+
+class SecurityDocAC03Test(unittest.TestCase):
+    """AUDIT-MAJOR-AC03: `docs/security.md` with the CI recipe, linked from docs/README.md."""
+
+    def doc(self) -> str:
+        """Reads `docs/security.md`, or fails when it is missing."""
+        if not SECURITY_DOC.is_file():
+            self.fail("docs/security.md missing")
+        return SECURITY_DOC.read_text(encoding="utf-8")
+
+    def workflow(self) -> str:
+        """Gives the fenced YAML block that runs on pull requests."""
+        blocks = re.findall(r"```ya?ml\n(.*?)```", self.doc(), flags=re.DOTALL)
+        found = [b for b in blocks if "pull_request" in b]
+        if not found:
+            self.fail("docs/security.md has no YAML recipe that runs on pull_request")
+        return str(found[0])
+
+    def test_AUDIT_MAJOR_AC03_says_what_the_audit_checks(self) -> None:
+        # AUDIT-MAJOR-AC03: direct dependencies for Python and npm, every go.mod
+        # require line for Go, against OSV; what upgrade_major means.
+        text = self.doc()
+        for needle in ("specone audit", "direct dependencies", "Python", "npm", "go.mod"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, text)
+        self.assertIn("require", text)
+        self.assertIn("OSV", text)
+        self.assertIn("upgrade_major", text)
+        # What upgrade_major means: the first number changes, or both versions
+        # start with 0 and the second number changes; null without upgrade_to or
+        # when the versions cannot be compared.
+        flat = re.sub(r"\s+", " ", text)
+        self.assertRegex(flat, r"(?i)first (version )?number changes")
+        self.assertRegex(flat, r"(?i)both versions start with `?0`?")
+        self.assertRegex(flat, r"(?i)second number changes")
+        self.assertRegex(flat, r"(?i)`null`[^.]{0,20}no `upgrade_to`")
+        self.assertRegex(flat, r"(?i)cannot be compared")
+
+    def test_AUDIT_MAJOR_AC03_ci_recipe_runs_audit_and_uploads_sarif(self) -> None:
+        # AUDIT-MAJOR-AC03 (Constraints): pinned pip install on setup-python,
+        # `[]` on stdin to `specone audit --sarif <path> --input -`, SARIF upload
+        # with the permission it needs; no uv.
+        yaml = self.workflow()
+        self.assertIn("actions/setup-python", yaml)
+        self.assertRegex(
+            yaml,
+            r"pip install \"?git\+https://github\.com/visieai/specone\.git@"
+            r"(<tag>|v\d+\.\d+\.\d+)#subdirectory=plugin/cli",
+        )
+        self.assertRegex(yaml, r"specone audit --sarif \S+ --input -")
+        self.assertIn("[]", yaml)
+        self.assertIn("github/codeql-action/upload-sarif", yaml)
+        self.assertIn("security-events: write", yaml)
+        self.assertNotRegex(yaml, r"\buvx?\b")
+
+    def test_AUDIT_MAJOR_AC03_says_when_the_job_fails(self) -> None:
+        # AUDIT-MAJOR-AC03: advisories do not fail the job (exit 0, Security tab);
+        # OSV unreachable fails it (exit 1).
+        text = self.doc()
+        self.assertRegex(text, r"(?i)(does not|doesn't|never) fail")
+        self.assertRegex(text, r"(?i)exits? (with )?(code )?`?0`?")
+        self.assertRegex(text, r"(?i)exits? (with )?(code )?`?1`?")
+        self.assertIn("Security tab", text)
+        self.assertRegex(text, r"(?i)OSV[^.]*(cannot be reached|unreachable|can't be reached)")
+
+    def test_AUDIT_MAJOR_AC03_docs_readme_links_the_page(self) -> None:
+        # AUDIT-MAJOR-AC03: docs/README.md links security.md.
+        index = (REPO / "docs" / "README.md").read_text(encoding="utf-8")
+        self.assertRegex(index, r"\]\((\./)?security\.md\)")
 
 
 if __name__ == "__main__":

@@ -122,6 +122,13 @@
               "null"
             ]
           },
+          "upgrade_major": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether upgrade_to is a major-version jump from version (AUDIT-MAJOR-AC01); null when upgrade_to is null or a version cannot be compared"
+          },
           "url": {
             "type": "string"
           }
@@ -138,6 +145,7 @@
           "cwe",
           "fixed",
           "upgrade_to",
+          "upgrade_major",
           "url"
         ],
         "additionalProperties": false
@@ -315,6 +323,13 @@
               "string",
               "null"
             ]
+          },
+          "upgrade_major": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether the row's upgrade_to is a major-version jump from its version (AUDIT-MAJOR-AC01); null when upgrade_to is null"
           }
         },
         "required": [
@@ -322,7 +337,8 @@
           "ecosystem",
           "version",
           "advisories",
-          "upgrade_to"
+          "upgrade_to",
+          "upgrade_major"
         ],
         "additionalProperties": false
       }

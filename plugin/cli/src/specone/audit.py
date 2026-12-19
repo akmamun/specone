@@ -307,6 +307,22 @@ def _upgrade_to(fixed: Sequence[str], version: str) -> str | None:
     return min(above)[1] if above else None
 
 
+def _upgrade_major(version: str, upgrade_to: str | None) -> bool | None:
+    """Tells whether `upgrade_to` is a major-version jump from `version`.
+
+    Major when the first release number differs, or both are 0 and the second
+    differs; a missing number counts as 0. None when there is no upgrade or a
+    version cannot be compared.
+    """
+    old = version_key(version)
+    new = None if upgrade_to is None else version_key(upgrade_to)
+    if old is None or new is None:
+        return None
+    a: tuple[int, ...] = (*old[0], 0)[:2]
+    b: tuple[int, ...] = (*new[0], 0)[:2]
+    return a[0] != b[0] or (a[0] == 0 and a[1] != b[1])
+
+
 def _severity(record: dict[str, Any]) -> dict[str, Any]:
     """Finds the severity level, its source and every raw vector."""
     vectors: list[str] = []
@@ -349,6 +365,7 @@ def advisory(record: dict[str, Any], query: Query) -> dict[str, Any]:
         if isinstance(c, str)
     ]
     summary = record.get("summary")
+    upgrade = _upgrade_to(fixed, query.version)
     return {
         "id": record_id,
         "aliases": sorted(a for a in _list(record.get("aliases")) if isinstance(a, str)),
@@ -359,7 +376,8 @@ def advisory(record: dict[str, Any], query: Query) -> dict[str, Any]:
         "severity": _severity(record),
         "cwe": cwe,
         "fixed": fixed,
-        "upgrade_to": _upgrade_to(fixed, query.version),
+        "upgrade_to": upgrade,
+        "upgrade_major": _upgrade_major(query.version, upgrade),
         "url": OSV_VULN_URL + urllib.parse.quote(record_id, safe=""),
     }
 
@@ -805,7 +823,8 @@ def packages(advisories: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
 
     `upgrade_to` is the lowest listed fixed version that fixes every advisory
     of the package: the highest of their own `upgrade_to` values, compared by
-    `version_key`; null when one advisory has none.
+    `version_key`; null when one advisory has none. `upgrade_major` comes
+    from the row's own `version` and `upgrade_to` (AUDIT-MAJOR-AC01).
 
     Args:
         advisories: The advisories.
@@ -830,6 +849,7 @@ def packages(advisories: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
                 "version": version,
                 "advisories": sorted(str(item["id"]) for item in items),
                 "upgrade_to": upgrade,
+                "upgrade_major": _upgrade_major(version, upgrade),
             }
         )
     return rows
@@ -892,6 +912,7 @@ def _text(data: dict[str, Any], direct_only: bool) -> str:
         lines.append(f"not checkable: {name} ({where}): {dep['reason']}")
     lines += [
         f"upgrade {p['name']} {p['version']} to {p['upgrade_to']} (fixes {len(p['advisories'])})"
+        + (" (major)" if p["upgrade_major"] else "")
         for p in data["packages"]
         if p["upgrade_to"] and len(p["advisories"]) > 1
     ]

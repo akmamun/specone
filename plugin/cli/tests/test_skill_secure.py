@@ -44,6 +44,7 @@ from tests.osv_records import LODASH_ID, MODERATE_ID, REQUESTS_PYSEC, FakeOsv
 from tests.support import run_cli
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import section
+from tests.test_skill_wording import copies as skill_copies
 
 CLI_DIR = Path(__file__).resolve().parents[1]
 REPO = CLI_DIR.parents[1]
@@ -1121,6 +1122,136 @@ class AcceptedSecureTextTest(unittest.TestCase):
         text = flat()
         self.assertIn("`packages[].upgrade_to`", text)
         self.assertIn("`test_command.action` is `kept`", text)
+
+
+# --- AUDIT-MAJOR-AC02: major upgrades asked on their own ----------------------------
+
+
+def copies() -> dict[str, str]:
+    """Reads both copies of the security skill, whitespace collapsed.
+
+    Returns:
+        Copy name to the normalized text: the plugin skill and its portable copy.
+    """
+    return {label: normalize(read(path)) for label, path in skill_copies("security").items()}
+
+
+def advisory_bullet(text: str) -> str:
+    """Returns the "Dependency advisory" bullet of one skill copy.
+
+    Args:
+        text: The normalized skill text.
+
+    Returns:
+        The text from `**Dependency advisory:**` up to the next bold bullet or step.
+    """
+    match = re.search(r"\*\*Dependency advisory:\*\*(.*?)(?= - \*\*| \d+\. \*\*|\Z)", text)
+    assert match is not None, "no Dependency advisory bullet"
+    return match.group(1)
+
+
+def major_questions(bullet: str) -> list[str]:
+    """Lists the quoted questions in a bullet that speak of a major version.
+
+    Args:
+        bullet: The Dependency advisory bullet.
+
+    Returns:
+        Each quoted text that holds the word "major".
+    """
+    return [q for q in re.findall(r'"([^"]*)"', bullet) if re.search(r"(?i)major", q)]
+
+
+class MajorUpgradeAC02Test(unittest.TestCase):
+    """AUDIT-MAJOR-AC02: the skill asks a major-version upgrade on its own."""
+
+    def test_AUDIT_MAJOR_AC02_reads_upgrade_major_from_cli(self) -> None:
+        # AUDIT-MAJOR-AC02: the flag comes from the CLI, the row's for a package
+        # question and the advisory's for one advisory; never worked out itself.
+        for name, text in copies().items():
+            bullet = advisory_bullet(text)
+            with self.subTest(copy=name):
+                self.assertIn("`packages[].upgrade_major`", bullet)
+                self.assertIn("`advisories[].upgrade_major`", bullet)
+                self.assertRegex(
+                    bullet,
+                    r"(?i)never (work|works|compare|compares|decide|decides|compute|"
+                    r"computes|guess|guesses|judge|judges)\b",
+                )
+
+    def test_AUDIT_MAJOR_AC02_own_message_after_other_upgrades(self) -> None:
+        # AUDIT-MAJOR-AC02: in its own message, after the other upgrade questions,
+        # never in a batch with another question.
+        for name, text in copies().items():
+            bullet = advisory_bullet(text)
+            with self.subTest(copy=name):
+                self.assertRegex(bullet, r"(?i)\b(its|their) own message")
+                self.assertRegex(
+                    bullet, r"(?i)after (all )?(the )?other (upgrade|package) questions"
+                )
+                self.assertRegex(bullet, r"(?i)never (in a batch|batched|in one batch)")
+
+    def test_AUDIT_MAJOR_AC02_question_warns_and_has_no_suggestion(self) -> None:
+        # AUDIT-MAJOR-AC02: the question says major-version upgrade that may break
+        # the project, points to release notes or changelog, and has no suggested answer.
+        for name, text in copies().items():
+            bullet = advisory_bullet(text)
+            questions = major_questions(bullet)
+            with self.subTest(copy=name):
+                self.assertTrue(questions, "no quoted major-upgrade question")
+                question = " ".join(questions)
+                self.assertRegex(question, r"(?i)major[- ]version upgrade")
+                self.assertRegex(question, r"(?i)may break")
+                self.assertRegex(question, r"(?i)release notes|changelog")
+                self.assertNotIn("Suggested", question)
+                self.assertRegex(
+                    bullet,
+                    r"(?i)no (`Suggested:`|suggested answer)|without (a )?"
+                    r"(`Suggested:`|suggested answer)",
+                )
+
+    def test_AUDIT_MAJOR_AC02_major_question_names_release_age_exception(self) -> None:
+        # AUDIT-MAJOR-AC02: the major-upgrade question still carries what the
+        # standard question says: it may skip the 14-day release-age rule only
+        # because it fixes <advisory ID>.
+        for name, text in copies().items():
+            question = " ".join(major_questions(advisory_bullet(text)))
+            with self.subTest(copy=name):
+                self.assertTrue(question, "no quoted major-upgrade question")
+                self.assertIn(
+                    "It may skip the 14-day release-age rule only because it fixes <advisory ID>.",
+                    question,
+                )
+
+    def test_AUDIT_MAJOR_AC02_false_or_null_asked_as_before(self) -> None:
+        # AUDIT-MAJOR-AC02: `upgrade_major` `false` or `null` keeps the batched
+        # question with `Suggested: yes`.
+        for name, text in copies().items():
+            bullet = advisory_bullet(text)
+            with self.subTest(copy=name):
+                self.assertRegex(bullet, r"`upgrade_major`[^.]{0,40}`false`[^.]{0,20}`null`")
+                self.assertIn("Upgrade <package> to <upgrade_to>?", bullet)
+                self.assertIn("Suggested: yes", bullet)
+                self.assertIn("up to 4 per message", bullet)
+
+    def test_AUDIT_MAJOR_AC02_major_stays_in_which_to_fix_suggestion(self) -> None:
+        # AUDIT-MAJOR-AC02: a major upgrade stays in the "Which should I fix?"
+        # suggested set (every advisory with an `upgrade_to`, majors not left out).
+        for name, text in copies().items():
+            match = re.search(r'"Which should I fix\? Suggested: ([^"]*)"', text)
+            with self.subTest(copy=name):
+                self.assertIsNotNone(match)
+                assert match is not None
+                self.assertIn("every advisory with an `upgrade_to`", match.group(1))
+                self.assertNotIn("upgrade_major", match.group(1))
+
+    def test_AUDIT_MAJOR_AC02_both_copies_same_text(self) -> None:
+        # AUDIT-MAJOR-AC02: the portable copy is the rendered plugin skill, and both
+        # carry the same major-upgrade bullet.
+        self.assertEqual(read(PORTABLE / "SKILL.md"), portable_skill_text("security"))
+        both = copies()
+        self.assertEqual(advisory_bullet(both["plugin"]), advisory_bullet(both["portable"]))
+        self.assertIn("upgrade_major", advisory_bullet(both["portable"]))
 
 
 if __name__ == "__main__":

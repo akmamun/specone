@@ -185,7 +185,15 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      version you picked. Ask one question per package, up to 4 per message
      (independent questions in one batch): "Upgrade <package> to
      <upgrade_to>? It may skip the 14-day release-age rule only because it
-     fixes <advisory ID>. Suggested: yes". After a yes only: Node, the
+     fixes <advisory ID>. Suggested: yes". Read the major flag from the CLI,
+     never work it out: `packages[].upgrade_major` for a package question,
+     `advisories[].upgrade_major` for one advisory. With `upgrade_major`
+     `false` or `null`, ask as above. With `true`, ask it in its own
+     message, after all other upgrade questions, never in a batch:
+     "Upgrade <package> to <upgrade_to>? It may skip the 14-day
+     release-age rule only because it fixes <advisory ID>. This is a
+     major-version upgrade that may break the project. Check its release
+     notes or changelog first." Give no suggested answer. After a yes only: Node, the
      detected manager's own command (`npm install <pkg>@<v>`,
      `pnpm add <pkg>@<v>`, `yarn add <pkg>@<v>`); Python, change the pin on
      the manifest line the CLI names (`advisories[].apps[].source`, `line`),
