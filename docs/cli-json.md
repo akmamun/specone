@@ -628,8 +628,9 @@ or `files` entry when one file is to blame.
   `[knowledge] mode` is not `common` or `apps`; `common` is used),
   `claude_settings_invalid` (`.claude/settings.json` is not a JSON object with
   a permissions list; left as is), `test_command_not_found` (an app's test
-  program is not on `PATH`), `launcher_absolute` (the launcher points outside
-  the project), `speckit_found` (a `.specify/` folder exists; run
+  program, after any leading `NAME=value` words, is not on `PATH`),
+  `launcher_absolute` (the launcher points outside the project),
+  `speckit_found` (a `.specify/` folder exists; run
   `specone adopt`), `tools_ignored` (git ignores a placed skill path),
   `skills_duplicated` (a tool also reads `.claude/skills/`),
   `plugin_provides_skills` (`.claude/settings.json` enables `specone@specone`,
