@@ -941,6 +941,71 @@ class AcceptedTraceTest(TraceCase):
         self.assertEqual(self.issues(payload, "unknown_ac"), [], payload)
         self.assertEqual(code, 0, payload)
 
+    def cancelled_and_draft(self) -> dict[str, str | bytes]:
+        """Builds a cancelled spec GONE and a draft spec DRAFTY, both with untested ACs.
+
+        A test file mentions GONE-AC01 only, so GONE-AC02 and both DRAFTY ACs are untested.
+
+        Returns:
+            The project files for `project`.
+        """
+        files: dict[str, str | bytes] = {}
+        for spec_id, state in (("GONE", "cancelled"), ("DRAFTY", "draft")):
+            files[spec_file(spec_id)] = spec_text(spec_id, [(1, "One"), (2, "Two")])
+            path, text = self.state(spec_id, state)
+            files[path] = text
+        files["tests/test_gone.py"] = f"# {ac_id('GONE', 1)}\n"
+        return files
+
+    def test_CLI_TRACE_AC06_plain_validate_cancelled_gets_no_warning(self) -> None:
+        # CLI-TRACE-AC06: plain `validate` (no --require-tests) gives the cancelled spec
+        # no untested_ac at all, not even a warning; the draft spec's untested ACs stay
+        # warnings there; the cancelled AC mention is still known.
+        root = self.project(self.cancelled_and_draft())
+        code, payload = self.run_json(root, "validate")
+        untested = self.issues(payload, "untested_ac")
+        self.assertEqual([i for i in untested if i["spec_id"] == "GONE"], [], payload)
+        self.assertEqual(
+            sorted((i["spec_id"], i["severity"]) for i in untested),
+            [("DRAFTY", "warning"), ("DRAFTY", "warning")],
+            payload,
+        )
+        self.assertEqual(self.issues(payload, "unknown_ac"), [], payload)
+        self.assertEqual(code, 0, payload)
+
+    def test_CLI_TRACE_AC06_from_state_cancelled_gets_no_issue(self) -> None:
+        # CLI-TRACE-AC06: `validate --require-tests --from-state implementing` gives the
+        # cancelled spec no untested_ac (neither error nor warning), so it never sets the
+        # exit code; the draft spec's untested ACs are still reported.
+        files = self.cancelled_and_draft()
+        root = self.project(files)
+        code, payload = self.run_json(
+            root, "validate", "--require-tests", "--from-state", "implementing"
+        )
+        untested = self.issues(payload, "untested_ac")
+        self.assertEqual([i for i in untested if i["spec_id"] == "GONE"], [], payload)
+        self.assertEqual(sorted(i["spec_id"] for i in untested), ["DRAFTY", "DRAFTY"], payload)
+        self.assertEqual(self.issues(payload, "unknown_ac"), [], payload)
+        only_cancelled = {k: v for k, v in files.items() if "drafty" not in k}
+        root = self.project(only_cancelled)
+        code, payload = self.run_json(
+            root, "validate", "--require-tests", "--from-state", "implementing"
+        )
+        self.assertEqual(self.issues(payload, "untested_ac"), [], payload)
+        self.assertEqual(self.issues(payload, "unknown_ac"), [], payload)
+        self.assertEqual(code, 0, payload)
+
+    def test_CLI_TRACE_AC06_cancelled_spec_id_gets_no_issue(self) -> None:
+        # CLI-TRACE-AC06: `validate GONE` and `validate --require-tests GONE` name only the
+        # cancelled spec: no untested_ac, no unknown_ac, exit 0.
+        root = self.project(self.cancelled_and_draft())
+        for args in (("validate", "GONE"), ("validate", "--require-tests", "GONE")):
+            with self.subTest(args=args):
+                code, payload = self.run_json(root, *args)
+                self.assertEqual(self.issues(payload, "untested_ac"), [], payload)
+                self.assertEqual(self.issues(payload, "unknown_ac"), [], payload)
+                self.assertEqual(code, 0, payload)
+
     def test_CLI_TRACE_AC03_from_state_needs_require_tests(self) -> None:
         # CLI-TRACE-AC03: --from-state alone is a usage error (exit 2).
         root = self.project({spec_file("LOGIN"): spec_text("LOGIN", [(1, "A")])})
