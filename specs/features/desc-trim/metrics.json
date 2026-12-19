@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "DESC-TRIM",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "Approve DESC-TRIM?",
+      "step": null,
+      "at": "2026-12-19T08:18:40Z"
+    }
+  ],
+  "summary": null
+}
