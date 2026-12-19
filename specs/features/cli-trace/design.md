@@ -75,9 +75,9 @@ In `_trace_check`, the `untested_ac` loop skips a spec whose state is `cancelled
 
 | File | Change | ACs |
 |---|---|---|
-| `plugin/cli/src/specone/trace.py` | New: discovery, mentions, command, validate checks; `_is_cancelled` skip (CLI-TRACE-AC06) | CLI-TRACE-AC01, CLI-TRACE-AC02, CLI-TRACE-AC03, CLI-TRACE-AC04 |
+| `plugin/cli/src/specone/trace.py` | New: discovery, mentions, command, validate checks; `_is_cancelled` skip (CLI-TRACE-AC06) | CLI-TRACE-AC01, CLI-TRACE-AC02, CLI-TRACE-AC03, CLI-TRACE-AC04, CLI-TRACE-AC06 |
 | `plugin/cli/src/specone/cli.py` | Add `trace.register` to `COMMANDS` | CLI-TRACE-AC03, CLI-TRACE-AC04 |
-| `plugin/cli/tests/test_trace.py` | New tests; AC06 test | CLI-TRACE-AC01, CLI-TRACE-AC02, CLI-TRACE-AC03, CLI-TRACE-AC04 |
+| `plugin/cli/tests/test_trace.py` | New tests; AC06 test | CLI-TRACE-AC01, CLI-TRACE-AC02, CLI-TRACE-AC03, CLI-TRACE-AC04, CLI-TRACE-AC06 |
 | `docs/schemas/trace-1.schema.json` | Already written by the architect; keep in sync | CLI-TRACE-AC04 |
 | `plugin/cli/tests/test_fast_status.py` | `SEQUENCE_MOVE` docstring names the new result | CLI-TRACE-AC06 |
 | `plugin/cli/tests/fixtures/fast_status/sequence.json` | Recapture steps 6-7 (validate reads after the cancel) | CLI-TRACE-AC06 |
@@ -133,6 +133,7 @@ None.
 
 - [x] 7.1 Write failing tests for CLI-TRACE-AC06: `test_CLI_TRACE_AC06_cancelled_spec_needs_no_tests` in `test_trace.py` (cancelled: no `untested_ac`, exit 0 alone; draft: still errors; no `unknown_ac`); recapture steps 6-7 of `fixtures/fast_status/sequence.json` and update the `SEQUENCE_MOVE` docstring (covers: CLI-TRACE-AC06; reuse: `run_json`/`issues` helpers as in the AC03 from-state test (plugin/cli/tests/test_trace.py:913), `capture_sequence` (plugin/cli/tests/test_fast_status.py:410))
 - [x] 7.2 Add `_is_cancelled` and skip cancelled specs in the `untested_ac` loop of `_trace_check` (covers: CLI-TRACE-AC06; reuse: state read as in `_from_state_reached` (plugin/cli/src/specone/trace.py:465), `CheckContext.state` (plugin/cli/src/specone/validate.py:171))
+- [ ] 7.3 Extend the CLI-TRACE-AC06 test to the widened When: plain `validate`, `--require-tests --from-state implementing` and `validate <cancelled ID>` give no `untested_ac` for the cancelled spec (covers: CLI-TRACE-AC06; reuse: `run_json`/`issues` helpers (plugin/cli/tests/test_trace.py:913))
 
 ## Risks
 

@@ -25,7 +25,7 @@ The core promise of specone is that every AC is covered by a test. Tracing finds
 
 - When tracing, the system shall find test files and record every AC ID they mention, with file and line.
 - When a test mentions an AC ID that no spec defines, the system shall report an error.
-- When an AC has no test, the system shall report a warning, or an error when `--require-tests` is given.
+- When an AC has no test, the system shall report a warning, or an error when `--require-tests` is given, except for a spec in state `cancelled`, which gets no `untested_ac` issue.
 - When tracing walks the project, the system shall never open files on the secret denylist (CLI-PROJECT-AC03).
 
 ## Acceptance criteria
@@ -63,8 +63,8 @@ The core promise of specone is that every AC is covered by a test. Tracing finds
 ### CLI-TRACE-AC06: Cancelled specs need no tests
 
 - **Given** a spec in state `cancelled` whose ACs no test mentions, and a spec in `draft` whose ACs no test mentions
-- **When** `specone validate --require-tests --json` runs with no spec IDs and no `--from-state`
-- **Then** the cancelled spec gets no `untested_ac` issue, so it never changes the exit code; the draft spec's untested ACs are still errors; and a test that mentions a cancelled spec's AC still counts as known (no `unknown_ac`)
+- **When** `specone validate --json` runs, with or without `--require-tests`, `--from-state` or spec IDs
+- **Then** the cancelled spec gets no `untested_ac` issue (neither error nor warning), so it never changes the exit code; the draft spec's untested ACs are still errors; and a test that mentions a cancelled spec's AC still counts as known (no `unknown_ac`)
 
 ## Constraints and non-goals
 
@@ -99,3 +99,4 @@ The core promise of specone is that every AC is covered by a test. Tracing finds
 - 2026-12-06: Done (full lane); change note changes/2026-12-06-cli-trace.md.
 - 2026-12-07: HARDENING-AC05 states AC01's "under the specs folder" exactly: a spec's own folder never counts; files under `specs_dir` never count when it is not the project root (no behavior change).
 - 2026-12-12: GO-STACK-AC03 adds the default pattern `**/*_test.go` and treats a leading `Test` as a word boundary (`TestCLI_CORE_AC03` reads as `CLI-CORE-AC03`); AC text unchanged.
+- 2026-12-19: Fixed by owner approval (fix: `validate --require-tests` reported `untested_ac` errors for cancelled specs): new AC06, a cancelled spec gets no `untested_ac` issue in any `validate` run; Requirements line names the exception.

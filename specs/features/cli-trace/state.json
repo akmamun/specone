@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
   "id": "CLI-TRACE",
-  "state": "implementing",
+  "state": "planned",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-19T00:39:06Z",
-    "hash": "fa841e5bec9feafb9a9e8f15121501578999d871b788b0c6a6e1b1ec7f6e9a9c",
+    "at": "2026-12-19T04:50:05Z",
+    "hash": "71a2b26905360fbcda2ec3d8aed23de96b46ab46e3209d24adc3411896706988",
     "ac_hashes": {
       "CLI-TRACE-AC01": "cd3807169c6f7554dffdb8d6a34524db0621a9497bbeb0b97b816d7eb6665e74",
       "CLI-TRACE-AC02": "e24263b5ee43e44149e4e7ec30fc127732bb297ef46d3e3a0792c2c94456835c",
       "CLI-TRACE-AC03": "e19c77762f50fec076ca17784676f7744ae047b91ba363a79a2ef04934b0a500",
       "CLI-TRACE-AC04": "042bcb5395217c982ee91b8d31f9e5edc87d5d8346b7d690d91e3cf1909b3750",
       "CLI-TRACE-AC05": "5587bb6d3f3e7df041b0ec9417863c19e7ab993ab31824d1b1841a42ea919133",
-      "CLI-TRACE-AC06": "bc6eaee26cb79e7f949a961af990900fc286b554673e77ddfa24f32b9b293652"
+      "CLI-TRACE-AC06": "75f3685a9871ec6039cb2010edfd933bf98ed04259a6e19a8706925d8f033463"
     },
     "test_hash": "771ff823b4e4e1414d7a81428370211ef184210d5767022f7a6e8f67491a3849",
     "test_field_hashes": {
@@ -330,11 +330,47 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-19T00:53:23Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "spec_review",
+      "at": "2026-12-19T04:49:46Z",
+      "by": "specone",
+      "note": "reopened",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-19T04:50:05Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-19T04:50:16Z",
+      "by": "specone",
+      "note": "plan revised: task 7.3",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "ed2ea6cc7b6bfca26f5e77cd7c4876d018b04cf8",
-    "at": "2026-12-06T15:30:09Z"
+    "commit": "bbe0e9bf053cfc87ebb3a9bceabd40be657e93f0",
+    "at": "2026-12-19T04:40:36Z"
   },
   "knowledge": {
     "at": "2026-12-06T15:38:05Z",
@@ -349,7 +385,8 @@
     "CLI-TRACE-AC02": "e24263b5ee43e44149e4e7ec30fc127732bb297ef46d3e3a0792c2c94456835c",
     "CLI-TRACE-AC03": "e19c77762f50fec076ca17784676f7744ae047b91ba363a79a2ef04934b0a500",
     "CLI-TRACE-AC04": "042bcb5395217c982ee91b8d31f9e5edc87d5d8346b7d690d91e3cf1909b3750",
-    "CLI-TRACE-AC05": "5587bb6d3f3e7df041b0ec9417863c19e7ab993ab31824d1b1841a42ea919133"
+    "CLI-TRACE-AC05": "5587bb6d3f3e7df041b0ec9417863c19e7ab993ab31824d1b1841a42ea919133",
+    "CLI-TRACE-AC06": "bc6eaee26cb79e7f949a961af990900fc286b554673e77ddfa24f32b9b293652"
   },
   "branch_base": "a6b04d27a9aea2fcaa2ada7ec51ecb241bee099d"
 }
