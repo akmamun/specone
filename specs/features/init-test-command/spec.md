@@ -1,11 +1,12 @@
 ---
 id: INIT-TEST-COMMAND
 title: init checks the real program of a test command
-status: draft
+status: active
 owner: akmamun
 app: cli
 code:
   - plugin/cli/src/specone/init.py
+  - docs/cli-json.md
 tests: []
 depends_on: []
 last_reviewed: 2026-12-19
@@ -45,3 +46,4 @@ last_reviewed: 2026-12-19
 ## History
 
 - 2026-12-19: Created (fix: `init` warned `test_command_not_found` for `PYTHONPATH=src python3 -m unittest`).
+- 2026-12-19: Done (quick lane); change note changes/2026-12-19-init-test-command.md.
