@@ -60,6 +60,12 @@ The core promise of specone is that every AC is covered by a test. Tracing finds
 - **When** `specone validate --require-tests` runs
 - **Then** the Python file gets the warning `test_syntax_error` with its file and the line of the error, found by parsing its text with `ast.parse` only (it is never imported, compiled to bytecode or run); the AC it mentions still counts as tested; the warning never changes the exit code; JavaScript and other files get no syntax check; and without `--require-tests` no syntax check runs
 
+### CLI-TRACE-AC06: Cancelled specs need no tests
+
+- **Given** a spec in state `cancelled` whose ACs no test mentions, and a spec in `draft` whose ACs no test mentions
+- **When** `specone validate --require-tests --json` runs with no spec IDs and no `--from-state`
+- **Then** the cancelled spec gets no `untested_ac` issue, so it never changes the exit code; the draft spec's untested ACs are still errors; and a test that mentions a cancelled spec's AC still counts as known (no `unknown_ac`)
+
 ## Constraints and non-goals
 
 - Matching is by pattern only: an AC ID mentioned in a test counts as that exact ID even when no spec defines its prefix, so `CLI_CORE_AC03` never counts as `CORE-AC03` (it becomes an `unknown_ac` error if CLI-CORE does not exist).
