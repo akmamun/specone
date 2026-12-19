@@ -1,0 +1,32 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "TEST-MEANING",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "testable: implementer rule duplicates the existing 'test looks wrong -> blocked' rule; fold it in",
+      "step": null,
+      "at": "2026-12-19T12:26:22Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: test-writer rule needs an exception for ACs that are about layout",
+      "step": null,
+      "at": "2026-12-19T12:26:22Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC names no exact phrases a test can assert",
+      "step": null,
+      "at": "2026-12-19T12:26:23Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: no Glossary",
+      "step": null,
+      "at": "2026-12-19T12:26:23Z"
+    }
+  ],
+  "summary": null
+}
