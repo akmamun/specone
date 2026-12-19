@@ -23,7 +23,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "66241fc22ad689743ef5733dad2b9718db3aa0bc",
+      "dirty": true,
+      "duration_s": 158.355,
+      "started_at": "2026-12-19T08:23:35Z",
+      "output_tail": "================================================================\nFAIL: test_CI_CACHE_AC01_permissions_contents_read (tests.test_ci_cache.CiCacheWorkflowTest.test_CI_CACHE_AC01_permissions_contents_read)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 223, in test_CI_CACHE_AC01_permissions_contents_read\n    text = warm_text(self)\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 189, in warm_text\n    case.fail(\".github/workflows/cache-warm.yml missing\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: .github/workflows/cache-warm.yml missing\n\n======================================================================\nFAIL: test_CI_CACHE_AC01_runs_no_tests_or_lint (tests.test_ci_cache.CiCacheWorkflowTest.test_CI_CACHE_AC01_runs_no_tests_or_lint)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 283, in test_CI_CACHE_AC01_runs_no_tests_or_lint\n    text = warm_text(self)\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 189, in warm_text\n    case.fail(\".github/workflows/cache-warm.yml missing\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: .github/workflows/cache-warm.yml missing\n\n======================================================================\nFAIL: test_CI_CACHE_AC01_runs_only_on_push_to_main_and_dispatch (tests.test_ci_cache.CiCacheWorkflowTest.test_CI_CACHE_AC01_runs_only_on_push_to_main_and_dispatch)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 205, in test_CI_CACHE_AC01_runs_only_on_push_to_main_and_dispatch\n    text = warm_text(self)\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 189, in warm_text\n    case.fail(\".github/workflows/cache-warm.yml missing\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: .github/workflows/cache-warm.yml missing\n\n======================================================================\nFAIL: test_CI_CACHE_AC01_runs_only_the_hashed_install (tests.test_ci_cache.CiCacheWorkflowTest.test_CI_CACHE_AC01_runs_only_the_hashed_install)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 268, in test_CI_CACHE_AC01_runs_only_the_hashed_install\n    job = warm_job(self)\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 194, in warm_job\n    text = warm_text(case)\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 189, in warm_text\n    case.fail(\".github/workflows/cache-warm.yml missing\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: .github/workflows/cache-warm.yml missing\n\n======================================================================\nFAIL: test_CI_CACHE_AC01_setup_python_same_pin_with_pip_cache (tests.test_ci_cache.CiCacheWorkflowTest.test_CI_CACHE_AC01_setup_python_same_pin_with_pip_cache)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 254, in test_CI_CACHE_AC01_setup_python_same_pin_with_pip_cache\n    job = warm_job(self)\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 194, in warm_job\n    text = warm_text(case)\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 189, in warm_text\n    case.fail(\".github/workflows/cache-warm.yml missing\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: .github/workflows/cache-warm.yml missing\n\n----------------------------------------------------------------------\nRan 10 tests in 0.120s\n\nFAILED (failures=8)\nFAILED: 1 of 115 modules failed (115 modules, 3475 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 8,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
