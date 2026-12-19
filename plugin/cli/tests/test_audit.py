@@ -2290,6 +2290,51 @@ class TransitiveFixAC01Test(AuditTestCase):
             {(name, "1.0.0"): set(direct) for name in chain},
         )
 
+    def test_AUDIT_TRANSITIVE_AC01_uv_extras_stay_with_their_workspace_member(self) -> None:
+        # AUDIT-TRANSITIVE-AC01 (Constraints): in a shared uv workspace lock,
+        # extras one member requests never add packages to another member's tree.
+        from specone.stack import locks
+
+        lock = "\n".join(
+            [
+                "version = 1",
+                "[[package]]",
+                'name = "api"',
+                'version = "0.1.0"',
+                'source = { editable = "api" }',
+                'dependencies = [{ name = "fastapi", extra = ["standard"] }]',
+                "[[package]]",
+                'name = "web"',
+                'version = "0.1.0"',
+                'source = { editable = "web" }',
+                'dependencies = [{ name = "fastapi" }]',
+                "[[package]]",
+                'name = "fastapi"',
+                'version = "0.110.0"',
+                'source = { registry = "https://pypi.org/simple" }',
+                'dependencies = [{ name = "starlette" }]',
+                "[package.optional-dependencies]",
+                'standard = [{ name = "uvicorn" }]',
+                "[[package]]",
+                'name = "starlette"',
+                'version = "0.36.0"',
+                'source = { registry = "https://pypi.org/simple" }',
+                "[[package]]",
+                'name = "uvicorn"',
+                'version = "0.27.0"',
+                'source = { registry = "https://pypi.org/simple" }',
+                "",
+            ]
+        )
+        web = locks.transitive_packages("uv.lock", lock, "web", {"fastapi"})
+        api = locks.transitive_packages("uv.lock", lock, "api", {"fastapi"})
+        assert web is not None and api is not None
+        self.assertEqual(web, {("starlette", "0.36.0"): {"fastapi"}})
+        self.assertEqual(
+            api,
+            {("starlette", "0.36.0"): {"fastapi"}, ("uvicorn", "0.27.0"): {"fastapi"}},
+        )
+
     def test_AUDIT_TRANSITIVE_AC01_uv_requested_extras_followed(self) -> None:
         # AUDIT-TRANSITIVE-AC01 (fix F3): a uv.lock extra the project requests
         # (`fastapi[standard]`) pulls in its optional dependencies (uvicorn,
