@@ -9,6 +9,60 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-19
+
+### Added
+
+- `specone audit` marks each advisory and package row with `upgrade_major`:
+  `true` when the fix needs a new major version (the first number changes,
+  or `0.x` to `0.y`), `null` when there is no fixed version. The text output
+  adds `(major)`. `/specone:security` asks about a major upgrade on its own,
+  with no suggested answer and a note to check the release notes first.
+- New [docs/security.md](docs/security.md): what the audit checks, what
+  `upgrade_major` means, and a hardened GitHub Actions recipe that runs the
+  audit on every pull request and uploads the SARIF report.
+- `specone audit` also checks transitive packages: with an npm v2/v3
+  `package-lock.json`, a `pnpm-lock.yaml` (v6 or later), a `yarn.lock` (v1
+  or berry), a `uv.lock`, a `poetry.lock` or a `pdm.lock`, every locked
+  registry package the app's direct dependencies pull in is sent to OSV.
+  Advisories and package rows get `transitive` and `via` (the direct
+  dependencies that pull it in); the text output adds `(via ...)`. A
+  `Pipfile.lock` is checked whole, with `via: []`. Only npm v1 locks, pnpm
+  below v6 and apps without a lockfile stay direct-only. A lockfile that
+  cannot be walked gives a `lock_tree_unreadable` warning.
+- Go: `// indirect` modules are marked transitive, and when the `go` tool is
+  installed, `go mod graph` runs offline (no proxy, VCS or toolchain
+  download, 30 s) to name their parents. Without it, one
+  `go_graph_unavailable` warning; the modules checked never change.
+- `/specone:security` fixes a vulnerable transitive package by upgrading a
+  parent (suggested) or pinning it with the package manager's override
+  (npm `overrides`, pnpm `overrides`, yarn `resolutions`, uv
+  `constraint-dependencies`, PDM `[tool.pdm.resolution.overrides]`, Poetry
+  `poetry add`, `pipenv install`, `go get`).
+
+### Changed
+
+- A small `cache-warm` workflow fills the pip cache on `main`, so pull
+  requests and merge-queue runs restore it. It runs no tests.
+- The test-writer agent checks facts, not layout: tests of text, config or
+  docs normalize whitespace, line breaks and quoting first. The implementer
+  returns `blocked` instead of reshaping a correct file to fit a test.
+- The 7 agent descriptions and the 5 internal-step skill descriptions are
+  one short line each, so every Claude Code session loads about 510 fewer
+  tokens.
+
+### Fixed
+
+- `specone validate` no longer reports `untested_ac` for a cancelled spec.
+- `specone init` no longer warns `test_command_not_found` for a test command
+  that starts with `NAME=value` settings, such as
+  `PYTHONPATH=src python3 -m unittest`; it checks the real program.
+- The CI recipe in `docs/security.md` skips the SARIF upload on pull
+  requests opened by Dependabot, whose token is read-only; the audit still
+  runs.
+- The test suite no longer fails at random with "Directory not empty" while
+  removing a temporary git project.
+
 ## [0.27.0] - 2026-12-18
 
 ### Changed
