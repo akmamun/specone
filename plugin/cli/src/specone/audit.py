@@ -19,6 +19,7 @@ import math
 import os
 import re
 import subprocess
+import threading
 import tomllib
 import urllib.parse
 from collections.abc import Callable, Iterator, Mapping, Sequence
@@ -106,6 +107,9 @@ GO_GRAPH_ENV = {
     "GOINSECURE": "",
 }
 GO_GRAPH_TIMEOUT = 30
+# The most `go mod graph` output read; more counts as unavailable (AUDIT-TRANSITIVE-AC07).
+GO_GRAPH_MAX_BYTES = 16 * 1024 * 1024
+GO_GRAPH_CHUNK = 64 * 1024
 # The longest error text a `lock_tree_unreadable` warning repeats.
 TREE_REASON_MAX = 200
 
@@ -238,27 +242,60 @@ def _requested_extras(root: Path, app: AppStack) -> dict[str, set[str]]:
 def _go_graph(folder: Path) -> str | None:
     """Runs `go mod graph` offline in a module folder; None when it cannot run.
 
-    Spec: AUDIT-TRANSITIVE-AC06. List arguments, no shell, `GO_GRAPH_ENV`
-    and a 30-second limit, so it never downloads modules or toolchains.
+    Spec: AUDIT-TRANSITIVE-AC06, AC07. List arguments, no shell,
+    `GO_GRAPH_ENV` and a 30-second limit, so it never downloads modules or
+    toolchains. The output is read in chunks: past `GO_GRAPH_MAX_BYTES` the
+    process is ended and no more is kept.
     """
     program = find_program("go")
     if program is None:
         return None
     try:
-        done = subprocess.run(  # noqa: S603 - fixed argv: the PATH `go` and `mod graph`
+        proc = subprocess.Popen(  # noqa: S603 - fixed argv: the PATH `go` and `mod graph`
             [program, "mod", "graph"],
             cwd=folder,
             env={**os.environ, **GO_GRAPH_ENV},
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
-            text=True,
-            timeout=GO_GRAPH_TIMEOUT,
-            check=False,
         )
-    except (OSError, subprocess.SubprocessError, UnicodeDecodeError):
+    except (OSError, ValueError):
         return None
-    return done.stdout if done.returncode == 0 else None
+    # A process the timer kills exits non-zero, so it counts as unavailable.
+    timer = threading.Timer(GO_GRAPH_TIMEOUT, proc.kill)
+    timer.start()
+    with proc:
+        try:
+            data = _read_capped(proc)
+            code = proc.wait()
+        except (OSError, ValueError, subprocess.SubprocessError):
+            data, code = None, -1
+        finally:
+            timer.cancel()
+            if proc.poll() is None:
+                proc.kill()
+    if data is None or code != 0:
+        return None
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+
+
+def _read_capped(proc: subprocess.Popen[bytes]) -> bytes | None:
+    """Reads a process's stdout up to `GO_GRAPH_MAX_BYTES`; None (and ends it) past that."""
+    stream = proc.stdout
+    if stream is None:
+        return None
+    parts: list[bytes] = []
+    size = 0
+    while chunk := stream.read(GO_GRAPH_CHUNK):
+        size += len(chunk)
+        if size > GO_GRAPH_MAX_BYTES:
+            proc.kill()
+            return None
+        parts.append(chunk)
+    return b"".join(parts)
 
 
 def _go_app_via(root: Path, app: AppStack) -> dict[Query, list[str]] | None:
