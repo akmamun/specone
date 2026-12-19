@@ -3,11 +3,13 @@
 Every test name carries the AC it covers. `specone.init` is loaded inside the
 tests (through `init_module`), so a missing function fails only the tests that
 need it. The apps are fakes with only the `name` and `commands.test` that
-`_command_warnings` reads; PATH is a temporary folder.
+`_command_warnings` reads, except one test that goes through `plan_init` with
+a detected fixture app; PATH is a temporary folder.
 """
 
 from __future__ import annotations
 
+import dataclasses
 import os
 import stat
 import unittest
@@ -15,6 +17,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+from tests.support import copy_fixture
 from tests.test_init import init_module, temp_dir
 
 PROGRAM = "specone-fake-runner"
@@ -77,6 +80,38 @@ class InitTestCommandTests(unittest.TestCase):
             self.assertIn(f"`{PROGRAM}` is not on PATH", message)
             self.assertNotIn("`PYTHONPATH=src` is not on PATH", message)
             self.assertNotIn("`FOO=1` is not on PATH", message)
+
+    def test_INIT_TEST_COMMAND_AC01_plan_init_skips_env_prefix(self) -> None:
+        # INIT-TEST-COMMAND-AC01: through `plan_init`, as `specone init` plans the setup.
+        init = init_module()
+        from specone.stack.detect import detect
+
+        command = f"PYTHONPATH=src FOO=1 {PROGRAM} -m unittest"
+        with temp_dir() as tmp:
+            root = copy_fixture("python-flask", tmp)
+            detection = detect(root)
+            self.assertTrue(detection.apps, "the fixture has an app")
+            apps = tuple(
+                dataclasses.replace(a, commands=dataclasses.replace(a.commands, test=command))
+                for a in detection.apps
+            )
+            detection = dataclasses.replace(detection, apps=apps)
+            bin_dir = tmp / "bin"
+            bin_dir.mkdir()
+
+            def found() -> list[dict[str, Any]]:
+                plan = init.plan_init(
+                    root, detection, "2001-02-03", cli_bin=tmp / "none", env={"PATH": str(bin_dir)}
+                )
+                return [w for w in plan.warnings if w.get("code") == NOT_FOUND]
+
+            missing = found()
+            self.assertEqual(len(missing), len(apps), "one warning per app for the missing program")
+            for warning in missing:
+                self.assertIn(f"`{PROGRAM}` is not on PATH", warning["message"])
+                self.assertNotIn("`PYTHONPATH=src` is not on PATH", warning["message"])
+            put_program(bin_dir, PROGRAM)
+            self.assertEqual(found(), [], "program after NAME=value words is on PATH")
 
     def test_INIT_TEST_COMMAND_AC01_only_env_words_no_warning(self) -> None:
         with temp_dir() as tmp:

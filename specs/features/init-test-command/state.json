@@ -101,7 +101,29 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-19T07:24:28Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-19T07:25:31Z",
+      "by": "specone",
+      "note": "review fixes ac01-tests-skip-plan-init",
+      "rework": true,
+      "forced": false
     }
   ],
-  "branch_base": "9113904fcff5ceb40bc26197f3c203d5dd7d4967"
+  "branch_base": "9113904fcff5ceb40bc26197f3c203d5dd7d4967",
+  "last_review": {
+    "commit": "a2652a75a136d5ac312e986c20a4e55f5b815d68",
+    "at": "2026-12-19T07:25:30Z"
+  }
 }
