@@ -1,7 +1,7 @@
 ---
 id: DESC-TRIM
 title: Shorter agent and internal-skill descriptions
-status: draft
+status: active
 owner: akmamun
 app: cli
 code:
@@ -74,3 +74,4 @@ Claude Code loads the description of every agent and skill into each session, so
 ## History
 
 - 2026-12-19: Created.
+- 2026-12-19: Done (full lane); change note changes/2026-12-19-desc-trim.md.
