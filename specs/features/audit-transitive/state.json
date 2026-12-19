@@ -1,16 +1,19 @@
 {
   "schema_version": 1,
   "id": "AUDIT-TRANSITIVE",
-  "state": "done",
+  "state": "planned",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-19T10:18:44Z",
-    "hash": "94b17ff78c57a7afe67217a60287367907b3a5c7b0a906e7fa594fe2db3d09eb",
+    "at": "2026-12-19T12:29:28Z",
+    "hash": "1b3052e41ddd77652f9e9963411071d02c980db41bb71d20567aead562a5ae0c",
     "ac_hashes": {
       "AUDIT-TRANSITIVE-AC01": "3220eb0f458e69f8dd5f0585b596e387801bebba514e00f2daa598588f9a077d",
-      "AUDIT-TRANSITIVE-AC02": "53ef8e50d3f9c65f21eb41c3021587801043bc8f65576db5b80917c4bbd992d5",
-      "AUDIT-TRANSITIVE-AC03": "8bf77f959632188a8d9df37ebaa1874f2045cab01667cf494a0aaec9e1b39019"
+      "AUDIT-TRANSITIVE-AC02": "fc5037e79a7b72773df470078ef4e4cc9733872d873281cae7e0418cf2928f7b",
+      "AUDIT-TRANSITIVE-AC03": "7ab920c9e71e794b5476ef6f9d33df78675ab4ae9dc7551e8cebb59daf0fbc80",
+      "AUDIT-TRANSITIVE-AC04": "660c71fd22ef7fb1ff30e775d307c8ae3942ad279cbc41e4ca2e07e55d27646e",
+      "AUDIT-TRANSITIVE-AC05": "02064a959a50567c3da873c1a164e97bdf60500b6f7a38aec71890fa5db475b0",
+      "AUDIT-TRANSITIVE-AC06": "4ad6aeae4b167ab5e8d902ba61058a39f4b0feb1c55b55571ae144618cc8fa95"
     },
     "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
     "test_field_hashes": {
@@ -246,9 +249,45 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-19T12:22:56Z",
+      "by": "specone",
+      "note": "owner 2026-12-19: extend to pnpm, yarn, pdm (parents), Pipfile.lock (flat) and Go (go mod graph) for v0.28.0",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-19T12:24:25Z",
+      "by": "specone",
+      "note": "extension ready for spec review",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-19T12:29:28Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-19T13:16:43Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
     }
   ],
-  "branch_base": "4374f529609ab3e94a20196006c57c8d418ba1e9",
+  "branch_base": "6d38f91f576cab5b8b94d233b01adf1a9bf2a361",
   "last_review": {
     "commit": "e99e4adfd111c02419978cd2e68059fff0e0ccba",
     "at": "2026-12-19T11:41:11Z"
@@ -260,5 +299,10 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 11
+  },
+  "previous_ac_hashes": {
+    "AUDIT-TRANSITIVE-AC01": "3220eb0f458e69f8dd5f0585b596e387801bebba514e00f2daa598588f9a077d",
+    "AUDIT-TRANSITIVE-AC02": "53ef8e50d3f9c65f21eb41c3021587801043bc8f65576db5b80917c4bbd992d5",
+    "AUDIT-TRANSITIVE-AC03": "8bf77f959632188a8d9df37ebaa1874f2045cab01667cf494a0aaec9e1b39019"
   }
 }

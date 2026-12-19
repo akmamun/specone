@@ -80,6 +80,78 @@
       "value": "readability: AC01 and AC03 Then clauses are single very long sentences; glossary misses lockfile, OSV, parent",
       "step": null,
       "at": "2026-12-19T10:16:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC02 direct-only line 'today's rule' untestable and hidden by Go indirect; npm v1 paired with Python",
+      "step": null,
+      "at": "2026-12-19T12:27:40Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC03 Pipfile choice installs as a new direct dependency but only Poetry is excepted",
+      "step": null,
+      "at": "2026-12-19T12:27:40Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: per-app reach Constraint conflicts with Pipfile.lock having no links",
+      "step": null,
+      "at": "2026-12-19T12:27:40Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: go mod graph needs GOWORK=off; GOFLAGS=-mod=mod is a no-op; go.mod must stay unchanged",
+      "step": null,
+      "at": "2026-12-19T12:27:41Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Go walk must follow path@version nodes; indirect module reached by no direct one undefined",
+      "step": null,
+      "at": "2026-12-19T12:27:41Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: when go runs and when go_graph_unavailable appears is unclear",
+      "step": null,
+      "at": "2026-12-19T12:27:41Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: pdm.lock dependencies are PEP 508 strings; extras entries",
+      "step": null,
+      "at": "2026-12-19T12:27:41Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: yarn berry patch:/exec: and pnpm v5 locks not covered",
+      "step": null,
+      "at": "2026-12-19T12:27:41Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: overrides only work in the workspace root manifest; pnpm-workspace.yaml overrides",
+      "step": null,
+      "at": "2026-12-19T12:27:41Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: AC03 And is one 120-word sentence; move override list to Constraints",
+      "step": null,
+      "at": "2026-12-19T12:27:42Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Purpose and Glossary not updated for the new lockfiles and Go",
+      "step": null,
+      "at": "2026-12-19T12:27:42Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: GO-AUDIT says no Go toolchain needed; not in depends_on; tool must stay optional",
+      "step": null,
+      "at": "2026-12-19T12:27:42Z"
     }
   ],
   "summary": {
