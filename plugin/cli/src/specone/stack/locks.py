@@ -781,22 +781,35 @@ def _pdm_tree(text: str, direct: set[str], extras: Mapping[str, set[str]]) -> Lo
     for index, item in enumerate(items):
         by_name.setdefault(pep503(item["name"]), []).append(index)
 
-    def matches(name: str, wanted: set[str]) -> list[str]:
-        return [
-            str(i)
-            for i in by_name.get(name, [])
-            if not _pdm_extras(items[i]) or _pdm_extras(items[i]) & wanted
-        ]
+    entry_extras = [_pdm_extras(item) for item in items]
+    cache: dict[tuple[str, frozenset[str]], list[str]] = {}
+
+    def matches(name: str, wanted: frozenset[str]) -> list[str]:
+        # Each (name, extras) pair is matched once, so repeated dependency
+        # strings cost no extra scans (AUDIT-TRANSITIVE review F25).
+        if (name, wanted) not in cache:
+            cache[name, wanted] = [
+                str(i)
+                for i in by_name.get(name, [])
+                if not entry_extras[i] or entry_extras[i] & wanted
+            ]
+        return cache[name, wanted]
 
     def children(node: str) -> list[str]:
         deps = items[int(node)].get("dependencies")
+        pairs: dict[tuple[str, frozenset[str]], None] = {}
+        for dep in (
+            dict.fromkeys(d for d in deps if isinstance(d, str)) if isinstance(deps, list) else ()
+        ):
+            parsed = parse_requirement_extras(dep)
+            if parsed:
+                pairs[parsed[0], frozenset(parsed[2])] = None
         found: dict[str, None] = {}
-        for dep in deps if isinstance(deps, list) else []:
-            parsed = parse_requirement_extras(dep) if isinstance(dep, str) else None
-            found.update(dict.fromkeys(matches(parsed[0], set(parsed[2])) if parsed else []))
+        for name, wanted in pairs:
+            found.update(dict.fromkeys(matches(name, wanted)))
         return list(found)
 
-    starts = {d: matches(pep503(d), set(extras.get(pep503(d), ()))) for d in direct}
+    starts = {d: matches(pep503(d), frozenset(extras.get(pep503(d), ()))) for d in direct}
     return _walk(starts, children, lambda node: _pdm_key(items[int(node)]))
 
 

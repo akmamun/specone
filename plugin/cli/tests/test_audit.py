@@ -3607,7 +3607,12 @@ class TransitiveReviewFixesTest(AuditTestCase):
             code, out, err = self.cli(write(tmp, files), "--json", fake=fake)
         self.assertEqual(code, 0, err)
         payload = json.loads(out)
-        self.assertTrue(set(PDM_TRANSITIVE) <= sent_keys(fake))
+        # With no readable extras, only the `httpx[socks]` entry's socksio is
+        # out of reach; every other locked package is still sent.
+        extras_only = {("PyPI", "socksio", "1.0.0")}
+        sent = sent_keys(fake)
+        self.assertTrue(set(PDM_TRANSITIVE) - extras_only <= sent)
+        self.assertFalse(extras_only & sent)
         codes = [w.get("code") for w in payload["warnings"]]
         self.assertNotIn("lock_tree_unreadable", codes)
 

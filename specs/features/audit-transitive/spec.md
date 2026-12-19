@@ -110,6 +110,7 @@ last_reviewed: 2026-12-19
 - Source: item 2 of `docs/proposals/2026-12-14-security-package-updates.md`.
 - PDM: `pdm.lock` does not record which extras an app asks for, so the requested extras of a direct dependency (`httpx[socks]`) come from that app's own `pyproject.toml`.
 - Go: a `go mod graph` output over `LOCK_TREE_MAX_EDGES` edges counts as a graph that cannot be listed: one `go_graph_unavailable` warning and `via: []`.
+- Go hardening: besides the four settings above, `go mod graph` also runs with `GOENV=off`, `GOVCS=*:off` and empty `GOPRIVATE`, `GONOPROXY`, `GONOSUMDB` and `GOINSECURE`, and its error output is discarded, so no user Go setting can make it fetch. A `lock_tree_unreadable` reason is cut to 200 characters. A `pyproject.toml` that cannot be read requests no extras; the `pdm.lock` tree is still walked.
 
 ## Glossary
 

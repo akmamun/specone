@@ -211,18 +211,23 @@ def _requested_extras(root: Path, app: AppStack) -> dict[str, set[str]]:
     `[project]` dependencies, optional dependencies, `[dependency-groups]`
     and `[tool.pdm.dev-dependencies]` are read.
 
-    Raises:
-        ValueError: When the file is not TOML or a value has the wrong type.
+    A pyproject.toml that cannot be read, or has a value of the wrong type,
+    requests no extras, so the lockfile's own tree is still walked
+    (review F23).
     """
     path = root / app.path / "pyproject.toml"
     if not path.is_file():
         return {}
-    text = read_text(path)
-    _runtimes, declared = read_pyproject(text)
-    header = "tool.pdm.dev-dependencies"
-    pdm = as_table(as_table(tomllib.loads(text).get("tool"), "[tool]").get("pdm"), "[tool.pdm]")
-    for group, items in as_table(pdm.get("dev-dependencies"), f"[{header}]").items():
-        declared += pep508_items(items, group, [], header, "pyproject.toml")
+    try:
+        text = read_text(path)
+        _runtimes, declared = read_pyproject(text)
+        header = "tool.pdm.dev-dependencies"
+        tool = as_table(tomllib.loads(text).get("tool"), "[tool]")
+        pdm = as_table(tool.get("pdm"), "[tool.pdm]")
+        for group, items in as_table(pdm.get("dev-dependencies"), f"[{header}]").items():
+            declared += pep508_items(items, group, [], header, "pyproject.toml")
+    except (OSError, ValueError):
+        return {}
     requested: dict[str, set[str]] = {}
     for dep in declared:
         if dep.extras:
