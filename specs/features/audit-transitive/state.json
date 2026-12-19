@@ -1,19 +1,20 @@
 {
   "schema_version": 1,
   "id": "AUDIT-TRANSITIVE",
-  "state": "done",
-  "lane": "full",
+  "state": "approved",
+  "lane": "quick",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-19T12:29:28Z",
-    "hash": "1b3052e41ddd77652f9e9963411071d02c980db41bb71d20567aead562a5ae0c",
+    "at": "2026-12-19T17:39:32Z",
+    "hash": "1b6b2763fb47e1e31d451d66f28d1aa8cb468880298f14c42e699bdda2b673f4",
     "ac_hashes": {
       "AUDIT-TRANSITIVE-AC01": "3220eb0f458e69f8dd5f0585b596e387801bebba514e00f2daa598588f9a077d",
       "AUDIT-TRANSITIVE-AC02": "fc5037e79a7b72773df470078ef4e4cc9733872d873281cae7e0418cf2928f7b",
       "AUDIT-TRANSITIVE-AC03": "7ab920c9e71e794b5476ef6f9d33df78675ab4ae9dc7551e8cebb59daf0fbc80",
       "AUDIT-TRANSITIVE-AC04": "660c71fd22ef7fb1ff30e775d307c8ae3942ad279cbc41e4ca2e07e55d27646e",
       "AUDIT-TRANSITIVE-AC05": "02064a959a50567c3da873c1a164e97bdf60500b6f7a38aec71890fa5db475b0",
-      "AUDIT-TRANSITIVE-AC06": "4ad6aeae4b167ab5e8d902ba61058a39f4b0feb1c55b55571ae144618cc8fa95"
+      "AUDIT-TRANSITIVE-AC06": "4ad6aeae4b167ab5e8d902ba61058a39f4b0feb1c55b55571ae144618cc8fa95",
+      "AUDIT-TRANSITIVE-AC07": "62561b3a41e25449534a4b936848e850a627c8dd3a4bac91c0b1db4ff07fe35b"
     },
     "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
     "test_field_hashes": {
@@ -469,9 +470,45 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-19T17:39:06Z",
+      "by": "specone",
+      "note": "fix: F21 go mod graph output read whole before its limit",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "draft",
+      "at": "2026-12-19T17:39:13Z",
+      "by": "specone",
+      "note": "lane quick",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-19T17:39:21Z",
+      "by": "specone",
+      "note": "fix: AC ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-19T17:39:32Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
     }
   ],
-  "branch_base": "6d38f91f576cab5b8b94d233b01adf1a9bf2a361",
+  "branch_base": "f0135e0cc89a5a0ccb22f327910a6f6f9e725512",
   "last_review": {
     "commit": "68e4d28469bfe5ce48fd789c82a4d933d20fa28e",
     "at": "2026-12-19T15:47:29Z"
@@ -486,7 +523,10 @@
   },
   "previous_ac_hashes": {
     "AUDIT-TRANSITIVE-AC01": "3220eb0f458e69f8dd5f0585b596e387801bebba514e00f2daa598588f9a077d",
-    "AUDIT-TRANSITIVE-AC02": "53ef8e50d3f9c65f21eb41c3021587801043bc8f65576db5b80917c4bbd992d5",
-    "AUDIT-TRANSITIVE-AC03": "8bf77f959632188a8d9df37ebaa1874f2045cab01667cf494a0aaec9e1b39019"
+    "AUDIT-TRANSITIVE-AC02": "fc5037e79a7b72773df470078ef4e4cc9733872d873281cae7e0418cf2928f7b",
+    "AUDIT-TRANSITIVE-AC03": "7ab920c9e71e794b5476ef6f9d33df78675ab4ae9dc7551e8cebb59daf0fbc80",
+    "AUDIT-TRANSITIVE-AC04": "660c71fd22ef7fb1ff30e775d307c8ae3942ad279cbc41e4ca2e07e55d27646e",
+    "AUDIT-TRANSITIVE-AC05": "02064a959a50567c3da873c1a164e97bdf60500b6f7a38aec71890fa5db475b0",
+    "AUDIT-TRANSITIVE-AC06": "4ad6aeae4b167ab5e8d902ba61058a39f4b0feb1c55b55571ae144618cc8fa95"
   }
 }

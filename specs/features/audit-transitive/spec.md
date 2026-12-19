@@ -90,6 +90,13 @@ last_reviewed: 2026-12-19
 - **And** each `// indirect` module's `via` lists the sorted direct module paths D whose node `D@<go.mod version>` reaches, by following `go mod graph` edges node by node (`path@version`), a node with that module's path; an indirect module that no direct node reaches keeps `via: []` with no warning
 - **And** `go.mod` and `go.sum` are byte-identical after the audit
 
+### AUDIT-TRANSITIVE-AC07: The Go graph output is read with a byte limit
+
+- **Given** a Go app with a checked `// indirect` module whose `go mod graph` prints more than 16 MiB, or more than `LOCK_TREE_MAX_EDGES` lines
+- **When** `specone audit --json` runs
+- **Then** specone stops reading at that limit, ends the `go` process, and keeps no more than the limit in memory
+- **And** the app gets one `go_graph_unavailable` warning, its indirect modules keep `via: []`, and the Go modules checked are unchanged
+
 ## Constraints and non-goals
 
 - Owner decisions 2026-12-19: npm `package-lock.json` v2/v3 and Python `uv.lock` / `poetry.lock` first; then (owner, 2026-12-19, extension for v0.28.0) `pnpm-lock.yaml`, `yarn.lock`, `pdm.lock` with parents, `Pipfile.lock` without parents, and Go parents from `go mod graph`. Only npm v1 locks and apps without a lockfile stay direct-only. The skill names the parent and the override; no registry lookups to compute a parent version.
