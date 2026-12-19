@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INIT-TEST-COMMAND",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -151,11 +151,21 @@
       "note": "review fixes ac01-tests-skip-plan-init",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-19T07:33:18Z",
+      "by": "specone",
+      "note": "review fix ac01-tests-skip-plan-init, test only, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "9113904fcff5ceb40bc26197f3c203d5dd7d4967",
   "last_review": {
-    "commit": "a2652a75a136d5ac312e986c20a4e55f5b815d68",
-    "at": "2026-12-19T07:25:30Z"
+    "commit": "7a3d14027bae880a594f48d5d1f695096aaa593f",
+    "at": "2026-12-19T07:33:26Z"
   }
 }
