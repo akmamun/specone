@@ -1388,6 +1388,12 @@ class SecurityDocAC03Test(unittest.TestCase):
             "package-lock.json",
             "uv.lock",
             "poetry.lock",
+            # AUDIT-MAJOR-AC03 (reworded 2026-12-19): each lockfile whose
+            # dependencies the audit reads is named on the page.
+            "pnpm-lock.yaml",
+            "yarn.lock",
+            "pdm.lock",
+            "Pipfile.lock",
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, text)
