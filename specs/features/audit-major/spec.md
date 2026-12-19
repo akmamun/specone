@@ -1,7 +1,7 @@
 ---
 id: AUDIT-MAJOR
 title: Flag major-version security upgrades
-status: draft
+status: active
 owner: akmamun
 app: cli
 code:
@@ -93,3 +93,4 @@ last_reviewed: 2026-12-19
 - 2026-12-19: AC03 reworded for AUDIT-TRANSITIVE (what the audit checks), with AC04 in the same reopen (owner).
 - 2026-12-19: Done (quick lane, fix); change note changes/2026-12-19-audit-major-dependabot.md.
 - 2026-12-19: AC03 reworded again for the extended AUDIT-TRANSITIVE lockfile list (owner).
+- 2026-12-19: Done (quick lane); change note changes/2026-12-19-audit-major-lockfiles.md.
