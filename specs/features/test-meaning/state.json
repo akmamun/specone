@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "TEST-MEANING",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -110,7 +110,20 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-19T12:54:39Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
-  "branch_base": "6d38f91f576cab5b8b94d233b01adf1a9bf2a361"
+  "branch_base": "6d38f91f576cab5b8b94d233b01adf1a9bf2a361",
+  "last_review": {
+    "commit": "412d157a3514326cd02bb5937211bd2cca764f1b",
+    "at": "2026-12-19T12:54:38Z"
+  }
 }
