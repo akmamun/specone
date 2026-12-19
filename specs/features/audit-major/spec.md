@@ -1,7 +1,7 @@
 ---
 id: AUDIT-MAJOR
 title: Flag major-version security upgrades
-status: active
+status: draft
 owner: akmamun
 app: cli
 code:
@@ -52,7 +52,7 @@ last_reviewed: 2026-12-19
 
 - **Given** the docs
 - **When** a reader opens `docs/security.md`
-- **Then** it says what `specone audit` checks against OSV (for npm and Python, every locked package with an npm v2/v3 `package-lock.json`, `uv.lock` or `poetry.lock`, else direct dependencies only; for Go, every `go.mod` `require` line) and what `upgrade_major` means; it gives a GitHub Actions recipe that installs specone pinned to a release tag, runs `specone audit --sarif <path> --input -` with an empty findings list (`[]`) on stdin on each pull request, and uploads the SARIF report with the permission the upload needs; it says the job does not fail when advisories are found (the audit exits 0; results show in the Security tab) and fails when OSV cannot be reached (exit 1); `docs/README.md` links the page
+- **Then** it says what `specone audit` checks against OSV (for npm and Python, every locked package with a lockfile whose dependencies the audit reads, each named on the page, starting with an npm v2 or v3 `package-lock.json`; with any other lockfile, or none, only the direct dependencies; for Go, every `go.mod` `require` line) and what `upgrade_major` means; it gives a GitHub Actions recipe that installs specone pinned to a release tag, runs `specone audit --sarif <path> --input -` with an empty findings list (`[]`) on stdin on each pull request, and uploads the SARIF report with the permission the upload needs; it says the job does not fail when advisories are found (the audit exits 0; results show in the Security tab) and fails when OSV cannot be reached (exit 1); `docs/README.md` links the page
 
 ### AUDIT-MAJOR-AC04: The recipe skips the upload on Dependabot pull requests
 
@@ -92,3 +92,4 @@ last_reviewed: 2026-12-19
 - 2026-12-19: Reopened (fix): AC04, the recipe skips the SARIF upload on Dependabot pull requests (owner).
 - 2026-12-19: AC03 reworded for AUDIT-TRANSITIVE (what the audit checks), with AC04 in the same reopen (owner).
 - 2026-12-19: Done (quick lane, fix); change note changes/2026-12-19-audit-major-dependabot.md.
+- 2026-12-19: AC03 reworded again for the extended AUDIT-TRANSITIVE lockfile list (owner).
