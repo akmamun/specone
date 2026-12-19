@@ -1,0 +1,70 @@
+# Security checks
+
+`specone audit` checks your dependencies for known vulnerabilities. The
+`/specone:security` skill runs it for you; this page also shows how to run
+it on every pull request in CI.
+
+## What the audit checks
+
+- **Python and npm:** the direct dependencies that your manifests name
+  (not the packages they pull in), at their resolved versions.
+- **Go:** every `require` line in `go.mod`, direct and `// indirect`.
+- Each version is checked against OSV (osv.dev), a free public database
+  of known vulnerabilities. This is the only network call in specone.
+
+Each advisory has `upgrade_to`, the lowest version that fixes it (null when
+there is none). `upgrade_major` says whether that upgrade is a major
+version jump from the installed version:
+
+- `true`: the first version number changes (`1.4.2` to `2.0.0`), or both
+  versions start with `0` and the second number changes (`0.4.2` to
+  `0.5.0`). A major upgrade may break your project, so check the
+  package's release notes or changelog first.
+- `false`: a smaller upgrade (`1.4.2` to `1.4.3`).
+- `null`: no `upgrade_to`, or the versions cannot be compared.
+
+Each `packages[]` row has its own `upgrade_major` for its `upgrade_to`.
+The text output adds `(major)` to each such upgrade line. The JSON
+fields are in [CLI JSON output](cli-json.md#speconeaudit1).
+
+## Run it on every pull request
+
+Add this file as `.github/workflows/specone-audit.yml`. Replace `<tag>`
+with a specone release tag, for example the one in
+[Install details](install.md).
+
+```yaml
+name: specone-audit
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.12"}
+      - run: pip install "git+https://github.com/visieai/specone.git@<tag>#subdirectory=plugin/cli"
+      - run: echo '[]' | specone audit --sarif specone-audit.sarif --input -
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: specone-audit.sarif
+          category: specone-audit
+```
+
+- `[]` on stdin is an empty list of code findings, so the report holds
+  only dependency advisories.
+- `security-events: write` is the permission the SARIF upload needs.
+- Third-party actions are pinned to a full commit SHA; keep it that way.
+
+## When the job fails
+
+- The job does not fail when advisories are found: the audit exits 0 and
+  the results show in the Security tab of your repository.
+- The job fails when OSV cannot be reached: the audit exits 1, and no
+  report is uploaded.

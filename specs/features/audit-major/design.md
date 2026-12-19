@@ -49,15 +49,15 @@ None.
 ### Phase 1: CLI
 
 - [x] 1.1 Write failing tests in `test_audit.py`: the seven AC01 cases, the Constraints cases (`1`→`2.0`, `0`→`0.1`, `0.0.1`→`0.0.2`, unparsable), the two-advisory row, schema check, `(major)` text line; add the key to the exact row at `test_audit.py:1154` (covers: AUDIT-MAJOR-AC01; reuse: `AuditTestCase` (plugin/cli/tests/test_audit.py:114), `check`/`load_schema` (plugin/cli/tests/test_audit.py:40))
-- [ ] 1.2 Add `_upgrade_major`; set the field in `advisory()` (audit.py:362) and `packages()` (audit.py:832); add `(major)` in `_text` (audit.py:894) (covers: AUDIT-MAJOR-AC01; reuse: `version_key` (plugin/cli/src/specone/audit.py:158))
-- [ ] 1.3 Add `upgrade_major` to both objects in `audit-1.schema.json` and describe it in `docs/cli-json.md` (covers: AUDIT-MAJOR-AC01; reuse: `upgrade_to` entries (docs/schemas/audit-1.schema.json:119, :313))
+- [x] 1.2 Add `_upgrade_major`; set the field in `advisory()` (audit.py:362) and `packages()` (audit.py:832); add `(major)` in `_text` (audit.py:894) (covers: AUDIT-MAJOR-AC01; reuse: `version_key` (plugin/cli/src/specone/audit.py:158))
+- [x] 1.3 Add `upgrade_major` to both objects in `audit-1.schema.json` and describe it in `docs/cli-json.md` (covers: AUDIT-MAJOR-AC01; reuse: `upgrade_to` entries (docs/schemas/audit-1.schema.json:119, :313))
 
 ### Phase 2: Skill
 
 - [x] 2.1 Write failing tests in `test_skill_secure.py` for the AC02 wording in both copies, and add `advisories[].upgrade_major` to `test_skill_contract.py:220` (covers: AUDIT-MAJOR-AC02; reuse: `flat` (plugin/cli/tests/test_skill_secure.py:101), `PORTABLE` (plugin/cli/tests/test_skill_secure.py:50))
-- [ ] 2.2 Edit the Dependency advisory bullet (plugin/skills/security/SKILL.md:184): major upgrades asked last, each in its own message, warning plus release notes, no suggested answer, flag read from the CLI; leave step 5 as is; run `make skills` (covers: AUDIT-MAJOR-AC02; reuse: `make skills` (Makefile:85))
+- [x] 2.2 Edit the Dependency advisory bullet (plugin/skills/security/SKILL.md:184): major upgrades asked last, each in its own message, warning plus release notes, no suggested answer, flag read from the CLI; leave step 5 as is; run `make skills` (covers: AUDIT-MAJOR-AC02; reuse: `make skills` (Makefile:85))
 
 ### Phase 3: Docs
 
 - [x] 3.1 Write a failing test in `test_audit.py` that reads `docs/security.md` and `docs/README.md` for each AC03 statement (covers: AUDIT-MAJOR-AC03; reuse: doc-reading tests (plugin/cli/tests/test_cli_core.py:31))
-- [ ] 3.2 Write `docs/security.md` and link it in `docs/README.md` (covers: AUDIT-MAJOR-AC03; reuse: CI recipe style (docs/install.md:188), permission block (review/README.md:53))
+- [x] 3.2 Write `docs/security.md` and link it in `docs/README.md` (covers: AUDIT-MAJOR-AC03; reuse: CI recipe style (docs/install.md:188), permission block (review/README.md:53))

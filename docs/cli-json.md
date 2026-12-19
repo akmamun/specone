@@ -389,10 +389,12 @@ skipped: no format, a symlink, over 1 MB or not UTF-8).
     "apps": [{"app": "web", "source": "web/package.json", "line": 1}],
     "severity": {"level": "high", "source": "database", "vectors": []},
     "cwe": ["CWE-1321"], "fixed": ["4.17.21"], "upgrade_to": "4.17.21",
+    "upgrade_major": false,
     "url": "https://osv.dev/vulnerability/GHSA-aaaa-bbbb-cccc"
   }],
   "packages": [{"name": "lodash", "ecosystem": "npm", "version": "4.17.20",
-                "advisories": ["GHSA-aaaa-bbbb-cccc"], "upgrade_to": "4.17.21"}],
+                "advisories": ["GHSA-aaaa-bbbb-cccc"], "upgrade_to": "4.17.21",
+                "upgrade_major": false}],
   "not_checkable": [{"app": "api", "name": "fastapi", "ecosystem": "python",
                      "constraint": ">=0.110", "source": "api/requirements.txt",
                      "line": 2, "reason": "no resolved version"}],
@@ -410,7 +412,8 @@ reason `not a registry version`, and URL user info and known token formats
 in its `constraint` are masked. At most 50 result pages per query; an
 endless or repeated page token is an unexpected answer (exit 1). The text
 output ends with one line naming what was sent to api.osv.dev. With advisories it also prints one line per package with more than one
-advisory and an `upgrade_to`, and the line "checked direct
+advisory and an `upgrade_to` (ending in `(major)` when its `upgrade_major`
+is true), and the line "checked direct
 dependencies only" (only the direct dependencies that stack detection
 lists are checked), unless a Go `// indirect` module was queried. Withdrawn records are dropped; two IDs that name each other in
 `aliases` are listed once (one with a severity, then a `GHSA-` ID, then the
@@ -419,11 +422,16 @@ database rating (`MODERATE` is `medium`), else a CVSS 3.x base score
 computed by the CLI, else `unknown`. `fixed` lists the fix versions of the
 package's `ECOSYSTEM`/`SEMVER` ranges; `upgrade_to` is the lowest fix above
 the installed version, or null when there is none or the versions cannot
-be compared. `packages` has one row per package version
+be compared. `upgrade_major` says whether `upgrade_to` is a major-version
+jump from `version`: true when the first version number differs, or both
+start with `0` and the second differs (`0.4.x` to `0.5.0`; `0.0.x` to `0.0.y`
+is not); a missing number counts as 0; null when `upgrade_to` is null or
+the versions cannot be compared. `packages` has one row per package version
 with advisories: `name`, `ecosystem`, `version`, `advisories` (IDs) and
 `upgrade_to`, the lowest listed fixed version that fixes all of them (the
 highest of their own `upgrade_to`, by the CLI's version order), or null
-when one of them has none. Advisories are sorted by severity, package and ID; exit 0
+when one of them has none, and `upgrade_major`, worked out the same way from
+the row's own `version` and `upgrade_to`. Advisories are sorted by severity, package and ID; exit 0
 whether or not there are any. `warnings` are the stack detection warnings.
 
 With `--sarif PATH --input FILE` (`-` reads stdin), the input is

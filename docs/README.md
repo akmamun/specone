@@ -14,6 +14,8 @@
 - [Spec format](spec-format.md): the open spec format, version 1, with its
   [JSON Schema](schemas/spec-format-1.schema.json) and the commit format
 - [What semver covers](contract.md): the public contract
+- [Security checks](security.md): what `specone audit` checks and how to
+  run it on every pull request
 - [Troubleshooting](troubleshooting.md): common setup problems and fixes
 - [CLI JSON output](cli-json.md) and the [JSON schemas](schemas/): for
   scripts and CI that read `specone --json`
