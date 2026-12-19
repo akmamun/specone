@@ -18,6 +18,7 @@ import json
 import math
 import os
 import re
+import subprocess
 import urllib.parse
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
@@ -31,11 +32,11 @@ from specone.command import Result, SpeconeError, Subparsers, UsageError, add_co
 from specone.findings import FieldError
 from specone.metrics import METRICS_FILE
 from specone.project import Project
-from specone.secrets import is_secret, mask_secret_values
+from specone.secrets import find_program, is_secret, mask_secret_values
 from specone.spec import SARIF_NAME
 from specone.stack.detect import apps_from_config, detect
 from specone.stack.files import ReadError, pep503, read_text, root_rel
-from specone.stack.locks import LockTree, transitive_packages
+from specone.stack.locks import LockTree, go_graph_via, pyproject_extras, transitive_packages
 from specone.stack.model import AppStack, Dependency, Detection
 from specone.stack.node import app_in_lock_folder
 from specone.state import STATE_FILE, write_json_atomic
@@ -78,7 +79,18 @@ PRE_RANK: dict[str, int] = {"a": 0, "alpha": 0, "b": 1, "beta": 1}
 Fetch = Callable[[str, str, object], object]
 # (app name, `node` or `python`) -> (root-relative lockfile, its tree) (AUDIT-TRANSITIVE-AC01)
 Trees = dict[tuple[str, str], tuple[str, LockTree]]
-TREE_LOCKS = ("package-lock.json", "uv.lock", "poetry.lock")
+TREE_LOCKS = (
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "uv.lock",
+    "poetry.lock",
+    "pdm.lock",
+    "Pipfile.lock",
+)
+# `go mod graph` runs offline, with no workspace and no toolchain switch (AUDIT-TRANSITIVE-AC06).
+GO_GRAPH_ENV = {"GOPROXY": "off", "GOWORK": "off", "GOFLAGS": "", "GOTOOLCHAIN": "local"}
+GO_GRAPH_TIMEOUT = 30
 
 
 class OsvError(Exception):
@@ -117,9 +129,9 @@ def _masked(value: object) -> object:
 
 
 def _trees(root: Path, detection: Detection) -> tuple[Trees, list[dict[str, Any]]]:
-    """Reads the dependency tree of each app's npm v2/v3, uv or Poetry lockfile.
+    """Reads the dependency tree of each app's lockfile in `TREE_LOCKS`.
 
-    Spec: AUDIT-TRANSITIVE-AC01, AC02. The lockfile is the one the app's
+    Spec: AUDIT-TRANSITIVE-AC01, AC02, AC04, AC05. The lockfile is the one the app's
     direct versions came from. Another lockfile gives no tree. A supported
     lockfile whose tree cannot be read, parsed or walked (or needs more than
     `LOCK_TREE_MAX_EDGES` edges) gives no tree and a `lock_tree_unreadable`
@@ -155,6 +167,8 @@ def _trees(root: Path, detection: Detection) -> tuple[Trees, list[dict[str, Any]
                     read_text(root / lock),
                     app_in_lock_folder(app.path, lock),
                     {d.name for d in deps},
+                    resolved={d.name: d.resolved for d in deps if d.resolved},
+                    extras=_requested_extras(root, app) if name == "pdm.lock" else None,
                 )
             except (ReadError, ValueError, TypeError, RecursionError) as err:
                 reason = str(_masked(str(err).splitlines()[0] if str(err) else type(err).__name__))
@@ -170,6 +184,90 @@ def _trees(root: Path, detection: Detection) -> tuple[Trees, list[dict[str, Any]
             if tree is not None:
                 trees[(app.name, ecosystem)] = (lock, tree)
     return trees, warnings
+
+
+def _requested_extras(root: Path, app: AppStack) -> dict[str, set[str]]:
+    """Gives the extras the app's `pyproject.toml` requests (`{}` without one)."""
+    path = root / app.path / "pyproject.toml"
+    return pyproject_extras(read_text(path)) if path.is_file() else {}
+
+
+def _go_graph(folder: Path) -> str | None:
+    """Runs `go mod graph` offline in a module folder; None when it cannot run.
+
+    Spec: AUDIT-TRANSITIVE-AC06. List arguments, no shell, `GO_GRAPH_ENV`
+    and a 30-second limit, so it never downloads modules or toolchains.
+    """
+    program = find_program("go")
+    if program is None:
+        return None
+    try:
+        done = subprocess.run(  # noqa: S603 - fixed argv: the PATH `go` and `mod graph`
+            [program, "mod", "graph"],
+            cwd=folder,
+            env={**os.environ, **GO_GRAPH_ENV},
+            capture_output=True,
+            stdin=subprocess.DEVNULL,
+            text=True,
+            timeout=GO_GRAPH_TIMEOUT,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError, UnicodeDecodeError):
+        return None
+    return done.stdout if done.returncode == 0 else None
+
+
+def _go_app_via(root: Path, app: AppStack) -> dict[Query, list[str]] | None:
+    """Names the parents of one Go app's checked `// indirect` modules.
+
+    Returns:
+        `{}` when the app checks no `// indirect` module (no `go` run), else
+        each indirect module's query mapped to its parents, or None when the
+        graph is unavailable (missing tool, failure, timeout, too many edges).
+    """
+    go_deps = [
+        (dep, q) for dep in app.dependencies if dep.ecosystem == "go" and (q := _dep_query(dep))
+    ]
+    indirect = {q.name: q for dep, q in go_deps if dep.group == "indirect"}
+    if not indirect:
+        return {}
+    direct = {q.name: q.version for dep, q in go_deps if dep.group != "indirect"}
+    source = next(dep.source for dep, _q in go_deps if dep.group == "indirect")
+    text = _go_graph((root / app.path / source).parent)
+    try:
+        via = go_graph_via(text, direct, set(indirect)) if text is not None else None
+    except ValueError:
+        return None
+    return None if via is None else {indirect[m]: names for m, names in via.items()}
+
+
+def _go_parents(
+    root: Path, detection: Detection
+) -> tuple[dict[Query, list[str]], list[dict[str, Any]]]:
+    """Gives the Go `// indirect` parents and one `go_graph_unavailable` warning per app.
+
+    Spec: AUDIT-TRANSITIVE-AC02, AC06.
+    """
+    parents: dict[Query, list[str]] = {}
+    warnings: list[dict[str, Any]] = []
+    for app in detection.apps:
+        via = _go_app_via(root, app)
+        if via is None:
+            go_mod = next(d.source for d in app.dependencies if d.ecosystem == "go")
+            warnings.append(
+                {
+                    "code": "go_graph_unavailable",
+                    "app": app.name,
+                    "files": [go_mod if app.path == "." else f"{app.path}/{go_mod}"],
+                    "message": f"{app.name}: `go mod graph` could not list the module graph; "
+                    "the parents of // indirect modules are not named",
+                }
+            )
+            continue
+        for query, names in via.items():
+            parents.setdefault(query, [])
+            parents[query] = sorted({*parents[query], *names})
+    return parents, warnings
 
 
 def _dep_query(dep: Dependency) -> Query | None:
@@ -199,17 +297,20 @@ def _tree_queries(app: AppStack, trees: Trees) -> Iterator[tuple[Query, str, set
                 yield query, lock, parents
 
 
-def transitive_marks(detection: Detection, trees: Trees) -> dict[Query, dict[str, Any]]:
-    """Gives each query its `transitive` and `via` fields (AUDIT-TRANSITIVE-AC01, AC02).
+def transitive_marks(
+    detection: Detection, trees: Trees, go_via: Mapping[Query, list[str]] | None = None
+) -> dict[Query, dict[str, Any]]:
+    """Gives each query its `transitive` and `via` fields (AUDIT-TRANSITIVE-AC01, AC02, AC06).
 
     A version is `transitive: false` when any app has it as its own
     dependency; else `via` is the sorted union of every app's parents. A Go
-    `// indirect` module is `transitive: true` with `via: []` (go.mod names
-    no parent).
+    `// indirect` module is `transitive: true` with the parents `go mod
+    graph` names (`[]` without them).
 
     Args:
         detection: The stack detection result.
         trees: The lockfile trees from `_trees`.
+        go_via: The Go `// indirect` parents from `_go_parents`.
 
     Returns:
         `{"transitive": bool, "via": [names]}` per query.
@@ -222,7 +323,7 @@ def transitive_marks(detection: Detection, trees: Trees) -> dict[Query, dict[str
             if query is None:
                 continue
             if dep.ecosystem == "go" and dep.group == "indirect":
-                via.setdefault(query, set())
+                via.setdefault(query, set()).update((go_via or {}).get(query, ()))
             else:
                 direct.add(query)
         for query, _lock, parents in _tree_queries(app, trees):
@@ -1125,7 +1226,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     detection = detect(project.root, refs)
     trees, tree_warnings = _trees(project.root, detection)
     queries, not_checkable = collect(detection, trees)
-    marks = transitive_marks(detection, trees)
+    go_via, go_warnings = _go_parents(project.root, detection)
+    marks = transitive_marks(detection, trees, go_via)
     try:
         found = lookup(list(queries))
     except OsvError as err:
@@ -1158,6 +1260,12 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             "waived": sum(1 for r in results if "suppressions" in r),
         }
     data = _payload(
-        len(queries), advisories, not_checkable, detection, (), report_info, tree_warnings
+        len(queries),
+        advisories,
+        not_checkable,
+        detection,
+        (),
+        report_info,
+        [*tree_warnings, *go_warnings],
     )
     return Result(SCHEMA, data, 0, _text(data, _direct_only(detection, trees)))

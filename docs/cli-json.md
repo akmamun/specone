@@ -436,27 +436,40 @@ when one of them has none, and `upgrade_major`, worked out the same way from
 the row's own `version` and `upgrade_to`.
 
 Transitive packages (AUDIT-TRANSITIVE): when an app's versions come from an
-npm v2/v3 `package-lock.json`, a `uv.lock` or a `poetry.lock`, every locked
-registry package its direct dependencies pull in is queried too (`checked`
-counts them). The tree comes from the lockfile's own dependency lists; the
-project, workspace members, non-registry entries (git, path, URL, link)
-and entries no direct dependency reaches are never sent, and are not listed
-in `not_checkable`. Each advisory and `packages` row has `transitive`
+npm v2/v3 `package-lock.json`, a `pnpm-lock.yaml` v6 or later, a
+`yarn.lock` (v1 or berry), a `uv.lock`, a `poetry.lock` or a `pdm.lock`,
+every locked registry package its direct dependencies pull in is queried
+too (`checked` counts them). The tree comes from the lockfile's own
+dependency lists; the project, workspace members, non-registry entries
+(git, path, URL, link, `file:`, `workspace:`) and entries no direct
+dependency reaches are never sent, and are not listed in `not_checkable`.
+A `Pipfile.lock` records no dependency links: every registry entry of its
+`default` and `develop` sections that the `Pipfile` does not name is
+queried with `via: []`. Each advisory and `packages` row has `transitive`
 (`true` for such a package or a Go `// indirect` module) and `via` (the
 sorted names of the direct dependencies whose locked tree contains it; `[]`
-for a direct dependency or a Go module). A version that is direct in any
-app is `transitive: false`. A transitive package's `apps[].source` is the
+for a direct dependency). A version that is direct in any app is
+`transitive: false`. A transitive package's `apps[].source` is the
 lockfile and `apps[].line` is null. The text output adds `(via <names>)` to
-its advisory line. Other lockfiles (pnpm, yarn, `pdm.lock`,
-`Pipfile.lock`, npm v1) and no lockfile keep the direct-only check.
-Advisories are sorted by severity, package and ID; exit 0
+its advisory line when `via` is not empty. An npm v1 lock, a pnpm
+`lockfileVersion` below 6 and no lockfile keep the direct-only check. For
+a Go app with a checked `// indirect` module, `go mod graph` runs once in
+its module folder (no shell, `GOPROXY=off`, `GOWORK=off`, `GOFLAGS=`,
+`GOTOOLCHAIN=local`, 30 seconds); an `// indirect` module's `via` is the
+sorted direct modules whose `path@<go.mod version>` node reaches it by
+graph edges (`[]` when none does). The modules queried stay the go.mod
+`require` lines. Advisories are sorted by severity, package and ID; exit 0
 whether or not there are any. `warnings` are the stack detection warnings,
 then one `lock_tree_unreadable` warning (files: the lockfile; message
-`<lockfile>: <reason>; checked direct dependencies only`) per npm v2/v3,
-uv or Poetry lockfile whose tree cannot be read or walked, or needs more
-than 200,000 dependency edges; that app keeps the direct-only check. In a
-`uv.lock`, an extra (`extra = [...]`) is followed only where a dependency
-asks for it.
+`<lockfile>: <reason>; checked direct dependencies only`) per lockfile
+above whose tree cannot be read or walked, or needs more than 200,000
+dependency edges; that app keeps the direct-only check. Then one
+`go_graph_unavailable` warning (app: the Go app; files: its `go.mod`) per Go
+app whose graph cannot be listed (no `go` tool, a non-zero exit, the time
+limit, or more than 200,000 edges); its `// indirect` modules keep
+`via: []`. In a `uv.lock`, an extra (`extra = [...]`) is followed only where
+a dependency asks for it; in a `pdm.lock`, a requested extra `[x]` also
+follows the entry locked with `x` in its `extras`.
 
 With `--sarif PATH --input FILE` (`-` reads stdin), the input is
 `{"findings": [...], "waivers": [{"id", "by", "reason"}]}` (a bare list is
