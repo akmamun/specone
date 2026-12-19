@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "id": "TEST-CLEANUP",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-19T12:29:30Z",
+    "hash": "5cdde7ad298e2c7a4e066ca8de27cfc40e7ce5ca3faf4a485896afe744c7c500",
+    "ac_hashes": {
+      "TEST-CLEANUP-AC01": "5cdde7ad298e2c7a4e066ca8de27cfc40e7ce5ca3faf4a485896afe744c7c500"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "54836b324195f5db375578824fc671a936e2b9b9",
+      "dirty": true,
+      "duration_s": 176.419,
+      "started_at": "2026-12-19T12:30:21Z",
+      "output_tail": "_text(encoding=\"utf-8\")\\n        parts = re.split(r\"(?m)^  (\\\\w+):\\\\n\", text.split(\"\\\\njobs:\\\\n\", 1)[1])\\n        jobs = dict(zip(parts[1::2], parts[2::2], strict=True))\\n        self.assertEqual(set(jobs), {\"preflight\", \"check\", \"mass\", \"publish\"})\\n        for name, job in jobs.items():\\n            with self.subTest(job=name):\\n                self.assertIn(\"actions/checkout@\", job)\\n                self.assertIn(\"persist-credentials: false\", job)\\n                self.assertIn(\"ref: ${{ github.sha }}\", job)\\n                self.assertIn(\"actions/setup-python@\", job)\\n                self.assertNotRegex(job, r\"(?m)^    (if|continue-on-error):\")\\n                self.assertNotIn(\"continue-on-error: true\", job)\\n                if name != \"publish\":\\n                    self.assertNotIn(\"contents: write\", job)\\n                    self.assertNotIn(\"github.token\", job)\\n        gate = jobs[\"preflight\"]\\n        self.assertIn(\"fetch-depth: 0\", gate)\\n        self.assertEqual(yaml_shape(gate)[\"steps\"], [\"Tag is on main\", \"Tag matches the version\"])\\n        self.assertIn(\\'scripts/dist.py check-main --tag \"$TAG\"\\', gate)\\n        self.assertLess(gate.index(\"actions/setup-python@\"), gate.index(\"scripts/dist.py\"))\\n        self.assertIn(\"./specone --version\", gate)\\n        for name, command in ((\"check\", \"make check BIN=\"), (\"mass\", \"make mass PY=python\")):\\n            job = jobs[name]\\n            self.assertEqual(re.findall(r\"(?m)^    needs: (.+)$\", job), [\"preflight\"])\\n            self.assertIn(\"run: \" + command + \"\\\\n\", job)\\n        publish = jobs[\"publish\"]\\n        self.assertIn(\"needs: [check, mass]\", publish)\\n        self.assertIn(\"contents: write\", publish)\\n        self.assertIn(\"fetch-depth: 0\", publish)\\n        steps = (\"make dist PY=python\", \"push origin dist\", \"gh release create\")\\n        order = [publish.index(command) for command in steps]\\n        self.assertEqual(order, sorted(order))\\n\\n    def test_RELEASE_GUARD_AC03_release_rules_say_to_tag_main(self) -> None:\\n        # RELEASE-GUARD-AC03: the release rules (from \"How changes are made\" through the\\n        # release bullets) say to tag the merge commit on main, that the workflow refuses\\n        # other tags, and that the owner can add a `v*` tag rule and `dist` protection.\\n        text = (REPO / \"CONTRIBUTING.md\").read_text(encoding=\"utf-8\")\\n        rules = section(text, \"## How changes are made\", \"## Security\")\\n        checks = {\\n            \"tag the merge commit on main\": r\"(?i)merge commit on `?main`?\",\\n            \"workflow refuses a tag not on main\": r\"(?i)refuses[^.]*tag[^.]*not on `?main`?\",\\n            \"v* tag rule\": r\"(?i)tag rule[^.]*`v\\\\*`|`v\\\\*`[^.]*tag rule\",\\n            \"dist branch protection\": (\\n                r\"(?i)branch protection[^.]*`dist`|`dist`[^.]*branch protection\"\\n            ),\\n        }\\n        for what, pattern in checks.items():\\n            with self.subTest(rule=what):\\n                self.assertIsNotNone(re.search(pattern, rules), f\"CONTRIBUTING.md: {what}\")\\n\\n\\nif __name__ == \"__main__\":\\n    unittest.main()\\n'\n\n======================================================================\nFAIL: test_TEST_CLEANUP_AC01_second_failure_names_folder_and_files (tests.test_test_cleanup.RmtreeForceAC01Test.test_TEST_CLEANUP_AC01_second_failure_names_folder_and_files)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_cleanup.py\", line 79, in test_TEST_CLEANUP_AC01_second_failure_names_folder_and_files\n    self.assertIn(\"a.txt\", message)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 'a.txt' not found in \"[Errno 66] Directory not empty: '/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpe8ldltos'\"\n\n----------------------------------------------------------------------\nRan 6 tests in 0.035s\n\nFAILED (failures=6, errors=1)\nFAILED: 1 of 117 modules failed (117 modules, 3534 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f15c6d4a196f421980a58fe5e12a00cad5f2106c",
+      "dirty": false,
+      "duration_s": 173.939,
+      "started_at": "2026-12-19T12:34:25Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 117 modules, 3534 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3fff151c4c78bf8981c903e72536ff9f0515e1fe",
+      "dirty": false,
+      "duration_s": 160.236,
+      "started_at": "2026-12-19T12:39:25Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 117 modules, 3534 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8a627c60a8134f8e8c53ffecda4ba18267273866",
+      "dirty": false,
+      "duration_s": 224.061,
+      "started_at": "2026-12-19T12:42:14Z",
+      "output_tail": "   95%   118, 162, 168\nsrc/specone_review/run.py                     425     12    108      8    95%   187, 199, 487, 560->572, 629, 707->705, 996-1001, 1065, 1170\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   227      1     70      1    99%   158\n---------------------------------------------------------------------------------------\nTOTAL                                        4903    193   1302    108    95%\n\n15 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 7 warning(s) in 123 spec(s)\n",
+      "move_index": 9,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-19T12:23:57Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-19T12:24:24Z",
+      "by": "specone",
+      "note": "ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-19T12:29:30Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-19T12:29:56Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-19T12:29:57Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-19T12:37:20Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-19T12:38:32Z",
+      "by": "specone",
+      "note": "review fixes F1-F3",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-19T12:42:06Z",
+      "by": "specone",
+      "note": "review fixes F1-F3, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-19T12:42:14Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-19T12:46:21Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "branch_base": "6d38f91f576cab5b8b94d233b01adf1a9bf2a361",
+  "last_review": {
+    "commit": "60ff681929be3b1f66072e7e2ce9094e5c5a5932",
+    "at": "2026-12-19T12:42:13Z"
+  },
+  "knowledge": {
+    "at": "2026-12-19T12:46:20Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "test-only change; the helpers document themselves and conventions already cover test helpers",
+    "move_index": 9
+  }
+}

@@ -6,11 +6,16 @@ it on every pull request in CI.
 
 ## What the audit checks
 
-- **Python and npm:** every locked package, with an npm v2 or v3
-  `package-lock.json`, a `uv.lock` or a `poetry.lock`; with any other
-  lockfile, or none, only the direct dependencies that your manifests
-  name, at their resolved versions.
+- **Python and npm:** every locked package, with one of these lockfiles:
+  an npm v2 or v3 `package-lock.json`, a `pnpm-lock.yaml` (v6 or later),
+  a `yarn.lock`, a `uv.lock`, a `poetry.lock`, a `pdm.lock` or a
+  `Pipfile.lock`. Each package pulled in by another one names the direct
+  dependencies that pull it in (`via`), except with `Pipfile.lock`, which
+  records no links. With any other lockfile, or none, only the direct
+  dependencies that your manifests name, at their resolved versions.
 - **Go:** every `require` line in `go.mod`, direct and `// indirect`.
+  When the `go` tool is installed, the audit runs `go mod graph` offline
+  to name the direct modules that pull in each `// indirect` one.
 - Each version is checked against OSV (osv.dev), a free public database
   of known vulnerabilities. This is the only network call in specone.
 - The package names and versions sent to OSV include those in your

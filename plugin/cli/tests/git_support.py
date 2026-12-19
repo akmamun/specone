@@ -40,11 +40,19 @@ def git_env(extra: Mapping[str, str] | None = None) -> dict[str, str]:
             "GIT_COMMITTER_EMAIL": "test@example.invalid",
             "GIT_CONFIG_GLOBAL": os.devnull,
             "GIT_CONFIG_NOSYSTEM": "1",
-            "GIT_CONFIG_COUNT": "2",
+            # TEST-CLEANUP-AC01: no background gc, maintenance or file-system
+            # monitor writing into a temp `.git` while a test removes it.
+            "GIT_CONFIG_COUNT": "5",
             "GIT_CONFIG_KEY_0": "protocol.file.allow",
             "GIT_CONFIG_VALUE_0": "always",
             "GIT_CONFIG_KEY_1": "init.defaultBranch",
             "GIT_CONFIG_VALUE_1": "main",
+            "GIT_CONFIG_KEY_2": "gc.auto",
+            "GIT_CONFIG_VALUE_2": "0",
+            "GIT_CONFIG_KEY_3": "maintenance.auto",
+            "GIT_CONFIG_VALUE_3": "false",
+            "GIT_CONFIG_KEY_4": "core.fsmonitor",
+            "GIT_CONFIG_VALUE_4": "false",
         }
     )
     env.update(extra or {})

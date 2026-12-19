@@ -1379,7 +1379,7 @@ class SecurityDocAC03Test(unittest.TestCase):
         # v2/v3 package-lock.json, uv.lock or poetry.lock, else direct
         # dependencies only; every go.mod require line for Go; against OSV;
         # what upgrade_major means.
-        text = self.doc()
+        text = re.sub(r"\s+", " ", self.doc())  # facts, not layout
         for needle in (
             "specone audit",
             "direct dependencies",
@@ -1389,6 +1389,12 @@ class SecurityDocAC03Test(unittest.TestCase):
             "package-lock.json",
             "uv.lock",
             "poetry.lock",
+            # AUDIT-MAJOR-AC03 (reworded 2026-12-19): each lockfile whose
+            # dependencies the audit reads is named on the page.
+            "pnpm-lock.yaml",
+            "yarn.lock",
+            "pdm.lock",
+            "Pipfile.lock",
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, text)

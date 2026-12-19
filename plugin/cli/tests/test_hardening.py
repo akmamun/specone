@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from tests.flow_support import json_out, spec_md, spec_rel, write_state
+from tests.git_support import git_env
 from tests.support import POSIX_ONLY, PY, make_project
 
 SPEC = "DEMO"
@@ -106,7 +107,7 @@ class HandoffBaseTest(HardeningCase):
     def test_CLI_CONTEXT_AC04_option_like_commit_is_ignored(self) -> None:
         root = self.project()
         for args in (("init", "-q"), ("add", "-A")):
-            subprocess.run(["git", *args], cwd=root, check=True)
+            subprocess.run(["git", *args], cwd=root, check=True, env=git_env())
         run = {
             "phase": "green",
             "command": "true",
