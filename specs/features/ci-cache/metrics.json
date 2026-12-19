@@ -8,6 +8,12 @@
       "value": "Approve CI-CACHE?",
       "step": null,
       "at": "2026-12-19T08:16:47Z"
+    },
+    {
+      "kind": "question",
+      "value": "CI-CACHE-AC02 can only be observed after merge. Change it to a pre-merge check (the warm job and ci.yml use the same setup-python inputs, so the cache keys match), and record the real cache hit after merge as a note, not an AC? Suggested: yes",
+      "step": null,
+      "at": "2026-12-19T08:20:35Z"
     }
   ],
   "summary": null

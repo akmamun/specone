@@ -34,17 +34,18 @@ CI-FAST turned on the pip cache, but CI no longer runs on `main`, so every cache
 - **When** it is read
 - **Then** it runs only on push to `main` and on manual dispatch; it has `permissions: contents: read`; it has one job with a matrix of exactly the Python setups `ci.yml` caches (`ubuntu-latest` with 3.11 and 3.15, `macos-latest` and `windows-latest` with 3.11); each entry checks out with `persist-credentials: false`, runs the same SHA-pinned `actions/setup-python` with `cache: pip` and `cache-dependency-path: requirements-dev.txt`, and runs only `python -m pip install --require-hashes -r requirements-dev.txt`; it runs no tests and `ci.yml` is unchanged
 
-### CI-CACHE-AC02: Cache reuse is shown on a pull request
+### CI-CACHE-AC02: The warm job saves the keys CI restores
 
-- **Given** this change merged and the warm workflow run once on `main`
-- **When** the next pull request's `check` and `os-tests` jobs run
-- **Then** their setup-python step logs a pip cache hit, recorded with job times in the change note
+- **Given** `.github/workflows/cache-warm.yml` and `.github/workflows/ci.yml`
+- **When** each `actions/setup-python` step with `cache: pip` is compared
+- **Then** for every runner OS and Python version that a `ci.yml` job caches there is one warm entry with the same `runs-on`, `python-version`, `cache` and `cache-dependency-path`, and the warm job has no entry that `ci.yml` does not cache, so the cache keys the warm job saves are the ones CI restores
 
 ## Constraints and non-goals
 
 - Owner decision 2026-12-19: this replaces the part of CI-FAST-AC03 that meant "no workflow runs on push to main" for cache warming only; `ci.yml` itself keeps `on:` with only `pull_request` and `merge_group`.
 - The warm job runs no tests, lint or builds, so it is not a duplicate CI run; each entry takes about a minute.
-- The matrix must change whenever `ci.yml` caches another Python setup; the AC01 test compares the two files.
+- The matrix must change whenever `ci.yml` caches another Python setup; the AC02 test compares the two files.
+- After the merge, the first pull request's `check` and `os-tests` logs are checked for a pip cache hit and the result is noted in `docs/PROGRESS.md` (owner decision 2026-12-19; not an AC, because it can only be seen after the merge).
 - No new dependency and no new action: the same pinned `actions/checkout` and `actions/setup-python` as `ci.yml`.
 
 ## Glossary
@@ -56,3 +57,4 @@ CI-FAST turned on the pip cache, but CI no longer runs on `main`, so every cache
 ## History
 
 - 2026-12-19: Created.
+- 2026-12-19: AC02 changed from a post-merge cache hit to a pre-merge key check (owner).
