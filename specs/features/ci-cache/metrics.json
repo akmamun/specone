@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "CI-CACHE",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "Approve CI-CACHE?",
+      "step": null,
+      "at": "2026-12-19T08:16:47Z"
+    }
+  ],
+  "summary": null
+}
