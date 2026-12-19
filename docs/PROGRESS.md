@@ -22,6 +22,10 @@ read it only when you need the reason behind an old choice.
 - **Owner decisions 2026-12-18/19:** one release per batch; no v0.26.3 and
   no v0.27.1 (both batches shipped in the next minor). Published tags are
   never deleted (pinned installs and `skill-releases.json` need them).
+- **Owner decision 2026-12-20 (one-time exception):** v0.28.0 was deleted
+  and re-tagged to include the AUDIT-TRANSITIVE F21 fix (#132, AC07: the
+  `go mod graph` output read with a 16 MiB / line limit). The rule above
+  still holds for every other release.
 - **Phase:** the stable 0.x line.
 - **v0.28.0 contents:** CLI-TRACE-AC06 (#118: cancelled specs get no
   `untested_ac`; open minor F7 is settled by the spec change, the owner may
@@ -37,9 +41,8 @@ read it only when you need the reason behind an old choice.
   (#127, #131: transitive packages from npm v2/v3, pnpm v6+, yarn, uv,
   Poetry and PDM lockfiles with `transitive`/`via`, `Pipfile.lock` flat,
   Go parents from an offline `go mod graph` with a `go_graph_unavailable`
-  warning; parent upgrade or override per package manager in
-  `/specone:security`; open nit F21: the Go graph output is read whole
-  before its line limit), #130 (docs/security.md names every lockfile),
+  warning, its output read with a 16 MiB / line limit (#132, F21);
+  parent upgrade or override per package manager in `/specone:security`), #130 (docs/security.md names every lockfile),
   TEST-MEANING (#129: test-writer checks facts, not layout; implementer
   blocks instead of reshaping), TEST-CLEANUP (#128: git background work
   off in tests, temp folder removal retries once on `ENOTEMPTY`),
@@ -64,8 +67,10 @@ read it only when you need the reason behind an old choice.
   (#106), STEP-KNOWLEDGE (#107), CODEX-SPEC-WORKFLOW (docs only), and a docs-standards pass (see the
   CHANGELOG).
 - **v0.24.0 contents:** LEGACY-SPECS (#102).
-- **Follow-ups (not started, need the owner):** AUDIT-TRANSITIVE F21
-  (read `go mod graph` output with a byte limit).
+- **Follow-ups (not started, need the owner):** AUDIT-TRANSITIVE open
+  minor/nit F28 (unused test-fake members), F31 (the Go graph run can last
+  up to 2 x 30 s in one rare case), F32 (a killed `go` is not reaped until
+  exit), F33 (the read-time line count sees only `\n`).
 - **Installs:** update the user and project-scope plugin installs, the
   `specone` on PATH and the pilot projects' skill copies to 0.28.0 after the
   release (owner approval per install).
