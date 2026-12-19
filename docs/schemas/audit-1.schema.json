@@ -131,6 +131,17 @@
           },
           "url": {
             "type": "string"
+          },
+          "transitive": {
+            "type": "boolean",
+            "description": "True for a package locked only because a direct dependency pulls it in, or a Go // indirect module (AUDIT-TRANSITIVE-AC01, AC02)"
+          },
+          "via": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Sorted names of the direct dependencies whose locked tree contains the package; [] for a direct dependency or a Go module"
           }
         },
         "required": [
@@ -146,7 +157,9 @@
           "fixed",
           "upgrade_to",
           "upgrade_major",
-          "url"
+          "url",
+          "transitive",
+          "via"
         ],
         "additionalProperties": false
       }
@@ -330,6 +343,17 @@
               "null"
             ],
             "description": "Whether the row's upgrade_to is a major-version jump from its version (AUDIT-MAJOR-AC01); null when upgrade_to is null"
+          },
+          "transitive": {
+            "type": "boolean",
+            "description": "True for a package locked only because a direct dependency pulls it in, or a Go // indirect module (AUDIT-TRANSITIVE-AC01, AC02)"
+          },
+          "via": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Sorted names of the direct dependencies whose locked tree contains the package; [] for a direct dependency or a Go module"
           }
         },
         "required": [
@@ -338,7 +362,9 @@
           "version",
           "advisories",
           "upgrade_to",
-          "upgrade_major"
+          "upgrade_major",
+          "transitive",
+          "via"
         ],
         "additionalProperties": false
       }

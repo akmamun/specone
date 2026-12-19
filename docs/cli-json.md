@@ -390,11 +390,12 @@ skipped: no format, a symlink, over 1 MB or not UTF-8).
     "severity": {"level": "high", "source": "database", "vectors": []},
     "cwe": ["CWE-1321"], "fixed": ["4.17.21"], "upgrade_to": "4.17.21",
     "upgrade_major": false,
-    "url": "https://osv.dev/vulnerability/GHSA-aaaa-bbbb-cccc"
+    "url": "https://osv.dev/vulnerability/GHSA-aaaa-bbbb-cccc",
+    "transitive": false, "via": []
   }],
   "packages": [{"name": "lodash", "ecosystem": "npm", "version": "4.17.20",
                 "advisories": ["GHSA-aaaa-bbbb-cccc"], "upgrade_to": "4.17.21",
-                "upgrade_major": false}],
+                "upgrade_major": false, "transitive": false, "via": []}],
   "not_checkable": [{"app": "api", "name": "fastapi", "ecosystem": "python",
                      "constraint": ">=0.110", "source": "api/requirements.txt",
                      "line": 2, "reason": "no resolved version"}],
@@ -415,7 +416,8 @@ output ends with one line naming what was sent to api.osv.dev. With advisories i
 advisory and an `upgrade_to` (ending in `(major)` when its `upgrade_major`
 is true), and the line "checked direct
 dependencies only" (only the direct dependencies that stack detection
-lists are checked), unless a Go `// indirect` module was queried. Withdrawn records are dropped; two IDs that name each other in
+lists are checked), unless a Go `// indirect` module was queried or every
+npm and Python app has a supported lockfile (below). Withdrawn records are dropped; two IDs that name each other in
 `aliases` are listed once (one with a severity, then a `GHSA-` ID, then the
 lowest ID). `severity.level` is `critical|high|medium|low|unknown`, from the
 database rating (`MODERATE` is `medium`), else a CVSS 3.x base score
@@ -431,8 +433,30 @@ with advisories: `name`, `ecosystem`, `version`, `advisories` (IDs) and
 `upgrade_to`, the lowest listed fixed version that fixes all of them (the
 highest of their own `upgrade_to`, by the CLI's version order), or null
 when one of them has none, and `upgrade_major`, worked out the same way from
-the row's own `version` and `upgrade_to`. Advisories are sorted by severity, package and ID; exit 0
-whether or not there are any. `warnings` are the stack detection warnings.
+the row's own `version` and `upgrade_to`.
+
+Transitive packages (AUDIT-TRANSITIVE): when an app's versions come from an
+npm v2/v3 `package-lock.json`, a `uv.lock` or a `poetry.lock`, every locked
+registry package its direct dependencies pull in is queried too (`checked`
+counts them). The tree comes from the lockfile's own dependency lists; the
+project, workspace members, non-registry entries (git, path, URL, link)
+and entries no direct dependency reaches are never sent, and are not listed
+in `not_checkable`. Each advisory and `packages` row has `transitive`
+(`true` for such a package or a Go `// indirect` module) and `via` (the
+sorted names of the direct dependencies whose locked tree contains it; `[]`
+for a direct dependency or a Go module). A version that is direct in any
+app is `transitive: false`. A transitive package's `apps[].source` is the
+lockfile and `apps[].line` is null. The text output adds `(via <names>)` to
+its advisory line. Other lockfiles (pnpm, yarn, `pdm.lock`,
+`Pipfile.lock`, npm v1) and no lockfile keep the direct-only check.
+Advisories are sorted by severity, package and ID; exit 0
+whether or not there are any. `warnings` are the stack detection warnings,
+then one `lock_tree_unreadable` warning (files: the lockfile; message
+`<lockfile>: <reason>; checked direct dependencies only`) per npm v2/v3,
+uv or Poetry lockfile whose tree cannot be read or walked, or needs more
+than 200,000 dependency edges; that app keeps the direct-only check. In a
+`uv.lock`, an extra (`extra = [...]`) is followed only where a dependency
+asks for it.
 
 With `--sarif PATH --input FILE` (`-` reads stdin), the input is
 `{"findings": [...], "waivers": [{"id", "by", "reason"}]}` (a bare list is

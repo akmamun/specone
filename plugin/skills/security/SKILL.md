@@ -139,9 +139,13 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    `severity.level`, `fixed` and `upgrade_to`. List each `not_checkable[]`
    dependency with its `reason`. Show the `checked` count and every
    `warnings` message. With `checked` 0, say "No dependency manifest was
-   checked." so an empty list is never read as safe. Only direct
-   dependencies are checked for Python and npm; say so. For Go, every
-   go.mod `require` is checked, also `// indirect`. With a path, say in one line "The dependency check is
+   checked." so an empty list is never read as safe. Transitive packages
+   are checked for an npm v2 or v3 `package-lock.json`, a `uv.lock` and a
+   `poetry.lock`. Such an advisory has `transitive` true and `via`, the
+   direct dependencies that pull it in; show `(via <names>)` after it.
+   Only direct dependencies are checked for other npm and Python lockfiles
+   (pnpm, yarn, `pdm.lock`, `Pipfile.lock`, npm v1) or none; say so. For
+   Go, every go.mod `require` is checked, also `// indirect`. With a path, say in one line "The dependency check is
    project-wide." and still show every advisory; never filter by path.
    Never add, drop or change an advisory, never compare versions yourself,
    and never use WebFetch or WebSearch for an advisory.
@@ -206,6 +210,27 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      package; when it is null, say that no listed version fixes all of them
      and ask which advisory's `upgrade_to` to install (Suggested: the most
      severe one's).
+   - **Transitive package:** a row with `transitive: true` and a non-empty
+     `via` is pulled in by the names in `via`; say so. Never install it as
+     a new direct dependency, except as Poetry's second choice below. Ask
+     one question for that package with two choices. First: upgrade a
+     parent in `via` to a version the owner picks after checking that
+     parent's release notes; the owner types the parent and its version,
+     and you run the same upgrade command as for a direct package. The
+     typed parent must be one of the names in `via` and the version a
+     plain version (digits, dots, letters, `-` and `+`); otherwise ask
+     again. Second:
+     pin `upgrade_to` with the detected manager's override: npm,
+     `"overrides": {"<package>": "<upgrade_to>"}` in `package.json`, then
+     `npm install`; uv,
+     `constraint-dependencies = ["<package>>=<upgrade_to>"]` under
+     `[tool.uv]` in `pyproject.toml`, then `uv lock`; Poetry has no
+     override, so `poetry add "<package>>=<upgrade_to>"`. The 14-day
+     release-age exception applies to both choices. Suggested: the first
+     choice. With `upgrade_major: true`, the major rules above apply: its
+     own message, no suggested answer. After the owner's choice, change
+     only that and run only that command. A Go row (`via: []`) keeps the
+     Go fix above.
 7. **Full test suite**, after the fixes. Run the `test` of each changed app
    from `.specone/config.toml` (`[[apps]] test`; asked for in step 1 when
    missing). Still missing: say so and run nothing. Show pass or fail. A failure is reported, not hidden, and no fix is undone

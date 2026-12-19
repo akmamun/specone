@@ -13,6 +13,8 @@ it on every pull request in CI.
 - **Go:** every `require` line in `go.mod`, direct and `// indirect`.
 - Each version is checked against OSV (osv.dev), a free public database
   of known vulnerabilities. This is the only network call in specone.
+- The package names and versions sent to OSV include those in your
+  lockfile, also packages from a private registry.
 
 Each advisory has `upgrade_to`, the lowest version that fixes it (null when
 there is none). `upgrade_major` says whether that upgrade is a major
