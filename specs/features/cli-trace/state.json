@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-TRACE",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -536,6 +536,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-19T05:15:17Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -543,12 +552,12 @@
     "at": "2026-12-19T05:11:11Z"
   },
   "knowledge": {
-    "at": "2026-12-06T15:38:05Z",
+    "at": "2026-12-19T05:15:16Z",
     "by": "specone",
-    "summary": "apps/cli/architecture.md: trace never counts Markdown, spec-folder or specs_dir files as tests; tests_glob_not_tests (trace.py:582)\napps/cli/patterns.md: check a path is inside a folder by resolved path segments (trace.py:538)",
+    "summary": "architecture.md: validate gives cancelled specs no untested_ac in any mode; their ACs stay defined (CLI-TRACE-AC06)",
     "nothing_new": false,
     "reason": null,
-    "move_index": 8
+    "move_index": 30
   },
   "previous_ac_hashes": {
     "CLI-TRACE-AC01": "cd3807169c6f7554dffdb8d6a34524db0621a9497bbeb0b97b816d7eb6665e74",
