@@ -1,7 +1,7 @@
 ---
 id: AUDIT-TRANSITIVE
 title: Audit transitive dependencies from lockfiles
-status: draft
+status: active
 owner: akmamun
 app: cli
 code:
@@ -97,3 +97,4 @@ last_reviewed: 2026-12-19
 
 - 2026-12-19: Created; spec review applied (10 findings); owner answers: Go `// indirect` is transitive, parent upgrade is the suggested choice.
 - 2026-12-19: Constraints record the uv extras rule, the `lock_tree_unreadable` warning and the work limit (owner, review fixes; ACs unchanged).
+- 2026-12-19: Done (full lane); change note changes/2026-12-19-audit-transitive.md.
