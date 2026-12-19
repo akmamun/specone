@@ -22,6 +22,7 @@ from pathlib import Path
 from unittest import mock
 
 from specone import secrets
+from tests.git_support import git_env
 from tests.support import make_project, run_cli
 
 REPO = Path(__file__).resolve().parents[3]
@@ -52,7 +53,7 @@ def git_repo(tmp: Path) -> Path:
             "src/app.py": "print('hi')\n",
         },
     )
-    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True, env=git_env())
     return root
 
 

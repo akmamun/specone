@@ -6,6 +6,7 @@ Used by the tests of CLI-CORE-AC02, CLI-CORE-AC03 and the later command specs.
 from __future__ import annotations
 
 import contextlib
+import errno
 import io
 import json
 import os
@@ -14,6 +15,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import time
 import unittest
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
@@ -57,16 +59,38 @@ def script_argv(argv: Sequence[str], cwd: Path | None = None) -> list[str]:
 
 
 def rmtree_force(path: Path) -> None:
-    """Removes a folder, including read-only files (git objects on Windows)."""
+    """Removes a folder, including read-only files (git objects on Windows).
+
+    A file that appears while the folder is removed (`ENOTEMPTY`) gets one
+    more try after a short wait; a second failure names the files left
+    (TEST-CLEANUP-AC01).
+    """
 
     def retry(func: Callable[..., object], name: str, _exc: object) -> None:
         os.chmod(name, stat.S_IWRITE)
         func(name)
 
-    if sys.version_info >= (3, 12):
-        shutil.rmtree(path, onexc=retry)  # type: ignore[call-arg,unused-ignore]
-    else:
-        shutil.rmtree(path, onerror=retry)
+    def remove() -> None:
+        if sys.version_info >= (3, 12):
+            shutil.rmtree(path, onexc=retry)  # type: ignore[call-arg,unused-ignore]
+        else:
+            shutil.rmtree(path, onerror=retry)
+
+    try:
+        remove()
+    except OSError as err:
+        if err.errno != errno.ENOTEMPTY:
+            raise
+        time.sleep(0.1)
+        try:
+            remove()
+        except OSError as again:
+            left = (
+                sorted(str(p.relative_to(path)) for p in path.rglob("*")) if path.exists() else []
+            )
+            raise OSError(
+                again.errno, f"could not remove {path}; left: {', '.join(left) or 'nothing'}"
+            ) from again
 
 
 def _exit_code(code: object) -> int:

@@ -133,7 +133,9 @@ class DistTestCase(unittest.TestCase):
         Returns:
             The resolved folder.
         """
-        return Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        folder = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(rmtree_force, folder)
+        return folder
 
     def specone_repo(self, *, commit: bool) -> Path:
         """Writes a scratch specone repo with dev files that must stay out of `dist`.
@@ -350,8 +352,10 @@ class DistWithCommitTest(DistTestCase):
         dist = dist_module()
         out = io.StringIO()
         env = {k: v for k, v in git_env().items() if not k.startswith(("GIT_AUTHOR", "GIT_COMM"))}
-        env.update(GIT_CONFIG_COUNT="3", GIT_CONFIG_KEY_2="user.useConfigOnly")
-        env["GIT_CONFIG_VALUE_2"] = "true"
+        index = env["GIT_CONFIG_COUNT"]
+        env.update(GIT_CONFIG_COUNT=str(int(index) + 1))
+        env[f"GIT_CONFIG_KEY_{index}"] = "user.useConfigOnly"
+        env[f"GIT_CONFIG_VALUE_{index}"] = "true"
         with (
             mock.patch.dict(os.environ, env, clear=True),
             contextlib.redirect_stdout(out),
