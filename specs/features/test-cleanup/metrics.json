@@ -1,0 +1,38 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "TEST-CLEANUP",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "scope: existing helpers git_env and rmtree_force not named; code: too broad",
+      "step": null,
+      "at": "2026-12-19T12:26:23Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: retry rule vague, platform errno, second failure undefined",
+      "step": null,
+      "at": "2026-12-19T12:26:23Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: TemporaryDirectory cleanups and specone subprocesses not covered",
+      "step": null,
+      "at": "2026-12-19T12:26:23Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: no diagnostics when removal still fails",
+      "step": null,
+      "at": "2026-12-19T12:26:23Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: no Glossary",
+      "step": null,
+      "at": "2026-12-19T12:26:24Z"
+    }
+  ],
+  "summary": null
+}
