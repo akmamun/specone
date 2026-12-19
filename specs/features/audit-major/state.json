@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-MAJOR",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -119,6 +119,22 @@
       "duration_s": 157.537,
       "started_at": "2026-12-19T10:19:17Z",
       "output_tail": " (not the packages they pull in), at their resolved versions. - **Go:** every `require` line in `go.mod`, direct and `// indirect`. - Each version is checked against OSV (osv.dev), a free public database of known vulnerabilities. This is the only network call in specone. Each advisory has `upgrade_to`, the lowest version that fixes it (null when there is none). `upgrade_major` says whether that upgrade is a major version jump from the installed version: - `true`: the first version number changes (`1.4.2` to `2.0.0`), or both versions start with `0` and the second number changes (`0.4.2` to `0.5.0`). A major upgrade may break your project, so check the package\\'s release notes or changelog first. - `false`: a smaller upgrade (`1.4.2` to `1.4.3`). - `null`: no `upgrade_to`, or the versions cannot be compared. Each `packages[]` row has its own `upgrade_major` for its `upgrade_to`. The text output adds `(major)` to each such upgrade line. The JSON fields are in [CLI JSON output](cli-json.md#speconeaudit1). ## Run it on every pull request Add this file as `.github/workflows/specone-audit.yml`. Replace `<tag>` with a specone release tag, for example the one in [Install details](install.md). ```yaml name: specone-audit on: pull_request: permissions: contents: read jobs: audit: runs-on: ubuntu-latest permissions: contents: read security-events: write steps: - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 with: persist-credentials: false - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0 with: {python-version: \"3.12\"} - run: pip install \"git+https://github.com/visieai/specone.git@<tag>#subdirectory=plugin/cli\" - run: echo \\'[]\\' | specone audit --sarif specone-audit.sarif --input - - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7 if: github.event.pull_request.head.repo.full_name == github.repository with: sarif_file: specone-audit.sarif category: specone-audit ``` - `[]` on stdin is an empty list of code findings, so the report holds only dependency advisories. - `security-events: write` is the permission the SARIF upload needs. - Third-party actions are pinned to a full commit SHA; keep it that way. - For stricter pinning, replace `<tag>` in the `pip install` line with the full commit SHA of that release. ## When the job fails - The job does not fail when advisories are found: the audit exits 0 and the results show in the Security tab of your repository. - The job fails when OSV cannot be reached: the audit exits 1, and no report is uploaded. - On pull requests from forks the token is read-only, so the SARIF upload would fail there. The `if:` on the upload step skips it for forks. Never switch the workflow to `pull_request_target`. '\n\n======================================================================\nFAIL: test_AUDIT_MAJOR_AC04_upload_skipped_on_dependabot_pull_requests (tests.test_audit.SecurityDocAC03Test.test_AUDIT_MAJOR_AC04_upload_skipped_on_dependabot_pull_requests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit.py\", line 1443, in test_AUDIT_MAJOR_AC04_upload_skipped_on_dependabot_pull_requests\n    self.assertRegex(upload[0], r\"if:[^\\n]*github\\.actor != 'dependabot\\[bot\\]'\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: \"if:[^\\\\n]*github\\\\.actor != 'dependabot\\\\[bot\\\\]'\" not found in 'uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7\\n        if: github.event.pull_request.head.repo.full_name == github.repository\\n        with:\\n          sarif_file: specone-audit.sarif\\n          category: specone-audit\\n'\n\n----------------------------------------------------------------------\nRan 46 tests in 2.436s\n\nFAILED (failures=5)\nFAILED: 1 of 116 modules failed (116 modules, 3503 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 15,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1b6b82c2b2c0b1c7af2ca4cbb021b58990de2330",
+      "dirty": false,
+      "duration_s": 182.287,
+      "started_at": "2026-12-19T10:22:12Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 116 modules, 3503 tests, 10 workers\n",
       "move_index": 15,
       "collection_error": false
     }
@@ -256,6 +272,15 @@
       "at": "2026-12-19T10:18:58Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-19T10:25:15Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
