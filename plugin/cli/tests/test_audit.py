@@ -1440,7 +1440,13 @@ class SecurityDocAC03Test(unittest.TestCase):
         upload = [st for st in steps if "upload-sarif" in st]
         audit = [st for st in steps if "specone audit" in st]
         self.assertTrue(upload and audit)
-        self.assertRegex(upload[0], r"if:[^\n]*github\.actor != 'dependabot\[bot\]'")
+        # Layout-free: a one-line `if:` and a folded `if: >-` block are the same
+        # condition, so whitespace and the fold marker are normalized first.
+        condition = re.search(r"\bif:\s*(?:>-?\s*)?(.*?)\n\s*with:", upload[0], re.DOTALL)
+        self.assertIsNotNone(condition)
+        flat = re.sub(r"\s+", " ", condition.group(1) if condition else "")
+        self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", flat)
+        self.assertIn("github.actor != 'dependabot[bot]'", flat)
         self.assertNotIn("dependabot", audit[0])
         notes = self.doc().split("## When the job fails", 1)[-1]
         self.assertRegex(notes, r"(?i)dependabot[^\n]*read-only")

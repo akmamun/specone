@@ -56,7 +56,9 @@ jobs:
       - run: pip install "git+https://github.com/visieai/specone.git@<tag>#subdirectory=plugin/cli"
       - run: echo '[]' | specone audit --sarif specone-audit.sarif --input -
       - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+        if: >-
+          github.event.pull_request.head.repo.full_name == github.repository
+          && github.actor != 'dependabot[bot]'
         with:
           sarif_file: specone-audit.sarif
           category: specone-audit
