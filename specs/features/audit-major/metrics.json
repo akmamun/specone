@@ -1,0 +1,44 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "AUDIT-MAJOR",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "Which parts of the security package updates proposal go into this spec? Suggested: items 1 and 3 now",
+      "step": null,
+      "at": "2026-12-19T07:51:20Z"
+    },
+    {
+      "kind": "question",
+      "value": "For 0.x packages, should a minor bump count as a major (breaking) jump? Suggested: yes",
+      "step": null,
+      "at": "2026-12-19T07:51:20Z"
+    },
+    {
+      "kind": "question",
+      "value": "Where should the CI audit recipe live? Suggested: new docs/security.md",
+      "step": null,
+      "at": "2026-12-19T07:51:20Z"
+    },
+    {
+      "kind": "question",
+      "value": "In the Which-should-I-fix question, does a major upgrade stay in the suggested set, and does its own question get a suggested answer? Suggested: keep it in the set, no suggested answer on its own question",
+      "step": null,
+      "at": "2026-12-19T07:54:34Z"
+    },
+    {
+      "kind": "question",
+      "value": "Should the recipe's CI job fail a pull request when advisories are found? Suggested: no, docs only; a failing mode is a separate proposal",
+      "step": null,
+      "at": "2026-12-19T07:54:34Z"
+    },
+    {
+      "kind": "question",
+      "value": "Approve AUDIT-MAJOR?",
+      "step": null,
+      "at": "2026-12-19T08:16:47Z"
+    }
+  ],
+  "summary": null
+}
