@@ -32,5 +32,5 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for both rules and byte-identical copies in plugin/cli/tests/test_test_meaning.py (covers: TEST-MEANING-AC01)
+- [x] 1.1 Write failing tests for both rules and byte-identical copies in plugin/cli/tests/test_test_meaning.py (covers: TEST-MEANING-AC01)
 - [ ] 2.1 Add the two rules and run `make skills` (covers: TEST-MEANING-AC01; reuse: Rules section (plugin/agents/test-writer.md:52), test-looks-wrong rule (plugin/agents/implementer.md:44))
