@@ -5,12 +5,12 @@
   "lane": "quick",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-19T10:18:45Z",
-    "hash": "d9aaaa7993a2e7ca026d18ec6240b35e5280cfe0b5bcb2b0cc5b693de23e7e9c",
+    "at": "2026-12-19T12:29:29Z",
+    "hash": "fdf6af37da685726e92e107d8e41a99f8803d5425a7aa6dcaa2b99338aafa8f2",
     "ac_hashes": {
       "AUDIT-MAJOR-AC01": "7df3e20c66eb16106c0ecc7f34548e8b4ac26a6071d395d6ba853fa9c573a421",
       "AUDIT-MAJOR-AC02": "2f052d5c025d026888381977b26459b53e46d64cb44c362c419221bf9a7dedab",
-      "AUDIT-MAJOR-AC03": "4cb468b0d79a70af7ff3e650c4fed47a586c4618c651b40c3c9b0fe97f518dbf",
+      "AUDIT-MAJOR-AC03": "90bffe2992fbf877b834b3c98aa1360129970a803849feb69dc114bd7599f088",
       "AUDIT-MAJOR-AC04": "d4851b5031320487162bf73dd6c06ce8612a8153dfb2bf1361da41eafdc24c85"
     },
     "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
@@ -233,6 +233,54 @@
       "output_tail": "   95%   118, 162, 168\nsrc/specone_review/run.py                     425     12    108      8    95%   187, 199, 487, 560->572, 629, 707->705, 996-1001, 1065, 1170\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   227      1     70      1    99%   158\n---------------------------------------------------------------------------------------\nTOTAL                                        4903    193   1302    108    95%\n\n15 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 7 warning(s) in 121 spec(s)\n",
       "move_index": 20,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b5aa795eaea4a546053467dd417dd06fd68eb1c6",
+      "dirty": true,
+      "duration_s": 180.219,
+      "started_at": "2026-12-19T12:59:07Z",
+      "output_tail": "^^^^^^^^^^^^^^\nAssertionError: 'Pipfile.lock' not found in '# Security checks\\n\\n`specone audit` checks your dependencies for known vulnerabilities. The\\n`/specone:security` skill runs it for you; this page also shows how to run\\nit on every pull request in CI.\\n\\n## What the audit checks\\n\\n- **Python and npm:** every locked package, with an npm v2 or v3\\n  `package-lock.json`, a `uv.lock` or a `poetry.lock`; with any other\\n  lockfile, or none, only the direct dependencies that your manifests\\n  name, at their resolved versions.\\n- **Go:** every `require` line in `go.mod`, direct and `// indirect`.\\n- Each version is checked against OSV (osv.dev), a free public database\\n  of known vulnerabilities. This is the only network call in specone.\\n- The package names and versions sent to OSV include those in your\\n  lockfile, also packages from a private registry.\\n\\nEach advisory has `upgrade_to`, the lowest version that fixes it (null when\\nthere is none). `upgrade_major` says whether that upgrade is a major\\nversion jump from the installed version:\\n\\n- `true`: the first version number changes (`1.4.2` to `2.0.0`), or both\\n  versions start with `0` and the second number changes (`0.4.2` to\\n  `0.5.0`). A major upgrade may break your project, so check the\\n  package\\'s release notes or changelog first.\\n- `false`: a smaller upgrade (`1.4.2` to `1.4.3`).\\n- `null`: no `upgrade_to`, or the versions cannot be compared.\\n\\nEach `packages[]` row has its own `upgrade_major` for its `upgrade_to`.\\nThe text output adds `(major)` to each such upgrade line. The JSON\\nfields are in [CLI JSON output](cli-json.md#speconeaudit1).\\n\\n## Run it on every pull request\\n\\nAdd this file as `.github/workflows/specone-audit.yml`. Replace `<tag>`\\nwith a specone release tag, for example the one in\\n[Install details](install.md).\\n\\n```yaml\\nname: specone-audit\\non:\\n  pull_request:\\npermissions:\\n  contents: read\\njobs:\\n  audit:\\n    runs-on: ubuntu-latest\\n    permissions:\\n      contents: read\\n      security-events: write\\n    steps:\\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\\n        with:\\n          persist-credentials: false\\n      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\\n        with: {python-version: \"3.12\"}\\n      - run: pip install \"git+https://github.com/visieai/specone.git@<tag>#subdirectory=plugin/cli\"\\n      - run: echo \\'[]\\' | specone audit --sarif specone-audit.sarif --input -\\n      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7\\n        if: >-\\n          github.event.pull_request.head.repo.full_name == github.repository\\n          && github.actor != \\'dependabot[bot]\\'\\n        with:\\n          sarif_file: specone-audit.sarif\\n          category: specone-audit\\n```\\n\\n- `[]` on stdin is an empty list of code findings, so the report holds\\n  only dependency advisories.\\n- `security-events: write` is the permission the SARIF upload needs.\\n- Third-party actions are pinned to a full commit SHA; keep it that way.\\n- For stricter pinning, replace `<tag>` in the `pip install` line with\\n  the full commit SHA of that release.\\n\\n## When the job fails\\n\\n- The job does not fail when advisories are found: the audit exits 0 and\\n  the results show in the Security tab of your repository.\\n- The job fails when OSV cannot be reached: the audit exits 1, and no\\n  report is uploaded.\\n- On pull requests from forks the token is read-only, so the SARIF\\n  upload would fail there. The `if:` on the upload step skips it for\\n  forks. Never switch the workflow to `pull_request_target`.\\n- Pull requests that Dependabot opens also get a read-only token, so the\\n  same `if:` skips the upload for them; the audit still runs.\\n'\n\n----------------------------------------------------------------------\nRan 62 tests in 3.932s\n\nFAILED (failures=4)\nFAILED: 1 of 116 modules failed (116 modules, 3528 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 25,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f8bfad31becd4f62f5562325284687e5abd15eae",
+      "dirty": false,
+      "duration_s": 171.96,
+      "started_at": "2026-12-19T13:02:20Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 116 modules, 3528 tests, 10 workers\n",
+      "move_index": 25,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "685cf30ff72d419488aa8c0bf571d7c502097c7e",
+      "dirty": false,
+      "duration_s": 206.897,
+      "started_at": "2026-12-19T13:05:19Z",
+      "output_tail": "   95%   118, 162, 168\nsrc/specone_review/run.py                     425     12    108      8    95%   187, 199, 487, 560->572, 629, 707->705, 996-1001, 1065, 1170\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   227      1     70      1    99%   158\n---------------------------------------------------------------------------------------\nTOTAL                                        4903    193   1302    108    95%\n\n15 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 7 warning(s) in 122 spec(s)\n",
+      "move_index": 26,
+      "collection_error": false
     }
   ],
   "history": [
@@ -426,24 +474,79 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-19T12:23:56Z",
+      "by": "specone",
+      "note": "owner 2026-12-19: AC03 wording follows the extended AUDIT-TRANSITIVE lockfile list",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-19T12:24:25Z",
+      "by": "specone",
+      "note": "AC03 reworded, ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-19T12:29:29Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-19T12:58:54Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-19T13:05:13Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-19T13:13:32Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
-  "branch_base": "c9a2846a7ab588d159140621cee97db7d30185ac",
+  "branch_base": "6d38f91f576cab5b8b94d233b01adf1a9bf2a361",
   "last_review": {
-    "commit": "a1778217f4038cc932694991c8ee2ec963b0a6b3",
-    "at": "2026-12-19T10:39:51Z"
+    "commit": "962f0efa05073f645f5c147405bcaa4d3cc7de13",
+    "at": "2026-12-19T13:05:19Z"
   },
   "knowledge": {
-    "at": "2026-12-19T10:48:20Z",
+    "at": "2026-12-19T13:13:30Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "docs-only fix: the recipe skip and lockfile wording are covered by docs/security.md itself; no new architecture, pattern or stack fact",
-    "move_index": 20
+    "reason": "docs wording only",
+    "move_index": 26
   },
   "previous_ac_hashes": {
     "AUDIT-MAJOR-AC01": "7df3e20c66eb16106c0ecc7f34548e8b4ac26a6071d395d6ba853fa9c573a421",
     "AUDIT-MAJOR-AC02": "2f052d5c025d026888381977b26459b53e46d64cb44c362c419221bf9a7dedab",
-    "AUDIT-MAJOR-AC03": "21031605b21489682715d4c7ea34e41048d79dd66752bf00031d6de13531207f"
+    "AUDIT-MAJOR-AC03": "4cb468b0d79a70af7ff3e650c4fed47a586c4618c651b40c3c9b0fe97f518dbf",
+    "AUDIT-MAJOR-AC04": "d4851b5031320487162bf73dd6c06ce8612a8153dfb2bf1361da41eafdc24c85"
   }
 }
