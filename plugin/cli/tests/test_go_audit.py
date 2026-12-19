@@ -110,17 +110,19 @@ class GoAuditTestCase(AuditTestCase):
     """Shared helpers for the GO-AUDIT tests.
 
     AUDIT-TRANSITIVE-AC06 (fix F18): the fixtures have a `// indirect` module,
-    so the audit asks for `go mod graph`; `subprocess.run` answers every `go`
-    call with a missing-tool error, so no test runs a real `go`.
+    so the audit asks for `go mod graph`; `subprocess.run` and
+    `subprocess.Popen` (AUDIT-TRANSITIVE-AC07) answer every `go` call with a
+    missing-tool error, so no test runs a real `go`.
     """
 
     def setUp(self) -> None:
         """Keeps the no-network patch and answers every `go` call with a fake."""
         super().setUp()
         self.go = FakeGo(error=FileNotFoundError(2, "No such file or directory", "go"))
-        patcher = mock.patch("subprocess.run", self.go)
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        for target, fake in (("subprocess.run", self.go), ("subprocess.Popen", self.go.popen)):
+            patcher = mock.patch(target, fake)
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
     def detection(self, files: Mapping[str, str]) -> Any:
         """Runs stack detection on a temporary project."""
@@ -383,6 +385,7 @@ class GoReviewFixesTest(GoAuditTestCase):
         # which answers "missing tool", so one `go_graph_unavailable` warning
         # names svc and the same modules are checked.
         self.assertIs(subprocess.run, self.go, "subprocess.run is not the fake go")
+        self.assertEqual(subprocess.Popen, self.go.popen, "subprocess.Popen is not the fake go")
         code, payload, err = self.run_json(go_project(), FakeOsv())
         self.assertEqual(code, 0, err)
         graph = [w for w in payload["warnings"] if w.get("code") == "go_graph_unavailable"]
