@@ -1254,5 +1254,175 @@ class MajorUpgradeAC02Test(unittest.TestCase):
         self.assertIn("upgrade_major", advisory_bullet(both["portable"]))
 
 
+# --- AUDIT-TRANSITIVE-AC03: parent upgrade first, then the manager's override ---------
+
+
+def numbered_step(text: str, number: int) -> str:
+    """Returns one numbered step of a normalized skill copy.
+
+    Args:
+        text: The normalized skill text.
+        number: The step number.
+
+    Returns:
+        The text from `<n>. **` up to the next numbered bold step.
+    """
+    match = re.search(rf"(?:^| ){number}\. \*\*(.*?)(?= {number + 1}\. \*\*|\Z)", text)
+    assert match is not None, f"no step {number}"
+    return match.group(1)
+
+
+def transitive_part(text: str) -> str:
+    """Returns step 6 from its first mention of a transitive package.
+
+    Args:
+        text: The normalized skill text.
+
+    Returns:
+        The rest of step 6 from the first "transitive", or "" when there is none.
+    """
+    fix = numbered_step(text, 6)
+    match = re.search(r"(?i)transitive", fix)
+    return fix[match.start() :] if match else ""
+
+
+class TransitiveSkillAC03Test(unittest.TestCase):
+    """AUDIT-TRANSITIVE-AC03: the security skill offers parent upgrade, then override."""
+
+    def test_AUDIT_TRANSITIVE_AC03_report_step_names_locks_and_via(self) -> None:
+        # AUDIT-TRANSITIVE-AC03: step 4 says transitive packages are checked for
+        # npm v2/v3 package-lock.json, uv.lock and poetry.lock, only direct ones
+        # for other npm and Python lockfiles, and shows `(via <names>)`.
+        for name, text in copies().items():
+            deps = numbered_step(text, 4)
+            with self.subTest(copy=name):
+                self.assertRegex(deps, r"(?i)transitive")
+                for lock in ("package-lock.json", "uv.lock", "poetry.lock"):
+                    self.assertIn(lock, deps)
+                self.assertRegex(deps, r"v2|v3")
+                self.assertIn("Only direct dependencies are checked", deps)  # frozen needle
+                self.assertRegex(
+                    deps, r"(?i)only direct dependencies are checked[^.]*\b(other|pnpm|yarn)"
+                )
+                self.assertIn("(via ", deps)
+                self.assertRegex(deps, r"`(advisories\[\]\.)?transitive`")
+                self.assertRegex(deps, r"`(advisories\[\]\.)?via`")
+
+    def test_AUDIT_TRANSITIVE_AC03_pulled_in_by_via_never_new_direct(self) -> None:
+        # AUDIT-TRANSITIVE-AC03: a row with `transitive: true` and a non-empty
+        # `via` is pulled in by the names in `via`; never installed as a new
+        # direct dependency (except Poetry's second choice).
+        for name, text in copies().items():
+            part = transitive_part(text)
+            with self.subTest(copy=name):
+                self.assertTrue(part, "step 6 says nothing about transitive packages")
+                self.assertRegex(part, r"`transitive: true`|`transitive`[^.]{0,20}`true`")
+                self.assertRegex(part, r"(?i)pulled in (by|through)|brought in by")
+                self.assertIn("`via`", part)
+                self.assertRegex(part, r"(?i)never[^.]{0,80}(new )?direct dependency")
+                self.assertRegex(part, r"(?i)except[^.]{0,80}poetry|poetry[^.]{0,120}except")
+
+    def test_AUDIT_TRANSITIVE_AC03_parent_upgrade_is_first_and_suggested(self) -> None:
+        # AUDIT-TRANSITIVE-AC03: one question, two choices; first: upgrade a
+        # parent in `via` to a version the owner types after checking that
+        # parent's release notes, with the direct package's upgrade command;
+        # it is the suggested answer and comes before the override.
+        for name, text in copies().items():
+            part = transitive_part(text)
+            with self.subTest(copy=name):
+                self.assertTrue(part, "step 6 says nothing about transitive packages")
+                self.assertRegex(part, r"(?i)one question")
+                self.assertRegex(part, r"(?i)two (choices|options)")
+                parent = re.search(r"(?i)upgrade (a|the) parent", part)
+                override = re.search(r"(?i)override", part)
+                self.assertIsNotNone(parent, "no parent-upgrade choice")
+                self.assertIsNotNone(override, "no override choice")
+                assert parent is not None and override is not None
+                self.assertLess(parent.start(), override.start(), "override offered first")
+                self.assertRegex(part, r"(?i)release notes")
+                self.assertRegex(part, r"(?i)(type|types|typed)[^.]{0,40}parent[^.]{0,40}version")
+                self.assertRegex(part, r"(?i)same[^.]{0,30}command")
+                self.assertRegex(
+                    part,
+                    r"(?i)suggested:? (1\b|one\b|the first|first|upgrad|the parent)"
+                    r"|suggested[^.]{0,80}(first|parent)|(first|parent)[^.]{0,80}suggested",
+                )
+
+    def test_AUDIT_TRANSITIVE_AC03_override_per_manager(self) -> None:
+        # AUDIT-TRANSITIVE-AC03: second choice: npm `overrides` in package.json then
+        # `npm install`; uv `constraint-dependencies` under `[tool.uv]` in
+        # pyproject.toml then `uv lock`; Poetry has no override: `poetry add`.
+        for name, text in copies().items():
+            part = transitive_part(text)
+            with self.subTest(copy=name):
+                self.assertTrue(part, "step 6 says nothing about transitive packages")
+                self.assertRegex(part, r'"overrides": \{ ?"<package>": "<upgrade_to>" ?\}')
+                self.assertIn("package.json", part)
+                self.assertIn("`npm install`", part)
+                self.assertRegex(
+                    part, r'constraint-dependencies = \[ ?"<package>>=<upgrade_to>" ?\]'
+                )
+                self.assertIn("[tool.uv]", part)
+                self.assertIn("pyproject.toml", part)
+                self.assertIn("`uv lock`", part)
+                self.assertRegex(part, r"(?i)poetry has no override")
+                self.assertRegex(part, r'poetry add "<package>>=<upgrade_to>"')
+
+    def test_AUDIT_TRANSITIVE_AC03_release_age_both_and_major_rules(self) -> None:
+        # AUDIT-TRANSITIVE-AC03: the 14-day release-age exception applies to both
+        # choices; with `upgrade_major: true` the AUDIT-MAJOR rules apply (own
+        # message, no suggested answer).
+        for name, text in copies().items():
+            part = transitive_part(text)
+            with self.subTest(copy=name):
+                self.assertTrue(part, "step 6 says nothing about transitive packages")
+                self.assertRegex(
+                    part,
+                    r"(?i)14-day release-age.{0,200}\bboth\b|\bboth\b.{0,200}14-day release-age",
+                )
+                self.assertIn("upgrade_major", part)
+                self.assertRegex(
+                    part, r"(?i)own message|no (`Suggested:`|suggested answer)|AUDIT-MAJOR"
+                )
+
+    def test_AUDIT_TRANSITIVE_AC03_changes_only_the_choice(self) -> None:
+        # AUDIT-TRANSITIVE-AC03: after the owner's choice it changes only that and
+        # runs only that command.
+        for name, text in copies().items():
+            part = transitive_part(text)
+            with self.subTest(copy=name):
+                self.assertTrue(part, "step 6 says nothing about transitive packages")
+                self.assertRegex(part, r"(?i)after[^.]{0,40}(choice|chooses|picks|answer)")
+                self.assertRegex(part, r"(?i)(change|changes|edit|edits) only")
+                self.assertRegex(part, r"(?i)(run|runs) only")
+
+    def test_AUDIT_TRANSITIVE_AC03_go_row_keeps_go_get(self) -> None:
+        # AUDIT-TRANSITIVE-AC03: a Go row (`via: []`) keeps today's fix:
+        # `go get <module>@<upgrade_to>`, then `go mod tidy`.
+        for name, text in copies().items():
+            part = transitive_part(text)
+            with self.subTest(copy=name):
+                self.assertTrue(part, "step 6 says nothing about transitive packages")
+                empty = r"(`via: \[\]`|empty `via`)"
+                go = re.search(rf"(?i)\bGo\b[^.]{{0,120}}{empty}|{empty}[^.]{{0,120}}\bGo\b", part)
+                self.assertIsNotNone(go, "no Go row with `via: []`")
+                self.assertIn(
+                    "`go get <module>@<upgrade_to>`, then `go mod tidy`", numbered_step(text, 6)
+                )
+
+    def test_AUDIT_TRANSITIVE_AC03_both_copies_same_text(self) -> None:
+        # AUDIT-TRANSITIVE-AC03: the portable copy is the rendered plugin skill and
+        # both carry the same transitive text in steps 4 and 6.
+        self.assertEqual(read(PORTABLE / "SKILL.md"), portable_skill_text("security"))
+        both = copies()
+        self.assertTrue(transitive_part(both["plugin"]), "no transitive text in step 6")
+        same = {
+            label: text.replace("`/specone:security`", "`specone-security`")
+            for label, text in both.items()
+        }
+        self.assertEqual(transitive_part(same["plugin"]), transitive_part(same["portable"]))
+        self.assertEqual(numbered_step(same["plugin"], 4), numbered_step(same["portable"], 4))
+
+
 if __name__ == "__main__":
     unittest.main()

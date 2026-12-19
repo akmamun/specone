@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-TRANSITIVE",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -24,7 +24,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "41c83bc0b534550dcd30f0b90a960499a9d6cd64",
+      "dirty": true,
+      "duration_s": 135.746,
+      "started_at": "2026-12-19T11:03:29Z",
+      "output_tail": " last):\n  File \"<project>/plugin/cli/tests/test_skill_secure.py\", line 1378, in test_AUDIT_TRANSITIVE_AC03_release_age_both_and_major_rules\n    self.assertTrue(part, \"step 6 says nothing about transitive packages\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' is not true : step 6 says nothing about transitive packages\n\n======================================================================\nFAIL: test_AUDIT_TRANSITIVE_AC03_report_step_names_locks_and_via (tests.test_skill_secure.TransitiveSkillAC03Test.test_AUDIT_TRANSITIVE_AC03_report_step_names_locks_and_via) (copy='plugin')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_secure.py\", line 1299, in test_AUDIT_TRANSITIVE_AC03_report_step_names_locks_and_via\n    self.assertRegex(deps, r\"(?i)transitive\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: '(?i)transitive' not found in 'Dependencies.** Run `specone audit --json` (schema `specone.audit/1`). Show each item of `advisories[]`: `package`, `version`, `id`, `severity.level`, `fixed` and `upgrade_to`. List each `not_checkable[]` dependency with its `reason`. Show the `checked` count and every `warnings` message. With `checked` 0, say \"No dependency manifest was checked.\" so an empty list is never read as safe. Only direct dependencies are checked for Python and npm; say so. For Go, every go.mod `require` is checked, also `// indirect`. With a path, say in one line \"The dependency check is project-wide.\" and still show every advisory; never filter by path. Never add, drop or change an advisory, never compare versions yourself, and never use WebFetch or WebSearch for an advisory. - Exit 1 with `specone.error/1` (for example OSV cannot be reached): show its `error` message as is. The report needs the network, so show the code findings, write no report, fix nothing, say \"The report needs the network; run `/specone:security` again when online.\" and go to step 9.'\n\n======================================================================\nFAIL: test_AUDIT_TRANSITIVE_AC03_report_step_names_locks_and_via (tests.test_skill_secure.TransitiveSkillAC03Test.test_AUDIT_TRANSITIVE_AC03_report_step_names_locks_and_via) (copy='portable')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_secure.py\", line 1299, in test_AUDIT_TRANSITIVE_AC03_report_step_names_locks_and_via\n    self.assertRegex(deps, r\"(?i)transitive\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: '(?i)transitive' not found in 'Dependencies.** Run `specone audit --json` (schema `specone.audit/1`). Show each item of `advisories[]`: `package`, `version`, `id`, `severity.level`, `fixed` and `upgrade_to`. List each `not_checkable[]` dependency with its `reason`. Show the `checked` count and every `warnings` message. With `checked` 0, say \"No dependency manifest was checked.\" so an empty list is never read as safe. Only direct dependencies are checked for Python and npm; say so. For Go, every go.mod `require` is checked, also `// indirect`. With a path, say in one line \"The dependency check is project-wide.\" and still show every advisory; never filter by path. Never add, drop or change an advisory, never compare versions yourself, and never use WebFetch or WebSearch for an advisory. - Exit 1 with `specone.error/1` (for example OSV cannot be reached): show its `error` message as is. The report needs the network, so show the code findings, write no report, fix nothing, say \"The report needs the network; run `specone-security` again when online.\" and go to step 9.'\n\n----------------------------------------------------------------------\nRan 51 tests in 7.965s\n\nFAILED (failures=15)\nFAILED: 2 of 116 modules failed (116 modules, 3522 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -59,6 +76,15 @@
       "at": "2026-12-19T10:56:49Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-19T10:57:04Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }

@@ -21,7 +21,7 @@ import urllib.error
 from collections.abc import Iterator, Mapping
 from pathlib import Path
 from types import ModuleType
-from typing import Any
+from typing import Any, ClassVar
 from unittest import mock
 
 from specone import __version__
@@ -1463,6 +1463,663 @@ class SecurityDocAC03Test(unittest.TestCase):
         # AUDIT-MAJOR-AC03: docs/README.md links security.md.
         index = (REPO / "docs" / "README.md").read_text(encoding="utf-8")
         self.assertRegex(index, r"\]\((\./)?security\.md\)")
+
+
+# --- AUDIT-TRANSITIVE: locked packages pulled in by direct dependencies --------------
+# Made-up advisories (like every record in osv_records.py).
+
+
+def tarball(name: str, version: str) -> str:
+    """Builds an npm registry tarball URL for a lock entry."""
+    return f"https://registry.npmjs.org/{name}/-/{name}-{version}.tgz"
+
+
+def npm_entry(name: str, version: str, **deps: Any) -> dict[str, Any]:
+    """Builds a registry `packages` entry of a v2/v3 package-lock.json."""
+    entry: dict[str, Any] = {"version": version, "resolved": tarball(name, version)}
+    entry.update(deps)
+    return entry
+
+
+def npm_lock(version: int) -> str:
+    """Builds the AUDIT-TRANSITIVE-AC01 `web/package-lock.json` (v2 or v3).
+
+    express pulls in qs 6.10.0, body-parser (with its own nested qs 6.11.0),
+    cookie, debug (also direct), a git package and a linked package;
+    cookie-parser pulls in cookie too; `orphan` is reached by nothing.
+    """
+    packages: dict[str, Any] = {
+        "": {
+            "name": "web",
+            "version": "1.0.0",
+            "dependencies": {
+                "express": "^4.18.0",
+                "cookie-parser": "^1.4.0",
+                "debug": "^2.6.0",
+            },
+        },
+        "node_modules/express": npm_entry(
+            "express",
+            "4.18.2",
+            dependencies={
+                "body-parser": "1.20.0",
+                "cookie": "0.4.1",
+                "debug": "2.6.9",
+                "gitdep": "github:acme/gitdep",
+                "localdep": "file:../localdep",
+                "qs": "6.10.0",
+            },
+        ),
+        "node_modules/body-parser": npm_entry(
+            "body-parser", "1.20.0", dependencies={"qs": "6.11.0"}
+        ),
+        "node_modules/body-parser/node_modules/qs": npm_entry("qs", "6.11.0"),
+        "node_modules/qs": npm_entry("qs", "6.10.0"),
+        "node_modules/cookie-parser": npm_entry(
+            "cookie-parser", "1.4.6", dependencies={"cookie": "0.4.1"}
+        ),
+        "node_modules/cookie": npm_entry("cookie", "0.4.1"),
+        "node_modules/debug": npm_entry("debug", "2.6.9"),
+        "node_modules/gitdep": {
+            "version": "1.0.0",
+            "resolved": "git+ssh://git@github.com/acme/gitdep.git#abc123",
+        },
+        "node_modules/localdep": {"resolved": "../localdep", "link": True},
+        "../localdep": {"name": "localdep", "version": "1.0.0"},
+        "node_modules/orphan": npm_entry("orphan", "1.0.0"),
+    }
+    data: dict[str, Any] = {"name": "web", "lockfileVersion": version, "packages": packages}
+    if version == 2:
+        data["dependencies"] = {}  # the v1 section v2 keeps; the tree comes from `packages`
+    return json.dumps(data, indent=2) + "\n"
+
+
+NPM_PACKAGE_JSON = (
+    '{"name": "web", "dependencies": {"express": "^4.18.0", '
+    '"cookie-parser": "^1.4.0", "debug": "^2.6.0"}}\n'
+)
+NPM_DIRECT = {
+    ("npm", "express", "4.18.2"),
+    ("npm", "cookie-parser", "1.4.6"),
+    ("npm", "debug", "2.6.9"),
+}
+NPM_TRANSITIVE = {
+    ("npm", "body-parser", "1.20.0"): ["express"],
+    ("npm", "qs", "6.10.0"): ["express"],
+    ("npm", "qs", "6.11.0"): ["express"],
+    ("npm", "cookie", "0.4.1"): ["cookie-parser", "express"],
+}
+
+UV_PYPROJECT = (
+    '[project]\nname = "api"\nversion = "0.1.0"\ndependencies = ["fastapi>=0.100", "httpx>=0.27"]\n'
+)
+UV_LOCK = """version = 1
+requires-python = ">=3.11"
+
+[[package]]
+name = "api"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [{ name = "fastapi" }, { name = "httpx" }]
+
+[[package]]
+name = "fastapi"
+version = "0.110.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "starlette" }, { name = "pydantic" }]
+
+[[package]]
+name = "starlette"
+version = "0.36.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "anyio" }]
+
+[[package]]
+name = "pydantic"
+version = "2.6.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "Pydantic_Core" }]
+
+[[package]]
+name = "pydantic-core"
+version = "2.16.1"
+source = { registry = "https://pypi.org/simple" }
+
+[[package]]
+name = "anyio"
+version = "4.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "localpkg" }, { name = "gitpkg" }]
+
+[[package]]
+name = "localpkg"
+version = "0.1.0"
+source = { directory = "../localpkg" }
+
+[[package]]
+name = "gitpkg"
+version = "1.0.0"
+source = { git = "https://github.com/acme/gitpkg?rev=abc#abc123" }
+
+[[package]]
+name = "httpx"
+version = "0.27.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "anyio" }]
+
+[[package]]
+name = "orphan"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+"""
+UV_DIRECT = {("PyPI", "fastapi", "0.110.0"), ("PyPI", "httpx", "0.27.0")}
+UV_TRANSITIVE = {
+    ("PyPI", "starlette", "0.36.3"): ["fastapi"],
+    ("PyPI", "pydantic", "2.6.0"): ["fastapi"],
+    ("PyPI", "pydantic-core", "2.16.1"): ["fastapi"],
+    ("PyPI", "anyio", "4.2.0"): ["fastapi", "httpx"],
+}
+
+POETRY_PYPROJECT = (
+    '[tool.poetry]\nname = "svc"\nversion = "0.1.0"\n\n'
+    '[tool.poetry.dependencies]\npython = "^3.11"\nrequests = "^2.31"\n'
+)
+POETRY_LOCK = """[[package]]
+name = "requests"
+version = "2.31.0"
+optional = false
+python-versions = ">=3.7"
+
+[package.dependencies]
+certifi = ">=2017.4.17"
+urllib3 = ">=1.21.1,<3"
+
+[[package]]
+name = "certifi"
+version = "2023.7.22"
+optional = false
+python-versions = ">=3.6"
+
+[package.dependencies]
+gitthing = "*"
+
+[[package]]
+name = "urllib3"
+version = "1.26.0"
+optional = false
+python-versions = ">=3.7"
+
+[[package]]
+name = "gitthing"
+version = "1.0.0"
+optional = false
+python-versions = "*"
+
+[package.source]
+type = "git"
+url = "https://github.com/acme/gitthing.git"
+reference = "main"
+resolved_reference = "abc123"
+
+[[package]]
+name = "orphan"
+version = "1.0.0"
+optional = false
+python-versions = "*"
+
+[metadata]
+lock-version = "2.0"
+python-versions = "^3.11"
+content-hash = "0"
+"""
+POETRY_DIRECT = {("PyPI", "requests", "2.31.0")}
+POETRY_TRANSITIVE = {
+    ("PyPI", "certifi", "2023.7.22"): ["requests"],
+    ("PyPI", "urllib3", "1.26.0"): ["requests"],
+}
+NEVER_SENT = ("orphan", "gitdep", "localdep", "localpkg", "gitpkg", "gitthing", "web", "api", "svc")
+
+
+def transitive_project(npm_version: int = 3) -> dict[str, str]:
+    """Builds the AUDIT-TRANSITIVE-AC01 project: npm, uv and Poetry apps."""
+    return {
+        "web/package.json": NPM_PACKAGE_JSON,
+        "web/package-lock.json": npm_lock(npm_version),
+        "api/pyproject.toml": UV_PYPROJECT,
+        "api/uv.lock": UV_LOCK,
+        "svc/pyproject.toml": POETRY_PYPROJECT,
+        "svc/poetry.lock": POETRY_LOCK,
+    }
+
+
+def hit_id(key: tuple[str, str, str]) -> str:
+    """Names the made-up advisory for one package version."""
+    _eco, name, version = key
+    return f"TRN-2099-{name.replace('/', '-')}-{version}"
+
+
+def fake_for(keys: Any) -> FakeOsv:
+    """Builds a fake OSV with one made-up advisory per package version."""
+    hits: dict[tuple[str, str, str], list[str]] = {}
+    records: dict[str, dict[str, Any]] = {}
+    for key in keys:
+        ident = hit_id(key)
+        hits[key] = [ident]
+        records[ident] = major_record(ident, key[0], key[1], [])
+    return FakeOsv(hits=hits, records=records)
+
+
+def sent_keys(fake: FakeOsv) -> set[tuple[str, str, str]]:
+    """Lists every `(ecosystem, name, version)` sent to the fake OSV."""
+    keys: set[tuple[str, str, str]] = set()
+    for body in fake.batch_calls():
+        assert isinstance(body, dict)
+        for query in body["queries"]:
+            package = query["package"]
+            keys.add((package["ecosystem"], package["name"], query["version"]))
+    return keys
+
+
+class TransitiveAC01Test(AuditTestCase):
+    """AUDIT-TRANSITIVE-AC01: locked packages are checked and their parents named."""
+
+    ALL: ClassVar[dict[tuple[str, str, str], list[str]]] = {
+        **{k: [] for k in NPM_DIRECT | UV_DIRECT | POETRY_DIRECT},
+        **NPM_TRANSITIVE,
+        **UV_TRANSITIVE,
+        **POETRY_TRANSITIVE,
+    }
+    TRANSITIVE: ClassVar[dict[tuple[str, str, str], list[str]]] = {
+        **NPM_TRANSITIVE,
+        **UV_TRANSITIVE,
+        **POETRY_TRANSITIVE,
+    }
+    LOCKS: ClassVar[dict[str, str]] = {
+        "npm": "web/package-lock.json",
+        "uv": "api/uv.lock",
+        "poetry": "svc/poetry.lock",
+    }
+
+    def run_json(self, files: Mapping[str, str], fake: FakeOsv) -> dict[str, Any]:
+        """Runs `specone audit --json` and returns the payload."""
+        with temp_dir() as tmp:
+            code, out, err = self.cli(write(tmp, files), "--json", fake=fake)
+        self.assertEqual(code, 0, err)
+        return dict(json.loads(out))
+
+    def test_AUDIT_TRANSITIVE_AC01_locked_registry_packages_sent_to_osv(self) -> None:
+        # AUDIT-TRANSITIVE-AC01: npm v2 and v3, uv.lock and poetry.lock: every
+        # reachable registry package (nested npm versions each their own query)
+        # goes to OSV with the direct ones; `checked` counts them too.
+        for version in (2, 3):
+            with self.subTest(lockfileVersion=version):
+                fake = fake_for(self.ALL)
+                payload = self.run_json(transitive_project(version), fake)
+                self.assertEqual(sent_keys(fake), set(self.ALL))
+                self.assertEqual(payload["checked"], len(self.ALL))
+
+    def test_AUDIT_TRANSITIVE_AC01_non_registry_workspace_untraced_not_sent(self) -> None:
+        # AUDIT-TRANSITIVE-AC01 (Constraints): git, path, directory and link
+        # entries, the project itself and untraced lock entries are never sent,
+        # and a non-registry transitive entry is not listed in `not_checkable`.
+        fake = fake_for(self.ALL)
+        payload = self.run_json(transitive_project(), fake)
+        names = {name for _eco, name, _v in sent_keys(fake)}
+        self.assertTrue(names, "nothing was sent to OSV")
+        for name in NEVER_SENT:
+            with self.subTest(name=name):
+                self.assertNotIn(name, names)
+        body = json.dumps(fake.batch_calls())
+        for leaked in ("github.com/acme", "../localdep", "../localpkg"):
+            self.assertNotIn(leaked, body)
+        listed = {row["name"] for row in payload["not_checkable"]}
+        self.assertEqual(listed & {"gitdep", "localdep", "localpkg", "gitpkg", "gitthing"}, set())
+        self.assertIn(("PyPI", "anyio", "4.2.0"), sent_keys(fake))  # the walk reached it
+
+    def test_AUDIT_TRANSITIVE_AC01_advisories_and_rows_carry_transitive_and_via(self) -> None:
+        # AUDIT-TRANSITIVE-AC01: `transitive` true with the sorted parent names in
+        # `via` for a locked package; false with `via: []` for a direct one.
+        payload = self.run_json(transitive_project(), fake_for(self.ALL))
+        by_key = {(a["ecosystem"], a["package"], a["version"]): a for a in payload["advisories"]}
+        rows = {(r["ecosystem"], r["name"], r["version"]): r for r in payload["packages"]}
+        for key, via in self.ALL.items():
+            with self.subTest(package=key):
+                self.assertIn(key, by_key, f"no advisory for {key}")
+                for kind, item in (("advisory", by_key[key]), ("row", rows[key])):
+                    self.assertIn("transitive", item, f"{kind} has no transitive")
+                    self.assertIn("via", item, f"{kind} has no via")
+                    self.assertIs(item["transitive"], key in self.TRANSITIVE)
+                    self.assertEqual(item["via"], via)
+
+    def test_AUDIT_TRANSITIVE_AC01_transitive_apps_name_the_lockfile(self) -> None:
+        # AUDIT-TRANSITIVE-AC01: a transitive package's `apps[].source` is the
+        # lockfile path from the project root and `line` is null; a direct one
+        # keeps its manifest line.
+        payload = self.run_json(transitive_project(), fake_for(self.ALL))
+        by_key = {(a["ecosystem"], a["package"], a["version"]): a for a in payload["advisories"]}
+        expected = {
+            **{k: ("web", self.LOCKS["npm"]) for k in NPM_TRANSITIVE},
+            **{k: ("api", self.LOCKS["uv"]) for k in UV_TRANSITIVE},
+            **{k: ("svc", self.LOCKS["poetry"]) for k in POETRY_TRANSITIVE},
+        }
+        for key, (app, lock) in expected.items():
+            with self.subTest(package=key):
+                self.assertIn(key, by_key, f"no advisory for {key}")
+                self.assertEqual(by_key[key]["apps"], [{"app": app, "source": lock, "line": None}])
+        debug = by_key.get(("npm", "debug", "2.6.9"))
+        self.assertIsNotNone(debug, "no advisory for the direct debug")
+        assert debug is not None
+        self.assertEqual([u["source"] for u in debug["apps"]], ["web/package.json"])
+        self.assertIsInstance(debug["apps"][0]["line"], int)
+
+    def test_AUDIT_TRANSITIVE_AC01_schema_requires_transitive_and_via(self) -> None:
+        # AUDIT-TRANSITIVE-AC01 (Constraints): required on every advisory and
+        # `packages[]` row; the payload still matches `specone.audit/1`.
+        schema = load_schema("audit-1")
+        for key in ("advisories", "packages"):
+            with self.subTest(key=key):
+                items = schema["properties"][key]["items"]
+                for field in ("transitive", "via"):
+                    self.assertIn(field, items["properties"], f"{key}.{field} not in the schema")
+                    self.assertIn(field, items["required"], f"{key}.{field} not required")
+                self.assertEqual(items["properties"]["transitive"]["type"], "boolean")
+                self.assertEqual(items["properties"]["via"]["type"], "array")
+                self.assertEqual(items["properties"]["via"]["items"]["type"], "string")
+        payload = self.run_json(transitive_project(), fake_for(self.ALL))
+        self.assertEqual(check(payload, schema), [])
+        self.assertEqual(payload["schema"], "specone.audit/1")
+
+    def test_AUDIT_TRANSITIVE_AC01_text_names_parents_and_drops_direct_only(self) -> None:
+        # AUDIT-TRANSITIVE-AC01: `(via <names>)` on a transitive advisory line,
+        # none on a direct one; every npm and Python app has a supported lock,
+        # so "checked direct dependencies only" is left out.
+        with temp_dir() as tmp:
+            code, out, err = self.cli(write(tmp, transitive_project()), fake=fake_for(self.ALL))
+        self.assertEqual(code, 0, err)
+        lines = out.splitlines()
+
+        def line_of(key: tuple[str, str, str]) -> str:
+            found = [line for line in lines if hit_id(key) in line and "fixed:" in line]
+            self.assertEqual(len(found), 1, f"no advisory line for {key}: {out}")
+            return found[0]
+
+        self.assertTrue(
+            line_of(("npm", "cookie", "0.4.1")).endswith("(via cookie-parser, express)")
+        )
+        self.assertTrue(line_of(("PyPI", "anyio", "4.2.0")).endswith("(via fastapi, httpx)"))
+        self.assertTrue(line_of(("npm", "qs", "6.11.0")).endswith("(via express)"))
+        self.assertNotIn("(via", line_of(("npm", "debug", "2.6.9")))
+        self.assertIn(f"checked {len(self.ALL)} dependency version(s)", out)
+        self.assertNotIn("checked direct dependencies only", out)
+
+    def test_AUDIT_TRANSITIVE_AC01_shared_lock_keeps_each_apps_own_tree(self) -> None:
+        # AUDIT-TRANSITIVE-AC01 (Constraints): a shared root lockfile (npm
+        # workspaces) never gives an app another app's packages; workspace
+        # members are never sent; `via` is the sorted union across apps; a
+        # version that is direct in any app is `transitive: false`.
+        lock = {
+            "name": "mono",
+            "lockfileVersion": 3,
+            "packages": {
+                "": {"name": "mono", "workspaces": ["a", "b"]},
+                "a": {"name": "a", "version": "1.0.0", "dependencies": {"left-pad": "^1.3.0"}},
+                "b": {
+                    "name": "b",
+                    "version": "1.0.0",
+                    "dependencies": {"is-odd": "^3.0.0", "is-number": "^7.0.0"},
+                },
+                "node_modules/a": {"resolved": "a", "link": True},
+                "node_modules/b": {"resolved": "b", "link": True},
+                "node_modules/left-pad": npm_entry(
+                    "left-pad", "1.3.0", dependencies={"is-number": "^7.0.0", "ms": "^2.1.0"}
+                ),
+                "node_modules/is-odd": npm_entry(
+                    "is-odd", "3.0.1", dependencies={"is-number": "^6.0.0", "ms": "^2.1.0"}
+                ),
+                "node_modules/is-odd/node_modules/is-number": npm_entry("is-number", "6.0.0"),
+                "node_modules/is-number": npm_entry("is-number", "7.0.0"),
+                "node_modules/ms": npm_entry("ms", "2.1.3"),
+                "node_modules/kind-of": npm_entry("kind-of", "6.0.3"),
+            },
+        }
+        files = {
+            "package-lock.json": json.dumps(lock, indent=2) + "\n",
+            "a/package.json": '{"name": "a", "dependencies": {"left-pad": "^1.3.0"}}\n',
+            "b/package.json": (
+                '{"name": "b", "dependencies": {"is-odd": "^3.0.0", "is-number": "^7.0.0"}}\n'
+            ),
+        }
+        keys = {
+            ("npm", "left-pad", "1.3.0"),
+            ("npm", "is-odd", "3.0.1"),
+            ("npm", "is-number", "7.0.0"),
+            ("npm", "is-number", "6.0.0"),
+            ("npm", "ms", "2.1.3"),
+        }
+        fake = fake_for(keys)
+        payload = self.run_json(files, fake)
+        self.assertEqual(sent_keys(fake), keys)  # never a, b, mono or the untraced kind-of
+        by_key = {(a["ecosystem"], a["package"], a["version"]): a for a in payload["advisories"]}
+        six = by_key[("npm", "is-number", "6.0.0")]
+        self.assertEqual(six.get("via"), ["is-odd"])
+        self.assertIs(six.get("transitive"), True)
+        self.assertEqual(six["apps"], [{"app": "b", "source": "package-lock.json", "line": None}])
+        ms = by_key[("npm", "ms", "2.1.3")]
+        self.assertEqual(ms.get("via"), ["is-odd", "left-pad"])
+        self.assertEqual({u["app"] for u in ms["apps"]}, {"a", "b"})
+        seven = by_key[("npm", "is-number", "7.0.0")]
+        self.assertIs(seven.get("transitive"), False)  # direct in b, locked under left-pad in a
+        self.assertEqual(
+            sorted((u["app"], u["source"]) for u in seven["apps"]),
+            [("a", "package-lock.json"), ("b", "b/package.json")],
+        )
+
+    def test_AUDIT_TRANSITIVE_AC01_lock_tree_function(self) -> None:
+        # AUDIT-TRANSITIVE-AC01: `locks.transitive_packages` returns each
+        # reachable registry version with its direct parents.
+        from specone.stack import locks
+
+        tree = getattr(locks, "transitive_packages", None)
+        self.assertIsNotNone(tree, "locks.transitive_packages is missing")
+        assert tree is not None
+        got = tree("uv.lock", UV_LOCK, "", {"fastapi", "httpx"})
+        self.assertEqual(
+            {key: set(parents) for key, parents in got.items()},
+            {
+                ("starlette", "0.36.3"): {"fastapi"},
+                ("pydantic", "2.6.0"): {"fastapi"},
+                ("pydantic-core", "2.16.1"): {"fastapi"},
+                ("anyio", "4.2.0"): {"fastapi", "httpx"},
+            },
+        )
+        legacy = json.dumps({"lockfileVersion": 1, "dependencies": {"a": {"version": "1.0.0"}}})
+        self.assertIsNone(tree("package-lock.json", legacy, "", {"a"}))
+
+
+class TransitiveAC02Test(AuditTestCase):
+    """AUDIT-TRANSITIVE-AC02: other lockfiles stay direct-only; Go `// indirect`."""
+
+    PNPM_LOCK = """lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      lodash:
+        specifier: ^4.17.20
+        version: 4.17.20
+
+packages:
+
+  lodash@4.17.20:
+    resolution: {integrity: sha512-AAAA}
+
+  ms@2.1.3:
+    resolution: {integrity: sha512-BBBB}
+
+snapshots:
+
+  lodash@4.17.20:
+    dependencies:
+      ms: 2.1.3
+
+  ms@2.1.3: {}
+"""
+    YARN_LOCK = """# THIS IS AN AUTOGENERATED FILE. DO NOT EDIT THIS FILE DIRECTLY.
+# yarn lockfile v1
+
+
+lodash@^4.17.20:
+  version "4.17.20"
+  resolved "https://registry.yarnpkg.com/lodash/-/lodash-4.17.20.tgz"
+  dependencies:
+    ms "^2.1.3"
+
+ms@^2.1.3:
+  version "2.1.3"
+  resolved "https://registry.yarnpkg.com/ms/-/ms-2.1.3.tgz"
+"""
+    NPM_V1_LOCK = json.dumps(
+        {
+            "name": "web",
+            "lockfileVersion": 1,
+            "dependencies": {
+                "lodash": {"version": "4.17.20", "requires": {"ms": "^2.1.3"}},
+                "ms": {"version": "2.1.3"},
+            },
+        }
+    )
+    PDM_LOCK = """[metadata]
+lock_version = "4.4"
+
+[[package]]
+name = "requests"
+version = "2.19.0"
+dependencies = ["urllib3>=1.21"]
+
+[[package]]
+name = "urllib3"
+version = "1.26.0"
+"""
+    PIPFILE_LOCK = json.dumps(
+        {
+            "_meta": {"pipfile-spec": 6},
+            "default": {
+                "requests": {"version": "==2.19.0"},
+                "urllib3": {"version": "==1.26.0"},
+            },
+            "develop": {},
+        }
+    )
+    PYPROJECT = '[project]\nname = "api"\nversion = "0.1.0"\ndependencies = ["requests>=2"]\n'
+    PACKAGE_JSON = '{"name": "web", "dependencies": {"lodash": "^4.17.20"}}\n'
+    LODASH = ("npm", "lodash", "4.17.20")
+    REQUESTS = ("PyPI", "requests", "2.19.0")
+    CASES: ClassVar[dict[str, tuple[dict[str, str], tuple[str, str, str]]]] = {
+        "pnpm": ({"web/package.json": PACKAGE_JSON, "web/pnpm-lock.yaml": PNPM_LOCK}, LODASH),
+        "yarn": ({"web/package.json": PACKAGE_JSON, "web/yarn.lock": YARN_LOCK}, LODASH),
+        "npm v1": (
+            {"web/package.json": PACKAGE_JSON, "web/package-lock.json": NPM_V1_LOCK},
+            LODASH,
+        ),
+        "pdm": ({"api/pyproject.toml": PYPROJECT, "api/pdm.lock": PDM_LOCK}, REQUESTS),
+        "Pipfile": (
+            {"api/Pipfile": '[packages]\nrequests = "*"\n', "api/Pipfile.lock": PIPFILE_LOCK},
+            REQUESTS,
+        ),
+        "no lock": ({"api/requirements.txt": "requests==2.19.0\n"}, REQUESTS),
+    }
+
+    def test_AUDIT_TRANSITIVE_AC02_other_locks_check_direct_only(self) -> None:
+        # AUDIT-TRANSITIVE-AC02: pnpm, yarn, pdm, Pipfile, npm v1 or no lock:
+        # only the direct dependency is sent; its advisory and row have
+        # `transitive: false` and `via: []`.
+        for case, (files, direct) in self.CASES.items():
+            with self.subTest(case=case):
+                locked_only = "ms" if direct[0] == "npm" else "urllib3"
+                fake = fake_for({direct})
+                with temp_dir() as tmp:
+                    code, out, err = self.cli(write(tmp, files), "--json", fake=fake)
+                self.assertEqual(code, 0, err)
+                payload = json.loads(out)
+                self.assertEqual(sent_keys(fake), {direct})
+                self.assertNotIn(locked_only, {name for _e, name, _v in sent_keys(fake)})
+                self.assertEqual(payload["checked"], 1)
+                items = payload["advisories"] + payload["packages"]
+                self.assertEqual(len(items), 2)
+                for item in items:
+                    self.assertIs(item.get("transitive", "missing"), False)
+                    self.assertEqual(item.get("via", "missing"), [])
+                self.assertEqual(check(payload, load_schema("audit-1")), [])
+
+    def test_AUDIT_TRANSITIVE_AC02_direct_only_line_kept_by_todays_rule(self) -> None:
+        # AUDIT-TRANSITIVE-AC02: the line "checked direct dependencies only" is
+        # printed when an npm or Python app has no supported lock, also next to
+        # an app that has one; no `(via` on a direct advisory line.
+        for case, (files, direct) in self.CASES.items():
+            with self.subTest(case=case):
+                with temp_dir() as tmp:
+                    code, out, err = self.cli(write(tmp, files), fake=fake_for({direct}))
+                self.assertEqual(code, 0, err)
+                self.assertIn("checked direct dependencies only", out)
+                self.assertNotIn("(via", out)
+        mixed = {
+            "web/package.json": NPM_PACKAGE_JSON,
+            "web/package-lock.json": npm_lock(3),
+            "api/requirements.txt": "requests==2.19.0\n",
+        }
+        keys = {*NPM_DIRECT, *NPM_TRANSITIVE, self.REQUESTS}
+        with temp_dir() as tmp:
+            code, out, err = self.cli(write(tmp, mixed), fake=fake_for(keys))
+        self.assertEqual(code, 0, err)
+        self.assertIn("checked direct dependencies only", out)
+        self.assertIn(f"checked {len(keys)} dependency version(s)", out)  # tree still checked
+
+    def test_AUDIT_TRANSITIVE_AC02_go_indirect_is_transitive_without_via(self) -> None:
+        # AUDIT-TRANSITIVE-AC02: every go.mod `require` is checked as before; a
+        # `// indirect` module has `transitive: true`, `via: []`; the others
+        # `transitive: false`, `via: []`; sources stay go.mod lines.
+        direct, indirect = "github.com/golf/direct", "github.com/golf/indirect"
+        go_mod = (
+            "module example.com/svc\n"  # 1
+            "\n"  # 2
+            "go 1.22\n"  # 3
+            "\n"  # 4
+            "require (\n"  # 5
+            f"\t{direct} v1.2.0\n"  # 6
+            f"\t{indirect} v1.0.0 // indirect\n"  # 7
+            ")\n"  # 8
+        )
+        go_sum = (
+            f"{direct} v1.2.0 h1:{'A' * 43}=\n"
+            f"{direct} v1.2.0/go.mod h1:{'B' * 43}=\n"
+            f"{indirect} v1.0.0 h1:{'C' * 43}=\n"
+            f"{indirect} v1.0.0/go.mod h1:{'D' * 43}=\n"
+        )
+        files = {"svc/go.mod": go_mod, "svc/go.sum": go_sum, "svc/main.go": "package main\n"}
+        keys = {("Go", direct, "v1.2.0"), ("Go", indirect, "v1.0.0")}
+        fake = fake_for(keys)
+        with temp_dir() as tmp:
+            code, out, err = self.cli(write(tmp, files), "--json", fake=fake)
+        self.assertEqual(code, 0, err)
+        payload = json.loads(out)
+        self.assertEqual(sent_keys(fake), keys)
+        self.assertEqual(payload["checked"], 2)
+        by_name = {a["package"]: a for a in payload["advisories"]}
+        rows = {r["name"]: r for r in payload["packages"]}
+        for name, transitive, line in ((direct, False, 6), (indirect, True, 7)):
+            with self.subTest(module=name):
+                for item in (by_name[name], rows[name]):
+                    self.assertIs(item.get("transitive", "missing"), transitive)
+                    self.assertEqual(item.get("via", "missing"), [])
+                self.assertEqual(
+                    by_name[name]["apps"], [{"app": "svc", "source": "svc/go.mod", "line": line}]
+                )
+        self.assertEqual(check(payload, load_schema("audit-1")), [])
 
 
 if __name__ == "__main__":
