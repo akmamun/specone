@@ -72,6 +72,9 @@ last_reviewed: 2026-12-19
 - `via` comes from the lockfile's own dependency lists: `packages[*].dependencies`, `optionalDependencies` and `peerDependencies` in `package-lock.json`; `[[package]].dependencies` in `uv.lock`; `[package.dependencies]` in `poetry.lock`. Development and optional dependencies are included, as in the direct audit. Names are compared as the direct audit does (PEP 503 for Python).
 - Each app checks only the locked packages reachable from its own direct dependencies, so a shared root lockfile or a workspace never gives an app another app's packages. A locked package whose parent cannot be traced in a broken or partial lockfile is left out.
 - Across apps, one package version has `transitive: false` when any app has it as a direct dependency; `via` is the sorted union of every app's parents.
+- uv extras (owner, 2026-12-19, review): a dependency that asks for extras (`fastapi[standard]`) is also followed into that package's `[package.optional-dependencies]` lists for those extras only. The extras of an app's direct dependencies come from that app's own project or workspace entry in `uv.lock`, so one member's extras never reach another member's tree.
+- Unreadable tree (owner, 2026-12-19, review): when an app's supported lockfile cannot be read, parsed or walked, that app is checked direct-only and `warnings` gets one `lock_tree_unreadable` entry naming the lockfile; the "checked direct dependencies only" line is printed.
+- Work limit (owner, 2026-12-19, review): one lockfile walk visits at most 200,000 dependency edges (`LOCK_TREE_MAX_EDGES`); a larger walk is treated as an unreadable tree, so a crafted lockfile cannot hang the audit.
 - npm may lock several versions of one package (nested `node_modules`); each version is its own query.
 - Never sent to OSV: the project itself, a workspace member, and non-registry entries (uv `source` without `registry`; Poetry `[package.source]` of type git, directory, file or url; npm `link: true`, or a `resolved` value that is not a registry tarball). A non-registry transitive entry is not listed in `not_checkable` (that list is for direct dependencies).
 - `transitive` and `via` are required fields on every advisory and `packages[]` row in `docs/schemas/audit-1.schema.json`. The change is additive; the schema name stays `specone.audit/1`. `docs/cli-json.md` describes them. The SARIF format is unchanged; a transitive advisory's location is its lockfile.
@@ -93,3 +96,4 @@ last_reviewed: 2026-12-19
 ## History
 
 - 2026-12-19: Created; spec review applied (10 findings); owner answers: Go `// indirect` is transitive, parent upgrade is the suggested choice.
+- 2026-12-19: Constraints record the uv extras rule, the `lock_tree_unreadable` warning and the work limit (owner, review fixes; ACs unchanged).

@@ -11,6 +11,7 @@ tree of an npm v2/v3, uv or Poetry lockfile.
 from __future__ import annotations
 
 import json
+import posixpath
 import re
 import tomllib
 from collections.abc import Callable
@@ -323,7 +324,7 @@ def transitive_packages(name: str, text: str, app_rel: str, direct: set[str]) ->
     if name == "package-lock.json":
         return _npm_tree(text, app_rel, direct)
     if name in ("uv.lock", "poetry.lock"):
-        return _toml_tree(name, text, direct)
+        return _toml_tree(name, text, app_rel, direct)
     return None
 
 
@@ -456,12 +457,25 @@ def _toml_dependencies(deps: object) -> list[tuple[str, str | None, list[str]]]:
     return found
 
 
-def _uv_project_extras(items: list[dict[str, Any]]) -> dict[str, set[str]]:
-    """Gives the extras the project and workspace entries of a `uv.lock` request per name."""
+def _folder(path: str) -> str:
+    """Normalizes a relative folder path; `""` for the lockfile's own folder."""
+    folder = posixpath.normpath(path or ".")
+    return "" if folder == "." else folder
+
+
+def _uv_project_extras(items: list[dict[str, Any]], app_rel: str) -> dict[str, set[str]]:
+    """Gives the extras the app's own `uv.lock` entry requests per name.
+
+    Only the project or workspace entry whose `virtual` or `editable` path is
+    the app's folder counts, so one member's extras never reach another's tree.
+    """
     requested: dict[str, set[str]] = {}
     for item in items:
         source = item.get("source")
-        if not (isinstance(source, dict) and ("virtual" in source or "editable" in source)):
+        if not isinstance(source, dict):
+            continue
+        path = source.get("virtual", source.get("editable"))
+        if not isinstance(path, str) or _folder(path) != _folder(app_rel):
             continue
         lists = [item.get("dependencies")]
         for field in ("optional-dependencies", "dev-dependencies"):
@@ -473,7 +487,7 @@ def _uv_project_extras(items: list[dict[str, Any]]) -> dict[str, set[str]]:
     return requested
 
 
-def _toml_tree(name: str, text: str, direct: set[str]) -> LockTree:
+def _toml_tree(name: str, text: str, app_rel: str, direct: set[str]) -> LockTree:
     """Walks a `uv.lock` or `poetry.lock` from its `[[package]]` dependency lists.
 
     A node is an entry's index, or `index[extra]` for a uv entry's requested
@@ -500,14 +514,16 @@ def _toml_tree(name: str, text: str, direct: set[str]) -> LockTree:
         if extra:
             optional = item.get("optional-dependencies")
             deps = optional.get(extra[:-1]) if isinstance(optional, dict) else None
-        found: list[str] = []
+        found: dict[str, None] = {}
         for dep, version, extras in _toml_dependencies(deps):
             for n in by_name.get(dep, []):
                 if version in (None, items[int(n)]["version"]):
-                    found += [n, *(f"{n}[{e}]" for e in extras)]
-        return found
+                    found.update(dict.fromkeys([n, *(f"{n}[{e}]" for e in extras)]))
+                    if len(found) > LOCK_TREE_MAX_EDGES:
+                        raise ValueError(f"more than {LOCK_TREE_MAX_EDGES} dependency edges")
+        return list(found)
 
-    requested = _uv_project_extras(items) if name == "uv.lock" else {}
+    requested = _uv_project_extras(items, app_rel) if name == "uv.lock" else {}
     starts: dict[str, list[str]] = {}
     for d in direct:
         nodes = by_name.get(pep503(d), [])
