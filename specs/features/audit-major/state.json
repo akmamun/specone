@@ -1,16 +1,17 @@
 {
   "schema_version": 1,
   "id": "AUDIT-MAJOR",
-  "state": "done",
-  "lane": "full",
+  "state": "approved",
+  "lane": "quick",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-19T08:20:12Z",
-    "hash": "4ec703a764141ad72ee8f82c80769e0ed1a029cf012e4fa14e1a9f2eaf0de9b7",
+    "at": "2026-12-19T10:18:45Z",
+    "hash": "d9aaaa7993a2e7ca026d18ec6240b35e5280cfe0b5bcb2b0cc5b693de23e7e9c",
     "ac_hashes": {
       "AUDIT-MAJOR-AC01": "7df3e20c66eb16106c0ecc7f34548e8b4ac26a6071d395d6ba853fa9c573a421",
       "AUDIT-MAJOR-AC02": "2f052d5c025d026888381977b26459b53e46d64cb44c362c419221bf9a7dedab",
-      "AUDIT-MAJOR-AC03": "21031605b21489682715d4c7ea34e41048d79dd66752bf00031d6de13531207f"
+      "AUDIT-MAJOR-AC03": "4cb468b0d79a70af7ff3e650c4fed47a586c4618c651b40c3c9b0fe97f518dbf",
+      "AUDIT-MAJOR-AC04": "d4851b5031320487162bf73dd6c06ce8612a8153dfb2bf1361da41eafdc24c85"
     },
     "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
     "test_field_hashes": {
@@ -196,9 +197,45 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-19T10:14:14Z",
+      "by": "specone",
+      "note": "fix: the recipe's SARIF upload fails on Dependabot pull requests (read-only token)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "draft",
+      "at": "2026-12-19T10:14:27Z",
+      "by": "specone",
+      "note": "lane quick",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-19T10:14:34Z",
+      "by": "specone",
+      "note": "fix: AC ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-19T10:18:45Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
     }
   ],
-  "branch_base": "24394cbc489ca107c0b7964c1486809572afdd04",
+  "branch_base": "c9a2846a7ab588d159140621cee97db7d30185ac",
   "last_review": {
     "commit": "6a371c973b46b93e891381e9941d79377c5e45c1",
     "at": "2026-12-19T09:21:24Z"
@@ -210,5 +247,10 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 9
+  },
+  "previous_ac_hashes": {
+    "AUDIT-MAJOR-AC01": "7df3e20c66eb16106c0ecc7f34548e8b4ac26a6071d395d6ba853fa9c573a421",
+    "AUDIT-MAJOR-AC02": "2f052d5c025d026888381977b26459b53e46d64cb44c362c419221bf9a7dedab",
+    "AUDIT-MAJOR-AC03": "21031605b21489682715d4c7ea34e41048d79dd66752bf00031d6de13531207f"
   }
 }
