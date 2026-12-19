@@ -166,6 +166,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 113 modules, 3457 tests, 10 workers\n",
       "move_index": 18,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "c135448934acef23e5020085f3a16bb2ad4038f8",
+      "dirty": false,
+      "duration_s": 127.498,
+      "started_at": "2026-12-19T04:51:03Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_test_hygiene (exit 1) ====\n.....F..................\n======================================================================\nFAIL: test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file (tests.test_test_hygiene.NoMadeUpAcIdsTest.test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_hygiene.py\", line 282, in test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file\n    self.assertEqual(found, [], f\"test files name AC IDs no spec defines: {found}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['plugin/cli/tests/test_trace.py:947: GONE[105 chars]pec'] != []\n\nFirst list contains 2 additional elements.\nFirst extra element 0:\n'plugin/cli/tests/test_trace.py:947: GONE-AC01 is not defined by any spec'\n\n+ []\n- ['plugin/cli/tests/test_trace.py:947: GONE-AC01 is not defined by any spec',\n-  'plugin/cli/tests/test_trace.py:947: GONE-AC02 is not defined by any spec'] : test files name AC IDs no spec defines: ['plugin/cli/tests/test_trace.py:947: GONE-AC01 is not defined by any spec', 'plugin/cli/tests/test_trace.py:947: GONE-AC02 is not defined by any spec']\n\n----------------------------------------------------------------------\nRan 24 tests in 1.972s\n\nFAILED (failures=1)\nFAILED: 1 of 113 modules failed (113 modules, 3460 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 23,
+      "collection_error": false
     }
   ],
   "history": [
