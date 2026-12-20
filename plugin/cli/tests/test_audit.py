@@ -3141,6 +3141,7 @@ class FakeGoProcess:
         self.args = args
         self.started = time.monotonic()
         self.killed = False
+        self.kill_time: float | None = None
         self.reaped = False
         self.killed_event = threading.Event()
         self.held_event = threading.Event()
@@ -3161,24 +3162,43 @@ class FakeGoProcess:
         return self.returncode
 
     def wait(self, timeout: float | None = None) -> int:
-        """Waits for the end; a process that never ends times out until killed."""
-        if self.killed:
-            self.reaped = True
+        """Waits for the end; a process that never ends times out until killed.
+
+        With `kill_delay`, a killed process ends only that long after the kill.
+        """
+        try:
+            return self._wait(timeout)
+        finally:
+            self.owner.last_wait_end = time.monotonic() - self.started
+
+    def _wait(self, timeout: float | None) -> int:
+        """Does the wait of `wait`; sets `reaped` when a killed process is waited for."""
         if self.returncode is not None:
+            if self.killed:
+                self.reaped = True
             return self.returncode
         limit = FAKE_GO_HANG_MAX if timeout is None else min(timeout, FAKE_GO_HANG_MAX)
+        if self.killed and self.kill_time is not None:
+            left = self.owner.kill_delay - (time.monotonic() - self.kill_time)
+            if left > limit:
+                time.sleep(limit)
+                raise subprocess.TimeoutExpired(self.args, limit)
+            time.sleep(max(0.0, left))
+            self.returncode = -9
+            self.reaped = True
+            return self.returncode
         if not self.killed_event.wait(limit):
             raise subprocess.TimeoutExpired(self.args, timeout or limit)
-        self.returncode = -9
-        return self.returncode
+        return self._wait(timeout)
 
     def kill(self) -> None:
         """Ends the process and records the kill."""
         self.killed = True
         self.owner.killed = True
         self.owner.kill_after = time.monotonic() - self.started
+        self.kill_time = time.monotonic()
         self.killed_event.set()
-        if self.returncode is None:
+        if self.returncode is None and not self.owner.kill_delay:
             self.returncode = -9
 
 
@@ -3191,7 +3211,8 @@ class FakeGo:
     nothing and never ends until killed; `holder` is a hang whose pipe stays
     open after the kill (a child of `go` holds it); `late` ends the output
     after that many seconds but never exits until killed; `newline` is the
-    line end of the endless output.
+    line end of the endless output; `kill_delay` is how long a killed
+    process takes to end.
     """
 
     def __init__(
@@ -3205,6 +3226,7 @@ class FakeGo:
         holder: bool = False,
         late: float = 0.0,
         newline: bytes = b"\n",
+        kill_delay: float = 0.0,
     ) -> None:
         """Keeps the answer: the graph text and exit code, or an error to raise."""
         self.stdout = stdout
@@ -3216,6 +3238,8 @@ class FakeGo:
         self.late = late
         self.noise_line = GO_NOISE_LINE.replace(b"\n", newline)
         self.kill_after: float | None = None
+        self.kill_delay = kill_delay
+        self.last_wait_end: float | None = None
         self.calls: list[tuple[Any, dict[str, Any]]] = []
         self.popen_calls: list[tuple[Any, dict[str, Any]]] = []
         self.processes: list[FakeGoProcess] = []
@@ -3654,6 +3678,23 @@ class TransitiveGoAC08Test(GoGraphTestCase):
         assert go.kill_after is not None
         self.assertLess(
             go.kill_after, limit + 0.4, f"go was killed {go.kill_after:.2f} s after its start"
+        )
+        self.unavailable(payload, fake)
+
+    def test_AUDIT_TRANSITIVE_AC08_wait_after_kill_inside_one_limit(self) -> None:
+        # AUDIT-TRANSITIVE-AC08 (fix F34): a `go` that ends slowly after the
+        # kill is waited for only within the one limit: every wait for `go`
+        # ends by the limit counted from its start, not up to a second later.
+        limit = 1.0
+        go = FakeGo(hang=True, kill_delay=0.6)
+        with mock.patch.object(audit(), "GO_GRAPH_TIMEOUT", limit):
+            payload, fake, _tmp, _bytes = self.run_go(go)
+        self.assertTrue(go.killed, "the go process that never ends was not killed")
+        assert go.last_wait_end is not None
+        self.assertLess(
+            go.last_wait_end,
+            limit + 0.15,
+            f"the last wait for go ended {go.last_wait_end:.2f} s after its start",
         )
         self.unavailable(payload, fake)
 
