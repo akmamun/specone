@@ -192,19 +192,23 @@ def commit_all(repo: Path, message: str) -> str:
     return git(repo, "rev-parse", "HEAD")
 
 
-def run(argv: list[str], cwd: Path, env: Mapping[str, str]) -> tuple[int, str]:
+def run(
+    argv: list[str], cwd: Path, env: Mapping[str, str], *, as_given: bool = False
+) -> tuple[int, str]:
     """Runs a command and returns its exit code and combined output.
 
     Args:
         argv: The command.
         cwd: The working folder.
         env: The environment.
+        as_given: Start `argv` exactly as given, not through Python: the
+            POSIX tests of a launcher's shell part need the shell to run it.
 
     Returns:
         The exit code and stdout + stderr.
     """
     proc = subprocess.run(
-        script_argv(argv, cwd),
+        list(argv) if as_given else script_argv(argv, cwd),
         cwd=cwd,
         env=dict(env),
         capture_output=True,

@@ -9,7 +9,7 @@ None.
 - `scripts/dist.py`: add `check-main` to the `action` choices (dist.py:694) and a `--tag` option. A new `check_main_main(path, tag)` works like `notes_main` (dist.py:792). It finds the repo with `repo_root`, then resolves `refs/remotes/origin/main^{commit}` and `refs/tags/<tag>^{commit}` with `text()` (dist.py:186). The `refs/tags/` prefix means a branch of the same name or a tag starting with `-` cannot pass. It then runs `git merge-base --is-ancestor <tag> <main>` through `git()` (dist.py:148).
 - Fail closed: an empty tag, a missing ref, a tag that is not a commit, a commit not on main or any `DistError` prints `dist.py check-main: tag <tag> is not on main (...)` to stderr and returns 1. A git-missing setup error keeps exit 2. Success prints one line and returns 0. An annotated tag is resolved by `^{commit}`.
 - Validate the tag and version once. Run check and mass on separate runners against the same event SHA. Publish only after both jobs succeed. Only publish has contents write permission.
-- `CONTRIBUTING.md`: one bullet in "How changes are made" next to the `v*` tag bullet.
+- `CONTRIBUTING.md`: one bullet in "Commits, versions and pull requests" next to the `v*` tag bullet.
 - Rejected: an inline shell `git merge-base` in the workflow (not unit-testable; the spec puts the logic in dist.py). Calling the GitHub API to check the branch (network and token, more surface). A separate script file (dist.py already holds the release helpers).
 - Risk: the existing test at test_dist.py:669 asserts the exact step list, so it must list the two new steps.
 
@@ -49,7 +49,7 @@ None.
 
 ### Phase 3: release rules (AC03)
 
-- [x] 3.1 Write a failing test for RELEASE-GUARD-AC03. It reads CONTRIBUTING.md "How changes are made" and asserts that it mentions tagging the merge commit on `main`, that the release workflow refuses a tag not on `main`, a `v*` tag rule and `dist` branch protection (covers: RELEASE-GUARD-AC03; reuse: REPO-relative read as in test_INSTALL_ANY_TOOL_AC04_repo_changelog_has_an_unreleased_or_version_section (plugin/cli/tests/test_dist.py:659))
+- [x] 3.1 Write a failing test for RELEASE-GUARD-AC03. It reads CONTRIBUTING.md "Commits, versions and pull requests" and asserts that it mentions tagging the merge commit on `main`, that the release workflow refuses a tag not on `main`, a `v*` tag rule and `dist` branch protection (covers: RELEASE-GUARD-AC03; reuse: REPO-relative read as in test_INSTALL_ANY_TOOL_AC04_repo_changelog_has_an_unreleased_or_version_section (plugin/cli/tests/test_dist.py:659))
 - [x] 3.2 Add the release bullet to CONTRIBUTING.md next to the `v*` tag bullet (covers: RELEASE-GUARD-AC03; reuse: existing release bullets (CONTRIBUTING.md:116))
 
 ### Phase 4: parallel release checks

@@ -268,7 +268,7 @@ class RootLauncherAC01Test(unittest.TestCase):
         empty = tmp / "empty"
         empty.mkdir()
         env = git_env({"PATH": str(empty)})
-        code, out = run_cmd([str(copy / "specone"), "--version"], tmp, env)
+        code, out = run_cmd([str(copy / "specone"), "--version"], tmp, env, as_given=True)
         self.assertEqual(code, 2, out)
         self.assertIn("Python 3.11", out)
         self.assertIn("https://www.python.org/downloads/", out)

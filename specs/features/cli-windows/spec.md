@@ -4,7 +4,7 @@ title: specone runs and is tested on Windows and macOS
 status: draft
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/secrets.py, .github/workflows/ci.yml, .gitattributes, docs/install.md]
+code: [plugin/cli/src/specone/secrets.py, .github/workflows/ci.yml, .gitattributes, docs/install.md, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/map.py, plugin/cli/src/specone/templates/launcher.tmpl]
 tests: [plugin/cli/tests/, review/tests/]
 depends_on: [INSTALL-ANY-TOOL, CLI-CORE]
 last_reviewed: 2026-12-07

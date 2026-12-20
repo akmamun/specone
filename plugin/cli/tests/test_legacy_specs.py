@@ -104,9 +104,11 @@ class NextSkipsLegacyTest(LegacyCase):
     def test_LEGACY_SPECS_AC01_legacy_specs_do_not_change_the_draft_step(self) -> None:
         # LEGACY-SPECS-AC01: legacy ALPHA and BRAVO sort before the draft XRAY,
         # so today they would win; the output must equal the project without them.
-        plain = make_project(self.tmp(), {spec_rel(DRAFT): spec_md(DRAFT)})
+        # Both projects have a confirmed stack, as the AC's Given says.
+        draft = {spec_rel(DRAFT): spec_md(DRAFT), **CONFIRMED_STACK}
+        plain = make_project(self.tmp(), draft)
         write_state(plain, DRAFT, state="draft")
-        files = {**legacy_files(LEGACY_A, LEGACY_B), spec_rel(DRAFT): spec_md(DRAFT)}
+        files = {**legacy_files(LEGACY_A, LEGACY_B), **draft}
         mixed = make_project(self.tmp(), files)
         write_state(mixed, DRAFT, state="draft")
         expected = self.next_payload(plain)

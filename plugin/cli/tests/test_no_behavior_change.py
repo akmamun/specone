@@ -7,6 +7,7 @@ steps of the skills.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -202,9 +203,7 @@ class ReviewFixesTest(FlagCase):
         root = self.implementing()
         state = read_state(root, SPEC)
         state["lane"] = "quick"
-        (root / spec_rel(SPEC, "state.json")).write_text(
-            __import__("json").dumps(state), encoding="utf-8"
-        )
+        (root / spec_rel(SPEC, "state.json")).write_text(json.dumps(state), encoding="utf-8")
         code, payload = self.cli(
             root, "state", "set", SPEC, "verifying", FLAG, "--note", "lint fix"
         )

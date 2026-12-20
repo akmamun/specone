@@ -28,12 +28,14 @@ Risks: AC07 timing test on slow CI (limit is the spec's 1 second); AC10 runs on 
 | plugin/cli/src/specone/stack/stackmd.py | `stack_drift` ignores dependencies | FIX-BATCH-THREE-AC08 |
 | plugin/cli/src/specone/templates/launcher.tmpl | `installed_cli` skips batch files | FIX-BATCH-THREE-AC10 |
 | plugin/cli/src/specone/validate.py | state path resolved once (REQ-WORDING F3) | Constraints (FIX-BATCH-THREE-AC06) |
+| plugin/cli/src/specone/state.py | `load_state` takes an already resolved `path` (REQ-WORDING F3) | Constraints (FIX-BATCH-THREE-AC06) |
 | plugin/cli/src/specone/map.py | comment cites AC03 (CLI-WINDOWS F6) | Constraints (FIX-BATCH-THREE-AC10) |
 | docs/cli-json.md | move row names the green-run conditions (NO-BEHAVIOR-CHANGE F25) | Constraints (FIX-BATCH-THREE-AC06) |
 | plugin/cli/tests/test_fix_batch_three.py | New: tests for all ACs | FIX-BATCH-THREE-AC01 to AC10 |
 | plugin/cli/tests/test_findings_close.py | two tests (FINDINGS-CLOSE F32, F33) | Constraints (FIX-BATCH-THREE-AC01) |
 | plugin/cli/tests/support.py | `script_argv`: Python on every OS (CLI-WINDOWS F4) | Constraints (FIX-BATCH-THREE-AC10) |
 | review/tests/support/real_specone.py | `SPECONE_ARGV`: Python on every OS (CLI-WINDOWS F4) | Constraints (FIX-BATCH-THREE-AC10) |
+| plugin/cli/tests/test_plugin_files.py, plugin/cli/tests/test_tools.py, plugin/cli/tests/git_support.py | shell-launcher tests keep running the script as given (`as_given`), since `script_argv` now starts Python scripts through Python (CLI-WINDOWS F4) | Constraints (FIX-BATCH-THREE-AC10) |
 | plugin/cli/tests/test_ci_fast.py | rename helper `test_step` (CI-FAST F1) | Constraints (FIX-BATCH-THREE-AC10) |
 | plugin/cli/tests/test_codex_simple.py | stronger test (CODEX-SIMPLE F1) | Constraints (FIX-BATCH-THREE-AC09) |
 | plugin/cli/tests/test_legacy_specs.py | cleaner test (LEGACY-SPECS F7) | Constraints (FIX-BATCH-THREE-AC06) |
@@ -69,17 +71,21 @@ None.
 
 ### Phase 2: code
 
-- [ ] 2.1 `_file_sha256`: resolve/stat/read inside try (OSError, RuntimeError); return `UNREADABLE` for exists-but-unreadable, None only when nothing exists (reuse: `OUTSIDE` marker (plugin/cli/src/specone/findings.py:1204)) (covers: FIX-BATCH-THREE-AC03)
-- [ ] 2.2 `_older_changed`: path check before the commit lookup; `unknown` for `OUTSIDE`/`UNREADABLE`; raw `secrets.git` for `log` and `ls-files -z -- rel` (None = unknown, empty = no commit / not tracked); no-commit repo closes (reuse: `.git` walk (plugin/cli/src/specone/context.py:1206); new pattern: `git_text` cannot tell empty output from a failure) (covers: FIX-BATCH-THREE-AC01, FIX-BATCH-THREE-AC02, FIX-BATCH-THREE-AC03)
-- [ ] 2.3 `ac_section_text`: keep the opening fence marker; linear `H2_RE` plus strip of trailing `#` (reuse: fence tracking (plugin/cli/src/specone/spec.py:264)) (covers: FIX-BATCH-THREE-AC04, FIX-BATCH-THREE-AC07)
-- [ ] 2.4 `_secret_copies`: hash each candidate alone when the batch returns None (reuse: per-file fallback (plugin/cli/src/specone/context.py:1158)) (covers: FIX-BATCH-THREE-AC05)
-- [ ] 2.5 `run_quietly`: catch `(OSError, ValueError)` around Popen; docstring names the pipe-held case (reuse: the existing except branch (plugin/cli/src/specone/secrets.py:375)) (covers: FIX-BATCH-THREE-AC06)
-- [ ] 2.6 `stack_drift`: `diff_stack(old, dataclasses.replace(app, dependencies=()))`; `_role_keeps`: for plan, test, implement keep a modules file only under `<app folder>/modules/`, review unchanged (reuse: `diff_stack` (plugin/cli/src/specone/stack/stackmd.py:223), `knowledge_folders` (plugin/cli/src/specone/context.py:295)) (covers: FIX-BATCH-THREE-AC08, FIX-BATCH-THREE-AC09)
-- [ ] 2.7 `installed_cli`: skip a found path ending `.bat` or `.cmd` (lower-cased) and continue the loop (reuse: the PATH loop (plugin/cli/src/specone/templates/launcher.tmpl:159)) (covers: FIX-BATCH-THREE-AC10)
+- [x] 2.1 `_file_sha256`: resolve/stat/read inside try (OSError, RuntimeError); return `UNREADABLE` for exists-but-unreadable, None only when nothing exists (reuse: `OUTSIDE` marker (plugin/cli/src/specone/findings.py:1204)) (covers: FIX-BATCH-THREE-AC03)
+- [x] 2.2 `_older_changed`: path check before the commit lookup; `unknown` for `OUTSIDE`/`UNREADABLE`; raw `secrets.git` for `log` and `ls-files -z -- rel` (None = unknown, empty = no commit / not tracked); no-commit repo closes (reuse: `.git` walk (plugin/cli/src/specone/context.py:1206); new pattern: `git_text` cannot tell empty output from a failure) (covers: FIX-BATCH-THREE-AC01, FIX-BATCH-THREE-AC02, FIX-BATCH-THREE-AC03)
+- [x] 2.3 `ac_section_text`: keep the opening fence marker; linear `H2_RE` plus strip of trailing `#` (reuse: fence tracking (plugin/cli/src/specone/spec.py:264)) (covers: FIX-BATCH-THREE-AC04, FIX-BATCH-THREE-AC07)
+- [x] 2.4 `_secret_copies`: hash each candidate alone when the batch returns None (reuse: per-file fallback (plugin/cli/src/specone/context.py:1158)) (covers: FIX-BATCH-THREE-AC05)
+- [x] 2.5 `run_quietly`: catch `(OSError, ValueError)` around Popen; docstring names the pipe-held case (reuse: the existing except branch (plugin/cli/src/specone/secrets.py:375)) (covers: FIX-BATCH-THREE-AC06)
+- [x] 2.6 `stack_drift`: `diff_stack(old, dataclasses.replace(app, dependencies=()))`; `_role_keeps`: for plan, test, implement keep a modules file only under `<app folder>/modules/`, review unchanged (reuse: `diff_stack` (plugin/cli/src/specone/stack/stackmd.py:223), `knowledge_folders` (plugin/cli/src/specone/context.py:295)) (covers: FIX-BATCH-THREE-AC08, FIX-BATCH-THREE-AC09)
+- [x] 2.7 `installed_cli`: skip a found path ending `.bat` or `.cmd` (lower-cased) and continue the loop (reuse: the PATH loop (plugin/cli/src/specone/templates/launcher.tmpl:159)) (covers: FIX-BATCH-THREE-AC10)
 
 ### Phase 3: no behavior change (spec Constraints)
 
-- [ ] 3.1 Add the two FINDINGS-CLOSE tests (F32 outside path under the outside rule only, F33 AC-only finding outside git) and the findings-close History line (reuse: `CloseCase` (plugin/cli/tests/test_findings_close.py:37)) (covers: FIX-BATCH-THREE-AC01, FIX-BATCH-THREE-AC03)
-- [ ] 3.2 Tests start the CLI through Python on every OS; rename `test_step`; map.py comment; cli-windows `code:` list; ci-fast Constraints line; release-guard design.md lines 12 and 52 (reuse: `script_argv` (plugin/cli/tests/support.py:44), `SPECONE_ARGV` (review/tests/support/real_specone.py:20), helper at plugin/cli/tests/test_ci_fast.py:57, comment at plugin/cli/src/specone/map.py:54) (covers: FIX-BATCH-THREE-AC10)
-- [ ] 3.3 `validate`: resolve the state path once per spec; proof-inputs Constraints; cli-json move row; cleaner tests in test_legacy_specs.py and test_no_behavior_change.py (reuse: `state_path(..., spec=spec)` (plugin/cli/src/specone/validate.py:573); row at docs/cli-json.md:48) (covers: FIX-BATCH-THREE-AC06)
-- [ ] 3.4 Stronger tests in test_step_knowledge.py and test_codex_simple.py (reuse: the existing tests in those files) (covers: FIX-BATCH-THREE-AC09)
+- [x] 3.1 Add the two FINDINGS-CLOSE tests (F32 outside path under the outside rule only, F33 AC-only finding outside git) and the findings-close History line (reuse: `CloseCase` (plugin/cli/tests/test_findings_close.py:37)) (covers: FIX-BATCH-THREE-AC01, FIX-BATCH-THREE-AC03)
+- [x] 3.2 Tests start the CLI through Python on every OS; rename `test_step`; map.py comment; cli-windows `code:` list; ci-fast Constraints line; release-guard design.md lines 12 and 52 (reuse: `script_argv` (plugin/cli/tests/support.py:44), `SPECONE_ARGV` (review/tests/support/real_specone.py:20), helper at plugin/cli/tests/test_ci_fast.py:57, comment at plugin/cli/src/specone/map.py:54) (covers: FIX-BATCH-THREE-AC10)
+- [x] 3.3 `validate`: resolve the state path once per spec; proof-inputs Constraints; cli-json move row; cleaner tests in test_legacy_specs.py and test_no_behavior_change.py (reuse: `state_path(..., spec=spec)` (plugin/cli/src/specone/validate.py:573); row at docs/cli-json.md:48) (covers: FIX-BATCH-THREE-AC06)
+- [x] 3.4 Stronger tests in test_step_knowledge.py and test_codex_simple.py (reuse: the existing tests in those files) (covers: FIX-BATCH-THREE-AC09)
+
+## Auto-replans
+
+- plugin/cli/src/specone/state.py

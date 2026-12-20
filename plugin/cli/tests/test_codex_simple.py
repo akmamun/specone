@@ -27,7 +27,7 @@ class CodexSimpleTests(unittest.TestCase):
             self.assertIn("Add CSV export for the current report", text)
             self.assertIn("specone-spec", text)
         self.assertIn("questions and reviews", " ".join(agents.split()))
-        self.assertIn("specone-fix", agents)
+        self.assertIn("Route bug reports to `specone-fix`.", " ".join(agents.split()))
 
     def test_missing_decisions(self) -> None:
         # covers: CODEX-SIMPLE-AC02

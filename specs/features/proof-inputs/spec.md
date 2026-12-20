@@ -102,7 +102,8 @@ file, so a change to either needs a new approval, or a new review and verify
 - `test_hash` is the SHA-256 of the parsed `test` string and `tests` list
   (in file order) as compact JSON. A quoting change alone does not change
   it; reordering `tests` does. The AC hashes and their meaning do not
-  change.
+  change. The approval also records `test_field_hashes`, one hash per
+  field, used to name the field that changed.
 - `.specone/config.toml` counts for review, verify and done, and for
   per-task review scope. It does not count toward the quick-lane
   `max_files` limit, so `specone init` does not use up the file budget.

@@ -1313,10 +1313,10 @@ def _older_changed(project: Project, spec: Spec, finding: dict[str, Any]) -> str
     if has_file and _file_sha256(project.root, str(rel)) in (OUTSIDE, UNREADABLE):
         return "unknown"  # checked before git (FIX-BATCH-THREE-AC01, AC03)
     before = f"--before={first_seen}"
-    found = secrets.git(project.root, "log", "-1", "--format=%H", before, "HEAD")
+    found = secrets.git(project.root, "log", "-1", "-z", "--format=%H", before, "HEAD")
     if found is None:  # FIX-BATCH-THREE-AC02: a failure is not "no commit"
         return "close" if _no_git_history(project.root) else "unknown"
-    commit = os.fsdecode(found).strip()
+    commit = next((n for n in os.fsdecode(found).split("\0") if n), "")  # a `-z` listing
     if not secrets.COMMIT_RE.fullmatch(commit):
         return "close"
     args = ["--literal-pathspecs", "diff", "--name-only", "-z", "--relative", commit, "--"]
