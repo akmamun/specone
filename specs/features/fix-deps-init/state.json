@@ -60,6 +60,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_fix_batch_three (exit 1) ====\n..............ssssE.....................\n======================================================================\nERROR: test_FIX_BATCH_THREE_AC10_exe_used_when_which_finds_batch_first (tests.test_fix_batch_three.LauncherAnyOsAC10Test.test_FIX_BATCH_THREE_AC10_exe_used_when_which_finds_batch_first)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 849, in test_FIX_BATCH_THREE_AC10_exe_used_when_which_finds_batch_first\n    argv = self.started([same], module=True, pathext=\".BAT;.CMD;.COM;.EXE\")\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 765, in started\n    launcher = self.launcher()\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 747, in launcher\n    exec(compile(body + \"\\n\", \"launcher.tmpl\", \"exec\"), namespace)  # noqa: S102\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"launcher.tmpl\", line 33, in <module>\nAttributeError: 'NoneType' object has no attribute 'encode'\n\n----------------------------------------------------------------------\nRan 40 tests in 17.998s\n\nFAILED (errors=1, skipped=4)\n==== FAILED cli: tests.test_cli_core (exit 1) ====\n.......................................F.....\n======================================================================\nFAIL: test_DOCS_MATCH_CLI_AC02_every_refusal_code_listed_in_cli_json_doc (tests.test_cli_core.CliCoreAC03Test.test_DOCS_MATCH_CLI_AC02_every_refusal_code_listed_in_cli_json_doc)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_cli_core.py\", line 479, in test_DOCS_MATCH_CLI_AC02_every_refusal_code_listed_in_cli_json_doc\n    self.assertEqual(missing, [], \"codes missing from docs/cli-json.md\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['multi_app_tests (validate.py)'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'multi_app_tests (validate.py)'\n\n- ['multi_app_tests (validate.py)']\n+ [] : codes missing from docs/cli-json.md\n\n----------------------------------------------------------------------\nRan 45 tests in 1.993s\n\nFAILED (failures=1)\nFAILED: 2 of 122 modules failed (122 modules, 3701 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0ef675af361ecd9409f34bb9e01a0947a24e126a",
+      "dirty": false,
+      "duration_s": 185.249,
+      "started_at": "2026-12-20T17:07:02Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 122 modules, 3701 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
