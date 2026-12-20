@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "id": "AUDIT-TRANSITIVE",
-  "state": "done",
+  "state": "approved",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-20T05:10:18Z",
+    "at": "2026-12-20T06:52:31Z",
     "hash": "1a174168f60e893e4e86e4fedb6b6f891d11ded7d577696d4b1ca4c3452f75de",
     "ac_hashes": {
       "AUDIT-TRANSITIVE-AC01": "3220eb0f458e69f8dd5f0585b596e387801bebba514e00f2daa598588f9a077d",
@@ -769,9 +769,36 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-20T06:51:31Z",
+      "by": "specone",
+      "note": "fix: F34 the reap wait after killing go counts inside the one 30-second limit of AC08",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-20T06:51:32Z",
+      "by": "specone",
+      "note": "fix: AC ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-20T06:52:31Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
     }
   ],
-  "branch_base": "85cc767334ea72e85138649d1d523de338267f8b",
+  "branch_base": "903c68357ec5af63b4a74525ba129a6baf57fcf0",
   "last_review": {
     "commit": "77cfd1eae612907071d5fad8fc97b0fff9df9f92",
     "at": "2026-12-20T06:16:49Z"
@@ -791,6 +818,7 @@
     "AUDIT-TRANSITIVE-AC04": "660c71fd22ef7fb1ff30e775d307c8ae3942ad279cbc41e4ca2e07e55d27646e",
     "AUDIT-TRANSITIVE-AC05": "02064a959a50567c3da873c1a164e97bdf60500b6f7a38aec71890fa5db475b0",
     "AUDIT-TRANSITIVE-AC06": "4ad6aeae4b167ab5e8d902ba61058a39f4b0feb1c55b55571ae144618cc8fa95",
-    "AUDIT-TRANSITIVE-AC07": "62561b3a41e25449534a4b936848e850a627c8dd3a4bac91c0b1db4ff07fe35b"
+    "AUDIT-TRANSITIVE-AC07": "62561b3a41e25449534a4b936848e850a627c8dd3a4bac91c0b1db4ff07fe35b",
+    "AUDIT-TRANSITIVE-AC08": "a708fff3e386b5ba2b6be13388d90c9f0b8f97a2e953998e81aa5c16bf1d2580"
   }
 }

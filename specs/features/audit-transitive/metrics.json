@@ -164,6 +164,12 @@
       "value": "Approve AUDIT-TRANSITIVE-AC08 (one 30 s limit for the Go graph run, reap a killed go, count \\r lines)?",
       "step": null,
       "at": "2026-12-20T00:43:23Z"
+    },
+    {
+      "kind": "question",
+      "value": "Re-approve AUDIT-TRANSITIVE (ACs unchanged) so F34 can be fixed to meet AC08's 30-second total?",
+      "step": null,
+      "at": "2026-12-20T06:51:39Z"
     }
   ],
   "summary": {
