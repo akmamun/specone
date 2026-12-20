@@ -104,21 +104,29 @@ only when you need the reason behind an old choice.
 
 - Nothing waits to be built: the backlog is empty and `specone next` says
   "nothing to do". New features only when the owner asks (feature freeze).
-- Open proposal: hint-rate eval (docs/proposals/2026-12-14-hint-eval.md).
-  The security package updates proposal shipped in v0.28.0 (major-version
-  flag and CI recipe: AUDIT-MAJOR; transitive dependencies:
-  AUDIT-TRANSITIVE).
+- Open proposals: none. The hint-rate eval was rejected by the owner on
+  2026-12-20; the security package updates proposal shipped in v0.28.0
+  (major-version flag and CI recipe: AUDIT-MAJOR; transitive
+  dependencies: AUDIT-TRANSITIVE).
 - Real use of v0.28.0 in the pilot projects is the next source of fixes.
 
 ## Open follow-ups (owner)
 
-- Repo settings: a tag rule for `v*` tags, branch protection for `dist`,
-  the variable `SPECONE_REVIEW_SMOKE=true` so the review Action runs on a
-  real pull request.
 - Trademark search (name research done: specone.io uses "SpecOne(TM)").
 - Other AI tools (D0055): verified (full run recorded: Claude Code),
   integration files verified (Codex, Copilot) and compatible (the rest).
   Matrix: `docs/research/compat-matrix-v0.17.0.md`.
+
+## Repo settings (done 2026-12-20)
+
+- Ruleset `release-tags`: `v*` tags cannot be deleted, moved or
+  force-pushed; repository admins can bypass (for an owner-approved
+  exception such as the v0.28.0 re-tags).
+- Ruleset `dist-branch`: `dist` cannot be deleted or force-pushed; the
+  release workflow's fast-forward push still works; admins can bypass.
+- Ruleset `merge-queue-main` (earlier): `main` merges through the queue.
+- Variable `SPECONE_REVIEW_SMOKE=true` (set 2026-12-09): the review
+  Action smoke job runs on every pull request.
 
 ## How we work (reminders that save time)
 
