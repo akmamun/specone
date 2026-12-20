@@ -77,6 +77,11 @@ _MAX_QUOTE = 200
 APP_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")  # an app name used as is
 
 
+def bare_line(line: str) -> str:
+    """A spec line without its white space, one list marker and leading bold markers."""
+    return _EMPHASIS_RE.sub("", _LIST_MARKER_RE.sub("", line.strip(), count=1), count=1)
+
+
 @dataclass(frozen=True)
 class Issue:
     """One problem found by a check.
@@ -439,7 +444,7 @@ def _gwt_keywords(ac: AC) -> set[str]:
     found: set[str] = set()
     previous: str | None = None
     for _, line in ac.body:
-        text = _EMPHASIS_RE.sub("", _LIST_MARKER_RE.sub("", line.strip(), count=1), count=1)
+        text = bare_line(line)
         match = _KEYWORD_RE.match(text)
         if not match:
             continue
@@ -503,7 +508,7 @@ def _check_placeholders(spec: Spec) -> list[Issue]:
         if "<short title>" in ac.title:
             found.append((ac.line, f"{ac.id or 'AC'} still has the title `<short title>`"))
         for number, line in ac.body:
-            text = _EMPHASIS_RE.sub("", _LIST_MARKER_RE.sub("", line.strip(), count=1), count=1)
+            text = bare_line(line)
             if _PLACEHOLDER_GWT_RE.match(text.replace("**", "")):
                 found.append((number, f"{ac.id or 'AC'} has a template line: {line.strip()}"))
     section = spec.sections.get("requirements")

@@ -84,3 +84,4 @@ informs; it never blocks or deletes anything.
 - 2026-12-12: Created (owner: "yes", after a stalled build was taken over by
   hand).
 - 2026-12-17: Done (full lane); change note changes/2026-12-17-spec-claim.md.
+- 2026-12-20: SPEC-CLAIM-AC01 and SPEC-CLAIM-AC04 amended by FIX-BATCH-FOUR-AC01 (owner approval of FIX-BATCH-FOUR, D0034).

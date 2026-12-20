@@ -3,11 +3,12 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Read, Grep, Glob, Edit, Write, MultiEdit, NotebookEdit, Bash",
+        "matcher": "Read|Grep|Glob|Edit|Write|MultiEdit|NotebookEdit|Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone\" guard",
+            "command": "${CLAUDE_PLUGIN_ROOT}/cli/bin/specone",
+            "args": ["guard"],
             "timeout": 10
           }
         ]

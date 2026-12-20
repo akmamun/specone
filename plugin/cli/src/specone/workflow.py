@@ -1871,6 +1871,19 @@ COLLECTION_SIGNATURES = (
     # GO-STACK-AC02: a Go package that did not build or set up.
     "[build failed]",
     "[setup failed]",
+    # FIX-BATCH-FOUR-AC04: unittest, jest and vitest runs that found no tests.
+    "NO TESTS RAN",
+    "No tests found",
+    "No test files found",
+)
+# FIX-BATCH-FOUR-AC04: the summary line of a runner that ran its tests: pytest,
+# unittest, jest or vitest, and a go package line.
+RUNNER_SUMMARY_RE = re.compile(
+    r"^=+ [^\n]* in \d+(?:\.\d+)?s\b[^\n]*=$"
+    r"|^Ran \d+ tests? in "
+    r"|^[ \t]*(?:Tests:|Test Files\b)"
+    r"|^(?:ok|FAIL)\t\S",
+    re.MULTILINE,
 )
 # GO-STACK-AC02: a failing Go run that found no tests is a collection error
 # unless some test ran and failed (`--- FAIL:`), as in a multi-package run.
@@ -1932,10 +1945,17 @@ def not_started(exit_code: int | None, output: str) -> bool:
         output: The kept output.
 
     Returns:
-        True for exit 126, 127 or 9009, or output naming a missing command or
-        folder.
+        True for exit 126, 127 or 9009, or a non-zero exit whose output names
+        a missing command or folder and has no runner summary line
+        (FIX-BATCH-FOUR-AC04).
     """
-    return exit_code in NOT_RUN_EXIT_CODES or bool(NOT_STARTED_RE.search(output))
+    if exit_code in NOT_RUN_EXIT_CODES:
+        return True
+    return (
+        exit_code != 0
+        and bool(NOT_STARTED_RE.search(output))
+        and not RUNNER_SUMMARY_RE.search(output)
+    )
 
 
 def _run_notes(state: StateData, record: dict[str, Any], not_run: bool) -> list[str]:

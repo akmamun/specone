@@ -27,6 +27,7 @@ Risks: AC07 wrapper options that take a word; the hook must stay linear (timing 
 | File | Change | ACs |
 |---|---|---|
 | plugin/cli/tests/test_fix_batch_four.py | New: all tests | FIX-BATCH-FOUR-AC01, FIX-BATCH-FOUR-AC02, FIX-BATCH-FOUR-AC03, FIX-BATCH-FOUR-AC04, FIX-BATCH-FOUR-AC05, FIX-BATCH-FOUR-AC06, FIX-BATCH-FOUR-AC07, FIX-BATCH-FOUR-AC08 |
+| plugin/cli/tests/test_workflow.py | three CLI-WORKFLOW-AC04 tests follow the amended rule | FIX-BATCH-FOUR-AC04 |
 | plugin/cli/src/specone/claims.py | finish from anywhere; `move` | FIX-BATCH-FOUR-AC01 |
 | plugin/cli/src/specone/branch.py | call `move`; reset rule | FIX-BATCH-FOUR-AC01, FIX-BATCH-FOUR-AC06 |
 | plugin/cli/src/specone/state.py | only if the finish call needs it | FIX-BATCH-FOUR-AC01 |
@@ -88,21 +89,21 @@ None.
 
 ### Phase 2: code
 
-- [ ] 2.1 Finish a claim before the elsewhere check; add `Claims.move`; call it in `branch.run` after a real switch (covers: FIX-BATCH-FOUR-AC01; reuse: `Claims.record` (plugin/cli/src/specone/claims.py:77), finish call (plugin/cli/src/specone/state.py:1105))
-- [ ] 2.2 Refuse `--tokens`/`--agents` above the limit with a `UsageError` naming 10^15; mask text in `add_entry` (covers: FIX-BATCH-FOUR-AC02; reuse: `MAX_STAT` (plugin/cli/src/specone/metrics.py:330), masking (plugin/cli/src/specone/state.py:814))
-- [ ] 2.3 One-value branch in `add_entries` (covers: FIX-BATCH-FOUR-AC03; reuse: inline-list branch (plugin/cli/src/specone/map.py:238))
-- [ ] 2.4 Add the three no-tests signatures; `not_started` reads phrases only with a non-zero exit and no summary line (covers: FIX-BATCH-FOUR-AC04; reuse: `COLLECTION_SIGNATURES` (plugin/cli/src/specone/workflow.py:1859), `not_started` (plugin/cli/src/specone/workflow.py:1927))
-- [ ] 2.5 Prefix the spec folder and the contents path with the project's path below the git root (covers: FIX-BATCH-FOUR-AC05; reuse: `git_text` (plugin/cli/src/specone/secrets.py:336), `_check_spec_folder` (plugin/cli/src/specone/approval.py:353))
-- [ ] 2.6 New reset rule in `branch.run` (covers: FIX-BATCH-FOUR-AC06; reuse: history walk of `_is_fix` (plugin/cli/src/specone/branch.py:120), action choice (plugin/cli/src/specone/branch.py:185))
-- [ ] 2.7 `--force` only from a specone command word; one pass (covers: FIX-BATCH-FOUR-AC07; reuse: `_cli_starts` (plugin/cli/src/specone/guard.py:401), `_human_only_words` (plugin/cli/src/specone/guard.py:416))
-- [ ] 2.8 Done skill steps 7 and 8, verify skill `spec.acs`, `[models]` comment; then `make skills` (covers: FIX-BATCH-FOUR-AC08; reuse: text at plugin/skills/done/SKILL.md:179)
-- [ ] 2.9 Add a History line to the five amended specs (covers: FIX-BATCH-FOUR-AC01, FIX-BATCH-FOUR-AC02, FIX-BATCH-FOUR-AC04, FIX-BATCH-FOUR-AC06, FIX-BATCH-FOUR-AC07; new pattern: docs only, no code)
+- [x] 2.1 Finish a claim before the elsewhere check; add `Claims.move`; call it in `branch.run` after a real switch (covers: FIX-BATCH-FOUR-AC01; reuse: `Claims.record` (plugin/cli/src/specone/claims.py:77), finish call (plugin/cli/src/specone/state.py:1105))
+- [x] 2.2 Refuse `--tokens`/`--agents` above the limit with a `UsageError` naming 10^15; mask text in `add_entry` (covers: FIX-BATCH-FOUR-AC02; reuse: `MAX_STAT` (plugin/cli/src/specone/metrics.py:330), masking (plugin/cli/src/specone/state.py:814))
+- [x] 2.3 One-value branch in `add_entries` (covers: FIX-BATCH-FOUR-AC03; reuse: inline-list branch (plugin/cli/src/specone/map.py:238))
+- [x] 2.4 Add the three no-tests signatures; `not_started` reads phrases only with a non-zero exit and no summary line (covers: FIX-BATCH-FOUR-AC04; reuse: `COLLECTION_SIGNATURES` (plugin/cli/src/specone/workflow.py:1859), `not_started` (plugin/cli/src/specone/workflow.py:1927))
+- [x] 2.5 Prefix the spec folder and the contents path with the project's path below the git root (covers: FIX-BATCH-FOUR-AC05; reuse: `git_text` (plugin/cli/src/specone/secrets.py:336), `_check_spec_folder` (plugin/cli/src/specone/approval.py:353))
+- [x] 2.6 New reset rule in `branch.run` (covers: FIX-BATCH-FOUR-AC06; reuse: history walk of `_is_fix` (plugin/cli/src/specone/branch.py:120), action choice (plugin/cli/src/specone/branch.py:185))
+- [x] 2.7 `--force` only from a specone command word; one pass (covers: FIX-BATCH-FOUR-AC07; reuse: `_cli_starts` (plugin/cli/src/specone/guard.py:401), `_human_only_words` (plugin/cli/src/specone/guard.py:416))
+- [x] 2.8 Done skill steps 7 and 8, verify skill `spec.acs`, `[models]` comment; then `make skills` (covers: FIX-BATCH-FOUR-AC08; reuse: text at plugin/skills/done/SKILL.md:179)
+- [x] 2.9 Add a History line to the five amended specs (covers: FIX-BATCH-FOUR-AC01, FIX-BATCH-FOUR-AC02, FIX-BATCH-FOUR-AC04, FIX-BATCH-FOUR-AC06, FIX-BATCH-FOUR-AC07; new pattern: docs only, no code)
 
 ### Phase 3: no behavior change (spec Constraints)
 
-- [ ] 3.1 Save `specone validate --json` and `specone knowledge check --json` output first. Then: approve.py imports validate's patterns; one helper for the three bare-line copies; one `_TEST_TASK_RE`; `git_files` through `git()`; one `today()`; drop `build_parser` (tests use `_build`); the exception tuple (covers: FIX-BATCH-FOUR-AC08; reuse: patterns (plugin/cli/src/specone/validate.py:68), `_TEST_TASK_RE` (plugin/cli/src/specone/knowledge.py:277), `git` (plugin/cli/src/specone/secrets.py:317), `_build` (plugin/cli/src/specone/cli.py:167))
-- [ ] 3.2 Cache line counts per file; `context_scan` passes the cached file list to `scan_tests`; then compare both outputs with the saved ones: byte-identical (covers: FIX-BATCH-FOUR-AC08; reuse: `ReadCache.project_files` (plugin/cli/src/specone/validate.py:131), `context_scan` (plugin/cli/src/specone/trace.py:668))
+- [x] 3.1 Save `specone validate --json` and `specone knowledge check --json` output first. Then: approve.py imports validate's patterns; one helper for the three bare-line copies; one `_TEST_TASK_RE`; `git_files` through `git()`; one `today()`; drop `build_parser` (tests use `_build`); the exception tuple (covers: FIX-BATCH-FOUR-AC08; reuse: patterns (plugin/cli/src/specone/validate.py:68), `_TEST_TASK_RE` (plugin/cli/src/specone/knowledge.py:277), `git` (plugin/cli/src/specone/secrets.py:317), `_build` (plugin/cli/src/specone/cli.py:167))
+- [x] 3.2 Cache line counts per file; `context_scan` passes the cached file list to `scan_tests`; then compare both outputs with the saved ones: byte-identical (covers: FIX-BATCH-FOUR-AC08; reuse: `ReadCache.project_files` (plugin/cli/src/specone/validate.py:131), `context_scan` (plugin/cli/src/specone/trace.py:668))
 
 ### Phase 4: hooks
 
-- [ ] 4.1 Read the current hooks docs first (CLAUDE.md item 8); write the matcher with `|` and the guard command in exec form; `claude plugin validate ./plugin --strict` passes (covers: FIX-BATCH-FOUR-AC07; reuse: `|` matcher (plugin/hooks/hooks.json:18))
+- [x] 4.1 Read the current hooks docs first (CLAUDE.md item 8); write the matcher with `|` and the guard command in exec form; `claude plugin validate ./plugin --strict` passes (covers: FIX-BATCH-FOUR-AC07; reuse: `|` matcher (plugin/hooks/hooks.json:18))

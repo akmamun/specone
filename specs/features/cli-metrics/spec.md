@@ -73,3 +73,4 @@ specone counts a few things per spec so the team can see how well the process wo
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
 - 2026-12-12: Changed by METRICS-BASELINE (owner-approved): AC01 tokens entries gain `agents` (`--agents`); AC02 the summary gains lane, tokens_by_step, agent_runs, build_seconds, findings.by_status and verify_rounds_total; `specone metrics summary` gives medians per lane (the project summary is no longer deferred).
 - 2026-12-13: CLI-HARDENING-AC02 makes a non-object history or runs item a clean error (exit 1 naming the file); AC text unchanged.
+- 2026-12-20: CLI-METRICS-AC01 amended by FIX-BATCH-FOUR-AC02 (owner approval of FIX-BATCH-FOUR, D0034).

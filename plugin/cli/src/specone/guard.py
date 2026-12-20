@@ -413,17 +413,76 @@ def _cli_starts(words: list[str]) -> list[int]:
     return starts
 
 
+# FIX-BATCH-FOUR-AC07: words that run the next word as the command.
+WRAPPERS = frozenset(
+    {"env", "command", "exec", "sudo", "nohup", "time", "timeout", "nice", "xargs", "uvx"}
+)
+RUN_WRAPPERS = frozenset({"uv", "pipx", "poetry"})  # followed by `run`
+ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=.*", re.DOTALL)
+PYTHON = re.compile(r"python(?:3(?:\.\d+)?)?")
+PYTHON_VALUE_FLAGS = ("-X", "-W")
+
+
+def _python_module_start(words: list[str], index: int) -> int | None:
+    """The index after `-m specone` in a python command starting at `index`, or None."""
+    while index < len(words):
+        word = words[index]
+        if word == "-mspecone":
+            return index + 1
+        if word == "-m":
+            follows = words[index + 1] if index + 1 < len(words) else ""
+            return index + 2 if follows == "specone" else None
+        if not word.startswith("-"):
+            return None
+        index += 2 if word in PYTHON_VALUE_FLAGS else 1
+    return None
+
+
+def _command_start(words: list[str]) -> int | None:
+    """The index after the specone command word of a simple command, or None.
+
+    The command word comes after variable assignments and the wrappers;
+    a wrapper's option words and one value after each are skipped, and so is
+    the duration of `timeout`, failing closed. One pass (FIX-BATCH-FOUR-AC07).
+    """
+    index = 0
+    wrapped = after_option = duration = False
+    while index < len(words):
+        word = words[index]
+        name = word.replace("\\", "/").rsplit("/", 1)[-1]
+        if name == "specone":
+            return index + 1
+        if PYTHON.fullmatch(name):
+            return _python_module_start(words, index + 1)
+        if wrapped and word.startswith("-") and len(word) > 1:
+            after_option = True
+        elif ASSIGNMENT.fullmatch(word):
+            after_option = False
+        elif name in WRAPPERS:
+            wrapped, after_option, duration = True, False, name == "timeout"
+        elif name in RUN_WRAPPERS and index + 1 < len(words) and words[index + 1] == "run":
+            wrapped, after_option, duration = True, False, False
+            index += 1
+        elif wrapped and (after_option or duration):
+            duration = duration and after_option  # an option value comes before the duration
+            after_option = False
+        else:
+            return None
+        index += 1
+    return None
+
+
 def _human_only_words(words: list[str]) -> str | None:
     """Returns the human-only command one simple command runs, or None."""
     helps = [index for index, word in enumerate(words) if word in HELP_WORDS]
     last_help = helps[-1] if helps else -1
     forces = [i for i, w in enumerate(words) if w == "--force" or w.startswith("--force=")]
-    last_force = forces[-1] if forces else -1
+    command = _command_start(words) if forces else None
+    if command is not None and forces[-1] >= command and last_help < command:
+        return "--force"  # only the specone command's own `--force` (FIX-BATCH-FOUR-AC07)
     for start in _cli_starts(words):
         if last_help >= start:
             continue
-        if last_force >= start:
-            return "--force"
         rest = words[start : start + 8]  # the command words come first
         names: list[str] = []
         skip = False

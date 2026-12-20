@@ -212,15 +212,16 @@ class PluginHookAC05Test(unittest.TestCase):
         data = json.loads(HOOKS.read_text(encoding="utf-8"))
         entries = data["hooks"]["PreToolUse"]
         commands = [
-            (entry.get("matcher", ""), hook.get("command", ""))
+            (entry.get("matcher", ""), hook.get("command", ""), hook.get("args"))
             for entry in entries
             for hook in entry["hooks"]
         ]
-        guard_entries = [(m, c) for m, c in commands if c.endswith(" guard")]
+        # FIX-BATCH-FOUR-AC07: the guard in exec form (`command` plus `args`).
+        guard_entries = [(m, c) for m, c, a in commands if a == ["guard"]]
         self.assertEqual(len(guard_entries), 1, commands)
         matcher, command = guard_entries[0]
-        self.assertEqual(command, '"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone" guard')
-        self.assertEqual([t.strip() for t in matcher.split(",")], list(GUARD_TOOLS))
+        self.assertEqual(command, "${CLAUDE_PLUGIN_ROOT}/cli/bin/specone")
+        self.assertEqual(matcher.split("|"), list(GUARD_TOOLS))
         # The existing Superpowers hook stays.
         self.assertIn("PostToolUse", data["hooks"])
 

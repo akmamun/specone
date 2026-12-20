@@ -33,6 +33,7 @@ from specone.command import (
     add_command,
     global_flags,
 )
+from specone.knowledge import _TEST_TASK_RE
 from specone.project import Project
 from specone.secrets import read_text_bounded
 from specone.spec import SARIF_NAME, Spec, relative
@@ -850,9 +851,6 @@ def _major_guard(move: Move) -> list[Refusal]:
             True,
         )
     ]
-
-
-_TEST_TASK_RE = re.compile(r"\b(?:failing tests?|tests? for|host tasks)\b", re.IGNORECASE)
 
 
 @register_guard

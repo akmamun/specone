@@ -1884,9 +1884,12 @@ class NotStartedAC04Test(WorkflowCase):
         ("exit 127", "sh -c 'exit 127'"),
         ("exit 126", "sh -c 'exit 126'"),
         (
-            "command not found, exit 0",
+            # FIX-BATCH-FOUR-AC04 amends this AC: the phrase counts only with a
+            # non-zero exit and no runner summary line.
+            "command not found, exit 1",
             py_cmd(
-                "import sys; sys.stderr.write('sh: nosuchcmd-xyz: command not found' + chr(10))"
+                "import sys; sys.stderr.write('sh: nosuchcmd-xyz: command not found' + chr(10));"
+                " sys.exit(1)"
             ),
         ),
         (
@@ -1920,7 +1923,7 @@ class NotStartedAC04Test(WorkflowCase):
         write_state(root, SPEC, state="implementing", history=path_to("implementing"))
         words = ("command not found", "No such file or directory")
         checked = 0
-        for command in ("nosuchcmd-xyz; true", "cd missing-dir && true"):
+        for command in ("nosuchcmd-xyz; false", "cd missing-dir && true"):
             for phase in ("red", "green", "verify"):
                 _code, payload = self.cli(root, "testrun", SPEC, "--phase", phase, "--cmd", command)
                 if not any(w in payload["run"]["output_tail"] for w in words):
@@ -1956,7 +1959,9 @@ class NotStartedAC04Test(WorkflowCase):
             self.fail("specone.workflow.not_started is missing")
         self.assertTrue(not_started(127, ""))
         self.assertTrue(not_started(126, ""))
-        self.assertTrue(not_started(0, "bash: nosuchcmd-xyz: command not found\n"))
+        self.assertTrue(not_started(1, "bash: nosuchcmd-xyz: command not found\n"))
+        # FIX-BATCH-FOUR-AC04: with exit 0 the phrase alone is not a run that never started.
+        self.assertFalse(not_started(0, "bash: nosuchcmd-xyz: command not found\n"))
         self.assertTrue(not_started(1, "sh: line 1: cd: missing-dir: No such file or directory\n"))
         self.assertFalse(not_started(1, "FAILED (failures=1)\n"))
         self.assertFalse(not_started(0, "OK\n"))

@@ -125,8 +125,9 @@ max_tool_calls = 60
 
 [models]
 # Claude Code model aliases (sonnet, opus, haiku, fable) or inherit (your
-# main model). `default`: plan, tests, code and reviews. `light`: the simple
-# jobs (spec review, knowledge step). Other AI agents ignore these.
+# main model). `light`: the knowledge step (done and init). `default`: not
+# read by any step yet (agents use the main model). Other AI agents ignore
+# these.
 default = "inherit"
 light = "sonnet"
 """

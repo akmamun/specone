@@ -26,7 +26,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from specone.cli import build_parser
+from specone.cli import _build
 
 CLI_DIR = Path(__file__).resolve().parents[1]
 REPO = CLI_DIR.parents[1]
@@ -340,7 +340,7 @@ class SkillCommandsTest(unittest.TestCase):
 
     def test_PLUGIN_BASE_AC07_prompt_commands_are_real_commands_and_flags(self) -> None:
         # covers: PLUGIN-BASE-AC07, CLI-CORE-AC05
-        top = build_parser()
+        top = _build()[0]
         checked = 0
         for path in PROMPTS:
             for command in prompt_commands(path.read_text(encoding="utf-8")):
@@ -361,7 +361,7 @@ class SkillCommandsTest(unittest.TestCase):
 
     def test_PLUGIN_BASE_AC07_checker_rejects_drift(self) -> None:
         # covers: PLUGIN-BASE-AC07: the checker itself catches each kind of drift.
-        top = build_parser()
+        top = _build()[0]
         self.assertEqual(check_command(top, "specone state set <ID> draft --note - --json"), [])
         self.assertEqual(check_command(top, "specone map --json <file>..."), [])
         self.assertEqual(check_command(top, "specone knowledge record <ID> --summary=x"), [])

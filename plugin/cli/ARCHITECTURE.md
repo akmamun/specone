@@ -128,7 +128,7 @@ COMMANDS: tuple[Callable[[Subparsers], None], ...] | None = None
     # tests may set it to a fixed tuple.
 
 class _Parser(argparse.ArgumentParser):  # error() raises UsageError instead of exiting
-def build_parser() -> argparse.ArgumentParser   # --version, global flags, COMMANDS
+def _build(only=None) -> tuple[ArgumentParser, Subparsers]  # --version, global flags, COMMANDS
 def command_names() -> list[str]                # registered subcommand names, sorted
 def main(argv: Sequence[str] | None = None) -> int
 ```

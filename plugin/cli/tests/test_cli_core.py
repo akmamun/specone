@@ -275,7 +275,7 @@ class CliCoreAC02Test(unittest.TestCase):
     def test_CLI_CORE_AC05_spec_id_placeholder_is_upper_case(self) -> None:
         # CLI-CORE-AC05 (v0.8 command review): every command's help shows the
         # spec ID placeholder as `ID`, the standard upper-case form.
-        from specone.cli import build_parser
+        from specone.cli import _build
 
         def commands(
             parser: argparse.ArgumentParser, prefix: str
@@ -287,7 +287,7 @@ class CliCoreAC02Test(unittest.TestCase):
                         yield label, sub
                         yield from commands(sub, label)
 
-        for label, cmd in commands(build_parser(), ""):
+        for label, cmd in commands(_build()[0], ""):
             with self.subTest(command=label):
                 usage = cmd.format_usage()
                 self.assertNotRegex(usage, r"(?<![\w-])\[?id\]?(?![\w-])")
@@ -405,7 +405,7 @@ class CliCoreAC03Test(unittest.TestCase):
                 self.assertTrue((SCHEMAS_DIR / f"{name}-{match.group(2)}.schema.json").is_file())
 
     def test_DOCS_MATCH_CLI_AC01_every_long_flag_listed_in_cli_json_doc(self) -> None:
-        from specone.cli import build_parser
+        from specone.cli import _build
 
         doc = CLI_JSON_DOC.read_text(encoding="utf-8")
         global_flags = {"--json", "--root", "--help", "--version"}
@@ -425,7 +425,7 @@ class CliCoreAC03Test(unittest.TestCase):
                     if not re.search(rf"(?<![\w-]){re.escape(flag)}(?![\w-])", doc):
                         missing.append(f"{label} {flag}")
 
-        walk(build_parser(), "")
+        walk(_build()[0], "")
         self.assertEqual(missing, [], "flags missing from docs/cli-json.md")
 
     def test_DOCS_MATCH_CLI_AC02_every_refusal_code_listed_in_cli_json_doc(self) -> None:
