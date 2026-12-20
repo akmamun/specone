@@ -121,6 +121,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_smoke_docs (exit 1) ====\n.....................F......\n======================================================================\nFAIL: test_SMOKE_DOCS_AC01_check_passes_good_outputs (tests.test_smoke_docs.SmokeCheckScriptTest.test_SMOKE_DOCS_AC01_check_passes_good_outputs)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_smoke_docs.py\", line 394, in test_SMOKE_DOCS_AC01_check_passes_good_outputs\n    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : sarif-file is empty\n\n\n----------------------------------------------------------------------\nRan 28 tests in 4.639s\n\nFAILED (failures=1)\nFAILED: 1 of 120 modules failed (120 modules, 3641 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 13,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4a1b015f914d92380327c56b3f2370b9370d1dd2",
+      "dirty": false,
+      "duration_s": 190.34,
+      "started_at": "2026-12-20T12:45:46Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 120 modules, 3641 tests, 10 workers\n",
+      "move_index": 13,
+      "collection_error": false
     }
   ],
   "history": [
