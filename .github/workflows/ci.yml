@@ -143,7 +143,37 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: ./review
+      - id: review
+        uses: ./review
         with:
           mode: analyze
           fail-on: never
+      # SMOKE-DOCS-AC01: fail the job unless the Action set real outputs and
+      # wrote its analyze artifact.
+      - name: Check the review outputs
+        env:
+          FINDINGS_COUNT: ${{ steps.review.outputs.findings-count }}
+          BLOCKERS_COUNT: ${{ steps.review.outputs.blockers-count }}
+          SARIF_FILE: ${{ steps.review.outputs.sarif-file }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, sys
+          for name in ("FINDINGS_COUNT", "BLOCKERS_COUNT"):
+              value = os.environ.get(name, "")
+              if not value.isdigit():
+                  sys.exit(f"{name} is not a whole number: {value!r}")
+          # mode: analyze never writes SARIF; it writes the analyze artifact.
+          if os.environ.get("SARIF_FILE", ""):
+              sys.exit("sarif-file is set, but mode analyze writes no SARIF")
+          path = os.path.join(
+              os.environ.get("RUNNER_TEMP", ""), "specone-review-artifact", "artifact.json"
+          )
+          try:
+              with open(path, encoding="utf-8") as handle:
+                  artifact = json.load(handle)
+          except (OSError, ValueError) as err:
+              sys.exit(f"analyze artifact {path!r} cannot be read as JSON: {err}")
+          if not isinstance(artifact, dict):
+              sys.exit(f"analyze artifact {path!r} is not a JSON object")
+          print("review outputs ok")
+          EOF

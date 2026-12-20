@@ -184,7 +184,13 @@ specs/features/<id-lower>/spec.md     # the spec: front matter, ACs, History
 specs/features/<id-lower>/state.json  # state, approvals, red/green runs (commit it)
 .specone/config.toml                  # settings
 .specone/knowledge/                   # stack, patterns and notes, with sources
+.specone/state/                       # local working files (never committed)
 ```
+
+`.specone/state/` holds local working files: review diffs, handoff notes
+and lock files. It is never committed: `specone init` lists it in
+`.specone/.gitignore`. Deleting it loses no proof: the approvals and the red and
+green runs live in each spec's `state.json`.
 
 The spec format (version 1) is described in [spec-format.md](spec-format.md).
 

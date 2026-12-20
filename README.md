@@ -10,7 +10,7 @@ acceptance criterion has a test that failed first and passes now.
 
 **Why:** AI agents write code fast, but nothing checks that the code does
 what you asked. specone checks it by code, and asks you only when a
-decision is needed.
+decision is needed. More: [why spec-driven](#why-spec-driven).
 
 **Status:** version 0.29.0, see [Versions](#versions).
 
@@ -265,6 +265,15 @@ name, skills folder and how to start in each tool) is in
 
 Several at once: `specone init --tools codex,cursor`. With the plugin, leave
 `claude` out, or each skill shows twice.
+
+## Why spec-driven
+
+- Spec-driven development puts the "what" before the "how": you agree on what to build before the agent writes code.
+- Without a written target, an AI agent guesses what you meant and drifts on long tasks.
+- The work moves in steps (spec, plan, tests, code) instead of one prompt and one large answer.
+- The spec you approve is the contract: "done" means its acceptance criteria are met, and each one is testable.
+- The spec stays in the repo and explains later why the code is the way it is.
+- What specone adds: the CLI, not the AI, checks that each criterion has a test seen failing, then passing, and reviews compare the code with the approved criteria.
 
 ## How specone fits with other spec tools
 

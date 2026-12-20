@@ -278,4 +278,4 @@ per review [cp], Qodo ~$1.55 avg [qd-price], Greptile $1-$10 [gr-price].
 [gt-price]: https://graphite.com/pricing
 [arxiv]: https://arxiv.org/abs/2604.03196
 [noise-blog]: https://dev.to/pyor/alert-fatigue-comes-for-code-review-16kj
-[local:cli-json]: docs/cli-json.md
+[local:cli-json]: ../cli-json.md

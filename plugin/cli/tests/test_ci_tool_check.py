@@ -34,8 +34,13 @@ def job_block(text: str, job: str) -> list[str]:
     return block
 
 
-def steps(block: list[str]) -> list[list[str]]:
-    """Splits a job block into its `- ` step items under `steps:`."""
+def steps(block: list[str], raw: bool = False) -> list[list[str]]:
+    """Splits a job block into its `- ` step items under `steps:`.
+
+    With `raw`, each line keeps its indentation, blank lines and comments
+    inside a step are kept, so a multi-line `run: |` script can be cut out
+    and run (SMOKE-DOCS-AC01).
+    """
     items: list[list[str]] = []
     in_steps = False
     step_indent = None
@@ -44,14 +49,21 @@ def steps(block: list[str]) -> list[list[str]]:
         if stripped == "steps:":
             in_steps = True
             continue
-        if not in_steps or not stripped or stripped.startswith("#"):
+        if not in_steps:
+            continue
+        if not stripped:
+            if raw and items:
+                items[-1].append("")
             continue
         lead = len(line) - len(line.lstrip())
+        inside = step_indent is not None and lead > step_indent and bool(items)
+        if stripped.startswith("#") and not (raw and inside):
+            continue
         if stripped.startswith("- ") and (step_indent is None or lead == step_indent):
             step_indent = lead
-            items.append([stripped[2:]])
-        elif step_indent is not None and lead > step_indent and items:
-            items[-1].append(stripped)
+            items.append([" " * (lead + 2) + stripped[2:] if raw else stripped[2:]])
+        elif inside:
+            items[-1].append(line if raw else stripped)
         else:
             break
     return items
