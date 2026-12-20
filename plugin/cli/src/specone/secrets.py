@@ -302,6 +302,18 @@ def git_files(top: Path) -> list[Path] | None:
     return [top / name for name in sorted(names) if not name.endswith("/")]
 
 
+def in_git_tree(root: Path) -> bool:
+    """Tells whether a folder or one of its parents holds a `.git` entry.
+
+    Args:
+        root: The folder to check.
+
+    Returns:
+        True when `root` or a parent has `.git` (FIX-BATCH-THREE-AC02).
+    """
+    return any((folder / ".git").exists() for folder in (root, *root.parents))
+
+
 def git(root: Path, *args: str) -> bytes | None:
     """Runs git and returns its raw stdout (the one git runner of the CLI).
 

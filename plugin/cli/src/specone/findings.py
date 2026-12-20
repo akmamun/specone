@@ -1239,15 +1239,17 @@ def _file_sha256(root: Path, rel: str) -> str | None:
     try:
         top = root.resolve()
         path = (root / rel).resolve()  # a link inside the project counts by its target
-    except (OSError, RuntimeError):  # such as a symlink loop
+    except (OSError, RuntimeError, ValueError):  # a symlink loop, a NUL byte
         return UNREADABLE
     if not path.is_relative_to(top):
         return OUTSIDE
     if not secrets.is_regular_file(path):
         try:
             os.lstat(path)
-        except OSError:
+        except (FileNotFoundError, NotADirectoryError):
             return None  # nothing there (also a dangling link): the file is gone
+        except OSError:  # such as a permission error: cannot tell (FIX-BATCH-THREE-AC03)
+            return UNREADABLE
         return UNREADABLE
     try:
         info = path.stat()
@@ -1349,7 +1351,7 @@ def _no_git_history(root: Path) -> bool:
     """
     if secrets.find_program("git") is None:
         return True
-    if not any((folder / ".git").exists() for folder in (root, *root.parents)):
+    if not secrets.in_git_tree(root):
         return True
     out = secrets.git(root, "rev-list", "-n", "1", "--all")
     return out is not None and not out.strip()

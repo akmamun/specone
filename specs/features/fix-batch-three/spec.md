@@ -4,7 +4,7 @@ title: Fixes for the open findings of older specs (v0.29.0)
 status: draft
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/secrets.py, plugin/cli/src/specone/stack/stackmd.py, plugin/cli/src/specone/templates/launcher.tmpl, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/map.py, docs/cli-json.md]
+code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/secrets.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/stack/stackmd.py, plugin/cli/src/specone/templates/launcher.tmpl, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/map.py, docs/cli-json.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/, review/tests/]
 depends_on: [FINDINGS-CLOSE, HARDENING, PROOF-INPUTS, STACK-DRIFT, STEP-KNOWLEDGE, CLI-WINDOWS]
