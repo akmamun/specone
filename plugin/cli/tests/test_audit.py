@@ -3182,7 +3182,6 @@ class FakeGoProcess:
             self.returncode = -9
 
 
-
 class FakeGo:
     """Stands in for `go mod graph`; every other program runs for real.
 
@@ -3663,7 +3662,7 @@ class TransitiveGoAC08Test(GoGraphTestCase):
         # pipe held by a child, byte or line limit) is waited for after the kill.
         from specone.stack import locks
 
-        cases = {
+        cases: dict[str, tuple[FakeGo, dict[str, float]]] = {
             "hang": (FakeGo(hang=True), {"GO_GRAPH_TIMEOUT": 0.2}),
             "pipe held": (FakeGo(holder=True), {"GO_GRAPH_TIMEOUT": 0.2}),
             "byte limit": (FakeGo(endless=True), {"GO_GRAPH_MAX_BYTES": 1024}),
