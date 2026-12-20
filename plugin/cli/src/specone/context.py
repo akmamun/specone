@@ -501,10 +501,15 @@ def _role_keeps(role: str, path: str, app_folders: list[str]) -> bool:
         app_folders: The app's knowledge folder, from `knowledge_folders`.
 
     Returns:
-        True for a module file, a kept name, or a kept app-only name in the app folder.
+        True for a module file, a kept name, or a kept app-only name in the app
+        folder. Plan, test and implement keep a module file only under the
+        app's own `modules/` folder (FIX-BATCH-THREE-AC09); review keeps any.
     """
     names, app_names = ROLE_KNOWLEDGE[role]
     posix = PurePosixPath(path)
+    if MODULES_DIR in posix.parts and role != "review":
+        modules = [PurePosixPath(folder, MODULES_DIR) for folder in app_folders]
+        return any(posix.is_relative_to(folder) for folder in modules)
     if MODULES_DIR in posix.parts or posix.name in names:
         return True
     return posix.name in app_names and posix.parent.as_posix() in app_folders
@@ -1178,8 +1183,12 @@ def _secret_copies(
     for start in range(0, len(on_disk), 200):
         chunk = on_disk[start : start + 200]
         out = git(project.root, "hash-object", "--", *chunk)
-        candidate_ids = os.fsdecode(out or b"").split()
-        for path, blob in zip(chunk, candidate_ids, strict=False):
+        if out is None:  # one unhashable file fails the batch: hash each alone (AC05)
+            each = [(path, git_text(project.root, "hash-object", "--", path)) for path in chunk]
+            candidate_ids = [(path, text) for path, text in each if text is not None]
+        else:
+            candidate_ids = list(zip(chunk, os.fsdecode(out).split(), strict=False))
+        for path, blob in candidate_ids:
             if blob in blobs:
                 found.update((path, blobs[blob]))
     return found

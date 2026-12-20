@@ -360,9 +360,11 @@ def run_quietly(argv: list[str], cwd: Path) -> tuple[int, bytes] | None:
         cwd: The folder to run in.
 
     Returns:
-        `(exit code, stdout)`, or None when the program cannot start or
-        runs longer than `GIT_TIMEOUT_SECONDS` (it is then killed and has
-        ended before this returns).
+        `(exit code, stdout)`, or None when the program cannot start (also
+        for an argument with a NUL byte), runs longer than
+        `GIT_TIMEOUT_SECONDS` (it is then killed and has ended before this
+        returns), or when a process the program started still holds a pipe
+        open after that deadline plus `READER_GRACE_SECONDS`.
     """
     in_read, in_write = os.pipe()
     out_read, out_write = os.pipe()
@@ -372,7 +374,7 @@ def run_quietly(argv: list[str], cwd: Path) -> tuple[int, bytes] | None:
         process = subprocess.Popen(  # noqa: S603 - fixed argv, no shell
             argv, cwd=cwd, stdin=in_read, stdout=out_write, stderr=err_write
         )
-    except OSError:
+    except (OSError, ValueError):  # ValueError: a NUL byte in an argument (FIX-BATCH-THREE-AC06)
         for fd in (in_read, out_read, out_write, err_read, err_write):
             os.close(fd)
         return None
