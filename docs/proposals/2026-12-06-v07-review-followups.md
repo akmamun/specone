@@ -2,6 +2,8 @@
 
 **Triage 2026-12-12 (v0.21.0 plan in `docs/PROGRESS.md`):** Items 2 and 3 are done; items 1 and 5 go into v0.21.0 as MINORS-CLEANUP; item 4 was rejected by the owner (low value).
 
+**Closed 2026-12-20 (proposals audit). Shipped: 1 (MINORS-CLEANUP, one git helper), 2 (`specone branch`, v0.8.0), 3 (SKILL-TRIM). Rejected: 4 (owner, 2026-12-12). Item 5: `MultiEdit` stays in the hook matcher; the plan removed it only once the docs confirm the tool is gone.**
+
 **Status: proposed 2026-12-06; waits for the owner (D0034).** From the
 standards and optimisation review and the security review run for v0.7.0
 (`docs/research/validation-v0.7.0.md`). The items that mattered for a

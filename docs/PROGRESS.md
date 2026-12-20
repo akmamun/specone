@@ -103,16 +103,26 @@ only when you need the reason behind an old choice.
 
 ## Next (owner decides at a checkpoint)
 
-- Nothing waits to be built: the backlog is empty and `specone next` says
-  "nothing to do". New features only when the owner asks (feature freeze).
-- Open proposals: none. The hint-rate eval was rejected by the owner on
-  2026-12-20; the security package updates proposal shipped in v0.28.0
-  (major-version flag and CI recipe: AUDIT-MAJOR; transitive
-  dependencies: AUDIT-TRANSITIVE).
-- Owner: run the close-out script in
-  `specs/features/fix-batch-three/changes/2026-12-20-fix-batch-three.md`
-  (accept 55 fixed findings, waive 6 not defects).
+- Next small batch (owner, 2026-12-20; one quick-lane spec, released with
+  the next batch, no release on its own): the review Action's CI smoke job
+  checks its output (project-review C3); one test checks every Markdown
+  link in the repo (D5); one docs paragraph explains `.specone/state/`
+  (simpler-specone 9).
+- Open proposals: none. The proposals audit on 2026-12-20 closed the 11
+  older proposals (shipped, superseded or rejected; each file says which).
+  Rejected by the owner that day: the moving `v0` tag, CI on PRs into
+  non-main branches, paid eval tiers, the spec template's "Where in the
+  code" table and a hotfix catch-up path. The owner ran the FIX-BATCH-THREE
+  close-out script; no review finding is open.
 - Real use of v0.29.0 in the pilot projects is the next source of fixes.
+
+## Frozen ideas (owner, 2026-12-20)
+
+Features under the freeze, kept only as ideas; revisit only when the owner
+asks: native plugins for other AI tools (2026-12-08-native-plugins),
+`testrun --check/--test` (run-matching-by-hash item 2), `out_of_diff`
+findings (2026-12-09-follow-ups item 2), `specone pr`, `scope check`,
+finding IDs on resume and risk-based reviews (project-review B6, B7, B8, D9).
 
 ## Open follow-ups (owner)
 

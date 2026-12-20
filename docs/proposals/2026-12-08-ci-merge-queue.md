@@ -2,6 +2,8 @@
 
 **Triage 2026-12-12 (v0.21.0 plan in `docs/PROGRESS.md`):** The merge queue is on; skipping OS runs for docs-only changes goes into v0.21.0 as CI-HYGIENE.
 
+**Closed 2026-12-20 (proposals audit): shipped. Item 1: `merge_group` in `ci.yml` and the `merge-queue-main` ruleset; item 2: CI-HYGIENE (v0.21.0).**
+
 **Status: proposed 2026-12-08 (owner: "write the proposal with merge
 queue").** Decide at the next checkpoint (D0034).
 
