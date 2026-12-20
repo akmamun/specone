@@ -20,12 +20,12 @@ feat(SMOKE-DOCS): smoke job checks its output, repo link check and two docs sect
 
 | Phase | Command | Exit code | Time |
 |---|---|---|---|
-| red | `make -C ../.. test` | 2 | 2026-12-20T12:13:57Z |
-| green | `make -C ../.. test` | 0 | 2026-12-20T12:24:04Z |
+| red | `make -C ../.. test` | 2 | 2026-12-20T12:41:49Z |
+| green | `make -C ../.. test` | 0 | 2026-12-20T12:45:46Z |
 
 ## Review
 
-3 findings (major 1, minor 2; spec-compliance 3): 3 fixed, 0 open, 0 waived.
+4 findings (major 1, minor 3; spec-compliance 4): 4 fixed, 0 open, 0 waived.
 
 ## Waivers
 
