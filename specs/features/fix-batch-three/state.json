@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH-THREE",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -31,7 +31,40 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f4f78e590faaeb2391129e115e10cf699d5ea20e",
+      "dirty": true,
+      "duration_s": 194.194,
+      "started_at": "2026-12-20T09:07:53Z",
+      "output_tail": "^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n : {'schema': 'specone.findings/1', 'ok': True, 'id': 'DEMO', 'file': 'specs/features/demo/review.sarif', 'errors': [], 'added': [], 'fixed': ['F1'], 'accepted': [], 'kept_open': [], 'findings': [{'id': 'F1', 'lens': 'security', 'severity': 'blocker', 'slug': 'bad-check', 'file': 'src/a.py', 'line': 1, 'ac': None, 'summary': 'The check is wrong.', 'evidence': 'x = 1', 'verified': False, 'cwe': None, 'fix': None, 'status': 'fixed', 'first_seen': '2026-12-20T09:09:07Z', 'fixed_at': '2026-12-20T09:09:08Z', 'fixed_by': {'lens': 'security', 'task': None, 'commit': '88eb3577173fbc7eb474a81580497bc96dae7ed0', 'at': '2026-12-20T09:09:08Z'}, 'waiver': None, 'acceptance': None, 'baseline': {'file_sha256': '9e26bf369911c45c243c684147b23fc9e1dcfcf257d299a1c632016a6fcd33f4'}}], 'open_blockers': []}\n\n======================================================================\nFAIL: test_FIX_BATCH_THREE_AC03_unreadable_at_report_stays_open (tests.test_fix_batch_three.UnreadableAC03Test.test_FIX_BATCH_THREE_AC03_unreadable_at_report_stays_open)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 306, in test_FIX_BATCH_THREE_AC03_unreadable_at_report_stays_open\n    self.assert_unknown(payload)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 99, in assert_unknown\n    self.assertEqual(self.status(payload)[\"status\"], \"open\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n : {'schema': 'specone.findings/1', 'ok': True, 'id': 'DEMO', 'file': 'specs/features/demo/review.sarif', 'errors': [], 'added': [], 'fixed': ['F1'], 'accepted': [], 'kept_open': [], 'findings': [{'id': 'F1', 'lens': 'security', 'severity': 'blocker', 'slug': 'bad-check', 'file': 'src/a.py', 'line': 1, 'ac': None, 'summary': 'The check is wrong.', 'evidence': 'x = 1', 'verified': False, 'cwe': None, 'fix': None, 'status': 'fixed', 'first_seen': '2026-12-20T09:09:08Z', 'fixed_at': '2026-12-20T09:09:08Z', 'fixed_by': {'lens': 'security', 'task': None, 'commit': '82b02692a45fd5e2becb5b6975ac844ce0513cf5', 'at': '2026-12-20T09:09:08Z'}, 'waiver': None, 'acceptance': None, 'baseline': {'file_sha256': None}}], 'open_blockers': []}\n\n----------------------------------------------------------------------\nRan 33 tests in 25.951s\n\nFAILED (failures=23, skipped=3)\n==== FAILED cli: tests.test_test_hygiene (exit 1) ====\n.....F..................\n======================================================================\nFAIL: test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file (tests.test_test_hygiene.NoMadeUpAcIdsTest.test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_hygiene.py\", line 282, in test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file\n    self.assertEqual(found, [], f\"test files name AC IDs no spec defines: {found}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['plugin/cli/tests/test_fix_batch_three.py[39 chars]pec'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'plugin/cli/tests/test_fix_batch_three.py:323: DEMO-AC01 is not defined by any spec'\n\n+ []\n- ['plugin/cli/tests/test_fix_batch_three.py:323: DEMO-AC01 is not defined by '\n-  'any spec'] : test files name AC IDs no spec defines: ['plugin/cli/tests/test_fix_batch_three.py:323: DEMO-AC01 is not defined by any spec']\n\n----------------------------------------------------------------------\nRan 24 tests in 4.185s\n\nFAILED (failures=1)\nFAILED: 2 of 119 modules failed (119 modules, 3605 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f4f78e590faaeb2391129e115e10cf699d5ea20e",
+      "dirty": true,
+      "duration_s": 194.423,
+      "started_at": "2026-12-20T09:11:49Z",
+      "output_tail": "s': [{'id': 'F1', 'lens': 'security', 'severity': 'blocker', 'slug': 'bad-check', 'file': 'src/a.py', 'line': 1, 'ac': None, 'summary': 'The check is wrong.', 'evidence': 'x = 1', 'verified': False, 'cwe': None, 'fix': None, 'status': 'fixed', 'first_seen': '2026-12-20T09:12:55Z', 'fixed_at': '2026-12-20T09:12:55Z', 'fixed_by': {'lens': 'security', 'task': None, 'commit': 'a64576bcfdb735cbc2b05ccacc6864af620636c9', 'at': '2026-12-20T09:12:55Z'}, 'waiver': None, 'acceptance': None, 'baseline': {'file_sha256': '9e26bf369911c45c243c684147b23fc9e1dcfcf257d299a1c632016a6fcd33f4'}}], 'open_blockers': []}\n\n======================================================================\nFAIL: test_FIX_BATCH_THREE_AC03_symlink_loop_stays_open (tests.test_fix_batch_three.UnreadableAC03Test.test_FIX_BATCH_THREE_AC03_symlink_loop_stays_open)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 277, in test_FIX_BATCH_THREE_AC03_symlink_loop_stays_open\n    self.assert_unknown(json.loads(out))\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 99, in assert_unknown\n    self.assertEqual(self.status(payload)[\"status\"], \"open\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n : {'schema': 'specone.findings/1', 'ok': True, 'id': 'DEMO', 'file': 'specs/features/demo/review.sarif', 'errors': [], 'added': [], 'fixed': ['F1'], 'accepted': [], 'kept_open': [], 'findings': [{'id': 'F1', 'lens': 'security', 'severity': 'blocker', 'slug': 'bad-check', 'file': 'src/a.py', 'line': 1, 'ac': None, 'summary': 'The check is wrong.', 'evidence': 'x = 1', 'verified': False, 'cwe': None, 'fix': None, 'status': 'fixed', 'first_seen': '2026-12-20T09:12:56Z', 'fixed_at': '2026-12-20T09:12:56Z', 'fixed_by': {'lens': 'security', 'task': None, 'commit': 'a64576bcfdb735cbc2b05ccacc6864af620636c9', 'at': '2026-12-20T09:12:56Z'}, 'waiver': None, 'acceptance': None, 'baseline': {'file_sha256': '9e26bf369911c45c243c684147b23fc9e1dcfcf257d299a1c632016a6fcd33f4'}}], 'open_blockers': []}\n\n======================================================================\nFAIL: test_FIX_BATCH_THREE_AC03_unreadable_at_report_stays_open (tests.test_fix_batch_three.UnreadableAC03Test.test_FIX_BATCH_THREE_AC03_unreadable_at_report_stays_open)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 306, in test_FIX_BATCH_THREE_AC03_unreadable_at_report_stays_open\n    self.assert_unknown(payload)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 99, in assert_unknown\n    self.assertEqual(self.status(payload)[\"status\"], \"open\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n : {'schema': 'specone.findings/1', 'ok': True, 'id': 'DEMO', 'file': 'specs/features/demo/review.sarif', 'errors': [], 'added': [], 'fixed': ['F1'], 'accepted': [], 'kept_open': [], 'findings': [{'id': 'F1', 'lens': 'security', 'severity': 'blocker', 'slug': 'bad-check', 'file': 'src/a.py', 'line': 1, 'ac': None, 'summary': 'The check is wrong.', 'evidence': 'x = 1', 'verified': False, 'cwe': None, 'fix': None, 'status': 'fixed', 'first_seen': '2026-12-20T09:12:57Z', 'fixed_at': '2026-12-20T09:12:57Z', 'fixed_by': {'lens': 'security', 'task': None, 'commit': 'bf30fabaa16c91f3e14843f3a9f8f5d0ef06b6de', 'at': '2026-12-20T09:12:57Z'}, 'waiver': None, 'acceptance': None, 'baseline': {'file_sha256': None}}], 'open_blockers': []}\n\n----------------------------------------------------------------------\nRan 33 tests in 22.420s\n\nFAILED (failures=23, skipped=3)\nFAILED: 1 of 119 modules failed (119 modules, 3605 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -66,6 +99,15 @@
       "at": "2026-12-20T09:00:19Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-20T09:00:19Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
