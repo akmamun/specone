@@ -11,8 +11,8 @@ The detailed log of how 0.1.0 was built is in
 
 ### Changed
 
-- The review Action's CI smoke job checks the Action's outputs (counts and
-  SARIF file), not only that it ran.
+- The review Action's CI smoke job checks the Action's outputs (the counts
+  and the analyze artifact), not only that it ran.
 - A test checks every relative link in the repo's Markdown.
 - The guide explains `.specone/state/`; the README has a "Why spec-driven"
   section.

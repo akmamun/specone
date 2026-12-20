@@ -2,7 +2,7 @@ feat(SMOKE-DOCS): smoke job checks its output, repo link check and two docs sect
 
 ## What changed
 
-- The review Action's CI smoke job fails unless the Action set real outputs: whole-number finding and blocker counts, and a SARIF file that parses as JSON with a non-empty `runs` list. The outputs reach the check through `env:`; no new action or package.
+- The review Action's CI smoke job fails unless the Action set real outputs: whole-number finding and blocker counts, an empty `sarif-file` (`mode: analyze` writes no SARIF) and the analyze artifact as a JSON object. The outputs reach the check through `env:`; no new action or package.
 - A test checks every relative link in the repo's tracked Markdown (inline links, images and reference definitions; the eval fixtures are skipped) and names each broken one. One broken link in `docs/research/review-product-research.md` was fixed.
 - `docs/guide.md` explains `.specone/state/`: local working files, listed in `.specone/.gitignore`, safe to delete because the proof lives in each spec's `state.json`.
 - The README has a `## Why spec-driven` section, based on the standard spec-driven development points, linked from the **Why:** line.
