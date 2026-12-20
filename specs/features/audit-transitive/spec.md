@@ -15,7 +15,7 @@ code:
   - plugin/cli/src/specone/stack/python.py
 tests: []
 depends_on: [CLI-AUDIT, AUDIT-MAJOR, SKILL-SECURE, GO-AUDIT]
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-20
 ---
 
 # Audit transitive dependencies from lockfiles
@@ -153,3 +153,4 @@ last_reviewed: 2026-12-19
 - 2026-12-19: Spec review applied (12 findings); owner: pnpm pin goes to `pnpm-workspace.yaml` when present, and a missing `go` tool also gives `go_graph_unavailable`.
 - 2026-12-19: Extension done (full lane); change note changes/2026-12-19-audit-transitive-lockfiles.md.
 - 2026-12-20: Fix done (quick lane, F21); change note changes/2026-12-20-audit-transitive-go-graph-limit.md.
+- 2026-12-20: Fix done (quick lane, F28, F31-F33, AC08); change note changes/2026-12-20-audit-transitive-go-graph-time-limit.md.
