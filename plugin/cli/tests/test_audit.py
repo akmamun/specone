@@ -3100,7 +3100,14 @@ class FakeGoStream(io.RawIOBase):
         return True
 
     def readinto(self, buffer: Any) -> int:
-        """Gives graph lines (endless) or blocks until the process is killed (hang)."""
+        """Gives graph lines (endless) or blocks until the process is killed (hang).
+
+        A `late` process writes nothing for `late` seconds, then ends its
+        output but keeps running until killed (AUDIT-TRANSITIVE-AC08).
+        """
+        if self.process.owner.late:
+            time.sleep(self.process.owner.late)
+            return 0
         if not self.endless:
             # A pipe held by a child of `go` stays open after the kill.
             release = self.process.held_event if self.process.owner.holder else None
@@ -3109,7 +3116,8 @@ class FakeGoStream(io.RawIOBase):
         if self.process.killed or self.given >= FAKE_GO_ENDLESS_MAX:
             return 0
         size = len(buffer)
-        chunk = (GO_NOISE_LINE * (size // len(GO_NOISE_LINE) + 1))[:size]
+        line = self.process.owner.noise_line
+        chunk = (line * (size // len(line) + 1))[:size]
         buffer[:size] = chunk
         self.given += size
         self.process.owner.bytes_read += size
@@ -3131,15 +3139,16 @@ class FakeGoProcess:
         """Builds the stdout: the graph text, an endless stream, or one that hangs."""
         self.owner = owner
         self.args = args
-        self.pid = 4242
+        self.started = time.monotonic()
         self.killed = False
+        self.reaped = False
         self.killed_event = threading.Event()
         self.held_event = threading.Event()
         self.stdin = None
         self.stderr = None
         self.returncode: int | None = None
         self.stdout: Any
-        if owner.endless or owner.hang:
+        if owner.endless or owner.hang or owner.late:
             self.stdout = FakeGoStream(self, endless=owner.endless)
         else:
             data = owner.stdout.encode()
@@ -3153,6 +3162,8 @@ class FakeGoProcess:
 
     def wait(self, timeout: float | None = None) -> int:
         """Waits for the end; a process that never ends times out until killed."""
+        if self.killed:
+            self.reaped = True
         if self.returncode is not None:
             return self.returncode
         limit = FAKE_GO_HANG_MAX if timeout is None else min(timeout, FAKE_GO_HANG_MAX)
@@ -3165,19 +3176,11 @@ class FakeGoProcess:
         """Ends the process and records the kill."""
         self.killed = True
         self.owner.killed = True
+        self.owner.kill_after = time.monotonic() - self.started
         self.killed_event.set()
         if self.returncode is None:
             self.returncode = -9
 
-    def __enter__(self) -> FakeGoProcess:
-        """Supports `with subprocess.Popen(...) as process`."""
-        return self
-
-    def __exit__(self, *_exc: object) -> None:
-        """Closes stdout and waits, as `Popen.__exit__` does."""
-        self.stdout.close()
-        with contextlib.suppress(subprocess.TimeoutExpired):
-            self.wait()
 
 
 class FakeGo:
@@ -3187,7 +3190,9 @@ class FakeGo:
     `subprocess.Popen` calls of the Go tool. `endless` gives an output that
     never ends (graph lines until killed); `hang` gives a process that writes
     nothing and never ends until killed; `holder` is a hang whose pipe stays
-    open after the kill (a child of `go` holds it).
+    open after the kill (a child of `go` holds it); `late` ends the output
+    after that many seconds but never exits until killed; `newline` is the
+    line end of the endless output.
     """
 
     def __init__(
@@ -3199,6 +3204,8 @@ class FakeGo:
         endless: bool = False,
         hang: bool = False,
         holder: bool = False,
+        late: float = 0.0,
+        newline: bytes = b"\n",
     ) -> None:
         """Keeps the answer: the graph text and exit code, or an error to raise."""
         self.stdout = stdout
@@ -3207,6 +3214,9 @@ class FakeGo:
         self.endless = endless
         self.hang = hang or holder
         self.holder = holder
+        self.late = late
+        self.noise_line = GO_NOISE_LINE.replace(b"\n", newline)
+        self.kill_after: float | None = None
         self.calls: list[tuple[Any, dict[str, Any]]] = []
         self.popen_calls: list[tuple[Any, dict[str, Any]]] = []
         self.processes: list[FakeGoProcess] = []
@@ -3617,6 +3627,75 @@ class TransitiveGoAC07Test(GoGraphTestCase):
         self.assertEqual(marks.get(GO_YANKEE), [(True, [])] * 2)
         codes = [w.get("code") for w in payload["warnings"]]
         self.assertNotIn("go_graph_unavailable", codes)
+
+
+class TransitiveGoAC08Test(GoGraphTestCase):
+    """AUDIT-TRANSITIVE-AC08: one time limit for the Go graph run, no process left behind."""
+
+    CHUNK_SLACK = 64 * 1024
+
+    def unavailable(self, payload: dict[str, Any], fake: FakeOsv) -> None:
+        """Checks one `go_graph_unavailable` warning, `via: []` and the same modules."""
+        self.assertEqual(sent_keys(fake), GO_KEYS)
+        graph = [w for w in payload["warnings"] if w.get("code") == "go_graph_unavailable"]
+        self.assertEqual(len(graph), 1, f"warnings: {payload['warnings']}")
+        marks = self.marks(payload)
+        for module in (GO_XRAY, GO_YANKEE):
+            self.assertEqual(marks.get(module), [(True, []), (True, [])])
+
+    def test_AUDIT_TRANSITIVE_AC08_read_and_wait_share_one_limit(self) -> None:
+        # AUDIT-TRANSITIVE-AC08: a `go` that writes slowly (most of the limit)
+        # and then does not exit is killed at one limit counted from its
+        # start, not after a second full wait.
+        limit = 1.0
+        go = FakeGo(late=0.8 * limit)
+        with mock.patch.object(audit(), "GO_GRAPH_TIMEOUT", limit):
+            payload, fake, _tmp, _bytes = self.run_go(go)
+        self.assertTrue(go.killed, "the go process that never exits was not killed")
+        assert go.kill_after is not None
+        self.assertLess(
+            go.kill_after, limit + 0.4, f"go was killed {go.kill_after:.2f} s after its start"
+        )
+        self.unavailable(payload, fake)
+
+    def test_AUDIT_TRANSITIVE_AC08_killed_go_is_waited_for(self) -> None:
+        # AUDIT-TRANSITIVE-AC08: every `go` that specone kills (time limit,
+        # pipe held by a child, byte or line limit) is waited for after the kill.
+        from specone.stack import locks
+
+        cases = {
+            "hang": (FakeGo(hang=True), {"GO_GRAPH_TIMEOUT": 0.2}),
+            "pipe held": (FakeGo(holder=True), {"GO_GRAPH_TIMEOUT": 0.2}),
+            "byte limit": (FakeGo(endless=True), {"GO_GRAPH_MAX_BYTES": 1024}),
+        }
+        for case, (go, patches) in cases.items():
+            with self.subTest(case=case), contextlib.ExitStack() as stack:
+                for name, value in patches.items():
+                    stack.enter_context(mock.patch.object(audit(), name, value))
+                stack.enter_context(mock.patch.object(locks, "LOCK_TREE_MAX_EDGES", 10**6))
+                payload, fake, _tmp, _bytes = self.run_go(go)
+                self.assertTrue(go.killed, "go was not killed")
+                self.assertTrue(
+                    all(p.reaped for p in go.processes if p.killed),
+                    "a killed go process was not waited for",
+                )
+                self.unavailable(payload, fake)
+
+    def test_AUDIT_TRANSITIVE_AC08_cr_lines_count_toward_line_limit(self) -> None:
+        # AUDIT-TRANSITIVE-AC08: an endless output whose lines end in `\r` is
+        # cut at the AC07 line limit like one whose lines end in `\n`.
+        from specone.stack import locks
+
+        go = FakeGo(endless=True, newline=b"\r")
+        with mock.patch.object(locks, "LOCK_TREE_MAX_EDGES", 30):
+            payload, fake, _tmp, _bytes = self.run_go(go)
+        self.assertTrue(go.killed, "the go process was not killed at the line limit")
+        self.assertLessEqual(
+            go.bytes_read,
+            31 * len(GO_NOISE_LINE) + self.CHUNK_SLACK,
+            f"read {go.bytes_read} bytes past a 30-line limit of \\r lines",
+        )
+        self.unavailable(payload, fake)
 
 
 # --- AUDIT-TRANSITIVE review fixes F15, F16, F20, F22 --------------------------------
