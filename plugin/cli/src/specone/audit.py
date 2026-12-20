@@ -248,8 +248,10 @@ def _go_graph(folder: Path) -> str | None:
     """Runs `go mod graph` offline in a module folder; None when it cannot run.
 
     Spec: AUDIT-TRANSITIVE-AC06, AC07, AC08. List arguments, no shell,
-    `GO_GRAPH_ENV` and one 30-second limit for reading and waiting, so it
-    never downloads modules or toolchains. A reader thread takes the output
+    `GO_GRAPH_ENV` and one 30-second limit for reading, waiting for the exit
+    and waiting after a kill, so it never downloads modules or toolchains.
+    Reading and waiting for the exit stop `GO_REAP_TIMEOUT` (1 s) early, so
+    the wait after a kill still ends by the limit. A reader thread takes the output
     in chunks and ends `go` past `GO_GRAPH_MAX_BYTES` or `LOCK_TREE_MAX_EDGES`
     lines; the caller waits for it only until the time limit, so a child of
     `go` that keeps the pipe open cannot hold the audit.
@@ -271,7 +273,7 @@ def _go_graph(folder: Path) -> str | None:
     # Reading and waiting stop early enough that the wait for a killed `go`
     # still ends by the one deadline.
     deadline = time.monotonic() + GO_GRAPH_TIMEOUT
-    run_until = deadline - min(GO_REAP_TIMEOUT, GO_GRAPH_TIMEOUT / 10)
+    run_until = deadline - GO_REAP_TIMEOUT
     found: list[bytes | None] = []
     reader = threading.Thread(
         target=lambda: found.append(_read_capped(proc, deadline)), daemon=True

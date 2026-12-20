@@ -3288,6 +3288,16 @@ class FakeGo:
 
 
 @contextlib.contextmanager
+def go_time_limit(seconds: float) -> Iterator[None]:
+    """Sets the Go graph time limit, with a tenth of it kept for the wait after a kill."""
+    with (
+        mock.patch.object(audit(), "GO_GRAPH_TIMEOUT", seconds),
+        mock.patch.object(audit(), "GO_REAP_TIMEOUT", seconds / 10),
+    ):
+        yield
+
+
+@contextlib.contextmanager
 def go_tool(fake: FakeGo, *, present: bool = True) -> Iterator[Path]:
     """Puts only a temporary folder on PATH (with a stand-in `go` when present)."""
     with tempfile.TemporaryDirectory() as name:
@@ -3481,7 +3491,7 @@ class TransitiveGoAC06Test(GoGraphTestCase):
             "timeout": (
                 FakeGo(hang=True),
                 True,
-                lambda: mock.patch.object(audit(), "GO_GRAPH_TIMEOUT", 0.2),
+                lambda: go_time_limit(0.2),
             ),
             "too many edges": (
                 FakeGo(GO_GRAPH),
@@ -3557,7 +3567,7 @@ class TransitiveGoAC06Test(GoGraphTestCase):
         for case, go in {"hang": FakeGo(hang=True), "pipe held": FakeGo(holder=True)}.items():
             with self.subTest(case=case):
                 start = time.monotonic()
-                with mock.patch.object(audit(), "GO_GRAPH_TIMEOUT", 0.2):
+                with go_time_limit(0.2):
                     payload, fake, _tmp, _bytes = self.run_go(go)
                 elapsed = time.monotonic() - start
                 self.assertLess(elapsed, FAKE_GO_HANG_MAX / 2, f"the run took {elapsed:.1f} s")
@@ -3672,7 +3682,7 @@ class TransitiveGoAC08Test(GoGraphTestCase):
         # start, not after a second full wait.
         limit = 1.0
         go = FakeGo(late=0.8 * limit)
-        with mock.patch.object(audit(), "GO_GRAPH_TIMEOUT", limit):
+        with go_time_limit(limit):
             payload, fake, _tmp, _bytes = self.run_go(go)
         self.assertTrue(go.killed, "the go process that never exits was not killed")
         assert go.kill_after is not None
@@ -3687,7 +3697,7 @@ class TransitiveGoAC08Test(GoGraphTestCase):
         # ends by the limit counted from its start, not up to a second later.
         limit = 1.0
         go = FakeGo(hang=True, kill_delay=0.6)
-        with mock.patch.object(audit(), "GO_GRAPH_TIMEOUT", limit):
+        with go_time_limit(limit):
             payload, fake, _tmp, _bytes = self.run_go(go)
         self.assertTrue(go.killed, "the go process that never ends was not killed")
         assert go.last_wait_end is not None
@@ -3705,8 +3715,8 @@ class TransitiveGoAC08Test(GoGraphTestCase):
         from specone.stack import locks
 
         cases: dict[str, tuple[FakeGo, dict[str, float]]] = {
-            "hang": (FakeGo(hang=True), {"GO_GRAPH_TIMEOUT": 0.2}),
-            "pipe held": (FakeGo(holder=True), {"GO_GRAPH_TIMEOUT": 0.2}),
+            "hang": (FakeGo(hang=True), {"GO_GRAPH_TIMEOUT": 0.2, "GO_REAP_TIMEOUT": 0.02}),
+            "pipe held": (FakeGo(holder=True), {"GO_GRAPH_TIMEOUT": 0.2, "GO_REAP_TIMEOUT": 0.02}),
             "byte limit": (FakeGo(endless=True), {"GO_GRAPH_MAX_BYTES": 1024}),
         }
         for case, (go, patches) in cases.items():
