@@ -47,4 +47,4 @@ None.
 - [x] 2.1 Add `id: review` and the output-check step to review-smoke in ci.yml; keep its trigger and `fail-on: never` (covers: SMOKE-DOCS-AC01; new pattern: first step-output check in CI)
 - [x] 2.2 Fix the broken reference link in docs/research/review-product-research.md (covers: SMOKE-DOCS-AC02; new pattern: a one-path text fix)
 - [x] 2.3 Add the `.specone/state/` entry to docs/guide.md, and the Why spec-driven section and anchor link to README.md (covers: SMOKE-DOCS-AC03, SMOKE-DOCS-AC04; new pattern: docs text only)
-- [ ] 2.4 Fix: the check step requires an empty `sarif-file` and the analyze artifact `$RUNNER_TEMP/specone-review-artifact/artifact.json` as a JSON object, in place of the SARIF file (covers: SMOKE-DOCS-AC01; reuse: the check step in .github/workflows/ci.yml)
+- [x] 2.4 Fix: the check step requires an empty `sarif-file` and the analyze artifact `$RUNNER_TEMP/specone-review-artifact/artifact.json` as a JSON object, in place of the SARIF file (covers: SMOKE-DOCS-AC01; reuse: the check step in .github/workflows/ci.yml)
