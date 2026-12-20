@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH-THREE",
-  "state": "approved",
+  "state": "planned",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -57,6 +57,15 @@
       "at": "2026-12-20T08:56:53Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-20T09:00:19Z",
+      "by": "specone",
+      "note": "plan written",
       "rework": false,
       "forced": false
     }
