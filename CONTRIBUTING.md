@@ -128,9 +128,10 @@ The full index of docs is [docs/README.md](docs/README.md).
 - Release only from `main`. Merge the release pull request first, then tag
   the merge commit on `main`. The release workflow refuses a tag that is
   not on `main` (`scripts/dist.py check-main`). It runs `make check` and
-  `make mass` before it publishes anything. In the repository settings,
-  the owner can add a tag rule for `v*` tags and branch protection for
-  `dist`.
+  `make mass` before it publishes anything. Repository rulesets keep
+  `v*` tags from being deleted, moved or force-pushed (`release-tags`) and
+  `dist` from being deleted or force-pushed (`dist-branch`); only
+  repository admins can bypass them.
 
 ## Security
 
