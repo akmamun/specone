@@ -191,9 +191,9 @@ dependency audit and init fixes.
   - caches line counts per file in `knowledge` source checks;
   - lists the repository once per `validate` run.
   - writes the hook matcher in `plugin/hooks/hooks.json` with `|`
-    (`Read|Grep|...`) and its guard command in exec form (`command` plus
-    `args`), as the current hooks docs prefer; `claude plugin validate
-    --strict` still passes.
+    (`Read|Grep|...`); the guard command stays in shell form (see the
+    History line of review F2); `claude plugin validate --strict` still
+    passes.
 - The dependency audit, init and validate fixes are in FIX-DEPS-INIT; the
   review Action's fixes in REVIEW-HARDEN; skill command wording and the
   cancelled next step in HUMAN-COMMANDS; the docs in DOCS-GAPS.

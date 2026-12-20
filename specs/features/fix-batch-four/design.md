@@ -52,7 +52,7 @@ Risks: AC07 wrapper options that take a word; the hook must stay linear (timing 
 | plugin/cli/tests/test_cli_core.py | `build_parser` removed | FIX-BATCH-FOUR-AC08 |
 | plugin/cli/tests/test_skill_contract.py | `build_parser` removed | FIX-BATCH-FOUR-AC08 |
 | plugin/cli/ARCHITECTURE.md | `build_parser` removed | FIX-BATCH-FOUR-AC08 |
-| plugin/hooks/hooks.json | `|` matcher, exec form | FIX-BATCH-FOUR-AC07 |
+| plugin/hooks/hooks.json | `|` matcher; guard stays in shell form (review F2) | FIX-BATCH-FOUR-AC07 |
 | plugin/cli/tests/test_guard.py | only if it pins the old hook text | FIX-BATCH-FOUR-AC07 |
 | plugin/cli/tests/test_host_superpowers.py | only if it pins the old hook text | FIX-BATCH-FOUR-AC07 |
 | plugin/cli/tests/test_approve_no_id.py | only if it pins the old hook text | FIX-BATCH-FOUR-AC07 |
@@ -68,7 +68,7 @@ Risks: AC07 wrapper options that take a word; the hook must stay linear (timing 
 |---|---|---|
 | Python stdlib (`re`, `shlex`, `argparse`, `json`) | python >=3.11 | stack.md |
 | git CLI (`rev-parse --show-prefix`, `merge-base --is-ancestor`, `switch`) | not pinned | code in plugin/cli/src/specone/branch.py |
-| Claude Code hooks file (matcher, exec form) | not pinned | https://code.claude.com/docs/en/hooks (read in task 4.1) |
+| Claude Code hooks file (matcher) | not pinned | https://code.claude.com/docs/en/hooks (read in task 4.1) |
 
 ## New dependencies
 
@@ -106,4 +106,4 @@ None.
 
 ### Phase 4: hooks
 
-- [x] 4.1 Read the current hooks docs first (CLAUDE.md item 8); write the matcher with `|` and the guard command in exec form; `claude plugin validate ./plugin --strict` passes (covers: FIX-BATCH-FOUR-AC07; reuse: `|` matcher (plugin/hooks/hooks.json:18))
+- [x] 4.1 Read the current hooks docs first (CLAUDE.md item 8); write the matcher with `|` (the guard command stays in shell form, review F2); `claude plugin validate ./plugin --strict` passes (covers: FIX-BATCH-FOUR-AC07; reuse: `|` matcher (plugin/hooks/hooks.json:18))
