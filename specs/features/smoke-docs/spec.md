@@ -1,7 +1,7 @@
 ---
 id: SMOKE-DOCS
 title: Smoke job checks its output, repo link check and two docs sections
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [.github/workflows/ci.yml, README.md, docs/guide.md, docs/research/review-product-research.md]
@@ -139,3 +139,4 @@ but not why a team would work spec-driven at all.
   default, the env outputs and what the test checks; AC02 link forms, git
   missing and the one broken link; AC03 and AC04 split into checkable
   lines; Glossary.
+- 2026-12-20: Done (full lane); change note changes/2026-12-20-smoke-docs.md.
