@@ -413,6 +413,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_audit (exit 1) ====\n.............................................................................F............\n======================================================================\nFAIL: test_AUDIT_TRANSITIVE_AC08_wait_after_kill_inside_one_limit (tests.test_audit.TransitiveGoAC08Test.test_AUDIT_TRANSITIVE_AC08_wait_after_kill_inside_one_limit)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit.py\", line 3694, in test_AUDIT_TRANSITIVE_AC08_wait_after_kill_inside_one_limit\n    self.assertLess(\n    ~~~~~~~~~~~~~~~^\n        go.last_wait_end,\n        ^^^^^^^^^^^^^^^^^\n        limit + 0.15,\n        ^^^^^^^^^^^^^\n        f\"the last wait for go ended {go.last_wait_end:.2f} s after its start\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: 1.6135129169560969 not less than 1.15 : the last wait for go ended 1.61 s after its start\n\n----------------------------------------------------------------------\nRan 90 tests in 11.541s\n\nFAILED (failures=1)\nFAILED: 1 of 118 modules failed (118 modules, 3572 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 45,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d6117f6a02eb111620a36ecf0ea53117a81d4ed3",
+      "dirty": false,
+      "duration_s": 214.698,
+      "started_at": "2026-12-20T06:56:37Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 118 modules, 3572 tests, 10 workers\n",
+      "move_index": 45,
+      "collection_error": false
     }
   ],
   "history": [
