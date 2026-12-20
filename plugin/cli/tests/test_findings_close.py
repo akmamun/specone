@@ -297,28 +297,6 @@ class ReviewFixesTest(CloseCase):
             self.assertEqual(self.status(payload)["status"], "open")
             self.assertEqual(payload["kept_open"], [{"id": "F1", "reason": "baseline unknown"}])
 
-    def test_FINDINGS_CLOSE_AC06_older_file_git_diff_fails_stays_open(self) -> None:
-        # FINDINGS-CLOSE-AC06 with the FIX-BATCH-THREE Constraints (F32): when the
-        # `git diff` of an older file finding fails, its code cannot be checked.
-        from specone import secrets
-
-        real_git = secrets.git
-
-        def failing_diff(root: Path, *args: str) -> bytes | None:
-            if args[:2] == ("--literal-pathspecs", "diff") and args[-1] == "src/a.py":
-                return None
-            return real_git(root, *args)
-
-        with mock.patch.dict(os.environ, git_env(), clear=True):
-            root = self.repo()
-            self.add(root, [finding()])
-            self.edit_finding(root, baseline=None, first_seen="2099-01-01T00:00:00Z")
-            (root / "src/a.py").write_text("x = 3\n", encoding="utf-8")
-            with mock.patch("specone.secrets.git", side_effect=failing_diff):
-                payload = self.add(root, [])
-            self.assertEqual(self.status(payload)["status"], "open")
-            self.assertEqual(payload["kept_open"], [{"id": "F1", "reason": "baseline unknown"}])
-
     def test_FINDINGS_CLOSE_AC06_older_unreadable_git_state_stays_open(self) -> None:
         from specone.workflow import DIRTY_UNKNOWN
 

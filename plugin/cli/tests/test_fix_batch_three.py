@@ -8,6 +8,7 @@ named in the AC); each AC also has at least one test that fails before the fix.
 
 from __future__ import annotations
 
+import contextlib
 import errno
 import json
 import os
@@ -294,6 +295,34 @@ class UnreadableAC03Test(OlderCase):
             payload = self.add(root, [])
             self.assertEqual(self.status(payload)["status"], "fixed", payload)
 
+    def test_FIX_BATCH_THREE_AC03_permission_error_stays_open(self) -> None:
+        # FIX-BATCH-THREE-AC03: `lstat` fails with a permission error, so the
+        # path cannot be checked; only "no such file" or "not a folder" mean gone.
+        real = os.lstat
+
+        def fake(path: Any, *args: Any, **kwargs: Any) -> os.stat_result:
+            if os.fspath(path).replace(os.sep, "/").endswith("src/a.py"):
+                raise PermissionError(errno.EACCES, "permission denied", os.fspath(path))
+            return real(path, *args, **kwargs)
+
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.repo()
+            self.add(root, [finding()])
+            with mock.patch("os.lstat", side_effect=fake):
+                payload = self.add(root, [])
+            self.assert_unknown(payload)
+
+    def test_FIX_BATCH_THREE_AC03_nul_in_stored_path_is_unreadable(self) -> None:
+        # FIX-BATCH-THREE-AC03: a stored path with a NUL byte cannot be checked;
+        # it is unreadable, not a ValueError.
+        from specone import findings
+
+        root = self.repo()
+        result: str | None = "ValueError"
+        with contextlib.suppress(ValueError):  # a ValueError fails the assertion below
+            result = findings._file_sha256(root, "src/a\x00.py")
+        self.assertEqual(result, findings.UNREADABLE, "a NUL byte in the path must be unreadable")
+
     def test_FIX_BATCH_THREE_AC03_unreadable_at_report_stays_open(self) -> None:
         # FIX-BATCH-THREE-AC03: no valid baseline is stored for a file that
         # could not be read when reported; open until reported again.
@@ -461,10 +490,10 @@ class CopiesAC05Test(FullDiffCase):
         self.assertIn("notes.txt", payload["secret_files"], payload)
         self.assertIn(secret, payload["secret_files"], payload)
         self.assertNotIn("src/c.py", payload["secret_files"], payload)
-        if payload["diff_file"]:
-            text = (root / payload["diff_file"]).read_text("utf-8")
-            self.assertNotIn("sk-live-0123456789abcdef", text)
-            self.assertIn("unhashable_marker", text)
+        self.assertTrue(payload["diff_file"], payload)
+        text = (root / payload["diff_file"]).read_text("utf-8")
+        self.assertNotIn("sk-live-0123456789abcdef", text)
+        self.assertIn("unhashable_marker", text)
 
 
 # --- FIX-BATCH-THREE-AC06: a NUL byte in a git argument ----------------------
@@ -575,6 +604,22 @@ class DriftAC08Test(StackDriftCase):
         changes = stack_drift(text, self.app((), ("python",)))
         self.assertEqual([(c.name, c.old, c.new) for c in changes], [("python", ">=3.11", None)])
 
+    def test_FIX_BATCH_THREE_AC08_validate_python_dependency_not_a_runtime(self) -> None:
+        # FIX-BATCH-THREE-AC08: a `python` dependency, no python runtime detected:
+        # validate still reports the stack.md python row as changed.
+        pyproject = '[project]\nname = "core"\ndependencies = ["python>=1"]\n'
+        root = self.project(
+            {
+                STACK_CONFIG: ROOT_APP,
+                "pyproject.toml": pyproject,
+                stack_file("core"): stack_md("core", [("python", ">=3.11")], None),
+            }
+        )
+        _code, payload = self.validate(root)
+        issues = issues_of(payload, "stack_changed")
+        self.assertEqual(len(issues), 1, issues)
+        self.assertIn("python >=3.11 in stack.md, - detected", issues[0]["message"])
+
     def test_FIX_BATCH_THREE_AC08_validate_reports_no_stack_changed(self) -> None:
         # FIX-BATCH-THREE-AC08: `specone validate` with no spec IDs.
         pyproject = (
@@ -631,6 +676,27 @@ class ModulesAC09Test(RoleCase):
                 base = self.context(plain, "--role", role)
                 self.assertEqual(payload["estimated_tokens"], base["estimated_tokens"])
 
+    def test_FIX_BATCH_THREE_AC09_app_named_modules_keeps_own_files(self) -> None:
+        # FIX-BATCH-THREE-AC09: an app named `modules` (folder `apps/modules/`)
+        # keeps its stack.md and conventions.md for plan, test and implement.
+        root = self.project()
+        config = root / ".specone/config.toml"
+        config.write_text(
+            config.read_text("utf-8").replace('name = "api"', 'name = "modules"', 1), "utf-8"
+        )
+        spec = root / spec_rel(SPEC)
+        spec.write_text(spec.read_text("utf-8").replace("app: api", "app: modules", 1), "utf-8")
+        app = ".specone/knowledge/apps/modules"
+        (root / APP).rename(root / app)
+        own = {f"{app}/stack.md", f"{app}/conventions.md"}
+        for role in ("plan", "test", "implement"):
+            with self.subTest(role=role):
+                payload = self.context(root, "--role", role)
+                self.assertEqual(payload["app"]["name"], "modules", payload["app"])
+                for key in ("knowledge", "files"):
+                    paths = knowledge_paths(payload[key])
+                    self.assertTrue(own <= paths, f"{key}: {sorted(paths)}")
+
     def test_FIX_BATCH_THREE_AC09_review_role_unchanged(self) -> None:
         # FIX-BATCH-THREE-AC09: regression guard, --role review keeps today's rule.
         payload = self.context(self.with_extras(), "--role", "review")
@@ -651,9 +717,8 @@ class StartedError(Exception):
         self.argv = argv
 
 
-@unittest.skipUnless(WINDOWS, "FIX-BATCH-THREE-AC10 runs on Windows only")
-class LauncherAC10Test(unittest.TestCase):
-    """FIX-BATCH-THREE-AC10: `installed_cli` skips `.bat` and `.cmd` files."""
+class LauncherCase(unittest.TestCase):
+    """Runs the launcher's `installed_cli` with a chosen PATH (FIX-BATCH-THREE-AC10)."""
 
     def launcher(self) -> dict[str, Any]:
         """The launcher's functions in `module` mode, without running `main()`."""
@@ -675,14 +740,16 @@ class LauncherAC10Test(unittest.TestCase):
             (top / name).write_bytes(b"")
         return str(top)
 
-    def started(self, folders: list[str], module: bool) -> list[str] | None:
+    def started(
+        self, folders: list[str], module: bool, pathext: str = ".COM;.EXE;.BAT;.CMD"
+    ) -> list[str] | None:
         """Runs `installed_cli` with PATH `folders`; returns the argv it starts."""
         launcher = self.launcher()
         here = self.folder()
         env = {
             **{k: v for k, v in os.environ.items() if k != "SPECONE_LAUNCHER"},
             "PATH": os.pathsep.join(folders),
-            "PATHEXT": ".COM;.EXE;.BAT;.CMD",
+            "PATHEXT": pathext,
         }
         spec = object() if module else None
         with (
@@ -694,6 +761,11 @@ class LauncherAC10Test(unittest.TestCase):
             except StartedError as started:
                 return started.argv
         return None
+
+
+@unittest.skipUnless(WINDOWS, "FIX-BATCH-THREE-AC10 runs on Windows only")
+class LauncherAC10Test(LauncherCase):
+    """FIX-BATCH-THREE-AC10: `installed_cli` skips `.bat` and `.cmd` files."""
 
     def test_FIX_BATCH_THREE_AC10_batch_files_skipped(self) -> None:
         # FIX-BATCH-THREE-AC10: any letter case; then `python -m specone`.
@@ -719,9 +791,49 @@ class LauncherAC10Test(unittest.TestCase):
             os.path.normcase(argv[0]), os.path.normcase(str(Path(later) / "specone.exe"))
         )
 
+    def test_FIX_BATCH_THREE_AC10_exe_used_when_batch_first_in_pathext(self) -> None:
+        # FIX-BATCH-THREE-AC10: PATHEXT lists batch files first; the .exe in the
+        # same folder is still used.
+        same = self.folder("specone.bat", "specone.exe")
+        argv = self.started([same], module=True, pathext=".BAT;.CMD;.COM;.EXE")
+        self.assertIsNotNone(argv)
+        assert argv is not None
+        self.assertEqual(
+            os.path.normcase(argv[0]), os.path.normcase(str(Path(same) / "specone.exe"))
+        )
+
     def test_FIX_BATCH_THREE_AC10_missing_without_exe_or_module(self) -> None:
         # FIX-BATCH-THREE-AC10: with neither, nothing starts (the CLI is missing).
         self.assertIsNone(self.started([self.folder("specone.bat")], module=False))
+
+
+def windows_which(cmd: str, mode: int = os.F_OK | os.X_OK, path: str | None = None) -> str | None:
+    """Finds `cmd` in `path` the way Windows `shutil.which` does: PATHEXT order."""
+    exts = [e for e in os.environ.get("PATHEXT", "").split(";") if e]
+    given = os.path.splitext(cmd)[1].upper() in exts  # a name with its extension
+    for folder in (path or "").split(os.pathsep):
+        names = [cmd] if given else [n for e in exts for n in (cmd + e.lower(), cmd + e)]
+        for candidate in names:
+            full = os.path.join(folder, candidate)
+            if os.path.isfile(full):
+                return full
+    return None
+
+
+class LauncherAnyOsAC10Test(LauncherCase):
+    """FIX-BATCH-THREE-AC10: the PATHEXT order, with a Windows-like `which` on any OS."""
+
+    def test_FIX_BATCH_THREE_AC10_exe_used_when_which_finds_batch_first(self) -> None:
+        # FIX-BATCH-THREE-AC10: `which` returns specone.bat (PATHEXT batch first);
+        # the specone.exe in the same folder is still used.
+        same = self.folder("specone.bat", "specone.exe")
+        with mock.patch("shutil.which", side_effect=windows_which):
+            argv = self.started([same], module=True, pathext=".BAT;.CMD;.COM;.EXE")
+        self.assertIsNotNone(argv)
+        assert argv is not None
+        self.assertEqual(
+            os.path.normcase(argv[0]), os.path.normcase(str(Path(same) / "specone.exe"))
+        )
 
 
 if __name__ == "__main__":

@@ -247,7 +247,9 @@ class RootLauncherAC01Test(unittest.TestCase):
         decoy = tmp / "decoy" / "tools" / "specone"
         decoy.mkdir(parents=True)
         env = path_env(tmp) | {"CDPATH": str(tmp / "decoy")}
-        code, out = run_cmd(["tools/specone/specone", "--version"], tmp / "proj", env)
+        code, out = run_cmd(
+            ["tools/specone/specone", "--version"], tmp / "proj", env, as_given=True
+        )
         self.assertEqual(code, 0, out)
         self.assertEqual(out.strip(), f"specone {__version__}")
         (tmp / "alias").symlink_to(tmp / "proj" / "tools" / "specone", target_is_directory=True)
@@ -256,7 +258,7 @@ class RootLauncherAC01Test(unittest.TestCase):
         (tmp / "bin" / "rel-specone").symlink_to(Path("../proj/tools/specone/specone"))
         for argv0 in ("alias/specone", "bin/specone", "bin/rel-specone"):
             with self.subTest(argv0=argv0):
-                code, out = run_cmd([argv0, "--version"], tmp, path_env(tmp))
+                code, out = run_cmd([argv0, "--version"], tmp, path_env(tmp), as_given=True)
                 self.assertEqual(code, 0, out)
                 self.assertEqual(out.strip(), f"specone {__version__}")
 

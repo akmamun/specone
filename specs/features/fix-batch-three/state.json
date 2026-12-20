@@ -79,6 +79,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 119 modules, 3607 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ada725abfa0e38c01d6ed680637a082a5c5a77a9",
+      "dirty": true,
+      "duration_s": 158.995,
+      "started_at": "2026-12-20T09:43:18Z",
+      "output_tail": "own_files) (role='test')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 698, in test_FIX_BATCH_THREE_AC09_app_named_modules_keeps_own_files\n    self.assertTrue(own <= paths, f\"{key}: {sorted(paths)}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : knowledge: ['.specone/knowledge/apps/modules/modules/billing.md', '.specone/knowledge/common/conventions.md', '.specone/knowledge/common/stack.md']\n\n======================================================================\nFAIL: test_FIX_BATCH_THREE_AC09_app_named_modules_keeps_own_files (tests.test_fix_batch_three.ModulesAC09Test.test_FIX_BATCH_THREE_AC09_app_named_modules_keeps_own_files) (role='implement')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 698, in test_FIX_BATCH_THREE_AC09_app_named_modules_keeps_own_files\n    self.assertTrue(own <= paths, f\"{key}: {sorted(paths)}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : knowledge: ['.specone/knowledge/apps/modules/modules/billing.md', '.specone/knowledge/common/conventions.md', '.specone/knowledge/common/stack.md']\n\n======================================================================\nFAIL: test_FIX_BATCH_THREE_AC03_nul_in_stored_path_is_unreadable (tests.test_fix_batch_three.UnreadableAC03Test.test_FIX_BATCH_THREE_AC03_nul_in_stored_path_is_unreadable)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 324, in test_FIX_BATCH_THREE_AC03_nul_in_stored_path_is_unreadable\n    self.assertEqual(result, findings.UNREADABLE, \"a NUL byte in the path must be unreadable\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'ValueError' != 'unreadable'\n- ValueError\n+ unreadable\n : a NUL byte in the path must be unreadable\n\n======================================================================\nFAIL: test_FIX_BATCH_THREE_AC03_permission_error_stays_open (tests.test_fix_batch_three.UnreadableAC03Test.test_FIX_BATCH_THREE_AC03_permission_error_stays_open)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 313, in test_FIX_BATCH_THREE_AC03_permission_error_stays_open\n    self.assert_unknown(payload)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 100, in assert_unknown\n    self.assertEqual(self.status(payload)[\"status\"], \"open\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n : {'schema': 'specone.findings/1', 'ok': True, 'id': 'DEMO', 'file': 'specs/features/demo/review.sarif', 'errors': [], 'added': [], 'fixed': ['F1'], 'accepted': [], 'kept_open': [], 'findings': [{'id': 'F1', 'lens': 'security', 'severity': 'blocker', 'slug': 'bad-check', 'file': 'src/a.py', 'line': 1, 'ac': None, 'summary': 'The check is wrong.', 'evidence': 'x = 1', 'verified': False, 'cwe': None, 'fix': None, 'status': 'fixed', 'first_seen': '2026-12-20T09:44:06Z', 'fixed_at': '2026-12-20T09:44:07Z', 'fixed_by': {'lens': 'security', 'task': None, 'commit': '3f7912f65c8ae1f52ed86c1038a5ba09baa8c925', 'at': '2026-12-20T09:44:07Z'}, 'waiver': None, 'acceptance': None, 'baseline': {'file_sha256': '9e26bf369911c45c243c684147b23fc9e1dcfcf257d299a1c632016a6fcd33f4'}}], 'open_blockers': []}\n\n----------------------------------------------------------------------\nRan 39 tests in 15.318s\n\nFAILED (failures=6, skipped=4)\nFAILED: 1 of 119 modules failed (119 modules, 3612 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
@@ -127,5 +143,9 @@
       "rework": false,
       "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "ada725abfa0e38c01d6ed680637a082a5c5a77a9",
+    "at": "2026-12-20T09:40:17Z"
+  }
 }
