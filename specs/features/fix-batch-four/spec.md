@@ -4,7 +4,7 @@ title: Build-flow fixes from the v0.30.0 release audit
 status: draft
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/claims.py, plugin/cli/src/specone/branch.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/map.py, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/approval.py, plugin/cli/src/specone/guard.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/trace.py, plugin/cli/src/specone/knowledge.py, plugin/cli/src/specone/approve.py, plugin/cli/src/specone/findings.py, plugin/cli/src/specone/secrets.py, plugin/cli/src/specone/adopt.py, plugin/cli/src/specone/cli.py, plugin/cli/src/specone/stack/stackmd.py, plugin/skills/done/SKILL.md, plugin/skills/verify/SKILL.md, plugin/cli/src/specone/templates/skills/]
+code: [plugin/cli/src/specone/claims.py, plugin/cli/src/specone/branch.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/map.py, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/approval.py, plugin/cli/src/specone/guard.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/trace.py, plugin/cli/src/specone/knowledge.py, plugin/cli/src/specone/approve.py, plugin/cli/src/specone/findings.py, plugin/cli/src/specone/secrets.py, plugin/cli/src/specone/adopt.py, plugin/cli/src/specone/cli.py, plugin/cli/src/specone/stack/stackmd.py, plugin/skills/done/SKILL.md, plugin/skills/verify/SKILL.md, plugin/cli/src/specone/templates/skills/, plugin/hooks/hooks.json]
 test: make -C ../.. test
 tests: [plugin/cli/tests/test_fix_batch_four.py]
 depends_on: [SPEC-CLAIM, CLI-METRICS, CLI-MAP, CLI-WORKFLOW, APPROVE-PR, BRANCH-BASE, HUMAN-ONLY, CLI-INIT]
@@ -190,6 +190,10 @@ dependency audit and init fixes.
     with a member their base already covers;
   - caches line counts per file in `knowledge` source checks;
   - lists the repository once per `validate` run.
+  - writes the hook matcher in `plugin/hooks/hooks.json` with `|`
+    (`Read|Grep|...`) and its guard command in exec form (`command` plus
+    `args`), as the current hooks docs prefer; `claude plugin validate
+    --strict` still passes.
 - The dependency audit, init and validate fixes are in FIX-DEPS-INIT; the
   review Action's fixes in REVIEW-HARDEN; skill command wording and the
   cancelled next step in HUMAN-COMMANDS; the docs in DOCS-GAPS.
