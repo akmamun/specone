@@ -20,10 +20,11 @@ import tempfile
 import textwrap
 import unittest
 from pathlib import Path
+from unittest import mock
 from urllib.parse import unquote
 
 from tests.git_support import git_env
-from tests.test_ci_tool_check import job_block
+from tests.test_ci_tool_check import job_block, steps
 
 REPO = Path(__file__).resolve().parents[3]
 CI = REPO / ".github" / "workflows" / "ci.yml"
@@ -35,39 +36,6 @@ GOOD_SARIF = {"version": "2.1.0", "runs": [{"tool": {"driver": {"name": "specone
 
 
 # --- SMOKE-DOCS-AC01 helpers -------------------------------------------------
-
-
-def raw_steps(block: list[str]) -> list[list[str]]:
-    """Splits a job block into its step items, keeping each line as written.
-
-    Unlike `steps` in test_ci_tool_check.py, the lines keep their indentation,
-    so a multi-line `run: |` script can be cut out and run.
-    """
-    items: list[list[str]] = []
-    in_steps = False
-    step_indent: int | None = None
-    for line in block:
-        stripped = line.strip()
-        if stripped == "steps:":
-            in_steps = True
-            continue
-        if not in_steps:
-            continue
-        if not stripped:
-            if items:
-                items[-1].append("")
-            continue
-        lead = len(line) - len(line.lstrip())
-        if stripped.startswith("- ") and (step_indent is None or lead == step_indent):
-            step_indent = lead
-            items.append([" " * (lead + 2) + stripped[2:]])
-        elif step_indent is not None and lead > step_indent and items:
-            items[-1].append(line)
-        elif stripped.startswith("#"):
-            continue
-        else:
-            break
-    return items
 
 
 def step_keys(step: list[str]) -> dict[str, tuple[int, str]]:
@@ -133,7 +101,7 @@ def step_uses(step: list[str]) -> str:
 
 def smoke_steps() -> list[list[str]]:
     """Returns the review-smoke job's steps."""
-    return raw_steps(job_block(CI.read_text(encoding="utf-8"), JOB))
+    return steps(job_block(CI.read_text(encoding="utf-8"), JOB), raw=True)
 
 
 def review_index(items: list[list[str]]) -> int:
@@ -238,8 +206,7 @@ def broken_links(root: Path, files: list[str]) -> list[str]:
             path = target_path(target)
             if path is None:
                 continue
-            base = root if path.startswith("/") else source.parent
-            if not (base / path.lstrip("/")).exists():
+            if not (source.parent / path).exists():  # from the file's folder (AC02)
                 broken.append(f"{name}: {target}")
     return broken
 
@@ -527,6 +494,16 @@ class LinkCheckerTest(unittest.TestCase):
         # SMOKE-DOCS-AC02: a failing `git ls-files` fails the check, never passes it.
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(AssertionError):
             markdown_files(Path(tmp))
+
+    def test_SMOKE_DOCS_AC02_fails_when_git_cannot_run(self) -> None:
+        # SMOKE-DOCS-AC02: git missing (the command cannot start) fails the check.
+        missing = FileNotFoundError(2, "No such file or directory", "git")
+        with (
+            mock.patch("subprocess.run", side_effect=missing),
+            self.assertRaises(AssertionError) as caught,
+        ):
+            markdown_files(REPO)
+        self.assertIn("cannot run", str(caught.exception))
 
     def test_SMOKE_DOCS_AC02_fails_when_no_markdown_is_listed(self) -> None:
         # SMOKE-DOCS-AC02: a repo with no tracked Markdown fails the check.
