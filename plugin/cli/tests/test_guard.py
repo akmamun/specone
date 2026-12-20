@@ -216,11 +216,13 @@ class PluginHookAC05Test(unittest.TestCase):
             for entry in entries
             for hook in entry["hooks"]
         ]
-        # FIX-BATCH-FOUR-AC07: the guard in exec form (`command` plus `args`).
-        guard_entries = [(m, c) for m, c, a in commands if a == ["guard"]]
+        # FIX-BATCH-FOUR review F2: shell form, so a Claude Code without `args` support
+        # never runs specone without the `guard` subcommand (which would allow all).
+        guard_entries = [(m, c) for m, c, a in commands if c.endswith(" guard")]
         self.assertEqual(len(guard_entries), 1, commands)
+        self.assertTrue(all(a is None for _m, _c, a in commands), commands)
         matcher, command = guard_entries[0]
-        self.assertEqual(command, "${CLAUDE_PLUGIN_ROOT}/cli/bin/specone")
+        self.assertEqual(command, '"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone" guard')
         self.assertEqual(matcher.split("|"), list(GUARD_TOOLS))
         # The existing Superpowers hook stays.
         self.assertIn("PostToolUse", data["hooks"])

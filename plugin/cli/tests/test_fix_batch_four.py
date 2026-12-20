@@ -143,6 +143,9 @@ class ClaimMovesAC01Test(ClaimCase):
             self.fail("specone.claims is missing")
         Claims(load_project(str(self.other))).record(FLOW_SPEC, "Bob", finish=True)
         self.assertTrue(self.claim().get("finished"), self.claim())
+        row = self.cli(self.root, "status")[1]["specs"][0]
+        self.assertNotIn("claim", row)
+        self.assertNotIn("build_elsewhere", json.dumps(row))
 
     def test_FIX_BATCH_FOUR_AC01_dry_run_keeps_claim(self) -> None:
         # FIX-BATCH-FOUR-AC01: `specone branch --dry-run` does not change the claim.
@@ -285,6 +288,19 @@ class OneValueFillAC03Test(FillProject):
     def test_FIX_BATCH_FOUR_AC03_comment_stays_after_bracket(self) -> None:
         text = self.fill_with("code: [src/a.py]\n", "code: src/a.py # main file\n")
         self.assertEqual(self.field(text, "code"), "code: [src/a.py, src/b.py] # main file")
+        self.assert_valid()
+
+    def test_FIX_BATCH_FOUR_AC03_comment_list_reads_back_as_list(self) -> None:
+        # FIX-BATCH-FOUR-AC03 (review F4): the list with a trailing comment is read back
+        # as a list, and a second fill keeps the front matter valid.
+        from specone.frontmatter import parse_frontmatter
+
+        text = self.fill_with("code: [src/a.py]\n", "code: src/a.py # main file\n")
+        self.assertEqual(
+            getattr(parse_frontmatter(text), "values", {}).get("code"), ["src/a.py", "src/b.py"]
+        )
+        code, payload = self.fill(self.root)
+        self.assertEqual(code, 0, payload)
         self.assert_valid()
 
     def test_FIX_BATCH_FOUR_AC03_block_list_gets_item_line(self) -> None:
@@ -548,6 +564,21 @@ class ForceGuardAC07Test(unittest.TestCase):
                 refused, reason = denied(bash(command))
                 self.assertTrue(refused, command)
                 self.assertIn("`--force`", reason)
+
+    def test_FIX_BATCH_FOUR_AC07_python_joined_m_flag_refused(self) -> None:
+        # FIX-BATCH-FOUR-AC07 (review F1): `-m` joined with other short flags is still
+        # `python -m specone`.
+        for command in (
+            "python3 -Im specone state set A done --force",
+            "python3 -Imspecone state set A done --force",
+            "python -E -sm specone state set A done --force",
+            "python3 -X utf8 -Im specone state set A done --force",
+        ):
+            with self.subTest(command=command):
+                self.assertTrue(denied(bash(command))[0], command)
+        for command in ("python3 -Im other --force", "python3 -c 'print(1)' specone --force"):
+            with self.subTest(command=command):
+                self.assertFalse(denied(bash(command))[0], command)
 
     def test_FIX_BATCH_FOUR_AC07_unsplittable_command_checked_raw(self) -> None:
         # FIX-BATCH-FOUR-AC07: a command with a broken quote is checked on its raw text.
