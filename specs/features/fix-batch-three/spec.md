@@ -1,10 +1,10 @@
 ---
 id: FIX-BATCH-THREE
 title: Fixes for the open findings of older specs (v0.29.0)
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/secrets.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/stack/stackmd.py, plugin/cli/src/specone/templates/launcher.tmpl, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/map.py, docs/cli-json.md]
+code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/secrets.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/stack/stackmd.py, plugin/cli/src/specone/templates/launcher.tmpl, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/map.py, docs/cli-json.md, specs/features/ci-fast/spec.md, specs/features/cli-windows/spec.md, specs/features/findings-close/spec.md, specs/features/proof-inputs/spec.md, specs/features/release-guard/design.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/, review/tests/]
 depends_on: [FINDINGS-CLOSE, HARDENING, PROOF-INPUTS, STACK-DRIFT, STEP-KNOWLEDGE, CLI-WINDOWS]
@@ -239,3 +239,4 @@ with no behavior change.
 - 2026-12-20: Spec review applied (17 findings): counts fixed, AC02 split by
   outcome, AC03 boundary with "gone", observable Thens for AC05, AC06 and
   AC08, AC07 input fixed, AC09 `files` and tokens, AC10 cases, Glossary.
+- 2026-12-20: Done (full lane); change note changes/2026-12-20-fix-batch-three.md.
