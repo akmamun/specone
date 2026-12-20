@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "DOCS-GAPS",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-20T13:45:00Z",
+    "hash": "2fc2004f9f51882776fd393151c6500524287bcbf4852bab399d4cded4c1008f",
+    "ac_hashes": {
+      "DOCS-GAPS-AC01": "6b8137357811bbe9a5201dc049657679e0cdd6b59c449aa49994335ca68c6a12",
+      "DOCS-GAPS-AC02": "5f164ef14c8c8821d8ce543182b76afdbe359b97de94dad9d5e4ad8a96960bf6",
+      "DOCS-GAPS-AC03": "12558ebf2840c5ab0cc08fa018d5ecb1373f55d2dca808f191780c06249f9558",
+      "DOCS-GAPS-AC04": "0146ec1950650c18192e98b314a2aa2d8fc684cd140659860ce5657677987ff3"
+    },
+    "test_hash": "168aeae2e1122209c20e71b50b7f097f33be256d06c870b73fe43e1c3dc9fc69",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "e061dbad0fcda27b4ecba52dfa06d0a2a1823ecce1be3bcd7c90a2b443dcc500"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +42,15 @@
       "at": "2026-12-20T13:34:31Z",
       "by": "specone",
       "note": "AC ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-20T13:45:00Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

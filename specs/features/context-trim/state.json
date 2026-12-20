@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "CONTEXT-TRIM",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-20T13:44:59Z",
+    "hash": "b0399cb8b09d667a63b90f109d9021162b3193650615d985895e06c432c1bd02",
+    "ac_hashes": {
+      "CONTEXT-TRIM-AC01": "01ffd1bbecca69b59b192b8b9d52f646d0cca8a65f592513df33d59a22229835",
+      "CONTEXT-TRIM-AC02": "65165be444af7750dc3b568b584be1cc4d1d58282d726bb8a5af4130fb006bb9",
+      "CONTEXT-TRIM-AC03": "2e6bcf540d71f5825d4660e31d99c7ab31f8402a85cefdd08ca65cb5cb217d0c",
+      "CONTEXT-TRIM-AC04": "97ca0a8f0585700ca40b8577a2e332d9131d76cc32982f3317ee0fac22264b55",
+      "CONTEXT-TRIM-AC05": "f46eb90fdff0f7946e44db33caff1d103c7db540c73c330c5accf885fd851664"
+    },
+    "test_hash": "1eae49625acc5e534e73b9a695217c46e2539818b8f9846ad3c5dd247f1bb7ce",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "5b2e4279825ff412f4e67cff583cd522f2ac0b3777f3519fd9339178531f93cd"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +43,15 @@
       "at": "2026-12-20T13:34:26Z",
       "by": "specone",
       "note": "AC ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-20T13:44:59Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
