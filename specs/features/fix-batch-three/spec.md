@@ -205,8 +205,9 @@ with no behavior change.
   already linear).
 - Non-goal: the `changed` list of `specone stack detect --write`; only the
   `stack_changed` comparison changes.
-- The AC10 test runs on Windows only and is skipped elsewhere with a reason
-  that names FIX-BATCH-THREE-AC10.
+- The AC10 tests that start the launcher run on Windows only and are skipped
+  elsewhere with a reason that names FIX-BATCH-THREE-AC10; a test that fakes
+  Windows `shutil.which` may run on every OS.
 - Also in this batch, with no behavior change (16 findings): CI-FAST F1
   (rename the `test_step` test helper) and F2 (its Constraints line says a
   wheel built from an sdist is reused from the pip cache without a new hash

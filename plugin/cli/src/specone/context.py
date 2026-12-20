@@ -506,16 +506,20 @@ def _role_keeps(role: str, path: str, app_folders: list[str], common: str) -> bo
         True for a module file, a kept name, or a kept app-only name in the app
         folder. Plan, test and implement keep a module file only under the
         app's own `modules/` folder (FIX-BATCH-THREE-AC09); review keeps any.
-        A `modules` part counts only inside the knowledge folder that holds
-        the file, so an app or common folder named `modules` keeps its files.
+        For plan, test and implement a `modules` part counts only inside the
+        knowledge folder that holds the file, so an app or common folder named
+        `modules` keeps its files; review counts any `modules` part, as before.
     """
     names, app_names = ROLE_KNOWLEDGE[role]
     posix = PurePosixPath(path)
     holder = next((f for f in [*app_folders, common] if posix.is_relative_to(f)), None)
     folder_parts = posix.relative_to(holder).parts[:-1] if holder else posix.parts
-    in_module = MODULES_DIR in folder_parts
-    if in_module and role != "review":
-        return holder in app_folders and folder_parts[0] == MODULES_DIR
+    if role == "review":  # the rule before FIX-BATCH-THREE-AC09, unchanged
+        in_module = MODULES_DIR in posix.parts
+    else:
+        in_module = MODULES_DIR in folder_parts
+        if in_module:
+            return holder in app_folders and folder_parts[0] == MODULES_DIR
     if in_module or posix.name in names:
         return True
     return posix.name in app_names and posix.parent.as_posix() in app_folders
