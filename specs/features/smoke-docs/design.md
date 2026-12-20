@@ -37,9 +37,9 @@ None.
 
 ### Phase 1: failing tests
 
-- [ ] 1.1 Write failing tests in test_smoke_docs.py: the smoke job has a step `id`; a later step reads the three outputs through `env:` only, checks whole numbers, the SARIF file and `runs`, and exits non-zero (covers: SMOKE-DOCS-AC01; reuse: job_block, steps (plugin/cli/tests/test_ci_tool_check.py:17, :37))
-- [ ] 1.2 Write failing tests for the link scanner: inline links and images, reference definitions, fences, inline code, titles, skipped targets, `#`/`?` stripping, failure when git fails or lists nothing, and the repo passes (covers: SMOKE-DOCS-AC02; reuse: git_env (plugin/cli/tests/git_support.py:23); new pattern: no Markdown link parser exists)
-- [ ] 1.3 Write failing tests for the guide's `.specone/state/` text and the README heading order, the at-most-8-bullet count and the `#why-spec-driven` link (covers: SMOKE-DOCS-AC03, SMOKE-DOCS-AC04; reuse: REPO-relative read as in plugin/cli/tests/test_dist.py:659)
+- [x] 1.1 Write failing tests in test_smoke_docs.py: the smoke job has a step `id`; a later step reads the three outputs through `env:` only, checks whole numbers, the SARIF file and `runs`, and exits non-zero (covers: SMOKE-DOCS-AC01; reuse: job_block, steps (plugin/cli/tests/test_ci_tool_check.py:17, :37))
+- [x] 1.2 Write failing tests for the link scanner: inline links and images, reference definitions, fences, inline code, titles, skipped targets, `#`/`?` stripping, failure when git fails or lists nothing, and the repo passes (covers: SMOKE-DOCS-AC02; reuse: git_env (plugin/cli/tests/git_support.py:23); new pattern: no Markdown link parser exists)
+- [x] 1.3 Write failing tests for the guide's `.specone/state/` text and the README heading order, the at-most-8-bullet count and the `#why-spec-driven` link (covers: SMOKE-DOCS-AC03, SMOKE-DOCS-AC04; reuse: REPO-relative read as in plugin/cli/tests/test_dist.py:659)
 
 ### Phase 2: changes
 
