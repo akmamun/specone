@@ -130,7 +130,9 @@ The full index of docs is [docs/README.md](docs/README.md).
   not on `main` (`scripts/dist.py check-main`). It runs `make check` and
   `make mass` before it publishes anything. In the repository settings,
   the owner can add a tag rule for `v*` tags and branch protection for
-  `dist`.
+  `dist`. Both are set as rulesets: `release-tags` (no deleting, moving or
+  force-pushing a `v*` tag) and `dist-branch` (no deleting or
+  force-pushing `dist`); only repository admins can bypass them.
 
 ## Security
 
