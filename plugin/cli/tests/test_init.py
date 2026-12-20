@@ -842,7 +842,8 @@ class NeverOverwriteTests(InitTestCase):
         # CLI-INIT-AC03 Constraints (owner-settled 2026-12-02, PROGRESS D.3):
         # `.specone/.gitignore` ignores `*.lock`, the local `state/` folder
         # (D0045: per-spec state.json and metrics.json live in the spec folder)
-        # and `*.handoff.md`, but never reports, knowledge or `review.sarif`.
+        # and `*.handoff.md`, but never knowledge or `review.sarif`.
+        # FIX-DEPS-INIT-AC07 amends it: generated `reports/` are ignored too.
         import fnmatch
 
         with temp_dir() as tmp:
@@ -850,9 +851,15 @@ class NeverOverwriteTests(InitTestCase):
             self.init_ok(root)
             lines = (root / ".specone/.gitignore").read_text(encoding="utf-8").splitlines()
             patterns = [ln for ln in lines if ln and not ln.startswith("#")]
-            self.assertEqual(patterns, ["*.lock", "state/", "*.handoff.md"])
-            ignored = ("state/X.lock", "state/X.review.diff", "state/X.handoff.md", "state/X.json")
-            kept = ("reports/X.sarif", "review.sarif", "knowledge/common/lessons.md")
+            self.assertEqual(patterns, ["*.lock", "state/", "*.handoff.md", "reports/"])
+            ignored = (
+                "state/X.lock",
+                "state/X.review.diff",
+                "state/X.handoff.md",
+                "state/X.json",
+                "reports/X.sarif",
+            )
+            kept = ("review.sarif", "knowledge/common/lessons.md")
             for rel in ignored + kept:
                 with self.subTest(path=rel):
                     hit = any(

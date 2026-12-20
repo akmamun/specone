@@ -155,3 +155,4 @@ last_reviewed: 2026-12-20
 - 2026-12-20: Fix done (quick lane, F21); change note changes/2026-12-20-audit-transitive-go-graph-limit.md.
 - 2026-12-20: Fix done (quick lane, F28, F31-F33, AC08); change note changes/2026-12-20-audit-transitive-go-graph-time-limit.md.
 - 2026-12-20: Fix done (quick lane, F34, F36, F37); change note changes/2026-12-20-audit-transitive-go-reap-in-limit.md.
+- 2026-12-20: Constraints ("Never sent to OSV") amended by FIX-DEPS-INIT-AC02: a direct non-registry entry is not sent either and is listed in `not_checkable` by name only (owner approval of FIX-DEPS-INIT, D0034).

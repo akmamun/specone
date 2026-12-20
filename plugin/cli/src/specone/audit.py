@@ -395,6 +395,19 @@ def _dep_query(dep: Dependency) -> Query | None:
     return Query(ECOSYSTEMS[dep.ecosystem], dep.name, dep.resolved)
 
 
+def _private(dep: Dependency) -> bool:
+    """Tells whether a dependency without a query is a git, path, file or URL entry.
+
+    Spec: FIX-DEPS-INIT-AC02. A Python lockfile marks one with no version; a
+    Node one shows in its non-registry constraint.
+    """
+    if dep.resolved is not None:
+        return False
+    if dep.resolved_from is not None:
+        return True
+    return bool(dep.constraint) and locks.registry_value(dep.constraint) is None
+
+
 def _direct_queries(app: AppStack) -> set[Query]:
     """Lists the queries of one app's own dependencies."""
     return {query for dep in app.dependencies if (query := _dep_query(dep)) is not None}
@@ -473,6 +486,20 @@ def collect(
         for dep in app.dependencies:
             source = dep.source if app.path == "." else f"{app.path}/{dep.source}"
             query = _dep_query(dep)
+            if query is None and _private(dep):
+                # Name only: no URL, path or version text (FIX-DEPS-INIT-AC02).
+                not_checkable.append(
+                    {
+                        "app": app.name,
+                        "name": dep.name,
+                        "ecosystem": dep.ecosystem,
+                        "constraint": None,
+                        "source": source,
+                        "line": dep.line,
+                        "reason": "not a registry entry",
+                    }
+                )
+                continue
             if query is None:
                 not_checkable.append(
                     {
@@ -787,7 +814,8 @@ def _http_fetch(method: str, path: str, body: object | None) -> object:
     """
     if not path.startswith("/") or "://" in path or ".." in path:
         raise ValueError(f"not an OSV API path: {path}")
-    import urllib.error  # lazy: only network runs need it (speed, Q1)
+    import http.client  # lazy: only network runs need it (speed, Q1)
+    import urllib.error
     import urllib.request
 
     data = None if body is None else json.dumps(body).encode("utf-8")
@@ -803,7 +831,8 @@ def _http_fetch(method: str, path: str, body: object | None) -> object:
             raw = answer.read(MAX_BODY + 1)
     except urllib.error.HTTPError as err:
         raise OsvError(f"HTTP {err.code}") from err
-    except (urllib.error.URLError, TimeoutError, OSError) as err:
+    except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException) as err:
+        # HTTPException: a cut-off reply or a bad status line (FIX-DEPS-INIT-AC04).
         raise OsvError(str(getattr(err, "reason", err)) or type(err).__name__) from err
     if status != 200:
         raise OsvError(f"HTTP {status}")
@@ -1283,7 +1312,9 @@ def _text(data: dict[str, Any], direct_only: bool) -> str:
     ]
     for dep in data["not_checkable"]:
         where = dep["source"] + (f":{dep['line']}" if dep["line"] else "")
-        name = f"{dep['app']} {dep['name']} {dep['constraint']}"
+        name = f"{dep['app']} {dep['name']}"
+        if dep["constraint"] is not None:
+            name += f" {dep['constraint']}"
         lines.append(f"not checkable: {name} ({where}): {dep['reason']}")
     lines += [
         f"upgrade {p['name']} {p['version']} to {p['upgrade_to']} (fixes {len(p['advisories'])})"

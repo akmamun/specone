@@ -183,7 +183,10 @@
             ]
           },
           "constraint": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "source": {
             "type": "string"

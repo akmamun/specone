@@ -649,6 +649,46 @@ def _check_requirement_form(context: CheckContext, spec: Spec) -> list[Issue]:
     ]
 
 
+def _check_multi_app(context: CheckContext, spec: Spec) -> list[Issue]:
+    """Warns that only the first app's tests run for a spec naming two apps (FIX-DEPS-INIT-AC06).
+
+    Args:
+        context: The check context.
+        spec: The spec.
+
+    Returns:
+        One `multi_app_tests` warning for a spec in progress whose `app` lists
+        two or more apps and that sets no spec-level `test`.
+    """
+    names = spec.list_field("app")
+    values = spec.frontmatter.values if spec.frontmatter else {}
+    if len(names) < 2 or values.get("test") or not _form_checked(context, spec):
+        return []
+    first, others = names[0], ", ".join(names[1:])
+    apps = context.project.config.get("apps")
+    tested = isinstance(apps, list) and any(
+        isinstance(a, dict) and a.get("name") == first and str(a.get("test") or "").strip()
+        for a in apps
+    )
+    message = (
+        f"tests run for app {first} only; not for {others}; set a spec-level test"
+        if tested
+        else f"no app's tests run: app {first} has no test; not for {others} either; "
+        "set a spec-level test"
+    )
+    return [
+        Issue(
+            "warning",
+            "multi_app_tests",
+            spec.id,
+            spec.rel_path,
+            None,
+            escape(message),
+            "Add `test:` to the spec front matter to run tests that cover every app.",
+        )
+    ]
+
+
 def _check_open_questions(spec: Spec) -> list[Issue]:
     """Reports unchecked boxes under Open questions (AC04).
 
@@ -823,6 +863,7 @@ def validate(
         issues.extend(_check_placeholders(spec))
         issues.extend(_check_open_questions(spec))
         issues.extend(_check_requirement_form(context, spec))
+        issues.extend(_check_multi_app(context, spec))
     issues.extend(_check_duplicates(specs, selected))
     known_ids = ", ".join(sorted(s.id for s in specs if s.id is not None)) or "none"
     issues.extend(
@@ -910,6 +951,9 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     """
     if args.from_state is not None and not args.require_tests:
         raise UsageError("--from-state needs --require-tests")
+    from specone.stack.detect import apps_from_config  # lazy: stack imports this module
+
+    apps_from_config(project.config)  # a bad [[apps]] entry exits 1 (FIX-DEPS-INIT-AC05)
     issues, checked = validate(
         project,
         list(args.ids),

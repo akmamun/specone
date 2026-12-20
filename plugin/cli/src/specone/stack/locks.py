@@ -39,7 +39,8 @@ def read_python_lock(name: str, text: str) -> dict[str, str]:
         text: The lockfile text.
 
     Returns:
-        PEP 503 names mapped to their locked versions.
+        PEP 503 names mapped to their locked versions; "" for an entry that
+        is not a registry one (git, path, file or URL: FIX-DEPS-INIT-AC02).
 
     Raises:
         ValueError: When the lockfile cannot be parsed or has the wrong shape.
@@ -49,10 +50,18 @@ def read_python_lock(name: str, text: str) -> dict[str, str]:
         for package, info in _pipfile_entries(text):
             version = info.get("version") if isinstance(info, dict) else None
             if isinstance(version, str):
-                found.setdefault(pep503(package), version.lstrip("="))
+                private = any(info.get(k) for k in PIPFILE_NOT_REGISTRY)
+                found.setdefault(pep503(package), "" if private else version.lstrip("="))
         return found
     for item in _toml_packages(name, text):
-        found.setdefault(pep503(item["name"]), item["version"])
+        source = item.get("source")
+        if name == "pdm.lock":
+            private = _pdm_key(item) is None
+        elif name == "uv.lock":
+            private = isinstance(source, dict) and "registry" not in source
+        else:
+            private = _toml_registry_entry(name, item) is None
+        found.setdefault(pep503(item["name"]), "" if private else item["version"])
     return found
 
 
@@ -166,10 +175,9 @@ def read_package_lock(text: str, app_rel: str) -> dict[str, str]:
         for prefix in prefixes:
             for key, info in packages.items():
                 rest = key[len(prefix) :] if key.startswith(prefix) else ""
-                if rest and "/node_modules/" not in rest and isinstance(info, dict):
-                    version = info.get("version")
-                    if isinstance(version, str) and registry_value(version):
-                        found[rest] = version
+                usable = rest and "/node_modules/" not in rest and isinstance(info, dict)
+                if usable and _npm_registry_entry(key, info) is not None:
+                    found[rest] = info["version"]
         return found
     dependencies = data.get("dependencies", {})
     if isinstance(dependencies, dict):
@@ -290,7 +298,7 @@ def read_yarn_lock(text: str) -> dict[str, str]:
     return {
         spec: entry.version
         for entry in _yarn_entries(text)
-        if entry.version is not None
+        if entry.version is not None and _yarn_key(entry) is not None
         for spec in entry.specs
     }
 

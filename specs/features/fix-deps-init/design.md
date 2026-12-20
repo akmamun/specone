@@ -30,6 +30,8 @@ Rejected: a new `Dependency` field (changes the stack JSON); `ensure_ascii=False
 | plugin/cli/src/specone/templates/launcher.tmpl | Join surrogate pairs in TARGET | FIX-DEPS-INIT-AC03 |
 | plugin/cli/src/specone/stack/detect.py | Stricter name and path rule | FIX-DEPS-INIT-AC05 |
 | plugin/cli/src/specone/validate.py | Check [[apps]] in run; multi_app_tests | FIX-DEPS-INIT-AC05, FIX-DEPS-INIT-AC06 |
+| docs/schemas/audit-1.schema.json | `not_checkable[].constraint` may be null | FIX-DEPS-INIT-AC02 |
+| plugin/cli/tests/test_init.py | CLI-INIT-AC03 ignore list gains `reports/` | FIX-DEPS-INIT-AC07 |
 | specs/features/audit-transitive/spec.md | History line | FIX-DEPS-INIT-AC02 |
 | specs/features/cli-init/spec.md | History line | FIX-DEPS-INIT-AC07 |
 
@@ -58,8 +60,8 @@ None.
 
 ### 2. Code
 
-- [ ] 2.1 Join logical lines and cut options in read_requirements (covers: FIX-DEPS-INIT-AC01; reuse: parse_requirement (plugin/cli/src/specone/stack/python.py:102))
-- [ ] 2.2 Lock readers use the registry checks; "" lock value in resolve; name-only rows (covers: FIX-DEPS-INIT-AC02; reuse: _toml_registry_entry (plugin/cli/src/specone/stack/locks.py:485), _npm_registry_entry (plugin/cli/src/specone/stack/locks.py:438))
-- [ ] 2.3 toml_str escapes, launcher TARGET join, RecursionError in both settings reads (covers: FIX-DEPS-INIT-AC03; new pattern: TOML rejects JSON surrogate escapes, no helper exists)
-- [ ] 2.4 Catch http.client.HTTPException in _http_fetch (covers: FIX-DEPS-INIT-AC04; reuse: OsvError mapping (plugin/cli/src/specone/audit.py:806))
-- [ ] 2.5 Stricter apps_from_config called from validate.run; _check_multi_app; `reports/`; History lines on AUDIT-TRANSITIVE and CLI-INIT (covers: FIX-DEPS-INIT-AC02, FIX-DEPS-INIT-AC05, FIX-DEPS-INIT-AC06, FIX-DEPS-INIT-AC07; reuse: apps_from_config (plugin/cli/src/specone/stack/detect.py:416), _gitignore_file (plugin/cli/src/specone/init.py:727))
+- [x] 2.1 Join logical lines and cut options in read_requirements (covers: FIX-DEPS-INIT-AC01; reuse: parse_requirement (plugin/cli/src/specone/stack/python.py:102))
+- [x] 2.2 Lock readers use the registry checks; "" lock value in resolve; name-only rows (covers: FIX-DEPS-INIT-AC02; reuse: _toml_registry_entry (plugin/cli/src/specone/stack/locks.py:485), _npm_registry_entry (plugin/cli/src/specone/stack/locks.py:438))
+- [x] 2.3 toml_str escapes, launcher TARGET join, RecursionError in both settings reads (covers: FIX-DEPS-INIT-AC03; new pattern: TOML rejects JSON surrogate escapes, no helper exists)
+- [x] 2.4 Catch http.client.HTTPException in _http_fetch (covers: FIX-DEPS-INIT-AC04; reuse: OsvError mapping (plugin/cli/src/specone/audit.py:806))
+- [x] 2.5 Stricter apps_from_config called from validate.run; _check_multi_app; `reports/`; History lines on AUDIT-TRANSITIVE and CLI-INIT (covers: FIX-DEPS-INIT-AC02, FIX-DEPS-INIT-AC05, FIX-DEPS-INIT-AC06, FIX-DEPS-INIT-AC07; reuse: apps_from_config (plugin/cli/src/specone/stack/detect.py:416), _gitignore_file (plugin/cli/src/specone/init.py:727))
