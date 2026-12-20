@@ -154,3 +154,4 @@ last_reviewed: 2026-12-20
 - 2026-12-19: Extension done (full lane); change note changes/2026-12-19-audit-transitive-lockfiles.md.
 - 2026-12-20: Fix done (quick lane, F21); change note changes/2026-12-20-audit-transitive-go-graph-limit.md.
 - 2026-12-20: Fix done (quick lane, F28, F31-F33, AC08); change note changes/2026-12-20-audit-transitive-go-graph-time-limit.md.
+- 2026-12-20: Fix done (quick lane, F34, F36, F37); change note changes/2026-12-20-audit-transitive-go-reap-in-limit.md.

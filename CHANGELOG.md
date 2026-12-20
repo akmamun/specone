@@ -9,7 +9,7 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
-## [0.28.0] - 2026-12-19
+## [0.28.0] - 2026-12-20
 
 ### Added
 
@@ -66,8 +66,8 @@ The detailed log of how 0.1.0 was built is in
   or 200,000 lines it ends `go` and warns `go_graph_unavailable`, and the
   30-second limit holds even when a child of `go` keeps the output open.
   Reading the output and waiting for `go` now share that one 30-second
-  limit, a killed `go` is waited for so no finished process is left
-  behind, and lines ending in a lone `\r` count toward the line limit.
+  limit, including the wait for a killed `go`, so no finished process is
+  left behind, and lines ending in a lone `\r` count toward the line limit.
 
 ## [0.27.0] - 2026-12-18
 
