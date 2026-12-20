@@ -48,13 +48,13 @@ None.
 
 ### 1. Failing tests (no network)
 
-- [ ] 1.1 Write failing tests for AC01: hash-pinned, CRLF requirements file whose last line ends in `\`; versions, line numbers, OSV queries through a fake fetch, stack.md (covers: FIX-DEPS-INIT-AC01; reuse: AuditTestCase (plugin/cli/tests/test_audit.py:120))
-- [ ] 1.2 Write failing tests for AC02: one non-registry direct dependency per lockfile kind; name-only row; never sent; no version in stack.md (covers: FIX-DEPS-INIT-AC02; reuse: AuditTestCase (plugin/cli/tests/test_audit.py:120))
-- [ ] 1.3 Write failing tests for AC03: emoji app folder parses with tomllib; non-BMP CLI path and `--version` exits 0; 100,000-deep settings.json warning, byte-identical, no traceback (covers: FIX-DEPS-INIT-AC03; new pattern: no existing non-BMP init test)
-- [ ] 1.4 Write failing tests for AC04: urlopen raises IncompleteRead and BadStatusLine (covers: FIX-DEPS-INIT-AC04; reuse: urlopen side_effect (plugin/cli/tests/test_audit.py:532))
-- [ ] 1.5 Write failing tests for AC05: each bad name or path for init, validate and stack detect; exit 1, message, files unchanged; `a..b` valid (covers: FIX-DEPS-INIT-AC05; reuse: run_cli (plugin/cli/tests/test_audit.py:142))
-- [ ] 1.6 Write failing tests for AC06: warning, no-test wording, exit code unchanged, none with a spec test or in done/cancelled (covers: FIX-DEPS-INIT-AC06; reuse: run_cli (plugin/cli/tests/test_audit.py:142))
-- [ ] 1.7 Write failing tests for AC07: create, update and unchanged `.specone/.gitignore` (covers: FIX-DEPS-INIT-AC07; reuse: run_cli (plugin/cli/tests/test_audit.py:142))
+- [x] 1.1 Write failing tests for AC01: hash-pinned, CRLF requirements file whose last line ends in `\`; versions, line numbers, OSV queries through a fake fetch, stack.md (covers: FIX-DEPS-INIT-AC01; reuse: AuditTestCase (plugin/cli/tests/test_audit.py:120))
+- [x] 1.2 Write failing tests for AC02: one non-registry direct dependency per lockfile kind; name-only row; never sent; no version in stack.md (covers: FIX-DEPS-INIT-AC02; reuse: AuditTestCase (plugin/cli/tests/test_audit.py:120))
+- [x] 1.3 Write failing tests for AC03: emoji app folder parses with tomllib; non-BMP CLI path and `--version` exits 0; 100,000-deep settings.json warning, byte-identical, no traceback (covers: FIX-DEPS-INIT-AC03; new pattern: no existing non-BMP init test)
+- [x] 1.4 Write failing tests for AC04: urlopen raises IncompleteRead and BadStatusLine (covers: FIX-DEPS-INIT-AC04; reuse: urlopen side_effect (plugin/cli/tests/test_audit.py:532))
+- [x] 1.5 Write failing tests for AC05: each bad name or path for init, validate and stack detect; exit 1, message, files unchanged; `a..b` valid (covers: FIX-DEPS-INIT-AC05; reuse: run_cli (plugin/cli/tests/test_audit.py:142))
+- [x] 1.6 Write failing tests for AC06: warning, no-test wording, exit code unchanged, none with a spec test or in done/cancelled (covers: FIX-DEPS-INIT-AC06; reuse: run_cli (plugin/cli/tests/test_audit.py:142))
+- [x] 1.7 Write failing tests for AC07: create, update and unchanged `.specone/.gitignore` (covers: FIX-DEPS-INIT-AC07; reuse: run_cli (plugin/cli/tests/test_audit.py:142))
 
 ### 2. Code
 

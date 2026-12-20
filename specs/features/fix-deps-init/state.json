@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-DEPS-INIT",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -28,7 +28,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e505c2d08dd7970a20e1e15e1842405404c2e8b9",
+      "dirty": true,
+      "duration_s": 204.963,
+      "started_at": "2026-12-20T16:52:11Z",
+      "output_tail": "port_shows_no_private_text (tests.test_fix_deps_init.NonRegistryDirectAC02Test.test_FIX_DEPS_INIT_AC02_text_report_shows_no_private_text) (lockfile='Pipfile.lock')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_deps_init.py\", line 452, in test_FIX_DEPS_INIT_AC02_text_report_shows_no_private_text\n    self.assertIn(\"priv\", out + err, \"priv not listed\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: priv not listed\n\n======================================================================\nFAIL: test_FIX_DEPS_INIT_AC03_deep_settings_json_warns_and_is_kept (tests.test_fix_deps_init.OddInputAC03Test.test_FIX_DEPS_INIT_AC03_deep_settings_json_warns_and_is_kept) (shape='objects')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_deps_init.py\", line 539, in test_FIX_DEPS_INIT_AC03_deep_settings_json_warns_and_is_kept\n    self.assertEqual(code, 0, \"init exit code\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: init exit code\n\n======================================================================\nFAIL: test_FIX_DEPS_INIT_AC03_emoji_app_folder_gives_valid_config (tests.test_fix_deps_init.OddInputAC03Test.test_FIX_DEPS_INIT_AC03_emoji_app_folder_gives_valid_config)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_deps_init.py\", line 482, in test_FIX_DEPS_INIT_AC03_emoji_app_folder_gives_valid_config\n    self.assertEqual(code, 0, \"init exit code\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: init exit code\n\n======================================================================\nFAIL: test_FIX_DEPS_INIT_AC03_launcher_finds_cli_with_emoji_path (tests.test_fix_deps_init.OddInputAC03Test.test_FIX_DEPS_INIT_AC03_launcher_finds_cli_with_emoji_path)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_deps_init.py\", line 521, in test_FIX_DEPS_INIT_AC03_launcher_finds_cli_with_emoji_path\n    self.assertEqual(proc.returncode, 0, \"launcher --version did not exit 0\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: launcher --version did not exit 0\n\n======================================================================\nFAIL: test_FIX_DEPS_INIT_AC07_new_gitignore_has_reports (tests.test_fix_deps_init.ReportsIgnoredAC07Test.test_FIX_DEPS_INIT_AC07_new_gitignore_has_reports)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_deps_init.py\", line 787, in test_FIX_DEPS_INIT_AC07_new_gitignore_has_reports\n    self.assertIn(\"reports/\", self.lines(root), \"reports/ missing\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: reports/ missing\n\n======================================================================\nFAIL: test_FIX_DEPS_INIT_AC07_rerun_adds_reports_and_keeps_user_lines (tests.test_fix_deps_init.ReportsIgnoredAC07Test.test_FIX_DEPS_INIT_AC07_rerun_adds_reports_and_keeps_user_lines)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_deps_init.py\", line 797, in test_FIX_DEPS_INIT_AC07_rerun_adds_reports_and_keeps_user_lines\n    self.assertIn(GITIGNORE, payload.get(\"updated\", []), \"gitignore not updated\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: gitignore not updated\n\n----------------------------------------------------------------------\nRan 23 tests in 16.325s\n\nFAILED (failures=68)\nFAILED: 1 of 122 modules failed (122 modules, 3701 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -63,6 +80,15 @@
       "at": "2026-12-20T16:45:19Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-20T16:45:19Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
