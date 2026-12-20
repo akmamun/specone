@@ -1689,3 +1689,164 @@ tests at 96% branch coverage and review 975 tests at 95%; lint and mypy
 passed. `make mass` passed: 18 fixtures, 321 fuzz cases and all eval test
 suites. `make tool-check` passed for all 6 supported tools. This does not
 provide the missing H.2 paid-eval result.
+
+## Moved from PROGRESS.md on 2026-12-20
+
+Old plans, decisions and follow-ups of v0.21.0 to v0.24.0, all shipped,
+dropped or superseded by later releases.
+
+## v0.23.0 / v0.24.0 decisions (2026-12-14)
+
+- Owner: v0.23.0 is FIX-BATCH-TWO only; the six approved feature specs stay
+  on hold.
+- Owner: legacy specs are not used outside this repo, so LEGACY-SPECS (skip
+  and label) replaced recording each old spec as done (LEGACY-DONE dropped).
+- "Restore a deleted skill file" dropped before approval: a changed copy is
+  a conflict and never overwritten (INSTALL-ANY-TOOL), checked in code.
+
+## Next (owner decides at a checkpoint)
+
+- Frozen backlog: empty. Of the six approved specs, STACK-DRIFT,
+  INIT-NUDGE, REQ-WORDING and STEP-KNOWLEDGE shipped in v0.25.0, SPEC-CLAIM
+  in v0.26.0; DONE-LESSON is cancelled.
+- The lost-`state.json` nit is fixed (LEGACY-SPECS-AC04, v0.26.0).
+- Fixed (CLI-TRACE-AC06, unreleased): a plain `specone validate
+  --require-tests` no longer reports `untested_ac` for cancelled specs.
+- Flaky: `test_dist.py` `SkillReleasesTest` once failed deleting its temp
+  git repo (`Directory not empty` in `.git/objects`, likely background
+  auto-gc); a re-run passed.
+- Proposals: hint-rate eval (docs/proposals/2026-12-14-hint-eval.md);
+  security package updates (major-version flag, transitive dependencies, a CI
+  audit recipe), not written yet.
+- Owner: scrub the `/Users/...` paths in
+  `specs/features/action-io/state.json`.
+
+## v0.23.0 decisions (2026-12-14)
+
+- Owner: v0.23.0 is FIX-BATCH-TWO only; the six approved feature specs stay
+  on hold.
+- "Restore a deleted skill file" dropped before approval: a changed copy is
+  a conflict and never overwritten (INSTALL-ANY-TOOL), checked in code.
+
+## Next (owner decides at a checkpoint)
+
+- Frozen backlog (approved, not built): STACK-DRIFT, SPEC-CLAIM,
+  DONE-LESSON, INIT-NUDGE, REQ-WORDING, STEP-KNOWLEDGE.
+- Open minor: `plugin/cli/ARCHITECTURE.md` lists the schema keywords without
+  `oneOf`, `minLength`, `pattern`.
+- Proposals: hint-rate eval (docs/proposals/2026-12-14-hint-eval.md);
+  security package updates (major-version flag, transitive dependencies, a CI
+  audit recipe), not written yet.
+- Owner: scrub the `/Users/...` paths in
+  `specs/features/action-io/state.json`.
+
+## v0.22.0 decisions (2026-12-13/14)
+
+- FIX-BATCH-AC01: the known lenses are every lens specone records (the end
+  review's two, `task`, the review Action's five); AC text amended and
+  re-approved at verify.
+- FIX-BATCH-AC02 widened at verify: a bare re-run with `claude` recorded
+  also skips the copies; `--tools claude` alone touches no other tool.
+- DONE-LEAN-AC02 amended at verify: a later failed run (dirty or not) voids
+  a proof; the run window; `--skip-proven` with another phase exits 2.
+- NEXT-HINT-AC02 (hint-rate eval) dropped: headless Claude Code 2.1.332 sends
+  no `prompt_suggestion` message (docs/proposals/2026-12-14-hint-eval.md).
+- HINT-ON (a hook writing `promptSuggestionEnabled`) cancelled: Claude Code
+  turns prompt suggestions on by default.
+- REDACT-PATHS cancelled: covered by CLI-HARDENING.
+
+## v0.23.0 plan
+
+- FIX-BATCH-TWO (draft):
+  `--skip-proven` phase rule before the test-command check; no split code
+  spans in skills; shared test helpers do not rerun tests; the NEXT-HINT
+  Claude Code check reads the right sentence; the schema checker supports
+  `oneOf` and testrun-1 requires exactly one shape.
+- Frozen backlog (approved, not built; owner decides at a checkpoint):
+  STACK-DRIFT, SPEC-CLAIM, DONE-LESSON, INIT-NUDGE, REQ-WORDING,
+  STEP-KNOWLEDGE (their `untested_ac` warnings are expected).
+
+## Open follow-ups (owner)
+
+- Scrub the six `/Users/...` paths left in
+  `specs/features/action-io/state.json`.
+- Update the specone plugin in other projects (old 0.19.0/0.20.0 project
+  installs give poor hints).
+
+## v0.21.0 decisions (2026-12-12/13)
+
+- Older specs amended by this batch keep their AC text and get a History
+  line (owner): CLI-WORKFLOW, VERIFY-CHECK, CLI-WINDOWS, CLI-METRICS,
+  SKILL-IMPLEMENT, SKILL-DONE, SKILL-SPEC-REVIEW, CLI-TRACE (`**/*_test.go`,
+  `Test` boundary), CI-HYGIENE (fail closed), IMPLEMENTER-WORDING (replan
+  guard).
+- Replan guard: sensitive files (`.specone/`, `.github/`, `.claude/`,
+  `.agents/`, the spec's own folder, Makefile, AGENTS.md, CLAUDE.md,
+  package and lock files, test files), once per file, cap of three,
+  recorded in `design.md` `## Auto-replans`.
+- Go: go.mod read as text, Go never run; OSV queried with versions as
+  written (checked live: with or without `v`, `+incompatible`).
+- CI fails closed (os-tests run unless `changes` says docs only).
+- Stored run output masks the project root and home folder; the owner
+  scrubs the existing committed `state.json` files once.
+
+## v0.21.0 follow-ups
+
+- Owner: scrub `/Users/...` paths from committed `state.json` (as PR #87).
+- ACTION-IO AC03 Windows-path wording (PR #88 is merged).
+- Minor open findings: GO-STACK F8 (Go signatures match any output, by
+  design), F10 (CLI-TRACE History, done but not seen by the CLI).
+- D0030 names a results file that never existed (frozen decision; note only).
+- `make setup` fails in a worktree whose `.venv` is a symlink (venv cannot be
+  re-created); install with `.venv/bin/pip install --require-hashes -r
+  requirements-dev.txt`.
+
+## v0.21.0 plan (accepted by the owner 2026-12-12; built, see "v0.21.0 contents")
+
+Every open fix from the proposals and minors goes into v0.21.0, with the
+Go support specs; nothing open-fix is left after it. Triage of every item
+(done, open fix, open feature) was checked against the code and
+CHANGELOG on 2026-12-12. Specs, built one at a time (one builder per repo):
+
+| Spec | What | Changes an approved AC |
+|---|---|---|
+| ACTION-IO | PR #88: Windows `specs-path` rejected | done, merged |
+| A REVIEW-SPECS-PATH | AC03 wording for Windows paths; regression test that a symlink at `specs-path` cannot leave the checkout (action-io follow-ups) | yes (ACTION-IO-AC03) |
+| C PROOF-SCOPE | end review covers committed work only (self-build 3); runs matched by `command_sha256` (run-hash part 1) | yes (CLI-WORKFLOW-AC08, WORKFLOW-AC03/04, VERIFY-CHECK-AC03) |
+| D SKILL-WORDING | project review B2, B3, B4, B5 (fix skill names a reference the copy never ships), B9, B11; spec reviewer checks Requirements against ACs (self-build 4); implementer returns `blocked` instead of a second way (one-pattern 3); implement step runs `make test-spec` while iterating and the full check only at verify (token plan) | B3 may |
+| E MINORS-CLEANUP | FAST-STATUS F1 test, GUARD-COVERAGE F2, SKILL-UPGRADE F9/F13; one git helper in the CLI (v07 1); one containment helper in the review Action and its `patterns.md` (one-pattern 1, 2); MultiEdit only if the current Claude Code docs confirm the tool is gone (v07 5) | no |
+| F CI-HYGIENE | skip OS runs when only docs change (ci-merge-queue); lint `evals/`; a test that review and CLI versions and pins match; `RELEASE_SHA` in `review/examples` (project review C5, C9, C10) | no |
+| GO-STACK, GO-AUDIT | Go support (approved on `specs/go`) | no (new specs) |
+| H METRICS-BASELINE | one measurement per build and `specone metrics summary` (token plan 1); profile the slow CLI tests; the baseline (token plan 2) is collected from the v0.21 builds themselves | yes, if a metrics AC changes |
+
+Dropped after checking the code (2026-12-12): B APPROVE-PR-OPEN (approving
+from an already merged spec PR is the normal flow, and the AC hash check
+already proves the approved text is the current text; refusing PRs that
+are not open would break that flow); G DOCS-SYNC (`specone verify` is
+listed in `PROJECT_BRIEF.md` and `ROADMAP.md` as a Phase 2 plan next to
+other unbuilt Phase 2 commands, not as a shipped command; the shipped
+proposal items were closed in PR #89).
+
+Not in v0.21.0 (features, frozen): `out_of_diff` findings (12-09 item
+2), run-hash flags (part 2), `specone pr` and `scope check` (B6, B7), D9,
+the moving `v0` tag, `simpler-specone`, `native-plugins`, risk-based
+reviews (D0050 gate). Rejected by the owner: v07 item 4 (`next` first match). Needs repo settings from the owner: C3 (review smoke), C6 (CI on
+other branches). Eval tiers (C1, C2) are an owner decision.
+
+## Open follow-ups
+
+- **Waiting on the owner:**
+  - 41 specs written before the state machine (v0.2) still show state
+    `draft` in `specone status` although they are built and tested;
+    reconciling their state files is a follow-up (owner to decide).
+  - Repo settings: a tag rule for `v*` tags, branch protection for `dist`,
+    the variable `SPECONE_REVIEW_SMOKE=true` so the review Action runs on a
+    real pull request.
+  - Trademark search (name research done: specone.io uses "SpecOne(TM)").
+- **Spec front matter:** done 2026-12-12: the 16 skill specs now say
+  `app: cli`. `specone validate` does not warn `app_unknown` (only
+  `context` does); left as is.
+- **Other AI tools (D0055):** verified (full run recorded: Claude Code),
+  integration files verified (Codex, Copilot) and compatible (the rest).
+  macOS and Windows run in CI. Matrix:
+  `docs/research/compat-matrix-v0.17.0.md`.
