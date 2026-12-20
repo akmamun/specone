@@ -26,6 +26,11 @@ read it only when you need the reason behind an old choice.
   and re-tagged to include the AUDIT-TRANSITIVE F21 fix (#132, AC07: the
   `go mod graph` output read with a 16 MiB / line limit). The rule above
   still holds for every other release.
+- **Owner decision 2026-12-20 (second exception):** v0.28.0 was deleted and
+  re-tagged again to include the AUDIT-TRANSITIVE F28/F31/F32/F33 fixes
+  (#134, AC08: one 30-second limit for the Go graph run, a killed `go` is
+  reaped, lone-`\r` lines counted). Open: nit F34 (the bounded 1-second reap
+  wait can add 1 s past the limit). The never-delete rule still holds.
 - **Phase:** the stable 0.x line.
 - **v0.28.0 contents:** CLI-TRACE-AC06 (#118: cancelled specs get no
   `untested_ac`; open minor F7 is settled by the spec change, the owner may
@@ -68,9 +73,8 @@ read it only when you need the reason behind an old choice.
   CHANGELOG).
 - **v0.24.0 contents:** LEGACY-SPECS (#102).
 - **Follow-ups (not started, need the owner):** AUDIT-TRANSITIVE open
-  minor/nit F28 (unused test-fake members), F31 (the Go graph run can last
-  up to 2 x 30 s in one rare case), F32 (a killed `go` is not reaped until
-  exit), F33 (the read-time line count sees only `\n`).
+  nit F34 (the bounded 1-second reap wait after killing `go` can add 1 s
+  past the 30-second limit when a kill does not take effect at once).
 - **Installs:** update the user and project-scope plugin installs, the
   `specone` on PATH and the pilot projects' skill copies to 0.28.0 after the
   release (owner approval per install).
