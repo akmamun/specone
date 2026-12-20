@@ -5,8 +5,8 @@
   "lane": "quick",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-19T17:39:32Z",
-    "hash": "1b6b2763fb47e1e31d451d66f28d1aa8cb468880298f14c42e699bdda2b673f4",
+    "at": "2026-12-20T05:10:18Z",
+    "hash": "1a174168f60e893e4e86e4fedb6b6f891d11ded7d577696d4b1ca4c3452f75de",
     "ac_hashes": {
       "AUDIT-TRANSITIVE-AC01": "3220eb0f458e69f8dd5f0585b596e387801bebba514e00f2daa598588f9a077d",
       "AUDIT-TRANSITIVE-AC02": "fc5037e79a7b72773df470078ef4e4cc9733872d873281cae7e0418cf2928f7b",
@@ -14,7 +14,8 @@
       "AUDIT-TRANSITIVE-AC04": "660c71fd22ef7fb1ff30e775d307c8ae3942ad279cbc41e4ca2e07e55d27646e",
       "AUDIT-TRANSITIVE-AC05": "02064a959a50567c3da873c1a164e97bdf60500b6f7a38aec71890fa5db475b0",
       "AUDIT-TRANSITIVE-AC06": "4ad6aeae4b167ab5e8d902ba61058a39f4b0feb1c55b55571ae144618cc8fa95",
-      "AUDIT-TRANSITIVE-AC07": "62561b3a41e25449534a4b936848e850a627c8dd3a4bac91c0b1db4ff07fe35b"
+      "AUDIT-TRANSITIVE-AC07": "62561b3a41e25449534a4b936848e850a627c8dd3a4bac91c0b1db4ff07fe35b",
+      "AUDIT-TRANSITIVE-AC08": "a708fff3e386b5ba2b6be13388d90c9f0b8f97a2e953998e81aa5c16bf1d2580"
     },
     "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
     "test_field_hashes": {
@@ -332,6 +333,70 @@
       "output_tail": "   95%   118, 162, 168\nsrc/specone_review/run.py                     425     12    108      8    95%   187, 199, 487, 560->572, 629, 707->705, 996-1001, 1065, 1170\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   227      1     70      1    99%   158\n---------------------------------------------------------------------------------------\nTOTAL                                        4903    193   1302    108    95%\n\n15 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 7 warning(s) in 124 spec(s)\n",
       "move_index": 32,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "55d9459922af4ef646537b75b98ba749902fb251",
+      "dirty": true,
+      "duration_s": 174.176,
+      "started_at": "2026-12-20T05:11:26Z",
+      "output_tail": "ile \"<project>/plugin/cli/tests/test_audit.py\", line 3693, in test_AUDIT_TRANSITIVE_AC08_cr_lines_count_toward_line_limit\n    self.assertLessEqual(\n    ~~~~~~~~~~~~~~~~~~~~^\n        go.bytes_read,\n        ^^^^^^^^^^^^^^\n        31 * len(GO_NOISE_LINE) + self.CHUNK_SLACK,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        f\"read {go.bytes_read} bytes past a 30-line limit of \\\\r lines\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: 4194304 not less than or equal to 67272 : read 4194304 bytes past a 30-line limit of \\r lines\n\n======================================================================\nFAIL: test_AUDIT_TRANSITIVE_AC08_killed_go_is_waited_for (tests.test_audit.TransitiveGoAC08Test.test_AUDIT_TRANSITIVE_AC08_killed_go_is_waited_for) (case='hang')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit.py\", line 3678, in test_AUDIT_TRANSITIVE_AC08_killed_go_is_waited_for\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        all(p.reaped for p in go.processes if p.killed),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"a killed go process was not waited for\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: False is not true : a killed go process was not waited for\n\n======================================================================\nFAIL: test_AUDIT_TRANSITIVE_AC08_killed_go_is_waited_for (tests.test_audit.TransitiveGoAC08Test.test_AUDIT_TRANSITIVE_AC08_killed_go_is_waited_for) (case='pipe held')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit.py\", line 3678, in test_AUDIT_TRANSITIVE_AC08_killed_go_is_waited_for\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        all(p.reaped for p in go.processes if p.killed),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"a killed go process was not waited for\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: False is not true : a killed go process was not waited for\n\n======================================================================\nFAIL: test_AUDIT_TRANSITIVE_AC08_killed_go_is_waited_for (tests.test_audit.TransitiveGoAC08Test.test_AUDIT_TRANSITIVE_AC08_killed_go_is_waited_for) (case='byte limit')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit.py\", line 3678, in test_AUDIT_TRANSITIVE_AC08_killed_go_is_waited_for\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        all(p.reaped for p in go.processes if p.killed),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"a killed go process was not waited for\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: False is not true : a killed go process was not waited for\n\n======================================================================\nFAIL: test_AUDIT_TRANSITIVE_AC08_read_and_wait_share_one_limit (tests.test_audit.TransitiveGoAC08Test.test_AUDIT_TRANSITIVE_AC08_read_and_wait_share_one_limit)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit.py\", line 3656, in test_AUDIT_TRANSITIVE_AC08_read_and_wait_share_one_limit\n    self.assertLess(\n    ~~~~~~~~~~~~~~~^\n        go.kill_after, limit + 0.4, f\"go was killed {go.kill_after:.2f} s after its start\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: 1.8052354170940816 not less than 1.4 : go was killed 1.81 s after its start\n\n----------------------------------------------------------------------\nRan 89 tests in 15.555s\n\nFAILED (failures=5)\nFAILED: 1 of 118 modules failed (118 modules, 3571 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 37,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8500afeff014fa9c8d00aa26365ad44cea821e52",
+      "dirty": false,
+      "duration_s": 182.378,
+      "started_at": "2026-12-20T05:15:22Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 118 modules, 3571 tests, 10 workers\n",
+      "move_index": 37,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "77cfd1eae612907071d5fad8fc97b0fff9df9f92",
+      "dirty": false,
+      "duration_s": 160.633,
+      "started_at": "2026-12-20T05:20:15Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 118 modules, 3571 tests, 10 workers\n",
+      "move_index": 39,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "77cfd1eae612907071d5fad8fc97b0fff9df9f92",
+      "dirty": false,
+      "duration_s": 269.905,
+      "started_at": "2026-12-20T06:16:56Z",
+      "output_tail": "   95%   118, 162, 168\nsrc/specone_review/run.py                     425     12    108      8    95%   187, 199, 487, 560->572, 629, 707->705, 996-1001, 1065, 1170\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   227      1     70      1    99%   158\n---------------------------------------------------------------------------------------\nTOTAL                                        4903    193   1302    108    95%\n\n15 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 7 warning(s) in 124 spec(s)\n",
+      "move_index": 40,
+      "collection_error": false
     }
   ],
   "history": [
@@ -631,20 +696,93 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-20T00:43:11Z",
+      "by": "specone",
+      "note": "fix: Go graph run shares one time limit, killed go is reaped, \\r lines counted (F28, F31, F32, F33)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-20T00:43:19Z",
+      "by": "specone",
+      "note": "fix: AC ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-20T05:10:18Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-20T05:10:28Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-20T05:18:30Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-20T05:20:09Z",
+      "by": "specone",
+      "note": "review fixes F35",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-20T05:26:46Z",
+      "by": "specone",
+      "note": "review fix F35, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-20T06:21:56Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
-  "branch_base": "f0135e0cc89a5a0ccb22f327910a6f6f9e725512",
+  "branch_base": "85cc767334ea72e85138649d1d523de338267f8b",
   "last_review": {
-    "commit": "856a48a56d211fad53e9a9acee89437fdb00d555",
-    "at": "2026-12-19T18:00:28Z"
+    "commit": "77cfd1eae612907071d5fad8fc97b0fff9df9f92",
+    "at": "2026-12-20T06:16:49Z"
   },
   "knowledge": {
-    "at": "2026-12-19T18:41:19Z",
+    "at": "2026-12-20T06:21:43Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "patterns/audit-transitive.md already covers the Go graph run; the reader-thread limit is in the code docstring",
-    "move_index": 32
+    "reason": "patterns/audit-transitive.md already covers the Go graph run; the shared deadline and reap are in the _go_graph and _end docstrings",
+    "move_index": 40
   },
   "previous_ac_hashes": {
     "AUDIT-TRANSITIVE-AC01": "3220eb0f458e69f8dd5f0585b596e387801bebba514e00f2daa598588f9a077d",
@@ -652,6 +790,7 @@
     "AUDIT-TRANSITIVE-AC03": "7ab920c9e71e794b5476ef6f9d33df78675ab4ae9dc7551e8cebb59daf0fbc80",
     "AUDIT-TRANSITIVE-AC04": "660c71fd22ef7fb1ff30e775d307c8ae3942ad279cbc41e4ca2e07e55d27646e",
     "AUDIT-TRANSITIVE-AC05": "02064a959a50567c3da873c1a164e97bdf60500b6f7a38aec71890fa5db475b0",
-    "AUDIT-TRANSITIVE-AC06": "4ad6aeae4b167ab5e8d902ba61058a39f4b0feb1c55b55571ae144618cc8fa95"
+    "AUDIT-TRANSITIVE-AC06": "4ad6aeae4b167ab5e8d902ba61058a39f4b0feb1c55b55571ae144618cc8fa95",
+    "AUDIT-TRANSITIVE-AC07": "62561b3a41e25449534a4b936848e850a627c8dd3a4bac91c0b1db4ff07fe35b"
   }
 }

@@ -20,6 +20,7 @@ import os
 import re
 import subprocess
 import threading
+import time
 import tomllib
 import urllib.parse
 from collections.abc import Callable, Iterator, Mapping, Sequence
@@ -111,6 +112,8 @@ GO_GRAPH_TIMEOUT = 30
 # The most `go mod graph` output read; more counts as unavailable (AUDIT-TRANSITIVE-AC07).
 GO_GRAPH_MAX_BYTES = 16 * 1024 * 1024
 GO_GRAPH_CHUNK = 64 * 1024
+# How long a killed `go` is waited for, so it leaves no process behind (AUDIT-TRANSITIVE-AC08).
+GO_REAP_TIMEOUT = 1
 # The longest error text a `lock_tree_unreadable` warning repeats.
 TREE_REASON_MAX = 200
 
@@ -243,12 +246,12 @@ def _requested_extras(root: Path, app: AppStack) -> dict[str, set[str]]:
 def _go_graph(folder: Path) -> str | None:
     """Runs `go mod graph` offline in a module folder; None when it cannot run.
 
-    Spec: AUDIT-TRANSITIVE-AC06, AC07. List arguments, no shell,
-    `GO_GRAPH_ENV` and a 30-second limit, so it never downloads modules or
-    toolchains. A reader thread takes the output in chunks and ends `go` past
-    `GO_GRAPH_MAX_BYTES` or `LOCK_TREE_MAX_EDGES` lines; the caller waits for
-    it only until the time limit, so a child of `go` that keeps the pipe open
-    cannot hold the audit.
+    Spec: AUDIT-TRANSITIVE-AC06, AC07, AC08. List arguments, no shell,
+    `GO_GRAPH_ENV` and one 30-second limit for reading and waiting, so it
+    never downloads modules or toolchains. A reader thread takes the output
+    in chunks and ends `go` past `GO_GRAPH_MAX_BYTES` or `LOCK_TREE_MAX_EDGES`
+    lines; the caller waits for it only until the time limit, so a child of
+    `go` that keeps the pipe open cannot hold the audit.
     """
     program = find_program("go")
     if program is None:
@@ -264,6 +267,7 @@ def _go_graph(folder: Path) -> str | None:
         )
     except (OSError, ValueError):
         return None
+    deadline = time.monotonic() + GO_GRAPH_TIMEOUT
     found: list[bytes | None] = []
     reader = threading.Thread(target=lambda: found.append(_read_capped(proc)), daemon=True)
     reader.start()
@@ -272,7 +276,7 @@ def _go_graph(folder: Path) -> str | None:
         _end(proc)
         return None
     try:
-        code = proc.wait(GO_GRAPH_TIMEOUT)
+        code = proc.wait(max(0.0, deadline - time.monotonic()))
     except subprocess.TimeoutExpired:
         _end(proc)
         return None
@@ -288,11 +292,16 @@ def _go_graph(folder: Path) -> str | None:
 
 
 def _end(proc: subprocess.Popen[bytes]) -> None:
-    """Kills a `go` process that is still running; never waits for its pipe."""
+    """Kills a `go` process that is still running and waits for it, never for its pipe.
+
+    Spec: AUDIT-TRANSITIVE-AC08: the wait after the kill leaves no finished
+    process behind; it is bounded, and a pipe a child of `go` holds is not read.
+    """
     if proc.poll() is None:
         try:
             proc.kill()
-        except OSError:
+            proc.wait(GO_REAP_TIMEOUT)
+        except (OSError, subprocess.TimeoutExpired):
             return
 
 
@@ -306,7 +315,8 @@ def _read_capped(proc: subprocess.Popen[bytes]) -> bytes | None:
     try:
         while chunk := stream.read(GO_GRAPH_CHUNK):
             size += len(chunk)
-            lines += chunk.count(b"\n")
+            # A line ends in `\n`, `\r\n` or a lone `\r` (AUDIT-TRANSITIVE-AC08).
+            lines += chunk.count(b"\n") + chunk.count(b"\r") - chunk.count(b"\r\n")
             if size > GO_GRAPH_MAX_BYTES or lines > locks.LOCK_TREE_MAX_EDGES:
                 _end(proc)
                 return None

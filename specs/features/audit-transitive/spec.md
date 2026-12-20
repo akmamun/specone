@@ -15,7 +15,7 @@ code:
   - plugin/cli/src/specone/stack/python.py
 tests: []
 depends_on: [CLI-AUDIT, AUDIT-MAJOR, SKILL-SECURE, GO-AUDIT]
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-20
 ---
 
 # Audit transitive dependencies from lockfiles
@@ -97,6 +97,15 @@ last_reviewed: 2026-12-19
 - **Then** specone stops reading at that limit, ends the `go` process, and keeps no more than the limit in memory
 - **And** the app gets one `go_graph_unavailable` warning, its indirect modules keep `via: []`, and the Go modules checked are unchanged
 
+### AUDIT-TRANSITIVE-AC08: The Go graph run has one time limit and leaves no process behind
+
+- **Given** a Go app with a checked `// indirect` module whose `go mod graph` writes its output slowly, or does not exit after its output ends
+- **When** `specone audit --json` runs
+- **Then** reading the output and waiting for `go` to exit share one 30-second limit, so the audit waits for `go` at most 30 seconds in all
+- **And** a `go` process that specone ends is waited for after the kill, so no finished process is left behind
+- **And** a line that ends in `\r` counts toward the `LOCK_TREE_MAX_EDGES` line limit of AC07 as a line that ends in `\n` does
+- **And** when the limit is reached, the app gets one `go_graph_unavailable` warning and its indirect modules keep `via: []`
+
 ## Constraints and non-goals
 
 - Owner decisions 2026-12-19: npm `package-lock.json` v2/v3 and Python `uv.lock` / `poetry.lock` first; then (owner, 2026-12-19, extension for v0.28.0) `pnpm-lock.yaml`, `yarn.lock`, `pdm.lock` with parents, `Pipfile.lock` without parents, and Go parents from `go mod graph`. Only npm v1 locks and apps without a lockfile stay direct-only. The skill names the parent and the override; no registry lookups to compute a parent version.
@@ -144,3 +153,4 @@ last_reviewed: 2026-12-19
 - 2026-12-19: Spec review applied (12 findings); owner: pnpm pin goes to `pnpm-workspace.yaml` when present, and a missing `go` tool also gives `go_graph_unavailable`.
 - 2026-12-19: Extension done (full lane); change note changes/2026-12-19-audit-transitive-lockfiles.md.
 - 2026-12-20: Fix done (quick lane, F21); change note changes/2026-12-20-audit-transitive-go-graph-limit.md.
+- 2026-12-20: Fix done (quick lane, F28, F31-F33, AC08); change note changes/2026-12-20-audit-transitive-go-graph-time-limit.md.
