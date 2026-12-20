@@ -700,12 +700,30 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-20T05:18:30Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-20T05:20:09Z",
+      "by": "specone",
+      "note": "review fixes F35",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "85cc767334ea72e85138649d1d523de338267f8b",
   "last_review": {
-    "commit": "856a48a56d211fad53e9a9acee89437fdb00d555",
-    "at": "2026-12-19T18:00:28Z"
+    "commit": "c34e7f92fe4a13cff0375f5b9d180881a8337447",
+    "at": "2026-12-20T05:20:00Z"
   },
   "knowledge": {
     "at": "2026-12-19T18:41:19Z",

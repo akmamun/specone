@@ -3658,8 +3658,9 @@ class TransitiveGoAC08Test(GoGraphTestCase):
         self.unavailable(payload, fake)
 
     def test_AUDIT_TRANSITIVE_AC08_killed_go_is_waited_for(self) -> None:
-        # AUDIT-TRANSITIVE-AC08: every `go` that specone kills (time limit,
-        # pipe held by a child, byte or line limit) is waited for after the kill.
+        # AUDIT-TRANSITIVE-AC08: a `go` that specone kills at the time limit,
+        # with its pipe held by a child, or at the byte limit is waited for
+        # after the kill (the line-limit kill goes through the same `_end`).
         from specone.stack import locks
 
         cases: dict[str, tuple[FakeGo, dict[str, float]]] = {
