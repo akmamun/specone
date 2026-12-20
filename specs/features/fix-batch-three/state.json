@@ -111,6 +111,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 119 modules, 3612 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+      "dirty": true,
+      "duration_s": 123.896,
+      "started_at": "2026-12-20T09:54:39Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_fix_batch_three (exit 1) ====\n..............ssss......F...............\n======================================================================\nFAIL: test_FIX_BATCH_THREE_AC09_review_role_unchanged_for_app_named_modules (tests.test_fix_batch_three.ModulesAC09Test.test_FIX_BATCH_THREE_AC09_review_role_unchanged_for_app_named_modules)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 716, in test_FIX_BATCH_THREE_AC09_review_role_unchanged_for_app_named_modules\n    self.assertIn(f\"{app}/architecture.md\", paths)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '.specone/knowledge/apps/modules/architecture.md' not found in {'.specone/knowledge/common/stack.md', '.specone/knowledge/common/conventions.md', '.specone/knowledge/apps/modules/modules/billing.md', '.specone/knowledge/apps/modules/stack.md', '.specone/knowledge/apps/modules/conventions.md'}\n\n----------------------------------------------------------------------\nRan 40 tests in 13.963s\n\nFAILED (failures=1, skipped=4)\nFAILED: 1 of 119 modules failed (119 modules, 3613 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
@@ -161,7 +177,7 @@
     }
   ],
   "last_review": {
-    "commit": "ada725abfa0e38c01d6ed680637a082a5c5a77a9",
-    "at": "2026-12-20T09:40:17Z"
+    "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+    "at": "2026-12-20T09:54:17Z"
   }
 }

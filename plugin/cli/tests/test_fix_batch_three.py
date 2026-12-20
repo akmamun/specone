@@ -697,6 +697,24 @@ class ModulesAC09Test(RoleCase):
                     paths = knowledge_paths(payload[key])
                     self.assertTrue(own <= paths, f"{key}: {sorted(paths)}")
 
+    def test_FIX_BATCH_THREE_AC09_review_role_unchanged_for_app_named_modules(self) -> None:
+        # FIX-BATCH-THREE-AC09: `--role review` is the same as before, also for
+        # an app named `modules`: every file under its folder is kept, as the
+        # old rule did for any path with a `modules` part.
+        root = self.project()
+        config = root / ".specone/config.toml"
+        config.write_text(
+            config.read_text("utf-8").replace('name = "api"', 'name = "modules"', 1), "utf-8"
+        )
+        spec = root / spec_rel(SPEC)
+        spec.write_text(spec.read_text("utf-8").replace("app: api", "app: modules", 1), "utf-8")
+        app = ".specone/knowledge/apps/modules"
+        (root / APP).rename(root / app)
+        (root / app / "architecture.md").write_text("# Architecture\n", "utf-8")
+        payload = self.context(root, "--role", "review")
+        paths = knowledge_paths(payload["files"])
+        self.assertIn(f"{app}/architecture.md", paths)
+
     def test_FIX_BATCH_THREE_AC09_review_role_unchanged(self) -> None:
         # FIX-BATCH-THREE-AC09: regression guard, --role review keeps today's rule.
         payload = self.context(self.with_extras(), "--role", "review")
