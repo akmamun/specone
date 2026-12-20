@@ -7,8 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/cli/bin/specone",
-            "args": ["guard"],
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone\" guard",
             "timeout": 10
           }
         ]

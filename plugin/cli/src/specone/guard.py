@@ -421,15 +421,17 @@ RUN_WRAPPERS = frozenset({"uv", "pipx", "poetry"})  # followed by `run`
 ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=.*", re.DOTALL)
 PYTHON = re.compile(r"python(?:3(?:\.\d+)?)?")
 PYTHON_VALUE_FLAGS = ("-X", "-W")
+PYTHON_MODULE_FLAG = re.compile(r"-[bBdEhiIOPqsSuvVx]*m(.*)", re.DOTALL)
 
 
 def _python_module_start(words: list[str], index: int) -> int | None:
     """The index after `-m specone` in a python command starting at `index`, or None."""
     while index < len(words):
         word = words[index]
-        if word == "-mspecone":
-            return index + 1
-        if word == "-m":
+        module = PYTHON_MODULE_FLAG.fullmatch(word)
+        if module:  # `-m`, or `-m` joined with other flags (`-Im`, `-Imspecone`)
+            if module[1]:
+                return index + 1 if module[1] == "specone" else None
             follows = words[index + 1] if index + 1 < len(words) else ""
             return index + 2 if follows == "specone" else None
         if not word.startswith("-"):

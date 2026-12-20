@@ -21,6 +21,7 @@ from typing import Any
 from specone import trace
 from specone.branch import branch_start, spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
+from specone.frontmatter import _unquote
 from specone.project import Project
 from specone.secrets import git, git_text, is_secret, read_text_bounded
 from specone.spec import Spec, load_specs
@@ -217,10 +218,7 @@ _ONE_VALUE = re.compile(r"(\"[^\"]*\"|'[^']*'|.*?)(\s+#.*)?")  # one value, then
 def _without_comment(entry: str) -> str:
     """A front matter value without its trailing `# comment` and outer quotes (AC03)."""
     match = _ONE_VALUE.fullmatch(entry)
-    value = match[1] if match else entry
-    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-        return value[1:-1]
-    return value
+    return _unquote(match[1] if match else entry)
 
 
 def add_entries(text: str, key: str, paths: Sequence[str]) -> str:
