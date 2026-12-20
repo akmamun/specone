@@ -11,9 +11,10 @@ only when you need the reason behind an old choice.
 
 ## Current state (2026-12-20)
 
-- **Release:** v0.28.0 (2026-12-20; tag on `d9bb40b4`, the merge of
-  #136, after the two re-tags below; first tagged 2026-12-19 from the
-  `release/v0.28.0` PR). Before it: v0.27.0 (2026-12-19, #116, tag on
+- **Release:** v0.29.0 (2026-12-20; FIX-BATCH-THREE, #139: the 29 real
+  open findings of older specs fixed; tag on the merge of the
+  `release/v0.29.0` PR). Before it: v0.28.0 (2026-12-20; tag on `d9bb40b4`,
+  the merge of #136, after the two re-tags below), v0.27.0 (2026-12-19, #116, tag on
   `a6b04d27`), v0.26.2 (2026-12-18, #113, tag `aa2a98f4`), v0.26.1
   (2026-12-17, #112, tag `58b327a9`), v0.26.0 (2026-12-17, #111, tag
   `0e564415`), v0.25.0 (2026-12-15, #109, tag `318e1cc6`), v0.24.0, v0.23.0
@@ -108,7 +109,10 @@ only when you need the reason behind an old choice.
   2026-12-20; the security package updates proposal shipped in v0.28.0
   (major-version flag and CI recipe: AUDIT-MAJOR; transitive
   dependencies: AUDIT-TRANSITIVE).
-- Real use of v0.28.0 in the pilot projects is the next source of fixes.
+- Owner: run the close-out script in
+  `specs/features/fix-batch-three/changes/2026-12-20-fix-batch-three.md`
+  (accept 55 fixed findings, waive 6 not defects).
+- Real use of v0.29.0 in the pilot projects is the next source of fixes.
 
 ## Open follow-ups (owner)
 
