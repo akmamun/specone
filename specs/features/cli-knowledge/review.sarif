@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.26.2",
+          "version": "0.29.0",
           "rules": [
             {
               "id": "security/record-text-output-unmasked"
@@ -83,6 +83,13 @@
               }
             }
           ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
           "properties": {
             "id": "F2",
             "lens": "security",
@@ -96,12 +103,15 @@
             "verified": false,
             "cwe": null,
             "fix": "Build the text line from the masked record values (record['summary'] / record['reason']).",
-            "status": "open",
+            "status": "accepted",
             "first_seen": "2026-12-18T01:36:27Z",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
-            "acceptance": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-20T11:12:36Z"
+            },
             "baseline": {
               "file_sha256": "9b434eff40e033bb75eb69cfd42f608641a34fc8be16999d5bbf728849e0b274"
             }
