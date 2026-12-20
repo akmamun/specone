@@ -291,7 +291,7 @@ class ContractGrowsTest(RoleCase):
         wanted = {
             "plan": ("stack.md", "architecture.md", "conventions.md", "module"),
             "test": ("stack.md", "conventions.md", "module"),
-            "implement": ("lessons.md",),
+            "implement": ("stack.md", "conventions.md", "module", "lessons.md"),
             "review": ("stack.md", "conventions.md", "module"),
         }
         for role, names in wanted.items():

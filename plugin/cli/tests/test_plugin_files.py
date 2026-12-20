@@ -185,13 +185,17 @@ def python_path_dir(tmp: Path) -> Path:
     return folder
 
 
-def run_with_path(argv: list[str], path: str, cwd: Path) -> subprocess.CompletedProcess[str]:
+def run_with_path(
+    argv: list[str], path: str, cwd: Path, *, as_given: bool = False
+) -> subprocess.CompletedProcess[str]:
     """Runs a command with only the given `PATH` and no specone variables.
 
     Args:
         argv: The command.
         path: The `PATH` value.
         cwd: The working folder.
+        as_given: Start `argv` exactly as given, not through Python: the
+            POSIX tests of the launcher's shell part need the shell to run it.
 
     Returns:
         The finished process (text output).
@@ -203,7 +207,7 @@ def run_with_path(argv: list[str], path: str, cwd: Path) -> subprocess.Completed
     }
     env["PATH"] = path
     return subprocess.run(
-        script_argv(argv, cwd),
+        list(argv) if as_given else script_argv(argv, cwd),
         capture_output=True,
         text=True,
         env=env,
@@ -288,7 +292,9 @@ class BundledCliAC02Test(unittest.TestCase):
                 work = self.tmp()
                 empty = work / "empty-path"
                 empty.mkdir()
-                proc = run_with_path(["/bin/sh", str(script), "--version"], str(empty), work)
+                proc = run_with_path(
+                    ["/bin/sh", str(script), "--version"], str(empty), work, as_given=True
+                )
                 out = proc.stdout + proc.stderr
                 self.assertEqual(proc.returncode, 2, out)
                 self.assertIn("Python 3.11", out)
@@ -321,14 +327,14 @@ class BundledCliAC02Test(unittest.TestCase):
         newer = work / "newer"
         newer.mkdir()
         (newer / "python3.11").symlink_to(sys.executable)
-        proc = run_with_path([str(PLUGIN_BIN), "--version"], f"{old}:{newer}", work)
+        proc = run_with_path([str(PLUGIN_BIN), "--version"], f"{old}:{newer}", work, as_given=True)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertEqual(proc.stdout.strip(), f"specone {__version__}")
         tool = work / "tool"
         tool.mkdir()
         (tool / "specone").write_text("#!/bin/sh\necho from-uv-tool\n", encoding="utf-8")
         (tool / "specone").chmod(0o755)
-        proc = run_with_path([str(PLUGIN_BIN), "--version"], f"{old}:{tool}", work)
+        proc = run_with_path([str(PLUGIN_BIN), "--version"], f"{old}:{tool}", work, as_given=True)
         self.assertEqual(proc.stdout.strip(), "from-uv-tool", proc.stderr)
 
     @POSIX_ONLY
@@ -349,7 +355,7 @@ class BundledCliAC02Test(unittest.TestCase):
             [sys.executable, str(ROOT_LAUNCHER)],
         ):
             with self.subTest(argv=argv):
-                proc = run_with_path([*argv, "--version"], path, work)
+                proc = run_with_path([*argv, "--version"], path, work, as_given=True)
                 self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
                 self.assertEqual(proc.stdout.strip(), f"specone {__version__}")
 

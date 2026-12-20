@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "id": "FIX-BATCH-THREE",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-20T08:56:53Z",
+    "hash": "0df8ee53ddd00c5ff111b855d25dd3b7b9368f52b56e24a21c4e2c8b4f5da550",
+    "ac_hashes": {
+      "FIX-BATCH-THREE-AC01": "48652141277e4600fd97e4e1e7118a382293f0ca9159378b62ec87433c698d33",
+      "FIX-BATCH-THREE-AC02": "d7a49ee3051b58dd790f0eb81d7da918005b3a92dadb972495a3ee8e9315dec4",
+      "FIX-BATCH-THREE-AC03": "3835223f5eebf9cb1425a3630de44d865ed4e88db147ac967539c71490f9e6df",
+      "FIX-BATCH-THREE-AC04": "fe74a3b69266252088d8135cb201b329e40e26c0205145c5a656673128d71435",
+      "FIX-BATCH-THREE-AC05": "c46cd4e8303e198fe36754f2baa0c0d7e74cf4aa463308591439d175dbccee70",
+      "FIX-BATCH-THREE-AC06": "4e2280cb9f5a2b59c76b58732624d43d08845999d474ee412f2725db9b088208",
+      "FIX-BATCH-THREE-AC07": "0c942335e7e659c896625a970d0bb558d6d7a7299e72b1f251e4afc15b4cce88",
+      "FIX-BATCH-THREE-AC08": "2c2fcf7ab683faa5c3e168ddff5c951b2cf6f144622e17c078bc125030d4daf9",
+      "FIX-BATCH-THREE-AC09": "66fc3e700e61397e10884c844cc3c863654f662e49a138646622c972def915a5",
+      "FIX-BATCH-THREE-AC10": "863cbf1a386a5e5182aa37949d40bb79f5cb448af12219a3e84ca72fe8769507"
+    },
+    "test_hash": "f4bb38d95be0d05c99622162b56b90728694eab1e6fd02ceb8f98dd26ede0255",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "62cd720ab37cc14b8b237ccff4bb124cdb23c13fbc4ab73b3d3d6274f8bfea71"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f4f78e590faaeb2391129e115e10cf699d5ea20e",
+      "dirty": true,
+      "duration_s": 194.194,
+      "started_at": "2026-12-20T09:07:53Z",
+      "output_tail": "^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n : {'schema': 'specone.findings/1', 'ok': True, 'id': 'DEMO', 'file': 'specs/features/demo/review.sarif', 'errors': [], 'added': [], 'fixed': ['F1'], 'accepted': [], 'kept_open': [], 'findings': [{'id': 'F1', 'lens': 'security', 'severity': 'blocker', 'slug': 'bad-check', 'file': 'src/a.py', 'line': 1, 'ac': None, 'summary': 'The check is wrong.', 'evidence': 'x = 1', 'verified': False, 'cwe': None, 'fix': None, 'status': 'fixed', 'first_seen': '2026-12-20T09:09:07Z', 'fixed_at': '2026-12-20T09:09:08Z', 'fixed_by': {'lens': 'security', 'task': None, 'commit': '88eb3577173fbc7eb474a81580497bc96dae7ed0', 'at': '2026-12-20T09:09:08Z'}, 'waiver': None, 'acceptance': None, 'baseline': {'file_sha256': '9e26bf369911c45c243c684147b23fc9e1dcfcf257d299a1c632016a6fcd33f4'}}], 'open_blockers': []}\n\n======================================================================\nFAIL: test_FIX_BATCH_THREE_AC03_unreadable_at_report_stays_open (tests.test_fix_batch_three.UnreadableAC03Test.test_FIX_BATCH_THREE_AC03_unreadable_at_report_stays_open)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 306, in test_FIX_BATCH_THREE_AC03_unreadable_at_report_stays_open\n    self.assert_unknown(payload)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 99, in assert_unknown\n    self.assertEqual(self.status(payload)[\"status\"], \"open\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n : {'schema': 'specone.findings/1', 'ok': True, 'id': 'DEMO', 'file': 'specs/features/demo/review.sarif', 'errors': [], 'added': [], 'fixed': ['F1'], 'accepted': [], 'kept_open': [], 'findings': [{'id': 'F1', 'lens': 'security', 'severity': 'blocker', 'slug': 'bad-check', 'file': 'src/a.py', 'line': 1, 'ac': None, 'summary': 'The check is wrong.', 'evidence': 'x = 1', 'verified': False, 'cwe': None, 'fix': None, 'status': 'fixed', 'first_seen': '2026-12-20T09:09:08Z', 'fixed_at': '2026-12-20T09:09:08Z', 'fixed_by': {'lens': 'security', 'task': None, 'commit': '82b02692a45fd5e2becb5b6975ac844ce0513cf5', 'at': '2026-12-20T09:09:08Z'}, 'waiver': None, 'acceptance': None, 'baseline': {'file_sha256': None}}], 'open_blockers': []}\n\n----------------------------------------------------------------------\nRan 33 tests in 25.951s\n\nFAILED (failures=23, skipped=3)\n==== FAILED cli: tests.test_test_hygiene (exit 1) ====\n.....F..................\n======================================================================\nFAIL: test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file (tests.test_test_hygiene.NoMadeUpAcIdsTest.test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_hygiene.py\", line 282, in test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file\n    self.assertEqual(found, [], f\"test files name AC IDs no spec defines: {found}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['plugin/cli/tests/test_fix_batch_three.py[39 chars]pec'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'plugin/cli/tests/test_fix_batch_three.py:323: DEMO-AC01 is not defined by any spec'\n\n+ []\n- ['plugin/cli/tests/test_fix_batch_three.py:323: DEMO-AC01 is not defined by '\n-  'any spec'] : test files name AC IDs no spec defines: ['plugin/cli/tests/test_fix_batch_three.py:323: DEMO-AC01 is not defined by any spec']\n\n----------------------------------------------------------------------\nRan 24 tests in 4.185s\n\nFAILED (failures=1)\nFAILED: 2 of 119 modules failed (119 modules, 3605 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f4f78e590faaeb2391129e115e10cf699d5ea20e",
+      "dirty": true,
+      "duration_s": 194.423,
+      "started_at": "2026-12-20T09:11:49Z",
+      "output_tail": "s': [{'id': 'F1', 'lens': 'security', 'severity': 'blocker', 'slug': 'bad-check', 'file': 'src/a.py', 'line': 1, 'ac': None, 'summary': 'The check is wrong.', 'evidence': 'x = 1', 'verified': False, 'cwe': None, 'fix': None, 'status': 'fixed', 'first_seen': '2026-12-20T09:12:55Z', 'fixed_at': '2026-12-20T09:12:55Z', 'fixed_by': {'lens': 'security', 'task': None, 'commit': 'a64576bcfdb735cbc2b05ccacc6864af620636c9', 'at': '2026-12-20T09:12:55Z'}, 'waiver': None, 'acceptance': None, 'baseline': {'file_sha256': '9e26bf369911c45c243c684147b23fc9e1dcfcf257d299a1c632016a6fcd33f4'}}], 'open_blockers': []}\n\n======================================================================\nFAIL: test_FIX_BATCH_THREE_AC03_symlink_loop_stays_open (tests.test_fix_batch_three.UnreadableAC03Test.test_FIX_BATCH_THREE_AC03_symlink_loop_stays_open)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 277, in test_FIX_BATCH_THREE_AC03_symlink_loop_stays_open\n    self.assert_unknown(json.loads(out))\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 99, in assert_unknown\n    self.assertEqual(self.status(payload)[\"status\"], \"open\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n : {'schema': 'specone.findings/1', 'ok': True, 'id': 'DEMO', 'file': 'specs/features/demo/review.sarif', 'errors': [], 'added': [], 'fixed': ['F1'], 'accepted': [], 'kept_open': [], 'findings': [{'id': 'F1', 'lens': 'security', 'severity': 'blocker', 'slug': 'bad-check', 'file': 'src/a.py', 'line': 1, 'ac': None, 'summary': 'The check is wrong.', 'evidence': 'x = 1', 'verified': False, 'cwe': None, 'fix': None, 'status': 'fixed', 'first_seen': '2026-12-20T09:12:56Z', 'fixed_at': '2026-12-20T09:12:56Z', 'fixed_by': {'lens': 'security', 'task': None, 'commit': 'a64576bcfdb735cbc2b05ccacc6864af620636c9', 'at': '2026-12-20T09:12:56Z'}, 'waiver': None, 'acceptance': None, 'baseline': {'file_sha256': '9e26bf369911c45c243c684147b23fc9e1dcfcf257d299a1c632016a6fcd33f4'}}], 'open_blockers': []}\n\n======================================================================\nFAIL: test_FIX_BATCH_THREE_AC03_unreadable_at_report_stays_open (tests.test_fix_batch_three.UnreadableAC03Test.test_FIX_BATCH_THREE_AC03_unreadable_at_report_stays_open)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 306, in test_FIX_BATCH_THREE_AC03_unreadable_at_report_stays_open\n    self.assert_unknown(payload)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 99, in assert_unknown\n    self.assertEqual(self.status(payload)[\"status\"], \"open\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n : {'schema': 'specone.findings/1', 'ok': True, 'id': 'DEMO', 'file': 'specs/features/demo/review.sarif', 'errors': [], 'added': [], 'fixed': ['F1'], 'accepted': [], 'kept_open': [], 'findings': [{'id': 'F1', 'lens': 'security', 'severity': 'blocker', 'slug': 'bad-check', 'file': 'src/a.py', 'line': 1, 'ac': None, 'summary': 'The check is wrong.', 'evidence': 'x = 1', 'verified': False, 'cwe': None, 'fix': None, 'status': 'fixed', 'first_seen': '2026-12-20T09:12:57Z', 'fixed_at': '2026-12-20T09:12:57Z', 'fixed_by': {'lens': 'security', 'task': None, 'commit': 'bf30fabaa16c91f3e14843f3a9f8f5d0ef06b6de', 'at': '2026-12-20T09:12:57Z'}, 'waiver': None, 'acceptance': None, 'baseline': {'file_sha256': None}}], 'open_blockers': []}\n\n----------------------------------------------------------------------\nRan 33 tests in 22.420s\n\nFAILED (failures=23, skipped=3)\nFAILED: 1 of 119 modules failed (119 modules, 3605 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d9b590f5af8bb09458f38544c12c1feeb465e89a",
+      "dirty": false,
+      "duration_s": 157.986,
+      "started_at": "2026-12-20T09:33:39Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 119 modules, 3607 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ada725abfa0e38c01d6ed680637a082a5c5a77a9",
+      "dirty": true,
+      "duration_s": 158.995,
+      "started_at": "2026-12-20T09:43:18Z",
+      "output_tail": "own_files) (role='test')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 698, in test_FIX_BATCH_THREE_AC09_app_named_modules_keeps_own_files\n    self.assertTrue(own <= paths, f\"{key}: {sorted(paths)}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : knowledge: ['.specone/knowledge/apps/modules/modules/billing.md', '.specone/knowledge/common/conventions.md', '.specone/knowledge/common/stack.md']\n\n======================================================================\nFAIL: test_FIX_BATCH_THREE_AC09_app_named_modules_keeps_own_files (tests.test_fix_batch_three.ModulesAC09Test.test_FIX_BATCH_THREE_AC09_app_named_modules_keeps_own_files) (role='implement')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 698, in test_FIX_BATCH_THREE_AC09_app_named_modules_keeps_own_files\n    self.assertTrue(own <= paths, f\"{key}: {sorted(paths)}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : knowledge: ['.specone/knowledge/apps/modules/modules/billing.md', '.specone/knowledge/common/conventions.md', '.specone/knowledge/common/stack.md']\n\n======================================================================\nFAIL: test_FIX_BATCH_THREE_AC03_nul_in_stored_path_is_unreadable (tests.test_fix_batch_three.UnreadableAC03Test.test_FIX_BATCH_THREE_AC03_nul_in_stored_path_is_unreadable)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 324, in test_FIX_BATCH_THREE_AC03_nul_in_stored_path_is_unreadable\n    self.assertEqual(result, findings.UNREADABLE, \"a NUL byte in the path must be unreadable\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'ValueError' != 'unreadable'\n- ValueError\n+ unreadable\n : a NUL byte in the path must be unreadable\n\n======================================================================\nFAIL: test_FIX_BATCH_THREE_AC03_permission_error_stays_open (tests.test_fix_batch_three.UnreadableAC03Test.test_FIX_BATCH_THREE_AC03_permission_error_stays_open)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 313, in test_FIX_BATCH_THREE_AC03_permission_error_stays_open\n    self.assert_unknown(payload)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 100, in assert_unknown\n    self.assertEqual(self.status(payload)[\"status\"], \"open\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n : {'schema': 'specone.findings/1', 'ok': True, 'id': 'DEMO', 'file': 'specs/features/demo/review.sarif', 'errors': [], 'added': [], 'fixed': ['F1'], 'accepted': [], 'kept_open': [], 'findings': [{'id': 'F1', 'lens': 'security', 'severity': 'blocker', 'slug': 'bad-check', 'file': 'src/a.py', 'line': 1, 'ac': None, 'summary': 'The check is wrong.', 'evidence': 'x = 1', 'verified': False, 'cwe': None, 'fix': None, 'status': 'fixed', 'first_seen': '2026-12-20T09:44:06Z', 'fixed_at': '2026-12-20T09:44:07Z', 'fixed_by': {'lens': 'security', 'task': None, 'commit': '3f7912f65c8ae1f52ed86c1038a5ba09baa8c925', 'at': '2026-12-20T09:44:07Z'}, 'waiver': None, 'acceptance': None, 'baseline': {'file_sha256': '9e26bf369911c45c243c684147b23fc9e1dcfcf257d299a1c632016a6fcd33f4'}}], 'open_blockers': []}\n\n----------------------------------------------------------------------\nRan 39 tests in 15.318s\n\nFAILED (failures=6, skipped=4)\nFAILED: 1 of 119 modules failed (119 modules, 3612 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f761f356dddd5d1ffee5d9bf303a210fb73e3b39",
+      "dirty": false,
+      "duration_s": 142.836,
+      "started_at": "2026-12-20T09:49:38Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 119 modules, 3612 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "df6ef7abfa499db6a8d32d27a407092addf06f42",
+      "dirty": true,
+      "duration_s": 123.896,
+      "started_at": "2026-12-20T09:54:39Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_fix_batch_three (exit 1) ====\n..............ssss......F...............\n======================================================================\nFAIL: test_FIX_BATCH_THREE_AC09_review_role_unchanged_for_app_named_modules (tests.test_fix_batch_three.ModulesAC09Test.test_FIX_BATCH_THREE_AC09_review_role_unchanged_for_app_named_modules)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_three.py\", line 716, in test_FIX_BATCH_THREE_AC09_review_role_unchanged_for_app_named_modules\n    self.assertIn(f\"{app}/architecture.md\", paths)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '.specone/knowledge/apps/modules/architecture.md' not found in {'.specone/knowledge/common/stack.md', '.specone/knowledge/common/conventions.md', '.specone/knowledge/apps/modules/modules/billing.md', '.specone/knowledge/apps/modules/stack.md', '.specone/knowledge/apps/modules/conventions.md'}\n\n----------------------------------------------------------------------\nRan 40 tests in 13.963s\n\nFAILED (failures=1, skipped=4)\nFAILED: 1 of 119 modules failed (119 modules, 3613 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b0a281aafa2e607a80047c086a0803a0153e99ff",
+      "dirty": false,
+      "duration_s": 175.888,
+      "started_at": "2026-12-20T10:04:25Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 119 modules, 3613 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "049a4e2e1a36695f95aff0d8417cb35a9fa90966",
+      "dirty": false,
+      "duration_s": 239.39,
+      "started_at": "2026-12-20T10:20:49Z",
+      "output_tail": "   95%   118, 162, 168\nsrc/specone_review/run.py                     425     12    108      8    95%   187, 199, 487, 560->572, 629, 707->705, 996-1001, 1065, 1170\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   227      1     70      1    99%   158\n---------------------------------------------------------------------------------------\nTOTAL                                        4903    193   1302    108    95%\n\n15 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 7 warning(s) in 125 spec(s)\n",
+      "move_index": 7,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-20T08:51:48Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-20T08:55:49Z",
+      "by": "specone",
+      "note": "spec review applied; ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-20T08:56:53Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-20T09:00:19Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-20T09:00:19Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-20T10:20:41Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-20T10:20:41Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-20T10:25:30Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "049a4e2e1a36695f95aff0d8417cb35a9fa90966",
+    "at": "2026-12-20T10:20:40Z"
+  },
+  "knowledge": {
+    "at": "2026-12-20T10:25:02Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "Fixes to existing helpers; the new shared helpers (secrets.in_git_tree, context._blob_ids) are small internal helpers covered by existing patterns.",
+    "move_index": 7
+  }
+}

@@ -146,3 +146,8 @@ D0051, item 2).
 - 2026-12-07: Owner approved the ACs; AC05 refines D0051 item 2 ("changed since
   first seen") to "changed since the last report", so a reopened finding
   needs a new change to close again.
+- 2026-12-20: FIX-BATCH-THREE-AC01 applies the Constraints rule "a stored
+  path that leaves the project keeps a finding open" before AC06's "outside
+  git, or with no such commit, it is marked fixed"; FIX-BATCH-THREE-AC03:
+  a folder or other unreadable path is not "gone" (AC02), so the finding
+  stays open with `baseline unknown`.

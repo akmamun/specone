@@ -42,20 +42,36 @@ PY = shell_quote(sys.executable)
 
 
 def script_argv(argv: Sequence[str], cwd: Path | None = None) -> list[str]:
-    """Returns `argv`, run through Python on Windows when it starts a script.
+    """Returns `argv`, run through Python when it starts a script.
 
     specone's launchers are shell-and-Python files; Windows cannot run them
-    directly, so tests start them as `python <launcher>` there. A relative
-    program is looked up from `cwd`, the folder the command runs in.
+    directly, so tests start them as `python <launcher>` on every OS, the
+    same way everywhere (CLI-WINDOWS F4, FIX-BATCH-THREE Constraints). A
+    relative program is looked up from `cwd`, the folder the command runs in.
     """
-    if not WINDOWS or not argv:
+    if not argv:
         return list(argv)
     first = Path(argv[0])
     if cwd is not None and not first.is_absolute():
         first = Path(cwd) / first
-    if first.suffix == "" and first.is_file():
+    if first.suffix == "" and first.is_file() and runs_under_python(first):
         return [sys.executable, str(first), *argv[1:]]
     return list(argv)
+
+
+def runs_under_python(path: Path) -> bool:
+    """Tells whether a script file runs under Python.
+
+    True for a Python `#!` line, or a shell-and-Python launcher whose shell
+    part Python reads as a string (a line `''':'`). A program file (such as
+    `/bin/sh`) or a plain shell script is started as given.
+    """
+    with path.open("rb") as handle:
+        head = handle.read(4096)
+    if not head.startswith(b"#!"):
+        return False
+    lines = head.splitlines()
+    return b"python" in lines[0] or b"''':'" in lines
 
 
 def rmtree_force(path: Path) -> None:

@@ -17,8 +17,7 @@ REPO = Path(__file__).resolve().parents[3]
 SPECONE_EXE = os.environ.get("SPECONE_EXE") or str(REPO / "specone")
 """The specone launcher the contract tests run."""
 
-SPECONE_ARGV: list[str] = (
-    [sys.executable, SPECONE_EXE] if sys.platform == "win32" else [SPECONE_EXE]
-)
+SPECONE_ARGV: list[str] = [sys.executable, SPECONE_EXE]
 """The command that starts `SPECONE_EXE`: Windows cannot run the shell-and-Python
-launcher itself, so it runs through Python there (CLI-WINDOWS-AC03)."""
+launcher itself, so it runs through Python there (CLI-WINDOWS-AC03), and on
+every other OS too, the same way everywhere (CLI-WINDOWS F4)."""

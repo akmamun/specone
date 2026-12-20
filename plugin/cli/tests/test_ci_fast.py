@@ -54,7 +54,7 @@ def on_events(text: str) -> list[str]:
     return top_keys(text, "on")
 
 
-def test_step(block: list[str]) -> list[str]:
+def suite_step(block: list[str]) -> list[str]:
     """Returns the os-tests step that runs the test suites (CI-FAST-AC01)."""
     for step in steps(block):
         if any("unittest" in line or "par_tests.py" in line for line in step):
@@ -92,7 +92,7 @@ class CiFastOsTestsTest(TestCase):
 
     def test_CI_FAST_AC01_os_tests_runs_par_tests_for_both_suites(self) -> None:
         # CI-FAST-AC01: the test step runs scripts/par_tests.py for plugin/cli and review.
-        step = test_step(self.block)
+        step = suite_step(self.block)
         self.assertTrue(step, "os-tests has no test step")
         commands = run_lines(step)
         par = [line for line in commands if "scripts/par_tests.py" in line]
@@ -108,7 +108,7 @@ class CiFastOsTestsTest(TestCase):
 
     def test_CI_FAST_AC01_test_step_keeps_its_if(self) -> None:
         # CI-FAST-AC01: the step keeps `if: needs.changes.outputs.code != 'false'`.
-        step = test_step(self.block)
+        step = suite_step(self.block)
         self.assertTrue(step, "os-tests has no test step")
         self.assertEqual(step_if(step), STEP_IF)
         self.assertTrue(

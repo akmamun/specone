@@ -282,14 +282,19 @@ class ReviewFixesTest(CloseCase):
             self.assertEqual(payload["kept_open"], [{"id": "F1", "reason": "baseline unknown"}])
 
     def test_FINDINGS_CLOSE_AC06_older_outside_path_stays_open(self) -> None:
+        # FINDINGS-CLOSE-AC06 with the FIX-BATCH-THREE Constraints (F32): a first
+        # sighting before any commit would close the finding "as before", so
+        # only the rule "a stored path that leaves the project keeps a finding
+        # open" can keep it open here.
         with mock.patch.dict(os.environ, git_env(), clear=True):
             root = self.repo()
             (root.parent / "outside.py").write_text("z = 1\n", encoding="utf-8")
             self.add(root, [finding()])
             self.edit_finding(
-                root, baseline=None, file="../outside.py", first_seen="2099-01-01T00:00:00Z"
+                root, baseline=None, file="../outside.py", first_seen="2000-01-01T00:00:00Z"
             )
             payload = self.add(root, [])
+            self.assertEqual(self.status(payload)["status"], "open")
             self.assertEqual(payload["kept_open"], [{"id": "F1", "reason": "baseline unknown"}])
 
     def test_FINDINGS_CLOSE_AC06_older_unreadable_git_state_stays_open(self) -> None:
@@ -361,3 +366,16 @@ class ReviewFixesTest(CloseCase):
         self.edit_finding(plain, baseline=None)
         payload = self.add(plain, [])
         self.assertEqual(self.status(payload)["status"], "fixed")
+
+    def test_FINDINGS_CLOSE_AC06_ac_only_with_baseline_outside_git_stays_open(self) -> None:
+        # FINDINGS-CLOSE-AC06 with the FIX-BATCH-THREE Constraints (F33): outside
+        # git an AC-only finding that keeps its baseline has no feature state to
+        # compare, so an empty review of its lens keeps it open.
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            plain = self.project(config=CONFIG, extra={"src/a.py": "x = 1\n"})
+            item = finding(ac=AC1)
+            del item["file"], item["line"]
+            self.add(plain, [item])
+            payload = self.add(plain, [])
+            self.assertEqual(self.status(payload)["status"], "open")
+            self.assertEqual(payload["kept_open"], [{"id": "F1", "reason": "baseline unknown"}])
