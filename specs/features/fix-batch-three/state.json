@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "id": "FIX-BATCH-THREE",
+  "state": "approved",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-20T08:56:53Z",
+    "hash": "0df8ee53ddd00c5ff111b855d25dd3b7b9368f52b56e24a21c4e2c8b4f5da550",
+    "ac_hashes": {
+      "FIX-BATCH-THREE-AC01": "48652141277e4600fd97e4e1e7118a382293f0ca9159378b62ec87433c698d33",
+      "FIX-BATCH-THREE-AC02": "d7a49ee3051b58dd790f0eb81d7da918005b3a92dadb972495a3ee8e9315dec4",
+      "FIX-BATCH-THREE-AC03": "3835223f5eebf9cb1425a3630de44d865ed4e88db147ac967539c71490f9e6df",
+      "FIX-BATCH-THREE-AC04": "fe74a3b69266252088d8135cb201b329e40e26c0205145c5a656673128d71435",
+      "FIX-BATCH-THREE-AC05": "c46cd4e8303e198fe36754f2baa0c0d7e74cf4aa463308591439d175dbccee70",
+      "FIX-BATCH-THREE-AC06": "4e2280cb9f5a2b59c76b58732624d43d08845999d474ee412f2725db9b088208",
+      "FIX-BATCH-THREE-AC07": "0c942335e7e659c896625a970d0bb558d6d7a7299e72b1f251e4afc15b4cce88",
+      "FIX-BATCH-THREE-AC08": "2c2fcf7ab683faa5c3e168ddff5c951b2cf6f144622e17c078bc125030d4daf9",
+      "FIX-BATCH-THREE-AC09": "66fc3e700e61397e10884c844cc3c863654f662e49a138646622c972def915a5",
+      "FIX-BATCH-THREE-AC10": "863cbf1a386a5e5182aa37949d40bb79f5cb448af12219a3e84ca72fe8769507"
+    },
+    "test_hash": "f4bb38d95be0d05c99622162b56b90728694eab1e6fd02ceb8f98dd26ede0255",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "62cd720ab37cc14b8b237ccff4bb124cdb23c13fbc4ab73b3d3d6274f8bfea71"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-20T08:51:48Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-20T08:55:49Z",
+      "by": "specone",
+      "note": "spec review applied; ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-20T08:56:53Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

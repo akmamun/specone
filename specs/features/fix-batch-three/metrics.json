@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "FIX-BATCH-THREE",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "Approve FIX-BATCH-THREE (10 ACs for the real behavior findings, 16 no-behavior fixes in Constraints)?",
+      "step": null,
+      "at": "2026-12-20T08:55:49Z"
+    }
+  ],
+  "summary": null
+}
