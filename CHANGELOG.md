@@ -9,6 +9,25 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Fixed
+
+- `specone findings add` keeps an older finding open (`baseline unknown`)
+  when its code cannot be checked: a path outside the project, a failed or
+  timed-out git lookup, or a path that is a folder, a non-regular file,
+  unreadable, a symlink loop or holds a NUL byte. A repository with no
+  commit, no git program, or nothing at the path still closes it.
+- The AC hash reads code fences the way the spec parser does, and the
+  heading pattern no longer slows down on long lines.
+- Secret-copy detection hashes rename candidates one by one when the batch
+  fails, so a copied secret is still kept out of the review diff.
+- A NUL byte in a git argument (such as the approval time) no longer ends in
+  an internal error.
+- Stack drift ignores dependencies named `package-manager` or `python`.
+- `specone context --role plan|test|implement` keeps only the app's own
+  `modules/` notes; review and the plain output are unchanged.
+- On Windows the launcher never starts a `specone.bat` or `specone.cmd`; it
+  uses `specone.exe`, then `python -m specone`.
+
 ## [0.28.0] - 2026-12-20
 
 ### Added
