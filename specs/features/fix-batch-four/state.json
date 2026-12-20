@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH-FOUR",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -240,11 +240,28 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-20T16:39:03Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "525e8e8a2e0a9a3ecb98d61cb6b7e61c096a53d8",
   "last_review": {
     "commit": "dd9aa38223bfd61ac2ce50855773f4e47f089221",
     "at": "2026-12-20T16:18:19Z"
+  },
+  "knowledge": {
+    "at": "2026-12-20T16:39:02Z",
+    "by": "specone",
+    "summary": "guard command word (guard.py:443); claim follows branch (claims.py:113); run classification (workflow.py:1881)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 9
   }
 }
