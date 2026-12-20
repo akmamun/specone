@@ -1,5 +1,7 @@
 # Spec approval through a GitHub pull request
 
+**Closed 2026-12-20 (proposals audit): shipped in another form. The GitHub review is the source of the approval through `specone approve --pr` (APPROVE-PR, v0.18.0), after `specone approval import` (SPEC-PR-SYNC); local approval stays; HUMAN-ONLY applies. specone does not open the spec pull request itself.**
+
 **Status: proposed 2026-12-09 (owner: "yes write the proposal").** Decide at
 the next checkpoint (D0034).
 

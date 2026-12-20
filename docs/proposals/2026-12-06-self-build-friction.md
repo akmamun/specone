@@ -2,6 +2,8 @@
 
 **Triage 2026-12-12 (v0.21.0 plan in `docs/PROGRESS.md`):** Items 1 (16 skill specs on `app: cli`) and 2 (STALE-MAIN, v0.19) are done; items 3 (PROOF-SCOPE) and 4 (SKILL-WORDING) go into v0.21.0.
 
+**Closed 2026-12-20 (proposals audit). Item 1 done another way (skill specs set to `app: cli`, 2026-12-12); item 2 shipped (STALE-MAIN, v0.19.0); item 3 shipped (PROOF-SCOPE, v0.21.0); item 4 shipped (SKILL-WORDING, v0.21.0).**
+
 **Status: proposed 2026-12-06.** Source: the self-build proof
 (`docs/research/proof-skill-ticket-2026-12-06.md`). Already fixed without
 an AC change: lost task reviews (`fix/task-reviews-kept`, CLI-FINDINGS-AC05)

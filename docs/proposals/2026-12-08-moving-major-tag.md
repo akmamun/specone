@@ -1,5 +1,7 @@
 # A moving `v0` tag for the review Action
 
+**Rejected by the owner 2026-12-20: published tags never move, and the `release-tags` ruleset now refuses tag updates. Users pin a release tag or a commit SHA.**
+
 **Status: proposed 2026-12-08 (owner: "add the moving tag as a proposal").**
 Decide at the next checkpoint (D0034).
 
