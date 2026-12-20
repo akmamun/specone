@@ -158,6 +158,12 @@
       "value": "F13/F14: add two Constraints lines (PDM requested extras come from the app pyproject.toml; a Go graph over LOCK_TREE_MAX_EDGES counts as unavailable)?",
       "step": null,
       "at": "2026-12-19T13:41:43Z"
+    },
+    {
+      "kind": "question",
+      "value": "Approve AUDIT-TRANSITIVE-AC08 (one 30 s limit for the Go graph run, reap a killed go, count \\r lines)?",
+      "step": null,
+      "at": "2026-12-20T00:43:23Z"
     }
   ],
   "summary": {

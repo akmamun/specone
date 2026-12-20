@@ -97,6 +97,15 @@ last_reviewed: 2026-12-19
 - **Then** specone stops reading at that limit, ends the `go` process, and keeps no more than the limit in memory
 - **And** the app gets one `go_graph_unavailable` warning, its indirect modules keep `via: []`, and the Go modules checked are unchanged
 
+### AUDIT-TRANSITIVE-AC08: The Go graph run has one time limit and leaves no process behind
+
+- **Given** a Go app with a checked `// indirect` module whose `go mod graph` writes its output slowly, or does not exit after its output ends
+- **When** `specone audit --json` runs
+- **Then** reading the output and waiting for `go` to exit share one 30-second limit, so the audit waits for `go` at most 30 seconds in all
+- **And** a `go` process that specone ends is waited for after the kill, so no finished process is left behind
+- **And** a line that ends in `\r` counts toward the `LOCK_TREE_MAX_EDGES` line limit of AC07 as a line that ends in `\n` does
+- **And** when the limit is reached, the app gets one `go_graph_unavailable` warning and its indirect modules keep `via: []`
+
 ## Constraints and non-goals
 
 - Owner decisions 2026-12-19: npm `package-lock.json` v2/v3 and Python `uv.lock` / `poetry.lock` first; then (owner, 2026-12-19, extension for v0.28.0) `pnpm-lock.yaml`, `yarn.lock`, `pdm.lock` with parents, `Pipfile.lock` without parents, and Go parents from `go mod graph`. Only npm v1 locks and apps without a lockfile stay direct-only. The skill names the parent and the override; no registry lookups to compute a parent version.
