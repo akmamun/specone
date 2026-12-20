@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "id": "SMOKE-DOCS",
+  "state": "planned",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-20T12:09:01Z",
+    "hash": "8081d3cf17f1708bd8bfb5d0b6cb2c0fc20ebe523a4a88c5c59cd2437fc229ac",
+    "ac_hashes": {
+      "SMOKE-DOCS-AC01": "e4aa51f84231b69596bddb5da9b7037fe24109c05d1ba57d6ffb57f2597b91e7",
+      "SMOKE-DOCS-AC02": "35ae003f04be7c417f97059f693a893d27efc93209dabeee43eb8a8dd2cb31c1",
+      "SMOKE-DOCS-AC03": "da59adbc222cd996852b193ae5dd43aea97cc0e3d995cbcb25bcc3add53717ec",
+      "SMOKE-DOCS-AC04": "b54a0ccb7749f865779e92083b5584e7bba8601bf1b29732490c3bb63206f099"
+    },
+    "test_hash": "1a3177c5bbe1c74403eea9dfac9c3e049d1936e6c666c4e51534ef3bedfcb868",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "812e22fadf7b4108395c192c2237b886e3fbba911d10841e172eed86bd1173dd"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-20T12:04:36Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-20T12:06:05Z",
+      "by": "specone",
+      "note": "spec review applied; ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-20T12:09:01Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-20T12:10:20Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "branch_base": "065c31b13e2513315d29d0e160129d2a5a615512"
+}

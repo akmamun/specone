@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SMOKE-DOCS",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "Approve SMOKE-DOCS-AC01 to AC04?",
+      "step": null,
+      "at": "2026-12-20T12:06:08Z"
+    }
+  ],
+  "summary": null
+}
