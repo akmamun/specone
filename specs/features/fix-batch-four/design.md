@@ -77,14 +77,14 @@ None.
 
 ### Phase 1: failing tests (plugin/cli/tests/test_fix_batch_four.py)
 
-- [ ] 1.1 Write failing tests for the claim moving with `specone branch`, finish at done/cancelled from another folder or branch, `--dry-run`, other folder, no claim (covers: FIX-BATCH-FOUR-AC01; new pattern: new test file for this spec)
-- [ ] 1.2 Write failing tests for `metrics add` above 10^15 (exit 2, file byte-identical), exactly 10^15, and masked `--question`/`--spec-finding` text (covers: FIX-BATCH-FOUR-AC02; new pattern: new test file for this spec)
-- [ ] 1.3 Write failing tests for `map --fill` on a one-value `code` and `tests`, quoted value, trailing comment, block list (covers: FIX-BATCH-FOUR-AC03; new pattern: new test file for this spec)
-- [ ] 1.4 Write failing tests for the three no-tests outputs and for shell phrases with exit 0 or a summary line; 126, 127, 9009 (covers: FIX-BATCH-FOUR-AC04; new pattern: new test file for this spec)
-- [ ] 1.5 Write failing tests for `approve --pr` in `sub/`, with the root and `other/` refusals (covers: FIX-BATCH-FOUR-AC05; new pattern: new test file for this spec)
-- [ ] 1.6 Write failing tests for `specone branch` mid-build from a detached HEAD and another branch, `--dry-run`, and the merged case (covers: FIX-BATCH-FOUR-AC06; new pattern: new test file for this spec)
-- [ ] 1.7 Write failing tests for the `--force` examples of the AC, each wrapper (with option values), `python -m`, the raw-text path, unchanged `approve`/`findings`, and a timing test (covers: FIX-BATCH-FOUR-AC07; new pattern: new test file for this spec)
-- [ ] 1.8 Write failing tests for the done and verify skill texts, their portable copies and the `[models]` comment (covers: FIX-BATCH-FOUR-AC08; new pattern: new test file for this spec)
+- [x] 1.1 Write failing tests for the claim moving with `specone branch`, finish at done/cancelled from another folder or branch, `--dry-run`, other folder, no claim (covers: FIX-BATCH-FOUR-AC01; new pattern: new test file for this spec)
+- [x] 1.2 Write failing tests for `metrics add` above 10^15 (exit 2, file byte-identical), exactly 10^15, and masked `--question`/`--spec-finding` text (covers: FIX-BATCH-FOUR-AC02; new pattern: new test file for this spec)
+- [x] 1.3 Write failing tests for `map --fill` on a one-value `code` and `tests`, quoted value, trailing comment, block list (covers: FIX-BATCH-FOUR-AC03; new pattern: new test file for this spec)
+- [x] 1.4 Write failing tests for the three no-tests outputs and for shell phrases with exit 0 or a summary line; 126, 127, 9009 (covers: FIX-BATCH-FOUR-AC04; new pattern: new test file for this spec)
+- [x] 1.5 Write failing tests for `approve --pr` in `sub/`, with the root and `other/` refusals (covers: FIX-BATCH-FOUR-AC05; new pattern: new test file for this spec)
+- [x] 1.6 Write failing tests for `specone branch` mid-build from a detached HEAD and another branch, `--dry-run`, and the merged case (covers: FIX-BATCH-FOUR-AC06; new pattern: new test file for this spec)
+- [x] 1.7 Write failing tests for the `--force` examples of the AC, each wrapper (with option values), `python -m`, the raw-text path, unchanged `approve`/`findings`, and a timing test (covers: FIX-BATCH-FOUR-AC07; new pattern: new test file for this spec)
+- [x] 1.8 Write failing tests for the done and verify skill texts, their portable copies and the `[models]` comment (covers: FIX-BATCH-FOUR-AC08; new pattern: new test file for this spec)
 
 ### Phase 2: code
 
