@@ -1,7 +1,9 @@
 # Proposal: safer package updates in `/specone:security`
 
 - Date: 2026-12-14
-- Status: open (owner decides at a checkpoint; new behavior under the feature freeze)
+- Status: shipped in v0.28.0 (major-version flag and the CI recipe in
+  `docs/security.md`: AUDIT-MAJOR, #121; transitive dependencies:
+  AUDIT-TRANSITIVE, #127, #131)
 
 ## Today
 
