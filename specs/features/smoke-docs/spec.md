@@ -1,7 +1,7 @@
 ---
 id: SMOKE-DOCS
 title: Smoke job checks its output, repo link check and two docs sections
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: [.github/workflows/ci.yml, README.md, docs/guide.md, docs/research/review-product-research.md]
@@ -50,17 +50,18 @@ but not why a team would work spec-driven at all.
 
 ### SMOKE-DOCS-AC01: The smoke job checks the Action's outputs
 
-- **Given** the `review-smoke` job in `.github/workflows/ci.yml`, which
-  keeps the Action's `sarif` input at its default `true`
+- **Given** the `review-smoke` job in `.github/workflows/ci.yml`, which runs
+  the Action with `mode: analyze` (that mode writes the analyze artifact
+  `$RUNNER_TEMP/specone-review-artifact/artifact.json` and never a SARIF
+  file)
 - **When** a test reads the workflow file
 - **Then** the step that runs `./review` has an `id`, and a later step of
   the same job reads `findings-count`, `blockers-count` and `sarif-file`
   from that step's outputs through `env:` (never inside the script text)
 - **And** that later step exits non-zero, failing the job on both matrix
-  systems, unless `findings-count` and `blockers-count` are whole numbers
-  and `sarif-file` names an existing file (taken from the workspace when it
-  is relative) that parses as JSON with a non-empty `runs` list; an empty
-  output counts as a failure
+  systems, unless `findings-count` and `blockers-count` are whole numbers,
+  `sarif-file` is empty, and the analyze artifact under `RUNNER_TEMP`
+  exists and parses as a JSON object; an empty count counts as a failure
 - **And** it uses only the shell and the runner's Python: no new action and
   no new package
 
@@ -140,3 +141,6 @@ but not why a team would work spec-driven at all.
   missing and the one broken link; AC03 and AC04 split into checkable
   lines; Glossary.
 - 2026-12-20: Done (full lane); change note changes/2026-12-20-smoke-docs.md.
+- 2026-12-20: fix: AC01 checks the analyze artifact, not a SARIF file: the
+  smoke job's `mode: analyze` never writes SARIF (found in the first real
+  CI run of PR #143; owner chose this fix).

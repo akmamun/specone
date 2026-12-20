@@ -40,9 +40,11 @@ None.
 - [x] 1.1 Write failing tests in test_smoke_docs.py: the smoke job has a step `id`; a later step reads the three outputs through `env:` only, checks whole numbers, the SARIF file and `runs`, and exits non-zero (covers: SMOKE-DOCS-AC01; reuse: job_block, steps (plugin/cli/tests/test_ci_tool_check.py:17, :37))
 - [x] 1.2 Write failing tests for the link scanner: inline links and images, reference definitions, fences, inline code, titles, skipped targets, `#`/`?` stripping, failure when git fails or lists nothing, and the repo passes (covers: SMOKE-DOCS-AC02; reuse: git_env (plugin/cli/tests/git_support.py:23); new pattern: no Markdown link parser exists)
 - [x] 1.3 Write failing tests for the guide's `.specone/state/` text and the README heading order, the at-most-8-bullet count and the `#why-spec-driven` link (covers: SMOKE-DOCS-AC03, SMOKE-DOCS-AC04; reuse: REPO-relative read as in plugin/cli/tests/test_dist.py:659)
+- [x] 1.4 Fix: change the AC01 tests so the check passes with an empty `sarif-file` and a JSON-object analyze artifact under `RUNNER_TEMP`, and fails on a non-empty `sarif-file` or a missing, invalid or non-object artifact (covers: SMOKE-DOCS-AC01; reuse: the step runner in plugin/cli/tests/test_smoke_docs.py)
 
 ### Phase 2: changes
 
 - [x] 2.1 Add `id: review` and the output-check step to review-smoke in ci.yml; keep its trigger and `fail-on: never` (covers: SMOKE-DOCS-AC01; new pattern: first step-output check in CI)
 - [x] 2.2 Fix the broken reference link in docs/research/review-product-research.md (covers: SMOKE-DOCS-AC02; new pattern: a one-path text fix)
 - [x] 2.3 Add the `.specone/state/` entry to docs/guide.md, and the Why spec-driven section and anchor link to README.md (covers: SMOKE-DOCS-AC03, SMOKE-DOCS-AC04; new pattern: docs text only)
+- [ ] 2.4 Fix: the check step requires an empty `sarif-file` and the analyze artifact `$RUNNER_TEMP/specone-review-artifact/artifact.json` as a JSON object, in place of the SARIF file (covers: SMOKE-DOCS-AC01; reuse: the check step in .github/workflows/ci.yml)

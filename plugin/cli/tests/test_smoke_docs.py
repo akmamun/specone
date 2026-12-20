@@ -32,7 +32,7 @@ GUIDE = REPO / "docs" / "guide.md"
 README = REPO / "README.md"
 JOB = "review-smoke"
 OUTPUTS = ("findings-count", "blockers-count", "sarif-file")
-GOOD_SARIF = {"version": "2.1.0", "runs": [{"tool": {"driver": {"name": "specone"}}}]}
+GOOD_ARTIFACT = {"pr_number": 1, "head_sha": "0" * 40}
 
 
 # --- SMOKE-DOCS-AC01 helpers -------------------------------------------------
@@ -342,8 +342,11 @@ class SmokeCheckScriptTest(unittest.TestCase):
         wrapper = self.bin / "python3"
         wrapper.write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n', encoding="utf-8")
         wrapper.chmod(wrapper.stat().st_mode | stat.S_IXUSR)
-        self.sarif = self.workspace / "results.sarif"
-        self.sarif.write_text(json.dumps(GOOD_SARIF), encoding="utf-8")
+        # mode: analyze writes this artifact and never a SARIF file.
+        self.runner_temp = root / "runner-temp"
+        self.artifact = self.runner_temp / "specone-review-artifact" / "artifact.json"
+        self.artifact.parent.mkdir(parents=True)
+        self.artifact.write_text(json.dumps(GOOD_ARTIFACT), encoding="utf-8")
 
     def run_check(self, values: dict[str, str]) -> subprocess.CompletedProcess[str]:
         found = check_step()
@@ -359,6 +362,7 @@ class SmokeCheckScriptTest(unittest.TestCase):
         }
         env["PATH"] = f"{self.bin}{os.pathsep}{os.environ.get('PATH', '')}"
         env["GITHUB_WORKSPACE"] = str(self.workspace)
+        env["RUNNER_TEMP"] = str(self.runner_temp)
         for name, value in step_env(step).items():
             if "${{" not in value:
                 env[name] = value.strip("'\"")
@@ -378,20 +382,21 @@ class SmokeCheckScriptTest(unittest.TestCase):
         values = {
             "findings-count": "0",
             "blockers-count": "0",
-            "sarif-file": str(self.sarif),
+            "sarif-file": "",
         }
         values.update({k.replace("_", "-"): v for k, v in change.items()})
         return values
 
     def test_SMOKE_DOCS_AC01_check_passes_good_outputs(self) -> None:
-        # SMOKE-DOCS-AC01: whole-number counts and a SARIF file with runs pass.
+        # SMOKE-DOCS-AC01: whole-number counts, an empty sarif-file and the
+        # analyze artifact as a JSON object pass.
         result = self.run_check(self.good(findings_count="3", blockers_count="1"))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_SMOKE_DOCS_AC01_relative_sarif_resolves_from_workspace(self) -> None:
-        # SMOKE-DOCS-AC01: a relative sarif-file is taken from the workspace.
+    def test_SMOKE_DOCS_AC01_check_fails_when_sarif_file_is_set(self) -> None:
+        # SMOKE-DOCS-AC01: mode analyze never writes SARIF, so a sarif-file fails.
         result = self.run_check(self.good(sarif_file="results.sarif"))
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_SMOKE_DOCS_AC01_check_fails_on_bad_counts(self) -> None:
         # SMOKE-DOCS-AC01: a count that is not a whole number, or empty, fails.
@@ -406,24 +411,20 @@ class SmokeCheckScriptTest(unittest.TestCase):
             with self.subTest(label):
                 self.assertNotEqual(self.run_check(values).returncode, 0, label)
 
-    def test_SMOKE_DOCS_AC01_check_fails_on_bad_sarif(self) -> None:
-        # SMOKE-DOCS-AC01: an empty or missing path, invalid JSON, or no runs fails.
-        invalid = self.workspace / "invalid.sarif"
-        invalid.write_text("{not json", encoding="utf-8")
-        empty_runs = self.workspace / "empty.sarif"
-        empty_runs.write_text(json.dumps({"version": "2.1.0", "runs": []}), encoding="utf-8")
-        no_runs = self.workspace / "noruns.sarif"
-        no_runs.write_text(json.dumps({"version": "2.1.0"}), encoding="utf-8")
+    def test_SMOKE_DOCS_AC01_check_fails_on_bad_artifact(self) -> None:
+        # SMOKE-DOCS-AC01: a missing artifact, invalid JSON or a non-object fails.
         cases = {
-            "empty output": self.good(sarif_file=""),
-            "missing file": self.good(sarif_file=str(self.workspace / "nope.sarif")),
-            "invalid json": self.good(sarif_file=str(invalid)),
-            "empty runs": self.good(sarif_file=str(empty_runs)),
-            "no runs key": self.good(sarif_file=str(no_runs)),
+            "missing": None,
+            "invalid json": "{not json",
+            "a list": json.dumps([GOOD_ARTIFACT]),
         }
-        for label, values in cases.items():
+        for label, text in cases.items():
             with self.subTest(label):
-                self.assertNotEqual(self.run_check(values).returncode, 0, label)
+                if text is None:
+                    self.artifact.unlink(missing_ok=True)
+                else:
+                    self.artifact.write_text(text, encoding="utf-8")
+                self.assertNotEqual(self.run_check(self.good()).returncode, 0, label)
 
 
 class LinkCheckerTest(unittest.TestCase):
