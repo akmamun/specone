@@ -162,6 +162,12 @@ languages are not checked. `placeholder_text` (error) marks text left from the `
 Given/When/Then line that is only `...`, the sample requirement), so an
 unfilled spec cannot be approved.
 
+`multi_app_tests` (warning): a spec not in `done` or `cancelled` whose `app` lists
+two or more apps and that sets no spec-level `test`. The message names the
+first app, whose tests run, and the others, whose tests do not; when the first
+app has no `test`, it says no app's tests run. The exit code does not change
+(FIX-DEPS-INIT-AC06).
+
 `requirement_form` (warning): a requirement in `## Requirements` that does
 not read "When/While/If/Where <trigger>, the system shall <response>", with
 the line of the requirement's first line. The message quotes that line,

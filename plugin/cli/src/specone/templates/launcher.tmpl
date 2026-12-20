@@ -30,7 +30,8 @@ import sys
 MODE = {{MODE}}
 TARGET = {{TARGET}}
 # JSON writes a non-BMP character as a surrogate pair; join it (FIX-DEPS-INIT-AC03).
-TARGET = TARGET.encode("utf-16", "surrogatepass").decode("utf-16")
+if TARGET:
+    TARGET = TARGET.encode("utf-16", "surrogatepass").decode("utf-16")
 CLI = os.path.join("cli", "bin", "specone")
 
 

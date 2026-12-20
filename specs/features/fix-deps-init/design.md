@@ -31,6 +31,7 @@ Rejected: a new `Dependency` field (changes the stack JSON); `ensure_ascii=False
 | plugin/cli/src/specone/stack/detect.py | Stricter name and path rule | FIX-DEPS-INIT-AC05 |
 | plugin/cli/src/specone/validate.py | Check [[apps]] in run; multi_app_tests | FIX-DEPS-INIT-AC05, FIX-DEPS-INIT-AC06 |
 | docs/schemas/audit-1.schema.json | `not_checkable[].constraint` may be null | FIX-DEPS-INIT-AC02 |
+| docs/cli-json.md | `multi_app_tests` warning code | FIX-DEPS-INIT-AC06 |
 | plugin/cli/tests/test_init.py | CLI-INIT-AC03 ignore list gains `reports/` | FIX-DEPS-INIT-AC07 |
 | specs/features/audit-transitive/spec.md | History line | FIX-DEPS-INIT-AC02 |
 | specs/features/cli-init/spec.md | History line | FIX-DEPS-INIT-AC07 |
