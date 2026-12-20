@@ -29,8 +29,9 @@ read it only when you need the reason behind an old choice.
 - **Owner decision 2026-12-20 (second exception):** v0.28.0 was deleted and
   re-tagged again to include the AUDIT-TRANSITIVE F28/F31/F32/F33 fixes
   (#134, AC08: one 30-second limit for the Go graph run, a killed `go` is
-  reaped, lone-`\r` lines counted). Open: nit F34 (the bounded 1-second reap
-  wait can add 1 s past the limit). The never-delete rule still holds.
+  reaped, lone-`\r` lines counted) and F34/F36/F37 (#136: the wait after a
+  kill also ends inside that limit). No open findings. The never-delete
+  rule still holds.
 - **Phase:** the stable 0.x line.
 - **v0.28.0 contents:** CLI-TRACE-AC06 (#118: cancelled specs get no
   `untested_ac`; open minor F7 is settled by the spec change, the owner may
@@ -72,9 +73,7 @@ read it only when you need the reason behind an old choice.
   (#106), STEP-KNOWLEDGE (#107), CODEX-SPEC-WORKFLOW (docs only), and a docs-standards pass (see the
   CHANGELOG).
 - **v0.24.0 contents:** LEGACY-SPECS (#102).
-- **Follow-ups (not started, need the owner):** AUDIT-TRANSITIVE open
-  nit F34 (the bounded 1-second reap wait after killing `go` can add 1 s
-  past the 30-second limit when a kill does not take effect at once).
+- **Follow-ups:** none open for AUDIT-TRANSITIVE.
 - **Installs:** update the user and project-scope plugin installs, the
   `specone` on PATH and the pilot projects' skill copies to 0.28.0 after the
   release (owner approval per install).
