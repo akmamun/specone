@@ -3,7 +3,8 @@
 Adds `specone new` (AC01), `specone lane` (AC02) and `specone testrun` (AC04), and
 registers three state guards: the plan guard and the done guard (AC03) and the
 red-before-green guard (AC05). Also holds small helpers later modules reuse:
-`load_design`, `app_for`, `config_int`, `git` and `changed_acs`.
+`load_design`, `config_int`, `git` and `changed_acs` (`app_for` and `spec_test`
+live in project.py).
 """
 
 from __future__ import annotations

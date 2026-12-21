@@ -4,7 +4,7 @@ title: Dependency audit, init and validate fixes from the v0.30.0 audit
 status: draft
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/stack/python.py, plugin/cli/src/specone/stack/locks.py, plugin/cli/src/specone/stack/detect.py, plugin/cli/src/specone/stack/cmd.py, plugin/cli/src/specone/stack/apps.py, plugin/cli/src/specone/audit.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/templates/launcher.tmpl]
+code: [plugin/cli/src/specone/stack/python.py, plugin/cli/src/specone/stack/locks.py, plugin/cli/src/specone/stack/detect.py, plugin/cli/src/specone/stack/cmd.py, plugin/cli/src/specone/stack/apps.py, plugin/cli/src/specone/audit.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/templates/launcher.tmpl, plugin/cli/src/specone/stack/node.py, plugin/cli/src/specone/project.py, plugin/cli/src/specone/workflow.py]
 test: make -C ../.. test
 tests: [plugin/cli/tests/test_fix_deps_init.py]
 depends_on: [AUDIT-TRANSITIVE, CLI-AUDIT, CLI-INIT, CLI-VALIDATE, CLI-STACK]

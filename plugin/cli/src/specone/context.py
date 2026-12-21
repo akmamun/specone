@@ -20,7 +20,7 @@ from specone.command import Result, SpeconeError, Subparsers, UsageError, add_co
 from specone.findings import open_blockers
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.knowledge import is_patterns_file, matching_patterns
-from specone.project import Project, skill_ref
+from specone.project import Project, app_for, skill_ref
 from specone.secrets import (
     COMMIT_RE,
     git,
@@ -64,7 +64,6 @@ from specone.workflow import (
     Design,
     Task,
     app_check,
-    app_for,
     config_int,
     load_design,
     plan_missing_acs,
