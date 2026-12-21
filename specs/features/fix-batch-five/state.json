@@ -42,6 +42,38 @@
       "output_tail": "ect>/plugin/cli/tests/test_fix_batch_five.py\", line 128, in test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain\n    self.assertTrue(refused, f\"not refused: {command}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: not refused: specone.exe approve A\n\n======================================================================\nFAIL: test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain (tests.test_fix_batch_five.WindowsNamesAC02Test.test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain) (command='SPECONE approve A')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_five.py\", line 128, in test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain\n    self.assertTrue(refused, f\"not refused: {command}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: not refused: SPECONE approve A\n\n======================================================================\nFAIL: test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain (tests.test_fix_batch_five.WindowsNamesAC02Test.test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain) (command=\"'.specone\\\\bin\\\\SPECONE.CMD' findings waive A F1 --reason -\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_five.py\", line 128, in test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain\n    self.assertTrue(refused, f\"not refused: {command}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: not refused: '.specone\\bin\\SPECONE.CMD' findings waive A F1 --reason -\n\n======================================================================\nFAIL: test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain (tests.test_fix_batch_five.WindowsNamesAC02Test.test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain) (command='specone.cmd state set A done --force')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_five.py\", line 128, in test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain\n    self.assertTrue(refused, f\"not refused: {command}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: not refused: specone.cmd state set A done --force\n\n======================================================================\nFAIL: test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain (tests.test_fix_batch_five.WindowsNamesAC02Test.test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain) (command='specone.bat approve A')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_five.py\", line 128, in test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain\n    self.assertTrue(refused, f\"not refused: {command}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: not refused: specone.bat approve A\n\n======================================================================\nFAIL: test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain (tests.test_fix_batch_five.WindowsNamesAC02Test.test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain) (command='tools/Specone.Py approve A')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_five.py\", line 128, in test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain\n    self.assertTrue(refused, f\"not refused: {command}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: not refused: tools/Specone.Py approve A\n\n----------------------------------------------------------------------\nRan 11 tests in 6.652s\n\nFAILED (failures=34)\nFAILED: 1 of 129 modules failed (129 modules, 3864 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "8c796fda6a9c4cd7d7a952a4f2f73e39f47fb0dd",
+      "dirty": false,
+      "duration_s": 150.617,
+      "started_at": "2026-12-21T12:47:20Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_skill_build (exit 1) ====\n...F............................\n======================================================================\nFAIL: test_SKILL_BUILD_AC02_draft_and_done_change_nothing (tests.test_skill_build.CliAC02Test.test_SKILL_BUILD_AC02_draft_and_done_change_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_build.py\", line 510, in test_SKILL_BUILD_AC02_draft_and_done_change_nothing\n    self.assertIn(\"(`done`, `cancelled`)\", normalize(finish))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '(`done`, `cancelled`)' not found in 'Run `specone next --json`. End with exactly one next step: its reason and its command. Offer to run it. Never make up a different step. For an existing spec run `specone next <ID> --json` instead. Use global next for an unknown ID or no `command` (`done`). For a `cancelled` spec, `specone next <ID>` gives `/specone:spec <idea>`: start a new spec. When its `action` is `developer review`, the command is the one the developer runs to approve: show it that way and never offer to run it yourself. When the spec reached `done` in this run, end instead with the done step\\'s line: \"Branch `<branch>` is ready (the spec\\'s branch, such as `feat/<id-lower>`): push it and open a PR with `specs/features/<id-lower>/pr.md` as the description.\" Offer nothing else. Every run ends here, also when the user stops before approval.'\n\n----------------------------------------------------------------------\nRan 32 tests in 16.118s\n\nFAILED (failures=1)\nFAILED: 1 of 129 modules failed (129 modules, 3864 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1c503f7f7d688b086b3b90b7a9bda4d46694ff9a",
+      "dirty": false,
+      "duration_s": 251.378,
+      "started_at": "2026-12-21T12:50:24Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 129 modules, 3864 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
