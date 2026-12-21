@@ -107,7 +107,7 @@ jobs:
             git branch dist origin/dist
           fi
           make dist PY=python
-      - name: Push the dist branch and its slim tag
+      - name: Push the dist branch
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.sha }}
