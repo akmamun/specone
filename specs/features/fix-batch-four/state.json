@@ -173,6 +173,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_fix_batch_four (exit 1) ====\n...............................F......\n======================================================================\nFAIL: test_FIX_BATCH_FOUR_AC04_summary_lines_with_crlf (tests.test_fix_batch_four.RunKindAC04Test.test_FIX_BATCH_FOUR_AC04_summary_lines_with_crlf) (runner='pytest')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_four.py\", line 417, in test_FIX_BATCH_FOUR_AC04_summary_lines_with_crlf\n    self.assertFalse(not_started(1, output))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 38 tests in 32.802s\n\nFAILED (failures=1)\nFAILED: 1 of 122 modules failed (122 modules, 3702 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 15,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "50ef67cfeb40ead0971bfcf3d93a459f0aa7d178",
+      "dirty": false,
+      "duration_s": 204.39,
+      "started_at": "2026-12-21T00:28:39Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 122 modules, 3702 tests, 10 workers\n",
+      "move_index": 15,
+      "collection_error": false
     }
   ],
   "history": [
