@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "id": "COMMAND-CONSISTENCY",
+  "state": "approved",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-21T20:49:09Z",
+    "hash": "339a8f59f8b7780c65ae90611a611146c348371f26e4b88e06de671912d53904",
+    "ac_hashes": {
+      "COMMAND-CONSISTENCY-AC01": "be51a51c61891bd6b843ebccfb932a3ecc98d9463d8d02fc6ae2b5aaf2664e20",
+      "COMMAND-CONSISTENCY-AC02": "8d8e1cec5c02a3ef562eb8b996405f949d7f31197e587711dcccb1a2a443d088",
+      "COMMAND-CONSISTENCY-AC03": "feeec480f71f94d44265c04b9bd2f8d00c6aa9c7ea335d4739b6dff172ef4031",
+      "COMMAND-CONSISTENCY-AC04": "b8078801e26553024e6e9797181423b5cf4d303c7086f90c6d0cfbc46a81cc57",
+      "COMMAND-CONSISTENCY-AC05": "de6ad2b8e707409957a9a7942b726f193076a5a6af2de480dcbdf795b6d216a2"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-21T20:36:26Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-21T20:36:28Z",
+      "by": "specone",
+      "note": "draft ready",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-21T20:49:09Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

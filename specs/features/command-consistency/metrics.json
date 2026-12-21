@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "COMMAND-CONSISTENCY",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "Adopt command; no-config error wording; tool form chosen by CLI or by each skill; split CI/test dedup into its own spec?",
+      "step": null,
+      "at": "2026-12-21T20:39:40Z"
+    }
+  ],
+  "summary": null
+}
