@@ -220,6 +220,18 @@ PY_CASES: dict[str, tuple[dict[str, str], set[str]]] = {
 }
 
 
+def error_schema(out: str, err: str) -> str | None:
+    """The `schema` of the JSON error payload on stdout or stderr."""
+    for text in (out, err):
+        try:
+            data = json.loads(text)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(data, dict):
+            return data.get("schema")
+    return None
+
+
 class PrivateCase(Case):
     """Shared checks for private rows."""
 
@@ -324,6 +336,7 @@ class ProxyAC03Test(PrivateCase):
                 code, out, err = self.cli(self.project(files), "--json", fake=fake)
                 self.assertEqual(code, 1, "bad value not refused")
                 self.assertTrue("[audit] public_registries" in out + err, "key not named")
+                self.assertEqual(error_schema(out, err), "specone.error/1", "not an error payload")
                 self.assertEqual(fake.batch_calls(), [], "OSV called")
 
 
@@ -390,6 +403,7 @@ class GoAC04Test(GoAuditTestCase, Case):
     def test_PRIVATE_REGISTRY_AC04_malformed_pattern_refused(self) -> None:
         code, _payload, fake, text = self.run_audit("github.com/[acme")
         self.assertEqual(code, 1, "malformed GOPRIVATE not refused")
+        self.assertTrue('"specone.error/1"' in text, "not an error payload")
         self.assertTrue("GOPRIVATE" in text, "GOPRIVATE not named")
         self.assertEqual(fake.batch_calls(), [], "OSV called")
 
@@ -415,6 +429,11 @@ class DocsAC05Test(Case):
             "pdm.lock",
             "requirements.txt",
             "go env -w",
+            "registry.yarnpkg.com",
+            "files.pythonhosted.org",
+            "no lockfile",
+            "dependencies of a private package",
+            "no `resolved`",
         ):
             with self.subTest(words=words):
                 self.assertTrue(words in text, f"{words!r} missing")
@@ -429,3 +448,151 @@ class DocsAC05Test(Case):
         trouble = flat("docs/troubleshooting.md")
         self.assertTrue("private registry" in trouble, "no troubleshooting section")
         self.assertTrue("[audit] public_registries" in trouble, "no fix named")
+
+
+ALIAS_PACKAGE = json.dumps({"name": "web", "dependencies": {"billing": "npm:@acme/billing@^1.0.0"}})
+ALIAS_LOCK = json.dumps(
+    {
+        "name": "web",
+        "lockfileVersion": 3,
+        "packages": {
+            "": {"name": "web", "dependencies": {"billing": "npm:@acme/billing@^1.0.0"}},
+            "node_modules/billing": {
+                "name": "@acme/billing",
+                "version": "1.0.0",
+                "resolved": BILLING_URL,
+            },
+        },
+    }
+)
+MIXED_PACKAGE = json.dumps({"name": "web", "dependencies": {"lodash": "^4.17.20", "ms": "^2.1.3"}})
+MIXED_LOCK = json.dumps(
+    {
+        "name": "web",
+        "lockfileVersion": 3,
+        "packages": {
+            "": {"name": "web", "dependencies": {"lodash": "^4.17.20", "ms": "^2.1.3"}},
+            "node_modules/lodash": {
+                "version": "4.17.20",
+                "resolved": "https://registry.npmjs.org/lodash/-/lodash-4.17.20.tgz",
+                "dependencies": {"ms": "2.0.0", "@acme/inner": "^1.0.0"},
+            },
+            "node_modules/lodash/node_modules/ms": {
+                "version": "2.0.0",
+                "resolved": f"https://{PRIVATE_HOST}/ms/-/ms-2.0.0.tgz",
+            },
+            "node_modules/@acme/inner": {
+                "version": "1.0.0",
+                "resolved": f"https://{PRIVATE_HOST}/@acme/inner/-/inner-1.0.0.tgz",
+            },
+            "node_modules/ms": {
+                "version": "2.1.3",
+                "resolved": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz",
+            },
+        },
+    }
+)
+PIPFILE_FALLBACK = (
+    f'[[source]]\nurl = "https://{PRIVATE_PY}/simple"\nverify_ssl = true\nname = "acme"\n\n'
+    '[packages]\nrequests = {version = "*", index = "pypi"}\nacme-billing = "*"\nacme-x = "*"\n'
+)
+PIPFILE_FALLBACK_LOCK = json.dumps(
+    {
+        "_meta": {
+            "hash": {"sha256": "0000"},
+            "pipfile-spec": 6,
+            "requires": {},
+            "sources": [
+                {"name": "acme", "url": f"https://{PRIVATE_PY}/simple", "verify_ssl": True},
+                {"name": "pypi", "url": "https://pypi.org/simple", "verify_ssl": True},
+            ],
+        },
+        "default": {
+            "requests": {"hashes": ["sha256:aaaa"], "index": "pypi", "version": "==2.31.0"},
+            "acme-billing": {"hashes": ["sha256:bbbb"], "version": "==1.0.0"},
+            "acme-x": {"hashes": ["sha256:cccc"], "index": "nowhere", "version": "==1.0.0"},
+        },
+        "develop": {},
+    }
+)
+
+
+class ReviewFixesTest(PrivateCase):
+    """Review fixes for PRIVATE-REGISTRY (F5, F8, F9, F11, F13)."""
+
+    def names_sent(self, files: dict[str, str]) -> tuple[set[tuple[str, str]], dict[str, Any]]:
+        fake = FakeOsv()
+        code, payload = self.audit_json(self.project(files), fake)
+        self.assertEqual(code, 0, "audit failed")
+        return {(name, version) for _eco, name, version in sent(fake)}, payload
+
+    def test_PRIVATE_REGISTRY_AC01_alias_from_private_host_not_sent(self) -> None:
+        pairs, payload = self.names_sent(
+            {"web/package.json": ALIAS_PACKAGE, "web/package-lock.json": ALIAS_LOCK}
+        )
+        names = {name for name, _v in pairs}
+        self.assertFalse({"billing", "@acme/billing"} & names, "aliased private package sent")
+        self.assertEqual(set(self.private_rows(payload)), {"billing"}, "private rows")
+
+    def test_PRIVATE_REGISTRY_AC01_each_version_judged_alone(self) -> None:
+        pairs, payload = self.names_sent(
+            {"web/package.json": MIXED_PACKAGE, "web/package-lock.json": MIXED_LOCK}
+        )
+        self.assertTrue({("lodash", "4.17.20"), ("ms", "2.1.3")} <= pairs, "public not sent")
+        self.assertFalse(("ms", "2.0.0") in pairs, "private version sent")
+        self.assertFalse("@acme/inner" in {n for n, _v in pairs}, "private transitive sent")
+        self.assertEqual(self.private_rows(payload), {}, "transitive private got a row")
+
+    def test_PRIVATE_REGISTRY_AC01_backslash_url_is_private(self) -> None:
+        url = f"https://{PRIVATE_HOST}\\@registry.npmjs.org/@acme/billing/-/billing-1.0.0.tgz"
+        files = {"web/package.json": NPM_PACKAGE, "web/package-lock.json": npm_lock_v3(url)}
+        pairs, _payload = self.names_sent(files)
+        self.assertFalse("@acme/billing" in {n for n, _v in pairs}, "backslash URL sent")
+
+    def test_PRIVATE_REGISTRY_AC01_deep_v1_tree(self) -> None:
+        from specone.stack import locks
+
+        deps: dict[str, Any] = {"deep": {"version": "1.0.0", "resolved": BILLING_URL}}
+        top = deps
+        for depth in range(5000):
+            deps = {f"p{depth}": {"version": "1.0.0", "dependencies": deps}}
+        found: set[tuple[str, str]] = set()
+        locks._npm_v1_private(deps, locks.PUBLIC_HOSTS, found)
+        self.assertEqual(found, {("deep", "1.0.0")}, "deep private entry missed")
+        self.assertTrue(top, "fixture")
+
+    def test_PRIVATE_REGISTRY_AC02_pipfile_first_source_and_unknown_index(self) -> None:
+        pairs, payload = self.names_sent(
+            {"api/Pipfile": PIPFILE_FALLBACK, "api/Pipfile.lock": PIPFILE_FALLBACK_LOCK}
+        )
+        names = {name for name, _v in pairs}
+        self.assertTrue("requests" in names, "public package not sent")
+        self.assertFalse({"acme-billing", "acme-x"} & names, "private package sent")
+        self.assertEqual(set(self.private_rows(payload)), {"acme-billing", "acme-x"}, "rows")
+
+    def test_PRIVATE_REGISTRY_AC03_empty_list_and_no_table(self) -> None:
+        for config in ("[audit]\npublic_registries = []\n", 'audit = ["npm.acme.example"]\n'):
+            with self.subTest(config=config):
+                files = {**NPM_CASES["package-lock v3"], ".specone/config.toml": config}
+                pairs, _payload = self.names_sent(files)
+                self.assertFalse("@acme/billing" in {n for n, _v in pairs}, "private sent")
+
+
+class GoReviewFixesTest(GoAC04Test):
+    """Review fixes for GOPRIVATE (F3, F12)."""
+
+    def test_PRIVATE_REGISTRY_AC04_trailing_slash_ignored(self) -> None:
+        code, _payload, fake, _all = self.run_audit("github.com/acme/")
+        self.assertEqual(code, 0, "audit failed")
+        names = {name for _eco, name, _v in sent(fake)}
+        self.assertFalse("github.com/acme/billing" in names, "GOPRIVATE module sent")
+
+    def test_PRIVATE_REGISTRY_AC04_path_match_rules(self) -> None:
+        for pattern, refused in (("github.com/[-a]cme", True), ("github.com/[a-]", True)):
+            with self.subTest(pattern=pattern):
+                code, _payload, _fake, _all = self.run_audit(pattern)
+                self.assertEqual(code, 1 if refused else 0, "path.Match rules not followed")
+        code, _payload, fake, _all = self.run_audit("github.com/[z-a]x,github.com/[^x]cme")
+        self.assertEqual(code, 0, "valid pattern refused")
+        names = {name for _eco, name, _v in sent(fake)}
+        self.assertFalse("github.com/acme/billing" in names, "negated class did not match")
