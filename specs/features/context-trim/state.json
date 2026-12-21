@@ -74,6 +74,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_context_trim (exit 1) ====\n......................F...\n======================================================================\nFAIL: test_CONTEXT_TRIM_AC02_conftest_names_count_without_test_file (tests.test_context_trim.TaskFixturesTest.test_CONTEXT_TRIM_AC02_conftest_names_count_without_test_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_context_trim.py\", line 356, in test_CONTEXT_TRIM_AC02_conftest_names_count_without_test_file\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        paths & FIXTURES,\n        ^^^^^^^^^^^^^^^^^\n    ...<4 lines>...\n        },\n        ^^\n    )\n    ^\nAssertionError: Items in the second set but not the first:\n'tests/data/only_conftest.csv'\n'tests/data/helper_named.txt'\n\n----------------------------------------------------------------------\nRan 26 tests in 16.209s\n\nFAILED (failures=1)\nFAILED: 1 of 123 modules failed (123 modules, 3728 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a8a7cfec12cc2b4521aec159229ae6e1f8d8019d",
+      "dirty": false,
+      "duration_s": 437.955,
+      "started_at": "2026-12-21T01:23:03Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 123 modules, 3728 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
