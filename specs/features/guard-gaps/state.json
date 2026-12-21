@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-GAPS",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -153,10 +153,28 @@
       "note": "review fixes F1 F2 F3",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-21T10:10:42Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-21T10:11:32Z",
+      "by": "specone",
+      "note": "review: F2 minor open",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "e186c0d37462cdb82a4f86ea8e7dfa21c31d7555",
-    "at": "2026-12-21T10:02:10Z"
+    "commit": "34473874a299a3700c89ff6842dc160bc6b8d93c",
+    "at": "2026-12-21T10:11:31Z"
   }
 }
