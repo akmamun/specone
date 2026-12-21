@@ -400,7 +400,9 @@ class CiWorkflowTest(TestCase):
         )
 
     def test_CI_HYGIENE_AC02_check_and_mass_do_not_read_changes(self) -> None:
-        for job in ("check", "mass"):
+        # CI-DEDUP-AC02 amends this AC: mass now needs changes (test_ci_dedup.py);
+        # check still does not read it.
+        for job in ("check",):
             with self.subTest(job=job):
                 block = job_block(self.text, job)
                 self.assertTrue(block, f"no {job} job in ci.yml")
