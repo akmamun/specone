@@ -810,3 +810,303 @@ class ReportsIgnoredAC07Test(Case):
         self.assertEqual(code, 0, "second init exit code")
         self.assertEqual((root / GITIGNORE).read_text(encoding="utf-8"), full, "file changed")
         self.assertNotIn(GITIGNORE, payload.get("updated", []), "listed as updated")
+
+
+# --- review fixes ----------------------------------------------------------------
+
+PIN_PACKAGE = '{"name": "web", "dependencies": {"lodash": "^4.17.20", "my-lib": "1.0.0"}}\n'
+PIN_PRIVATE = ("acme", "abc123", "1.0.0", "libs")
+LODASH_LOCK = {
+    "version": "4.17.20",
+    "resolved": "https://registry.npmjs.org/lodash/-/lodash-4.17.20.tgz",
+}
+
+
+def npm_pin_lock(entry: dict[str, Any]) -> str:
+    """A package-lock.json whose `my-lib` entry is the given one."""
+    return json.dumps(
+        {
+            "name": "web",
+            "lockfileVersion": 3,
+            "packages": {
+                "": {
+                    "name": "web",
+                    "dependencies": {"lodash": "^4.17.20", "my-lib": "1.0.0"},
+                },
+                "node_modules/lodash": LODASH_LOCK,
+                "node_modules/my-lib": entry,
+                "libs/my-lib": {"name": "my-lib", "version": "1.0.0"},
+            },
+        }
+    )
+
+
+def pnpm_pin_lock(value: str) -> str:
+    """A pnpm-lock.yaml whose `my-lib` importer version is the given value."""
+    return f"""lockfileVersion: '9.0'
+
+importers:
+
+  .:
+    dependencies:
+      lodash:
+        specifier: ^4.17.20
+        version: 4.17.20
+      my-lib:
+        specifier: 1.0.0
+        version: {value}
+
+packages:
+
+  lodash@4.17.20:
+    resolution: {{integrity: sha512-AAAA}}
+
+snapshots:
+
+  lodash@4.17.20: {{}}
+"""
+
+
+def yarn_pin_lock(resolved: str) -> str:
+    """A yarn.lock whose `my-lib@1.0.0` entry resolves to the given place."""
+    return f"""# yarn lockfile v1
+
+
+lodash@^4.17.20:
+  version "4.17.20"
+  resolved "https://registry.yarnpkg.com/lodash/-/lodash-4.17.20.tgz#aaaa"
+  integrity sha512-AAAA
+
+my-lib@1.0.0:
+  version "1.0.0"
+  resolved "{resolved}"
+"""
+
+
+GIT_URL = "git+ssh://git@github.com/acme/my-lib.git#abc123"
+PIN_CASES: dict[str, dict[str, str]] = {
+    "package-lock link": {
+        "web/package-lock.json": npm_pin_lock({"resolved": "libs/my-lib", "link": True}),
+    },
+    "package-lock file": {
+        "web/package-lock.json": npm_pin_lock(
+            {"version": "1.0.0", "resolved": "file:../libs/my-lib"}
+        ),
+    },
+    "package-lock git": {
+        "web/package-lock.json": npm_pin_lock({"version": "1.0.0", "resolved": GIT_URL}),
+    },
+    "pnpm link": {"web/pnpm-lock.yaml": pnpm_pin_lock("link:../libs/my-lib")},
+    "pnpm file": {"web/pnpm-lock.yaml": pnpm_pin_lock("file:../libs/my-lib")},
+    "yarn file": {"web/yarn.lock": yarn_pin_lock("file:../libs/my-lib")},
+    "yarn git": {"web/yarn.lock": yarn_pin_lock(GIT_URL)},
+}
+
+
+def pin_files(case: str) -> dict[str, str | bytes]:
+    """The project files of one exact-pin case."""
+    return {"web/package.json": PIN_PACKAGE, **PIN_CASES[case]}
+
+
+UV_AGREE = """version = 1
+requires-python = ">=3.11"
+
+[[package]]
+name = "api"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [{ name = "top" }]
+
+[[package]]
+name = "top"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "nosrc" }, { name = "reg" }, { name = "gitdep" }, { name = "pathdep" }]
+
+[[package]]
+name = "nosrc"
+version = "2.0.0"
+
+[[package]]
+name = "reg"
+version = "3.0.0"
+source = { registry = "https://pypi.org/simple" }
+
+[[package]]
+name = "gitdep"
+version = "4.0.0"
+source = { git = "https://github.com/acme/gitdep?rev=abc123#abc123" }
+
+[[package]]
+name = "pathdep"
+version = "5.0.0"
+source = { path = "../pathdep" }
+"""
+
+PIPFILE_GIT = {
+    "api/Pipfile": (
+        '[[source]]\nurl = "https://pypi.org/simple"\nverify_ssl = true\nname = "pypi"\n\n'
+        '[packages]\nrequests = "*"\n'
+        'priv = {git = "https://github.com/acme/priv.git", ref = "abc123"}\n'
+    ),
+    "api/Pipfile.lock": json.dumps(
+        {
+            "_meta": {"hash": {"sha256": "0000"}, "pipfile-spec": 6, "requires": {}},
+            "default": {
+                "requests": {"hashes": ["sha256:aaaa"], "index": "pypi", "version": "==2.31.0"},
+                "priv": {"git": "https://github.com/acme/priv.git", "ref": "abc123"},
+            },
+            "develop": {},
+        }
+    ),
+}
+
+LAUNCHER_TMPL = CLI_DIR / "src" / "specone" / "templates" / "launcher.tmpl"
+
+
+class ReviewFixesTest(Case):
+    """Review findings F1 and F3-F6 of FIX-DEPS-INIT (AC02, AC03)."""
+
+    def rows(self, payload: Mapping[str, Any], name: str) -> list[dict[str, Any]]:
+        """The `not_checkable` rows of one dependency."""
+        return [r for r in payload.get("not_checkable", []) if r.get("name") == name]
+
+    def test_FIX_DEPS_INIT_AC02_exact_pin_with_non_registry_lock_entry_never_sent(self) -> None:
+        # FIX-DEPS-INIT-AC02 (F1): `"my-lib": "1.0.0"` locked as a link, file or
+        # git entry is not sent to OSV; lodash still is.
+        for case in PIN_CASES:
+            with self.subTest(case=case):
+                fake = FakeOsv()
+                code, _payload = self.audit_json(self.project(pin_files(case)), fake)
+                self.assertEqual(code, 0, "audit exit code")
+                queries = sent(fake)
+                self.assertEqual({q for q in queries if q[1] == "my-lib"}, set(), "my-lib sent")
+                self.assertIn(("npm", "lodash", "4.17.20"), queries, "lodash not sent")
+
+    def test_FIX_DEPS_INIT_AC02_exact_pin_with_non_registry_lock_entry_name_only(self) -> None:
+        # FIX-DEPS-INIT-AC02 (F1): one name-only row, reason "not a registry entry".
+        for case in PIN_CASES:
+            with self.subTest(case=case):
+                _code, payload = self.audit_json(self.project(pin_files(case)), FakeOsv())
+                rows = self.rows(payload, "my-lib")
+                self.assertEqual(len(rows), 1, "my-lib not listed once")
+                self.assertEqual(rows[0].get("reason"), "not a registry entry", "reason")
+                self.assertIsNone(rows[0].get("constraint"), "constraint not null")
+                dumped = json.dumps(rows[0])
+                for private in PIN_PRIVATE:
+                    self.assertNotIn(private, dumped, f"row holds {private}")
+
+    def test_FIX_DEPS_INIT_AC02_exact_pin_with_non_registry_lock_entry_no_stack_version(
+        self,
+    ) -> None:
+        # FIX-DEPS-INIT-AC02 (F1): stack output and stack.md record no version.
+        for case in PIN_CASES:
+            with self.subTest(case=case):
+                root = self.project(pin_files(case))
+                dep = self.dependency(self.stack_json(root), "my-lib")
+                self.assertIsNone(dep.get("resolved"), "resolved version recorded")
+                row = table_row(self.stack_files(root, "web"), "my-lib")
+                self.assertIsNotNone(row, "my-lib row missing")
+                cells = row or []
+                self.assertGreater(len(cells), 3, "row too short")
+                self.assertNotIn("1.0.0", cells[3] if len(cells) > 3 else "", "resolved cell")
+
+    def test_FIX_DEPS_INIT_AC02_uv_lock_reader_agrees_with_transitive_walk(self) -> None:
+        # FIX-DEPS-INIT-AC02 (F3): read_python_lock marks the same uv.lock entries
+        # non-registry as the transitive walk leaves out: no source, registry,
+        # git and path sources.
+        try:
+            from specone.stack import locks
+        except ImportError:
+            self.fail("specone.stack.locks missing")
+        read = locks.read_python_lock("uv.lock", UV_AGREE)
+        tree = locks.transitive_packages("uv.lock", UV_AGREE, "", {"top"}) or {}
+        versions = {"nosrc": "2.0.0", "reg": "3.0.0", "gitdep": "4.0.0", "pathdep": "5.0.0"}
+        for name, version in versions.items():
+            with self.subTest(entry=name):
+                self.assertIn(name, read, "entry not read")
+                registry_in_read = read.get(name) != ""
+                registry_in_walk = (name, version) in tree
+                self.assertEqual(registry_in_read, registry_in_walk, "reader and walk disagree")
+
+    def test_FIX_DEPS_INIT_AC02_pipfile_versionless_git_entry_name_only(self) -> None:
+        # FIX-DEPS-INIT-AC02 (F5): a Pipfile.lock git entry without `version`
+        # gets the name-only "not a registry entry" row.
+        fake = FakeOsv()
+        code, payload = self.audit_json(self.project(PIPFILE_GIT), fake)
+        self.assertEqual(code, 0, "audit exit code")
+        self.assertEqual({q for q in sent(fake) if q[1] == "priv"}, set(), "priv sent")
+        rows = self.rows(payload, "priv")
+        self.assertEqual(len(rows), 1, "priv not listed once")
+        self.assertEqual(rows[0].get("reason"), "not a registry entry", "reason")
+        self.assertIsNone(rows[0].get("constraint"), "constraint not null")
+        dumped = json.dumps(rows[0])
+        for private in ("acme", "abc123", "github"):
+            self.assertNotIn(private, dumped, f"row holds {private}")
+
+    def test_FIX_DEPS_INIT_AC02_unlocked_dependency_keeps_old_row(self) -> None:
+        # FIX-DEPS-INIT-AC02 (F6): with no lockfile, `github:acme/priv` keeps the
+        # pre-change row: reason "no resolved version", masked constraint shown.
+        files: dict[str, str | bytes] = {"web/package.json": NPM_PACKAGE}
+        _code, payload = self.audit_json(self.project(files), FakeOsv())
+        rows = self.rows(payload, "priv")
+        self.assertEqual(len(rows), 1, "priv not listed once")
+        self.assertEqual(rows[0].get("reason"), "no resolved version", "reason changed")
+        self.assertEqual(rows[0].get("constraint"), "github:acme/priv", "constraint changed")
+
+    def test_FIX_DEPS_INIT_AC03_launcher_keeps_lone_surrogate_target(self) -> None:
+        # FIX-DEPS-INIT-AC03 (F4): a TARGET with a lone surrogate (non-UTF-8 POSIX
+        # path) loads without error and keeps the path as given.
+        target = "/home/u/a\udcffb/cli"
+        text = LAUNCHER_TMPL.read_text(encoding="utf-8")
+        text = text.replace("{{MODE}}", json.dumps("file")).replace(
+            "{{TARGET}}", json.dumps(target)
+        )
+        body, _sep, _rest = text.rpartition("\nmain()")
+        namespace: dict[str, Any] = {"__name__": "launcher_under_test"}
+        raised = False
+        try:
+            exec(compile(body + "\n", "launcher.tmpl", "exec"), namespace)  # noqa: S102
+        except UnicodeError:
+            raised = True
+        self.assertFalse(raised, "launcher raised at import")
+        self.assertEqual(namespace.get("TARGET"), target, "TARGET changed")
+
+
+class MultiAppReviewTest(Case):
+    """Review findings F2 and F7 of FIX-DEPS-INIT (AC06)."""
+
+    multi_project = MultiAppAC06Test.multi_project
+    validate = MultiAppAC06Test.validate
+    warnings = MultiAppAC06Test.warnings
+
+    def test_FIX_DEPS_INIT_AC06_first_configured_app_is_named(self) -> None:
+        # FIX-DEPS-INIT-AC06 (F2): with `app: [missing, api]` the warning names
+        # api, the app whose tests run (as workflow.app_for picks it).
+        root = self.multi_project({MULTI: ("app: [missing, api]\n", "implementing")})
+        _code, payload = self.validate(root)
+        found = self.warnings(payload, MULTI)
+        self.assertEqual(len(found), 1, "one multi_app_tests warning")
+        message = flat(str(found[0].get("message", "")))
+        self.assertIn("tests run for app api only", message, "api not named")
+
+    def test_FIX_DEPS_INIT_AC06_blank_spec_test_still_warns(self) -> None:
+        # FIX-DEPS-INIT-AC06 (F2): a blank `test: "  "` counts as no spec test.
+        front = 'app: [web, api]\ntest: "  "\n'
+        root = self.multi_project({MULTI: (front, "implementing")})
+        _code, payload = self.validate(root)
+        found = self.warnings(payload, MULTI)
+        self.assertEqual(len(found), 1, "blank test hid the warning")
+
+    def test_FIX_DEPS_INIT_AC06_legacy_spec_warns(self) -> None:
+        # FIX-DEPS-INIT-AC06 (F7): a spec with no state.json naming two apps and
+        # no spec test warns too; only done and cancelled are exempt.
+        files: dict[str, str | bytes] = {
+            ".specone/config.toml": TWO_APPS,
+            spec_rel(MULTI): req_spec(MULTI, f"- {GOOD}\n", extra_front="app: [web, api]\n"),
+        }
+        root = self.project(files)
+        self.assertFalse((root / spec_rel(MULTI, "state.json")).exists(), "state file present")
+        _code, payload = self.validate(root)
+        found = self.warnings(payload, MULTI)
+        self.assertEqual(len(found), 1, "legacy spec not warned")

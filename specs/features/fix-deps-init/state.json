@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-DEPS-INIT",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -76,6 +76,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 122 modules, 3701 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "82451bff621e673e3e920761746ee36fb3b6be33",
+      "dirty": true,
+      "duration_s": 543.937,
+      "started_at": "2026-12-21T00:43:06Z",
+      "output_tail": "oject>/plugin/cli/tests/test_fix_deps_init.py\", line 1007, in test_FIX_DEPS_INIT_AC02_exact_pin_with_non_registry_lock_entry_no_stack_version\n    self.assertIsNone(dep.get(\"resolved\"), \"resolved version recorded\")\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: resolved version recorded\n\n======================================================================\nFAIL: test_FIX_DEPS_INIT_AC02_exact_pin_with_non_registry_lock_entry_no_stack_version (tests.test_fix_deps_init.ReviewFixesTest.test_FIX_DEPS_INIT_AC02_exact_pin_with_non_registry_lock_entry_no_stack_version) (case='yarn git')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_deps_init.py\", line 1007, in test_FIX_DEPS_INIT_AC02_exact_pin_with_non_registry_lock_entry_no_stack_version\n    self.assertIsNone(dep.get(\"resolved\"), \"resolved version recorded\")\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: resolved version recorded\n\n======================================================================\nFAIL: test_FIX_DEPS_INIT_AC02_pipfile_versionless_git_entry_name_only (tests.test_fix_deps_init.ReviewFixesTest.test_FIX_DEPS_INIT_AC02_pipfile_versionless_git_entry_name_only)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_deps_init.py\", line 1041, in test_FIX_DEPS_INIT_AC02_pipfile_versionless_git_entry_name_only\n    self.assertEqual(rows[0].get(\"reason\"), \"not a registry entry\", \"reason\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: reason\n\n======================================================================\nFAIL: test_FIX_DEPS_INIT_AC02_unlocked_dependency_keeps_old_row (tests.test_fix_deps_init.ReviewFixesTest.test_FIX_DEPS_INIT_AC02_unlocked_dependency_keeps_old_row)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_deps_init.py\", line 1054, in test_FIX_DEPS_INIT_AC02_unlocked_dependency_keeps_old_row\n    self.assertEqual(rows[0].get(\"reason\"), \"no resolved version\", \"reason changed\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: reason changed\n\n======================================================================\nFAIL: test_FIX_DEPS_INIT_AC02_uv_lock_reader_agrees_with_transitive_walk (tests.test_fix_deps_init.ReviewFixesTest.test_FIX_DEPS_INIT_AC02_uv_lock_reader_agrees_with_transitive_walk) (entry='nosrc')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_deps_init.py\", line 1030, in test_FIX_DEPS_INIT_AC02_uv_lock_reader_agrees_with_transitive_walk\n    self.assertEqual(registry_in_read, registry_in_walk, \"reader and walk disagree\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: reader and walk disagree\n\n======================================================================\nFAIL: test_FIX_DEPS_INIT_AC03_launcher_keeps_lone_surrogate_target (tests.test_fix_deps_init.ReviewFixesTest.test_FIX_DEPS_INIT_AC03_launcher_keeps_lone_surrogate_target)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_deps_init.py\", line 1072, in test_FIX_DEPS_INIT_AC03_launcher_keeps_lone_surrogate_target\n    self.assertFalse(raised, \"launcher raised at import\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: launcher raised at import\n\n----------------------------------------------------------------------\nRan 33 tests in 15.553s\n\nFAILED (failures=28)\nFAILED: 1 of 122 modules failed (122 modules, 3712 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
@@ -131,6 +147,15 @@
       "by": "specone",
       "note": "green",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-21T00:40:31Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3 F4 F5 F6 F7 F8",
+      "rework": true,
       "forced": false
     }
   ],
