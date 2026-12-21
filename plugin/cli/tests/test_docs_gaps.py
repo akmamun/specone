@@ -22,6 +22,7 @@ from pathlib import Path
 
 from tests.git_support import git_env
 from tests.support import copy_fixture, run_cli
+from tests.test_fix_deps_init import table_row
 from tests.test_smoke_docs import section, squash
 
 REPO = Path(__file__).resolve().parents[3]
@@ -86,12 +87,8 @@ def blocks(text: str) -> list[str]:
 
 
 def row(text: str, first_cell: str) -> str:
-    """Returns the table row whose first cell is `first_cell`, or ''."""
-    for line in text.splitlines():
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if line.strip().startswith("|") and cells and cells[0] == first_cell:
-            return line
-    return ""
+    """Returns the cells of the row whose first cell is `first_cell`, joined, or ''."""
+    return " | ".join(table_row(text, first_cell) or [])
 
 
 def subsections(body: str) -> dict[str, str]:
@@ -222,9 +219,9 @@ class DocsMatchCliTest(unittest.TestCase):
 
     def test_DOCS_GAPS_AC01_item8_guide_stall_hours_not_written_and_read(self) -> None:
         guide = read(GUIDE)
-        table_row = row(guide, "`[agents]` `stall_hours`")
-        self.assertTrue(table_row, "item 8: no stall_hours row")
-        cells = [c.strip() for c in table_row.strip().strip("|").split("|")]
+        cells = table_row(guide, "`[agents]` `stall_hours`")
+        self.assertTrue(cells, "item 8: no stall_hours row")
+        assert cells is not None
         self.assertEqual(plain(cells[1]), "6 (not written)", "item 8: wrong stall_hours default")
         reads = [plain(b) for b in blocks(guide) if "the cli reads" in plain(b)]
         self.assertTrue(reads, "item 8: no sentence on what the CLI reads")
@@ -322,7 +319,7 @@ class SeveralAppsTest(unittest.TestCase):
         app_row = row(text, "`app`")
         self.assertTrue(app_row, "no app row in spec-format.md")
         lines = text.splitlines()
-        index = lines.index(app_row)
+        index = next(i for i, line in enumerate(lines) if table_row(line, "`app`"))
         after = lines[index:]
         end = next((i for i, line in enumerate(after) if not line.strip().startswith("|")), None)
         under = ""

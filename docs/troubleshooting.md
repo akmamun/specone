@@ -149,8 +149,10 @@ AC ID is never reused or renumbered.
 
 ### Reopen a done spec
 
-`specone state set <ID> draft`, change the spec, then re-approve it
-(`specone approve <ID>`) and build again.
+`specone state set <ID> draft`, change the spec, then re-approve it: move
+it to `spec_review` (`specone state set <ID> spec_review`) and run
+`specone approve <ID>`, or let `/specone:spec <ID>` take it through the
+spec review and your approval. Then build again.
 
 ### Continue on another machine
 
