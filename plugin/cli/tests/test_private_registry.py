@@ -517,6 +517,34 @@ PIPFILE_FALLBACK_LOCK = json.dumps(
 )
 
 
+TWIN_PACKAGE = json.dumps(
+    {"name": "web", "dependencies": {"lodash": "npm:@acme/lodash@4.17.21", "other": "^1"}}
+)
+TWIN_LOCK = json.dumps(
+    {
+        "name": "web",
+        "lockfileVersion": 3,
+        "packages": {
+            "": {"name": "web", "dependencies": json.loads(TWIN_PACKAGE)["dependencies"]},
+            "node_modules/lodash": {
+                "name": "@acme/lodash",
+                "version": "4.17.21",
+                "resolved": f"https://{PRIVATE_HOST}/@acme/lodash/-/lodash-4.17.21.tgz",
+            },
+            "node_modules/other": {
+                "version": "1.0.0",
+                "resolved": "https://registry.npmjs.org/other/-/other-1.0.0.tgz",
+                "dependencies": {"lodash": "4.17.21"},
+            },
+            "node_modules/other/node_modules/lodash": {
+                "version": "4.17.21",
+                "resolved": "https://registry.npmjs.org/lodash/-/lodash-4.17.21.tgz",
+            },
+        },
+    }
+)
+
+
 class ReviewFixesTest(PrivateCase):
     """Review fixes for PRIVATE-REGISTRY (F5, F8, F9, F11, F13)."""
 
@@ -535,9 +563,16 @@ class ReviewFixesTest(PrivateCase):
         self.assertEqual(set(self.private_rows(payload)), {"billing"}, "private rows")
 
     def test_PRIVATE_REGISTRY_AC01_alias_hides_no_public_twin(self) -> None:
-        package = json.dumps(
-            {"name": "web", "dependencies": {"lodash": "npm:@acme/lodash@4.17.21", "other": "^1"}}
+        package, lock = TWIN_PACKAGE, TWIN_LOCK
+        pairs, payload = self.names_sent(
+            {"web/package.json": package, "web/package-lock.json": lock}
         )
+        self.assertTrue(("lodash", "4.17.21") in pairs, "public twin of an alias not sent")
+        self.assertFalse("@acme/lodash" in {n for n, _v in pairs}, "private package sent")
+        self.assertEqual(set(self.private_rows(payload)), {"lodash"}, "private rows")
+
+    def test_PRIVATE_REGISTRY_AC01_nested_alias_hides_no_direct(self) -> None:
+        package = json.dumps({"name": "web", "dependencies": {"lodash": "^4.17.21", "other": "^1"}})
         lock = json.dumps(
             {
                 "name": "web",
@@ -545,18 +580,18 @@ class ReviewFixesTest(PrivateCase):
                 "packages": {
                     "": {"name": "web", "dependencies": json.loads(package)["dependencies"]},
                     "node_modules/lodash": {
-                        "name": "@acme/lodash",
                         "version": "4.17.21",
-                        "resolved": f"https://{PRIVATE_HOST}/@acme/lodash/-/lodash-4.17.21.tgz",
+                        "resolved": "https://registry.npmjs.org/lodash/-/lodash-4.17.21.tgz",
                     },
                     "node_modules/other": {
                         "version": "1.0.0",
                         "resolved": "https://registry.npmjs.org/other/-/other-1.0.0.tgz",
-                        "dependencies": {"lodash": "4.17.21"},
+                        "dependencies": {"lodash": "npm:@acme/lodash@4.17.21"},
                     },
                     "node_modules/other/node_modules/lodash": {
+                        "name": "@acme/lodash",
                         "version": "4.17.21",
-                        "resolved": "https://registry.npmjs.org/lodash/-/lodash-4.17.21.tgz",
+                        "resolved": f"https://{PRIVATE_HOST}/@acme/lodash/-/lodash-4.17.21.tgz",
                     },
                 },
             }
@@ -564,9 +599,20 @@ class ReviewFixesTest(PrivateCase):
         pairs, payload = self.names_sent(
             {"web/package.json": package, "web/package-lock.json": lock}
         )
-        self.assertTrue(("lodash", "4.17.21") in pairs, "public twin of an alias not sent")
-        self.assertFalse("@acme/lodash" in {n for n, _v in pairs}, "private package sent")
-        self.assertEqual(set(self.private_rows(payload)), {"lodash"}, "private rows")
+        self.assertTrue(("lodash", "4.17.21") in pairs, "public direct dependency hidden")
+        self.assertEqual(self.private_rows(payload), {}, "public direct dependency listed private")
+
+    def test_PRIVATE_REGISTRY_AC01_alias_twin_marked_transitive(self) -> None:
+        from specone import audit
+        from specone.stack.detect import detect
+
+        root = self.project({"web/package.json": TWIN_PACKAGE, "web/package-lock.json": TWIN_LOCK})
+        detection = detect(root)
+        trees, _warnings, private = audit._trees(root, detection)
+        marks = audit.transitive_marks(detection, trees, None, private)
+        mark = marks.get(audit.Query("npm", "lodash", "4.17.21")) or {}
+        self.assertEqual(mark.get("transitive"), True, "public twin marked direct")
+        self.assertEqual(mark.get("via"), ["other"], "public twin has no parents")
 
     def test_PRIVATE_REGISTRY_AC01_yarn_alias_not_sent(self) -> None:
         yarn = (
