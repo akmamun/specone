@@ -9,7 +9,7 @@ in [archive/PROGRESS-history-2026-12.md](archive/PROGRESS-history-2026-12.md),
 with the v0.21.0 to v0.24.0 plans moved there on 2026-12-20; read it
 only when you need the reason behind an old choice.
 
-## Current state (2026-12-20)
+## Current state (2026-12-21)
 
 - **Release:** v0.29.0 (2026-12-20; FIX-BATCH-THREE, #139: the 29 real
   open findings of older specs fixed; tag on the merge of the
@@ -100,6 +100,29 @@ only when you need the reason behind an old choice.
 - Owner: docs pass: pilot notes trimmed to lessons, more config keys in the
   stable contract, the code-of-conduct private route kept on purpose.
 - Open, non-blocking findings stay recorded in each spec's review.sarif.
+
+## v0.30.0 batch (2026-12-21, branch `feat/v030`, not yet pushed)
+
+- Seven specs, all `done` locally (decisions D0056, D0057): FIX-BATCH-FOUR
+  (incl. the Windows CRLF summary-line fix), FIX-DEPS-INIT, GUARD-GAPS,
+  HUMAN-COMMANDS, CONTEXT-TRIM, REVIEW-HARDEN, DOCS-GAPS. The last four were
+  built in parallel git worktrees (`/Users/mamun/specone-wt/<id>`, owner
+  approved 2026-12-21) and merged into `feat/v030` on top of
+  `feat/guard-gaps` -> `feat/fix-deps-init` -> `feat/fix-batch-four`.
+- `make check` passes on the merged branch (CLI 2,779 tests 96%, review
+  Action 1,062 tests 95%, guard.py 96%, validate 0 errors).
+- Owner rules for this batch: push once at the end as one PR (CI is slow);
+  release v0.30.0 and refresh the installs (user + 3 project scopes, uv tool)
+  without asking again when the final review is clean and CI passes; real
+  majors from the final review get fixed first, minors go to a proposal.
+- Open minors for the checkpoint proposal: GUARD-GAPS F2 (brace expansion and
+  escaped `$'...'` get past the best-effort guard), REVIEW-HARDEN F1 (one
+  rule in two places), FIX-DEPS-INIT F10 (closed by a History line), the
+  HUMAN-COMMANDS and CONTEXT-TRIM skill-text nits, and the product question
+  whether private-registry names may go to OSV. Also: clear the 5 stale build
+  claims (AUDIT-MAJOR, AUDIT-TRANSITIVE, CI-FAST, CLI-KNOWLEDGE, DESC-TRIM).
+- Next: final end review (Fable), fixes, one push + PR, CI, merge, release
+  v0.30.0, install refresh, remove the worktrees.
 
 ## Next (owner decides at a checkpoint)
 
