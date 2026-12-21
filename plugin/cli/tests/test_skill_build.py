@@ -507,7 +507,9 @@ class CliAC02Test(BuildCase):
         # SKILL-BUILD-AC02 (P14-14): done changes nothing; its one next step is
         # what `specone next` returns, which names an open review blocker.
         finish = section(read(SKILL), "Finish")
-        self.assertIn("(`done`, `cancelled`)", normalize(finish))
+        # A done spec has no `command`; a cancelled one has since HUMAN-COMMANDS-AC03
+        # (FIX-BATCH-FIVE-AC05).
+        self.assertIn("no `command` (`done`)", normalize(finish))
         self.bring_to("done")
         self.assertIsNone(self.ok("next", SPEC)["command"])
         item = {

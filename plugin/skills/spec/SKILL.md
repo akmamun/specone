@@ -261,7 +261,8 @@ Run `specone next --json`. End with exactly one next step: its reason and its
 command. Offer to run it. Never make up a different step.
 
 For an existing spec run `specone next <ID> --json` instead. Use global next
-for an unknown ID or no `command` (`done`, `cancelled`). When its `action` is `developer review`,
+for an unknown ID or no `command` (`done`). For a `cancelled` spec,
+`specone next <ID>` gives `/specone:spec <idea>`: start a new spec. When its `action` is `developer review`,
 the command is the one the developer runs to approve: show it that way and
 never offer to run it yourself.
 

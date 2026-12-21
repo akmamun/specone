@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "id": "FIX-BATCH-FIVE",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-21T12:39:30Z",
+    "hash": "057213b9c9cfe735e8ad5fbbe849c5ebb0f363fb5b498215e70a2b23ca561b1b",
+    "ac_hashes": {
+      "FIX-BATCH-FIVE-AC01": "495f683e719dddc91733dc2ab024a4eb9925b04c9e9a3875aa0820cb908798a0",
+      "FIX-BATCH-FIVE-AC02": "0f221ed88d81c47b6867d861f6d08be2fd76059f646c8f22837d0a7076c9a9ae",
+      "FIX-BATCH-FIVE-AC03": "1edd7409f5c9b03a6cda31f9c49fb60d4e49e5b3558e2215a8f74744da49b5f1",
+      "FIX-BATCH-FIVE-AC04": "4111359ae08922fad70fb750cd901b8aae32c3116170727e39a0b9f8c1afdf2a",
+      "FIX-BATCH-FIVE-AC05": "c017552a22cd9ac4808a5a6608181931c0740f57f9e7c13c8da6adbd40234f02"
+    },
+    "test_hash": "a4ee5eda3086ebbc93f059b8a28e461e9b3aecbde787684160206cd78e1ad583",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "112cc9ec26bb3fcc07d7caad8bc8841a3d90ead14a779cec15b4df6742eac368"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "47248fc12c457c5763b025326250a22d76bb7bb3",
+      "dirty": true,
+      "duration_s": 212.591,
+      "started_at": "2026-12-21T12:41:15Z",
+      "output_tail": "ect>/plugin/cli/tests/test_fix_batch_five.py\", line 128, in test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain\n    self.assertTrue(refused, f\"not refused: {command}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: not refused: specone.exe approve A\n\n======================================================================\nFAIL: test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain (tests.test_fix_batch_five.WindowsNamesAC02Test.test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain) (command='SPECONE approve A')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_five.py\", line 128, in test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain\n    self.assertTrue(refused, f\"not refused: {command}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: not refused: SPECONE approve A\n\n======================================================================\nFAIL: test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain (tests.test_fix_batch_five.WindowsNamesAC02Test.test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain) (command=\"'.specone\\\\bin\\\\SPECONE.CMD' findings waive A F1 --reason -\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_five.py\", line 128, in test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain\n    self.assertTrue(refused, f\"not refused: {command}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: not refused: '.specone\\bin\\SPECONE.CMD' findings waive A F1 --reason -\n\n======================================================================\nFAIL: test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain (tests.test_fix_batch_five.WindowsNamesAC02Test.test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain) (command='specone.cmd state set A done --force')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_five.py\", line 128, in test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain\n    self.assertTrue(refused, f\"not refused: {command}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: not refused: specone.cmd state set A done --force\n\n======================================================================\nFAIL: test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain (tests.test_fix_batch_five.WindowsNamesAC02Test.test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain) (command='specone.bat approve A')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_five.py\", line 128, in test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain\n    self.assertTrue(refused, f\"not refused: {command}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: not refused: specone.bat approve A\n\n======================================================================\nFAIL: test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain (tests.test_fix_batch_five.WindowsNamesAC02Test.test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain) (command='tools/Specone.Py approve A')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_five.py\", line 128, in test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain\n    self.assertTrue(refused, f\"not refused: {command}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: not refused: tools/Specone.Py approve A\n\n----------------------------------------------------------------------\nRan 11 tests in 6.652s\n\nFAILED (failures=34)\nFAILED: 1 of 129 modules failed (129 modules, 3864 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "8c796fda6a9c4cd7d7a952a4f2f73e39f47fb0dd",
+      "dirty": false,
+      "duration_s": 150.617,
+      "started_at": "2026-12-21T12:47:20Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_skill_build (exit 1) ====\n...F............................\n======================================================================\nFAIL: test_SKILL_BUILD_AC02_draft_and_done_change_nothing (tests.test_skill_build.CliAC02Test.test_SKILL_BUILD_AC02_draft_and_done_change_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_build.py\", line 510, in test_SKILL_BUILD_AC02_draft_and_done_change_nothing\n    self.assertIn(\"(`done`, `cancelled`)\", normalize(finish))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '(`done`, `cancelled`)' not found in 'Run `specone next --json`. End with exactly one next step: its reason and its command. Offer to run it. Never make up a different step. For an existing spec run `specone next <ID> --json` instead. Use global next for an unknown ID or no `command` (`done`). For a `cancelled` spec, `specone next <ID>` gives `/specone:spec <idea>`: start a new spec. When its `action` is `developer review`, the command is the one the developer runs to approve: show it that way and never offer to run it yourself. When the spec reached `done` in this run, end instead with the done step\\'s line: \"Branch `<branch>` is ready (the spec\\'s branch, such as `feat/<id-lower>`): push it and open a PR with `specs/features/<id-lower>/pr.md` as the description.\" Offer nothing else. Every run ends here, also when the user stops before approval.'\n\n----------------------------------------------------------------------\nRan 32 tests in 16.118s\n\nFAILED (failures=1)\nFAILED: 1 of 129 modules failed (129 modules, 3864 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1c503f7f7d688b086b3b90b7a9bda4d46694ff9a",
+      "dirty": false,
+      "duration_s": 251.378,
+      "started_at": "2026-12-21T12:50:24Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 129 modules, 3864 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "db3a574e228ca8b2eba2ad68f057e62aaba34560",
+      "dirty": false,
+      "duration_s": 231.0,
+      "started_at": "2026-12-21T13:03:15Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 129 modules, 3866 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9239e7e71100a038bad0c98052e6c2f928fdf814",
+      "dirty": false,
+      "duration_s": 226.851,
+      "started_at": "2026-12-21T13:12:41Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 129 modules, 3868 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8923c7679f1104820199a44e641add9edd285ee2",
+      "dirty": false,
+      "duration_s": 270.396,
+      "started_at": "2026-12-21T13:18:08Z",
+      "output_tail": " forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/fix-batch-five/spec.md:41: warning requirement_form: requirement not in the standard form: - When a word holds a brace list (comma items or a sequence), the guard\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/fix-batch-five/spec.md:43: warning requirement_form: requirement not in the standard form: - When a word holds `$'...'` parts, the guard shall read their backslash\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/fix-batch-five/spec.md:45: warning requirement_form: requirement not in the standard form: - When a word's last path part, compared without case, is `specone` or\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/fix-batch-five/spec.md:48: warning requirement_form: requirement not in the standard form: - When `specone init` writes the `[models]` comment, it shall say that\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 11 warning(s) in 135 spec(s)\n",
+      "move_index": 7,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-21T12:14:41Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-21T12:14:52Z",
+      "by": "specone",
+      "note": "draft ready",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-21T12:39:30Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-21T12:40:27Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-21T12:40:27Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-21T13:18:02Z",
+      "by": "specone",
+      "note": "green; review: F11 F13 waived by owner, minors open",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-21T13:18:02Z",
+      "by": "specone",
+      "note": "green; review: F11 F13 waived by owner, minors open",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-21T13:24:08Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "9239e7e71100a038bad0c98052e6c2f928fdf814",
+    "at": "2026-12-21T13:16:51Z"
+  },
+  "knowledge": {
+    "at": "2026-12-21T13:23:48Z",
+    "by": "specone",
+    "summary": "patterns/fix-batch-five.md: how the guard reads bash forms of a word ($'...', brace lists, shared budget, _cli_name)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 7
+  }
+}

@@ -142,3 +142,4 @@ Code loads in every session.
 - 2026-12-20: Draft, from the FIX-BATCH-FOUR review (F1, F3, F6, F7) and
   the plugin revalidation (help description), owner choice "Everything".
 - 2026-12-21: Done (full lane); change note changes/2026-12-21-guard-gaps.md.
+- 2026-12-21: Review F2 (brace expansion and escaped `$'...'`) closed by FIX-BATCH-FIVE-AC01; the CLI word of AC01 widened to the Windows launcher names by FIX-BATCH-FIVE-AC02. AC text unchanged.
