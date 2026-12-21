@@ -7,7 +7,7 @@ stripped); it never reads labels or paths of labels out of the prompt.
 
 **Which case.** A request names no case, so the oracle finds the case whose
 trees agree with the request: the request holds the case's head `spec.md`
-(the AC prompt's prefix is the spec without its ACs, quoted as data), and
+(the AC prompt's prefix holds the spec without its ACs, quoted as data), and
 every hunk shown in it is a change of that case (removed and context lines
 match the base file, added and context lines match the head file, up to
 blank lines the request adds above the code: the AC03 move push). Cases
@@ -206,10 +206,10 @@ def load_cases(corpus: Path) -> list[OracleCase]:
     return cases
 
 
-def ac_prompt_hunks(user: str) -> list[ShownHunk]:
-    """Parses the hunks of an AC or correctness prompt (`prompts._hunk_parts`)."""
+def ac_prompt_hunks(text: str) -> list[ShownHunk]:
+    """Parses the hunks of an AC or correctness prompt's prefix (`prompts._hunk_parts`)."""
     found: list[ShownHunk] = []
-    for match in _HUNK_RE.finditer(user):
+    for match in _HUNK_RE.finditer(text):
         header, *lines = match[4].split("\n")
         parsed = _HEADER_RE.match(header)
         if parsed is None:
@@ -311,7 +311,7 @@ class OracleLlm:
         key = (request.system, request.prefix, request.user)
         seen = self._seen.get(key, 0)
         self._seen[key] = seen + 1
-        if request.system.startswith(prompts.CORRECTNESS_INSTRUCTIONS):
+        if request.user.startswith(prompts.CORRECTNESS_TASK):
             text = json.dumps({"bugs": []})
         elif _AC_RE.search(request.user):
             text = self._ac_answer(request, round_=seen // max(self.passes, 1))
@@ -328,7 +328,7 @@ class OracleLlm:
         """Returns the first case (by ID) that agrees with a request, or None."""
         for case in self.cases:
             if ac_prompt:
-                if not any(prompts.spec_prefix(spec) == text for spec in case.specs()):
+                if not any(prompts.spec_block(spec) in text for spec in case.specs()):
                     continue
             elif not any(spec in text for spec in case.specs()):
                 continue
@@ -344,7 +344,7 @@ class OracleLlm:
         match = _AC_RE.search(request.user)
         assert match is not None
         ac = match[1]
-        hunks = ac_prompt_hunks(request.user)
+        hunks = ac_prompt_hunks(request.prefix)  # hunks sit in the prefix (REVIEW-HARDEN-AC04)
         case = self.find(request.prefix, hunks, ac_prompt=True)
         if case is None:
             return json.dumps(

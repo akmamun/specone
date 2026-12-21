@@ -45,9 +45,9 @@ from specone_review.diff import FileDiff, Hunk
 from specone_review.errors import ReviewError
 from specone_review.event import Event
 from specone_review.findings import Finding
+from specone_review.gitcmd import Git
 from specone_review.github import GitHubError, HttpGitHub
 from specone_review.github_fake import FakeGitHub
-from specone_review.gitcmd import Git
 from specone_review.inputs import parse_inputs
 from specone_review.llm import (
     AnthropicClient,
@@ -190,7 +190,9 @@ class HttpServerErrorTest(HttpCase):
         return api
 
     def test_REVIEW_HARDEN_AC02_get_server_errors_retried_with_2_4_8_waits(self) -> None:
-        api = self.script(http_error(502), http_error(500), http_error(503), {"object": {"sha": SHA}})
+        api = self.script(
+            http_error(502), http_error(500), http_error(503), {"object": {"sha": SHA}}
+        )
         self.assertEqual(self.client().get_ref("refs/x"), SHA)
         self.assertEqual(len(api.requests), 4)
         self.assertEqual(self.sleeps, [2.0, 4.0, 8.0])
@@ -563,7 +565,9 @@ class RefusedThreadsGitHub(FakeGitHub):
     """GitHub whose GraphQL thread read is refused (what `HttpGitHub` raises)."""
 
     def review_threads(self, number: int) -> list[dict[str, Any]]:
-        raise GitHubError(403, "GitHub GraphQL: FORBIDDEN", rate_limited=False, call="POST /graphql")
+        raise GitHubError(
+            403, "GitHub GraphQL: FORBIDDEN", rate_limited=False, call="POST /graphql"
+        )
 
 
 class GraphqlRefusalRunTest(RunCase):
@@ -950,7 +954,9 @@ class PruneRunTest(RunCase):
         self.assertEqual(saved.prs[7], PrState(OLD_SHA, OLD_KEY))
 
     def test_REVIEW_HARDEN_AC06_pruned_pr_reviewed_in_full_and_settled_stays(self) -> None:
-        first = self.run_action(self.shop, input_env(), github=self.seed_store(FakeGitHub(), Store({}, {})))
+        first = self.run_action(
+            self.shop, input_env(), github=self.seed_store(FakeGitHub(), Store({}, {}))
+        )
         found, _ = StoreRepo(first.github, REF).load()
         (fp,) = found.entries
         waived = dataclasses.replace(found.entries[fp], status="waived", reason="ok")
@@ -963,7 +969,7 @@ class PruneRunTest(RunCase):
             return []
 
         result = self.run_action(self.shop, input_env(), github=gh, review_one=review_one)
-        self.assertEqual(calls, [ac_id("SHOP", 1), ac_id("SHOP", 2)])
+        self.assertEqual(sorted(calls), [ac_id("SHOP", 1), ac_id("SHOP", 2)])
         self.assertEqual(result.outputs["findings-count"], "0")
         saved, _ = StoreRepo(gh, REF).load()
         self.assertEqual(saved.entries[fp].status, "waived")

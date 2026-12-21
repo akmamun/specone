@@ -20,6 +20,13 @@ None.
 | review/tests/test_review_harden.py | New: all tests | REVIEW-HARDEN-AC01, REVIEW-HARDEN-AC02, REVIEW-HARDEN-AC03, REVIEW-HARDEN-AC04, REVIEW-HARDEN-AC05, REVIEW-HARDEN-AC06, REVIEW-HARDEN-AC07 |
 | review/tests/test_action_io.py | install strings | REVIEW-HARDEN-AC01 |
 | review/tests/test_cost_noise.py | prompt layout and OpenAI count asserts | REVIEW-HARDEN-AC04, REVIEW-HARDEN-AC05 |
+| review/tests/test_clients.py | added in build: server errors are now retried (scripts need 4 errors), blob sizes come from `--batch-check` first | REVIEW-HARDEN-AC02, REVIEW-HARDEN-AC07 |
+| review/tests/test_partial_runs.py | added in build: the "not retried" example 500 becomes 422 | REVIEW-HARDEN-AC02 |
+| review/tests/test_findings_store.py | added in build: the unreadable ref is a 403, since a 5xx that stays now ends the run | REVIEW-HARDEN-AC02 |
+| review/tests/test_review_checks.py | added in build: correctness requests are told apart by `user`, instructions and hunks are read from `prefix` | REVIEW-HARDEN-AC04 |
+| review/tests/test_review_map.py | added in build: an AC request is told apart by `user` | REVIEW-HARDEN-AC04 |
+| review/ARCHITECTURE.md | added in build: `LlmRequest` layout and the OpenAI count comment were stale | REVIEW-HARDEN-AC04, REVIEW-HARDEN-AC05 |
+| review/tests/support/eval_llm.py | added in build: the oracle reads hunks from `prefix` and the task from `user` | REVIEW-HARDEN-AC04 |
 | review/action.yml | `-P` on each `python` call | REVIEW-HARDEN-AC01 |
 | review/src/specone_review/github.py | server-error retries; `is_server_error`; GraphQL 403 | REVIEW-HARDEN-AC02, REVIEW-HARDEN-AC03 |
 | review/src/specone_review/errors.py | `StopReason` gains `github_error` | REVIEW-HARDEN-AC02 |

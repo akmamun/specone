@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from typing import Literal
 
-StopReason = Literal["budget", "input_tokens", "llm_error", "github_rate_limit", "size_cap"]
+StopReason = Literal[
+    "budget", "input_tokens", "llm_error", "github_rate_limit", "github_error", "size_cap"
+]
 
 LINE_BREAKS = frozenset("\n\r\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029")
 """Every character `str.splitlines()` splits on."""
