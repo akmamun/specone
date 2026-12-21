@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-HARDEN",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -59,6 +59,38 @@
       "started_at": "2026-12-21T01:08:50Z",
       "output_tail": "..................................................................................................................................................................................................................................................................................................................specone-review: blocker spec-drift CALC-AC01: CALC-AC01 was approved on the base branch and changed in this pull request without re-approval. Re-approve it with `specone approve` or undo the change. [spec-drift/0d2fae]\nspecone-review: 1 finding(s) at or above fail-on blocker\n...................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 1061 tests in 233.470s\n\nOK\n",
       "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "review",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "62a9e6cdf33ad38cc645001b11789a4b6d8d1caa",
+      "dirty": false,
+      "duration_s": 0.261,
+      "started_at": "2026-12-21T01:17:49Z",
+      "output_tail": "make: *** No rule to make target `check'.  Stop.\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C .. check",
+      "command_sha256": "7b7e76853eb15219baf654a81d2c7197c09de27967fc6cd9491bd12e2111fbcc",
+      "cwd": "review",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "62a9e6cdf33ad38cc645001b11789a4b6d8d1caa",
+      "dirty": false,
+      "duration_s": 557.426,
+      "started_at": "2026-12-21T01:18:02Z",
+      "output_tail": "RACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/context-trim/spec.md:69: warning untested_ac: CONTEXT-TRIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC01.\nspecs/features/context-trim/spec.md:87: warning untested_ac: CONTEXT-TRIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC02.\nspecs/features/context-trim/spec.md:105: warning untested_ac: CONTEXT-TRIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC03.\nspecs/features/context-trim/spec.md:120: warning untested_ac: CONTEXT-TRIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC04.\nspecs/features/context-trim/spec.md:134: warning untested_ac: CONTEXT-TRIM-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC05.\nspecs/features/docs-gaps/spec.md:64: warning untested_ac: DOCS-GAPS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC01.\nspecs/features/docs-gaps/spec.md:94: warning untested_ac: DOCS-GAPS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC02.\nspecs/features/docs-gaps/spec.md:122: warning untested_ac: DOCS-GAPS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC03.\nspecs/features/docs-gaps/spec.md:131: warning untested_ac: DOCS-GAPS-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC04.\nspecs/features/guard-gaps/spec.md:65: warning untested_ac: GUARD-GAPS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC01.\nspecs/features/guard-gaps/spec.md:84: warning untested_ac: GUARD-GAPS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC02.\nspecs/features/guard-gaps/spec.md:97: warning untested_ac: GUARD-GAPS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC03.\nspecs/features/human-commands/spec.md:60: warning untested_ac: HUMAN-COMMANDS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains HUMAN-COMMANDS-AC01.\nspecs/features/human-commands/spec.md:77: warning untested_ac: HUMAN-COMMANDS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains HUMAN-COMMANDS-AC02.\nspecs/features/human-commands/spec.md:90: warning untested_ac: HUMAN-COMMANDS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains HUMAN-COMMANDS-AC03.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 22 warning(s) in 133 spec(s)\n",
+      "move_index": 7,
       "collection_error": false
     }
   ],
@@ -125,10 +157,27 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-21T01:29:39Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "a7d080158bcce2473fc6796fe7518ccf5ac30df1",
-    "at": "2026-12-21T01:17:32Z"
+    "commit": "62a9e6cdf33ad38cc645001b11789a4b6d8d1caa",
+    "at": "2026-12-21T01:27:47Z"
+  },
+  "knowledge": {
+    "at": "2026-12-21T01:29:12Z",
+    "by": "specone",
+    "summary": "apps/action/patterns/review-harden.md: how we resend a GitHub write that must not land twice (publish.resend)\napps/action/patterns/review-harden.md: how we end the GitHub phase on a call that keeps failing (publish.github_stop)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 7
   }
 }
