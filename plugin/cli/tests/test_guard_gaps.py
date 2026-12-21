@@ -124,6 +124,44 @@ class AnyPrefixAC01Test(unittest.TestCase):
         self.assertTrue(refused, "long eval command not refused")
         self.assertIn("`--force`", reason, "reason does not name --force")
 
+    def test_GUARD_GAPS_AC01_many_global_flags_still_refused(self) -> None:
+        # GUARD-GAPS-AC01 (review F1): any number of global flags before the
+        # command name is skipped; the command is still read and refused.
+        pad = "--json " * 12 + "--root . " * 6
+        for command in (
+            f"eval specone {pad}state set A done --force",
+            f"specone {pad}approve A",
+            f"eval specone {pad}approve A",
+        ):
+            with self.subTest(command=command[:40]):
+                refused, _reason = denied(bash(command))
+                self.assertTrue(refused, "padded command not refused")
+
+    def test_GUARD_GAPS_AC01_long_flag_command_refused_in_time(self) -> None:
+        # GUARD-GAPS-AC01 (review F1, SECRET-GUARD-AC03): a 64,000-character run of
+        # `specone --json` words with a command at the end stays linear.
+        unit = "specone --json --json "
+        command = unit * ((64_000 - 40) // len(unit)) + "specone state set A done --force"
+        short = short_command_seconds()
+        started = time.perf_counter()
+        refused, _reason = denied(bash(command))
+        elapsed = time.perf_counter() - started
+        self.assertLess(elapsed, MAX_SECONDS, f"took {elapsed:.2f} s")
+        self.assertLessEqual(elapsed, MAX_RATIO * short, f"{elapsed:.3f} s, short {short:.3f} s")
+        self.assertTrue(refused, "long flag command not refused")
+
+    def test_GUARD_GAPS_AC01_ansi_c_quoted_words_read(self) -> None:
+        # GUARD-GAPS-AC01 (review F2): bash reads `$'--force'` and `$"approve"` as
+        # the plain word, so the guard does too.
+        for command in (
+            "eval specone state set A done $'--force'",
+            'eval specone state set A done $"--force"',
+            "specone $'approve' A",
+        ):
+            with self.subTest(command=command):
+                refused, _reason = denied(bash(command))
+                self.assertTrue(refused, f"not refused: {command}")
+
 
 # --- GUARD-GAPS-AC02: joined Python flags before -m are read ------------------
 

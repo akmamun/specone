@@ -133,7 +133,7 @@ class ClaimMovesAC01Test(ClaimCase):
         self.assertNotIn("claim", row)
 
     def test_FIX_BATCH_FOUR_AC01_done_from_other_folder_finishes_claim(self) -> None:
-        # FIX-BATCH-FOUR-AC01, GUARD-GAPS-AC01 (review F6): the real `state set DEMO done`
+        # FIX-BATCH-FOUR-AC01 (GUARD-GAPS constraint, review F6): the real `state set DEMO done`
         # move from another worktree, with a fixture that meets the done guard (no
         # --force on the done move), finishes the claim.
         command = f"{PY} -c pass"
