@@ -793,6 +793,16 @@ def _step(
     }
 
 
+def owner_ref(project: Project, command: str) -> str | None:
+    """The owner's slash command, or None where only copied skills exist (OWNER-COMMANDS-AC03).
+
+    The owner skills come only with the Claude Code plugin; a project that
+    uses copied skills (`skill_ref` names no plugin command) shows the CLI
+    command instead.
+    """
+    return command if skill_ref(project, "spec").startswith("/specone:") else None
+
+
 def start_step(project: Project, spec: Spec, state: StateData) -> str | None:
     """Picks the build step `/specone:spec <ID>` starts with (CLI-CONTEXT-AC06).
 
@@ -899,7 +909,7 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
                 f"open review blockers: {', '.join(blockers)}",
                 build,
                 f"specone findings waive {spec_id} {blockers[0]} --reason <text>",
-                owner=f"/specone:waive {spec_id} {blockers[0]} <reason>",
+                owner=owner_ref(project, f"/specone:waive {spec_id} {blockers[0]} <reason>"),
             )
     if current not in ("spec_review", "draft", "cancelled") and is_stale(spec, state):
         changed = ", ".join(changed_acs(spec, state)) or "the ACs"
@@ -923,7 +933,7 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
         bare = only_waiting(project, spec_id)  # APPROVE-NO-ID-AC01: no ID when it is alone
         approve = "specone approve" if bare else approve
         # OWNER-COMMANDS-AC03: the owner's slash command; the reason names no CLI command.
-        owner = "/specone:approve" if bare else f"/specone:approve {spec_id}"
+        owner = owner_ref(project, "/specone:approve" if bare else f"/specone:approve {spec_id}")
         if (spec.path.parent / "review-request.md").exists():
             return _step(
                 spec_id,

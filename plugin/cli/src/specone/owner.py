@@ -10,7 +10,9 @@ parser and run function, then adds the next step as `specone next` gives it.
 from __future__ import annotations
 
 import argparse
+import os
 import re
+import subprocess
 import sys
 from collections.abc import Callable
 from typing import cast
@@ -24,6 +26,7 @@ USAGES = {
     "accept": "/specone:accept <ID> <finding>...",
 }
 # A placeholder left in the words, such as `<reason>` or `<their reason>`.
+_DELEGATED = "SPECONE_OWNER_DELEGATED"
 _PLACEHOLDER_RE = re.compile(r"<[^<>\s][^<>]*>")
 _WAIVE_RE = re.compile(r"\s*(\S+)\s+(\S+)(?:\s+(.*))?", re.DOTALL)
 
@@ -94,7 +97,7 @@ def waive_argv(words: str) -> list[str]:
     reason = " ".join(line.strip() for line in (match.group(3) or "").splitlines() if line.strip())
     if not reason:
         raise _bad("waive", "the reason must not be empty")
-    if reason.startswith("-"):
+    if reason.startswith("--"):  # an option such as `--reason`; "-1 day" is text
         raise _bad("waive", f"unknown option {reason.split()[0]!r}")
     if found := _PLACEHOLDER_RE.search(reason):
         raise _bad("waive", f"replace the placeholder {found.group(0)!r} with your reason")
@@ -149,11 +152,45 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     if action not in BUILDERS:
         usages = "; ".join(USAGES.values())
         raise UsageError(f"unknown owner action {action!r}; usage: {usages}")
-    inner = _parse(action, BUILDERS[action](sys.stdin.read()))
+    words = sys.stdin.read()
+    if delegated := _delegate(project, action, words):
+        return delegated
+    inner = _parse(action, BUILDERS[action](words))
     result: Result = inner.run(inner, project)
     if result.exit_code != 0:
         return result
     from specone.context import run_next
 
-    step = run_next(argparse.Namespace(id=None), project)
-    return Result(result.schema, result.data, result.exit_code, f"{result.text}\n{step.text}")
+    step = run_next(argparse.Namespace(id=None), project).data
+    shown = step.get("owner_command") or step.get("command") or step.get("cli_command")
+    lines = [result.text, str(step.get("reason") or "")]
+    if shown:
+        lines.append(f"Next: {shown}")
+    return Result(result.schema, result.data, result.exit_code, "\n".join(lines))
+
+
+def _delegate(project: Project, action: str, words: str) -> Result | None:
+    """Runs the owner step with the project's launcher when it exists (owner decision 2026-12-22).
+
+    The launcher runs the specone version the project chose. A launcher whose
+    specone has no `owner` command, or this process when it is the launcher's
+    own run, falls back to this CLI.
+    """
+    launcher = project.root / ".specone" / "bin" / "specone"
+    # Windows cannot start the launcher's shell script directly; this CLI runs it.
+    if os.name == "nt" or os.environ.get(_DELEGATED) or not launcher.is_file():
+        return None
+    env = dict(os.environ, **{_DELEGATED: "1"})
+    done = subprocess.run(  # noqa: S603 (fixed argv; the words go on stdin)
+        [str(launcher), "owner", action],
+        input=words,
+        capture_output=True,
+        text=True,
+        cwd=project.root,
+        env=env,
+        check=False,
+    )
+    if done.returncode == 2 and "owner" in done.stderr and "invalid choice" in done.stderr:
+        return None
+    text = (done.stdout + done.stderr).rstrip()
+    return Result("specone.owner/1", {"delegated": str(launcher)}, done.returncode, text)

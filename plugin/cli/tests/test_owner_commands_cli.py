@@ -76,8 +76,11 @@ class OwnerApproveAC01Test(ApproveCase):
         self.assertEqual(read_state(root, DEMO)["state"], "approved")
         self.assertEqual(read_state(root, DEMO)["approval"]["by"], OWNER)
         self.assertTrue(out.startswith(f"{DEMO}: approved by {OWNER}"), out)
-        _c, next_out, _e = run_cli(["next", "--root", str(root)])
-        self.assertTrue(flat(out).endswith(flat(next_out)), (out, next_out))
+        # OWNER-COMMANDS-AC04: the output ends with the next step in its Claude Code form.
+        _c, next_out, _e = run_cli(["next", "--root", str(root), "--json"])
+        step = json.loads(next_out)
+        shown = step["owner_command"] or step["command"]
+        self.assertTrue(out.rstrip().endswith(f"Next: {shown}"), (out, step))
 
     def test_OWNER_COMMANDS_AC01_approve_without_id(self) -> None:
         root = self.waiting()
@@ -162,8 +165,11 @@ class OwnerFindingsAC01Test(CloseCase):
         self.assertEqual(waived["waiver"]["by"], OWNER)
         self.assertEqual(waived["waiver"]["reason"], f"{reason} next line third")
         self.assertIn(f"{DEMO}: F1 waived by {OWNER}", out)
-        _c, next_out, _e = run_cli(["next", "--root", str(root)])
-        self.assertTrue(flat(out).endswith(flat(next_out)), (out, next_out))
+        # OWNER-COMMANDS-AC04: the output ends with the next step in its Claude Code form.
+        _c, next_out, _e = run_cli(["next", "--root", str(root), "--json"])
+        step = json.loads(next_out)
+        shown = step["owner_command"] or step["command"]
+        self.assertTrue(out.rstrip().endswith(f"Next: {shown}"), (out, step))
 
     def test_OWNER_COMMANDS_AC01_waive_splits_on_any_whitespace(self) -> None:
         root = self.with_findings()
@@ -199,6 +205,24 @@ class OwnerFindingsAC01Test(CloseCase):
                 self.assertEqual(code, 2, (out, err))
                 self.assertIn(f"/specone:{action}", err)
                 self.assertEqual(snapshot(root), before)
+
+
+class LauncherAC02Test(ApproveCase):
+    """OWNER-COMMANDS-AC02 (owner decision): the project launcher runs the owner step."""
+
+    def test_OWNER_COMMANDS_AC02_project_launcher_runs_the_step(self) -> None:
+        root = self.project()
+        write_state(root, DEMO, state="spec_review", history=path_to("spec_review"))
+        launcher = root / ".specone" / "bin" / "specone"
+        launcher.parent.mkdir(parents=True, exist_ok=True)
+        launcher.write_text('#!/bin/sh\necho "launcher $1 $2: $(cat)"\n', encoding="utf-8")
+        launcher.chmod(0o755)
+        if os.name == "nt":
+            self.skipTest("the fake launcher is a POSIX shell script")
+        code, out, err = owner(root, "approve", f"{DEMO}\n")
+        self.assertEqual(code, 0, (out, err))
+        self.assertIn(f"launcher owner approve: {DEMO}", out)
+        self.assertEqual(read_state(root, DEMO)["state"], "spec_review")
 
 
 class GuardAC01Test(ApproveCase):
@@ -260,6 +284,15 @@ class NextOwnerCommandAC03Test(ApproveCase):
     def assert_no_cli_approve(self, payload: dict[str, Any]) -> None:
         self.assertNotIn("specone approve", payload["reason"])
         self.assertNotIn("bin/specone approve", payload["reason"])
+
+    def test_OWNER_COMMANDS_AC03_copied_skills_have_no_owner_command(self) -> None:
+        # OWNER-COMMANDS-AC03: the owner skills come only with the plugin; with
+        # copied Claude Code skills the step shows the CLI command instead.
+        root = self.waiting()
+        (root / ".claude" / "skills" / "specone-spec").mkdir(parents=True)
+        payload = self.next(root)
+        self.assertIsNone(payload["owner_command"])
+        self.assertEqual(payload["cli_command"], "specone approve")
 
     def test_OWNER_COMMANDS_AC03_approve_alone_has_no_id(self) -> None:
         payload = self.next(self.waiting())
