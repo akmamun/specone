@@ -48,15 +48,10 @@ class HumanNextStepTest(unittest.TestCase):
             self.assertNotIn("run: /", text)
             self.assertNotIn("  cli:", text)
 
-    def test_HUMAN_NEXT_STEP_AC01_other_steps_unchanged(self) -> None:
+    def test_HUMAN_NEXT_STEP_AC01_other_steps_print_one_run_line(self) -> None:
+        # SIMPLE-NEXT-AC01 amends "other steps print as before": one `run:` line.
         text = next_text(payload("build"))
-        self.assertEqual(
-            text.splitlines()[1:],
-            [
-                "  cli: specone approve X --by <name>",
-                "  run: /specone:spec X (Claude Code; other tools: skill specone-spec)",
-            ],
-        )
+        self.assertEqual(text.splitlines()[1:], ["  run: /specone:spec X"])
 
     def test_HUMAN_NEXT_STEP_AC02_skills_show_the_human_the_cli_command(self) -> None:
         for name, text in skill_texts().items():

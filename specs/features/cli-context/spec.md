@@ -120,3 +120,4 @@ When a skill starts, it needs to know a lot: the spec, its state, which ACs have
 - 2026-12-06: Changed by owner decision D0048 (upgrade notice): AC03 `specone next` asks for `specone init` while old state names remain.
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
 - 2026-12-21: Changed by CONTEXT-TRIM (owner decision D0056 item 2): AC04's task bundle lists a data fixture only when the task's tests, task line or plan rows (or a listed `conftest.py` or helper module) name it (CONTEXT-TRIM-AC02); AC text unchanged.
+- 2026-12-22: The `specone next` text test follows SIMPLE-NEXT-AC01 (one `run:` line, no `cli:` line, no note on other tools); AC text unchanged.

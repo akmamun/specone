@@ -72,3 +72,4 @@ command, and the agent should end every reply with it.
 - 2026-12-21: Constraint "`specone next --json` and its schema do not change" narrowed to the schema by HUMAN-COMMANDS-AC03 (D0056 item 6): for a cancelled spec `command` is `/specone:spec <idea>` and `cli_command` is `specone new <NEW-ID> --title "<title>"` (both were null). AC text unchanged.
 - 2026-12-22: Fix: AC04 added. An agent showed `! <full plugin path>/specone approve <ID>` because the line to write the path in full did not say it covers only the agent's own commands.
 - 2026-12-22: Done (full lane, fix); change note changes/2026-12-22-human-next-step.md.
+- 2026-12-22: SIMPLE-NEXT-AC01 amends AC01 "other steps print as before": they now print one `run:` line (no `cli:` line, no note on other tools); the next text test follows SIMPLE-NEXT-AC01. AC text unchanged.

@@ -1747,27 +1747,23 @@ HUMAN_ONLY_ACTIONS = ("approve", "re-approve", "developer review")
 
 
 def next_text(data: Mapping[str, Any]) -> str:
-    """Renders `specone next` as text: the CLI command first, as it runs everywhere.
+    """Renders `specone next` as text: the reason and one command line.
 
     Args:
         data: The `specone.next/1` payload.
 
     Returns:
-        The reason line, then `cli:` and `run:` lines (a human-only step prints
-        one `you run:` line instead, HUMAN-NEXT-STEP-AC01); a `/specone:<name>` command
-        also names the portable skill `specone-<name>` for other tools.
+        The reason line, then one command line (SIMPLE-NEXT-AC01): `you run:
+        <cli_command>` for a human-only step (HUMAN-NEXT-STEP-AC01), else `run:
+        <command>`, or `run: <cli_command>` when `command` is null; only the
+        reason line when both are null.
     """
     text = f"{data['action']}: {data['reason']}"
     if data["action"] in HUMAN_ONLY_ACTIONS and data["cli_command"]:
         return f"{text}\n  you run: {data['cli_command']}"
-    command = data["command"]
-    if data["cli_command"] and data["cli_command"] != command:
-        text += f"\n  cli: {data['cli_command']}"
+    command = data["command"] or data["cli_command"]
     if command:
         text += f"\n  run: {command}"
-        if command.startswith("/specone:"):
-            name = command.split()[0][len("/specone:") :]
-            text += f" (Claude Code; other tools: skill specone-{name})"
     return text
 
 
