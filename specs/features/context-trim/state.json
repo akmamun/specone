@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CONTEXT-TRIM",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -137,6 +137,28 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-21T01:30:34Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-21T01:30:57Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "2c79480196a8a67d4f2883dc23cb003f12f8a61f",
+    "at": "2026-12-21T01:30:56Z"
+  }
 }
