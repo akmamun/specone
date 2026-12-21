@@ -33,7 +33,7 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Test: AC01 text cases in `plugin/cli/tests/test_simple_next.py` (covers: SIMPLE-NEXT-AC01; reuse: `payload` (plugin/cli/tests/test_human_next_step.py:31))
+- [x] 1.1 Test: AC01 text cases in `plugin/cli/tests/test_simple_next.py` (covers: SIMPLE-NEXT-AC01; reuse: `payload` (plugin/cli/tests/test_human_next_step.py:31))
 - [ ] 1.2 Code: `next_text` and the two older text tests with History lines (covers: SIMPLE-NEXT-AC01; reuse: `HUMAN_ONLY_ACTIONS` (plugin/cli/src/specone/context.py:1746))
-- [ ] 2.1 Test: AC02 sentence in the six skills and copies, in `plugin/cli/tests/test_simple_next_skills.py` (covers: SIMPLE-NEXT-AC02; reuse: `skill_texts` (plugin/cli/tests/test_human_next_step.py:23))
+- [x] 2.1 Test: AC02 sentence in the six skills and copies, in `plugin/cli/tests/test_simple_next_skills.py` (covers: SIMPLE-NEXT-AC02; reuse: `skill_texts` (plugin/cli/tests/test_human_next_step.py:23))
 - [ ] 2.2 Code: the skill sentence and `make skills` (covers: SIMPLE-NEXT-AC02; new pattern: none, one sentence)
