@@ -19,6 +19,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
 from typing import Any
+from urllib.parse import urlsplit
 
 from specone.stack.files import pep503
 
@@ -331,6 +332,131 @@ def yarn_version(entries: dict[str, str], name: str, constraint: str) -> str | N
     return versions.pop() if len(versions) == 1 else None
 
 
+# ---------------------------------------------------------------- private registries
+
+# The public registry hosts; packages from any other host stay out of OSV
+# queries (PRIVATE-REGISTRY-AC01, AC02). `[audit] public_registries` adds hosts.
+PUBLIC_HOSTS = frozenset(
+    {"registry.npmjs.org", "registry.yarnpkg.com", "pypi.org", "files.pythonhosted.org"}
+)
+
+
+def url_host(value: str) -> str | None:
+    """Gives a URL's host, lower-cased, without `user@` or a port; None without a host.
+
+    A local path (`../wheels`, `file:///x`) has no host.
+    """
+    try:
+        parts = urlsplit(value.strip())
+        host = parts.hostname
+    except ValueError:
+        return None
+    return host.lower() if parts.scheme in ("http", "https") and host else None
+
+
+def _private_url(value: object, public: frozenset[str]) -> bool:
+    """Tells whether a lockfile source value points outside the public hosts."""
+    return isinstance(value, str) and url_host(value) not in public
+
+
+def private_entries(name: str, text: str, public: frozenset[str]) -> frozenset[tuple[str, str]]:
+    """Lists the `(name, version)` keys a lockfile resolves from a private registry.
+
+    Spec: PRIVATE-REGISTRY-AC01, AC02. The host comes from npm and yarn v1
+    `resolved`, uv `source.registry` (a path is private), a Poetry `legacy`
+    source `url` and a Pipfile entry's `index` (else the first
+    `_meta.sources` entry). An entry with no URL is public. Other lockfiles
+    record no registry and give an empty set.
+
+    Args:
+        name: The lockfile name.
+        text: The lockfile text.
+        public: The public hosts, lower-cased.
+
+    Returns:
+        The private keys (PEP 503 names for Python).
+
+    Raises:
+        ValueError: When the lockfile cannot be parsed.
+    """
+    found: set[tuple[str, str]] = set()
+    if name == "package-lock.json":
+        data = json.loads(text)
+        packages = data.get("packages") if isinstance(data, dict) else None
+        if isinstance(packages, dict):
+            for path, info in packages.items():
+                if isinstance(info, dict) and _private_url(info.get("resolved"), public):
+                    key = _npm_registry_entry(path, info)
+                    if key is not None:
+                        found.add(key)
+        elif isinstance(data, dict):
+            _npm_v1_private(data.get("dependencies"), public, found)
+    elif name == "yarn.lock":
+        for entry in _yarn_entries(text):
+            key = _yarn_key(entry)
+            resolved = (entry.source or "").partition("#")[0]
+            web = resolved.startswith(("http://", "https://"))  # berry: no host recorded
+            if key is not None and web and _private_url(resolved, public):
+                found.add(key)
+    elif name in ("uv.lock", "poetry.lock"):
+        for item in _toml_packages(name, text):
+            source = item.get("source")
+            if not isinstance(source, dict):
+                continue
+            if name == "uv.lock":
+                private = "registry" in source and _private_url(source["registry"], public)
+            else:
+                private = source.get("type") == "legacy" and _private_url(source.get("url"), public)
+            key = _toml_registry_entry(name, item)
+            if private and key is not None:
+                found.add(key)
+    elif name == "Pipfile.lock":
+        found |= _pipfile_private(text, public)
+    return frozenset(found)
+
+
+def _npm_v1_private(deps: object, public: frozenset[str], found: set[tuple[str, str]]) -> None:
+    """Adds the private entries of an npm v1 `dependencies` tree, nested ones too."""
+    if not isinstance(deps, dict):
+        return
+    for package, info in deps.items():
+        if not isinstance(info, dict):
+            continue
+        version = info.get("version")
+        if (
+            isinstance(version, str)
+            and registry_value(version)
+            and _private_url(info.get("resolved"), public)
+        ):
+            found.add((package, version))
+        _npm_v1_private(info.get("dependencies"), public, found)
+
+
+def _pipfile_private(text: str, public: frozenset[str]) -> set[tuple[str, str]]:
+    """Gives a `Pipfile.lock`'s entries whose index host is not public."""
+    data = json.loads(text)
+    meta = data.get("_meta") if isinstance(data, dict) else None
+    sources = meta.get("sources") if isinstance(meta, dict) else None
+    urls: dict[str, object] = {}
+    first: object = None
+    if isinstance(sources, list):
+        for source in sources:
+            if isinstance(source, dict):
+                urls.setdefault(str(source.get("name")), source.get("url"))
+                first = source.get("url") if first is None else first
+    found: set[tuple[str, str]] = set()
+    for package, info in _pipfile_entries(text):
+        if not isinstance(info, dict) or any(info.get(k) for k in PIPFILE_NOT_REGISTRY):
+            continue
+        index = info.get("index")
+        url = urls.get(str(index)) if index is not None else first
+        locked = info.get("version")
+        version = registry_value(locked.lstrip("=")) if isinstance(locked, str) else None
+        if version and url is not None and _private_url(url, public):
+            found.add((pep503(package), version))
+    return found
+
+
 # ---------------------------------------------------------------- transitive tree
 
 LockTree = dict[tuple[str, str], set[str]]
@@ -346,6 +472,7 @@ def transitive_packages(
     *,
     resolved: Mapping[str, str] | None = None,
     extras: Mapping[str, set[str]] | None = None,
+    private: frozenset[tuple[str, str]] = frozenset(),
 ) -> LockTree | None:
     """Lists the locked registry packages an app's direct dependencies pull in.
 
@@ -368,6 +495,8 @@ def transitive_packages(
             the entries with these versions.
         extras: The extras the app requests per PEP 503 name; PDM starts at
             the entries locked for these extras too.
+        private: `(name, version)` keys from a private registry
+            (`private_entries`); they are neither listed nor walked through.
 
     Returns:
         `(name, version)` of each reachable package (PEP 503 names for
@@ -378,17 +507,17 @@ def transitive_packages(
         ValueError: When the lockfile cannot be parsed or has the wrong shape.
     """
     if name == "package-lock.json":
-        return _npm_tree(text, app_rel, direct)
+        return _npm_tree(text, app_rel, direct, private)
     if name == "pnpm-lock.yaml":
         return _pnpm_tree(text, app_rel, direct)
     if name == "yarn.lock":
-        return _yarn_tree(text, resolved or {})
+        return _yarn_tree(text, resolved or {}, private)
     if name in ("uv.lock", "poetry.lock"):
-        return _toml_tree(name, text, app_rel, direct)
+        return _toml_tree(name, text, app_rel, direct, private)
     if name == "pdm.lock":
         return _pdm_tree(text, direct, extras or {})
     if name == "Pipfile.lock":
-        return _pipfile_tree(text, direct)
+        return _pipfile_tree(text, direct, private)
     return None
 
 
@@ -396,6 +525,7 @@ def _walk(
     starts: dict[str, list[str]],
     children: Callable[[str], list[str]],
     key: Callable[[str], tuple[str, str] | None],
+    private: frozenset[tuple[str, str]] = frozenset(),
 ) -> LockTree:
     """Walks a lock graph from each direct dependency's entries.
 
@@ -406,6 +536,8 @@ def _walk(
         starts: Each direct dependency mapped to its own entries.
         children: The entries one entry depends on.
         key: An entry's `(name, version)`, or None for a non-registry entry.
+        private: Keys from a private registry, walked like non-registry
+            entries: never listed nor passed (PRIVATE-REGISTRY-AC01, AC02).
 
     Returns:
         Each reached registry entry's key mapped to the direct dependencies
@@ -418,7 +550,8 @@ def _walk(
 
     def key_of(node: str) -> tuple[str, str] | None:
         if node not in keys:
-            keys[node] = key(node)
+            found = key(node)
+            keys[node] = None if found in private else found
         return keys[node]
 
     direct_keys = {k for nodes in starts.values() for n in nodes if (k := key_of(n)) is not None}
@@ -464,7 +597,9 @@ def _npm_registry_entry(path: str, info: dict[str, Any]) -> tuple[str, str] | No
     return (name if isinstance(name, str) else path.rpartition("node_modules/")[2]), version
 
 
-def _npm_tree(text: str, app_rel: str, direct: set[str]) -> LockTree | None:
+def _npm_tree(
+    text: str, app_rel: str, direct: set[str], private: frozenset[tuple[str, str]] = frozenset()
+) -> LockTree | None:
     """Walks a v2/v3 `package-lock.json` with npm's `node_modules` resolution."""
     data = json.loads(text)
     if not isinstance(data, dict):
@@ -492,7 +627,7 @@ def _npm_tree(text: str, app_rel: str, direct: set[str]) -> LockTree | None:
         return [found for n in sorted(names) if (found := resolve(path, n)) is not None]
 
     starts = {d: [found] for d in direct if (found := resolve(app_rel, d)) is not None}
-    return _walk(starts, children, lambda path: _npm_registry_entry(path, entries[path]))
+    return _walk(starts, children, lambda path: _npm_registry_entry(path, entries[path]), private)
 
 
 def _toml_registry_entry(name: str, item: dict[str, Any]) -> tuple[str, str] | None:
@@ -560,7 +695,13 @@ def _uv_project_extras(items: list[dict[str, Any]], app_rel: str) -> dict[str, s
     return requested
 
 
-def _toml_tree(name: str, text: str, app_rel: str, direct: set[str]) -> LockTree:
+def _toml_tree(
+    name: str,
+    text: str,
+    app_rel: str,
+    direct: set[str],
+    private: frozenset[tuple[str, str]] = frozenset(),
+) -> LockTree:
     """Walks a `uv.lock` or `poetry.lock` from its `[[package]]` dependency lists.
 
     A node is an entry's index, or `index[extra]` for a uv entry's requested
@@ -597,6 +738,7 @@ def _toml_tree(name: str, text: str, app_rel: str, direct: set[str]) -> LockTree
         starts,
         children,
         lambda node: _toml_registry_entry(name, items[int(node.partition("[")[0])]),
+        private,
     )
 
 
@@ -751,7 +893,9 @@ def _yarn_key(entry: _YarnEntry) -> tuple[str, str] | None:
     return (name or _yarn_name(entry.specs[0])), version
 
 
-def _yarn_tree(text: str, resolved: Mapping[str, str]) -> LockTree:
+def _yarn_tree(
+    text: str, resolved: Mapping[str, str], private: frozenset[tuple[str, str]] = frozenset()
+) -> LockTree:
     """Walks a `yarn.lock` from the entries of each direct dependency's resolved version."""
     entries = _yarn_entries(text)
     by_spec = {spec: str(i) for i, entry in enumerate(entries) for spec in entry.specs}
@@ -764,6 +908,7 @@ def _yarn_tree(text: str, resolved: Mapping[str, str]) -> LockTree:
         starts,
         lambda n: list(dict.fromkeys(by_spec[s] for s in entries[int(n)].children if s in by_spec)),
         lambda n: _yarn_key(entries[int(n)]),
+        private,
     )
 
 
@@ -826,7 +971,9 @@ def _pdm_tree(text: str, direct: set[str], extras: Mapping[str, set[str]]) -> Lo
     return _walk(starts, children, lambda node: _pdm_key(items[int(node)]))
 
 
-def _pipfile_tree(text: str, direct: set[str]) -> LockTree:
+def _pipfile_tree(
+    text: str, direct: set[str], private: frozenset[tuple[str, str]] = frozenset()
+) -> LockTree:
     """Lists a `Pipfile.lock`'s registry entries the Pipfile does not name, with no parents.
 
     Spec: AUDIT-TRANSITIVE-AC05. The file records no dependency links.
@@ -838,8 +985,9 @@ def _pipfile_tree(text: str, direct: set[str]) -> LockTree:
             continue
         locked = info.get("version")
         version = registry_value(locked.lstrip("=")) if isinstance(locked, str) else None
-        if version and pep503(package) not in named:
-            found.setdefault((pep503(package), version), set())
+        key = (pep503(package), version or "")
+        if version and pep503(package) not in named and key not in private:
+            found.setdefault(key, set())
     return found
 
 

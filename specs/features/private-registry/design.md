@@ -23,6 +23,10 @@ Rejected: reading `.npmrc`/`pip.conf` (they can hold tokens); a sentinel version
 | docs/guide.md | `[audit] public_registries` row | PRIVATE-REGISTRY-AC05 |
 | docs/troubleshooting.md | every package shows `private registry` | PRIVATE-REGISTRY-AC05 |
 | CHANGELOG.md | 0.30.0 entry | PRIVATE-REGISTRY-AC05 |
+| docs/cli-json.md | `private registry` reason | PRIVATE-REGISTRY-AC05 |
+| specs/features/fix-deps-init/spec.md | History line | PRIVATE-REGISTRY-AC01 |
+| specs/features/audit-transitive/spec.md | History line | PRIVATE-REGISTRY-AC01 |
+| specs/features/cli-audit/spec.md | History line | PRIVATE-REGISTRY-AC01 |
 | plugin/cli/tests/test_private_registry.py | New: AC tests | PRIVATE-REGISTRY-AC01, PRIVATE-REGISTRY-AC02, PRIVATE-REGISTRY-AC03, PRIVATE-REGISTRY-AC04, PRIVATE-REGISTRY-AC05 |
 
 ## Stack check
@@ -43,5 +47,5 @@ None.
 
 ### 2. Code
 
-- [ ] 2.1 Lockfile hosts and the walk (covers: PRIVATE-REGISTRY-AC01, PRIVATE-REGISTRY-AC02; reuse: _walk (plugin/cli/src/specone/stack/locks.py:395))
-- [ ] 2.2 Audit config, GOPRIVATE, rows and docs (covers: PRIVATE-REGISTRY-AC03, PRIVATE-REGISTRY-AC04, PRIVATE-REGISTRY-AC05; reuse: collect (plugin/cli/src/specone/audit.py:465))
+- [x] 2.1 Lockfile hosts and the walk (covers: PRIVATE-REGISTRY-AC01, PRIVATE-REGISTRY-AC02; reuse: _walk (plugin/cli/src/specone/stack/locks.py:395))
+- [x] 2.2 Audit config, GOPRIVATE, rows and docs (covers: PRIVATE-REGISTRY-AC03, PRIVATE-REGISTRY-AC04, PRIVATE-REGISTRY-AC05; reuse: collect (plugin/cli/src/specone/audit.py:465))

@@ -155,3 +155,4 @@ apps, and `reports/` in `.specone/.gitignore`.
 
 - 2026-12-20: Draft.
 - 2026-12-21: Done (full lane); change note changes/2026-12-21-fix-deps-init.md.
+- 2026-12-21: AC02's rule (never sent to OSV) widened by PRIVATE-REGISTRY: entries from a private registry host and `GOPRIVATE` modules are not sent either, with the reason `private registry`; git, path, file and URL entries keep `not a registry entry`. AC text unchanged.

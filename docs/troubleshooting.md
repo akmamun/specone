@@ -175,6 +175,20 @@ Uninstall and install the plugin again, and for the CLI run
 [install.md](install.md#claude-code-plugin) and
 [install.md](install.md#one-person-uv-or-pipx)). Then restart Claude Code.
 
+## `specone audit` lists every package as `private registry`
+
+Your lockfile resolves packages from a host that is not a public registry,
+often a company proxy (Artifactory, Nexus) that mirrors npm or PyPI. specone
+never sends such packages to OSV. If the proxy only mirrors public packages,
+name its host in `.specone/config.toml`:
+
+```toml
+[audit]
+public_registries = ["npm.acme.example"]
+```
+
+Only the host name: no `https://`, path, port or `@`.
+
 ## Something else
 
 Run `specone next --json` and `specone validate --json`: each problem comes

@@ -20,8 +20,22 @@ it on every pull request in CI.
   of known vulnerabilities. specone uses the network in two places:
   `specone audit` (OSV) and `specone approve --pr`, which reads the pull
   request from GitHub through `gh`.
-- The package names and versions sent to OSV include those in your
-  lockfile, also packages from a private registry.
+- The package names and versions sent to OSV are those from the public
+  registries only. A package your lockfile resolves from any other host (a
+  private registry, such as a company's own npm registry or Python index)
+  is never sent: it is listed in `not_checkable` by name only, with the
+  reason `private registry`. The public hosts are `registry.npmjs.org`,
+  `registry.yarnpkg.com`, `pypi.org` and `files.pythonhosted.org`; add a
+  company proxy that mirrors them with `[audit] public_registries` in
+  `.specone/config.toml`, so its packages are still checked. Go modules
+  that match the `GOPRIVATE` environment variable are not sent either.
+- Limits: a `pnpm-lock.yaml`, a yarn berry lock, a `pdm.lock` and a
+  `requirements.txt` do not record the registry, so their packages are
+  sent; so are dependencies with no lockfile. Only the `GOPRIVATE`
+  environment variable is read, not a value set with `go env -w`. The
+  dependencies of a private package are not checked unless your project
+  pulls them in another way. specone never reads `.npmrc`, `.yarnrc.yml`
+  or `pip.conf` (they can hold tokens).
 
 Each advisory has `upgrade_to`, the lowest version that fixes it (null when
 there is none). `upgrade_major` says whether that upgrade is a major
