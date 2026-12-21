@@ -771,19 +771,18 @@ class NextForProjectTest(ContextCase):
         self.assertIn("review", payload["reason"])
 
     def test_CLI_CONTEXT_AC03_text_puts_cli_command_first(self) -> None:
-        # CLI-CONTEXT-AC03: in text mode the CLI command comes first (it runs in
-        # every tool), then the Claude Code command with its portable skill name.
+        # CLI-CONTEXT-AC03 text, as SIMPLE-NEXT-AC01 prints it: the reason, then
+        # one `run:` line; `--json` keeps both commands.
         root = make_project(self.tmp(), {})
         code, out, _err = run_cli(["next", "--root", str(root)])
         self.assertEqual(code, 0, out)
         lines = out.splitlines()
         self.assertTrue(lines[0].startswith("spec: no specs yet"), out)
-        self.assertTrue(lines[1].startswith("  cli: specone new"), out)
-        self.assertEqual(
-            lines[2], "  run: /specone:spec <idea> (Claude Code; other tools: skill specone-spec)"
-        )
+        self.assertEqual(lines[1], "  run: /specone:spec <idea>")
+        self.assertNotIn("  cli:", out)
         code, payload = self.cli(root, "next")
         self.assertEqual(payload["command"], "/specone:spec <idea>")
+        self.assertTrue(payload["cli_command"].startswith("specone new"), payload)
 
     def test_CLI_CONTEXT_AC03_rule_order(self) -> None:
         # IDs sort so that a less urgent spec always comes first in load order;

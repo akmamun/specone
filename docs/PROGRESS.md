@@ -9,7 +9,7 @@ in [archive/PROGRESS-history-2026-12.md](archive/PROGRESS-history-2026-12.md),
 with the v0.21.0 to v0.24.0 plans moved there on 2026-12-20; read it
 only when you need the reason behind an old choice.
 
-## Current state (2026-12-21)
+## Current state (2026-12-22)
 
 - **Release:** v0.30.0 (2026-12-21; #146, tag on the merge commit `2a124cdc`; ten specs, see the v0.30.0 section; the release workflow pushed `dist` and `dist-v0.30.0`). Before it: v0.29.0 (2026-12-20; FIX-BATCH-THREE, #139: the 29 real
   open findings of older specs fixed; tag on the merge of the
@@ -127,6 +127,13 @@ only when you need the reason behind an old choice.
   `dist-v*` (SLIM-TAG F6, done 2026-12-21). Checkpoint proposal:
   docs/proposals/2026-12-21-v030-followups.md (all items done).
 
+## After v0.30.0 (2026-12-22, PR #147, not released)
+
+- CI-QUEUE-MACOS (owner: "fix the merge queue time limit"): in `merge_group` runs the `os-tests (macos-latest)` job runs on `ubuntu-latest`, so the required check (classic branch protection on `main` requires it) reports without waiting for a macOS runner; pull requests still test on macOS and Windows. The first design (exclude the job) was dropped in review (F2: the required check would never report); AC01 re-approved.
+- HUMAN-NEXT-STEP-AC04 (owner: "make sure future it not need full command"): every skill's "Find the CLI" sentence says the full plugin path is only for the agent's own commands; the user is shown the `cli_command` from `specone next`. Ships with the next batch (owner 2026-12-22: no v0.30.1).
+- Pilot projects updated to v0.30.0 skill copies: kothokai-backend #423, kothokai-website #257 (both merged); safenora uses the plugin only. Their copies need one more refresh after the next release.
+- Note: `specone map --fill` and `findings scope --full` compare with the local `main`; fetch and move it to `origin/main` first, or they take an old base.
+
 ## Next (owner decides at a checkpoint)
 
 - Open proposals: none (docs/proposals/2026-12-21-v030-followups.md is all done). The proposals audit on 2026-12-20 closed the 11
@@ -135,7 +142,7 @@ only when you need the reason behind an old choice.
   non-main branches, paid eval tiers, the spec template's "Where in the
   code" table and a hotfix catch-up path. The owner ran the FIX-BATCH-THREE
   close-out script; no review finding is open.
-- Real use of v0.29.0 in the pilot projects is the next source of fixes.
+- Real use of v0.30.0 in the pilot projects is the next source of fixes. The next release ships HUMAN-NEXT-STEP-AC04.
 
 ## Frozen ideas (owner, 2026-12-20)
 

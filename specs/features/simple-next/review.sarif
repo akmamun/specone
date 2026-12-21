@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.30.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "SIMPLE-NEXT",
+        "last_review": {
+          "commit": "96d64f2731ea439e6139b9bab4f88f6d2b1167b4",
+          "spec_sha256": "312abb75ae2a648bc45ac82a453cb849f93571d58b9b4cc13d5c006f50add95c",
+          "ac_sha256": "fead039fd0f0f3cf7c705dc893795f7322ea7f8325463ff3eeebb1b43a281052",
+          "at": "2026-12-21T19:33:36Z",
+          "lenses": {
+            "spec-compliance": "96d64f2731ea439e6139b9bab4f88f6d2b1167b4",
+            "security": "96d64f2731ea439e6139b9bab4f88f6d2b1167b4"
+          },
+          "dirty_lenses": [],
+          "task_reviews": {
+            "1.1": "96d64f2731ea439e6139b9bab4f88f6d2b1167b4",
+            "1.2": "96d64f2731ea439e6139b9bab4f88f6d2b1167b4",
+            "2.1": "96d64f2731ea439e6139b9bab4f88f6d2b1167b4",
+            "2.2": "96d64f2731ea439e6139b9bab4f88f6d2b1167b4"
+          }
+        }
+      }
+    }
+  ]
+}

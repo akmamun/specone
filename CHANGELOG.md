@@ -9,6 +9,23 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-22
+
+### Changed
+
+- `specone next` prints the reason and one command line: `you run:` for your
+  own step (approve), else `run: /specone:spec <ID>`. The internal `cli:`
+  line and the note on other tools are gone; `--json` is unchanged
+  (SIMPLE-NEXT-AC01).
+- Skills ask you to run at most one command per reply and end with one
+  `Next:` line holding it, so Claude Code can fill your prompt
+  (SIMPLE-NEXT-AC02).
+- Skills write the full CLI path only in commands the agent runs itself; the
+  command shown to you is the `cli_command` from `specone next`
+  (HUMAN-NEXT-STEP-AC04).
+- CI: in the merge queue the `os-tests (macos-latest)` check runs on Linux,
+  so a queued pull request never waits for a macOS runner (CI-QUEUE-MACOS).
+
 ## [0.30.0] - 2026-12-21
 
 ### Added
