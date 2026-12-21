@@ -1,13 +1,13 @@
 ---
 id: SIMPLE-NEXT
 title: The next step is one short command
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/context.py, plugin/skills/, plugin/cli/src/specone/templates/skills/]
 tests: [plugin/cli/tests/test_simple_next.py]
 depends_on: [HUMAN-NEXT-STEP, HUMAN-COMMANDS, HUMAN-ONLY]
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 ---
 
 # The next step is one short command
@@ -65,3 +65,4 @@ Taking the next step should be easy: read one line, run one command. Today `spec
 
 - 2026-12-21: Created.
 - 2026-12-22: Spec review: owner kept the launcher (plain `specone` dropped), chose `/specone:spec <ID>` for AI steps in a terminal, and one command per reply with batched questions still allowed (D0023).
+- 2026-12-22: Done (full lane); change note changes/2026-12-22-simple-next.md.
