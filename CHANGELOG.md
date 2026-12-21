@@ -9,13 +9,70 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-21
+
+### Added
+
+- `specone context <ID> --brief --json` (`specone.context-brief/1`): state,
+  lane, question, verify rounds, next step and plan totals; with `--task`
+  also the task and its token estimate.
+- `specone validate` warns `multi_app_tests` for an in-progress spec that
+  names two or more apps without its own `test` command.
+- `specone next <ID>` for a cancelled spec says to start a new spec, with a
+  command and a `cli_command`.
+- The review Action retries GitHub server errors, dropped connections and
+  timeouts (3 times, after 2, 4 and 8 seconds); a call that still fails ends
+  with the new `github_error` partial and fails the job unless
+  `fail-on: never`.
+
 ### Changed
 
-- The review Action's CI smoke job checks the Action's outputs (the counts
-  and the analyze artifact), not only that it ran.
-- A test checks every relative link in the repo's Markdown.
-- The guide explains `.specone/state/`; the README has a "Why spec-driven"
-  section.
+- `specone findings waive` and `findings accept` take the approver from
+  `git config user.name` when `--by` is left out, as `specone approve` does;
+  the commands the CLI and skills show have no `--by` and no full CLI path.
+- Smaller agent context: role bundles drop fields the role does not use,
+  task bundles list only the fixtures the task names, and the review's
+  second pass runs only for blocker and major findings.
+- The review Action's prompt keeps one cached prefix for every AC and pass
+  (`specone-review-prompt/4`); its findings store keeps the state of at most
+  100 pull requests (a pruned pull request is reviewed in full again); tree
+  blobs are read in batches of at most 64 MB.
+- The help skill's description names no other tool.
+- The review Action's CI smoke job checks the Action's outputs; a test
+  checks every relative link in the repo's Markdown.
+- Docs: both network uses (`specone audit` to OSV, `approve --pr` to GitHub)
+  are named in SECURITY.md, docs/security.md and docs/install.md; new
+  "Everyday situations" in docs/troubleshooting.md; the guide explains
+  `.specone/state/` and lists every state; the README has a "Why
+  spec-driven" section.
+
+### Fixed
+
+- The `--force` guard refuses `specone <command> ... --force` behind any
+  prefix (`eval`, `stdbuf`, `uv run` ...) and any number of global flags,
+  reads python's joined flags before `-m` (`-Imspecone`, `-R`) and `$'...'`
+  words; `git -C ../specone push --force` is allowed.
+- A build claim moves with `specone branch` and ends at `done` or
+  `cancelled` from any folder, so a finished spec no longer shows as
+  stalled; `specone branch` switches a spec branch mid-build instead of
+  resetting it.
+- Test runs: "no tests ran" outputs of unittest, jest and vitest are
+  collection errors; a "command not found" phrase counts only with a
+  non-zero exit and no runner summary line; summary lines with Windows line
+  ends are read.
+- `metrics add` refuses huge `--tokens`/`--agents` values and masks secrets
+  in its text; `map --fill` turns a one-value `code:` or `tests:` into a
+  list; `approve --pr` works below the git root.
+- `specone audit`: hash-pinned requirements files are read; a locked
+  dependency that is not a registry entry (git, path, file, private source)
+  is never sent to OSV; a cut-off OSV reply says the service cannot be
+  reached.
+- `init`: non-BMP folder names are written as valid TOML and run through
+  the launcher; app names and paths with `\`, `:` or a drive letter are
+  refused; `.specone/.gitignore` ignores `reports/`.
+- The review Action's install step runs `python -P -m pip`, so a `pip`
+  module in the pull request is never imported; a GraphQL "forbidden" reply
+  takes the read-only path like a REST 403.
 
 ## [0.29.0] - 2026-12-20
 
