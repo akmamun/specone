@@ -35,6 +35,9 @@ EXPANDED = [
     ("specone state set A done --f{o{r,x},y}ce", "specone state set A done --force"),
     ("specone findings {waive,x} A F1 --reason -", "specone findings waive A F1 --reason -"),
     ("specone $'\\u0061pprove' A", "specone approve A"),
+    ("specone $'\\U00000061pprove' A", "specone approve A"),
+    ("specone {a..e..4}pprove A", "specone approve A"),
+    ("specone state set A done $'\\55-force'", "specone state set A done --force"),
 ]
 
 UNCHANGED_ALLOWED = [
@@ -45,6 +48,9 @@ UNCHANGED_ALLOWED = [
     "specone status",
     "echo {a,b}{c,d}{e,f}{g,h}{i,j}{k,l}{m,n}{o,p}{q,r}",
     "specone context A --json {1..3}",
+    "specone state set A done $'-\\-force'",  # bash keeps `\-`: the word is `-\-force`
+    "specone state set A done $'--force\\t'",
+    "specone state set A done $'\\'--force'",  # one-letter escape: the word is `'--force`
 ]
 
 
@@ -84,6 +90,29 @@ class BashExpansionAC01Test(unittest.TestCase):
         refused, reason = denied(bash("specone status $'\\x41 \"x"))
         self.assertTrue(refused, "unsplittable specone part with an escape not refused")
         self.assertIn("a command too complex to check", reason)
+
+    def test_FIX_BATCH_FIVE_AC01_review_bypasses_refused(self) -> None:
+        # FIX-BATCH-FIVE-AC01 review F1-F4: an oversized sequence, `$'` inside
+        # quotes, a NUL in `$'...'` and a `\\n` escape never let a command through.
+        cases = [
+            "echo {1.." + "9" * 5000 + "}; specone approve A",
+            'echo "$\'"; specone \\approve A; echo "\'"',
+            "$'specone\\0x' approve A",
+            ": <<X $'\\n'; specone approve A; echo $'\\nX'",
+        ]
+        for command in cases:
+            with self.subTest(command=command[:60]):
+                self.assertTrue(denied(bash(command))[0], f"not refused: {command[:60]}")
+        self.assertTrue(silent(bash("echo {1.." + "9" * 5000 + "}")), "no specone, refused")
+
+    def test_FIX_BATCH_FIVE_AC01_many_brace_steps_in_time(self) -> None:
+        # FIX-BATCH-FIVE-AC01 review F6 (SECRET-GUARD-AC03): one-item lists in a row.
+        command = (("specone context x" + "{1..1}" * 1000 + " ") * 10)[:64_000]
+        started = time.perf_counter()
+        refused, reason = denied(bash(command))
+        elapsed = time.perf_counter() - started
+        self.assertLess(elapsed, MAX_SECONDS, f"took {elapsed:.2f} s")
+        self.assertTrue(refused and "a command too complex to check" in reason, reason)
 
     def test_FIX_BATCH_FIVE_AC01_long_brace_command_in_time(self) -> None:
         # FIX-BATCH-FIVE-AC01 (SECRET-GUARD-AC03): 64,000 characters of brace lists.
@@ -147,11 +176,18 @@ class DocsAC03Test(unittest.TestCase):
     """FIX-BATCH-FIVE-AC03: the models comment and guide name the spec review."""
 
     def test_FIX_BATCH_FIVE_AC03_models_comment_and_guide(self) -> None:
-        for rel in ("plugin/cli/src/specone/init.py", "docs/guide.md"):
-            text = flat(rel)
+        # Only the lines about `light` and `default`: the `[models]` comment in
+        # init.py and the two `[models]` rows of the guide.
+        init = (REPO / "plugin/cli/src/specone/init.py").read_text(encoding="utf-8")
+        start = init.index("# Claude Code model aliases")
+        comment = init[start : init.index("\ndefault =", start)]
+        guide = (REPO / "docs/guide.md").read_text(encoding="utf-8")
+        rows = "\n".join(line for line in guide.splitlines() if line.startswith("| `[models]` `"))
+        for name, text in (("init.py comment", comment), ("guide rows", rows)):
+            flat_text = " ".join(text.replace("#", " ").split())
             for words in ("spec review", "knowledge step", "not read by any step yet"):
-                with self.subTest(file=rel, words=words):
-                    self.assertTrue(words in text, f"{rel}: {words!r} missing")
+                with self.subTest(file=name, words=words):
+                    self.assertTrue(words in flat_text, f"{name}: {words!r} missing")
 
 
 class ReviewNotesAC04Test(unittest.TestCase):
@@ -169,8 +205,10 @@ class ReviewNotesAC04Test(unittest.TestCase):
         ):
             with self.subTest(words=words):
                 self.assertTrue(words in text, f"{words!r} missing")
+        # The old text named only the rate-limit partial for these reads.
         self.assertFalse(
-            "`_stopped_before_review` only for `github_rate_limit`" in text, "old stop text"
+            "ends the run in `_stopped_before_review` (`github_rate_limit` partial" in text,
+            "old stop text",
         )
 
 

@@ -195,11 +195,14 @@ ANSI_C_ESCAPE = re.compile(
 )
 ANSI_C_LETTERS = {
     "a": "\a", "b": "\b", "e": "\x1b", "E": "\x1b", "f": "\f", "n": "\n",
-    "r": "\r", "t": "\t", "v": "\v",
+    "r": "\r", "t": "\t", "v": "\v", "\\": "\\", "'": "'", '"': '"', "?": "?",
 }  # fmt: skip
+LINE_BREAK = re.compile(r"[\n\r\v\f\x85\u2028\u2029]")
 RAW_ANSI_C = re.compile(r"\$'[^']*\\")  # an escape inside an unclosed `$'...'`
 MAX_BRACE_WORDS = 256  # words one simple command's brace lists may make
-MAX_BRACE_MARKS = 2048  # braces and commas in one word before it is too complex
+MAX_BRACE_MARKS = 2048  # braces and commas in one simple command before it is too complex
+MAX_BRACE_STEPS = 1024  # brace lists one simple command may expand, one at a time
+MAX_DIGITS = 18  # a longer sequence end or step makes more words than the limit
 BRACE_MARK = re.compile(r"[{},]")
 SEQUENCE = re.compile(
     r"(?P<a>-?\d+)\.\.(?P<b>-?\d+)(?:\.\.(?P<s>-?\d+))?"
@@ -219,33 +222,48 @@ def _ansi_c_char(match: re.Match[str]) -> str:
         return chr(int(code, 8) & 0xFF)
     if head == "c" and len(code) == 2:
         return chr(ord(code[1]) & 0x1F)
-    return ANSI_C_LETTERS.get(code, code)
+    return ANSI_C_LETTERS.get(code, match.group(0))  # bash keeps an unknown escape
 
 
 def _ansi_c(command: str) -> str:
-    """Rewrites each `$'...'` as the single-quoted text bash makes of it.
+    """Rewrites each unquoted `$'...'` as the single-quoted text bash makes of it.
 
-    FIX-BATCH-FIVE-AC01: one left-to-right scan; an unclosed `$'` is kept as
-    it is (the raw fallback then decides).
+    FIX-BATCH-FIVE-AC01: one left-to-right scan that keeps bash's quoting:
+    `$'` inside single or double quotes, or after a backslash, is literal.
+    The text ends at its first NUL, as in bash; a line break it makes becomes
+    a space, so it never starts a new line for the heredoc and part split.
+    An unclosed `$'` is kept as it is (the raw fallback then decides).
     """
     if "$'" not in command:
         return command
     out: list[str] = []
-    index, size = 0, len(command)
-    while True:
-        start = command.find("$'", index)
-        if start < 0:
-            out.append(command[index:])
-            break
-        end = start + 2
-        while end < size and command[end] != "'":
-            end += 2 if command[end] == "\\" else 1
-        if end >= size:
-            out.append(command[index:])
-            break
-        text = ANSI_C_ESCAPE.sub(_ansi_c_char, command[start + 2 : end])
-        out.append(command[index:start] + "'" + text.replace("'", "'\\''") + "'")
-        index = end + 1
+    index = copied = 0
+    size = len(command)
+    while index < size:
+        char = command[index]
+        if char == "\\":
+            index += 2
+        elif char == "'":
+            closing = command.find("'", index + 1)
+            index = size if closing < 0 else closing + 1
+        elif char == '"':
+            index += 1
+            while index < size and command[index] != '"':
+                index += 2 if command[index] == "\\" else 1
+            index += 1
+        elif char == "$" and command.startswith("$'", index):
+            end = index + 2
+            while end < size and command[end] != "'":
+                end += 2 if command[end] == "\\" else 1
+            if end >= size:
+                break
+            text = ANSI_C_ESCAPE.sub(_ansi_c_char, command[index + 2 : end]).split("\0", 1)[0]
+            text = LINE_BREAK.sub(" ", text).replace("'", "'\\''")
+            out.append(command[copied:index] + "'" + text + "'")
+            index = copied = end + 1
+        else:
+            index += 1
+    out.append(command[copied:])
     return "".join(out)
 
 
@@ -286,6 +304,8 @@ def _sequence(inner: str) -> list[str] | None:
     found = SEQUENCE.fullmatch(inner)
     if found is None:
         return None
+    if max(len(found[k] or "") for k in ("a", "b", "s", "t")) > MAX_DIGITS:
+        return [""] * (MAX_BRACE_WORDS + 1)  # bash would make more words than the limit
     if found["a"] is not None:
         first, last, step = int(found["a"]), int(found["b"]), int(found["s"] or 1)
         render: Callable[[int], str] = str
@@ -299,10 +319,11 @@ def _sequence(inner: str) -> list[str] | None:
     return [render(first + direction * step * i) for i in range(count)]
 
 
-def _expand(word: str, budget: int) -> list[str] | None:
-    """The words bash's brace expansion makes of one word, or None past `budget`."""
-    if len(BRACE_MARK.findall(word)) > MAX_BRACE_MARKS:
-        return None
+def _expand(word: str, budget: list[int]) -> list[str] | None:
+    """The words bash's brace expansion makes of one word, or None past the budget.
+
+    `budget` is [words left, steps left], shared by one simple command.
+    """
     results: list[str] = []
     pending = [word]
     while pending:
@@ -311,10 +332,11 @@ def _expand(word: str, budget: int) -> list[str] | None:
         if found is None:
             results.append(current)
         else:
+            budget[1] -= 1
             opened, closed, items = found
             head, tail = current[:opened], current[closed + 1 :]
             pending.extend(head + item + tail for item in reversed(items))
-        if len(results) + len(pending) > budget:
+        if len(results) + len(pending) > budget[0] or budget[1] < 0:
             return None
     return results
 
@@ -323,10 +345,16 @@ def _expand_words(words: list[str]) -> list[str] | None:
     """A simple command's words after brace expansion, or None when too complex.
 
     FIX-BATCH-FIVE-AC01: the brace lists of one simple command may make at
-    most MAX_BRACE_WORDS words in total.
+    most MAX_BRACE_WORDS words in total. MAX_BRACE_MARKS and MAX_BRACE_STEPS
+    keep the work linear (SECRET-GUARD-AC03); past them it is too complex.
     """
+    braced = [word for word in words if "{" in word and "}" in word]
+    if not braced:
+        return words
+    if sum(len(BRACE_MARK.findall(word)) for word in braced) > MAX_BRACE_MARKS:
+        return None
     out: list[str] = []
-    budget = MAX_BRACE_WORDS
+    budget = [MAX_BRACE_WORDS, MAX_BRACE_STEPS]
     for word in words:
         if "{" not in word or "}" not in word:
             out.append(word)
@@ -335,8 +363,8 @@ def _expand_words(words: list[str]) -> list[str] | None:
         if made is None:
             return None
         if made != [word]:
-            budget -= len(made)
-            if budget < 0:
+            budget[0] -= len(made)
+            if budget[0] < 0:
                 return None
         out.extend(made)
     return out
@@ -682,8 +710,9 @@ def _command_words(words: list[str], start: int, end: int) -> list[tuple[int, st
 
 def _human_only_words(words: list[str]) -> str | None:
     """Returns the human-only command one simple command runs, or None."""
-    # Bash reads `$'--force'` and `$"approve"` as the plain word; shlex keeps the
-    # `$` (GUARD-GAPS review F2), so it is dropped before matching.
+    # Bash reads `$"approve"` as the plain word; shlex keeps the `$` (GUARD-GAPS
+    # review F2), so it is dropped before matching. `_ansi_c` already rewrote
+    # each closed `$'...'`.
     words = [word[1:] if word.startswith("$") and len(word) > 1 else word for word in words]
     helps = [index for index, word in enumerate(words) if word in HELP_WORDS]
     last_help = helps[-1] if helps else -1
@@ -713,6 +742,16 @@ def _human_only_words(words: list[str]) -> str | None:
 
 
 def human_only(command: str) -> str | None:
+    """Fail-closed wrapper: an error while reading a specone command refuses it."""
+    try:
+        return _human_only(command)
+    except (ValueError, RecursionError, OverflowError, MemoryError):
+        if "specone" in command.lower() or _raw_gh_review(command):
+            return TOO_COMPLEX  # FIX-BATCH-FIVE-AC01: never let an error allow it
+        return None
+
+
+def _human_only(command: str) -> str | None:
     """Returns the human-only command a Bash command runs, or None (AC01, AC02).
 
     Each part (split at `;`, `&&`, `||`, `|`, `&` and newlines) and each
