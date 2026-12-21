@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-DEPS-INIT",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -188,6 +188,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 122 modules, 3712 tests, 10 workers\n",
       "move_index": 12,
       "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0f19ce3cad27e03a68c18a59c1e258e6a85f9087",
+      "dirty": false,
+      "duration_s": 245.296,
+      "started_at": "2026-12-21T09:38:28Z",
+      "output_tail": "87: warning untested_ac: CONTEXT-TRIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC02.\nspecs/features/context-trim/spec.md:105: warning untested_ac: CONTEXT-TRIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC03.\nspecs/features/context-trim/spec.md:120: warning untested_ac: CONTEXT-TRIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC04.\nspecs/features/context-trim/spec.md:134: warning untested_ac: CONTEXT-TRIM-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC05.\nspecs/features/docs-gaps/spec.md:64: warning untested_ac: DOCS-GAPS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC01.\nspecs/features/docs-gaps/spec.md:94: warning untested_ac: DOCS-GAPS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC02.\nspecs/features/docs-gaps/spec.md:122: warning untested_ac: DOCS-GAPS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC03.\nspecs/features/docs-gaps/spec.md:131: warning untested_ac: DOCS-GAPS-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC04.\nspecs/features/guard-gaps/spec.md:65: warning untested_ac: GUARD-GAPS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC01.\nspecs/features/guard-gaps/spec.md:84: warning untested_ac: GUARD-GAPS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC02.\nspecs/features/guard-gaps/spec.md:97: warning untested_ac: GUARD-GAPS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC03.\nspecs/features/human-commands/spec.md:60: warning untested_ac: HUMAN-COMMANDS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains HUMAN-COMMANDS-AC01.\nspecs/features/human-commands/spec.md:77: warning untested_ac: HUMAN-COMMANDS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains HUMAN-COMMANDS-AC02.\nspecs/features/human-commands/spec.md:90: warning untested_ac: HUMAN-COMMANDS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains HUMAN-COMMANDS-AC03.\nspecs/features/review-harden/spec.md:79: warning untested_ac: REVIEW-HARDEN-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC01.\nspecs/features/review-harden/spec.md:87: warning untested_ac: REVIEW-HARDEN-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC02.\nspecs/features/review-harden/spec.md:113: warning untested_ac: REVIEW-HARDEN-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC03.\nspecs/features/review-harden/spec.md:126: warning untested_ac: REVIEW-HARDEN-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC04.\nspecs/features/review-harden/spec.md:144: warning untested_ac: REVIEW-HARDEN-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC05.\nspecs/features/review-harden/spec.md:156: warning untested_ac: REVIEW-HARDEN-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC06.\nspecs/features/review-harden/spec.md:171: warning untested_ac: REVIEW-HARDEN-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC07.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 29 warning(s) in 133 spec(s)\n",
+      "move_index": 14,
+      "collection_error": false
     }
   ],
   "history": [
@@ -318,10 +334,27 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-21T09:43:19Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "02797e3cb7095ff75aa3837fbe568fe35731e6ff",
     "at": "2026-12-21T09:33:26Z"
+  },
+  "knowledge": {
+    "at": "2026-12-21T09:43:02Z",
+    "by": "specone",
+    "summary": "architecture.md: validate loads no command module; app_for and spec_test live in project.py",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 14
   }
 }
