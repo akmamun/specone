@@ -626,7 +626,8 @@ class NextForSpecTest(ContextCase):
                 "/specone:spec {id}",
             ),
             ("done", {}, {}, "done", None),
-            ("cancelled", {}, {}, "cancelled", None),
+            # HUMAN-COMMANDS-AC03: a cancelled spec names starting a new one.
+            ("cancelled", {}, {}, "cancelled", "/specone:spec <idea>"),
         ]
         for state, fields, extra, action, command in cases:
             with self.subTest(state=state, action=action):

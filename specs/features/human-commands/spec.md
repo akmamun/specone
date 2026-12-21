@@ -1,13 +1,13 @@
 ---
 id: HUMAN-COMMANDS
 title: Short human commands: git name default and no full CLI path
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/state.py, plugin/skills/spec/review-and-approval.md, plugin/skills/fix/SKILL.md, plugin/skills/review/findings.md, plugin/cli/src/specone/templates/skills/specone-spec/review-and-approval.md, plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md, plugin/cli/src/specone/templates/skills/specone-review/findings.md, docs/cli-json.md]
 tests: [plugin/cli/tests/test_human_commands.py]
 depends_on: [HUMAN-NEXT-STEP, HUMAN-ONLY, FINDINGS-CLOSE]
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-21
 ---
 
 # Short human commands: git name default and no full CLI path
@@ -134,3 +134,4 @@ spec also gives no next step. D0056 items 1 and 6.
 ## History
 
 - 2026-12-20: Draft.
+- 2026-12-21: Done (full lane); change note changes/2026-12-21-human-commands.md.

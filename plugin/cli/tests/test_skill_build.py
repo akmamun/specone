@@ -427,7 +427,8 @@ class CliAC02Test(BuildCase):
     def test_SKILL_BUILD_AC02_start_table_agrees_with_specone_next(self) -> None:
         # SKILL-BUILD-AC02: per state, `specone next` offers the build command for
         # the build states, /specone:spec for draft and spec_review, nothing for
-        # done and cancelled; the table says the same.
+        # done, a new spec for cancelled (HUMAN-COMMANDS-AC03); the table says
+        # change nothing for both.
         table = start_table()
         for state, command in NEXT_COMMAND.items():
             with self.subTest(state=state):
@@ -441,6 +442,9 @@ class CliAC02Test(BuildCase):
                 payload = self.ok("next", SPEC)
                 if command == "build":
                     self.assertIn(payload["command"], [f"{c} {SPEC}" for c in BUILD_COMMANDS])
+                elif state == "cancelled":
+                    # HUMAN-COMMANDS-AC03: a cancelled spec names starting a new spec.
+                    self.assertEqual(payload["command"], "/specone:spec <idea>", payload)
                 else:
                     expected = None if command is None else f"{command} {SPEC}"
                     self.assertEqual(payload["command"], expected, payload)
