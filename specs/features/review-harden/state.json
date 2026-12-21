@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-HARDEN",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -28,7 +28,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest",
+      "command_sha256": "3ca18261795809d5cff23cdee178af01929d5681edd5fdc5987b47791c8e0b5d",
+      "cwd": "review",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "04107a8f0f67d7b8a0e6f59376440da92e86a1c3",
+      "dirty": true,
+      "duration_s": 285.055,
+      "started_at": "2026-12-21T00:47:43Z",
+      "output_tail": " 109, in test_REVIEW_HARDEN_AC01_every_python_call_in_install_has_P\n    self.assertRegex(line, r\"(?:^|\\s)python3?\\s+-P\\s+-m\\s+pip\\s\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: '(?:^|\\\\s)python3?\\\\s+-P\\\\s+-m\\\\s+pip\\\\s' not found in 'python -m pip install --quiet --disable-pip-version-check --no-build-isolation --no-deps \"$GITHUB_ACTION_PATH/../plugin/cli\"'\n\n======================================================================\nFAIL: test_REVIEW_HARDEN_AC05_bytes_divided_by_3_rounded_up (tests.test_review_harden.OpenAiCountTest.test_REVIEW_HARDEN_AC05_bytes_divided_by_3_rounded_up)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_review_harden.py\", line 849, in test_REVIEW_HARDEN_AC05_bytes_divided_by_3_rounded_up\n    self.assertEqual(self.count(\"a\" * 1000, \"b\" * 1000, \"c\" * 1001), 1001)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 3001 != 1001\n\n======================================================================\nFAIL: test_REVIEW_HARDEN_AC05_readme_rows_say_the_estimate (tests.test_review_harden.OpenAiCountTest.test_REVIEW_HARDEN_AC05_readme_rows_say_the_estimate) (input='max-input-tokens')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_review_harden.py\", line 861, in test_REVIEW_HARDEN_AC05_readme_rows_say_the_estimate\n    self.assertIn(\"openai\", row)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 'openai' not found in '| `max-input-tokens` | `200000` | most input tokens per run |'\n\n======================================================================\nFAIL: test_REVIEW_HARDEN_AC05_readme_rows_say_the_estimate (tests.test_review_harden.OpenAiCountTest.test_REVIEW_HARDEN_AC05_readme_rows_say_the_estimate) (input='budget-usd')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_review_harden.py\", line 861, in test_REVIEW_HARDEN_AC05_readme_rows_say_the_estimate\n    self.assertIn(\"openai\", row)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 'openai' not found in '| `budget-usd` | `1.00` | most llm spend per run (needs a known model price) |'\n\n======================================================================\nFAIL: test_REVIEW_HARDEN_AC06_partial_run_keeps_old_state_and_prunes (tests.test_review_harden.PruneRunTest.test_REVIEW_HARDEN_AC06_partial_run_keeps_old_state_and_prunes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_review_harden.py\", line 949, in test_REVIEW_HARDEN_AC06_partial_run_keeps_old_state_and_prunes\n    self.assertEqual(set(saved.prs), expected_prs(numbers, 7))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the first set but not the second:\n1\n2\n3\n4\n5\n\n======================================================================\nFAIL: test_REVIEW_HARDEN_AC06_pruned_pr_reviewed_in_full_and_settled_stays (tests.test_review_harden.PruneRunTest.test_REVIEW_HARDEN_AC06_pruned_pr_reviewed_in_full_and_settled_stays)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_review_harden.py\", line 966, in test_REVIEW_HARDEN_AC06_pruned_pr_reviewed_in_full_and_settled_stays\n    self.assertEqual(calls, [ac_id(\"SHOP\", 1), ac_id(\"SHOP\", 2)])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['SHOP-AC02', 'SHOP-AC01'] != ['SHOP-AC01', 'SHOP-AC02']\n\nFirst differing element 0:\n'SHOP-AC02'\n'SHOP-AC01'\n\n- ['SHOP-AC02', 'SHOP-AC01']\n+ ['SHOP-AC01', 'SHOP-AC02']\n\n----------------------------------------------------------------------\nRan 1061 tests in 283.313s\n\nFAILED (failures=17, errors=40)\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -63,6 +80,15 @@
       "at": "2026-12-21T00:39:39Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-21T00:39:42Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }

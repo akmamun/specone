@@ -52,13 +52,13 @@ None.
 
 ### Phase 1: failing tests (review/tests/test_review_harden.py)
 
-- [ ] 1.1 Write failing tests for AC01: install step text, and `python -P -m pip --version` in a folder with `pip.py` and `pip/` (covers: REVIEW-HARDEN-AC01; reuse: `run_blocks` (review/tests/support/workflow_text.py:24))
-- [ ] 1.2 Write failing tests for AC02: HTTP retries, 7-send cap, not-JSON not retried, one review after a 502, exhaustion summary, outputs and exit code, pre-LLM stop, store save path (covers: REVIEW-HARDEN-AC02; reuse: `HttpCase` (review/tests/test_clients.py:95), `FakeGitHub.failures` (review/src/specone_review/github_fake.py:57))
-- [ ] 1.3 Write failing tests for AC03: FORBIDDEN on thread read (trusted, untrusted) and on resolve, `RATE_LIMITED` mix, other errors raised (covers: REVIEW-HARDEN-AC03; reuse: `HttpCase` (review/tests/test_clients.py:95))
-- [ ] 1.4 Write failing tests for AC04: identical prefix over three ACs, both passes and correctness; version change; unchanged findings; one-call spec without marker; OpenAI order; no cache counts (covers: REVIEW-HARDEN-AC04; reuse: `StubLlm` (review/tests/support/stub_llm.py:17))
-- [ ] 1.5 Write failing tests for AC05: 3,001 bytes give 1,001, empty gives 0, README rows (covers: REVIEW-HARDEN-AC05; reuse: `table_rows` (review/tests/test_cost_noise.py:161))
-- [ ] 1.6 Write failing tests for AC06: 105 states, merge retry, 100 or fewer, partial run, pruned pull request runs again (covers: REVIEW-HARDEN-AC06; reuse: `FakeGitHub` (review/src/specone_review/github_fake.py:17))
-- [ ] 1.7 Write failing tests for AC07: batch sums, one oversize blob, empty tree, `<sha> missing`; one case on real git (covers: REVIEW-HARDEN-AC07; reuse: `Git(bytes_runner=)` (review/src/specone_review/gitcmd.py:32))
+- [x] 1.1 Write failing tests for AC01: install step text, and `python -P -m pip --version` in a folder with `pip.py` and `pip/` (covers: REVIEW-HARDEN-AC01; reuse: `run_blocks` (review/tests/support/workflow_text.py:24))
+- [x] 1.2 Write failing tests for AC02: HTTP retries, 7-send cap, not-JSON not retried, one review after a 502, exhaustion summary, outputs and exit code, pre-LLM stop, store save path (covers: REVIEW-HARDEN-AC02; reuse: `HttpCase` (review/tests/test_clients.py:95), `FakeGitHub.failures` (review/src/specone_review/github_fake.py:57))
+- [x] 1.3 Write failing tests for AC03: FORBIDDEN on thread read (trusted, untrusted) and on resolve, `RATE_LIMITED` mix, other errors raised (covers: REVIEW-HARDEN-AC03; reuse: `HttpCase` (review/tests/test_clients.py:95))
+- [x] 1.4 Write failing tests for AC04: identical prefix over three ACs, both passes and correctness; version change; unchanged findings; one-call spec without marker; OpenAI order; no cache counts (covers: REVIEW-HARDEN-AC04; reuse: `StubLlm` (review/tests/support/stub_llm.py:17))
+- [x] 1.5 Write failing tests for AC05: 3,001 bytes give 1,001, empty gives 0, README rows (covers: REVIEW-HARDEN-AC05; reuse: `table_rows` (review/tests/test_cost_noise.py:161))
+- [x] 1.6 Write failing tests for AC06: 105 states, merge retry, 100 or fewer, partial run, pruned pull request runs again (covers: REVIEW-HARDEN-AC06; reuse: `FakeGitHub` (review/src/specone_review/github_fake.py:17))
+- [x] 1.7 Write failing tests for AC07: batch sums, one oversize blob, empty tree, `<sha> missing`; one case on real git (covers: REVIEW-HARDEN-AC07; reuse: `Git(bytes_runner=)` (review/src/specone_review/gitcmd.py:32))
 
 ### Phase 2: code
 
