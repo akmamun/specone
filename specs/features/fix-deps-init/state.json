@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-DEPS-INIT",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -223,10 +223,29 @@
       "note": "review fixes F9 F10 F11 F12",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-21T01:31:33Z",
+      "by": "specone",
+      "note": "review fix F9-F12, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-21T01:31:44Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "b3ad3981996e9d32e852df0b2a1a3c8fe8e308ae",
-    "at": "2026-12-21T01:24:08Z"
+    "commit": "451c77a709e0b52e7f4b28bea781ed9a145b1c65",
+    "at": "2026-12-21T01:31:42Z"
   }
 }
