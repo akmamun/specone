@@ -1,7 +1,7 @@
 ---
 id: PRIVATE-REGISTRY
 title: Keep private-registry packages out of OSV
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/stack/locks.py, plugin/cli/src/specone/audit.py, docs/security.md, docs/guide.md, docs/troubleshooting.md]
@@ -145,3 +145,4 @@ None.
 
 ## History
 - 2026-12-21: Review fixes, no AC change: a Pipfile `index` that names no source with a URL counts as private unless it is `pypi` (fails closed); an npm `npm:` alias from a private host is kept out under its folder name, for direct dependencies only.
+- 2026-12-21: Done (full lane); change note changes/2026-12-21-private-registry.md.
