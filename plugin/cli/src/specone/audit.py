@@ -317,14 +317,15 @@ def _trees(
                 continue
             lock = root_rel(app.path, lock_files[0])
             name = lock.rsplit("/", 1)[-1]
+            app_rel = app_in_lock_folder(app.path, lock)
             try:
                 text = read_text(root / lock)
-                entries = locks.private_entries(name, text, public)
+                entries = locks.private_entries(name, text, public, app_rel)
                 private[(app.name, ecosystem)] = entries.direct
                 tree = transitive_packages(
                     name,
                     text,
-                    app_in_lock_folder(app.path, lock),
+                    app_rel,
                     {d.name for d in deps},
                     resolved={d.name: d.resolved for d in deps if d.resolved},
                     extras=_requested_extras(root, app) if name == "pdm.lock" else None,
@@ -569,7 +570,10 @@ def _tree_queries(
 
 
 def transitive_marks(
-    detection: Detection, trees: Trees, go_via: Mapping[Query, list[str]] | None = None
+    detection: Detection,
+    trees: Trees,
+    go_via: Mapping[Query, list[str]] | None = None,
+    private: PrivateKeys | None = None,
 ) -> dict[Query, dict[str, Any]]:
     """Gives each query its `transitive` and `via` fields (AUDIT-TRANSITIVE-AC01, AC02, AC06).
 
@@ -582,6 +586,9 @@ def transitive_marks(
         detection: The stack detection result.
         trees: The lockfile trees from `_trees`.
         go_via: The Go `// indirect` parents from `_go_parents`.
+        private: Private registry keys per app and ecosystem (from `_trees`):
+            a private direct dependency is never sent, so it does not make a
+            public tree package with its name and version direct.
 
     Returns:
         `{"transitive": bool, "via": [names]}` per query.
@@ -591,13 +598,14 @@ def transitive_marks(
     for app in detection.apps:
         for dep in app.dependencies:
             query = _dep_query(dep)
-            if query is None:
+            keys = (private or {}).get((app.name, dep.ecosystem), frozenset())
+            if query is None or (dep.name, dep.resolved or "") in keys:
                 continue
             if dep.ecosystem == "go" and dep.group == "indirect":
                 via.setdefault(query, set()).update((go_via or {}).get(query, ()))
             else:
                 direct.add(query)
-        for query, _lock, parents in _tree_queries(app, trees):
+        for query, _lock, parents in _tree_queries(app, trees, private):
             via.setdefault(query, set()).update(parents)
     marks = {query: {"transitive": False, "via": []} for query in direct}
     for query, names in via.items():
@@ -1539,7 +1547,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     trees, tree_warnings, private = _trees(project.root, detection, public)
     queries, not_checkable = collect(detection, trees, private, go_patterns)
     go_via, go_warnings = _go_parents(project.root, detection)
-    marks = transitive_marks(detection, trees, go_via)
+    marks = transitive_marks(detection, trees, go_via, private)
     try:
         found = lookup(list(queries))
     except OsvError as err:

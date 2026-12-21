@@ -375,22 +375,29 @@ class PrivateEntries:
     direct: frozenset[tuple[str, str]] = frozenset()
 
 
-def private_entries(name: str, text: str, public: frozenset[str]) -> PrivateEntries:
+def private_entries(
+    name: str, text: str, public: frozenset[str], app_rel: str = ""
+) -> PrivateEntries:
     """Lists the `(name, version)` keys a lockfile resolves from a private registry.
 
     Spec: PRIVATE-REGISTRY-AC01, AC02. The host comes from npm and yarn v1
     `resolved`, uv `source.registry` (a path is private), a Poetry `legacy`
     source `url` and a Pipfile entry's `index` (else the first
     `_meta.sources` entry). An entry with no URL is public. Other lockfiles
-    record no registry and give an empty set.
+    record no registry and give no keys.
 
     Args:
         name: The lockfile name.
         text: The lockfile text.
         public: The public hosts, lower-cased.
+        app_rel: The app folder relative to the lockfile's folder (`""` for
+            the same folder); only its own top-level `node_modules` entries
+            give alias keys.
 
     Returns:
-        The private keys (PEP 503 names for Python).
+        The private keys (PEP 503 names for Python): `walk` for the tree
+        walk, `direct` (plus top-level `npm:` alias folder names) for the
+        app's direct dependencies.
 
     Raises:
         ValueError: When the lockfile cannot be parsed.
@@ -406,8 +413,12 @@ def private_entries(name: str, text: str, public: frozenset[str]) -> PrivateEntr
                     key = _npm_registry_entry(path, info)
                     if key is not None:
                         found.add(key)
-                        # The direct reader names an `npm:` alias by its folder.
-                        aliases.add((path.rpartition("node_modules/")[2], key[1]))
+                        # The direct reader names an `npm:` alias by its folder,
+                        # and reads only the app's top-level entries.
+                        folder = path.rpartition("node_modules/")[2]
+                        tops = {f"node_modules/{folder}", f"{app_rel}/node_modules/{folder}"}
+                        if "node_modules/" not in folder and path in tops:
+                            aliases.add((folder, key[1]))
         elif isinstance(data, dict):
             _npm_v1_private(data.get("dependencies"), public, found)
     elif name == "yarn.lock":

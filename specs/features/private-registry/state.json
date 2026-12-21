@@ -122,6 +122,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 130 modules, 3891 tests, 10 workers\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2297dd928b7d3f9d2a2bec7404aab0667649de16",
+      "dirty": false,
+      "duration_s": 219.079,
+      "started_at": "2026-12-21T14:35:05Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_private_registry (exit 1) ====\n.................E...F...\n======================================================================\nERROR: test_PRIVATE_REGISTRY_AC01_alias_twin_marked_transitive (tests.test_private_registry.ReviewFixesTest.test_PRIVATE_REGISTRY_AC01_alias_twin_marked_transitive)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_private_registry.py\", line 612, in test_PRIVATE_REGISTRY_AC01_alias_twin_marked_transitive\n    marks = audit.transitive_marks(detection, trees, None, private)\nTypeError: transitive_marks() takes from 2 to 3 positional arguments but 4 were given\n\n======================================================================\nFAIL: test_PRIVATE_REGISTRY_AC01_nested_alias_hides_no_direct (tests.test_private_registry.ReviewFixesTest.test_PRIVATE_REGISTRY_AC01_nested_alias_hides_no_direct)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_private_registry.py\", line 602, in test_PRIVATE_REGISTRY_AC01_nested_alias_hides_no_direct\n    self.assertTrue((\"lodash\", \"4.17.21\") in pairs, \"public direct dependency hidden\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: public direct dependency hidden\n\n----------------------------------------------------------------------\nRan 25 tests in 1.474s\n\nFAILED (failures=1, errors=1)\nFAILED: 1 of 130 modules failed (130 modules, 3893 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 9,
+      "collection_error": false
     }
   ],
   "history": [
