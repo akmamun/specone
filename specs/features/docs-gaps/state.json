@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-GAPS",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -236,10 +236,27 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-21T09:57:23Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "e6d1d33af733c386869264983688fd26c070faeb",
     "at": "2026-12-21T09:35:30Z"
+  },
+  "knowledge": {
+    "at": "2026-12-21T09:57:08Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "Docs and doc tests only; the tests reuse existing helpers (section, squash, table_row, run_cli, copy_fixture), so no new pattern or knowledge entry.",
+    "move_index": 9
   }
 }
