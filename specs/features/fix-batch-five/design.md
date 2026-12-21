@@ -52,5 +52,5 @@ None.
 
 ### 2. Code
 
-- [ ] 2.1 Guard: `_ansi_c`, `_expand`, `_expand_words`, raw fallback, `_cli_name` (covers: FIX-BATCH-FIVE-AC01, FIX-BATCH-FIVE-AC02; reuse: _command_words (plugin/cli/src/specone/guard.py:495))
-- [ ] 2.2 Docs and skills, `make skills`, History lines (covers: FIX-BATCH-FIVE-AC03, FIX-BATCH-FIVE-AC04, FIX-BATCH-FIVE-AC05; reuse: release tag docs (CONTRIBUTING.md:126))
+- [x] 2.1 Guard: `_ansi_c`, `_expand`, `_expand_words`, raw fallback, `_cli_name` (covers: FIX-BATCH-FIVE-AC01, FIX-BATCH-FIVE-AC02; reuse: _command_words (plugin/cli/src/specone/guard.py:495))
+- [x] 2.2 Docs and skills, `make skills`, History lines (covers: FIX-BATCH-FIVE-AC03, FIX-BATCH-FIVE-AC04, FIX-BATCH-FIVE-AC05; reuse: release tag docs (CONTRIBUTING.md:126))

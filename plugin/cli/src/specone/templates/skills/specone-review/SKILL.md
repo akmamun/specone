@@ -141,7 +141,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - Each reviewer returns
      `{"status": "ok", "findings": [...], "summary": "<= 300 words"}`. Keep
      only that.
-3. **Second pass and record** (D0034 item 2). For each lens:
+3. **Second pass and record** (D0034 item 2). Only blocker and major findings
+   go to the second pass. For each lens:
    - With findings: start a fresh reviewer of the same lens in verify mode.
      In both lanes, also inline, only its blocker and major findings go to
      the second pass. A lens with no blocker or major finding starts no

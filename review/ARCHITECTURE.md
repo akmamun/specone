@@ -68,7 +68,7 @@ Imports only point down this table. No module imports one above it.
 | `specone_cli.py` | `SpeconeCli`: run `specone ... --json` as a subprocess, check `schema` | REVIEW-MAP | R1 |
 | `diff.py` | Unified diff parser: files, hunks, changed lines | REVIEW-MAP | R1 |
 | `github_fake.py` | `FakeGitHub`: in-memory GitHub that records writes (tests and EVAL-SUITE-AC07) | tests, EVAL-SUITE | R1 |
-| `github.py` | `GitHubClient` protocol and `HttpGitHub` (REST + GraphQL, rate-limit retry) | many | R1, grows |
+| `github.py` | `GitHubClient` protocol and `HttpGitHub` (REST + GraphQL, rate-limit and server-error retries) | many | R1, grows |
 | `inputs.py` | `Inputs`: parse and check every action input, defaults | ACTION-IO-AC02, AC03 | R1 |
 | `event.py` | `Event`: event name, pull request, fork or not, `workflow_run` data | ACTION-IO, FORK-SECURITY-AC04 | R1 |
 | `outputs.py` | Write `GITHUB_OUTPUT` and `GITHUB_STEP_SUMMARY` | ACTION-IO-AC04 | R1 |
@@ -115,7 +115,8 @@ class Finding:
 
 class ReviewError(Exception): exit_code = 1
 class InputError(ReviewError): exit_code = 2  # names the input and allowed values
-StopReason = Literal["budget", "input_tokens", "llm_error", "github_rate_limit", "size_cap"]
+StopReason = Literal["budget", "input_tokens", "llm_error", "github_rate_limit", "github_error",
+                     "size_cap"]  # github_error: a GitHub call that still fails (REVIEW-HARDEN-AC02)
 class Stopped(Exception): reason: StopReason   # a limit refused the next LLM call (COST-NOISE-AC04)
 def log_line(text: str) -> str           # every str.splitlines() separator -> its repr escape
 ```
@@ -206,7 +207,7 @@ SPEC_ID_RE   # specone's spec ID format; `state` returns None and `validate` rai
   `child_env()` keeps only `ENV_ALLOWLIST` (`PATH`, `HOME`, `SYSTEMROOT`,
   `TEMP`, `TMP`, `USERPROFILE`, `LANG`, `LC_ALL`); no `SPECONE_REVIEW_*` or
   token variable reaches specone or git. `subprocess_bytes_runner` does the
-  same for `git cat-file --batch` (bytes in and out).
+  same for `git cat-file --batch-check` and `--batch` (bytes in and out).
 - `PATH` keeps only absolute entries: an empty, `.` or relative entry is a
   folder of the current directory, which is the pull request's checkout
   (git) or tree (specone), so a `git` or `specone` file there could run. The
@@ -232,8 +233,10 @@ SPEC_ID_RE   # specone's spec ID format; `state` returns None and `validate` rai
 
 specone needs files on disk. `workspace.materialize(git, sha, dest)` writes
 the tree of one commit as plain files: `git ls-tree -r -z <sha>`, then
-`git cat-file --batch` for each regular blob (mode 100644 or 100755, written
-0644). Symlinks and submodules are skipped, and so is any path for which
+`git cat-file --batch-check` for the sizes and `git cat-file --batch` calls
+of at most 64 MB each (`gitcmd.BLOB_BATCH_BYTES`) for the regular blobs (mode
+100644 or 100755, written 0644); a missing or odd object is a review error
+naming it (REVIEW-HARDEN-AC07). Symlinks and submodules are skipped, and so is any path for which
 `workspace._unsafe(path)` holds: a `..` part, or a `.git` part in any
 letter case (`sub/.GIT/config` must never become a git config that git or
 specone reads, FORK-SECURITY-AC05). No checkout, no hooks, no
@@ -339,10 +342,13 @@ class StoreRepo:                                  # AC03, AC06, AC07
     def __init__(self, gh: GitHubClient, ref: str) -> None
     def load(self) -> tuple[Store, str | None]   # (store, ref commit sha); None when missing
     def save(self, store: Store, parent: str | None, retries: int = 3, *,
-             base: Store | None = None) -> bool
+             base: Store | None = None, pr: int | None = None) -> bool
         # blob -> tree -> commit(parent) -> update ref with force=false (fast-forward
         # only, so it fails if the ref moved); on failure re-load, merge (three-way with
-        # base), retry; a re-loaded store that is unreadable gives up (False)
+        # base), retry; a re-loaded store that is unreadable gives up (False);
+        # `prune` keeps the state of at most 100 pull requests (this run's and
+        # the 99 highest others, `store.MAX_PR_STATES`); finding entries are
+        # never pruned (REVIEW-HARDEN-AC06)
 class Thread: fingerprint: str; resolved_by: str | None; replies: tuple[Reply, ...]
               thread_id: str = ""; comment_id: int = 0   # GraphQL node ID; first comment's ID
 ```
@@ -445,7 +451,13 @@ class GitHubError(Exception): status: int; rate_limited: bool
 ```
 
 `HttpGitHub` adds the rate-limit rule (wait `retry-after` or 60 s, at
-most `github.MAX_RETRY_AFTER_S` = 300 s, 3 retries) and turns a non-rate-limit 403 on a write into
+most `github.MAX_RETRY_AFTER_S` = 300 s, 3 retries) and the server-error
+rule: a 500 to 599, a dropped connection or a timeout is retried after 2, 4
+and 8 seconds (`github.SERVER_RETRY_WAITS_S`) for GET, PUT, PATCH, GraphQL
+and the git blob, tree and commit POSTs. Writes that must not land twice
+(creating a review, replying, uploading SARIF) go through `publish.resend`,
+which re-reads the pull request before it sends again (REVIEW-HARDEN-AC02).
+It also turns a non-rate-limit 403 on a write into
 `GitHubError(rate_limited=False)`, which `run.py` maps to ACTION-IO-AC07.
 The token is an unredirected header, so urllib never sends it to a
 redirect target; a reset, cut-off (`IncompleteRead`, `BadStatusLine`) or
@@ -529,6 +541,7 @@ def upload(github, doc, *, commit_sha, ref) -> str | None   # None: uploaded; el
 def digest(doc, commit_sha) -> str       # 16 hex of sha256(commit + canonical JSON); written as
     # markers.sarif_marker(digest) = "<!-- specone-review:sarif=<hex> -->" in the review body
     # (check failed, too many results, too large, 403/404/413/422); raises on a rate limit
+    # and on a server error that stays after the retries (`github_error`)
 ```
 
 `summary.render` adds, for the review body and the job summary: the
@@ -714,8 +727,9 @@ to 4, and only reads until the checks pass:
 
 A rejection writes the job summary (naming the check and field) and empty
 outputs, then raises: no GitHub write, store write or LLM call. A read
-still rate limited in these steps ends the run in `_stopped_before_review`
-(`github_rate_limit` partial, empty outputs, fail-closed exit). Then steps
+still rate limited, or still meeting a server error or no reply, in these
+steps ends the run in `_stopped_before_review` (the `github_rate_limit` or
+`github_error` partial, empty outputs, fail-closed exit). Then steps
 6 to 9 run on the trusted path (`_trusted` is true for `mode: publish`).
 
 ## Exit codes
