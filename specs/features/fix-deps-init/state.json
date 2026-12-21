@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-DEPS-INIT",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -299,10 +299,29 @@
       "note": "verify fix: mypy strict in test_fix_deps_init.py (shared AC06 helpers), no behavior change",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-21T09:33:23Z",
+      "by": "specone",
+      "note": "verify fix mypy test helpers, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-21T09:33:27Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "451c77a709e0b52e7f4b28bea781ed9a145b1c65",
-    "at": "2026-12-21T01:31:42Z"
+    "commit": "02797e3cb7095ff75aa3837fbe568fe35731e6ff",
+    "at": "2026-12-21T09:33:26Z"
   }
 }

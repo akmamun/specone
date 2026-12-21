@@ -611,13 +611,13 @@
       "properties": {
         "spec_id": "FIX-DEPS-INIT",
         "last_review": {
-          "commit": "451c77a709e0b52e7f4b28bea781ed9a145b1c65",
+          "commit": "02797e3cb7095ff75aa3837fbe568fe35731e6ff",
           "spec_sha256": "484b8d85833101fc1060e7e562517452b65a29395c83989ec1280757ad6e2b20",
           "ac_sha256": "7410e0708b519ab74150d7a46fca60ae9e539025c9a4be4a325762a063293af3",
-          "at": "2026-12-21T01:31:42Z",
+          "at": "2026-12-21T09:33:26Z",
           "lenses": {
-            "security": "451c77a709e0b52e7f4b28bea781ed9a145b1c65",
-            "spec-compliance": "451c77a709e0b52e7f4b28bea781ed9a145b1c65"
+            "security": "02797e3cb7095ff75aa3837fbe568fe35731e6ff",
+            "spec-compliance": "02797e3cb7095ff75aa3837fbe568fe35731e6ff"
           },
           "dirty_lenses": []
         }
