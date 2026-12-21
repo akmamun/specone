@@ -144,3 +144,4 @@ already does for git, path, file and URL entries.
 None.
 
 ## History
+- 2026-12-21: Review fixes, no AC change: a Pipfile `index` that names no source with a URL counts as private unless it is `pypi` (fails closed); an npm `npm:` alias from a private host is kept out under its folder name, for direct dependencies only.

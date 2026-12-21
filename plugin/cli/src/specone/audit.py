@@ -319,7 +319,8 @@ def _trees(
             name = lock.rsplit("/", 1)[-1]
             try:
                 text = read_text(root / lock)
-                keys = private[(app.name, ecosystem)] = locks.private_entries(name, text, public)
+                entries = locks.private_entries(name, text, public)
+                private[(app.name, ecosystem)] = entries.direct
                 tree = transitive_packages(
                     name,
                     text,
@@ -327,7 +328,7 @@ def _trees(
                     {d.name for d in deps},
                     resolved={d.name: d.resolved for d in deps if d.resolved},
                     extras=_requested_extras(root, app) if name == "pdm.lock" else None,
-                    private=keys,
+                    private=entries.walk,
                 )
             except (ReadError, ValueError, TypeError, RecursionError) as err:
                 reason = str(_masked(str(err).splitlines()[0] if str(err) else type(err).__name__))
@@ -543,14 +544,23 @@ def _direct_queries(app: AppStack) -> set[Query]:
     return {query for dep in app.dependencies if (query := _dep_query(dep)) is not None}
 
 
-def _tree_queries(app: AppStack, trees: Trees) -> Iterator[tuple[Query, str, set[str]]]:
+def _tree_queries(
+    app: AppStack, trees: Trees, private: PrivateKeys | None = None
+) -> Iterator[tuple[Query, str, set[str]]]:
     """Yields each locked package one app pulls in: query, lockfile, parents.
 
     A package version that is also one of the app's own dependencies is
-    skipped (AUDIT-TRANSITIVE-AC01).
+    skipped (AUDIT-TRANSITIVE-AC01), unless that dependency is private and so
+    never sent (PRIVATE-REGISTRY-AC01).
     """
     direct = _direct_queries(app)
     for ecosystem in ("node", "python"):
+        keys = (private or {}).get((app.name, ecosystem), frozenset())
+        direct = {
+            q
+            for q in direct
+            if q.ecosystem != ECOSYSTEMS[ecosystem] or (q.name, q.version) not in keys
+        }
         lock, tree = trees.get((app.name, ecosystem), ("", {}))
         for (name, version), parents in sorted(tree.items()):
             query = Query(ECOSYSTEMS[ecosystem], name, version)
@@ -607,7 +617,7 @@ def collect(
         detection: The stack detection result.
         trees: The lockfile trees from `_trees`; their packages are queried
             too, used at the lockfile with no line (AUDIT-TRANSITIVE-AC01).
-        private: Private registry keys per app and ecosystem (`private_keys`).
+        private: Private registry keys per app and ecosystem (from `_trees`).
         go_patterns: The `GOPRIVATE` patterns (`go_private`).
 
     Returns:
@@ -670,7 +680,7 @@ def collect(
             uses = queries.setdefault(query, [])
             if usage not in uses:
                 uses.append(usage)
-        for query, lock, _parents in _tree_queries(app, trees or {}):
+        for query, lock, _parents in _tree_queries(app, trees or {}, private):
             usage = {"app": app.name, "source": lock, "line": None}
             uses = queries.setdefault(query, [])
             if usage not in uses:

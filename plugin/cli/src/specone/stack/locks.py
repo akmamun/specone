@@ -361,7 +361,21 @@ def _private_url(value: object, public: frozenset[str]) -> bool:
     return isinstance(value, str) and url_host(value) not in public
 
 
-def private_entries(name: str, text: str, public: frozenset[str]) -> frozenset[tuple[str, str]]:
+@dataclass(frozen=True)
+class PrivateEntries:
+    """A lockfile's private registry keys.
+
+    `walk` holds each entry's own `(name, version)`, which the tree walk
+    skips. `direct` adds the folder name of an npm `npm:` alias, which only
+    a direct dependency is read by, so a public package with that name and
+    version elsewhere in the tree is still walked and checked.
+    """
+
+    walk: frozenset[tuple[str, str]] = frozenset()
+    direct: frozenset[tuple[str, str]] = frozenset()
+
+
+def private_entries(name: str, text: str, public: frozenset[str]) -> PrivateEntries:
     """Lists the `(name, version)` keys a lockfile resolves from a private registry.
 
     Spec: PRIVATE-REGISTRY-AC01, AC02. The host comes from npm and yarn v1
@@ -382,6 +396,7 @@ def private_entries(name: str, text: str, public: frozenset[str]) -> frozenset[t
         ValueError: When the lockfile cannot be parsed.
     """
     found: set[tuple[str, str]] = set()
+    aliases: set[tuple[str, str]] = set()
     if name == "package-lock.json":
         data = json.loads(text)
         packages = data.get("packages") if isinstance(data, dict) else None
@@ -390,8 +405,9 @@ def private_entries(name: str, text: str, public: frozenset[str]) -> frozenset[t
                 if isinstance(info, dict) and _private_url(info.get("resolved"), public):
                     key = _npm_registry_entry(path, info)
                     if key is not None:
-                        # The folder name too: an `npm:` alias is read by it.
-                        found |= {key, (path.rpartition("node_modules/")[2], key[1])}
+                        found.add(key)
+                        # The direct reader names an `npm:` alias by its folder.
+                        aliases.add((path.rpartition("node_modules/")[2], key[1]))
         elif isinstance(data, dict):
             _npm_v1_private(data.get("dependencies"), public, found)
     elif name == "yarn.lock":
@@ -400,8 +416,7 @@ def private_entries(name: str, text: str, public: frozenset[str]) -> frozenset[t
             resolved = (entry.source or "").partition("#")[0]
             web = resolved.startswith(("http://", "https://"))  # berry: no host recorded
             if key is not None and web and _private_url(resolved, public):
-                # Every name it is asked for by, so an `npm:` alias matches too.
-                found |= {key, *((_yarn_name(spec), key[1]) for spec in entry.specs)}
+                found.add(key)
     elif name in ("uv.lock", "poetry.lock"):
         for item in _toml_packages(name, text):
             source = item.get("source")
@@ -416,7 +431,7 @@ def private_entries(name: str, text: str, public: frozenset[str]) -> frozenset[t
                 found.add(key)
     elif name == "Pipfile.lock":
         found |= _pipfile_private(text, public)
-    return frozenset(found)
+    return PrivateEntries(frozenset(found), frozenset(found | aliases))
 
 
 def _npm_v1_private(deps: object, public: frozenset[str], found: set[tuple[str, str]]) -> None:
