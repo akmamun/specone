@@ -1,13 +1,13 @@
 ---
 id: CI-QUEUE-MACOS
 title: The merge queue does not wait on macOS runners
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [.github/workflows/ci.yml]
+code: [.github/workflows/ci.yml, specs/features/ci-cache/spec.md, specs/features/ci-fast/spec.md]
 tests: [plugin/cli/tests/test_ci_queue_macos.py]
 depends_on: []
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 ---
 
 # The merge queue does not wait on macOS runners
@@ -48,3 +48,4 @@ The merge queue re-runs CI before it merges a pull request. Twice during the v0.
 
 - 2026-12-21: Created.
 - 2026-12-21: Review F2: branch protection requires `os-tests (macos-latest)`, so AC01 changed from excluding the macOS job in the merge queue to running it on a Linux runner there (owner's choice).
+- 2026-12-22: Done (full lane); change note changes/2026-12-22-ci-queue-macos.md.
