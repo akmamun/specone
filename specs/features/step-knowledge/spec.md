@@ -131,3 +131,4 @@ test and implement steps their own bundle.
   `--role review` and drops a stale line number (owner: "change the spec"
   pattern). Needs re-approval.
 - 2026-12-15: Done (full lane); change note changes/2026-12-15-step-knowledge.md.
+- 2026-12-21: Changed by CONTEXT-TRIM (owner decision D0056 item 4): with `--role`, `state.last_run.output_tail` (all roles but `implement`), the plan role's trace line numbers and, with `--task`, `design.tasks` differ from the output without `--role` (CONTEXT-TRIM-AC03); the main-session calls named in CONTEXT-TRIM-AC04 use `specone context <ID> --brief --json`. AC text unchanged.

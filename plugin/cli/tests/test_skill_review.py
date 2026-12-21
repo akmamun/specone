@@ -778,7 +778,7 @@ class SkillTextAC01Test(unittest.TestCase):
             "verify mode",
             "only `file`, `line` and `summary`",
             '`"verified": false`',
-            "how many findings were dropped",
+            "how many blocker and major findings were dropped",  # CONTEXT-TRIM-AC05
             ADD_CALL,
             "still recorded with `[]`",
         ):

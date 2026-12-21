@@ -21,6 +21,8 @@ None.
 | plugin/cli/tests/test_context.py | Schema asserts for optional fields | CONTEXT-TRIM-AC03 |
 | plugin/cli/tests/test_step_knowledge.py | `check_role` (198) and `FULL_LANE_CALL` (313) follow D0056 | CONTEXT-TRIM-AC03, CONTEXT-TRIM-AC04 |
 | plugin/cli/tests/test_skill_review16.py | Line 173 needle: both lanes | CONTEXT-TRIM-AC05 |
+| plugin/cli/tests/test_skill_review.py | Dropped-count needle names blockers and majors (found in the build) | CONTEXT-TRIM-AC05 |
+| plugin/cli/tests/test_skill_build.py | After-each-step needle reads `--brief` (found in the build) | CONTEXT-TRIM-AC04 |
 | plugin/cli/src/specone/context.py | `--brief`, fixture filter, role trims | CONTEXT-TRIM-AC01, CONTEXT-TRIM-AC02, CONTEXT-TRIM-AC03 |
 | docs/schemas/context-brief-1.schema.json | New: brief schema | CONTEXT-TRIM-AC01 |
 | docs/schemas/context-1.schema.json | `output_tail`, trace `line` optional | CONTEXT-TRIM-AC03 |
@@ -49,15 +51,15 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for `--brief`: fields, `--task`/`--role` parity, 2,000 characters at 20 tasks, exit 1, no file written, text form, unchanged without it (covers: CONTEXT-TRIM-AC01; reuse: `assert_schema` use (plugin/cli/tests/test_context.py:208))
-- [ ] 1.2 Write failing tests for task data fixtures: same name in two folders, conftest-only name, folder `/` path, none named (covers: CONTEXT-TRIM-AC02; reuse: project fixture shape (plugin/cli/tests/test_context.py:1311))
-- [ ] 1.3 Write failing tests for role bundles and the schema; update `check_role` (covers: CONTEXT-TRIM-AC03; reuse: `check_role` (plugin/cli/tests/test_step_knowledge.py:198))
-- [ ] 1.4 Write failing skill-text tests on sources and copies; update the two old needles (covers: CONTEXT-TRIM-AC04, CONTEXT-TRIM-AC05; reuse: `portable_skill_text`, `with_parts` (plugin/cli/tests/flow_support.py:269))
-- [ ] 2.1 Add `--brief` to `register` and `run_context` (covers: CONTEXT-TRIM-AC01; reuse: `build_context` (plugin/cli/src/specone/context.py:528), `next_for_spec` (plugin/cli/src/specone/context.py:759), `verify_rounds` (plugin/cli/src/specone/state.py:866))
-- [ ] 2.2 Filter data fixtures in the task files (covers: CONTEXT-TRIM-AC02; reuse: `_test_helpers` (plugin/cli/src/specone/context.py:407), `task_paths` (plugin/cli/src/specone/context.py:440), `read_bounded` (plugin/cli/src/specone/secrets.py:480))
-- [ ] 2.3 Trim `last_run.output_tail`, plan trace lines and `design.tasks` by role (covers: CONTEXT-TRIM-AC03; reuse: `ROLE_KNOWLEDGE` role branch (plugin/cli/src/specone/context.py:595))
-- [ ] 2.4 Add `context-brief-1.schema.json`; make the cut fields optional in `context-1.schema.json`; update `docs/cli-json.md` (covers: CONTEXT-TRIM-AC01, CONTEXT-TRIM-AC02, CONTEXT-TRIM-AC03; reuse: the context row (docs/cli-json.md:59))
-- [ ] 2.5 Point the four main-session steps at `--brief` (covers: CONTEXT-TRIM-AC04; reuse: each rule stays in its one file (plugin/skills/implement/full-lane.md:22))
-- [ ] 2.6 Review step 3: only blockers and majors go to the second pass, in both lanes and inline (covers: CONTEXT-TRIM-AC05; reuse: the quick-lane sentence (plugin/skills/review/SKILL.md:145))
-- [ ] 2.7 Run `make skills` to regenerate the portable copies (covers: CONTEXT-TRIM-AC04, CONTEXT-TRIM-AC05; reuse: `skills` target (Makefile:85))
-- [ ] 2.8 Add the D0056 History line to CLI-CONTEXT, STEP-KNOWLEDGE and SKILL-REVIEW (covers: CONTEXT-TRIM-AC02, CONTEXT-TRIM-AC03, CONTEXT-TRIM-AC04, CONTEXT-TRIM-AC05; reuse: the History section format (specs/features/context-trim/spec.md:175))
+- [x] 1.1 Write failing tests for `--brief`: fields, `--task`/`--role` parity, 2,000 characters at 20 tasks, exit 1, no file written, text form, unchanged without it (covers: CONTEXT-TRIM-AC01; reuse: `assert_schema` use (plugin/cli/tests/test_context.py:208))
+- [x] 1.2 Write failing tests for task data fixtures: same name in two folders, conftest-only name, folder `/` path, none named (covers: CONTEXT-TRIM-AC02; reuse: project fixture shape (plugin/cli/tests/test_context.py:1311))
+- [x] 1.3 Write failing tests for role bundles and the schema; update `check_role` (covers: CONTEXT-TRIM-AC03; reuse: `check_role` (plugin/cli/tests/test_step_knowledge.py:198))
+- [x] 1.4 Write failing skill-text tests on sources and copies; update the two old needles (covers: CONTEXT-TRIM-AC04, CONTEXT-TRIM-AC05; reuse: `portable_skill_text`, `with_parts` (plugin/cli/tests/flow_support.py:269))
+- [x] 2.1 Add `--brief` to `register` and `run_context` (covers: CONTEXT-TRIM-AC01; reuse: `build_context` (plugin/cli/src/specone/context.py:528), `next_for_spec` (plugin/cli/src/specone/context.py:759), `verify_rounds` (plugin/cli/src/specone/state.py:866))
+- [x] 2.2 Filter data fixtures in the task files (covers: CONTEXT-TRIM-AC02; reuse: `_test_helpers` (plugin/cli/src/specone/context.py:407), `task_paths` (plugin/cli/src/specone/context.py:440), `read_bounded` (plugin/cli/src/specone/secrets.py:480))
+- [x] 2.3 Trim `last_run.output_tail`, plan trace lines and `design.tasks` by role (covers: CONTEXT-TRIM-AC03; reuse: `ROLE_KNOWLEDGE` role branch (plugin/cli/src/specone/context.py:595))
+- [x] 2.4 Add `context-brief-1.schema.json`; make the cut fields optional in `context-1.schema.json`; update `docs/cli-json.md` (covers: CONTEXT-TRIM-AC01, CONTEXT-TRIM-AC02, CONTEXT-TRIM-AC03; reuse: the context row (docs/cli-json.md:59))
+- [x] 2.5 Point the four main-session steps at `--brief` (covers: CONTEXT-TRIM-AC04; reuse: each rule stays in its one file (plugin/skills/implement/full-lane.md:22))
+- [x] 2.6 Review step 3: only blockers and majors go to the second pass, in both lanes and inline (covers: CONTEXT-TRIM-AC05; reuse: the quick-lane sentence (plugin/skills/review/SKILL.md:145))
+- [x] 2.7 Run `make skills` to regenerate the portable copies (covers: CONTEXT-TRIM-AC04, CONTEXT-TRIM-AC05; reuse: `skills` target (Makefile:85))
+- [x] 2.8 Add the D0056 History line to CLI-CONTEXT, STEP-KNOWLEDGE and SKILL-REVIEW (covers: CONTEXT-TRIM-AC02, CONTEXT-TRIM-AC03, CONTEXT-TRIM-AC04, CONTEXT-TRIM-AC05; reuse: the History section format (specs/features/context-trim/spec.md:175))

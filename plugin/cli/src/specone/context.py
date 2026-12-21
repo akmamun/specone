@@ -45,6 +45,7 @@ from specone.state import (
     now_iso,
     runtime_dir,
     state_path,
+    verify_rounds,
     write_text_atomic,
 )
 from specone.tools import not_feature_file, not_proof_file
@@ -74,6 +75,7 @@ from specone.workflow import (
 )
 
 CONTEXT_SCHEMA = "specone.context/1"
+CONTEXT_BRIEF_SCHEMA = "specone.context-brief/1"
 NEXT_SCHEMA = "specone.next/1"
 HANDOFF_SCHEMA = "specone.handoff/1"
 DEFAULT_MAX_CONTEXT_TOKENS = 40000
@@ -404,6 +406,11 @@ HELPER_SKIPPED = frozenset({"node_modules", ".venv", "__pycache__"})
 NAMED_TEST_GLOBS = [compile_glob(g) for g in DEFAULT_TEST_GLOBS if g != "**/tests/**/*.py"]
 
 
+# Code files in a test folder are helper modules; every other non-test file
+# there is a data fixture (CONTEXT-TRIM-AC02).
+CODE_SUFFIXES = frozenset({".py", ".js", ".jsx", ".ts", ".tsx", ".go", ".sh"})
+
+
 def _test_helpers(project: Project, app_path: str, test_files: set[str]) -> list[str]:
     """Lists an app's shared test helpers (CLI-CONTEXT-AC04).
 
@@ -414,8 +421,9 @@ def _test_helpers(project: Project, app_path: str, test_files: set[str]) -> list
 
     Returns:
         Sorted `conftest.py` files of the app, and the files inside its
-        `tests`, `test` or `__tests__` folders that are not test files;
-        secret and hidden files are left out.
+        `tests`, `test` or `__tests__` folders that are not test files
+        (helper modules and data fixtures); secret and hidden files are
+        left out.
     """
     top = project.root if app_path in ("", ".") else project.root / app_path
     if not top.is_dir() or not _inside(project, top):
@@ -435,6 +443,65 @@ def _test_helpers(project: Project, app_path: str, test_files: set[str]) -> list
         ):
             found.append(rel)
     return sorted(found)
+
+
+def _is_fixture(rel: str) -> bool:
+    """Tells whether a test helper path is a data fixture (CONTEXT-TRIM-AC02).
+
+    Args:
+        rel: A root-relative path from `_test_helpers`.
+
+    Returns:
+        True when it is not `conftest.py` and not a code file.
+    """
+    posix = PurePosixPath(rel)
+    return posix.name != "conftest.py" and posix.suffix not in CODE_SUFFIXES
+
+
+def _names_fixture(texts: list[str], rel: str) -> bool:
+    """Tells whether some text names a data fixture (CONTEXT-TRIM-AC02).
+
+    A text names it when it holds the fixture's file name (exact,
+    case-sensitive), its path relative to its test folder, or a path ending
+    in the name of a folder between the test folder and the file, then `/`.
+
+    Args:
+        texts: The texts to search.
+        rel: The fixture's root-relative path (inside a test folder).
+
+    Returns:
+        True when one text names it.
+    """
+    parts = PurePosixPath(rel).parts
+    top = max(i for i, part in enumerate(parts[:-1]) if part in TEST_FOLDER_NAMES)
+    inner = parts[top + 1 :]
+    names = {parts[-1], "/".join(inner)}
+    patterns = [rf"(?<![\w.-]){re.escape(n)}(?![\w-]|\.\w)" for n in names]
+    patterns += [rf"(?<![\w.-]){re.escape(d)}/(?![\w./-])" for d in inner[:-1]]
+    found = re.compile("|".join(patterns))
+    return any(found.search(text) for text in texts)
+
+
+def _read_texts(project: Project, paths: Iterable[str]) -> list[str]:
+    """Reads files as text, skipping secret, outside, missing or unreadable ones.
+
+    Args:
+        project: The project.
+        paths: Root-relative paths.
+
+    Returns:
+        The texts, each from at most `MAX_FILE_BYTES` bytes.
+    """
+    texts: list[str] = []
+    for rel in paths:
+        full = project.root / rel
+        if is_secret(full.name) or not _inside(project, full) or not is_regular_file(full):
+            continue
+        try:
+            texts.append(read_bounded(full, MAX_FILE_BYTES).decode("utf-8", errors="replace"))
+        except OSError:
+            continue
+    return texts
 
 
 def task_paths(design: Design, task: Task, mentions: Iterable[Any]) -> list[str]:
@@ -483,7 +550,17 @@ def _task_files(
     paths = task_paths(design, task, mentions)
     mentions = list(mentions)
     test_files = {m.file for m in mentions}
-    paths += _test_helpers(project, (app or {}).get("path") or ".", test_files)
+    helpers = _test_helpers(project, (app or {}).get("path") or ".", test_files)
+    covers = set(task.covers)
+    own_tests = sorted({m.file for m in mentions if m.ac_id in covers})
+    # CONTEXT-TRIM-AC02: a data fixture only when the task's test files, task
+    # line or plan rows name it; conftest and helper modules count only for a
+    # task with test files, as they are loaded by those tests.
+    plan_texts = [task.text, *(path for path, acs in design.files if set(acs) & covers)]
+    texts = plan_texts + _read_texts(project, own_tests)
+    if own_tests:
+        texts += _read_texts(project, (h for h in helpers if not _is_fixture(h)))
+    paths += [h for h in helpers if not _is_fixture(h) or _names_fixture(texts, h)]
     rows = _dedupe(file_tokens(project, Path(p)) for p in paths if p)
     name = app_name or ((app or {}).get("name") or None)
     if name and "/" not in name and name not in (".", "..") and knowledge_mode(project) == "apps":
@@ -552,7 +629,7 @@ def build_context(
     state = load_state(project, spec_id)
     specs, _failures = loaded if loaded is not None else load_specs(project)
     mentions = scan_tests(project, specs).mentions
-    trace = [
+    trace: list[dict[str, Any]] = [
         {
             "id": ac.id,
             "title": ac.title,
@@ -613,6 +690,16 @@ def build_context(
     estimated += sum(tokens(p.text) for p in patterns)
     budget = config_int(project, "agents", "max_context_tokens", DEFAULT_MAX_CONTEXT_TOKENS)
     runs = state["runs"]
+    last_run = runs[-1] if runs else None
+    design_tasks = [t.to_dict() for t in design.tasks] if design else []
+    if role is not None:  # CONTEXT-TRIM-AC03: leave out what the role does not read
+        if role != "implement" and last_run is not None:
+            last_run = {k: v for k, v in last_run.items() if k != "output_tail"}
+        if role == "plan":
+            for row in trace:
+                row["tests"] = [{"file": t["file"]} for t in row["tests"]]
+        if task is not None:
+            design_tasks = [t for t in design_tasks if t["id"] == task_id]
     return {
         "id": spec_id,
         "role": role,
@@ -632,7 +719,7 @@ def build_context(
             "approval": state["approval"],
             "blocked_from": state["blocked_from"],
             "question": state["question"],
-            "last_run": runs[-1] if runs else None,
+            "last_run": last_run,
         },
         "allowed_next": allowed_moves(state),
         "trace": trace,
@@ -644,7 +731,7 @@ def build_context(
             "file": design.rel_path,
             "tasks_done": design.done,
             "tasks_total": design.total,
-            "tasks": [t.to_dict() for t in design.tasks],
+            "tasks": design_tasks,
             "missing_acs": plan_missing_acs(spec, design),
             "files": [{"path": path, "acs": list(acs)} for path, acs in design.files],
         },
@@ -1450,6 +1537,9 @@ def register(subparsers: Subparsers) -> None:
     parser.add_argument(
         "--role", choices=list(ROLE_KNOWLEDGE), help="only the knowledge files that step uses"
     )
+    parser.add_argument(
+        "--brief", action="store_true", help="only the fields the main session reads"
+    )
     parser.set_defaults(run=run_context)
 
     parser = add_command(subparsers, "next", "suggest the next step", needs_config=False)
@@ -1497,6 +1587,55 @@ def _unknown_app_warnings(project: Project, spec: Spec, names: list[str]) -> lis
     ]
 
 
+def _brief(project: Project, spec: Spec, data: dict[str, Any]) -> Result:
+    """Projects a context payload to the short main-session output (CONTEXT-TRIM-AC01).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        data: The `build_context` payload of the same arguments.
+
+    Returns:
+        The `specone.context-brief/1` result (exit 0); writes no file.
+    """
+    state = load_state(project, cast(str, spec.id))
+    design = data["design"]
+    brief: dict[str, Any] = {
+        "spec_id": data["id"],
+        "state": data["state"]["state"],
+        "lane": data["state"]["lane"],
+        "question": data["state"]["question"],
+        "verify_rounds": verify_rounds(project, state),
+        "step": next_for_spec(project, spec, state)["step"],
+        "design": None
+        if design is None
+        else {
+            "tasks_total": design["tasks_total"],
+            "tasks_done": design["tasks_done"],
+            "missing_acs": design["missing_acs"],
+        },
+    }
+    task = data["task"]
+    if task is not None:
+        brief["task"] = {"id": task["id"], "done": task["done"], "covers": task["covers"]}
+        brief["estimated_tokens"] = data["estimated_tokens"]
+        brief["over_budget"] = data["over_budget"]
+    text = []
+    for key, value in brief.items():
+        if key == "design" and value is not None:
+            missing = ", ".join(value["missing_acs"]) or "none"
+            value = (
+                f"{value['tasks_done']} of {value['tasks_total']} tasks done; missing ACs {missing}"
+            )
+        elif key == "task":
+            covers = ", ".join(value["covers"]) or "none"
+            value = f"{value['id']} ({'done' if value['done'] else 'open'}); covers {covers}"
+        elif value is None:
+            value = "none"
+        text.append(f"{key}: {' '.join(str(value).split())}")
+    return Result(CONTEXT_BRIEF_SCHEMA, brief, 0, "\n".join(text))
+
+
 def run_context(args: argparse.Namespace, project: Project) -> Result:
     """Runs `specone context`.
 
@@ -1508,7 +1647,10 @@ def run_context(args: argparse.Namespace, project: Project) -> Result:
         The `specone.context/1` result (exit 0).
     """
     loaded = load_specs(project)  # read each spec once per run (speed, Q1)
-    data = build_context(project, find_spec(project, args.id, loaded), args.task, loaded, args.role)
+    spec = find_spec(project, args.id, loaded)
+    data = build_context(project, spec, args.task, loaded, args.role)
+    if args.brief:
+        return _brief(project, spec, data)
     text = [f"{data['id']}: {data['state']['state']} ({data['state']['lane']})"]
     text += [f"  {row['path']}  {row['tokens']} tokens" for row in data["files"]]
     text.append(

@@ -537,7 +537,9 @@ class SkillTextAC03Test(unittest.TestCase):
         self.assertIn(PROGRESS_LINE, after)
         self.assertIn("Print exactly one line", after)
         self.assertIn("never from memory", after)
-        self.assertLess(after.index("`specone context <ID> --json`"), after.index(PROGRESS_LINE))
+        # CONTEXT-TRIM-AC04: the main session reads the short output.
+        brief = "`specone context <ID> --brief --json`"
+        self.assertLess(after.index(brief), after.index(PROGRESS_LINE))
         regex = checks("07-progress-and-next", "transcript")[0]["match"]
         for line in (
             "implement done: state verifying, next: review",
