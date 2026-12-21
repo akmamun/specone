@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "HUMAN-COMMANDS",
-  "state": "approved",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -24,7 +24,72 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "33c4fe2b82d2ed8d0dd36ef7c66410d08d128929",
+      "dirty": true,
+      "duration_s": 395.029,
+      "started_at": "2026-12-21T00:46:14Z",
+      "output_tail": "ocker the user does not want fixed, what to do outside git, and what to do after two rejected reviewer outputs. Each question ends with a suggested answer, except the waiver reason, which only the user writes. ## Blocked and handoff - A reviewer that returns `{\"status\": \"blocked\", \"question\": ...}`: ask the user, then run a fresh reviewer for that lens with the answer. - `{\"status\": \"handoff\", \"notes\": ...}`: run `specone handoff <ID> --note - --json` (stdin: <its notes>), then a fresh reviewer for the same lens starts from `specone context <ID> --json` and `.specone/state/<ID>.handoff.md` only. - One lens per agent. Keep only its summary and findings.'\n\n======================================================================\nFAIL: test_HUMAN_COMMANDS_AC02_waive_shown_without_by (tests.test_human_commands.SkillCommandsAC02Test.test_HUMAN_COMMANDS_AC02_waive_shown_without_by) (path='plugin/cli/src/specone/templates/skills/specone-review/findings.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_human_commands.py\", line 257, in test_HUMAN_COMMANDS_AC02_waive_shown_without_by\n    self.assertIn(\n    ~~~~~~~~~~~~~^\n        '`! specone findings waive <ID> <id> --reason \"<their reason>\"`', text\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: '`! specone findings waive <ID> <id> --reason \"<their reason>\"`' not found in '# Review: findings and blocked reviewers Read by the review skill at the point it names. Follow it as if it were written there. ## Decide Show the open findings, blockers first, one line each: `<id> <severity> <file>:<line> <summary>` (no file when it names only an AC). Then, without asking: - fix every open blocker and major, and each minor in a file the change already touches; - leave every other finding open: minor and nit findings stay open and do not block `done`. Never run `specone findings accept` (the plugin\\'s hook refuses it); accepting is the owner\\'s choice. Ask the owner only about a finding that needs their choice: its fix would change an approved AC, or it needs a product decision. Ask \"<id>: fix it, change the spec, or waive it? Suggested: <one, with a reason>\". A waiver needs a reason the user typed in this session, and the owner runs it: ask them to run, at the prompt, `! specone findings waive <ID> <id> --by \"<git user.name>\" --reason \"<their reason>\"` (write the CLI path in full). If this skill is named `specone-review`, show the command without `! `, to run in a terminal. Never run `specone findings waive` yourself (the plugin\\'s hook refuses it). Never write, shorten or improve the reason yourself. When the owner says it ran, run `specone findings list <ID> --json`; the finding still open: say so, show the command again and do not go on. No reason typed: the blocker stays open; the CLI blocks the move until it is fixed or waived. \"Change the spec\": return `stopped` with `next: \"spec\"`. ## What to ask the user Only: a finding that needs the owner\\'s choice (step 4), a reason for each blocker the user does not want fixed, what to do outside git, and what to do after two rejected reviewer outputs. Each question ends with a suggested answer, except the waiver reason, which only the user writes. ## Blocked and handoff - A reviewer that returns `{\"status\": \"blocked\", \"question\": ...}`: ask the user, then run a fresh reviewer for that lens with the answer. - `{\"status\": \"handoff\", \"notes\": ...}`: run `specone handoff <ID> --note - --json` (stdin: <its notes>), then a fresh reviewer for the same lens starts from `specone context <ID> --json` and `.specone/state/<ID>.handoff.md` only. - One lens per agent. Keep only its summary and findings.'\n\n----------------------------------------------------------------------\nRan 21 tests in 8.919s\n\nFAILED (failures=38)\nFAILED: 5 of 123 modules failed (123 modules, 3723 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "1e51053eb081c5e525e273830d35b6d0adfee235",
+      "dirty": false,
+      "duration_s": 225.828,
+      "started_at": "2026-12-21T00:56:20Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_skill_build (exit 1) ====\n......F.........................\n======================================================================\nFAIL: test_SKILL_BUILD_AC02_start_table_agrees_with_specone_next (tests.test_skill_build.CliAC02Test.test_SKILL_BUILD_AC02_start_table_agrees_with_specone_next) (state='cancelled')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_build.py\", line 446, in test_SKILL_BUILD_AC02_start_table_agrees_with_specone_next\n    self.assertEqual(payload[\"command\"], expected, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '/specone:spec <idea>' != None : {'schema': 'specone.next/1', 'ok': True, 'spec_id': 'DEMO', 'action': 'cancelled', 'reason': 'the spec is cancelled; start a new spec', 'command': '/specone:spec <idea>', 'cli_command': 'specone new <NEW-ID> --title \"<title>\"', 'step': None}\n\n----------------------------------------------------------------------\nRan 32 tests in 32.668s\n\nFAILED (failures=1)\nFAILED: 1 of 123 modules failed (123 modules, 3723 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "196cf3dc2bd40b0ddb80d0774d0b08e452e0d2dc",
+      "dirty": false,
+      "duration_s": 525.132,
+      "started_at": "2026-12-21T01:01:02Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 123 modules, 3723 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7ba5e02e4e0f612d6dda64f8c4c0eb5cea1e292d",
+      "dirty": false,
+      "duration_s": 700.118,
+      "started_at": "2026-12-21T01:10:33Z",
+      "output_tail": "-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/context-trim/spec.md:69: warning untested_ac: CONTEXT-TRIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC01.\nspecs/features/context-trim/spec.md:87: warning untested_ac: CONTEXT-TRIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC02.\nspecs/features/context-trim/spec.md:105: warning untested_ac: CONTEXT-TRIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC03.\nspecs/features/context-trim/spec.md:120: warning untested_ac: CONTEXT-TRIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC04.\nspecs/features/context-trim/spec.md:134: warning untested_ac: CONTEXT-TRIM-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC05.\nspecs/features/docs-gaps/spec.md:64: warning untested_ac: DOCS-GAPS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC01.\nspecs/features/docs-gaps/spec.md:94: warning untested_ac: DOCS-GAPS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC02.\nspecs/features/docs-gaps/spec.md:122: warning untested_ac: DOCS-GAPS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC03.\nspecs/features/docs-gaps/spec.md:131: warning untested_ac: DOCS-GAPS-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC04.\nspecs/features/guard-gaps/spec.md:65: warning untested_ac: GUARD-GAPS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC01.\nspecs/features/guard-gaps/spec.md:84: warning untested_ac: GUARD-GAPS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC02.\nspecs/features/guard-gaps/spec.md:97: warning untested_ac: GUARD-GAPS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC03.\nspecs/features/review-harden/spec.md:79: warning untested_ac: REVIEW-HARDEN-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC01.\nspecs/features/review-harden/spec.md:87: warning untested_ac: REVIEW-HARDEN-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC02.\nspecs/features/review-harden/spec.md:113: warning untested_ac: REVIEW-HARDEN-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC03.\nspecs/features/review-harden/spec.md:126: warning untested_ac: REVIEW-HARDEN-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC04.\nspecs/features/review-harden/spec.md:144: warning untested_ac: REVIEW-HARDEN-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC05.\nspecs/features/review-harden/spec.md:156: warning untested_ac: REVIEW-HARDEN-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC06.\nspecs/features/review-harden/spec.md:171: warning untested_ac: REVIEW-HARDEN-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC07.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 26 warning(s) in 133 spec(s)\n",
+      "move_index": 7,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -52,6 +117,63 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-21T00:39:37Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-21T00:39:41Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-21T01:09:53Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-21T01:10:10Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-21T01:23:03Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0",
+    "at": "2026-12-21T13:39:15Z"
+  },
+  "knowledge": {
+    "at": "2026-12-21T01:22:46Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "Reuses the existing git_identity fallback from approve and the existing next/launcher rules; no new reusable pattern or domain fact.",
+    "move_index": 7
+  }
 }

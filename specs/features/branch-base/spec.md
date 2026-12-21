@@ -105,3 +105,4 @@ records where the spec's branch started and measures from there.
 - 2026-12-09: Spec review applied: the five measures named in AC02, AC01 made exact, the fallback split into AC03, merging `main` into the branch and the review base order covered in Constraints, glossary added.
 - 2026-12-09: Constraints (end review F5, security): a valid `branch_base` must also come before the spec's first matched red run.
 - 2026-12-09: Done (full lane); change note changes/2026-12-09-branch-base.md.
+- 2026-12-20: BRANCH-BASE-AC01 amended by FIX-BATCH-FOUR-AC06 (owner approval of FIX-BATCH-FOUR, D0034).

@@ -178,3 +178,7 @@ for forced moves (decision D0051, item 5).
 - 2026-12-07: Owner answers: agents cannot write state.json or
   review.sarif (new AC06, open question closed); the CLI takes no
   shortened options (AC03).
+- 2026-12-20: HUMAN-ONLY-AC01 amended by FIX-BATCH-FOUR-AC07 for `--force` (owner approval of FIX-BATCH-FOUR, D0034).
+- 2026-12-21: The `eval` non-goal narrowed by GUARD-GAPS-AC01 to `eval` of a variable or built text, such as `eval "$cmd"` (owner approval of GUARD-GAPS, D0057).
+- 2026-12-21: HUMAN-ONLY-AC05 amended by HUMAN-COMMANDS-AC01 and AC02 (D0056 item 1): the shown waive command has no `--by` and uses the launcher or the `cli_command` from `specone next`, not the full CLI path.
+- 2026-12-21: The CLI word of HUMAN-ONLY-AC01 widened by FIX-BATCH-FIVE-AC02 (owner approval of FIX-BATCH-FIVE): `specone` in any case, and `specone.cmd`, `.exe`, `.bat`, `.py`; brace lists and `$'...'` escapes are read as bash does (FIX-BATCH-FIVE-AC01). It only refuses more. AC text unchanged.

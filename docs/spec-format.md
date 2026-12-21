@@ -27,7 +27,7 @@ lines. Values are text; matching outer quotes are removed.
 | `title` | yes | One line. |
 | `status` | yes | `draft`, `active` or `deprecated`. |
 | `owner` | yes | Who owns the spec. |
-| `app` | no | The app name (or a list) from `[[apps]]` in the config. |
+| `app` | no | The app name (or a list) from `[[apps]]` in the config. With a list, red, green and verify run the first listed app's commands; the other apps' tests run only through a spec-level `test` or the first app's `check`. |
 | `code` | no | Globs of the code this spec owns. A folder ends in `/`. |
 | `tests` | no | Globs of its test files. |
 | `depends_on` | no | Spec IDs this one builds on. |

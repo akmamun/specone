@@ -99,3 +99,4 @@ After the owner approves the ACs, `/specone:spec` goes on and takes the spec all
 - 2026-12-02: Prose only (owner plan 2026-12-02 (PROGRESS section C.2), recheck round 3): the step list says "Quick lane: implement, review, verify, done" without "inline".
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
 - 2026-12-06: Added evidence and command-outcome rules for agents and skills at the product owner's request.
+- 2026-12-21: SKILL-BUILD-AC02's skill-text test reads `no `command` (`done`)`: a cancelled spec has a next command since HUMAN-COMMANDS-AC03, and the spec skill's Finish says so (FIX-BATCH-FIVE-AC05, owner approval of FIX-BATCH-FIVE). AC text unchanged.

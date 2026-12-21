@@ -122,7 +122,7 @@ class HttpStateRefTest(HttpCase):
         self.assertIsNone(self.client().get_ref("refs/specone-review/state"))
 
     def test_FINDINGS_STORE_AC03_get_ref_server_error_raises(self) -> None:
-        self.api(http_error(500))
+        self.api(*[http_error(500)] * 4)  # retried 3 times first (REVIEW-HARDEN-AC02)
         with self.assertRaises(GitHubError) as caught:
             self.client().get_ref("refs/specone-review/state")
         self.assertEqual(caught.exception.status, 500)
@@ -157,7 +157,7 @@ class HttpStateRefTest(HttpCase):
         self.assertIsNone(self.client().read_blob_at(SHA, "store.json"))
 
     def test_FINDINGS_STORE_AC03_read_blob_at_server_error_raises(self) -> None:
-        self.api(http_error(502))
+        self.api(*[http_error(502)] * 4)  # retried 3 times first (REVIEW-HARDEN-AC02)
         with self.assertRaises(GitHubError):
             self.client().read_blob_at(SHA, "store.json")
 
@@ -237,7 +237,8 @@ class HttpAccountTest(HttpCase):
     def test_FINDINGS_STORE_AC06_bot_account_rate_limit_or_server_error_raises(self) -> None:
         cases = {
             "rate limit": [http_error(403, x_ratelimit_remaining="0")] * (RATE_LIMIT_RETRIES + 1),
-            "server error": [http_error(500)],
+            # A server error is retried 3 times first (REVIEW-HARDEN-AC02).
+            "server error": [http_error(500)] * 4,
         }
         for name, errors in cases.items():
             with self.subTest(name):
@@ -333,7 +334,7 @@ class HttpThreadsTest(HttpCase):
         self.assertEqual(self.client().permission("nobody"), "none")
 
     def test_FINDINGS_STORE_AC04_permission_server_error_raises(self) -> None:
-        self.api(http_error(500))
+        self.api(*[http_error(500)] * 4)  # retried 3 times first (REVIEW-HARDEN-AC02)
         with self.assertRaises(GitHubError):
             self.client().permission("wendy")
 
@@ -363,7 +364,7 @@ class HttpErrorTest(HttpCase):
     def test_ACTION_IO_AC07_network_error_and_timeout_are_github_errors(self) -> None:
         for error in (urllib.error.URLError("no route"), TimeoutError("timed out")):
             with self.subTest(error=type(error).__name__):
-                self.api(error)
+                self.api(*[error] * 4)  # retried 3 times first (REVIEW-HARDEN-AC02)
                 with self.assertRaises(GitHubError) as caught:
                     self.client().get_ref("refs/x")
                 self.assertEqual(caught.exception.status, 0)
@@ -386,16 +387,17 @@ class RecordingRunner:
 
 
 class BytesRecorder:
-    def __init__(self, stdout: bytes, returncode: int = 0) -> None:
+    def __init__(self, stdout: bytes, returncode: int = 0, check: bytes = b"") -> None:
         self.stdout = stdout
         self.returncode = returncode
+        self.check = check  # the `--batch-check` reply (REVIEW-HARDEN-AC07)
         self.stdin: list[bytes] = []
 
     def __call__(
         self, argv: Sequence[str], *, cwd: Path, timeout: float, stdin: bytes
     ) -> tuple[int, bytes]:
         self.stdin.append(stdin)
-        return self.returncode, self.stdout
+        return self.returncode, self.check if argv[-1] == "--batch-check" else self.stdout
 
 
 def refuse_bytes(
@@ -437,10 +439,11 @@ class GitTest(unittest.TestCase):
 
     def test_REVIEW_MAP_AC01_blobs_read_through_injected_runner(self) -> None:
         out = b"s1 blob 3\nabc\ns2 blob 0\n\n"
-        runner = BytesRecorder(out)
+        runner = BytesRecorder(out, check=b"s1 blob 3\ns2 blob 0\n")
         got = list(self.git(RecordingRunner(), runner).blobs(["s1", "s2"]))
         self.assertEqual(got, [b"abc", b""])
-        self.assertEqual(runner.stdin, [b"s1\ns2\n"])
+        # Sizes first, then the contents (REVIEW-HARDEN-AC07).
+        self.assertEqual(runner.stdin, [b"s1\ns2\n", b"s1\ns2\n"])
 
     def test_REVIEW_MAP_AC01_blobs_of_nothing_starts_nothing(self) -> None:
         self.assertEqual(list(self.git(RecordingRunner()).blobs([])), [])

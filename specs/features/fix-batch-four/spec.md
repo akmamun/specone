@@ -1,10 +1,10 @@
 ---
 id: FIX-BATCH-FOUR
 title: Build-flow fixes from the v0.30.0 release audit
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/claims.py, plugin/cli/src/specone/branch.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/map.py, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/approval.py, plugin/cli/src/specone/guard.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/trace.py, plugin/cli/src/specone/knowledge.py, plugin/cli/src/specone/approve.py, plugin/cli/src/specone/findings.py, plugin/cli/src/specone/secrets.py, plugin/cli/src/specone/adopt.py, plugin/cli/src/specone/cli.py, plugin/cli/src/specone/stack/stackmd.py, plugin/skills/done/SKILL.md, plugin/skills/verify/SKILL.md, plugin/cli/src/specone/templates/skills/, plugin/hooks/hooks.json]
+code: [plugin/cli/src/specone/claims.py, plugin/cli/src/specone/branch.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/map.py, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/approval.py, plugin/cli/src/specone/guard.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/trace.py, plugin/cli/src/specone/knowledge.py, plugin/cli/src/specone/approve.py, plugin/cli/src/specone/findings.py, plugin/cli/src/specone/secrets.py, plugin/cli/src/specone/adopt.py, plugin/cli/src/specone/cli.py, plugin/cli/src/specone/stack/stackmd.py, plugin/skills/done/SKILL.md, plugin/skills/verify/SKILL.md, plugin/cli/src/specone/templates/skills/, plugin/hooks/hooks.json, docs/proposals/2026-12-20-force-guard-unknown-prefix.md, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/frontmatter.py, specs/features/branch-base/spec.md, specs/features/cli-metrics/spec.md, specs/features/cli-workflow/spec.md, specs/features/human-only/spec.md, specs/features/spec-claim/spec.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/test_fix_batch_four.py]
 depends_on: [SPEC-CLAIM, CLI-METRICS, CLI-MAP, CLI-WORKFLOW, APPROVE-PR, BRANCH-BASE, HUMAN-ONLY, CLI-INIT]
@@ -191,9 +191,9 @@ dependency audit and init fixes.
   - caches line counts per file in `knowledge` source checks;
   - lists the repository once per `validate` run.
   - writes the hook matcher in `plugin/hooks/hooks.json` with `|`
-    (`Read|Grep|...`) and its guard command in exec form (`command` plus
-    `args`), as the current hooks docs prefer; `claude plugin validate
-    --strict` still passes.
+    (`Read|Grep|...`); the guard command stays in shell form (see the
+    History line of review F2); `claude plugin validate --strict` still
+    passes.
 - The dependency audit, init and validate fixes are in FIX-DEPS-INIT; the
   review Action's fixes in REVIEW-HARDEN; skill command wording and the
   cancelled next step in HUMAN-COMMANDS; the docs in DOCS-GAPS.
@@ -211,4 +211,10 @@ dependency audit and init fixes.
 
 ## History
 
+- 2026-12-21: Done again (full lane, fix: CRLF summary line on Windows); change note changes/2026-12-20-fix-batch-four.md.
+
 - 2026-12-20: Draft.
+- 2026-12-20: Review F2: the guard hook stays in shell form (quoted path plus `guard`); only the `|` matcher changed. The hooks docs give no minimum Claude Code version for exec-form `args`, and a version that ignores it would run `specone` with no subcommand, which exits 0 and turns the guard off.
+- 2026-12-20: Done (full lane); change note changes/2026-12-20-fix-batch-four.md.
+- 2026-12-21: FIX-BATCH-FOUR-AC07 widened by GUARD-GAPS-AC01: `specone <command> ... --force` is also refused after any prefix (owner approval of GUARD-GAPS, D0057).
+- 2026-12-21: FIX-BATCH-FOUR-AC08 amended by FIX-BATCH-FIVE-AC03 (owner approval of FIX-BATCH-FIVE, D0034): the `[models]` comment says `light` is used by the spec review and the knowledge step (done and init).

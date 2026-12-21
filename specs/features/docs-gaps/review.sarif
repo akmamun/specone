@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.29.0",
+          "rules": [
+            {
+              "id": "spec-compliance/duplicated-table-row-helper"
+            },
+            {
+              "id": "spec-compliance/reopen-entry-approve-from-draft"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/duplicated-table-row-helper",
+          "level": "error",
+          "message": {
+            "text": "row() repeats the existing table_row() helper; reuse table_row from tests/test_fix_deps_init.py."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_docs_gaps.py"
+                },
+                "region": {
+                  "startLine": 88
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "duplicated-table-row-helper",
+            "file": "plugin/cli/tests/test_docs_gaps.py",
+            "line": 88,
+            "ac": null,
+            "summary": "row() repeats the existing table_row() helper; reuse table_row from tests/test_fix_deps_init.py.",
+            "evidence": "plugin/cli/tests/test_docs_gaps.py:88 row() and plugin/cli/tests/test_fix_deps_init.py:57 table_row() both find a Markdown table row by its first cell with the same split logic.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Import table_row from tests.test_fix_deps_init and drop row().",
+            "status": "fixed",
+            "first_seen": "2026-12-21T01:12:08Z",
+            "fixed_at": "2026-12-21T09:35:28Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e6d1d33af733c386869264983688fd26c070faeb",
+              "at": "2026-12-21T09:35:28Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "92c7d1449f9a9910f7a944787e871d233d2dfac3edd09d39f4768ea32a100c9f"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/reopen-entry-approve-from-draft",
+          "level": "warning",
+          "message": {
+            "text": "The reopen entry says to run specone approve <ID> right after draft, but approve refuses outside spec_review."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/troubleshooting.md"
+                },
+                "region": {
+                  "startLine": 153
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "reopen-entry-approve-from-draft",
+            "file": "docs/troubleshooting.md",
+            "line": 153,
+            "ac": "DOCS-GAPS-AC02",
+            "summary": "The reopen entry says to run specone approve <ID> right after draft, but approve refuses outside spec_review.",
+            "evidence": "plugin/cli/src/specone/approve.py:614 refuses with not_in_spec_review when the state is not spec_review; from draft it tells the user to move to spec_review first.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Say: move it to spec_review (or run /specone:spec <ID>), then approve again.",
+            "status": "fixed",
+            "first_seen": "2026-12-21T01:12:08Z",
+            "fixed_at": "2026-12-21T09:35:28Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e6d1d33af733c386869264983688fd26c070faeb",
+              "at": "2026-12-21T09:35:28Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "6884a222ef383656102b12eb6d5ab0ef39ab6eaac0ec3ae580d04abcfe4df96a"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "DOCS-GAPS",
+        "last_review": {
+          "commit": "e6d1d33af733c386869264983688fd26c070faeb",
+          "spec_sha256": "939e1b96e0bd0cfbdab3df5bc52ecc8781086f53a9b6253992b7d4e44613e499",
+          "ac_sha256": "26e372366798161a6287b2292f2df6de794a2bca35f69fdb83183c5b025eae55",
+          "at": "2026-12-21T09:35:30Z",
+          "lenses": {
+            "security": "e6d1d33af733c386869264983688fd26c070faeb",
+            "spec-compliance": "e6d1d33af733c386869264983688fd26c070faeb"
+          },
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

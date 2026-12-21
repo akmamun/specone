@@ -26,6 +26,12 @@ RATE_LIMIT_WAIT_S = 60.0
 """Wait before a retry when a rate-limited reply has no `retry-after`."""
 MAX_RETRY_AFTER_S = 300.0
 """The longest wait before a retry, whatever `retry-after` says (PARTIAL-RUNS-AC02)."""
+SERVER_RETRY_WAITS_S = (2.0, 4.0, 8.0)
+"""Waits before the retries of a server error or a call without a reply (REVIEW-HARDEN-AC02)."""
+GRAPHQL_CALL = "POST /graphql"
+"""`GitHubError.call` of every GraphQL query and mutation."""
+_RETRIED_METHODS = frozenset({"GET", "PUT", "PATCH"})
+"""Methods whose server errors `HttpGitHub` retries by default; a POST opts in."""
 PER_PAGE = 100
 ERROR_BODY_BYTES = 64 * 1024
 DIFF_MEDIA_TYPE = "application/vnd.github.diff"
@@ -44,8 +50,9 @@ mutation($id: ID!) {
 """
 REVIEW_EVENT = "COMMENT"
 """The only review event the action sends (REVIEW-PUBLISH-AC01, FORK-SECURITY-AC06)."""
-_REFUSED_LOWER = ("forbidden", "resource not accessible")
-"""How a GraphQL refusal of `viewer` reads; any other GraphQL error is raised."""
+_REFUSED_TYPE = "FORBIDDEN"
+_REFUSED_MESSAGE = "resource not accessible"
+"""How a GraphQL permission refusal reads (REVIEW-HARDEN-AC03); any other error is raised."""
 _THREADS_QUERY = """
 query($owner: String!, $name: String!, $number: Int!, $after: String) {
   repository(owner: $owner, name: $name) {
@@ -79,19 +86,35 @@ class GitHubError(Exception):
             a token without access (ACTION-IO-AC07).
         call: The failed call as `<METHOD> <path>`, the path relative to the
             repository, such as `POST /git/commits`; empty when unknown.
+        no_response: No reply came: a timeout, a refused, reset or cut-off
+            connection (status 0).
     """
 
-    def __init__(self, status: int, message: str, *, rate_limited: bool, call: str = "") -> None:
+    def __init__(
+        self,
+        status: int,
+        message: str,
+        *,
+        rate_limited: bool,
+        call: str = "",
+        no_response: bool = False,
+    ) -> None:
         """Creates the error."""
         super().__init__(message)
         self.status = status
         self.rate_limited = rate_limited
         self.call = call
+        self.no_response = no_response
 
     @property
     def is_forbidden(self) -> bool:
         """Whether the token may not do this (a 403 that is not a rate limit)."""
         return self.status == 403 and not self.rate_limited
+
+    @property
+    def is_server_error(self) -> bool:
+        """Whether GitHub answered 500 to 599 or not at all (REVIEW-HARDEN-AC02)."""
+        return self.no_response or 500 <= self.status <= 599
 
 
 class GitHubClient(Protocol):
@@ -184,6 +207,11 @@ class HttpGitHub:
 
     A rate-limited call is retried up to 3 times after `retry-after` seconds
     (60 when absent, at most 300); calls are made one at a time (PARTIAL-RUNS-AC02).
+    A server error or a call without a reply is retried up to 3 times after
+    2, 4 and 8 seconds for GET, PUT and PATCH, GraphQL and the git blob,
+    tree and commit POSTs; the two counts are separate, so a call is sent at
+    most 7 times (REVIEW-HARDEN-AC02). Creating a review, replying and
+    uploading SARIF are never resent here: the caller re-reads first.
     """
 
     def __init__(
@@ -215,9 +243,16 @@ class HttpGitHub:
         query: Mapping[str, str] | None = None,
         accept: str = _JSON_MEDIA_TYPE,
         raw: bool = False,
+        retry_server: bool | None = None,
     ) -> Any:
         return self._api_request(
-            method, f"/repos/{self._repo}{path}", body, query=query, accept=accept, raw=raw
+            method,
+            f"/repos/{self._repo}{path}",
+            body,
+            query=query,
+            accept=accept,
+            raw=raw,
+            retry_server=retry_server,
         )
 
     def _api_request(
@@ -229,8 +264,9 @@ class HttpGitHub:
         query: Mapping[str, str] | None = None,
         accept: str = _JSON_MEDIA_TYPE,
         raw: bool = False,
+        retry_server: bool | None = None,
     ) -> Any:
-        """Sends one API call, retrying a rate limit.
+        """Sends one API call, retrying a rate limit and, where safe, a server error.
 
         Args:
             method: The HTTP method.
@@ -239,12 +275,15 @@ class HttpGitHub:
             query: Query parameters, URL-encoded and added to `path`.
             accept: The `Accept` media type.
             raw: Return the body as text instead of parsed JSON.
+            retry_server: Retry a server error or a call without a reply;
+                None means only for GET, PUT and PATCH (REVIEW-HARDEN-AC02).
 
         Returns:
-            The parsed JSON reply, or its text with `raw`.
+            The parsed JSON reply, or its text with `raw`. A 200 reply that is
+            not JSON is not retried.
 
         Raises:
-            GitHubError: The call failed, or is still rate limited after the retries.
+            GitHubError: The call failed, or still fails after the retries.
         """
         call = f"{method} {path.removeprefix(f'/repos/{self._repo}').split('?', 1)[0]}"
         url = self._api + urllib.parse.quote(path, safe="/?=&")
@@ -258,29 +297,38 @@ class HttpGitHub:
                 headers={**self._headers(), "Accept": accept},
             )
         )
-        for attempt in range(RATE_LIMIT_RETRIES + 1):
+        server_ok = method in _RETRIED_METHODS if retry_server is None else retry_server
+        limits = servers = 0
+        while True:
             try:
                 with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:  # noqa: S310
                     data = response.read()
-                    return data.decode("utf-8", "replace") if raw else json.loads(data or b"null")
             except urllib.error.HTTPError as err:
                 limited = _rate_limited(err)
                 retry_after = err.headers.get("retry-after") if limited else None
                 err.close()
-                if not limited or attempt == RATE_LIMIT_RETRIES:
-                    message = f"GitHub {method} {path}: {err.code} {err.reason}"
-                    raise GitHubError(err.code, message, rate_limited=limited, call=call) from None
-                self._sleep(_wait(retry_after))
+                message = f"GitHub {method} {path}: {err.code} {err.reason}"
+                error = GitHubError(err.code, message, rate_limited=limited, call=call)
+                if limited and limits < RATE_LIMIT_RETRIES:
+                    limits += 1
+                    self._sleep(_wait(retry_after))
+                    continue
             except (OSError, http.client.HTTPException) as err:
                 # URLError and TimeoutError are OSErrors; a connection reset or
                 # cut off while the body is read is an OSError or an
                 # `IncompleteRead`/`BadStatusLine` (HTTPException).
                 message = f"GitHub {method} {path}: no response ({err!r})"
-                raise GitHubError(0, message, rate_limited=False, call=call) from None
-            except ValueError:
-                message = f"GitHub {method} {path}: the reply is not JSON"
-                raise GitHubError(0, message, rate_limited=False, call=call) from None
-        raise AssertionError("unreachable")  # pragma: no cover
+                error = GitHubError(0, message, rate_limited=False, call=call, no_response=True)
+            else:
+                try:
+                    return data.decode("utf-8", "replace") if raw else json.loads(data or b"null")
+                except ValueError:
+                    message = f"GitHub {method} {path}: the reply is not JSON"
+                    raise GitHubError(0, message, rate_limited=False, call=call) from None
+            if not (server_ok and error.is_server_error and servers < len(SERVER_RETRY_WAITS_S)):
+                raise error
+            self._sleep(SERVER_RETRY_WAITS_S[servers])
+            servers += 1
 
     def _headers(self) -> dict[str, str]:
         """Returns the headers of every call except `Authorization` (`_authorized`)."""
@@ -296,19 +344,26 @@ class HttpGitHub:
         return request
 
     def _graphql(self, query: str, variables: dict[str, Any] | None = None) -> Any:
-        """Runs a GraphQL query; a `RATE_LIMITED` error is retried like a REST rate limit."""
+        """Runs a GraphQL query or mutation.
+
+        A `RATE_LIMITED` error is retried like a REST rate limit; a server
+        error like any GET (REVIEW-HARDEN-AC02). A refusal (`FORBIDDEN`, or
+        "Resource not accessible") without `RATE_LIMITED` is raised as a 403,
+        so it takes the read-only path of a REST 403 (REVIEW-HARDEN-AC03).
+        """
         body = {"query": query, "variables": variables or {}}
         for attempt in range(RATE_LIMIT_RETRIES + 1):
-            data = self._api_request("POST", "/graphql", body)
+            data = self._api_request("POST", "/graphql", body, retry_server=True)
             if isinstance(data, dict) and not data.get("errors") and data.get("data"):
                 return data["data"]
             errors = data.get("errors") if isinstance(data, dict) else data
-            limited = isinstance(errors, list) and any(
-                isinstance(e, dict) and e.get("type") == "RATE_LIMITED" for e in errors
-            )
+            items = [e for e in errors if isinstance(e, dict)] if isinstance(errors, list) else []
+            limited = any(e.get("type") == "RATE_LIMITED" for e in items)
+            message = f"GitHub GraphQL: {errors}"
+            if not limited and any(_refused(e) for e in items):
+                raise GitHubError(403, message, rate_limited=False, call=GRAPHQL_CALL)
             if not limited or attempt == RATE_LIMIT_RETRIES:
-                message = f"GitHub GraphQL: {errors}"
-                raise GitHubError(200, message, rate_limited=limited, call="POST /graphql")
+                raise GitHubError(200, message, rate_limited=limited, call=GRAPHQL_CALL)
             self._sleep(RATE_LIMIT_WAIT_S)
         raise AssertionError("unreachable")  # pragma: no cover
 
@@ -343,16 +398,21 @@ class HttpGitHub:
 
     def create_commit(self, parent: str | None, path: str, content: bytes, message: str) -> str:
         """Creates a commit whose tree holds only `path`; returns its SHA."""
+        # Each POST only adds an object; sent twice it gives the same SHA (REVIEW-HARDEN-AC02).
         blob = self._request(
             "POST",
             "/git/blobs",
             {"content": base64.b64encode(content).decode(), "encoding": "base64"},
+            retry_server=True,
         )
         entry = {"path": path, "mode": "100644", "type": "blob", "sha": blob["sha"]}
-        tree = self._request("POST", "/git/trees", {"tree": [entry]})
+        tree = self._request("POST", "/git/trees", {"tree": [entry]}, retry_server=True)
         parents = [] if parent is None else [parent]
         commit = self._request(
-            "POST", "/git/commits", {"message": message, "tree": tree["sha"], "parents": parents}
+            "POST",
+            "/git/commits",
+            {"message": message, "tree": tree["sha"], "parents": parents},
+            retry_server=True,
         )
         return str(commit["sha"])
 
@@ -385,10 +445,7 @@ class HttpGitHub:
             viewer = self._graphql(_VIEWER_QUERY)["viewer"]
             return int(viewer["databaseId"]), str(viewer["login"])
         except GitHubError as err:
-            refused = err.status == 403 or (
-                err.status == 200 and any(word in str(err).lower() for word in _REFUSED_LOWER)
-            )
-            if err.rate_limited or not refused:
+            if not err.is_forbidden:
                 raise
         except (KeyError, TypeError, ValueError):
             pass
@@ -528,7 +585,8 @@ class HttpGitHub:
             )
         )
         opener = urllib.request.build_opener(_NoRedirect)
-        for attempt in range(RATE_LIMIT_RETRIES + 1):
+        limits = servers = 0
+        while True:
             try:
                 with opener.open(request, timeout=TIMEOUT_S) as response:
                     return bytes(response.read(max_bytes + 1))
@@ -540,14 +598,19 @@ class HttpGitHub:
                 err.close()
                 if redirect:
                     return self._download_location(location, max_bytes, call)
-                if not limited or attempt == RATE_LIMIT_RETRIES:
-                    message = f"GitHub GET {path}: {err.code} {err.reason}"
-                    raise GitHubError(err.code, message, rate_limited=limited, call=call) from None
-                self._sleep(_wait(retry_after))
+                message = f"GitHub GET {path}: {err.code} {err.reason}"
+                error = GitHubError(err.code, message, rate_limited=limited, call=call)
+                if limited and limits < RATE_LIMIT_RETRIES:
+                    limits += 1
+                    self._sleep(_wait(retry_after))
+                    continue
             except (urllib.error.URLError, TimeoutError) as err:
                 message = f"GitHub GET {path}: no response ({err})"
-                raise GitHubError(0, message, rate_limited=False, call=call) from None
-        raise AssertionError("unreachable")  # pragma: no cover
+                error = GitHubError(0, message, rate_limited=False, call=call, no_response=True)
+            if not error.is_server_error or servers == len(SERVER_RETRY_WAITS_S):
+                raise error
+            self._sleep(SERVER_RETRY_WAITS_S[servers])
+            servers += 1
 
     def _download_location(self, location: str | None, max_bytes: int, call: str) -> bytes:
         """Fetches a redirect target without the token; only `https://` is allowed."""
@@ -593,6 +656,12 @@ def _rate_limited(err: urllib.error.HTTPError) -> bool:
         or "retry-after" in err.headers
         or _SECONDARY in _error_body(err)
     )
+
+
+def _refused(error: Mapping[str, Any]) -> bool:
+    """Whether one GraphQL error is a permission refusal (REVIEW-HARDEN-AC03)."""
+    message = str(error.get("message") or "").lower()
+    return error.get("type") == _REFUSED_TYPE or _REFUSED_MESSAGE in message
 
 
 def _wait(retry_after: str | None) -> float:

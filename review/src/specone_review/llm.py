@@ -33,12 +33,18 @@ _T = TypeVar("_T")
 
 @dataclass(frozen=True)
 class LlmRequest:
-    """One LLM call: fixed instructions, a cacheable prefix and the data for one AC."""
+    """One LLM call: fixed instructions, a cacheable prefix and the data for one AC.
+
+    Attributes:
+        cache: Mark the prefix for prompt caching; False for a spec whose run
+            makes one call, where a cache write only costs (REVIEW-HARDEN-AC04).
+    """
 
     system: str
     prefix: str
     user: str
     max_tokens: int
+    cache: bool = True
 
 
 @dataclass(frozen=True)
@@ -152,6 +158,8 @@ def post_json(url: str, headers: Mapping[str, str], body: Mapping[str, Any]) -> 
 Post = Callable[[str, Mapping[str, str], Mapping[str, Any]], Any]
 """POSTs a JSON body and returns the parsed reply (`post_json`; injected in tests)."""
 
+OPENAI_BYTES_PER_TOKEN = 3
+"""Bytes per input token in the OpenAI estimate (REVIEW-HARDEN-AC05)."""
 ANTHROPIC_VERSION = "2026-10-21"
 """The `anthropic-version` header sent with every Anthropic call."""
 
@@ -197,9 +205,10 @@ class AnthropicClient:
         """Returns the JSON body of `count_tokens`: model, system, then prefix, then user."""
         content: list[dict[str, Any]] = []
         if request.prefix:
-            content.append(
-                {"type": "text", "text": request.prefix, "cache_control": {"type": "ephemeral"}}
-            )
+            block: dict[str, Any] = {"type": "text", "text": request.prefix}
+            if request.cache:
+                block["cache_control"] = {"type": "ephemeral"}
+            content.append(block)
         content.append({"type": "text", "text": request.user})
         return {
             "model": self._model,
@@ -244,7 +253,8 @@ class OpenAICompatibleClient:
 
     `POST {base}/chat/completions` with a system message, then one user
     message: the prefix, then the user text. There is no count endpoint, so
-    the count is the UTF-8 byte length of the request, a safe upper bound.
+    the count is an estimate: the UTF-8 bytes of the request divided by 3,
+    rounded up (REVIEW-HARDEN-AC05; COST-NOISE-AC04 changed by D0056 item 5).
     Token mapping (COST-NOISE-AC06): `prompt_tokens - cached_tokens`, 0,
     `prompt_tokens_details.cached_tokens`, `completion_tokens`.
     """
@@ -276,8 +286,9 @@ class OpenAICompatibleClient:
         }
 
     def count_input_tokens(self, request: LlmRequest) -> int:
-        """Returns the UTF-8 byte length of the request's text (a token is at least one byte)."""
-        return len((request.system + request.prefix + request.user).encode())
+        """Returns ceil(UTF-8 bytes of system, prefix and user / 3): an estimate, no tokenizer."""
+        size = len((request.system + request.prefix + request.user).encode())
+        return -(-size // OPENAI_BYTES_PER_TOKEN)
 
     def complete(self, request: LlmRequest) -> LlmReply:
         """Sends `request` and returns the first choice's text and the usage."""

@@ -11,12 +11,12 @@ https://www.python.org/downloads/.
 ## One person: uv or pipx
 
 ```sh
-uv tool install "git+https://github.com/visieai/specone.git@v0.29.0#subdirectory=plugin/cli"
+uv tool install "git+https://github.com/visieai/specone.git@v0.30.0#subdirectory=plugin/cli"
 # or
-pipx install "git+https://github.com/visieai/specone.git@v0.29.0#subdirectory=plugin/cli"
+pipx install "git+https://github.com/visieai/specone.git@v0.30.0#subdirectory=plugin/cli"
 ```
 
-- `@v0.29.0` pins the version: you stay on it until you upgrade.
+- `@v0.30.0` pins the version: you stay on it until you upgrade.
 - Upgrade: run the install line again with the new tag and `--force`,
   then run `specone init` once in each project (it updates old records;
   `specone next` tells you when it is needed). Problems:
@@ -36,13 +36,13 @@ below).
 In Claude Code:
 
 ```text
-/plugin install specone --marketplace visieai/specone#v0.29.0
+/plugin install specone --marketplace visieai/specone#dist-v0.30.0
 ```
 
 This needs Claude Code 2.1.275 or later. On older versions:
-`/plugin marketplace add visieai/specone#v0.29.0`, then
+`/plugin marketplace add visieai/specone#dist-v0.30.0`, then
 `/plugin install specone@specone`. From a shell (2.1.292 or later):
-`claude plugin install specone --marketplace visieai/specone#v0.29.0`.
+`claude plugin install specone --marketplace visieai/specone#dist-v0.30.0`.
 
 Then run `/specone:spec <idea>` in your project; the first run sets the
 project up. `/specone:init` is only for setting up again or changing
@@ -64,7 +64,7 @@ Then run `/plugin`, open **Marketplaces**, select `specone` and turn on
 auto-update. Claude Code keeps auto-update off for marketplaces other than
 the official ones, and a marketplace cannot turn it on by itself. Without
 auto-update, `claude plugin update specone@specone` updates by hand. A tag
-such as `#v0.29.0` stays on that release, even after `claude plugin update`.
+such as `#dist-v0.30.0` stays on that release, even after `claude plugin update`.
 Uninstall: `claude plugin marketplace remove specone` (it also removes the
 plugin).
 
@@ -195,7 +195,7 @@ GitHub Actions, with specone as a submodule in `tools/specone`:
 ```
 
 Without a submodule, install it in the job instead:
-`pipx install "git+https://github.com/visieai/specone.git@v0.29.0#subdirectory=plugin/cli"`,
+`pipx install "git+https://github.com/visieai/specone.git@v0.30.0#subdirectory=plugin/cli"`,
 then run `specone validate ...`. Third-party actions are pinned to a full
 commit SHA; keep it that way.
 
@@ -270,7 +270,8 @@ rule there is the instruction in each skill.
 
 ## Network use
 
-`specone audit` is the only command that uses the network. It sends
-package names and versions to OSV (osv.dev) and nothing else; git URLs and
-local paths are never sent. For Go the name is the module path, also for a
-private module.
+Two commands use the network. `specone audit` sends package names and
+versions to OSV (osv.dev) and nothing else; git URLs and local paths are
+never sent. For Go the name is the module path, also for a private module.
+`specone approve --pr` reads the spec pull request and its reviews from
+GitHub through `gh`, with your `gh` login.

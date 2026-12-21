@@ -97,3 +97,4 @@ it needs, stops at a budget, and reports what each run cost.
 - 2026-12-01: ACs approved by the product owner; open questions decided with the suggested answers.
 - 2026-12-02: Moved from the fspec-review repo into this repo as `review/` ([D0038](../../../docs/decisions/0038-review-is-free-and-in-specone.md)); front matter paths now start with `review/`; "decision 000N" here means [`docs/decisions/review/`](../../../docs/decisions/review/). ACs unchanged.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
+- 2026-12-21: Changed by REVIEW-HARDEN ([D0056](../../../docs/decisions/0056-v030-owner-choices.md) item 5): the stable prefix (AC05) is now the instructions, the spec text and the spec's changed hunks; with `llm-provider: openai` the input count for AC04 is an estimate (bytes divided by 3), so a run may pass a limit by at most one call. AC text unchanged.

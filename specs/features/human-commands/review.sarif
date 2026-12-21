@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.30.0",
+          "rules": [
+            {
+              "id": "spec-compliance/finish-text-cancelled-no-command"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/finish-text-cancelled-no-command",
+          "level": "note",
+          "message": {
+            "text": "The spec skill's Finish section still says a cancelled spec has no `command` from `specone next <ID>`; since AC03 it has `/specone:spec <idea>`. The behavior is still right (global next is also fine), but the wording is out of date. The file is outside the plan."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/spec/SKILL.md"
+                },
+                "region": {
+                  "startLine": 264
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "finish-text-cancelled-no-command",
+            "file": "plugin/skills/spec/SKILL.md",
+            "line": 264,
+            "ac": "HUMAN-COMMANDS-AC03",
+            "summary": "The spec skill's Finish section still says a cancelled spec has no `command` from `specone next <ID>`; since AC03 it has `/specone:spec <idea>`. The behavior is still right (global next is also fine), but the wording is out of date. The file is outside the plan.",
+            "evidence": "Use global next for an unknown ID or no `command` (`done`, `cancelled`).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T01:10:19Z",
+            "fixed_at": "2026-12-21T13:39:15Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0",
+              "at": "2026-12-21T13:39:15Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "dfc80797c20d58a574c687c896157107890c38e3e59ba27fccd71803b9f832fe"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "HUMAN-COMMANDS",
+        "last_review": {
+          "commit": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0",
+          "spec_sha256": "45fbdac86751686d54211c15cfa51ccc2cddbb9b5ebb566f2000ac53f42fba9c",
+          "ac_sha256": "3df676aab76bf776687c57e0612e5973cd6e2907aa0d18cca4cf8df8a9cc5f76",
+          "at": "2026-12-21T13:39:15Z",
+          "lenses": {
+            "security": "d5bd253e656d2d6dfe80d5009dfee411f1d4e28c",
+            "spec-compliance": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0"
+          },
+          "dirty_lenses": [
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}

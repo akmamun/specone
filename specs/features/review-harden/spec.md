@@ -1,13 +1,13 @@
 ---
 id: REVIEW-HARDEN
 title: Review Action with a safe install, retries and cheaper prompts
-status: draft
+status: active
 owner: akmamun
 app: action
-code: [review/action.yml, review/src/specone_review/github.py, review/src/specone_review/run.py, review/src/specone_review/publish.py, review/src/specone_review/prompts.py, review/src/specone_review/llm.py, review/src/specone_review/budget.py, review/src/specone_review/store.py, review/src/specone_review/workspace.py, review/src/specone_review/gitcmd.py, review/README.md]
+code: [review/action.yml, review/src/specone_review/github.py, review/src/specone_review/run.py, review/src/specone_review/publish.py, review/src/specone_review/prompts.py, review/src/specone_review/llm.py, review/src/specone_review/budget.py, review/src/specone_review/store.py, review/src/specone_review/workspace.py, review/src/specone_review/gitcmd.py, review/README.md, review/ARCHITECTURE.md, review/src/specone_review/errors.py, review/src/specone_review/summary.py]
 tests: [review/tests/test_review_harden.py]
 depends_on: [FORK-SECURITY, ACTION-IO, FINDINGS-STORE, REVIEW-INCREMENTAL, COST-NOISE, PARTIAL-RUNS, REVIEW-PUBLISH]
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-21
 ---
 
 # Review Action with a safe install, retries and cheaper prompts
@@ -206,3 +206,6 @@ D0056 item 5 decides the cost and store items; the rest are bugs.
 ## History
 
 - 2026-12-20: Draft.
+- 2026-12-21: Done (full lane); change note changes/2026-12-21-review-harden.md.
+- 2026-12-21: End review: AC02 also narrows FINDINGS-STORE-AC06 (a server error on the state ref read ends the run) and AC06 changes REVIEW-INCREMENTAL-AC02/AC04 (pruned pull requests are reviewed in full); each got a History line. AC text unchanged.
+- 2026-12-21: Review F1 fixed: the one-call cache rule now reads `checks.AcReviewer.calls()`, so the rule lives in one place (refactor, no behavior change; v0.30.0 follow-ups item 6). AC text unchanged.

@@ -19,7 +19,7 @@ uv puts tools in a folder that may not be on your `PATH` yet. Run
 ## The Claude Code commands are missing or old after an update
 
 Claude Code loads a plugin when it starts, so restart Claude Code after any
-update. A tag install (such as `#v0.29.0`) does not move on `claude plugin
+update. A tag install (such as `#dist-v0.30.0`) does not move on `claude plugin
 update`: reinstall with the new tag
 ([install.md](install.md#claude-code-plugin)), then restart. The commands
 are named `/specone:<name>` (with a colon); see "`/specone:fix`,
@@ -85,6 +85,13 @@ agent shows you yourself, at the prompt with `!` in front (for example
 safety net, not a sandbox: a script that calls the CLI itself is not
 caught.
 
+The hook reads the command as bash would: brace lists (`{--force,}`) and
+`$'...'` escapes are expanded, and `specone.cmd`, `.exe`, `.bat` and `.py`,
+in any letter case, count as the CLI. A specone command it cannot read
+safely is refused as `a command too complex to check` (more than 256 words
+from brace lists, or an escape it cannot place) or `a command too long to
+check`. Run such a command yourself, written out plainly.
+
 ## Approving from a pull request
 
 `specone approve <ID> --pr <n>` records nothing when it refuses; the
@@ -113,6 +120,74 @@ name) and the `user.name` and `user.email` from your git config, in the spec's
 email, so this shows nothing new. To keep your email private, use GitHub's
 noreply address in git (`git config user.email
 <id>+<user>@users.noreply.github.com`); specone then stores that one.
+
+## Everyday situations
+
+### Remove specone from a project
+
+First uninstall the plugin or the CLI
+([install.md](install.md#claude-code-plugin), uninstall lines under
+"Claude Code plugin" and "One person: uv or pipx"). Then, in the project:
+
+- delete `.specone/` (config, knowledge, launcher, local state and reports);
+- delete the skill folders `.claude/skills/specone-*/` and
+  `.agents/skills/specone-*/`;
+- in `CLAUDE.md` (or `.claude/CLAUDE.md`), delete only the block from
+  `<!-- specone:rule -->` to `<!-- /specone:rule -->`; if specone created
+  the file, delete it;
+- in an `AGENTS.md` you already had, delete only the `## specone` section;
+  if specone created it, delete it;
+- in `.claude/settings.json`, delete only the specone deny rules (the ones
+  that keep secret files out of reach); keep your own settings.
+
+Keep `specs/features/` (the specs and their proof: approvals and test runs)
+unless you want them gone.
+
+### Cancel a spec
+
+`specone state set <ID> cancelled`. `cancelled` is final: to build the idea
+later, write a new spec with a new ID.
+
+### Rename or split a spec
+
+Before approval, rename the folder and the ID (in the front matter and the
+AC IDs) by hand. After approval, cancel it and write new specs. An approved
+AC ID is never reused or renumbered.
+
+### Reopen a done spec
+
+`specone state set <ID> draft`, change the spec, then re-approve it: move
+it to `spec_review` (`specone state set <ID> spec_review`) and run
+`specone approve <ID>`, or let `/specone:spec <ID>` take it through the
+spec review and your approval. Then build again.
+
+### Continue on another machine
+
+Commit and push on the first machine, pull on the second, then run
+`specone next <ID>`. The state and runs live in the committed `state.json`;
+handoff notes in `.specone/state/` are local and do not travel.
+
+### Update after a re-tagged release
+
+A release tag moved to a new commit is not picked up by an update.
+Uninstall and install the plugin again, and for the CLI run
+`uv tool uninstall specone`, then the `uv tool install` line again (steps:
+[install.md](install.md#claude-code-plugin) and
+[install.md](install.md#one-person-uv-or-pipx)). Then restart Claude Code.
+
+## `specone audit` lists every package as `private registry`
+
+Your lockfile resolves packages from a host that is not a public registry,
+often a company proxy (Artifactory, Nexus) that mirrors npm or PyPI. specone
+never sends such packages to OSV. If the proxy only mirrors public packages,
+name its host in `.specone/config.toml`:
+
+```toml
+[audit]
+public_registries = ["npm.acme.example"]
+```
+
+Only the host name: no `https://`, path, port or `@`.
 
 ## Something else
 

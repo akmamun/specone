@@ -1,0 +1,771 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.29.0",
+          "rules": [
+            {
+              "id": "security/ansi-c-comment-heredoc-quote"
+            },
+            {
+              "id": "security/ansi-c-newline-heredoc-drop"
+            },
+            {
+              "id": "security/ansi-c-nul-truncation"
+            },
+            {
+              "id": "security/ansi-c-quote-context"
+            },
+            {
+              "id": "security/brace-expand-quadratic"
+            },
+            {
+              "id": "security/brace-quoted-delimiters"
+            },
+            {
+              "id": "security/brace-sequence-int-crash"
+            },
+            {
+              "id": "spec-compliance/ac01-step-and-escape-forms-untested"
+            },
+            {
+              "id": "spec-compliance/ac03-guide-test-vacuous"
+            },
+            {
+              "id": "spec-compliance/ac04-negative-check-vacuous"
+            },
+            {
+              "id": "spec-compliance/ansi-c-control-escape"
+            },
+            {
+              "id": "spec-compliance/ansi-c-digit-escape-valueerror"
+            },
+            {
+              "id": "spec-compliance/brace-marks-cap-not-in-spec"
+            },
+            {
+              "id": "spec-compliance/stale-dollar-quote-comment"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/brace-marks-cap-not-in-spec",
+          "level": "warning",
+          "message": {
+            "text": "The 2048-mark and 1024-step caps, shared by one command, refuse a specone command as too complex; AC01 names only the 256-word rule."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 203
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "brace-marks-cap-not-in-spec",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 203,
+            "ac": "FIX-BATCH-FIVE-AC01",
+            "summary": "The 2048-mark and 1024-step caps, shared by one command, refuse a specone command as too complex; AC01 names only the 256-word rule.",
+            "evidence": "guard.py MAX_BRACE_MARKS, MAX_BRACE_STEPS",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-21T13:02:53Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-21T13:40:25Z"
+            },
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "9d43563abb634d7c5dbf6bbd962351a97f428775954d81fe33de1f2b0ac945e4"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ansi-c-control-escape",
+          "level": "warning",
+          "message": {
+            "text": "`\\cX` is decoded, which AC01 does not list; no AC requires it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 220
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ansi-c-control-escape",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 220,
+            "ac": "FIX-BATCH-FIVE-AC01",
+            "summary": "`\\cX` is decoded, which AC01 does not list; no AC requires it.",
+            "evidence": "guard.py:194 regex alternative `c.`",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T13:02:53Z",
+            "fixed_at": "2026-12-21T13:16:28Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "2.1",
+              "commit": "9239e7e71100a038bad0c98052e6c2f928fdf814",
+              "at": "2026-12-21T13:16:28Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "eaba4b843774579e9441534f2ad3cc4825fed87b6c3ea2b47f85df7c4ec9ad5e"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac01-step-and-escape-forms-untested",
+          "level": "warning",
+          "message": {
+            "text": "No AC01 test covers a `..step` sequence, a `\\UHHHHHHHH` escape or a one-letter escape."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_fix_batch_five.py"
+                },
+                "region": {
+                  "startLine": 25
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac01-step-and-escape-forms-untested",
+            "file": "plugin/cli/tests/test_fix_batch_five.py",
+            "line": 25,
+            "ac": "FIX-BATCH-FIVE-AC01",
+            "summary": "No AC01 test covers a `..step` sequence, a `\\UHHHHHHHH` escape or a one-letter escape.",
+            "evidence": "EXPANDED list lines 25-38",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T13:02:53Z",
+            "fixed_at": "2026-12-21T13:16:28Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "2.1",
+              "commit": "9239e7e71100a038bad0c98052e6c2f928fdf814",
+              "at": "2026-12-21T13:16:28Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "e6df2fb768d0ec4c24a75172d1ead40da16592e2313db5e57901b02efee2ba3e"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/stale-dollar-quote-comment",
+          "level": "note",
+          "message": {
+            "text": "The comment says shlex keeps the `$` of `$'--force'`, but `_ansi_c` now rewrites it first."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 685
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "stale-dollar-quote-comment",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 685,
+            "ac": null,
+            "summary": "The comment says shlex keeps the `$` of `$'--force'`, but `_ansi_c` now rewrites it first.",
+            "evidence": "guard.py:685-687",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T13:02:53Z",
+            "fixed_at": "2026-12-21T13:16:28Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "2.1",
+              "commit": "9239e7e71100a038bad0c98052e6c2f928fdf814",
+              "at": "2026-12-21T13:16:28Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "eaba4b843774579e9441534f2ad3cc4825fed87b6c3ea2b47f85df7c4ec9ad5e"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac03-guide-test-vacuous",
+          "level": "error",
+          "message": {
+            "text": "The AC03 test reads the whole guide, which already has the words elsewhere, so it passes without the change."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_fix_batch_five.py"
+                },
+                "region": {
+                  "startLine": 149
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "ac03-guide-test-vacuous",
+            "file": "plugin/cli/tests/test_fix_batch_five.py",
+            "line": 149,
+            "ac": "FIX-BATCH-FIVE-AC03",
+            "summary": "The AC03 test reads the whole guide, which already has the words elsewhere, so it passes without the change.",
+            "evidence": "guide.md:23, :37, :152",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T13:03:01Z",
+            "fixed_at": "2026-12-21T13:16:29Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "2.2",
+              "commit": "9239e7e71100a038bad0c98052e6c2f928fdf814",
+              "at": "2026-12-21T13:16:29Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "e6df2fb768d0ec4c24a75172d1ead40da16592e2313db5e57901b02efee2ba3e"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac04-negative-check-vacuous",
+          "level": "warning",
+          "message": {
+            "text": "The negative check looks for a string the old text never held, so it can never fail."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_fix_batch_five.py"
+                },
+                "region": {
+                  "startLine": 173
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac04-negative-check-vacuous",
+            "file": "plugin/cli/tests/test_fix_batch_five.py",
+            "line": 173,
+            "ac": "FIX-BATCH-FIVE-AC04",
+            "summary": "The negative check looks for a string the old text never held, so it can never fail.",
+            "evidence": "old text: ends the run in `_stopped_before_review` (`github_rate_limit` partial",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T13:03:01Z",
+            "fixed_at": "2026-12-21T13:16:29Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "2.2",
+              "commit": "9239e7e71100a038bad0c98052e6c2f928fdf814",
+              "at": "2026-12-21T13:16:29Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "e6df2fb768d0ec4c24a75172d1ead40da16592e2313db5e57901b02efee2ba3e"
+            }
+          }
+        },
+        {
+          "ruleId": "security/brace-sequence-int-crash",
+          "level": "error",
+          "message": {
+            "text": "A brace sequence end over 4300 digits makes int() raise; hook_main turns the error into allow, so a later `specone approve` in the same command runs."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 290
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "security",
+            "severity": "blocker",
+            "slug": "brace-sequence-int-crash",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 290,
+            "ac": "FIX-BATCH-FIVE-AC01",
+            "summary": "A brace sequence end over 4300 digits makes int() raise; hook_main turns the error into allow, so a later `specone approve` in the same command runs.",
+            "evidence": "int() limit on Python 3.11; hook_main except Exception: return 0",
+            "verified": false,
+            "cwe": "CWE-636",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T13:03:08Z",
+            "fixed_at": "2026-12-21T13:12:23Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "db3a574e228ca8b2eba2ad68f057e62aaba34560",
+              "at": "2026-12-21T13:12:23Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "eaba4b843774579e9441534f2ad3cc4825fed87b6c3ea2b47f85df7c4ec9ad5e"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ansi-c-quote-context",
+          "level": "error",
+          "message": {
+            "text": "`$'` inside double or single quotes is decoded, so escapes in plain text change and an unquoted `\\approve` is missed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 246
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "security",
+            "severity": "major",
+            "slug": "ansi-c-quote-context",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 246,
+            "ac": "FIX-BATCH-FIVE-AC01",
+            "summary": "`$'` inside double or single quotes is decoded, so escapes in plain text change and an unquoted `\\approve` is missed.",
+            "evidence": "_ansi_c scans with command.find without quote state",
+            "verified": false,
+            "cwe": "CWE-180",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T13:03:08Z",
+            "fixed_at": "2026-12-21T13:12:23Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "db3a574e228ca8b2eba2ad68f057e62aaba34560",
+              "at": "2026-12-21T13:12:23Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "eaba4b843774579e9441534f2ad3cc4825fed87b6c3ea2b47f85df7c4ec9ad5e"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ansi-c-nul-truncation",
+          "level": "error",
+          "message": {
+            "text": "Bash ends `$'...'` at its first NUL; the guard keeps the text after it, so `$'specone\\0x'` is not the CLI."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 219
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "security",
+            "severity": "major",
+            "slug": "ansi-c-nul-truncation",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 219,
+            "ac": "FIX-BATCH-FIVE-AC01",
+            "summary": "Bash ends `$'...'` at its first NUL; the guard keeps the text after it, so `$'specone\\0x'` is not the CLI.",
+            "evidence": "_ansi_c_char returns chr(0)",
+            "verified": false,
+            "cwe": "CWE-180",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T13:03:08Z",
+            "fixed_at": "2026-12-21T13:12:23Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "db3a574e228ca8b2eba2ad68f057e62aaba34560",
+              "at": "2026-12-21T13:12:23Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "eaba4b843774579e9441534f2ad3cc4825fed87b6c3ea2b47f85df7c4ec9ad5e"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ansi-c-newline-heredoc-drop",
+          "level": "error",
+          "message": {
+            "text": "A decoded `\\n` becomes a real line break before the heredoc split, so a real command can be dropped as heredoc body."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 729
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "security",
+            "severity": "major",
+            "slug": "ansi-c-newline-heredoc-drop",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 729,
+            "ac": "FIX-BATCH-FIVE-AC01",
+            "summary": "A decoded `\\n` becomes a real line break before the heredoc split, so a real command can be dropped as heredoc body.",
+            "evidence": "_parts(_ansi_c(command)); _drop_heredocs splits on every newline",
+            "verified": false,
+            "cwe": "CWE-180",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T13:03:08Z",
+            "fixed_at": "2026-12-21T13:12:23Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "db3a574e228ca8b2eba2ad68f057e62aaba34560",
+              "at": "2026-12-21T13:12:23Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "eaba4b843774579e9441534f2ad3cc4825fed87b6c3ea2b47f85df7c4ec9ad5e"
+            }
+          }
+        },
+        {
+          "ruleId": "security/brace-quoted-delimiters",
+          "level": "error",
+          "message": {
+            "text": "A quoted or escaped `}` in a brace list makes the guard pair braces differently from bash, so `--note {x'}',--force}` passes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 779
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "fixed in 9239e7e7 (quoted brace marks read raw); recorded after the fix"
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "security",
+            "severity": "major",
+            "slug": "brace-quoted-delimiters",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 779,
+            "ac": "FIX-BATCH-FIVE-AC01",
+            "summary": "A quoted or escaped `}` in a brace list makes the guard pair braces differently from bash, so `--note {x'}',--force}` passes.",
+            "evidence": "shlex removes quotes before _brace pairs marks",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": null,
+            "status": "waived",
+            "first_seen": "2026-12-21T13:03:08Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "fixed in 9239e7e7 (quoted brace marks read raw); recorded after the fix",
+              "at": "2026-12-21T13:17:52Z"
+            },
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "9d43563abb634d7c5dbf6bbd962351a97f428775954d81fe33de1f2b0ac945e4"
+            }
+          }
+        },
+        {
+          "ruleId": "security/brace-expand-quadratic",
+          "level": "warning",
+          "message": {
+            "text": "The step budget resets per simple command, so ten `;` parts of one-item lists take about 2 s."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 331
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "fixed in 9239e7e7 (one brace budget per command); recorded after the fix"
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "brace-expand-quadratic",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 331,
+            "ac": "FIX-BATCH-FIVE-AC01",
+            "summary": "The step budget resets per simple command, so ten `;` parts of one-item lists take about 2 s.",
+            "evidence": "budget set per simple command",
+            "verified": false,
+            "cwe": "CWE-407",
+            "fix": null,
+            "status": "waived",
+            "first_seen": "2026-12-21T13:03:08Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "fixed in 9239e7e7 (one brace budget per command); recorded after the fix",
+              "at": "2026-12-21T13:40:16Z"
+            },
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "9d43563abb634d7c5dbf6bbd962351a97f428775954d81fe33de1f2b0ac945e4"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ansi-c-comment-heredoc-quote",
+          "level": "error",
+          "message": {
+            "text": "An apostrophe in a comment or heredoc body is taken as an opening quote, so a later `$'\\x2d\\x2dforce'` is not rewritten and passes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 246
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "fixed in 9239e7e7 (unread $'...' escapes refused); recorded after the fix"
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "security",
+            "severity": "major",
+            "slug": "ansi-c-comment-heredoc-quote",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 246,
+            "ac": "FIX-BATCH-FIVE-AC01",
+            "summary": "An apostrophe in a comment or heredoc body is taken as an opening quote, so a later `$'\\x2d\\x2dforce'` is not rewritten and passes.",
+            "evidence": "_ansi_c runs before comments and heredoc bodies are dropped",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": null,
+            "status": "waived",
+            "first_seen": "2026-12-21T13:12:23Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "fixed in 9239e7e7 (unread $'...' escapes refused); recorded after the fix",
+              "at": "2026-12-21T13:17:57Z"
+            },
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "9d43563abb634d7c5dbf6bbd962351a97f428775954d81fe33de1f2b0ac945e4"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ansi-c-digit-escape-valueerror",
+          "level": "note",
+          "message": {
+            "text": "`\\8` inside `$'...'` raises ValueError and is refused fail-closed, though bash keeps it literal."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 221
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "fixed in 9239e7e7 (\\8 stays literal); recorded after the fix"
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "ansi-c-digit-escape-valueerror",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 221,
+            "ac": "FIX-BATCH-FIVE-AC01",
+            "summary": "`\\8` inside `$'...'` raises ValueError and is refused fail-closed, though bash keeps it literal.",
+            "evidence": "guard.py:221 head.isdigit() then int(code, 8)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "waived",
+            "first_seen": "2026-12-21T13:12:28Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "fixed in 9239e7e7 (\\8 stays literal); recorded after the fix",
+              "at": "2026-12-21T13:40:17Z"
+            },
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "9d43563abb634d7c5dbf6bbd962351a97f428775954d81fe33de1f2b0ac945e4"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "FIX-BATCH-FIVE",
+        "last_review": {
+          "commit": "9239e7e71100a038bad0c98052e6c2f928fdf814",
+          "spec_sha256": "2db8c3ca027726c315162ffae432f4870139cfda99db4d7ee2b52e4578446465",
+          "ac_sha256": "928982bfbfc25a9c060cefd93b0bb83b5fdae9a6266f2a608eb95c7096c307c7",
+          "at": "2026-12-21T13:16:51Z",
+          "lenses": {
+            "spec-compliance": "9239e7e71100a038bad0c98052e6c2f928fdf814",
+            "security": "9239e7e71100a038bad0c98052e6c2f928fdf814"
+          },
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "9239e7e71100a038bad0c98052e6c2f928fdf814",
+            "2.2": "9239e7e71100a038bad0c98052e6c2f928fdf814"
+          }
+        }
+      }
+    }
+  ]
+}

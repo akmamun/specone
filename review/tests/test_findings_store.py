@@ -827,10 +827,14 @@ class StoreParseTest(unittest.TestCase):
 
 
 class BrokenRefGitHub(FakeGitHub):
-    """A `FakeGitHub` whose state ref cannot be read."""
+    """A `FakeGitHub` whose state ref cannot be read.
+
+    A refusal, not a server error: a server error that stays ends the run
+    before the LLM step (REVIEW-HARDEN-AC02).
+    """
 
     def get_ref(self, ref: str) -> str | None:
-        raise GitHubError(500, "server error", rate_limited=False)
+        raise GitHubError(403, "refused", rate_limited=False)
 
 
 class FallbackRunTest(PipelineCase):

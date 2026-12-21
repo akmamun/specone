@@ -427,7 +427,8 @@ class CliAC02Test(BuildCase):
     def test_SKILL_BUILD_AC02_start_table_agrees_with_specone_next(self) -> None:
         # SKILL-BUILD-AC02: per state, `specone next` offers the build command for
         # the build states, /specone:spec for draft and spec_review, nothing for
-        # done and cancelled; the table says the same.
+        # done, a new spec for cancelled (HUMAN-COMMANDS-AC03); the table says
+        # change nothing for both.
         table = start_table()
         for state, command in NEXT_COMMAND.items():
             with self.subTest(state=state):
@@ -441,6 +442,9 @@ class CliAC02Test(BuildCase):
                 payload = self.ok("next", SPEC)
                 if command == "build":
                     self.assertIn(payload["command"], [f"{c} {SPEC}" for c in BUILD_COMMANDS])
+                elif state == "cancelled":
+                    # HUMAN-COMMANDS-AC03: a cancelled spec names starting a new spec.
+                    self.assertEqual(payload["command"], "/specone:spec <idea>", payload)
                 else:
                     expected = None if command is None else f"{command} {SPEC}"
                     self.assertEqual(payload["command"], expected, payload)
@@ -503,7 +507,9 @@ class CliAC02Test(BuildCase):
         # SKILL-BUILD-AC02 (P14-14): done changes nothing; its one next step is
         # what `specone next` returns, which names an open review blocker.
         finish = section(read(SKILL), "Finish")
-        self.assertIn("(`done`, `cancelled`)", normalize(finish))
+        # A done spec has no `command`; a cancelled one has since HUMAN-COMMANDS-AC03
+        # (FIX-BATCH-FIVE-AC05).
+        self.assertIn("no `command` (`done`)", normalize(finish))
         self.bring_to("done")
         self.assertIsNone(self.ok("next", SPEC)["command"])
         item = {
@@ -537,7 +543,9 @@ class SkillTextAC03Test(unittest.TestCase):
         self.assertIn(PROGRESS_LINE, after)
         self.assertIn("Print exactly one line", after)
         self.assertIn("never from memory", after)
-        self.assertLess(after.index("`specone context <ID> --json`"), after.index(PROGRESS_LINE))
+        # CONTEXT-TRIM-AC04: the main session reads the short output.
+        brief = "`specone context <ID> --brief --json`"
+        self.assertLess(after.index(brief), after.index(PROGRESS_LINE))
         regex = checks("07-progress-and-next", "transcript")[0]["match"]
         for line in (
             "implement done: state verifying, next: review",

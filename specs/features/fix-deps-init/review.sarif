@@ -1,0 +1,637 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.29.0",
+          "rules": [
+            {
+              "id": "security/node-nonregistry-exact-pin-fallback"
+            },
+            {
+              "id": "spec-compliance/app-for-implicit-reexport"
+            },
+            {
+              "id": "spec-compliance/audit-docs-miss-private-row"
+            },
+            {
+              "id": "spec-compliance/launcher-lone-surrogate-crash"
+            },
+            {
+              "id": "spec-compliance/multi-app-extra-exclusions"
+            },
+            {
+              "id": "spec-compliance/multi-app-reimplements-app-for"
+            },
+            {
+              "id": "spec-compliance/pipfile-versionless-entry-not-marked"
+            },
+            {
+              "id": "spec-compliance/private-hides-unlocked-constraints"
+            },
+            {
+              "id": "spec-compliance/spec-code-list-missing-files"
+            },
+            {
+              "id": "spec-compliance/uv-lock-own-registry-test"
+            },
+            {
+              "id": "spec-compliance/uv-no-source-walk-change-undocumented"
+            },
+            {
+              "id": "spec-compliance/workflow-docstring-lists-app-for"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "security/node-nonregistry-exact-pin-fallback",
+          "level": "error",
+          "message": {
+            "text": "A direct Node dependency whose lock entry is not a registry entry (workspace link, file or git) is left out by the lock readers, then node.py pins it from an exact package.json version, so its private name and version go to OSV and stack.md."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/node.py"
+                },
+                "region": {
+                  "startLine": 261
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "security",
+            "severity": "major",
+            "slug": "node-nonregistry-exact-pin-fallback",
+            "file": "plugin/cli/src/specone/stack/node.py",
+            "line": 261,
+            "ac": "FIX-DEPS-INIT-AC02",
+            "summary": "A direct Node dependency whose lock entry is not a registry entry (workspace link, file or git) is left out by the lock readers, then node.py pins it from an exact package.json version, so its private name and version go to OSV and stack.md.",
+            "evidence": "locks.py:179 keeps an entry only when _npm_registry_entry is not None; node.py:261-262 falls back to EXACT_NPM_RE constraint; audit.py:404-405 _private returns False once resolved is set.",
+            "verified": false,
+            "cwe": "CWE-200",
+            "fix": "Lock readers return a marker for a non-registry entry (as read_python_lock returns \"\"); skip the exact-pin fallback for it.",
+            "status": "fixed",
+            "first_seen": "2026-12-21T00:26:56Z",
+            "fixed_at": "2026-12-21T01:23:20Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "b3ad3981996e9d32e852df0b2a1a3c8fe8e308ae",
+              "at": "2026-12-21T01:23:20Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "ecc860c66fc90acb2a8fe2e881c6022e0ec647ec78a561895b5f0c1169aff71a"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/multi-app-reimplements-app-for",
+          "level": "error",
+          "message": {
+            "text": "_check_multi_app writes its own spec-test and first-app lookup instead of reusing workflow.spec_test/app_for, so with app: [missing, api] it says no app's tests run though api's do, and a blank test string hides the warning."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/validate.py"
+                },
+                "region": {
+                  "startLine": 663
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "multi-app-reimplements-app-for",
+            "file": "plugin/cli/src/specone/validate.py",
+            "line": 663,
+            "ac": "FIX-DEPS-INIT-AC06",
+            "summary": "_check_multi_app writes its own spec-test and first-app lookup instead of reusing workflow.spec_test/app_for, so with app: [missing, api] it says no app's tests run though api's do, and a blank test string hides the warning.",
+            "evidence": "validate.py:665 values.get(\"test\") truthy for blank; workflow.py:449 spec_test strips; validate.py:667-672 names[0] vs workflow.py:423 app_for first configured app.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T00:28:39Z",
+            "fixed_at": "2026-12-21T01:24:09Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b3ad3981996e9d32e852df0b2a1a3c8fe8e308ae",
+              "at": "2026-12-21T01:24:09Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "c32e846817ec53dafa189326d1bac1170d829e048c06350aafcb11a178e2adac"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/uv-lock-own-registry-test",
+          "level": "error",
+          "message": {
+            "text": "read_python_lock's uv.lock branch has its own registry test instead of reusing _toml_registry_entry as plan task 2.2 says, and the two disagree."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/locks.py"
+                },
+                "region": {
+                  "startLine": 61
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "uv-lock-own-registry-test",
+            "file": "plugin/cli/src/specone/stack/locks.py",
+            "line": 61,
+            "ac": "FIX-DEPS-INIT-AC02",
+            "summary": "read_python_lock's uv.lock branch has its own registry test instead of reusing _toml_registry_entry as plan task 2.2 says, and the two disagree.",
+            "evidence": "locks.py:61 vs locks.py:493-503 _toml_registry_entry (no dict source, registry_value check).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T00:28:39Z",
+            "fixed_at": "2026-12-21T01:24:09Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b3ad3981996e9d32e852df0b2a1a3c8fe8e308ae",
+              "at": "2026-12-21T01:24:09Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "f3ee70d8299483dedad492ef9a10a51c68bab4862ccff0e30af441b4ccae37b9"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/launcher-lone-surrogate-crash",
+          "level": "error",
+          "message": {
+            "text": "The surrogate-pair join raises UnicodeDecodeError at module level when TARGET holds a lone surrogate (POSIX path with non-UTF-8 bytes), so the launcher crashes where it worked before."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/templates/launcher.tmpl"
+                },
+                "region": {
+                  "startLine": 34
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "launcher-lone-surrogate-crash",
+            "file": "plugin/cli/src/specone/templates/launcher.tmpl",
+            "line": 34,
+            "ac": "FIX-DEPS-INIT-AC03",
+            "summary": "The surrogate-pair join raises UnicodeDecodeError at module level when TARGET holds a lone surrogate (POSIX path with non-UTF-8 bytes), so the launcher crashes where it worked before.",
+            "evidence": "launcher.tmpl:33-34 strict utf-16 decode after surrogatepass encode.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T00:28:39Z",
+            "fixed_at": "2026-12-21T01:24:09Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b3ad3981996e9d32e852df0b2a1a3c8fe8e308ae",
+              "at": "2026-12-21T01:24:09Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "482bce5c3e614a96174d3f00151ea5e77f312a06b4c8adf92321ab5d8427f83a"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/pipfile-versionless-entry-not-marked",
+          "level": "warning",
+          "message": {
+            "text": "A Pipfile.lock git/path/file entry with no version key is skipped instead of marked non-registry, so it is listed as 'no resolved version' rather than the name-only 'not a registry entry' row."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/locks.py"
+                },
+                "region": {
+                  "startLine": 52
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "pipfile-versionless-entry-not-marked",
+            "file": "plugin/cli/src/specone/stack/locks.py",
+            "line": 52,
+            "ac": "FIX-DEPS-INIT-AC02",
+            "summary": "A Pipfile.lock git/path/file entry with no version key is skipped instead of marked non-registry, so it is listed as 'no resolved version' rather than the name-only 'not a registry entry' row.",
+            "evidence": "locks.py:51-54 records only if version is a str.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T00:28:39Z",
+            "fixed_at": "2026-12-21T01:24:09Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b3ad3981996e9d32e852df0b2a1a3c8fe8e308ae",
+              "at": "2026-12-21T01:24:09Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "f3ee70d8299483dedad492ef9a10a51c68bab4862ccff0e30af441b4ccae37b9"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/private-hides-unlocked-constraints",
+          "level": "warning",
+          "message": {
+            "text": "_private also turns dependencies with no lockfile entry (github:, npm: alias, workspace:) into name-only rows with a null constraint, beyond AC02's locked direct dependencies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit.py"
+                },
+                "region": {
+                  "startLine": 408
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "private-hides-unlocked-constraints",
+            "file": "plugin/cli/src/specone/audit.py",
+            "line": 408,
+            "ac": "FIX-DEPS-INIT-AC02",
+            "summary": "_private also turns dependencies with no lockfile entry (github:, npm: alias, workspace:) into name-only rows with a null constraint, beyond AC02's locked direct dependencies.",
+            "evidence": "audit.py:398-408 when resolved and resolved_from are None.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T00:28:39Z",
+            "fixed_at": "2026-12-21T01:24:09Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b3ad3981996e9d32e852df0b2a1a3c8fe8e308ae",
+              "at": "2026-12-21T01:24:09Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "c32d67566375f35de9a40e4d4a0c149408634bfbc8402f7e05230217ddf90288"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/multi-app-extra-exclusions",
+          "level": "warning",
+          "message": {
+            "text": "Reusing _form_checked also skips legacy, deprecated, adopt-generated and invalid-ID specs, but AC06 excludes only done and cancelled."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/validate.py"
+                },
+                "region": {
+                  "startLine": 665
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "multi-app-extra-exclusions",
+            "file": "plugin/cli/src/specone/validate.py",
+            "line": 665,
+            "ac": "FIX-DEPS-INIT-AC06",
+            "summary": "Reusing _form_checked also skips legacy, deprecated, adopt-generated and invalid-ID specs, but AC06 excludes only done and cancelled.",
+            "evidence": "validate.py:575-583.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T00:28:39Z",
+            "fixed_at": "2026-12-21T01:24:09Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b3ad3981996e9d32e852df0b2a1a3c8fe8e308ae",
+              "at": "2026-12-21T01:24:09Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "c32e846817ec53dafa189326d1bac1170d829e048c06350aafcb11a178e2adac"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/audit-docs-miss-private-row",
+          "level": "warning",
+          "message": {
+            "text": "The audit JSON docs do not describe the new name-only row with reason 'not a registry entry' and constraint null."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/cli-json.md"
+                },
+                "region": {
+                  "startLine": 416
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "audit-docs-miss-private-row",
+            "file": "docs/cli-json.md",
+            "line": 416,
+            "ac": "FIX-DEPS-INIT-AC02",
+            "summary": "The audit JSON docs do not describe the new name-only row with reason 'not a registry entry' and constraint null.",
+            "evidence": "docs/cli-json.md:416-419; audit.py:486-506.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T00:28:39Z",
+            "fixed_at": "2026-12-21T01:24:09Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b3ad3981996e9d32e852df0b2a1a3c8fe8e308ae",
+              "at": "2026-12-21T01:24:09Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "3dc4dcc4c3673dc24ebfbd5dd95c1bc2cc81d39bd4d6f28b177743c3a6fca849"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/app-for-implicit-reexport",
+          "level": "error",
+          "message": {
+            "text": "context.py imports app_for from specone.workflow, which only re-imports it from specone.project; mypy strict reports attr-defined, so make check fails."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/context.py"
+                },
+                "region": {
+                  "startLine": 61
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "app-for-implicit-reexport",
+            "file": "plugin/cli/src/specone/context.py",
+            "line": 61,
+            "ac": "FIX-DEPS-INIT-AC06",
+            "summary": "context.py imports app_for from specone.workflow, which only re-imports it from specone.project; mypy strict reports attr-defined, so make check fails.",
+            "evidence": "mypy: context.py:61 Module \"specone.workflow\" does not explicitly export attribute \"app_for\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T01:24:09Z",
+            "fixed_at": "2026-12-21T01:31:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "451c77a709e0b52e7f4b28bea781ed9a145b1c65",
+              "at": "2026-12-21T01:31:41Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "89e605360db60717a5c5d7a3957c2940e325759bace0d008a0c01d30c71d9782"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/uv-no-source-walk-change-undocumented",
+          "level": "warning",
+          "message": {
+            "text": "_toml_registry_entry now treats a uv.lock entry with no source as a registry entry, which changes the AUDIT-TRANSITIVE walk; no History line records it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/locks.py"
+                },
+                "region": {
+                  "startLine": 502
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "uv-no-source-walk-change-undocumented",
+            "file": "plugin/cli/src/specone/stack/locks.py",
+            "line": 502,
+            "ac": "FIX-DEPS-INIT-AC02",
+            "summary": "_toml_registry_entry now treats a uv.lock entry with no source as a registry entry, which changes the AUDIT-TRANSITIVE walk; no History line records it.",
+            "evidence": "locks.py:502; used by the walk at locks.py:599.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-21T01:24:09Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-21T13:40:25Z"
+            },
+            "baseline": {
+              "file_sha256": "9617c42fd2a8cae6c52aa7a3e45f4dd24231136f5a0ca4c6860ceee528b6fc95"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/workflow-docstring-lists-app-for",
+          "level": "note",
+          "message": {
+            "text": "The module docstring still says workflow holds app_for."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "workflow-docstring-lists-app-for",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 6,
+            "ac": null,
+            "summary": "The module docstring still says workflow holds app_for.",
+            "evidence": "workflow.py:5-6; project.py now defines app_for.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T01:24:09Z",
+            "fixed_at": "2026-12-21T01:31:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "451c77a709e0b52e7f4b28bea781ed9a145b1c65",
+              "at": "2026-12-21T01:31:41Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "14c18f6065f173da6ffb7024387633d783f78a773ef22f3046fd9705da4de65e"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/spec-code-list-missing-files",
+          "level": "note",
+          "message": {
+            "text": "The spec's code: list misses node.py, project.py and workflow.py."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/fix-deps-init/spec.md"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "spec-code-list-missing-files",
+            "file": "specs/features/fix-deps-init/spec.md",
+            "line": 7,
+            "ac": null,
+            "summary": "The spec's code: list misses node.py, project.py and workflow.py.",
+            "evidence": "spec.md:7 vs design.md Files to change.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T01:24:09Z",
+            "fixed_at": "2026-12-21T01:31:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "451c77a709e0b52e7f4b28bea781ed9a145b1c65",
+              "at": "2026-12-21T01:31:41Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "5425eb405ca2409adee233b49d2bc50223e60c55af9b802bdd64f41b97725dd7"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "FIX-DEPS-INIT",
+        "last_review": {
+          "commit": "02797e3cb7095ff75aa3837fbe568fe35731e6ff",
+          "spec_sha256": "484b8d85833101fc1060e7e562517452b65a29395c83989ec1280757ad6e2b20",
+          "ac_sha256": "7410e0708b519ab74150d7a46fca60ae9e539025c9a4be4a325762a063293af3",
+          "at": "2026-12-21T09:33:26Z",
+          "lenses": {
+            "security": "02797e3cb7095ff75aa3837fbe568fe35731e6ff",
+            "spec-compliance": "02797e3cb7095ff75aa3837fbe568fe35731e6ff"
+          },
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

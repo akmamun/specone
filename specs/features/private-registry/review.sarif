@@ -1,0 +1,1253 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.30.0",
+          "rules": [
+            {
+              "id": "security/alias-key-hides-public-twin"
+            },
+            {
+              "id": "security/alias-own-entry-check-looser-than-reader"
+            },
+            {
+              "id": "security/alias-twin-wrong-transitive-mark"
+            },
+            {
+              "id": "security/goprivate-trailing-slash"
+            },
+            {
+              "id": "security/npm-alias-private-sent"
+            },
+            {
+              "id": "security/npm-omitted-resolved-undocumented"
+            },
+            {
+              "id": "security/pipfile-unknown-index-public"
+            },
+            {
+              "id": "security/private-keys-fail-open"
+            },
+            {
+              "id": "security/url-host-backslash-parse"
+            },
+            {
+              "id": "security/workspace-root-alias-hides-sibling-direct"
+            },
+            {
+              "id": "spec-compliance/ac05-test-partial"
+            },
+            {
+              "id": "spec-compliance/alias-twin-marked-direct"
+            },
+            {
+              "id": "spec-compliance/audit-non-table-accepted"
+            },
+            {
+              "id": "spec-compliance/collect-doc-stale-private-keys"
+            },
+            {
+              "id": "spec-compliance/comment-before-any-read"
+            },
+            {
+              "id": "spec-compliance/constraint-cases-untested"
+            },
+            {
+              "id": "spec-compliance/design-private-entries-signature"
+            },
+            {
+              "id": "spec-compliance/error-schema-not-asserted"
+            },
+            {
+              "id": "spec-compliance/goprivate-not-path-match"
+            },
+            {
+              "id": "spec-compliance/lock-of-duplicates-trees"
+            },
+            {
+              "id": "spec-compliance/pipfile-unknown-index-unspecified"
+            },
+            {
+              "id": "spec-compliance/private-entries-returns-doc-stale"
+            },
+            {
+              "id": "spec-compliance/workspace-alias-path-untested"
+            },
+            {
+              "id": "spec-compliance/yarn-alias-untested"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/lock-of-duplicates-trees",
+          "level": "error",
+          "message": {
+            "text": "_lock_of repeats the lockfile choice _trees makes inline, and the lockfile is read twice, though the design says once."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit.py"
+                },
+                "region": {
+                  "startLine": 266
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "lock-of-duplicates-trees",
+            "file": "plugin/cli/src/specone/audit.py",
+            "line": 266,
+            "ac": "PRIVATE-REGISTRY-AC01",
+            "summary": "_lock_of repeats the lockfile choice _trees makes inline, and the lockfile is read twice, though the design says once.",
+            "evidence": "audit.py:266-277 and audit.py:327-337 build the same sorted set; read_text twice",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:08:20Z",
+            "fixed_at": "2026-12-21T14:21:44Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "2.2",
+              "commit": "f3a2058085a99c14be53efdad11d642cb4faaeda",
+              "at": "2026-12-21T14:21:44Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "1ef963f139a5df3793515a60556781dcb8e8e71250667837b1ce89edf3c65b5a"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/audit-non-table-accepted",
+          "level": "warning",
+          "message": {
+            "text": "A top-level `audit = [...]` list is accepted as public_registries; no AC requires it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit.py"
+                },
+                "region": {
+                  "startLine": 177
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "audit-non-table-accepted",
+            "file": "plugin/cli/src/specone/audit.py",
+            "line": 177,
+            "ac": "PRIVATE-REGISTRY-AC03",
+            "summary": "A top-level `audit = [...]` list is accepted as public_registries; no AC requires it.",
+            "evidence": "audit.py:177 falls back to the table value itself",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:08:20Z",
+            "fixed_at": "2026-12-21T14:21:44Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "2.2",
+              "commit": "f3a2058085a99c14be53efdad11d642cb4faaeda",
+              "at": "2026-12-21T14:21:44Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "1ef963f139a5df3793515a60556781dcb8e8e71250667837b1ce89edf3c65b5a"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/goprivate-not-path-match",
+          "level": "warning",
+          "message": {
+            "text": "_go_pattern accepts `[-a]`/`[a-]`, which Go's path.Match rejects, and refuses `[z-a]`, which Go accepts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit.py"
+                },
+                "region": {
+                  "startLine": 187
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "goprivate-not-path-match",
+            "file": "plugin/cli/src/specone/audit.py",
+            "line": 187,
+            "ac": "PRIVATE-REGISTRY-AC04",
+            "summary": "_go_pattern accepts `[-a]`/`[a-]`, which Go's path.Match rejects, and refuses `[z-a]`, which Go accepts.",
+            "evidence": "audit.py:226 lets '-' through anywhere in a class",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:08:20Z",
+            "fixed_at": "2026-12-21T14:21:44Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "2.2",
+              "commit": "f3a2058085a99c14be53efdad11d642cb4faaeda",
+              "at": "2026-12-21T14:21:44Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "1ef963f139a5df3793515a60556781dcb8e8e71250667837b1ce89edf3c65b5a"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/comment-before-any-read",
+          "level": "note",
+          "message": {
+            "text": "The comment says 'before any read', but --input is read first with --sarif."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit.py"
+                },
+                "region": {
+                  "startLine": 1542
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "comment-before-any-read",
+            "file": "plugin/cli/src/specone/audit.py",
+            "line": 1542,
+            "ac": null,
+            "summary": "The comment says 'before any read', but --input is read first with --sarif.",
+            "evidence": "audit.py:1535 reads --input first",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:08:20Z",
+            "fixed_at": "2026-12-21T14:21:44Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "2.2",
+              "commit": "f3a2058085a99c14be53efdad11d642cb4faaeda",
+              "at": "2026-12-21T14:21:44Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "1ef963f139a5df3793515a60556781dcb8e8e71250667837b1ce89edf3c65b5a"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/constraint-cases-untested",
+          "level": "warning",
+          "message": {
+            "text": "No test covers: one name from a public and a private host; a transitive-only private entry with no row; the Pipfile first-source fallback; an empty public_registries list."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_private_registry.py"
+                },
+                "region": {
+                  "startLine": 242
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "constraint-cases-untested",
+            "file": "plugin/cli/tests/test_private_registry.py",
+            "line": 242,
+            "ac": "PRIVATE-REGISTRY-AC01",
+            "summary": "No test covers: one name from a public and a private host; a transitive-only private entry with no row; the Pipfile first-source fallback; an empty public_registries list.",
+            "evidence": "fixtures hold only direct private entries",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:08:21Z",
+            "fixed_at": "2026-12-21T14:21:45Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f3a2058085a99c14be53efdad11d642cb4faaeda",
+              "at": "2026-12-21T14:21:45Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "a4936d269d53e8d885271fded77c290a2b8c3926f075785bfcb12c1f0cebac30"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/error-schema-not-asserted",
+          "level": "warning",
+          "message": {
+            "text": "The bad-value tests do not check the output is a specone.error/1 message."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_private_registry.py"
+                },
+                "region": {
+                  "startLine": 307
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "error-schema-not-asserted",
+            "file": "plugin/cli/tests/test_private_registry.py",
+            "line": 307,
+            "ac": "PRIVATE-REGISTRY-AC03",
+            "summary": "The bad-value tests do not check the output is a specone.error/1 message.",
+            "evidence": "only exit code and key name asserted",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:08:21Z",
+            "fixed_at": "2026-12-21T14:21:45Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f3a2058085a99c14be53efdad11d642cb4faaeda",
+              "at": "2026-12-21T14:21:45Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "a4936d269d53e8d885271fded77c290a2b8c3926f075785bfcb12c1f0cebac30"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac05-test-partial",
+          "level": "warning",
+          "message": {
+            "text": "The security-doc test misses registry.yarnpkg.com, files.pythonhosted.org, the no-lockfile limit and the unwalked dependencies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_private_registry.py"
+                },
+                "region": {
+                  "startLine": 405
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac05-test-partial",
+            "file": "plugin/cli/tests/test_private_registry.py",
+            "line": 405,
+            "ac": "PRIVATE-REGISTRY-AC05",
+            "summary": "The security-doc test misses registry.yarnpkg.com, files.pythonhosted.org, the no-lockfile limit and the unwalked dependencies.",
+            "evidence": "test lines 405-421",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:08:21Z",
+            "fixed_at": "2026-12-21T14:21:45Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f3a2058085a99c14be53efdad11d642cb4faaeda",
+              "at": "2026-12-21T14:21:45Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "a4936d269d53e8d885271fded77c290a2b8c3926f075785bfcb12c1f0cebac30"
+            }
+          }
+        },
+        {
+          "ruleId": "security/npm-alias-private-sent",
+          "level": "error",
+          "message": {
+            "text": "An npm `npm:` alias resolved from a private host is still sent under its alias name: private_entries keys it by the real `name`, the direct reader by the alias folder."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/locks.py"
+                },
+                "region": {
+                  "startLine": 389
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "security",
+            "severity": "major",
+            "slug": "npm-alias-private-sent",
+            "file": "plugin/cli/src/specone/stack/locks.py",
+            "line": 389,
+            "ac": "PRIVATE-REGISTRY-AC01",
+            "summary": "An npm `npm:` alias resolved from a private host is still sent under its alias name: private_entries keys it by the real `name`, the direct reader by the alias folder.",
+            "evidence": "locks.py:389 uses _npm_registry_entry (info name); read_package_lock keys by path; audit.py:642 compares dep.name",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:10:35Z",
+            "fixed_at": "2026-12-21T14:22:30Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": "2.1",
+              "commit": "f3a2058085a99c14be53efdad11d642cb4faaeda",
+              "at": "2026-12-21T14:22:30Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "13095ec8070eaba0a0f422d7010e12dad3769db24f56288d492e614cff9ce09e"
+            }
+          }
+        },
+        {
+          "ruleId": "security/pipfile-unknown-index-public",
+          "level": "warning",
+          "message": {
+            "text": "A Pipfile.lock entry whose `index` names no known source is treated as public and sent."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/locks.py"
+                },
+                "region": {
+                  "startLine": 452
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "pipfile-unknown-index-public",
+            "file": "plugin/cli/src/specone/stack/locks.py",
+            "line": 452,
+            "ac": "PRIVATE-REGISTRY-AC02",
+            "summary": "A Pipfile.lock entry whose `index` names no known source is treated as public and sent.",
+            "evidence": "locks.py:452 url None then url is not None check",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:10:35Z",
+            "fixed_at": "2026-12-21T14:22:30Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": "2.1",
+              "commit": "f3a2058085a99c14be53efdad11d642cb4faaeda",
+              "at": "2026-12-21T14:22:30Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "13095ec8070eaba0a0f422d7010e12dad3769db24f56288d492e614cff9ce09e"
+            }
+          }
+        },
+        {
+          "ruleId": "security/npm-omitted-resolved-undocumented",
+          "level": "warning",
+          "message": {
+            "text": "npm locks written without `resolved` (omit-lockfile-registry-resolved) send private packages; docs/security.md does not list this limit."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/locks.py"
+                },
+                "region": {
+                  "startLine": 388
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "npm-omitted-resolved-undocumented",
+            "file": "plugin/cli/src/specone/stack/locks.py",
+            "line": 388,
+            "ac": "PRIVATE-REGISTRY-AC05",
+            "summary": "npm locks written without `resolved` (omit-lockfile-registry-resolved) send private packages; docs/security.md does not list this limit.",
+            "evidence": "locks.py:388 missing resolved is public",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:10:35Z",
+            "fixed_at": "2026-12-21T14:22:30Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": "2.1",
+              "commit": "f3a2058085a99c14be53efdad11d642cb4faaeda",
+              "at": "2026-12-21T14:22:30Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "13095ec8070eaba0a0f422d7010e12dad3769db24f56288d492e614cff9ce09e"
+            }
+          }
+        },
+        {
+          "ruleId": "security/url-host-backslash-parse",
+          "level": "note",
+          "message": {
+            "text": "url_host takes the host after the last `@`, so a hand-edited URL with a backslash before `@` is judged public."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/locks.py"
+                },
+                "region": {
+                  "startLine": 354
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "url-host-backslash-parse",
+            "file": "plugin/cli/src/specone/stack/locks.py",
+            "line": 354,
+            "ac": "PRIVATE-REGISTRY-AC01",
+            "summary": "url_host takes the host after the last `@`, so a hand-edited URL with a backslash before `@` is judged public.",
+            "evidence": "locks.py:349-354 urlsplit",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:10:35Z",
+            "fixed_at": "2026-12-21T14:22:30Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": "2.1",
+              "commit": "f3a2058085a99c14be53efdad11d642cb4faaeda",
+              "at": "2026-12-21T14:22:30Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "13095ec8070eaba0a0f422d7010e12dad3769db24f56288d492e614cff9ce09e"
+            }
+          }
+        },
+        {
+          "ruleId": "security/goprivate-trailing-slash",
+          "level": "error",
+          "message": {
+            "text": "A GOPRIVATE item with a trailing `/` matches nothing; Go trims it, so those modules are sent."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit.py"
+                },
+                "region": {
+                  "startLine": 249
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "security",
+            "severity": "major",
+            "slug": "goprivate-trailing-slash",
+            "file": "plugin/cli/src/specone/audit.py",
+            "line": 249,
+            "ac": "PRIVATE-REGISTRY-AC04",
+            "summary": "A GOPRIVATE item with a trailing `/` matches nothing; Go trims it, so those modules are sent.",
+            "evidence": "audit.py:249 counts the trailing slash as an element",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:10:35Z",
+            "fixed_at": "2026-12-21T14:22:30Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": "2.2",
+              "commit": "f3a2058085a99c14be53efdad11d642cb4faaeda",
+              "at": "2026-12-21T14:22:30Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "1ef963f139a5df3793515a60556781dcb8e8e71250667837b1ce89edf3c65b5a"
+            }
+          }
+        },
+        {
+          "ruleId": "security/private-keys-fail-open",
+          "level": "warning",
+          "message": {
+            "text": "If private_entries raises (RecursionError in the recursive v1 walk) the lock is skipped and its private direct entries are sent."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit.py"
+                },
+                "region": {
+                  "startLine": 296
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "private-keys-fail-open",
+            "file": "plugin/cli/src/specone/audit.py",
+            "line": 296,
+            "ac": "PRIVATE-REGISTRY-AC01",
+            "summary": "If private_entries raises (RecursionError in the recursive v1 walk) the lock is skipped and its private direct entries are sent.",
+            "evidence": "audit.py:296 except ... continue; locks.py:418 recursion",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:10:35Z",
+            "fixed_at": "2026-12-21T14:22:30Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": "2.2",
+              "commit": "f3a2058085a99c14be53efdad11d642cb4faaeda",
+              "at": "2026-12-21T14:22:30Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "1ef963f139a5df3793515a60556781dcb8e8e71250667837b1ce89edf3c65b5a"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/pipfile-unknown-index-unspecified",
+          "level": "warning",
+          "message": {
+            "text": "A Pipfile.lock entry whose index names no known source is private unless named pypi; the spec and design do not describe this rule."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/locks.py"
+                },
+                "region": {
+                  "startLine": 467
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "pipfile-unknown-index-unspecified",
+            "file": "plugin/cli/src/specone/stack/locks.py",
+            "line": 467,
+            "ac": "PRIVATE-REGISTRY-AC02",
+            "summary": "A Pipfile.lock entry whose index names no known source is private unless named pypi; the spec and design do not describe this rule.",
+            "evidence": "locks.py:467",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:21:44Z",
+            "fixed_at": "2026-12-21T14:34:43Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "2.1",
+              "commit": "85068b427279ea497c3dffdc4c1207470ae1f454",
+              "at": "2026-12-21T14:34:43Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "71f3084b93bc9df4c5c76455354dca8934440d5102baa7ec5752869021057089"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/yarn-alias-untested",
+          "level": "warning",
+          "message": {
+            "text": "The yarn v1 alias keys have no test."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/locks.py"
+                },
+                "region": {
+                  "startLine": 404
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "yarn-alias-untested",
+            "file": "plugin/cli/src/specone/stack/locks.py",
+            "line": 404,
+            "ac": "PRIVATE-REGISTRY-AC01",
+            "summary": "The yarn v1 alias keys have no test.",
+            "evidence": "locks.py:404; only a package-lock alias test",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:21:44Z",
+            "fixed_at": "2026-12-21T14:34:43Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "2.1",
+              "commit": "85068b427279ea497c3dffdc4c1207470ae1f454",
+              "at": "2026-12-21T14:34:43Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "71f3084b93bc9df4c5c76455354dca8934440d5102baa7ec5752869021057089"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/collect-doc-stale-private-keys",
+          "level": "note",
+          "message": {
+            "text": "The collect docstring still names the removed private_keys."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit.py"
+                },
+                "region": {
+                  "startLine": 610
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "collect-doc-stale-private-keys",
+            "file": "plugin/cli/src/specone/audit.py",
+            "line": 610,
+            "ac": null,
+            "summary": "The collect docstring still names the removed private_keys.",
+            "evidence": "audit.py:610",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:21:44Z",
+            "fixed_at": "2026-12-21T14:34:43Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "2.2",
+              "commit": "85068b427279ea497c3dffdc4c1207470ae1f454",
+              "at": "2026-12-21T14:34:43Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "11f2984e68067780285c9b9d062bd17cc0cb257abccf5f2945f8082e871b8787"
+            }
+          }
+        },
+        {
+          "ruleId": "security/alias-key-hides-public-twin",
+          "level": "warning",
+          "message": {
+            "text": "Alias folder keys are still added for nested and other-workspace private entries, so a public direct dependency with that name and version is hidden."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/locks.py"
+                },
+                "region": {
+                  "startLine": 410
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "alias-key-hides-public-twin",
+            "file": "plugin/cli/src/specone/stack/locks.py",
+            "line": 410,
+            "ac": "PRIVATE-REGISTRY-AC01",
+            "summary": "Alias folder keys are still added for nested and other-workspace private entries, so a public direct dependency with that name and version is hidden.",
+            "evidence": "locks.py:410 aliases.add for every path",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:22:30Z",
+            "fixed_at": "2026-12-21T14:44:18Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": "2.1",
+              "commit": "85dbe8a5c0fadced5e8eb7c7f9b22e1c7c4fd2c2",
+              "at": "2026-12-21T14:44:18Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "c734dccda6fdb071784ba42908cf35d92e3d590d1a9300fa5a0174f6a620fbed"
+            }
+          }
+        },
+        {
+          "ruleId": "security/alias-twin-wrong-transitive-mark",
+          "level": "note",
+          "message": {
+            "text": "transitive_marks ignores private keys, so the public twin of a private alias is marked transitive false with no via."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit.py"
+                },
+                "region": {
+                  "startLine": 600
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F18",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "alias-twin-wrong-transitive-mark",
+            "file": "plugin/cli/src/specone/audit.py",
+            "line": 600,
+            "ac": "PRIVATE-REGISTRY-AC01",
+            "summary": "transitive_marks ignores private keys, so the public twin of a private alias is marked transitive false with no via.",
+            "evidence": "audit.py:599-600",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:34:42Z",
+            "fixed_at": "2026-12-21T14:44:18Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": "2.2",
+              "commit": "85dbe8a5c0fadced5e8eb7c7f9b22e1c7c4fd2c2",
+              "at": "2026-12-21T14:44:18Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "7fdd9cc03fd0fcc3cb8a01a7f719f650965abe3afced161aab9b977a7a79b6d9"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/alias-twin-marked-direct",
+          "level": "warning",
+          "message": {
+            "text": "The public twin of an npm alias is marked transitive false, via [], not transitive true with its parents."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit.py"
+                },
+                "region": {
+                  "startLine": 600
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F19",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "alias-twin-marked-direct",
+            "file": "plugin/cli/src/specone/audit.py",
+            "line": 600,
+            "ac": "PRIVATE-REGISTRY-AC01",
+            "summary": "The public twin of an npm alias is marked transitive false, via [], not transitive true with its parents.",
+            "evidence": "audit.py:592-600",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:34:44Z",
+            "fixed_at": "2026-12-21T14:44:01Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "85dbe8a5c0fadced5e8eb7c7f9b22e1c7c4fd2c2",
+              "at": "2026-12-21T14:44:01Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "7fdd9cc03fd0fcc3cb8a01a7f719f650965abe3afced161aab9b977a7a79b6d9"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/private-entries-returns-doc-stale",
+          "level": "note",
+          "message": {
+            "text": "The private_entries docstring still describes a set, not PrivateEntries."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/locks.py"
+                },
+                "region": {
+                  "startLine": 393
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F20",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "private-entries-returns-doc-stale",
+            "file": "plugin/cli/src/specone/stack/locks.py",
+            "line": 393,
+            "ac": null,
+            "summary": "The private_entries docstring still describes a set, not PrivateEntries.",
+            "evidence": "locks.py:384-393",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:34:44Z",
+            "fixed_at": "2026-12-21T14:44:01Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "85dbe8a5c0fadced5e8eb7c7f9b22e1c7c4fd2c2",
+              "at": "2026-12-21T14:44:01Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "c734dccda6fdb071784ba42908cf35d92e3d590d1a9300fa5a0174f6a620fbed"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/workspace-alias-path-untested",
+          "level": "warning",
+          "message": {
+            "text": "No test covers a private npm alias under a workspace member's own <app_rel>/node_modules entry."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/locks.py"
+                },
+                "region": {
+                  "startLine": 419
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F21",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "workspace-alias-path-untested",
+            "file": "plugin/cli/src/specone/stack/locks.py",
+            "line": 419,
+            "ac": "PRIVATE-REGISTRY-AC01",
+            "summary": "No test covers a private npm alias under a workspace member's own <app_rel>/node_modules entry.",
+            "evidence": "all alias tests have app_rel empty",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:44:01Z",
+            "fixed_at": "2026-12-21T14:52:04Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "75944c5eb614eea35e9340fbd820559ab1c57ff3",
+              "at": "2026-12-21T14:52:04Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "d1cc959fb0f34c97220fdcf1170fd07b821c6811d3abf49bda36c4492645b533"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/design-private-entries-signature",
+          "level": "note",
+          "message": {
+            "text": "design.md shows the old three-argument private_entries signature."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/private-registry/design.md"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F22",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "design-private-entries-signature",
+            "file": "specs/features/private-registry/design.md",
+            "line": 9,
+            "ac": null,
+            "summary": "design.md shows the old three-argument private_entries signature.",
+            "evidence": "design.md:9",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:44:01Z",
+            "fixed_at": "2026-12-21T14:52:04Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "75944c5eb614eea35e9340fbd820559ab1c57ff3",
+              "at": "2026-12-21T14:52:04Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "1939b0c481acde8b41d5af050609800c4e9d63d90f071aa7e38177e7f21f7b96"
+            }
+          }
+        },
+        {
+          "ruleId": "security/workspace-root-alias-hides-sibling-direct",
+          "level": "note",
+          "message": {
+            "text": "A private alias hoisted to the root node_modules adds its key for every workspace app, hiding another app's own public package with that name and version."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/locks.py"
+                },
+                "region": {
+                  "startLine": 419
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F23",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "workspace-root-alias-hides-sibling-direct",
+            "file": "plugin/cli/src/specone/stack/locks.py",
+            "line": 419,
+            "ac": "PRIVATE-REGISTRY-AC01",
+            "summary": "A private alias hoisted to the root node_modules adds its key for every workspace app, hiding another app's own public package with that name and version.",
+            "evidence": "locks.py:419 tops includes the root path even when the app has its own entry",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:44:18Z",
+            "fixed_at": "2026-12-21T14:52:18Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": "2.1",
+              "commit": "75944c5eb614eea35e9340fbd820559ab1c57ff3",
+              "at": "2026-12-21T14:52:18Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "d1cc959fb0f34c97220fdcf1170fd07b821c6811d3abf49bda36c4492645b533"
+            }
+          }
+        },
+        {
+          "ruleId": "security/alias-own-entry-check-looser-than-reader",
+          "level": "note",
+          "message": {
+            "text": "The own-entry check uses key existence, but the reader needs a dict; a non-dict own entry makes the reader use the root private alias while no alias key is added."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/locks.py"
+                },
+                "region": {
+                  "startLine": 423
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F24",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "alias-own-entry-check-looser-than-reader",
+            "file": "plugin/cli/src/specone/stack/locks.py",
+            "line": 423,
+            "ac": "PRIVATE-REGISTRY-AC01",
+            "summary": "The own-entry check uses key existence, but the reader needs a dict; a non-dict own entry makes the reader use the root private alias while no alias key is added.",
+            "evidence": "locks.py:421-425 vs locks.py:179",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T14:52:18Z",
+            "fixed_at": "2026-12-21T15:02:45Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": "2.1",
+              "commit": "41f43a3c966bb1ea15d45a44c25f95edc7f5ee72",
+              "at": "2026-12-21T15:02:45Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "4f85febd19e830c796d2727640e83e538b3763e56b8c9ee43daf6bf138536751"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "PRIVATE-REGISTRY",
+        "last_review": {
+          "commit": "41f43a3c966bb1ea15d45a44c25f95edc7f5ee72",
+          "spec_sha256": "80ab989e772f477c395864caa53c0f16dc62556e831391adad662a75ad5d7e6c",
+          "ac_sha256": "b2f97a86e4a84c2b9bbf6cf2b84bc43776af6067978df6e9cc0778ff3c2701dd",
+          "at": "2026-12-21T15:09:27Z",
+          "lenses": {
+            "spec-compliance": "41f43a3c966bb1ea15d45a44c25f95edc7f5ee72",
+            "security": "41f43a3c966bb1ea15d45a44c25f95edc7f5ee72"
+          },
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "41f43a3c966bb1ea15d45a44c25f95edc7f5ee72",
+            "2.2": "85dbe8a5c0fadced5e8eb7c7f9b22e1c7c4fd2c2"
+          }
+        }
+      }
+    }
+  ]
+}

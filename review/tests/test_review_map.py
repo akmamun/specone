@@ -1257,7 +1257,7 @@ class PipelineMapTest(unittest.TestCase):
         _code, outputs, _text, _github, llm = self.run_action({"docs/notes.md": b"n\n"}, llm=stub)
         self.assertEqual(len(llm.requests), 2)
         for request in llm.requests:
-            self.assertTrue(request.system.startswith(prompts.AC_INSTRUCTIONS))
+            self.assertTrue(request.user.startswith(prompts.AC_TASK))  # REVIEW-HARDEN-AC04 layout
             self.assertIn(ac_id("GREET", 1), request.user)
         self.assertEqual(outputs["acs-touched"], ac_id("GREET", 1))
 

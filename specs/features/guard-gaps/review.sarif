@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.30.0",
+          "rules": [
+            {
+              "id": "security/force-rule-flag-window-bypass"
+            },
+            {
+              "id": "security/shell-expansion-force-not-seen"
+            },
+            {
+              "id": "spec-compliance/f6-test-cites-wrong-ac"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "security/force-rule-flag-window-bypass",
+          "level": "error",
+          "message": {
+            "text": "The guard reads only 8 words after a specone word; 8 repeated global flags (`--json`) push the command name out of the window, so `eval specone --json x8 state set A done --force` and `specone --json x8 approve A` are let through."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 499
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "security",
+            "severity": "major",
+            "slug": "force-rule-flag-window-bypass",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 499,
+            "ac": "GUARD-GAPS-AC01",
+            "summary": "The guard reads only 8 words after a specone word; 8 repeated global flags (`--json`) push the command name out of the window, so `eval specone --json x8 state set A done --force` and `specone --json x8 approve A` are let through.",
+            "evidence": "Reproduced through the hook: both commands not denied; _command_words range(start, start+8) skips flags.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Skip any number of consecutive global flags, stopping at the next CLI start so the pass stays linear.",
+            "status": "fixed",
+            "first_seen": "2026-12-21T10:02:09Z",
+            "fixed_at": "2026-12-21T10:11:31Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "34473874a299a3700c89ff6842dc160bc6b8d93c",
+              "at": "2026-12-21T10:11:31Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "f9eb4d2c3961890ff0d039e17a9c1ebcd959e32015a9c092a7c5c1d8cf765276"
+            }
+          }
+        },
+        {
+          "ruleId": "security/shell-expansion-force-not-seen",
+          "level": "warning",
+          "message": {
+            "text": "Only a leading `$` is dropped, so words bash turns into `--force` through brace expansion (`{--force,}`) or ANSI-C escapes (`$'\\x2d\\x2dforce'`) still get past the force rule (deliberate obfuscation; the guard is best effort)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 520
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "shell-expansion-force-not-seen",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 520,
+            "ac": "GUARD-GAPS-AC01",
+            "summary": "Only a leading `$` is dropped, so words bash turns into `--force` through brace expansion (`{--force,}`) or ANSI-C escapes (`$'\\x2d\\x2dforce'`) still get past the force rule (deliberate obfuscation; the guard is best effort).",
+            "evidence": "guard.py:520 strips a leading $; guard.py:523 matches only --force and --force=.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Fail closed on brace lists or escaped $'...' words after a CLI start.",
+            "status": "fixed",
+            "first_seen": "2026-12-21T10:02:09Z",
+            "fixed_at": "2026-12-21T13:39:16Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0",
+              "at": "2026-12-21T13:39:16Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "656197b7bfc4ba12a7536a7de5103e1748c0513edafef0e3da27045cd13d7127"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/f6-test-cites-wrong-ac",
+          "level": "note",
+          "message": {
+            "text": "The F6 done-move test comment cites GUARD-GAPS-AC01, but F6 is a test-only constraint of GUARD-GAPS, not AC01."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_fix_batch_four.py"
+                },
+                "region": {
+                  "startLine": 136
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "f6-test-cites-wrong-ac",
+            "file": "plugin/cli/tests/test_fix_batch_four.py",
+            "line": 136,
+            "ac": null,
+            "summary": "The F6 done-move test comment cites GUARD-GAPS-AC01, but F6 is a test-only constraint of GUARD-GAPS, not AC01.",
+            "evidence": "test_fix_batch_four.py:136 comment vs spec Constraints.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T10:02:10Z",
+            "fixed_at": "2026-12-21T10:10:48Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "34473874a299a3700c89ff6842dc160bc6b8d93c",
+              "at": "2026-12-21T10:10:48Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "f33e404c48d17d73e3f8fe2ad3aec6dd9d9291df73add1fb6c0b5c6550769f19"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "GUARD-GAPS",
+        "last_review": {
+          "commit": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0",
+          "spec_sha256": "833aa74507e028bfa4a3fd66f6326fc3d6ff548751b7f0dee6a6765e4091196e",
+          "ac_sha256": "72446166e8581a231af24022d89f321aa646d3ee546a47cbd866d94549a0a0d0",
+          "at": "2026-12-21T13:39:16Z",
+          "lenses": {
+            "security": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0",
+            "spec-compliance": "34473874a299a3700c89ff6842dc160bc6b8d93c"
+          },
+          "dirty_lenses": [
+            "security"
+          ]
+        }
+      }
+    }
+  ]
+}

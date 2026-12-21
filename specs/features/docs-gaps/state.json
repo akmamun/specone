@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-GAPS",
-  "state": "approved",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -25,7 +25,136 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a47d75812d38e0800bcd414d547e88a88236273e",
+      "dirty": true,
+      "duration_s": 566.596,
+      "started_at": "2026-12-21T00:42:01Z",
+      "output_tail": "_item7_guide_files_list_reports\n    self.assertIn(needed, text, f\"item 7: The files lacks {needed}\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: item 7: The files lacks .specone/reports/\n\n======================================================================\nFAIL: test_DOCS_GAPS_AC01_item8_guide_stall_hours_not_written_and_read (tests.test_docs_gaps.DocsMatchCliTest.test_DOCS_GAPS_AC01_item8_guide_stall_hours_not_written_and_read)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_gaps.py\", line 228, in test_DOCS_GAPS_AC01_item8_guide_stall_hours_not_written_and_read\n    self.assertEqual(plain(cells[1]), \"6 (not written)\", \"item 8: wrong stall_hours default\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: item 8: wrong stall_hours default\n\n======================================================================\nFAIL: test_DOCS_GAPS_AC02_remove_entry_covers_init_paths (tests.test_docs_gaps.EverydaySituationsTest.test_DOCS_GAPS_AC02_remove_entry_covers_init_paths)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_gaps.py\", line 290, in test_DOCS_GAPS_AC02_remove_entry_covers_init_paths\n    self.assertTrue(named, \"entry 1 names no path\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: entry 1 names no path\n\n======================================================================\nFAIL: test_DOCS_GAPS_AC02_troubleshooting_has_everyday_entries (tests.test_docs_gaps.EverydaySituationsTest.test_DOCS_GAPS_AC02_troubleshooting_has_everyday_entries)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_gaps.py\", line 276, in test_DOCS_GAPS_AC02_troubleshooting_has_everyday_entries\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        section(read(TROUBLE), \"## Everyday situations\").strip(),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"no Everyday situations section\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: no Everyday situations section\n\n======================================================================\nFAIL: test_DOCS_GAPS_AC04_every_module_named (tests.test_docs_gaps.ModulesNamedTest.test_DOCS_GAPS_AC04_every_module_named)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_gaps.py\", line 344, in test_DOCS_GAPS_AC04_every_module_named\n    self.assertEqual(missing, [], f\"not in ARCHITECTURE.md: {missing}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: not in ARCHITECTURE.md: ['claims.py']\n\n======================================================================\nFAIL: test_DOCS_GAPS_AC03_app_row_explains_first_app (tests.test_docs_gaps.SeveralAppsTest.test_DOCS_GAPS_AC03_app_row_explains_first_app)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_gaps.py\", line 331, in test_DOCS_GAPS_AC03_app_row_explains_first_app\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        any(all(n in c for n in needed) for c in candidates),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"app row or paragraph under the table does not explain several apps\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: app row or paragraph under the table does not explain several apps\n\n----------------------------------------------------------------------\nRan 14 tests in 0.284s\n\nFAILED (failures=17)\nFAILED: 1 of 123 modules failed (123 modules, 3716 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a4f1b27736e1cea6b9d1b0f392bee814ca954e62",
+      "dirty": false,
+      "duration_s": 338.049,
+      "started_at": "2026-12-21T01:04:48Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 123 modules, 3716 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f898593efc0d0982b31443555141c31a2a53e523",
+      "dirty": false,
+      "duration_s": 577.002,
+      "started_at": "2026-12-21T01:12:39Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 123 modules, 3716 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b47559aad7673eb5fa6ae5209e593ee760a308c9",
+      "dirty": true,
+      "duration_s": 447.918,
+      "started_at": "2026-12-21T01:22:44Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_docs_gaps (exit 1) ====\n.........F.....\n======================================================================\nFAIL: test_DOCS_GAPS_AC02_reopen_entry_reapproves_through_spec_review (tests.test_docs_gaps.EverydaySituationsTest.test_DOCS_GAPS_AC02_reopen_entry_reapproves_through_spec_review)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_gaps.py\", line 291, in test_DOCS_GAPS_AC02_reopen_entry_reapproves_through_spec_review\n    self.assertIn(\"spec_review\", text, \"entry 4 reopen lacks spec_review\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: entry 4 reopen lacks spec_review\n\n----------------------------------------------------------------------\nRan 15 tests in 1.458s\n\nFAILED (failures=1)\nFAILED: 1 of 123 modules failed (123 modules, 3717 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": null,
+      "timed_out": true,
+      "matched": false,
+      "commit": "90fd2630ef82f222b817f2d2aa0235e5cd0d4ad4",
+      "dirty": false,
+      "duration_s": 901.347,
+      "started_at": "2026-12-21T01:32:10Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "90fd2630ef82f222b817f2d2aa0235e5cd0d4ad4",
+      "dirty": false,
+      "duration_s": 865.417,
+      "started_at": "2026-12-21T09:10:43Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_trace (exit 1) ====\n.......................................F.........\n======================================================================\nFAIL: test_CLI_TRACE_AC02_long_line_linear_time (tests.test_trace.TraceRobustnessTest.test_CLI_TRACE_AC02_long_line_linear_time)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 788, in test_CLI_TRACE_AC02_long_line_linear_time\n    self.assertLess(time.perf_counter() - start, 5.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 17.08863641601056 not less than 5.0\n\n----------------------------------------------------------------------\nRan 49 tests in 80.765s\n\nFAILED (failures=1)\nFAILED: 1 of 123 modules failed (123 modules, 3717 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "90fd2630ef82f222b817f2d2aa0235e5cd0d4ad4",
+      "dirty": false,
+      "duration_s": 376.411,
+      "started_at": "2026-12-21T09:26:07Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 123 modules, 3717 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "40130765dfa96db8c920fc6933f347fc7960ee04",
+      "dirty": false,
+      "duration_s": 279.494,
+      "started_at": "2026-12-21T09:51:39Z",
+      "output_tail": "ing.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/context-trim/spec.md:69: warning untested_ac: CONTEXT-TRIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC01.\nspecs/features/context-trim/spec.md:87: warning untested_ac: CONTEXT-TRIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC02.\nspecs/features/context-trim/spec.md:105: warning untested_ac: CONTEXT-TRIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC03.\nspecs/features/context-trim/spec.md:120: warning untested_ac: CONTEXT-TRIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC04.\nspecs/features/context-trim/spec.md:134: warning untested_ac: CONTEXT-TRIM-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC05.\nspecs/features/guard-gaps/spec.md:65: warning untested_ac: GUARD-GAPS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC01.\nspecs/features/guard-gaps/spec.md:84: warning untested_ac: GUARD-GAPS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC02.\nspecs/features/guard-gaps/spec.md:97: warning untested_ac: GUARD-GAPS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC03.\nspecs/features/human-commands/spec.md:60: warning untested_ac: HUMAN-COMMANDS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains HUMAN-COMMANDS-AC01.\nspecs/features/human-commands/spec.md:77: warning untested_ac: HUMAN-COMMANDS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains HUMAN-COMMANDS-AC02.\nspecs/features/human-commands/spec.md:90: warning untested_ac: HUMAN-COMMANDS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains HUMAN-COMMANDS-AC03.\nspecs/features/review-harden/spec.md:79: warning untested_ac: REVIEW-HARDEN-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC01.\nspecs/features/review-harden/spec.md:87: warning untested_ac: REVIEW-HARDEN-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC02.\nspecs/features/review-harden/spec.md:113: warning untested_ac: REVIEW-HARDEN-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC03.\nspecs/features/review-harden/spec.md:126: warning untested_ac: REVIEW-HARDEN-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC04.\nspecs/features/review-harden/spec.md:144: warning untested_ac: REVIEW-HARDEN-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC05.\nspecs/features/review-harden/spec.md:156: warning untested_ac: REVIEW-HARDEN-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC06.\nspecs/features/review-harden/spec.md:171: warning untested_ac: REVIEW-HARDEN-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC07.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 25 warning(s) in 133 spec(s)\n",
+      "move_index": 9,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -53,6 +182,81 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-21T00:39:38Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-21T00:39:44Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-21T01:11:20Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-21T01:12:16Z",
+      "by": "specone",
+      "note": "review fixes F1 (reuse table_row), F2 (reopen entry wording)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-21T09:35:18Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-21T09:35:31Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-21T09:57:23Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "e6d1d33af733c386869264983688fd26c070faeb",
+    "at": "2026-12-21T09:35:30Z"
+  },
+  "knowledge": {
+    "at": "2026-12-21T09:57:08Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "Docs and doc tests only; the tests reuse existing helpers (section, squash, table_row, run_cli, copy_fixture), so no new pattern or knowledge entry.",
+    "move_index": 9
+  }
 }

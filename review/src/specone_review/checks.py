@@ -423,6 +423,24 @@ class AcReviewer:
         self.not_reviewed: list[str] = []
         self.dropped: Counter[str] = Counter()
 
+    def calls(self) -> dict[str, int]:
+        """The LLM calls one pass makes per spec (REVIEW-HARDEN-AC04).
+
+        One per AC in `order`, plus the correctness call for a spec whose every
+        live touched AC is in `order` and that has hunks.
+        """
+        counts = Counter(self._refs[ac][0] for ac in self.order if ac in self._refs)
+        if self._correctness:
+            for spec_id in self._last:
+                if self._ids.get(spec_id):
+                    counts[spec_id] += 1
+        return dict(counts)
+
+    def prefix(self, spec_id: str) -> str:
+        """The cached prompt prefix of one spec's calls."""
+        ids = self._ids.get(spec_id) or prompts.hunk_ids(self._map.hunks.get(spec_id, ()))
+        return prompts.spec_prefix(self._texts.get(self._map.spec_files.get(spec_id, ""), ""), ids)
+
     def __call__(self, ac_id: str) -> noise.Review:
         """Reviews `ac_id` in its next pass and returns its screened findings and verdict."""
         spec_id, ac = self._refs[ac_id]

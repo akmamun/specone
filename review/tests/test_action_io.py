@@ -420,7 +420,7 @@ class ActionPackagingTest(unittest.TestCase):
         self.assertEqual(
             installs,
             [
-                "python -m pip install --quiet --disable-pip-version-check"
+                "python -P -m pip install --quiet --disable-pip-version-check"
                 ' --no-build-isolation --no-deps "$GITHUB_ACTION_PATH/../plugin/cli"'
             ],
         )
@@ -435,7 +435,7 @@ class ActionPackagingTest(unittest.TestCase):
         lines = [ln.strip() for ln in script.splitlines() if "pip install" in ln]
         self.assertEqual(
             lines[0],
-            "python -m pip install --quiet --disable-pip-version-check --require-hashes"
+            "python -P -m pip install --quiet --disable-pip-version-check --require-hashes"
             ' --no-deps -r "$GITHUB_ACTION_PATH/build-requirements.txt"',
         )
         for line in lines[1:]:

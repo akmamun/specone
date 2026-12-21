@@ -1,0 +1,320 @@
+{
+  "schema_version": 1,
+  "id": "SLIM-TAG",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-21T11:40:32Z",
+    "hash": "edff587dfbe7753ce0debc083aa3b94536e243ed782516efd4e53f6343c19e01",
+    "ac_hashes": {
+      "SLIM-TAG-AC01": "62f628b5d967b9dfbd7fa970ccc8cb0122b44e97956f8a024e7f1c7f356656ae",
+      "SLIM-TAG-AC02": "20312fc09a0268fc3497282e82085fce5fb623edd4c88e6b37d0452abf759c13",
+      "SLIM-TAG-AC03": "1eee1f191bb2180fbd12a6f23e47460b9e1c14a83f643f24eb823d9e1db3ed27",
+      "SLIM-TAG-AC04": "7af9c03244762ddd6ae7d561231783c0239d27ba77ddf5be4613d5a7b2547947"
+    },
+    "test_hash": "f1eac7c77bd6bb8ffe1f1029ff00c172f3c02c87bcb01e3bb33d4c649d8c366f",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "1000fcf6692d28d4e0a42b8bc480168ce7784e97556e45973dbe552743a8bdf5"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "23cc721fe8332b5f66bcd93434b642607e4c1525",
+      "dirty": true,
+      "duration_s": 191.609,
+      "started_at": "2026-12-21T11:02:45Z",
+      "output_tail": "me }}\\n    steps:\\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\\n        with:\\n          ref: ${{ github.sha }}\\n          fetch-depth: 0\\n          persist-credentials: false\\n      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\\n        with:\\n          python-version: \"3.11\"\\n      - name: Tag is on main\\n        env:\\n          PYTHONPATH: plugin/cli/src\\n        run: python scripts/dist.py check-main --tag \"$TAG\"\\n      - name: Tag matches the version\\n        run: |\\n          version=\"$(./specone --version)\"\\n          test \"$version\" = \"specone ${TAG#v}\" || { echo \"::error::tag $TAG but $version\"; exit 1; }\\n\\n  check:\\n    needs: preflight\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 30\\n    steps:\\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\\n        with:\\n          ref: ${{ github.sha }}\\n          persist-credentials: false\\n      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\\n        with:\\n          python-version: \"3.11\"\\n      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0\\n        with:\\n          node-version: \"26\"\\n      - name: Install dev tools\\n        run: python -m pip install --require-hashes -r requirements-dev.txt\\n      - name: make check\\n        run: make check BIN=\\n\\n  mass:\\n    needs: preflight\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 30\\n    steps:\\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\\n        with:\\n          ref: ${{ github.sha }}\\n          persist-credentials: false\\n      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\\n        with:\\n          python-version: \"3.11\"\\n      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0\\n        with:\\n          node-version: \"26\"\\n      - name: make mass\\n        run: make mass PY=python\\n\\n  publish:\\n    needs: [check, mass]\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 15\\n    permissions:\\n      contents: write\\n    env:\\n      TAG: ${{ github.ref_name }}\\n    steps:\\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\\n        with:\\n          ref: ${{ github.sha }}\\n          fetch-depth: 0\\n          persist-credentials: false\\n      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\\n        with:\\n          python-version: \"3.11\"\\n      - name: Release notes from CHANGELOG.md\\n        env:\\n          PYTHONPATH: plugin/cli/src\\n        run: python scripts/dist.py notes --version \"$TAG\" > \"$RUNNER_TEMP/notes.md\"\\n      - name: make dist\\n        env:\\n          GIT_AUTHOR_NAME: github-actions[bot]\\n          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com\\n          GIT_COMMITTER_NAME: github-actions[bot]\\n          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com\\n        run: |\\n          # Build on top of the published dist branch, so the push is a fast-forward.\\n          if git rev-parse --verify --quiet refs/remotes/origin/dist; then\\n            git branch dist origin/dist\\n          fi\\n          make dist PY=python\\n      - name: Push the dist branch\\n        env:\\n          GH_TOKEN: ${{ github.token }}\\n        run: |\\n          auth=\"$(printf \\'x-access-token:%s\\' \"$GH_TOKEN\" | base64 -w0)\"\\n          echo \"::add-mask::$auth\"\\n          git -c http.https://github.com/.extraheader=\"AUTHORIZATION: basic $auth\" push origin dist\\n      - name: Create the GitHub Release\\n        env:\\n          GH_TOKEN: ${{ github.token }}\\n        run: gh release create \"$TAG\" --verify-tag --title \"specone $TAG\" --notes-file \"$RUNNER_TEMP/notes.md\"\\n'\n\n----------------------------------------------------------------------\nRan 10 tests in 2.870s\n\nFAILED (failures=11)\nFAILED: 1 of 128 modules failed (128 modules, 3851 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "23cc721fe8332b5f66bcd93434b642607e4c1525",
+      "dirty": true,
+      "duration_s": 203.375,
+      "started_at": "2026-12-21T11:06:11Z",
+      "output_tail": "me }}\\n    steps:\\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\\n        with:\\n          ref: ${{ github.sha }}\\n          fetch-depth: 0\\n          persist-credentials: false\\n      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\\n        with:\\n          python-version: \"3.11\"\\n      - name: Tag is on main\\n        env:\\n          PYTHONPATH: plugin/cli/src\\n        run: python scripts/dist.py check-main --tag \"$TAG\"\\n      - name: Tag matches the version\\n        run: |\\n          version=\"$(./specone --version)\"\\n          test \"$version\" = \"specone ${TAG#v}\" || { echo \"::error::tag $TAG but $version\"; exit 1; }\\n\\n  check:\\n    needs: preflight\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 30\\n    steps:\\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\\n        with:\\n          ref: ${{ github.sha }}\\n          persist-credentials: false\\n      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\\n        with:\\n          python-version: \"3.11\"\\n      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0\\n        with:\\n          node-version: \"26\"\\n      - name: Install dev tools\\n        run: python -m pip install --require-hashes -r requirements-dev.txt\\n      - name: make check\\n        run: make check BIN=\\n\\n  mass:\\n    needs: preflight\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 30\\n    steps:\\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\\n        with:\\n          ref: ${{ github.sha }}\\n          persist-credentials: false\\n      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\\n        with:\\n          python-version: \"3.11\"\\n      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0\\n        with:\\n          node-version: \"26\"\\n      - name: make mass\\n        run: make mass PY=python\\n\\n  publish:\\n    needs: [check, mass]\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 15\\n    permissions:\\n      contents: write\\n    env:\\n      TAG: ${{ github.ref_name }}\\n    steps:\\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\\n        with:\\n          ref: ${{ github.sha }}\\n          fetch-depth: 0\\n          persist-credentials: false\\n      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\\n        with:\\n          python-version: \"3.11\"\\n      - name: Release notes from CHANGELOG.md\\n        env:\\n          PYTHONPATH: plugin/cli/src\\n        run: python scripts/dist.py notes --version \"$TAG\" > \"$RUNNER_TEMP/notes.md\"\\n      - name: make dist\\n        env:\\n          GIT_AUTHOR_NAME: github-actions[bot]\\n          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com\\n          GIT_COMMITTER_NAME: github-actions[bot]\\n          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com\\n        run: |\\n          # Build on top of the published dist branch, so the push is a fast-forward.\\n          if git rev-parse --verify --quiet refs/remotes/origin/dist; then\\n            git branch dist origin/dist\\n          fi\\n          make dist PY=python\\n      - name: Push the dist branch\\n        env:\\n          GH_TOKEN: ${{ github.token }}\\n        run: |\\n          auth=\"$(printf \\'x-access-token:%s\\' \"$GH_TOKEN\" | base64 -w0)\"\\n          echo \"::add-mask::$auth\"\\n          git -c http.https://github.com/.extraheader=\"AUTHORIZATION: basic $auth\" push origin dist\\n      - name: Create the GitHub Release\\n        env:\\n          GH_TOKEN: ${{ github.token }}\\n        run: gh release create \"$TAG\" --verify-tag --title \"specone $TAG\" --notes-file \"$RUNNER_TEMP/notes.md\"\\n'\n\n----------------------------------------------------------------------\nRan 10 tests in 4.070s\n\nFAILED (failures=11)\nFAILED: 1 of 128 modules failed (128 modules, 3851 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "23cc721fe8332b5f66bcd93434b642607e4c1525",
+      "dirty": true,
+      "duration_s": 219.941,
+      "started_at": "2026-12-21T11:10:15Z",
+      "output_tail": "test_slim_tag.py\", line 143, in test_SLIM_TAG_AC02_plugin_refs_pin_the_slim_tag\n    self.assertFalse(f\"#v{version}\" in text, f\"#v{version} still pinned\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not false : #v0.30.0 still pinned\n\n======================================================================\nFAIL: test_SLIM_TAG_AC02_plugin_refs_pin_the_slim_tag (tests.test_slim_tag.DocsPinAC02Test.test_SLIM_TAG_AC02_plugin_refs_pin_the_slim_tag)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slim_tag.py\", line 146, in test_SLIM_TAG_AC02_plugin_refs_pin_the_slim_tag\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        f\"visieai/specone#dist-v{version}\" in install,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        f\"{f'visieai/specone#dist-v{version}'!r} missing\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: False is not true : 'visieai/specone#dist-v0.30.0' missing\n\n======================================================================\nFAIL: test_SLIM_TAG_AC01_existing_tag_of_other_build_fails_and_pushes_nothing (tests.test_slim_tag.SlimTagScriptAC01Test.test_SLIM_TAG_AC01_existing_tag_of_other_build_fails_and_pushes_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slim_tag.py\", line 86, in test_SLIM_TAG_AC01_existing_tag_of_other_build_fails_and_pushes_nothing\n    self.assertEqual(self.run_script(OTHER_SHA).returncode, 0)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 127 != 0\n\n======================================================================\nFAIL: test_SLIM_TAG_AC01_fresh_run_pushes_branch_and_annotated_tag (tests.test_slim_tag.SlimTagScriptAC01Test.test_SLIM_TAG_AC01_fresh_run_pushes_branch_and_annotated_tag)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slim_tag.py\", line 66, in test_SLIM_TAG_AC01_fresh_run_pushes_branch_and_annotated_tag\n    self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 127 != 0 : /bin/bash: <project>/scripts/slim_tag.sh: No such file or directory\n\n\n======================================================================\nFAIL: test_SLIM_TAG_AC01_rerun_of_same_build_pushes_nothing (tests.test_slim_tag.SlimTagScriptAC01Test.test_SLIM_TAG_AC01_rerun_of_same_build_pushes_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slim_tag.py\", line 78, in test_SLIM_TAG_AC01_rerun_of_same_build_pushes_nothing\n    self.assertEqual(self.run_script(SHA).returncode, 0)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 127 != 0\n\n======================================================================\nFAIL: test_SLIM_TAG_AC01_workflow_calls_script_without_force (tests.test_slim_tag.SlimTagWorkflowAC01Test.test_SLIM_TAG_AC01_workflow_calls_script_without_force)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slim_tag.py\", line 104, in test_SLIM_TAG_AC01_workflow_calls_script_without_force\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        re.search(r'scripts/slim_tag\\.sh \"\\$TAG\" \"\\$SHA\"', text), \"script call missing\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: None is not true : script call missing\n\n----------------------------------------------------------------------\nRan 10 tests in 2.908s\n\nFAILED (failures=11)\nFAILED: 1 of 128 modules failed (128 modules, 3851 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "e637fb3ed60ec6057ca65731ae4398e4d2a67adf",
+      "dirty": false,
+      "duration_s": 218.829,
+      "started_at": "2026-12-21T11:14:44Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_dist (exit 1) ====\n..........................E......F.........\n======================================================================\nERROR: test_RELEASE_GUARD_AC02_parallel_checks_gate_publication (tests.test_dist.ReleaseGuardTest.test_RELEASE_GUARD_AC02_parallel_checks_gate_publication)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist.py\", line 1186, in test_RELEASE_GUARD_AC02_parallel_checks_gate_publication\n    order = [publish.index(command) for command in steps]\n             ~~~~~~~~~~~~~^^^^^^^^^\nValueError: substring not found\n\n======================================================================\nFAIL: test_INSTALL_ANY_TOOL_AC04_release_workflow_parses_and_names_its_steps (tests.test_dist.ReleaseWorkflowTest.test_INSTALL_ANY_TOOL_AC04_release_workflow_parses_and_names_its_steps)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist.py\", line 971, in test_INSTALL_ANY_TOOL_AC04_release_workflow_parses_and_names_its_steps\n    self.assertEqual(shape[\"steps\"], want)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['Tag[143 chars]the dist branch and its slim tag', 'Create the GitHub Release'] != ['Tag[143 chars]the dist branch', 'Create the GitHub Release']\n\nFirst differing element 7:\n'Push the dist branch and its slim tag'\n'Push the dist branch'\n\n  ['Tag is on main',\n   'Tag matches the version',\n   'Install dev tools',\n   'make check',\n   'make mass',\n   'Release notes from CHANGELOG.md',\n   'make dist',\n-  'Push the dist branch and its slim tag',\n+  'Push the dist branch',\n   'Create the GitHub Release']\n\n----------------------------------------------------------------------\nRan 43 tests in 69.578s\n\nFAILED (failures=1, errors=1)\nFAILED: 1 of 128 modules failed (128 modules, 3851 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "cd904d79ba04e980e22f9927776b0c029f61c51c",
+      "dirty": false,
+      "duration_s": 217.004,
+      "started_at": "2026-12-21T11:19:03Z",
+      "output_tail": "on: \"3.11\"\\n      - name: Tag is on main\\n        env:\\n          PYTHONPATH: plugin/cli/src\\n        run: python scripts/dist.py check-main --tag \"$TAG\"\\n      - name: Tag matches the version\\n        run: |\\n          version=\"$(./specone --version)\"\\n          test \"$version\" = \"specone ${TAG#v}\" || { echo \"::error::tag $TAG but $version\"; exit 1; }\\n\\n  check:\\n    needs: preflight\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 30\\n    steps:\\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\\n        with:\\n          ref: ${{ github.sha }}\\n          persist-credentials: false\\n      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\\n        with:\\n          python-version: \"3.11\"\\n      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0\\n        with:\\n          node-version: \"26\"\\n      - name: Install dev tools\\n        run: python -m pip install --require-hashes -r requirements-dev.txt\\n      - name: make check\\n        run: make check BIN=\\n\\n  mass:\\n    needs: preflight\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 30\\n    steps:\\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\\n        with:\\n          ref: ${{ github.sha }}\\n          persist-credentials: false\\n      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\\n        with:\\n          python-version: \"3.11\"\\n      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0\\n        with:\\n          node-version: \"26\"\\n      - name: make mass\\n        run: make mass PY=python\\n\\n  publish:\\n    needs: [check, mass]\\n    runs-on: ubuntu-latest\\n    timeout-minutes: 15\\n    permissions:\\n      contents: write\\n    env:\\n      TAG: ${{ github.ref_name }}\\n    steps:\\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\\n        with:\\n          ref: ${{ github.sha }}\\n          fetch-depth: 0\\n          persist-credentials: false\\n      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\\n        with:\\n          python-version: \"3.11\"\\n      - name: Release notes from CHANGELOG.md\\n        env:\\n          PYTHONPATH: plugin/cli/src\\n        run: python scripts/dist.py notes --version \"$TAG\" > \"$RUNNER_TEMP/notes.md\"\\n      - name: make dist\\n        env:\\n          GIT_AUTHOR_NAME: github-actions[bot]\\n          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com\\n          GIT_COMMITTER_NAME: github-actions[bot]\\n          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com\\n        run: |\\n          # Build on top of the published dist branch, so the push is a fast-forward.\\n          if git rev-parse --verify --quiet refs/remotes/origin/dist; then\\n            git branch dist origin/dist\\n          fi\\n          make dist PY=python\\n      - name: Push the dist branch\\n        env:\\n          GH_TOKEN: ${{ github.token }}\\n          SHA: ${{ github.sha }}\\n        run: |\\n          # SLIM-TAG-AC01: `dist` and `dist-$TAG` in one atomic push, never forced.\\n          # The auth header lives only in this process\\'s environment, never in .git/config.\\n          auth=\"$(printf \\'x-access-token:%s\\' \"$GH_TOKEN\" | base64 -w0)\"\\n          echo \"::add-mask::$auth\"\\n          GIT_CONFIG_COUNT=1 \\\\\\n          GIT_CONFIG_KEY_0=*** \\\\\\n          GIT_CONFIG_VALUE_0=\"AUTHORIZATION: basic $auth\" \\\\\\n            bash scripts/slim_tag.sh \"$TAG\" \"$SHA\"\\n      - name: Create the GitHub Release\\n        env:\\n          GH_TOKEN: ${{ github.token }}\\n        run: gh release create \"$TAG\" --verify-tag --title \"specone $TAG\" --notes-file \"$RUNNER_TEMP/notes.md\"\\n'\n\n----------------------------------------------------------------------\nRan 43 tests in 72.177s\n\nFAILED (failures=1, errors=1)\nFAILED: 1 of 128 modules failed (128 modules, 3851 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "84d3a83fbe0e6e0a8351da8be965dff53598974d",
+      "dirty": false,
+      "duration_s": 222.34,
+      "started_at": "2026-12-21T11:24:03Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 128 modules, 3851 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3f7758b728a622f51b0d6729d389f55df5f559b1",
+      "dirty": true,
+      "duration_s": 206.688,
+      "started_at": "2026-12-21T11:30:48Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_slim_tag (exit 1) ====\nF......FF.F..\n======================================================================\nFAIL: test_SLIM_TAG_AC04_contributing_names_slim_tag_and_ruleset (tests.test_slim_tag.ContributingAC04Test.test_SLIM_TAG_AC04_contributing_names_slim_tag_and_ruleset)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slim_tag.py\", line 246, in test_SLIM_TAG_AC04_contributing_names_slim_tag_and_ruleset\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        re.search(r\"no deleting, moving or force-pushing a `v\\*` or `dist-v\\*` tag\", text),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"dist-v* ruleset rule missing\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: None is not true : dist-v* ruleset rule missing\n\n======================================================================\nFAIL: test_SLIM_TAG_AC01_planted_tags_are_not_taken_as_a_rerun (tests.test_slim_tag.SlimTagScriptAC01Test.test_SLIM_TAG_AC01_planted_tags_are_not_taken_as_a_rerun) (case='lightweight')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slim_tag.py\", line 120, in test_SLIM_TAG_AC01_planted_tags_are_not_taken_as_a_rerun\n    self.assertNotEqual(proc.returncode, 0, proc.stdout)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 == 0 : dist-v9.8.7 is already published for aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; nothing pushed\n\n\n======================================================================\nFAIL: test_SLIM_TAG_AC01_planted_tags_are_not_taken_as_a_rerun (tests.test_slim_tag.SlimTagScriptAC01Test.test_SLIM_TAG_AC01_planted_tags_are_not_taken_as_a_rerun) (case='other tagger')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slim_tag.py\", line 120, in test_SLIM_TAG_AC01_planted_tags_are_not_taken_as_a_rerun\n    self.assertNotEqual(proc.returncode, 0, proc.stdout)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 == 0 : dist-v9.8.7 is already published for aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; nothing pushed\n\n\n======================================================================\nFAIL: test_SLIM_TAG_AC01_tag_off_published_dist_is_not_a_rerun (tests.test_slim_tag.SlimTagScriptAC01Test.test_SLIM_TAG_AC01_tag_off_published_dist_is_not_a_rerun)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slim_tag.py\", line 133, in test_SLIM_TAG_AC01_tag_off_published_dist_is_not_a_rerun\n    self.assertNotEqual(proc.returncode, 0, proc.stdout)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 == 0 : dist-v9.8.7 is already published for aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; nothing pushed\n\n\n----------------------------------------------------------------------\nRan 12 tests in 8.655s\n\nFAILED (failures=4)\nFAILED: 1 of 128 modules failed (128 modules, 3853 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d7e7ed6d06dc4443eec6798165f583ce7ffdb51a",
+      "dirty": false,
+      "duration_s": 212.348,
+      "started_at": "2026-12-21T11:35:09Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 128 modules, 3853 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5c7bc5d77ebc989dfa36805063e4beef2f9a4175",
+      "dirty": false,
+      "duration_s": 201.45,
+      "started_at": "2026-12-21T11:40:47Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 128 modules, 3853 tests, 10 workers\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "58999e8ab102a51b16b23587093417e3b4290ddb",
+      "dirty": false,
+      "duration_s": 261.445,
+      "started_at": "2026-12-21T11:44:26Z",
+      "output_tail": "  95%   118, 162, 168\nsrc/specone_review/run.py                     455     13    116      8    96%   189, 201, 489, 562->574, 631, 743->741, 1046-1052, 1129, 1235\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5047    195   1342    110    95%\n\n15 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 7 warning(s) in 134 spec(s)\n",
+      "move_index": 11,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-21T10:46:24Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-21T10:46:52Z",
+      "by": "specone",
+      "note": "draft ready",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-21T11:00:44Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-21T11:01:36Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-21T11:01:45Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "spec_review",
+      "at": "2026-12-21T11:40:04Z",
+      "by": "specone",
+      "note": "fix: AC01 re-run rule matches the stricter script (review F7)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-21T11:40:32Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-21T11:40:41Z",
+      "by": "specone",
+      "note": "plan unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-21T11:40:42Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-21T11:44:09Z",
+      "by": "specone",
+      "note": "AC01 wording only after re-approval, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-21T11:44:20Z",
+      "by": "specone",
+      "note": "review: F6 nit open",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-21T11:49:20Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "branch_base": "bd29db99eeda32c0f2eef76c77452c3602b18e6c",
+  "last_review": {
+    "commit": "5c7bc5d77ebc989dfa36805063e4beef2f9a4175",
+    "at": "2026-12-21T11:44:19Z"
+  },
+  "previous_ac_hashes": {
+    "SLIM-TAG-AC01": "20ff79882012610c3d99d95d81e598dd45b792b474a88bb3f952c640a0948b05",
+    "SLIM-TAG-AC02": "20312fc09a0268fc3497282e82085fce5fb623edd4c88e6b37d0452abf759c13",
+    "SLIM-TAG-AC03": "1eee1f191bb2180fbd12a6f23e47460b9e1c14a83f643f24eb823d9e1db3ed27",
+    "SLIM-TAG-AC04": "7af9c03244762ddd6ae7d561231783c0239d27ba77ddf5be4613d5a7b2547947"
+  },
+  "knowledge": {
+    "at": "2026-12-21T11:49:18Z",
+    "by": "specone",
+    "summary": "patterns/slim-tag.md: release-workflow step logic in a tested script",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 11
+  }
+}

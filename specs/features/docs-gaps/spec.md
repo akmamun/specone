@@ -1,13 +1,13 @@
 ---
 id: DOCS-GAPS
 title: Docs agree with the CLI and cover everyday situations
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [README.md, docs/guide.md, docs/troubleshooting.md, docs/spec-format.md, docs/cli-json.md, docs/install.md, docs/security.md, SECURITY.md, plugin/cli/ARCHITECTURE.md, review/README.md, review/action.yml]
 tests: [plugin/cli/tests/test_docs_gaps.py]
 depends_on: [SMOKE-DOCS, DOCS-MATCH-CLI, FIX-DEPS-INIT]
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-21
 ---
 
 # Docs agree with the CLI and cover everyday situations
@@ -162,3 +162,4 @@ commands.
 ## History
 
 - 2026-12-20: Draft.
+- 2026-12-21: Done (full lane); change note changes/2026-12-21-docs-gaps.md.

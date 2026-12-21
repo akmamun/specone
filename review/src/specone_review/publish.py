@@ -10,15 +10,16 @@ resolutions of fixed threads. The module takes plain data, so
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping, Sequence
+import time
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, TypeVar
 
 from specone_review import markers, summary
 from specone_review.diff import FileDiff, Hunk
 from specone_review.findings import Finding
 from specone_review.fingerprint import short
-from specone_review.github import GitHubClient, GitHubError
+from specone_review.github import SERVER_RETRY_WAITS_S, GitHubClient, GitHubError
 from specone_review.limits import Partial
 from specone_review.store import Thread
 from specone_review.summary import inert as inert
@@ -35,6 +36,7 @@ REFUSED_LINES_NOTE = (
 )
 WAIVE_HOW = "To waive: reply `/specone waive <reason>` or resolve this thread (needs write access)."
 _SENTENCE_END_RE = re.compile(r"(?<=[.!?])\s+")
+_T = TypeVar("_T")
 
 
 @dataclass(frozen=True)
@@ -376,8 +378,9 @@ class Sent:
     Attributes:
         review_url: The created or updated review's link; empty when none.
         notes: Notes for the summary.
-        stop: A `github_rate_limit` `Partial` when a write stayed rate
-            limited; no later write was sent.
+        stop: A `github_rate_limit` or `github_error` `Partial` when a call
+            stayed rate limited or kept failing (`github_stop`); no later
+            write was sent.
         read_only: A write was refused with a 403 that is not a rate limit
             (ACTION-IO-AC07); no later write was sent.
         unchanged: A reused run would have written the last summary's body
@@ -401,6 +404,8 @@ def send(
     summary_marker: str | None,
     sarif_marker: str | None = None,
     reused: bool = False,
+    bot_id: int = 0,
+    sleep: Callable[[float], None] | None = None,
 ) -> Sent:
     """Sends the planned writes, one at a time (REVIEW-PUBLISH-AC01, AC04, AC05).
 
@@ -412,6 +417,9 @@ def send(
     `unchanged`, so the caller skips the SARIF upload too (the body holds the
     SARIF digest; REVIEW-PUBLISH-AC04, AC06). A fixed thread gets "Fixed in
     <sha7>" unless the action already replied there, and is then resolved.
+    A review or reply that meets a server error or no reply is sent again
+    only when a re-read of the pull request does not show it (`resend`,
+    REVIEW-HARDEN-AC02).
 
     Args:
         github: The GitHub API.
@@ -423,7 +431,43 @@ def send(
         sarif_marker: The SARIF marker of the file this run uploads; None
             without SARIF.
         reused: The run reused the last review (REVIEW-INCREMENTAL-AC04).
+        bot_id: The user ID of the account the action posts as.
+        sleep: Waits the given seconds before a resend; None means `time.sleep`.
     """
+    wait = sleep if sleep is not None else time.sleep
+
+    def create(body: str, comments: list[dict[str, Any]]) -> dict[str, Any]:
+        def posted() -> dict[str, Any] | None:
+            return next(
+                (
+                    item
+                    for item in github.reviews(pr)
+                    if (item.get("user") or {}).get("id") == bot_id
+                    and item.get("commit_id") in (None, head_sha)
+                    and str(item.get("body") or "").strip() == body.strip()
+                ),
+                None,
+            )
+
+        return resend(lambda: github.create_review(pr, head_sha, body, comments), posted, wait)
+
+    def reply_once(thread: Thread, text: str) -> None:
+        def posted() -> bool | None:
+            mine = (
+                c
+                for c in github.review_comments(pr)
+                if (c.get("user") or {}).get("id") == bot_id
+                and c.get("in_reply_to_id") == thread.comment_id
+                and str(c.get("body") or "").strip() == text
+            )
+            return True if next(mine, None) is not None else None
+
+        def send_reply() -> bool:
+            github.reply(pr, thread.comment_id, text)
+            return True
+
+        resend(send_reply, posted, wait)
+
     url = ""
     notes: list[str] = []
     unchanged = False
@@ -433,7 +477,7 @@ def send(
                 markdown, summary_marker=summary_marker, kept=(), sarif_marker=sarif_marker
             )
             try:
-                created = github.create_review(pr, head_sha, body, list(plan.comments))
+                created = create(body, list(plan.comments))
             except GitHubError as err:
                 if err.status != 422 or err.rate_limited:
                     raise
@@ -442,7 +486,7 @@ def send(
                 body = review_body(
                     text, summary_marker=summary_marker, kept=kept, sarif_marker=sarif_marker
                 )
-                created = github.create_review(pr, head_sha, body, [])
+                created = create(body, [])
                 notes.append(REFUSED_LINES_NOTE)
             url = str(created.get("html_url") or "")
         elif plan.update is not None:
@@ -457,13 +501,56 @@ def send(
         reply = FIXED_REPLY.format(sha7=head_sha[:7])
         for thread in plan.close:
             if thread.thread_id not in plan.replied:
-                github.reply(pr, thread.comment_id, reply)
+                reply_once(thread, reply)
             github.resolve_thread(thread.thread_id)
     except GitHubError as err:
-        if err.rate_limited:
-            stop = Partial("github_rate_limit", writes=(err.call or str(err),))
+        stop = github_stop(err)
+        if stop is not None:
             return Sent(url, tuple(notes), stop, False)
         if err.is_forbidden:
             return Sent(url, tuple(notes), None, True)
         raise
     return Sent(url, tuple(notes), None, False, unchanged)
+
+
+def github_stop(err: GitHubError) -> Partial | None:
+    """Returns the `Partial` that ends the GitHub phase for `err`, or None.
+
+    A call still rate limited is `github_rate_limit` (PARTIAL-RUNS-AC02); a
+    call that still meets a server error or no reply is `github_error`,
+    naming the call and its status or "no response" (REVIEW-HARDEN-AC02).
+    """
+    if err.rate_limited:
+        return Partial("github_rate_limit", writes=(err.call or str(err),))
+    if err.is_server_error:
+        status = "no response" if err.no_response else str(err.status)
+        return Partial("github_error", writes=(f"{err.call or 'GitHub call'} {status}",))
+    return None
+
+
+def resend(
+    write: Callable[[], _T], posted: Callable[[], _T | None], wait: Callable[[float], None]
+) -> _T:
+    """Sends a write that must not land twice, retrying a server error (REVIEW-HARDEN-AC02).
+
+    After a server error or no reply, waits 2, 4 or 8 seconds and re-reads
+    the pull request: when `posted` finds the write, it is returned and not
+    sent again; else the write is sent again. After 3 retries the last
+    error is raised. Any other error is raised at once.
+
+    Args:
+        write: Sends the write.
+        posted: Re-reads; returns what the write made, or None when absent.
+        wait: Waits the given seconds.
+    """
+    for delay in SERVER_RETRY_WAITS_S:
+        try:
+            return write()
+        except GitHubError as err:
+            if not err.is_server_error:
+                raise
+        wait(delay)
+        found = posted()
+        if found is not None:
+            return found
+    return write()

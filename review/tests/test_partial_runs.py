@@ -765,7 +765,8 @@ class HttpRateLimitTest(unittest.TestCase):
         self.assertEqual(self.sleeps.seconds, [1, 1, 1])
 
     def test_PARTIAL_RUNS_AC02_other_errors_not_retried(self) -> None:
-        for error in (http_error(403), http_error(500)):
+        # A 5xx is retried since REVIEW-HARDEN-AC02; a 422 never is.
+        for error in (http_error(403), http_error(422)):
             with self.subTest(status=error.code):
                 self.sleeps.seconds.clear()
                 api = self.api(error)

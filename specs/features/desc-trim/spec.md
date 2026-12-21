@@ -75,3 +75,4 @@ Claude Code loads the description of every agent and skill into each session, so
 
 - 2026-12-19: Created.
 - 2026-12-19: Done (full lane); change note changes/2026-12-19-desc-trim.md.
+- 2026-12-21: The `help` description changed by GUARD-GAPS-AC03; it names no other tool (owner approval of GUARD-GAPS, D0057).

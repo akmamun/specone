@@ -1,14 +1,14 @@
 ---
 id: FIX-DEPS-INIT
 title: Dependency audit, init and validate fixes from the v0.30.0 audit
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/stack/python.py, plugin/cli/src/specone/stack/locks.py, plugin/cli/src/specone/stack/detect.py, plugin/cli/src/specone/stack/cmd.py, plugin/cli/src/specone/stack/apps.py, plugin/cli/src/specone/audit.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/templates/launcher.tmpl]
+code: [plugin/cli/src/specone/stack/python.py, plugin/cli/src/specone/stack/locks.py, plugin/cli/src/specone/stack/detect.py, plugin/cli/src/specone/stack/cmd.py, plugin/cli/src/specone/stack/apps.py, plugin/cli/src/specone/audit.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/templates/launcher.tmpl, plugin/cli/src/specone/stack/node.py, plugin/cli/src/specone/project.py, plugin/cli/src/specone/workflow.py]
 test: make -C ../.. test
 tests: [plugin/cli/tests/test_fix_deps_init.py]
 depends_on: [AUDIT-TRANSITIVE, CLI-AUDIT, CLI-INIT, CLI-VALIDATE, CLI-STACK]
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-21
 ---
 
 # Dependency audit, init and validate fixes from the v0.30.0 audit
@@ -154,3 +154,5 @@ apps, and `reports/` in `.specone/.gitignore`.
 ## History
 
 - 2026-12-20: Draft.
+- 2026-12-21: Done (full lane); change note changes/2026-12-21-fix-deps-init.md.
+- 2026-12-21: AC02's rule (never sent to OSV) widened by PRIVATE-REGISTRY: entries from a private registry host and `GOPRIVATE` modules are not sent either, with the reason `private registry`; git, path, file and URL entries keep `not a registry entry`. AC text unchanged.

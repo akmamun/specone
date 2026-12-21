@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -23,6 +24,7 @@ import tomllib
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 from tests.eval_kinds import runner_kinds
 from tests.flow_support import (
@@ -36,7 +38,7 @@ from tests.flow_support import (
     with_parts,
     write_state,
 )
-from tests.git_support import commit_all, git, path_env
+from tests.git_support import commit_all, git, git_env, path_env
 from tests.schema_check import check, load_schema
 from tests.support import POSIX_ONLY, make_project, rmtree_force, run_cli, script_argv
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
@@ -74,8 +76,9 @@ CODE_SEEDS = (
 )
 SCOPE_CALL = "`specone findings scope <ID> --json`"
 ADD_CALL = "`specone findings add <ID> --lens <lens> --input <file> --json`"
-# HUMAN-ONLY-AC05 amended SKILL-REVIEW-AC05: the owner runs the waiver.
-WAIVE_CALL = '`! specone findings waive <ID> <id> --by "<git user.name>" --reason "<their reason>"`'
+# HUMAN-ONLY-AC05 amended SKILL-REVIEW-AC05: the owner runs the waiver; the name
+# comes from git (HUMAN-COMMANDS-AC01).
+WAIVE_CALL = '`! specone findings waive <ID> <id> --reason "<their reason>"`'
 # SKILL-WORDING-AC02: a note with a `<placeholder>` goes on stdin.
 REWORK_CALL = (
     "`specone state set <ID> implementing --by specone --note - --json` (stdin: review fixes <ids>)"
@@ -623,12 +626,14 @@ class AcceptAC04Test(ReviewCase):
                 self.assertIn(message, payload["error"])
 
     def test_SKILL_REVIEW_AC04_accept_needs_by(self) -> None:
-        # SKILL-REVIEW-AC04: `--by` is required and must not be empty.
+        # SKILL-REVIEW-AC04: with no git name (HUMAN-COMMANDS-AC01), a missing or
+        # blank `--by` exits 2.
         self.seed_findings()
-        code, _, _ = run_cli(["findings", "accept", SPEC, "F3", "--root", str(self.root)])
-        self.assertEqual(code, 2)
-        code, payload = self.accept("F3", by=" ")
-        self.assertEqual(code, 2, payload)
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            code, _, _ = run_cli(["findings", "accept", SPEC, "F3", "--root", str(self.root)])
+            self.assertEqual(code, 2)
+            code, payload = self.accept("F3", by=" ")
+            self.assertEqual(code, 2, payload)
 
     def test_SKILL_REVIEW_AC04_merge_keeps_accepted(self) -> None:
         # SKILL-REVIEW-AC04: an accepted finding is never marked fixed and never
@@ -778,7 +783,7 @@ class SkillTextAC01Test(unittest.TestCase):
             "verify mode",
             "only `file`, `line` and `summary`",
             '`"verified": false`',
-            "how many findings were dropped",
+            "how many blocker and major findings were dropped",  # CONTEXT-TRIM-AC05
             ADD_CALL,
             "still recorded with `[]`",
         ):

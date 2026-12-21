@@ -19,6 +19,8 @@ from specone_review.specone_cli import (
 )
 
 TIMEOUT_S = 300.0
+BLOB_BATCH_BYTES = 64 * 1024 * 1024
+"""Most blob bytes one `git cat-file --batch` call is asked for (REVIEW-HARDEN-AC07)."""
 _SHA = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
 
 
@@ -102,11 +104,36 @@ class Git:
                 yield mode, object_sha, path
 
     def blobs(self, shas: Sequence[str]) -> Iterator[bytes]:
-        """Yields the content of each blob, in order (`git cat-file --batch`)."""
+        """Yields the content of each blob, in order (`git cat-file --batch`).
+
+        Sizes come first from `--batch-check`; then each `--batch` call asks
+        for blobs whose sizes sum to at most `BLOB_BATCH_BYTES` (a blob
+        larger alone gets its own call), so a big tree is never held in
+        memory at once (REVIEW-HARDEN-AC07).
+
+        Raises:
+            ReviewError: git failed, or a reply is not `<sha> blob <size>`
+                (a missing object, for one): the error names the object.
+        """
         if not shas:
             return
+        sizes = [size for size, _data in self._cat(shas, check=True)]
+        batch: list[str] = []
+        total = 0
+        for sha, size in zip(shas, sizes, strict=True):
+            if batch and total + size > BLOB_BATCH_BYTES:
+                yield from (data for _size, data in self._cat(batch, check=False))
+                batch, total = [], 0
+            batch.append(sha)
+            total += size
+        if batch:
+            yield from (data for _size, data in self._cat(batch, check=False))
+
+    def _cat(self, shas: Sequence[str], *, check: bool) -> Iterator[tuple[int, bytes]]:
+        """Runs `git cat-file --batch-check` (sizes) or `--batch` (contents) for `shas`."""
+        mode = "--batch-check" if check else "--batch"
         code, out = self._bytes_runner(
-            ["git", "cat-file", "--batch"],
+            ["git", "cat-file", mode],
             cwd=self.repo,
             timeout=TIMEOUT_S,
             stdin=("\n".join(shas) + "\n").encode(),
@@ -114,8 +141,23 @@ class Git:
         if code != 0:
             raise ReviewError("git cat-file failed")
         at = 0
-        for _ in shas:
-            header_end = out.index(b"\n", at)
-            size = int(out[at:header_end].split()[2])
-            yield out[header_end + 1 : header_end + 1 + size]
-            at = header_end + 1 + size + 1
+        for sha in shas:
+            end = out.find(b"\n", at)
+            header = out[at:end].split() if end >= 0 else []
+            if (
+                len(header) != 3
+                or header[0] != sha.encode()
+                or header[1] != b"blob"
+                or not header[2].isdigit()
+            ):
+                raise ReviewError(f"git cat-file: object {sha} is not a readable blob")
+            size = int(header[2])
+            if check:
+                yield size, b""
+                at = end + 1
+                continue
+            data = out[end + 1 : end + 1 + size]
+            if len(data) != size:
+                raise ReviewError(f"git cat-file: object {sha} was cut short")
+            yield size, data
+            at = end + 1 + size + 1

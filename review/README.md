@@ -15,7 +15,7 @@ waived is not raised again for unchanged code.
 
 **Status:** stable since v0.10.0. Its inputs, outputs and publishing do not
 break without notice ([what is stable](../docs/contract.md)). Its release
-tags follow specone's releases (`v0.29.0`). Its tests cover the whole run;
+tags follow specone's releases (`v0.30.0`). Its tests cover the whole run;
 it has not yet run on a real pull request of this repository.
 
 ## Quick start
@@ -59,7 +59,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: visieai/specone/review@v0.29.0
+      - uses: visieai/specone/review@v0.30.0
         with:
           api-key: ${{ secrets.SPECONE_REVIEW_API_KEY }}
           llm-model: ${{ vars.SPECONE_REVIEW_LLM_MODEL }}
@@ -68,7 +68,7 @@ jobs:
 This reviews pull requests from branches of your own repository. For pull
 requests from forks, use the two files in [`examples/`](examples/) instead
 (see [Fork pull requests](#fork-pull-requests)). Teams with a strict
-supply-chain policy can replace `@v0.29.0` with the release's full commit
+supply-chain policy can replace `@v0.30.0` with the release's full commit
 SHA.
 
 **4. Open a pull request.** The Action posts one review with an AC table
@@ -124,9 +124,9 @@ Known prices (official pages, checked 2026-12-02): `claude-fable-5-2`,
 | `fail-on` | `blocker` | Fail the job at or above this severity, or `never` |
 | `sarif` | `true` | Upload SARIF to code scanning |
 | `correctness` | `false` | Also look for likely bugs (one extra LLM call per spec) |
-| `state-ref` | `refs/specone-review/state` | Git ref holding the findings store |
-| `budget-usd` | `1.00` | Most LLM spend per run (needs a known model price) |
-| `max-input-tokens` | `200000` | Most input tokens per run |
+| `state-ref` | `refs/specone-review/state` | Git ref holding the findings store (the state of at most 100 pull requests is kept; a pruned pull request is reviewed in full again) |
+| `budget-usd` | `1.00` | Most LLM spend per run (needs a known model price); with `llm-provider: openai` input tokens are estimated as bytes divided by 3, so a run may pass it by at most one call |
+| `max-input-tokens` | `200000` | Most input tokens per run; with `llm-provider: openai` input tokens are estimated as bytes divided by 3, so a run may pass it by at most one call |
 | `max-files` | `300` | Most changed files reviewed; more gives a partial review |
 | `max-diff-lines` | `5000` | Most changed lines reviewed; more gives a partial review |
 
@@ -140,7 +140,7 @@ Known prices (official pages, checked 2026-12-02): `claude-fable-5-2`,
 | `acs-untested` | Touched ACs no test mentions, one per line |
 | `cost-usd` | LLM cost of the run in US dollars; `0` with no LLM call, `unknown` for a model with no known price |
 | `reused` | `true` when an earlier review of the same inputs was reused |
-| `sarif-file` | Path of the SARIF file; empty with `sarif: false` |
+| `sarif-file` | Path of the SARIF file; empty with `sarif: false` and in `mode: analyze` |
 | `review-url` | Link to the posted or updated review, if any |
 
 ## Fork pull requests
@@ -222,7 +222,7 @@ What to know:
 - **Self-hosted runners:** hardening them is your job; follow GitHub's
   [security hardening guide for self-hosted runners][gh-runners].
 - The example files use `visieai/specone/review@RELEASE_SHA`: replace it
-  with `v0.29.0` or that release's full commit SHA.
+  with `v0.30.0` or that release's full commit SHA.
 
 ## Depends on
 
@@ -236,6 +236,10 @@ Python 3.11+, standard library only at run time. From the repo root, run
 the repo's own CLI (the root `specone` launcher); set `SPECONE_EXE` to test
 another build. The evaluation suite is described in
 [`evals/README.md`](evals/README.md); run its commands from this folder.
+
+The `review-smoke` job in this repository's CI runs the Action in
+`mode: analyze` on pull requests when the repository variable
+`SPECONE_REVIEW_SMOKE` is `true`; otherwise it is skipped.
 
 ### Read first
 

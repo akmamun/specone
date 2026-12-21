@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.context-brief/1",
+  "description": "Output of `specone context <id> --brief [--task N] [--role R] --json`: only the fields the main session reads; `task`, `estimated_tokens` and `over_budget` only with `--task` (CONTEXT-TRIM-AC01).",
+  "type": "object",
+  "properties": {
+    "schema": {"const": "specone.context-brief/1"},
+    "ok": {"type": "boolean"},
+    "spec_id": {"type": "string"},
+    "state": {
+      "enum": ["draft", "spec_review", "approved", "planned", "implementing", "reviewing", "verifying", "done", "blocked", "cancelled"]
+    },
+    "lane": {"enum": ["full", "quick"]},
+    "question": {"type": ["string", "null"]},
+    "verify_rounds": {"type": "integer", "minimum": 0},
+    "step": {"enum": ["plan", "implement", "review", "verify", "done", null]},
+    "design": {
+      "type": ["object", "null"],
+      "properties": {
+        "tasks_total": {"type": "integer", "minimum": 0},
+        "tasks_done": {"type": "integer", "minimum": 0},
+        "missing_acs": {"type": "array", "items": {"type": "string"}}
+      },
+      "required": ["tasks_total", "tasks_done", "missing_acs"],
+      "additionalProperties": false
+    },
+    "task": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string"},
+        "done": {"type": "boolean"},
+        "covers": {"type": "array", "items": {"type": "string"}}
+      },
+      "required": ["id", "done", "covers"],
+      "additionalProperties": false
+    },
+    "estimated_tokens": {"type": "integer", "minimum": 0},
+    "over_budget": {"type": "boolean"}
+  },
+  "required": ["schema", "ok", "spec_id", "state", "lane", "question", "verify_rounds", "step", "design"],
+  "additionalProperties": false
+}

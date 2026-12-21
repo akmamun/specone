@@ -35,6 +35,10 @@ _PARTIAL_WHY = {
         "GitHub rate limit: a call still failed after 3 retries, so no more GitHub writes "
         "were sent and every finding is listed as open"
     ),
+    "github_error": (
+        "a GitHub call still failed after 3 retries (a server error or no response), so no "
+        "more GitHub writes were sent and every finding is listed as open"
+    ),
     "size_cap": "the pull request is over `max-files` or `max-diff-lines`",
     "budget": "the `budget-usd` limit was reached",
     "input_tokens": "the `max-input-tokens` limit was reached",

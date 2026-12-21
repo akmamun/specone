@@ -18,6 +18,7 @@ from __future__ import annotations
 import dataclasses
 import re
 import sys
+import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -44,9 +45,9 @@ from specone_review.event import Event
 from specone_review.findings import Finding, Severity
 from specone_review.fingerprint import short
 from specone_review.gitcmd import Git
-from specone_review.github import GitHubClient, GitHubError
+from specone_review.github import GRAPHQL_CALL, GitHubClient, GitHubError
 from specone_review.inputs import Inputs
-from specone_review.llm import LlmClient
+from specone_review.llm import LlmClient, LlmRequest
 from specone_review.mapping import ReviewMap, build_map
 from specone_review.outputs import append_summary, write_outputs
 from specone_review.specone_cli import SpeconeCli
@@ -73,8 +74,8 @@ NOT_USED_NOTE = (
 )
 LLM_MODES = frozenset({"both", "publish"})
 """Modes with an LLM step: never `analyze` (FORK-SECURITY-AC02, FORK-PUBLISH-AC02)."""
-FAIL_CLOSED = frozenset({"llm_error", "github_rate_limit"})
-"""Partial reasons that fail the job unless `fail-on: never` (PARTIAL-RUNS-AC01, AC02)."""
+FAIL_CLOSED = frozenset({"llm_error", "github_rate_limit", "github_error"})
+"""Partial reasons that fail the job unless `fail-on: never` (PARTIAL-RUNS, REVIEW-HARDEN-AC02)."""
 NO_PRICE_NOTE = "cost limit not enforced: model {model} has no price; only max-input-tokens applies"
 NOT_UPDATED_NOTE = (
     "findings store not updated: the state ref kept moving (3 retries); "
@@ -183,7 +184,7 @@ def run(
         _write_rejected(env, err)
         raise
     except GitHubError as err:
-        if not err.rate_limited:
+        if not (err.rate_limited or err.is_server_error):
             raise
         return _stopped_before_review(inputs, env, err)
     event, base, head = sources.event, sources.merge_base, sources.head
@@ -332,7 +333,7 @@ def run(
     # PARTIAL-RUNS-AC02); the review comes first, the store last (Flow step 8).
     published = _Published()
     stopped = False
-    if _trusted(inputs, event) and loaded.partial is None:
+    if _trusted(inputs, event) and loaded.partial is None and not loaded.read_only:
         published = _publish(
             inputs,
             event,
@@ -356,7 +357,7 @@ def run(
             partials.append(published.stop)
             stopped = True
         elif not published.read_only:
-            save_notes, save_partial = _save(inputs, github, updated, loaded)
+            save_notes, save_partial = _save(inputs, github, updated, loaded, event.pr_number)
             notes += save_notes
             if save_partial is not None:
                 partials.append(save_partial)
@@ -642,12 +643,13 @@ def _write_rejected(env: Mapping[str, str], err: fork.ArtifactRejected) -> None:
 
 
 def _stopped_before_review(inputs: Inputs, env: Mapping[str, str], err: GitHubError) -> int:
-    """Ends a run whose reads stayed rate limited before the review (PARTIAL-RUNS-AC02).
+    """Ends a run whose reads kept failing before the review (PARTIAL-RUNS-AC02).
 
-    Writes the summary with the `github_rate_limit` partial and empty
+    A read still rate limited, or still meeting a server error or no reply
+    (REVIEW-HARDEN-AC02), writes the summary with its partial and empty
     outputs; nothing is posted. The exit code follows the fail-closed rule.
     """
-    partial = _rate_limited(err)
+    partial = _stop(err)
     append_summary(
         env, summary.render(notes=[], touched=[], untested=[], findings=[], partials=[partial])
     )
@@ -680,16 +682,34 @@ def _checks_reviewer(
     client: LlmClient,
     order: Sequence[str],
 ) -> checks.AcReviewer:
-    """Returns the REVIEW-CHECKS reviewer whose calls go through the metered `client`."""
-    return checks.AcReviewer(
+    """Returns the REVIEW-CHECKS reviewer whose calls go through the metered `client`.
+
+    A spec whose run makes one LLM call sends its prompt without a cache
+    marker: a cache write costs more than it can save (REVIEW-HARDEN-AC04).
+    """
+    single: set[str] = set()
+
+    def ask(request: LlmRequest) -> str:
+        if request.prefix in single:
+            request = dataclasses.replace(request, cache=False)
+        return client.complete(request).text
+
+    reviewer = checks.AcReviewer(
         review_map,
         diff,
-        ask=lambda request: client.complete(request).text,
+        ask=ask,
         correctness=inputs.correctness,
         stack=specone.stack(head),
         texts=_texts(head, review_map),
         order=order,
     )
+    # The reviewer's own call count, so the rule lives in one place (REVIEW-HARDEN F1).
+    single.update(
+        reviewer.prefix(spec_id)
+        for spec_id, count in reviewer.calls().items()
+        if count * inputs.reproduce == 1
+    )
+    return reviewer
 
 
 def _texts(head: Path, review_map: ReviewMap) -> dict[str, str]:
@@ -734,6 +754,8 @@ class _Loaded:
         usable: False when the store could not be read at all, so nothing is
             updated or saved.
         bot_id: The user ID of the account the action posts as; 0 when unread.
+        read_only: A read was refused for a missing permission, so the run
+            writes nothing to GitHub (ACTION-IO-AC07, REVIEW-HARDEN-AC03).
     """
 
     store: Store
@@ -744,6 +766,7 @@ class _Loaded:
     partial: limits.Partial | None = None
     usable: bool = True
     bot_id: int = 0
+    read_only: bool = False
 
 
 def _load(inputs: Inputs, event: Event, github: GitHubClient, ctx: StatusContext) -> _Loaded:
@@ -754,8 +777,11 @@ def _load(inputs: Inputs, event: Event, github: GitHubClient, ctx: StatusContext
     unreadable state ref falls back to the trusted markers
     (FINDINGS-STORE-AC06). A read still rate limited after its retries
     leaves an empty store and a `github_rate_limit` `Partial`
-    (PARTIAL-RUNS-AC02); a read refused with a 403 in an untrusted run
-    leaves an empty store (ACTION-IO-AC07).
+    (PARTIAL-RUNS-AC02), and so does one that still meets a server error
+    or no reply (`github_error`, REVIEW-HARDEN-AC02). A read refused with a
+    403 in an untrusted run, or a GraphQL read refused in any run
+    (REVIEW-HARDEN-AC03), leaves an empty store and makes the run read-only
+    (ACTION-IO-AC07).
 
     Raises:
         GitHubError: A GitHub call failed for another reason.
@@ -766,11 +792,14 @@ def _load(inputs: Inputs, event: Event, github: GitHubClient, ctx: StatusContext
         account = github.bot_account()
         store, parent, writable, ctx, read_notes = _read_store(inputs, github, ctx, account=account)
     except GitHubError as err:
-        if err.rate_limited:
-            return _Loaded(Store({}, {}), None, False, ctx, notes, _rate_limited(err), False)
-        if trusted or not err.is_forbidden:
+        if err.rate_limited or err.is_server_error:
+            return _Loaded(Store({}, {}), None, False, ctx, notes, _stop(err), False)
+        graphql = err.call == GRAPHQL_CALL
+        if not err.is_forbidden or (trusted and not graphql):
             raise
-        return _Loaded(Store({}, {}), None, False, ctx, notes, None, False)
+        if graphql and READ_ONLY_NOTE not in notes:
+            notes = [*notes, READ_ONLY_NOTE]
+        return _Loaded(Store({}, {}), None, False, ctx, notes, None, False, read_only=True)
     return _Loaded(store, parent, writable, ctx, notes + read_notes, bot_id=account[0])
 
 
@@ -795,9 +824,12 @@ def _next_store(
 
 
 def _save(
-    inputs: Inputs, github: GitHubClient, updated: Store, loaded: _Loaded
+    inputs: Inputs, github: GitHubClient, updated: Store, loaded: _Loaded, updated_pr: int
 ) -> tuple[list[str], limits.Partial | None]:
     """Saves the store of a trusted run, after publishing (Flow step 8).
+
+    The saved store keeps the state of `updated_pr` and of at most 99 other
+    pull requests (`store.prune`, REVIEW-HARDEN-AC06).
 
     A write refused with a 403 that is not a rate limit gives the read-only
     note (ACTION-IO-AC07). A save still rate limited after its retries is a
@@ -813,10 +845,12 @@ def _save(
         return [], None
     base = loaded.store if loaded.parent is not None else Store({}, {})
     try:
-        saved = StoreRepo(github, inputs.state_ref).save(updated, loaded.parent, base=base)
+        saved = StoreRepo(github, inputs.state_ref).save(
+            updated, loaded.parent, base=base, pr=updated_pr
+        )
     except GitHubError as err:
         if err.rate_limited:
-            return [], _rate_limited(err)
+            return [], _stop(err)
         if err.is_forbidden:
             return [READ_ONLY_NOTE], None
         print(f"specone-review: findings store not saved: {log_line(str(err))}", file=sys.stderr)
@@ -994,8 +1028,9 @@ def _publish(
             loaded.bot_id,
         )
     except GitHubError as err:
-        if err.rate_limited:
-            return _Published(attempted=True, stop=_rate_limited(err))
+        stop = publish.github_stop(err)
+        if stop is not None:
+            return _Published(attempted=True, stop=stop)
         if not err.is_forbidden:
             raise
         return _Published(attempted=True, notes=(READ_ONLY_NOTE,), read_only=True)
@@ -1043,6 +1078,7 @@ def _publish(
             markers.sarif_marker(sarif.digest(doc, event.head_sha)) if doc is not None else None
         ),
         reused=reused,
+        bot_id=loaded.bot_id,
     )
     notes = list(sent.notes) + ([READ_ONLY_NOTE] if sent.read_only else [])
     stop = sent.stop
@@ -1056,14 +1092,26 @@ def _publish(
         else:
             notes.append(NO_RUNNER_TEMP_NOTE)
         if stop is None and not sent.read_only and not sent.unchanged:
-            try:
-                reason = sarif.upload(
+
+            def upload() -> str | None:
+                return sarif.upload(
                     github, doc, commit_sha=event.head_sha, ref=f"refs/pull/{pr}/head"
                 )
+
+            def reread() -> str | None:
+                # Code scanning keeps one analysis per commit and ref, so a
+                # resend replaces rather than doubles it; the re-read only
+                # checks the pull request is still there (REVIEW-HARDEN-AC02).
+                github.reviews(pr)
+                return None
+
+            try:
+                reason = publish.resend(upload, reread, time.sleep)
             except GitHubError as err:
-                if not err.rate_limited:
+                stop = publish.github_stop(err)
+                if stop is None:
                     raise
-                stop, reason = _rate_limited(err), None
+                reason = None
             if reason:
                 notes.append(f"SARIF upload skipped: {summary.code(reason)}")
     return _Published(
@@ -1122,9 +1170,10 @@ def _ac_lines(
     return lines, titles
 
 
-def _rate_limited(err: GitHubError) -> limits.Partial:
-    """Returns the `github_rate_limit` `Partial` for a call still rate limited."""
-    return limits.Partial("github_rate_limit", writes=(err.call or str(err),))
+def _stop(err: GitHubError) -> limits.Partial:
+    """Returns the `Partial` of a call still rate limited or failing (`publish.github_stop`)."""
+    stop = publish.github_stop(err)
+    return stop if stop is not None else limits.Partial("github_error", writes=(str(err),))
 
 
 def _read_store(
@@ -1166,7 +1215,7 @@ def _read_store(
         store, parent = StoreRepo(github, inputs.state_ref).load()
         writable = True
     except GitHubError as err:
-        if err.rate_limited:
+        if err.rate_limited or err.is_server_error:
             raise
         store, parent, writable = Store({}, {}), None, False
     except ReviewError:

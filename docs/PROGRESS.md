@@ -9,7 +9,7 @@ in [archive/PROGRESS-history-2026-12.md](archive/PROGRESS-history-2026-12.md),
 with the v0.21.0 to v0.24.0 plans moved there on 2026-12-20; read it
 only when you need the reason behind an old choice.
 
-## Current state (2026-12-20)
+## Current state (2026-12-21)
 
 - **Release:** v0.29.0 (2026-12-20; FIX-BATCH-THREE, #139: the 29 real
   open findings of older specs fixed; tag on the merge of the
@@ -101,14 +101,32 @@ only when you need the reason behind an old choice.
   stable contract, the code-of-conduct private route kept on purpose.
 - Open, non-blocking findings stay recorded in each spec's review.sarif.
 
+## v0.30.0 batch (2026-12-21, branch `feat/v030`, PR #146 open, not merged)
+
+- Ten specs, all `done` locally (PRIVATE-REGISTRY added 2026-12-21 at the owner's request: `specone audit` never sends packages from a private registry or `GOPRIVATE` modules to OSV, `[audit] public_registries` names proxy hosts; 24 review findings, all fixed; SLIM-TAG added 2026-12-21 at the owner's request: pinned installs from the slim `dist-vX.Y.Z` tag; FIX-BATCH-FIVE added 2026-12-21 at the owner's request: the guard reads brace lists, `$'...'` escapes and Windows launcher names, plus the end review's docs and skill gaps; owner waived its F11 and F13, fixed but recorded after the fix) (decisions D0056, D0057): FIX-BATCH-FOUR
+  (incl. the Windows CRLF summary-line fix), FIX-DEPS-INIT, GUARD-GAPS,
+  HUMAN-COMMANDS, CONTEXT-TRIM, REVIEW-HARDEN, DOCS-GAPS. The last four were
+  built in parallel git worktrees (`/Users/mamun/specone-wt/<id>`, owner
+  approved 2026-12-21) and merged into `feat/v030` on top of
+  `feat/guard-gaps` -> `feat/fix-deps-init` -> `feat/fix-batch-four`.
+- `make check` passes on the merged branch (CLI 2,779 tests 96%, review
+  Action 1,062 tests 95%, guard.py 96%, validate 0 errors).
+- Owner rules for this batch: push once at the end as one PR (CI is slow);
+  release v0.30.0 and refresh the installs (user + 3 project scopes, uv tool)
+  without asking again when the final review is clean and CI passes; real
+  majors from the final review get fixed first, minors go to a proposal.
+- Every review finding of the batch is fixed, waived or accepted by the
+  owner (0 open, 2026-12-21). Follow-ups: all done (item 7 became
+  PRIVATE-REGISTRY: private-registry packages stay out of OSV).
+- PR #146 (`feat/v030`). Next: CI, merge queue, tag `v0.30.0` on the merge
+  commit (the workflow then pushes `dist` and `dist-v0.30.0`), install
+  refresh, remove the worktrees. The `release-tags` ruleset covers
+  `dist-v*` (SLIM-TAG F6, done 2026-12-21). Checkpoint proposal:
+  docs/proposals/2026-12-21-v030-followups.md (all items done).
+
 ## Next (owner decides at a checkpoint)
 
-- Next small batch (owner, 2026-12-20; one quick-lane spec, released with
-  the next batch, no release on its own): the review Action's CI smoke job
-  checks its output (project-review C3); one test checks every Markdown
-  link in the repo (D5); one docs paragraph explains `.specone/state/`
-  (simpler-specone 9).
-- Open proposals: none. The proposals audit on 2026-12-20 closed the 11
+- Open proposals: none (docs/proposals/2026-12-21-v030-followups.md is all done). The proposals audit on 2026-12-20 closed the 11
   older proposals (shipped, superseded or rejected; each file says which).
   Rejected by the owner that day: the moving `v0` tag, CI on PRs into
   non-main branches, paid eval tiers, the spec template's "Where in the
