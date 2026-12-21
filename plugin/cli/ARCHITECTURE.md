@@ -175,7 +175,9 @@ def load_project(root: str | None, *, need_config: bool = True,
 
 `--root` is used as is (no upward search); a missing folder is a
 `UsageError`. No config and `need_config`: `UsageError("no .specone/config.toml
-found in <dir> or its parents; run `specone init` first")`. No config and not
+found in <dir> or any parent folder; start with <skill spec> <idea>, or `specone
+init` in a terminal")`, the skill in its `skill_ref` form (COMMAND-CONSISTENCY-AC03).
+No config and not
 `need_config`: root is `--root` or the current folder, config is defaults.
 
 ## secrets.py

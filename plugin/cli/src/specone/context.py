@@ -923,10 +923,12 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
                 "then spec review and approval",
                 f"specone state set {spec_id} draft --by <name>",
             )
+        # COMMAND-CONSISTENCY-AC03: the spec skill moves an active spec to spec_review.
         return _step(
             spec_id,
             "re-approve",
             f"{changed} changed after approval; the spec must be approved again",
+            spec_command,
             to_review,
         )
     if current == "spec_review":
@@ -1071,7 +1073,8 @@ def next_for_project(project: Project) -> dict[str, Any]:
             None,
             "init",
             f"specone was upgraded: {len(old)} spec record(s) still use names from "
-            "before 0.6; run `specone init` to update them",
+            f"before 0.6; run {skill_ref(project, 'init')}, or `specone init` in a "
+            "terminal, to update them",  # COMMAND-CONSISTENCY-AC03
             skill_ref(project, "init"),
             "specone init",
         )
@@ -1764,6 +1767,18 @@ def with_launcher(data: Mapping[str, Any], launcher: str) -> dict[str, Any]:
 HUMAN_ONLY_ACTIONS = ("approve", "re-approve", "developer review")
 
 
+def human_only(data: Mapping[str, Any]) -> bool:
+    """Tells whether a `specone.next/1` step is the human's alone (HUMAN-NEXT-STEP-AC01).
+
+    A `re-approve` whose `command` is a skill (an active spec, which the agent
+    moves back to spec_review) is not (COMMAND-CONSISTENCY-AC03); a done
+    spec's move to draft is.
+    """
+    if not data["cli_command"] or data["action"] not in HUMAN_ONLY_ACTIONS:
+        return False
+    return data["action"] != "re-approve" or bool(data["command"] == data["cli_command"])
+
+
 def next_text(data: Mapping[str, Any]) -> str:
     """Renders `specone next` as text: the reason and one command line.
 
@@ -1777,7 +1792,7 @@ def next_text(data: Mapping[str, Any]) -> str:
         reason line when both are null.
     """
     text = f"{data['action']}: {data['reason']}"
-    if data["action"] in HUMAN_ONLY_ACTIONS and data["cli_command"]:
+    if human_only(data):
         return f"{text}\n  you run: {data['cli_command']}"
     command = data["command"] or data["cli_command"]
     if command:

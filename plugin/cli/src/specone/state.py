@@ -34,7 +34,7 @@ from specone.command import (
     global_flags,
     import_command_modules,
 )
-from specone.project import Project
+from specone.project import Project, skill_ref
 from specone.secrets import is_regular_file, read_bounded, read_text_bounded
 from specone.spec import (
     MAX_SPEC_BYTES,
@@ -513,7 +513,8 @@ def load_state(
     if state["state"] == "po_review":  # renamed in 0.6 (D0048, CLI-INIT-AC07)
         raise SpeconeError(
             f"state file {rel}: state 'po_review' is from specone before 0.6; "
-            "run `specone init` to update it"
+            f"run {skill_ref(project, 'init')}, or `specone init` in a terminal, "
+            "to update it"  # COMMAND-CONSISTENCY-AC03
         )
     if state["state"] not in STATES:
         raise SpeconeError(f"state file {rel}: unknown state {state['state']!r}")

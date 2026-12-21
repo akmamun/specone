@@ -665,6 +665,9 @@ not on PATH in a project).
 Without `.specone/config.toml`, `specone next [id]` returns
 `{"spec_id": null, "action": "init", "command": "/specone:spec <idea>",
 "cli_command": "specone init"}` with exit 0 (`/specone:spec` sets up on first use).
+Any other command without a config exits 2 with an error that says to start
+with the spec skill (`/specone:spec <idea>` in its `skill_ref` form), or
+`specone init` in a terminal (COMMAND-CONSISTENCY-AC03).
 For configured projects, plugin commands below are the fallback when the
 portable skill is not placed. A placed `.claude/skills/specone-<name>` uses
 `/specone-<name>`; a placed `.agents/skills/specone-<name>` uses
@@ -677,7 +680,7 @@ For one spec (`specone next <id>`), the first matching rule wins:
 | 0 | a generated spec (`generated: specone adopt`) | `prove` (its host tool owns the flow) | `/speckit.specone.verify` (Spec Kit) or `/specone:status` (Superpowers); `cli_command`: `specone adopt <source> && specone validate --require-tests <ID>` |
 | 1 | state `blocked` | `answer blocked question` (reason = the question) | `/specone:spec <ID>` |
 | 2 | open blocker findings and an active state or `done` | `fix blockers` (reason lists IDs) | `/specone:spec <ID>` (`cli_command`: `specone findings waive <ID> <F> --reason <text>`, no `--by`, HUMAN-COMMANDS-AC01; `owner_command`: `/specone:waive <ID> <F> <reason>`) |
-| 2a | approval stale (ACs changed after approval; not `draft`, `spec_review`, `cancelled`) | `re-approve` (reason names the ACs) | `specone state set <ID> spec_review --by <name>` (`draft` instead of `spec_review` when the spec is `done`) |
+| 2a | approval stale (ACs changed after approval; not `draft`, `spec_review`, `cancelled`) | `re-approve` (reason names the ACs) | `/specone:spec <ID>` (`cli_command`: `specone state set <ID> spec_review --by <name>`; the text prints `run:`, COMMAND-CONSISTENCY-AC03); when the spec is `done`: `specone state set <ID> draft --by <name>`, a human-only step (`you run:`) |
 | 3 | `spec_review` and `review-request.md` exists | `developer review` (reason: the spec waits for a developer to review and approve it) | `specone approve <ID>` (`specone approve` without the ID when it is the only spec waiting; it records the git `user.name` as the approver, `--by "<name>"` for another name; `owner_command`: `/specone:approve [<ID>]`) |
 | 4 | `spec_review` | `approve` | `/specone:spec <ID>` (`cli_command`: `specone approve <ID>`, or `specone approve` when this is the only spec waiting; `owner_command`: `/specone:approve [<ID>]`) |
 | 5 | `draft` | `review spec` | `/specone:spec <ID>` |
@@ -688,7 +691,7 @@ For one spec (`specone next <id>`), the first matching rule wins:
 
 For the project (`specone next`), generated specs are skipped (rule 0 is
 only for `specone next <id>`), legacy specs (no `state.json`, not generated)
-are skipped the same way except that their `fix blockers` (2) still shows (a spec without `state.json` that still holds `metrics.json`, `review.sarif`, `pr.md` or a `changes/` folder lost its state and is treated as a draft, not legacy: `review spec` with reason `state.json missing`), and the most urgent group wins: init, then upgrade (a spec's `state.json` or `metrics.json` still uses a name from before 0.6: `{"spec_id": null, "action": "init", "command": <the init skill>, "cli_command": "specone init"}`), blocked
+are skipped the same way except that their `fix blockers` (2) still shows (a spec without `state.json` that still holds `metrics.json`, `review.sarif`, `pr.md` or a `changes/` folder lost its state and is treated as a draft, not legacy: `review spec` with reason `state.json missing`), and the most urgent group wins: init, then upgrade (a spec's `state.json` or `metrics.json` still uses a name from before 0.6: `{"spec_id": null, "action": "init", "command": <the init skill>, "cli_command": "specone init"}`; the reason names the init skill, or `specone init` in a terminal), blocked
 questions (1), open review blockers (2), waiting approvals (2a, 3, 4), specs in
 progress (6, then drafts 5), approved specs not started (7); then, when the
 project has `.specify/` or `docs/superpowers/plans/`: `{"spec_id": null,
