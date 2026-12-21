@@ -73,8 +73,9 @@ a normal tracked file by path and line only, with its value masked (for
 example `sk_live_****`). Never quote, copy or write a secret value
 anywhere: not in messages, prompts, findings, tests or the report.
 
-This skill never runs `specone new`, `specone state`, `specone approve`,
-`specone findings`, `specone testrun` or `specone handoff`: they need a spec.
+Outside the fix flow of step 6, this skill never runs `specone new`,
+`specone state`, `specone approve`, `specone findings`, `specone testrun` or
+`specone handoff`: they need a spec. Inside it, `specone:fix` handles them.
 
 ## Set up on first use
 
@@ -322,7 +323,7 @@ finding and keep the ones you reproduce.
 
 ## Finish
 
-When step 6 made fixes, the one next step is "Review each spec branch and
+When step 6 made fixes, the one next step is "Look over each spec branch, then
 commit the branch `fix/secure-<YYYYMMDD>`" (their real names); do not run
 `specone next`.
 Otherwise:

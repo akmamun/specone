@@ -360,6 +360,8 @@ class SkillTextAC01Test(unittest.TestCase):
         self.assertIn("`specone stack detect --json`", scope)
         text = flat()
         self.assertIn("needs no spec ID and creates no spec and no pipeline state", text)
+        # SECURE-VIA-SPEC-AC01: the rule holds outside the fix flow of step 6.
+        self.assertIn("Outside the fix flow of step 6, this skill never runs", text)
         never = (
             "never runs `specone new`, `specone state`, `specone approve`, `specone findings`, "
             "`specone testrun` or `specone handoff`"
@@ -1108,7 +1110,7 @@ class AcceptedSecureTextTest(unittest.TestCase):
         finish = part("Finish")
         # SECURE-VIA-SPEC-AC03: the step also names each spec branch.
         self.assertIn(
-            '"Review each spec branch and commit the branch `fix/secure-<YYYYMMDD>`"', finish
+            '"Look over each spec branch, then commit the branch `fix/secure-<YYYYMMDD>`"', finish
         )
         self.assertIn("do not run `specone next`", finish)
         self.assertIn("Run `specone next --json`", finish)
