@@ -73,6 +73,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 123 modules, 3716 tests, 10 workers\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b47559aad7673eb5fa6ae5209e593ee760a308c9",
+      "dirty": true,
+      "duration_s": 447.918,
+      "started_at": "2026-12-21T01:22:44Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_docs_gaps (exit 1) ====\n.........F.....\n======================================================================\nFAIL: test_DOCS_GAPS_AC02_reopen_entry_reapproves_through_spec_review (tests.test_docs_gaps.EverydaySituationsTest.test_DOCS_GAPS_AC02_reopen_entry_reapproves_through_spec_review)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_gaps.py\", line 291, in test_DOCS_GAPS_AC02_reopen_entry_reapproves_through_spec_review\n    self.assertIn(\"spec_review\", text, \"entry 4 reopen lacks spec_review\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: entry 4 reopen lacks spec_review\n\n----------------------------------------------------------------------\nRan 15 tests in 1.458s\n\nFAILED (failures=1)\nFAILED: 1 of 123 modules failed (123 modules, 3717 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [

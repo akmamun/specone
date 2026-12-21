@@ -284,6 +284,17 @@ class EverydaySituationsTest(unittest.TestCase):
                     where = squash(raw) if "*" in item else text
                     self.assertIn(item, where, f"entry {name} lacks {item}")
 
+    def test_DOCS_GAPS_AC02_reopen_entry_reapproves_through_spec_review(self) -> None:
+        # DOCS-GAPS-AC02 item 4 (review F2): `specone approve` refuses outside
+        # `spec_review`, so the re-approval goes through it.
+        text = plain(everyday_entry("reopen"))
+        self.assertIn("spec_review", text, "entry 4 reopen lacks spec_review")
+        self.assertLess(
+            text.index("specone state set <id> draft"),
+            text.index("spec_review"),
+            "entry 4 reopen: spec_review is not after draft",
+        )
+
     def test_DOCS_GAPS_AC02_remove_entry_covers_init_paths(self) -> None:
         entry = everyday_entry("remove")
         named = [n.rstrip("/") for n in re.findall(r"`([^`]+)`", entry) if re.search(r"[/.*]", n)]
