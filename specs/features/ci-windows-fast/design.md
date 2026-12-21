@@ -17,6 +17,6 @@ None.
 
 ## Tasks
 
-- [ ] 1. Tests for CI-WINDOWS-FAST-AC01 and CI-WINDOWS-FAST-AC02 in plugin/cli/tests/test_ci_windows_fast.py. reuse: plugin/cli/tests/test_test_fast.py:55 (load), plugin/cli/tests/test_ci_fast.py:38 (suite_step)
-- [ ] 2. work_list in scripts/par_tests.py (CI-WINDOWS-FAST-AC01). reuse: scripts/par_tests.py:45 (discover)
-- [ ] 3. Windows-only --jobs 8 in .github/workflows/ci.yml and the CI-FAST History line (CI-WINDOWS-FAST-AC02). reuse: .github/workflows/ci.yml:114
+- [x] 1. Tests for CI-WINDOWS-FAST-AC01 and CI-WINDOWS-FAST-AC02 in plugin/cli/tests/test_ci_windows_fast.py. reuse: plugin/cli/tests/test_test_fast.py:55 (load), plugin/cli/tests/test_ci_fast.py:38 (suite_step)
+- [x] 2. work_list in scripts/par_tests.py (CI-WINDOWS-FAST-AC01). reuse: scripts/par_tests.py:45 (discover)
+- [x] 3. Windows-only --jobs 8 in .github/workflows/ci.yml and the CI-FAST History line (CI-WINDOWS-FAST-AC02). reuse: .github/workflows/ci.yml:114

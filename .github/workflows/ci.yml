@@ -109,9 +109,11 @@ jobs:
         run: python -m pip install --require-hashes -r requirements-dev.txt
       # Both suites run in parallel test modules, as `make test` does
       # (CI-FAST-AC01); par_tests.py sets each suite's cwd and PYTHONPATH.
+      # Windows starts processes slowly and the tests mostly wait on them, so
+      # its job runs 8 workers on 4 cores (CI-WINDOWS-FAST-AC02).
       - name: CLI and review Action tests
         if: needs.changes.outputs.code != 'false'
-        run: python scripts/par_tests.py plugin/cli review
+        run: python scripts/par_tests.py ${{ matrix.os == 'windows-latest' && '--jobs 8' || '' }} plugin/cli review
 
   mass:
     # QA-MASS (D0022): the fixture matrix (AC01), the spec parser fuzz (AC03),

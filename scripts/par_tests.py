@@ -49,6 +49,21 @@ def discover(project: Path) -> list[str]:
     return [".".join(p.relative_to(project).with_suffix("").parts) for p in files]
 
 
+def work_list(projects: list[Path]) -> list[tuple[Path, str]]:
+    """Returns every project's modules in one queue, biggest file first (CI-WINDOWS-FAST-AC01).
+
+    Ties go by the project-relative POSIX path, so the order is the same on
+    every OS.
+    """
+    work = []
+    for project in projects:
+        for module in discover(project):
+            path = project / Path(*module.split(".")).with_suffix(".py")
+            work.append((-path.stat().st_size, path.relative_to(project).as_posix(), project, module))
+    work.sort(key=lambda w: (w[0], w[1]))
+    return [(project, module) for _, _, project, module in work]
+
+
 def worker_command(module: str, coverage: bool) -> list[str]:
     """Returns the command for one test module: the strict runner, optionally measured."""
     cmd = [sys.executable, *STRICT_FLAGS]
@@ -77,16 +92,19 @@ def run_module(project: Path, module: str, coverage: bool) -> Outcome:
 
 def run_all(projects: list[Path], jobs: int, coverage: bool) -> int:
     """Runs every test file of the projects in `jobs` workers; returns the exit code."""
-    modules = {p: discover(p) for p in projects}
-    if not all(modules.values()):
+    if not all(discover(p) for p in projects):
         print("par_tests: no test files found", file=sys.stderr)
         return 1
-    return run_modules(modules, jobs, coverage)
+    return run_work(work_list(projects), jobs, coverage)
 
 
 def run_modules(modules: dict[Path, list[str]], jobs: int, coverage: bool) -> int:
     """Runs the given modules of each project folder; prints failures; returns the exit code."""
-    work = [(p, m) for p, names in modules.items() for m in names]
+    return run_work([(p, m) for p, names in modules.items() for m in names], jobs, coverage)
+
+
+def run_work(work: list[tuple[Path, str]], jobs: int, coverage: bool) -> int:
+    """Runs the (project, module) pairs in order in `jobs` workers; returns the exit code."""
     with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         outcomes = list(pool.map(lambda w: run_module(w[0], w[1], coverage), work))
     failed = [o for o in outcomes if o.code != 0]
