@@ -15,9 +15,8 @@ PORTABLE = CLI_DIR / "src" / "specone" / "templates" / "skills"
 PLUGIN_SKILLS = REPO / "plugin" / "skills"
 # HUMAN-NEXT-STEP-AC04: the "Find the CLI" sentence, read with spaces normalized.
 OWN_PATH_ONLY = (
-    "Write that path out in full in every command you run yourself; never keep it"
-    " in a shell variable. A command you show the user is the `cli_command` from"
-    " `specone next` (such as `specone approve <ID>`), never this path."
+    "Write that path out in full in commands you run, never in a variable; show"
+    " the user the `cli_command` from `specone next` instead."
 )
 
 
