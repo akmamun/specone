@@ -25,7 +25,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e3c12c5eb9f0f2bf2d8d4d70d0f3266d79a9fdce",
+      "dirty": false,
+      "duration_s": 347.383,
+      "started_at": "2026-12-21T20:57:04Z",
+      "output_tail": "t_owner_commands_skills.OwnerSkillsAC02Test.test_OWNER_COMMANDS_AC02_words_reach_stdin_as_text) (launcher='plugin')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_owner_commands_skills.py\", line 122, in test_OWNER_COMMANDS_AC02_words_reach_stdin_as_text\n    injected(\"waive\")\n    ~~~~~~~~^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_owner_commands_skills.py\", line 44, in injected\n    blocks = BLOCK_RE.findall(owner_text(action))\n                              ~~~~~~~~~~^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_owner_commands_skills.py\", line 39, in owner_text\n    raise AssertionError(f\"no owner skill {action}\")\nAssertionError: no owner skill waive\n\n----------------------------------------------------------------------\nRan 10 tests in 0.211s\n\nFAILED (failures=41)\n==== FAILED cli: tests.test_ci_windows_fast (exit 1) ====\nFE.F.E\n======================================================================\nERROR: test_CI_WINDOWS_FAST_AC01_big_module_of_second_project_runs_first (tests.test_ci_windows_fast.WorkListTest.test_CI_WINDOWS_FAST_AC01_big_module_of_second_project_runs_first)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_windows_fast.py\", line 40, in test_CI_WINDOWS_FAST_AC01_big_module_of_second_project_runs_first\n    pairs = self.mod.work_list([self.a, self.b])\n            ^^^^^^^^^^^^^^^^^^\nAttributeError: module 'tf_par_tests' has no attribute 'work_list'\n\n======================================================================\nERROR: test_CI_WINDOWS_FAST_AC01_ties_by_project_relative_path (tests.test_ci_windows_fast.WorkListTest.test_CI_WINDOWS_FAST_AC01_ties_by_project_relative_path)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_windows_fast.py\", line 55, in test_CI_WINDOWS_FAST_AC01_ties_by_project_relative_path\n    pairs = self.mod.work_list([c, d])\n            ^^^^^^^^^^^^^^^^^^\nAttributeError: module 'tf_par_tests' has no attribute 'work_list'\n\n======================================================================\nFAIL: test_CI_WINDOWS_FAST_AC02_jobs_8_only_on_windows (tests.test_ci_windows_fast.WindowsJobsTest.test_CI_WINDOWS_FAST_AC02_jobs_8_only_on_windows)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_windows_fast.py\", line 99, in test_CI_WINDOWS_FAST_AC02_jobs_8_only_on_windows\n    self.assertIn(\"${{ matrix.os == 'windows-latest' && '--jobs 8' || '' }}\", line)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"${{ matrix.os == 'windows-latest' && '--jobs 8' || '' }}\" not found in 'python scripts/par_tests.py plugin/cli review'\n\n======================================================================\nFAIL: test_CI_WINDOWS_FAST_AC01_each_module_runs_in_its_own_project (tests.test_ci_windows_fast.WorkListTest.test_CI_WINDOWS_FAST_AC01_each_module_runs_in_its_own_project)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_windows_fast.py\", line 74, in test_CI_WINDOWS_FAST_AC01_each_module_runs_in_its_own_project\n    self.assertEqual(seen[0], (\"b\", \"tests.test_b_big\"))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: ('a', 'tests.test_a_mid') != ('b', 'tests.test_b_big')\n\nFirst differing element 0:\n'a'\n'b'\n\n- ('a', 'tests.test_a_mid')\n?   ^               ^ ^ ^\n\n+ ('b', 'tests.test_b_big')\n?   ^               ^ ^ ^\n\n\n----------------------------------------------------------------------\nRan 6 tests in 0.063s\n\nFAILED (failures=2, errors=2)\nFAILED: 3 of 136 modules failed (136 modules, 3940 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
