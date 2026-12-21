@@ -1,10 +1,10 @@
 ---
 id: FIX-BATCH-FIVE
 title: Close the v0.30.0 review gaps
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/guard.py, plugin/cli/src/specone/init.py, docs/guide.md, review/ARCHITECTURE.md, plugin/skills/spec/SKILL.md, plugin/skills/review/SKILL.md]
+code: [plugin/cli/src/specone/guard.py, plugin/cli/src/specone/init.py, docs/guide.md, review/ARCHITECTURE.md, plugin/skills/spec/SKILL.md, plugin/skills/review/SKILL.md, plugin/cli/src/specone/templates/skills/specone-spec/SKILL.md, plugin/cli/src/specone/templates/skills/specone-review/SKILL.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/test_fix_batch_five.py]
 depends_on: [FIX-BATCH-FOUR, HUMAN-ONLY, GUARD-GAPS, SECRET-GUARD]
@@ -160,3 +160,6 @@ wrongly. This spec closes these gaps before the v0.30.0 release (owner,
 
 ## Open questions
 
+## History
+
+- 2026-12-21: Done (full lane); change note changes/2026-12-21-fix-batch-five.md.
