@@ -1877,9 +1877,9 @@ COLLECTION_SIGNATURES = (
     "No test files found",
 )
 # FIX-BATCH-FOUR-AC04: the summary line of a runner that ran its tests: pytest,
-# unittest, jest or vitest, and a go package line.
+# unittest, jest or vitest, and a go package line; CRLF line ends allowed.
 RUNNER_SUMMARY_RE = re.compile(
-    r"^=+ [^\n]* in \d+(?:\.\d+)?s\b[^\n]*=$"
+    r"^=+ [^\n]* in \d+(?:\.\d+)?s\b[^\n]*=\r?$"
     r"|^Ran \d+ tests? in "
     r"|^[ \t]*(?:Tests:|Test Files\b)"
     r"|^(?:ok|FAIL)\t\S",
