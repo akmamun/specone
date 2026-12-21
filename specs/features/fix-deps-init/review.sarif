@@ -489,6 +489,13 @@
               }
             }
           ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
           "properties": {
             "id": "F10",
             "lens": "spec-compliance",
@@ -502,12 +509,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "accepted",
             "first_seen": "2026-12-21T01:24:09Z",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
-            "acceptance": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-21T13:40:25Z"
+            },
             "baseline": {
               "file_sha256": "9617c42fd2a8cae6c52aa7a3e45f4dd24231136f5a0ca4c6860ceee528b6fc95"
             }

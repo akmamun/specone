@@ -288,6 +288,13 @@
               }
             }
           ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
           "properties": {
             "id": "F6",
             "lens": "security",
@@ -301,12 +308,15 @@
             "verified": false,
             "cwe": "CWE-345",
             "fix": "Compare the tag's tree with the built dist tree, or require the dist-v* ruleset.",
-            "status": "open",
+            "status": "accepted",
             "first_seen": "2026-12-21T11:39:50Z",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
-            "acceptance": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-21T13:40:25Z"
+            },
             "baseline": {
               "file_sha256": "c36063ef2e454dcf0029f581034e8628d2f4cfce67036cbd728b1b462b7e4a70"
             }
