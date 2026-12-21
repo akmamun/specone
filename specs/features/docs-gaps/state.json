@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-GAPS",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -202,10 +202,28 @@
       "note": "review fixes F1 (reuse table_row), F2 (reopen entry wording)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-21T09:35:18Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-21T09:35:31Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "02fa71dfb8554d3f008fb90c8b43cb20e7f31033",
-    "at": "2026-12-21T01:12:07Z"
+    "commit": "e6d1d33af733c386869264983688fd26c070faeb",
+    "at": "2026-12-21T09:35:30Z"
   }
 }
