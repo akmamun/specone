@@ -85,6 +85,13 @@ agent shows you yourself, at the prompt with `!` in front (for example
 safety net, not a sandbox: a script that calls the CLI itself is not
 caught.
 
+The hook reads the command as bash would: brace lists (`{--force,}`) and
+`$'...'` escapes are expanded, and `specone.cmd`, `.exe`, `.bat` and `.py`,
+in any letter case, count as the CLI. A specone command it cannot read
+safely is refused as `a command too complex to check` (more than 256 words
+from brace lists, or an escape it cannot place) or `a command too long to
+check`. Run such a command yourself, written out plainly.
+
 ## Approving from a pull request
 
 `specone approve <ID> --pr <n>` records nothing when it refuses; the

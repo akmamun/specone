@@ -134,8 +134,7 @@ The full index of docs is [docs/README.md](docs/README.md).
   the merge commit on `main`. The release workflow refuses a tag that is
   not on `main` (`scripts/dist.py check-main`). It runs `make check` and
   `make mass` before it publishes anything. In the repository settings,
-  the owner can add a tag rule for `v*` tags (and extend it to `dist-v*`) and branch protection for
-  `dist`. Both are set as rulesets: `release-tags` (no deleting, moving or
+  the owner set a tag rule and branch protection as rulesets: `release-tags` (no deleting, moving or
   force-pushing a `v*` or `dist-v*` tag) and `dist-branch` (no deleting or
   force-pushing `dist`); only repository admins can bypass them.
 

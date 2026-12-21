@@ -101,7 +101,7 @@ only when you need the reason behind an old choice.
   stable contract, the code-of-conduct private route kept on purpose.
 - Open, non-blocking findings stay recorded in each spec's review.sarif.
 
-## v0.30.0 batch (2026-12-21, branch `feat/v030`, not yet pushed)
+## v0.30.0 batch (2026-12-21, branch `feat/v030`, PR #146 open, not merged)
 
 - Nine specs, all `done` locally (SLIM-TAG added 2026-12-21 at the owner's request: pinned installs from the slim `dist-vX.Y.Z` tag; FIX-BATCH-FIVE added 2026-12-21 at the owner's request: the guard reads brace lists, `$'...'` escapes and Windows launcher names, plus the end review's docs and skill gaps; owner waived its F11 and F13, fixed but recorded after the fix) (decisions D0056, D0057): FIX-BATCH-FOUR
   (incl. the Windows CRLF summary-line fix), FIX-DEPS-INIT, GUARD-GAPS,
@@ -115,26 +115,19 @@ only when you need the reason behind an old choice.
   release v0.30.0 and refresh the installs (user + 3 project scopes, uv tool)
   without asking again when the final review is clean and CI passes; real
   majors from the final review get fixed first, minors go to a proposal.
-- Open minors for the checkpoint proposal: GUARD-GAPS F2 (brace expansion and
-  escaped `$'...'` get past the best-effort guard), REVIEW-HARDEN F1 (one
-  rule in two places), FIX-DEPS-INIT F10 (closed by a History line), the
-  HUMAN-COMMANDS and CONTEXT-TRIM skill-text nits, and the product question
-  whether private-registry names may go to OSV. Also: clear the 5 stale build
-  claims (AUDIT-MAJOR, AUDIT-TRANSITIVE, CI-FAST, CLI-KNOWLEDGE, DESC-TRIM).
+- Every review finding of the batch is fixed, waived or accepted by the
+  owner (0 open, 2026-12-21). Follow-ups: done, except item 7 (whether
+  private-registry package names go to OSV; today they do, as
+  docs/security.md says).
 - PR #146 (`feat/v030`). Next: CI, merge queue, tag `v0.30.0` on the merge
   commit (the workflow then pushes `dist` and `dist-v0.30.0`), install
   refresh, remove the worktrees. The `release-tags` ruleset covers
   `dist-v*` (SLIM-TAG F6, done 2026-12-21). Checkpoint proposal:
-  docs/proposals/2026-12-21-v030-followups.md (items 1, 6, 7, 10-12 open).
+  docs/proposals/2026-12-21-v030-followups.md (item 7 open).
 
 ## Next (owner decides at a checkpoint)
 
-- Next small batch (owner, 2026-12-20; one quick-lane spec, released with
-  the next batch, no release on its own): the review Action's CI smoke job
-  checks its output (project-review C3); one test checks every Markdown
-  link in the repo (D5); one docs paragraph explains `.specone/state/`
-  (simpler-specone 9).
-- Open proposals: none. The proposals audit on 2026-12-20 closed the 11
+- Open proposals: docs/proposals/2026-12-21-v030-followups.md (item 7). The proposals audit on 2026-12-20 closed the 11
   older proposals (shipped, superseded or rejected; each file says which).
   Rejected by the owner that day: the moving `v0` tag, CI on PRs into
   non-main branches, paid eval tiers, the spec template's "Where in the

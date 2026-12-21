@@ -79,7 +79,7 @@ The detailed log of how 0.1.0 was built is in
   in its text; `map --fill` turns a one-value `code:` or `tests:` into a
   list; `approve --pr` works below the git root.
 - `specone audit`: hash-pinned requirements files are read; a locked
-  dependency that is not a registry entry (git, path, file, private source)
+  dependency that is not a registry entry (a git, path, file or URL entry)
   is never sent to OSV; a cut-off OSV reply says the service cannot be
   reached.
 - `init`: non-BMP folder names are written as valid TOML and run through
