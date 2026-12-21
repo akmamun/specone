@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURE-VIA-SPEC",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -24,7 +24,40 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d7ebc013eeb0ff3ebe4ca9f5887cdac45438d227",
+      "dirty": true,
+      "duration_s": 296.146,
+      "started_at": "2026-12-21T20:04:21Z",
+      "output_tail": "----------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_secure_via_spec.py\", line 38, in assert_all\n    self.assertIn(needle, where)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: '`fix/secure-<YYYYMMDD>`' not found in 'Summary.** Counts of found (code findings and advisories), fixed and waived; the report path, or why there is none; the branch name; the test result.'\n\n======================================================================\nFAIL: test_SECURE_VIA_SPEC_AC03_summary_and_finish_name_every_branch (tests.test_secure_via_spec.SecureViaSpecTest.test_SECURE_VIA_SPEC_AC03_summary_and_finish_name_every_branch) (copy='plugin/finish', needle='each spec branch')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_secure_via_spec.py\", line 38, in assert_all\n    self.assertIn(needle, where)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 'each spec branch' not found in ' When step 6 made fixes, the one next step is \"Review and commit the branch `fix/secure-<YYYYMMDD>`\" (its real name); do not run `specone next`. Otherwise: Run `specone next --json`. End with exactly one next step: its reason and its command. Offer to run it. Never make up a different step.'\n\n======================================================================\nFAIL: test_SECURE_VIA_SPEC_AC03_summary_and_finish_name_every_branch (tests.test_secure_via_spec.SecureViaSpecTest.test_SECURE_VIA_SPEC_AC03_summary_and_finish_name_every_branch) (copy='portable/summary', needle='each spec branch')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_secure_via_spec.py\", line 38, in assert_all\n    self.assertIn(needle, where)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 'each spec branch' not found in 'Summary.** Counts of found (code findings and advisories), fixed and waived; the report path, or why there is none; the branch name; the test result.'\n\n======================================================================\nFAIL: test_SECURE_VIA_SPEC_AC03_summary_and_finish_name_every_branch (tests.test_secure_via_spec.SecureViaSpecTest.test_SECURE_VIA_SPEC_AC03_summary_and_finish_name_every_branch) (copy='portable/summary', needle='`fix/secure-<YYYYMMDD>`')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_secure_via_spec.py\", line 38, in assert_all\n    self.assertIn(needle, where)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: '`fix/secure-<YYYYMMDD>`' not found in 'Summary.** Counts of found (code findings and advisories), fixed and waived; the report path, or why there is none; the branch name; the test result.'\n\n======================================================================\nFAIL: test_SECURE_VIA_SPEC_AC03_summary_and_finish_name_every_branch (tests.test_secure_via_spec.SecureViaSpecTest.test_SECURE_VIA_SPEC_AC03_summary_and_finish_name_every_branch) (copy='portable/finish', needle='each spec branch')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_secure_via_spec.py\", line 38, in assert_all\n    self.assertIn(needle, where)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 'each spec branch' not found in ' When step 6 made fixes, the one next step is \"Review and commit the branch `fix/secure-<YYYYMMDD>`\" (its real name); do not run `specone next`. Otherwise: Run `specone next --json`. End with exactly one next step: its reason and its command. Offer to run it. Never make up a different step.'\n\n----------------------------------------------------------------------\nRan 6 tests in 0.025s\n\nFAILED (failures=45, errors=1)\nFAILED: 1 of 134 modules failed (134 modules, 3910 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "fab24b05770f6843e5be98415fc9573ad626abf0",
+      "dirty": true,
+      "duration_s": 494.724,
+      "started_at": "2026-12-21T20:14:55Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 134 modules, 3910 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -52,6 +85,28 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-21T20:03:59Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-21T20:03:59Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "cc132efdaccdc273e3c9293d8017ea5fd625f483",
+    "at": "2026-12-21T20:35:23Z"
+  }
 }

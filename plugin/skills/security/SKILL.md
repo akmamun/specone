@@ -1,6 +1,6 @@
 ---
 name: security
-description: Audit the whole project, or one folder, for security problems without needing a spec. Scans the code with the read-only security reviewer, checks every dependency version for known vulnerabilities with specone audit (OSV), lets the user pick what to fix, fixes it on a branch with a regression test, and writes a SARIF report through the CLI. Use when the user asks for a security check, audit or scan.
+description: Audit the whole project, or one folder, for security problems without needing a spec. Scans the code with the read-only security reviewer, checks every dependency version for known vulnerabilities with specone audit (OSV), lets the user pick what to fix, fixes code findings through the fix flow, and writes a SARIF report through the CLI. Use when the user asks for a security check, audit or scan.
 argument-hint: "[folder]"
 license: MIT
 metadata:
@@ -10,7 +10,7 @@ metadata:
 # specone security
 
 A project-wide security audit. It needs no spec ID and creates no spec and
-no pipeline state. Advisories, fixed versions, finding checks, waiver
+no pipeline state itself; a picked code finding gets one through the fix flow. Advisories, fixed versions, finding checks, waiver
 checks and the SARIF file come only from the CLI; you scan the code through
 the reviewer, ask, fix and show.
 
@@ -72,8 +72,9 @@ a normal tracked file by path and line only, with its value masked (for
 example `sk_live_****`). Never quote, copy or write a secret value
 anywhere: not in messages, prompts, findings, tests or the report.
 
-This skill never runs `specone new`, `specone state`, `specone approve`,
-`specone findings`, `specone testrun` or `specone handoff`: they need a spec.
+Outside the fix flow of step 6, this skill never runs `specone new`,
+`specone state`, `specone approve`, `specone findings`, `specone testrun` or
+`specone handoff`: they need a spec. Inside it, `specone:fix` handles them.
 
 ## Set up on first use
 
@@ -169,26 +170,34 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    the same words. Use only the reason the user typed, word for word; never
    write, shorten or improve it. The waiver's `by` is
    `git config user.name`; when that is empty, ask the name once.
-6. **Fix on a branch**, only when something was picked. Run
-   `git status --porcelain`. With uncommitted changes, ask first: "There are
-   uncommitted changes. Stop so you can commit or stash them? Suggested:
-   yes". Yes: stop (step 9). No: continue on the new branch; the changes
-   come along, uncommitted, and are named in the summary. Create the branch
-   with `git switch -c fix/secure-<YYYYMMDD>` from the current branch (add
-   `-2`, `-3` when it exists). Never commit, never push, never touch the
-   base branch; the changes stay uncommitted on the branch for the user.
+6. **Fix**, only when something was picked. Run `git status --porcelain`.
+   With uncommitted changes, ask: "There are uncommitted changes; please
+   commit or stash them. Done? Suggested: yes"; start no fix while it
+   is not clean. Record the start branch (`git branch --show-current`).
+   - **Code finding** that a local test can reproduce or that changes
+     behavior: switch to the start branch and load `specone:fix` (in other
+     tools `specone-fix`; without a Skill tool, read that skill file and
+     follow it) with the finding as the bug: `file:line`, summary, CWE,
+     secrets masked, and the rules "test locally only, never contact a
+     running system; change only what this finding needs; report a related
+     problem as a new finding". Skip the fix flow's Finish. Fix findings
+     with the same owning spec in one fix-flow run on that spec, one AC
+     each. After each finding show `F<n>: <status>` and the picked IDs left,
+     and after an approval reply go on with the next one. A "stop" at a
+     finding ends only that finding.
+   - **Audit branch.** When the code findings are done, switch to the start
+     branch and run `git switch -c fix/secure-<YYYYMMDD>` (add `-2`, `-3`
+     when it exists). There, never commit or push; the changes stay
+     uncommitted for the user. Fix each picked finding that no local test
+     can reproduce and that changes no behavior (deploy, CI, server config,
+     docs) directly, with `Untested: <reason>` in its `fix` text, then the
+     picked dependency upgrades below.
    - **Scope of a fix:** Change only what that finding needs. Never change
      the behavior of other routes, endpoints or files that no picked finding
      names, even to make them safer: a related problem you see while fixing
      becomes a new finding in the report, not an extra fix.
-   - **Code finding:** write a regression test that reproduces the risk
-     locally (for example: the injection payload reaches the query as a
-     parameter, not as SQL text). Run it with the app's test command and
-     show it failing. Then fix the code, run it again and show it passing.
-     Write no source fix before the failing run. Use local tests only;
-     never contact or attack a running system. If it cannot be tested
-     (config-only fix, committed secret, no test runner), say why and put
-     `Untested: <reason>` in that finding's `fix` text for the report.
+   - Never pick a choice that is the owner's: an unanswered choice leaves
+     that item `Not fixed: waiting for your choice`.
    - **Dependency advisory:** propose the CLI's `upgrade_to`, never a
      version you picked. Ask one question per package, up to 4 per message
      (independent questions in one batch): "Upgrade <package> to
@@ -246,13 +255,18 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      question). With `upgrade_major: true`, the major rules above apply:
      its own message, no suggested answer. After the owner's choice, change
      only that and run only that command.
-7. **Full test suite**, after the fixes. Run the `test` of each changed app
-   from `.specone/config.toml` (`[[apps]] test`; asked for in step 1 when
-   missing). Still missing: say so and run nothing. Show pass or fail. A failure is reported, not hidden, and no fix is undone
-   without asking.
+7. **Full test suite** on `fix/secure-<YYYYMMDD>`, after its fixes. Run the
+   `test` of each changed app from `.specone/config.toml` (`[[apps]] test`;
+   asked for in step 1 when missing). Still missing: say so and run nothing.
+   Show pass or fail. A failure is reported, not hidden, and no fix is
+   undone without asking.
 8. **Report**, once, at the end. Build
    `{"findings": [...], "waivers": [...]}`: the findings in `F1`..`Fn` order
-   with lens `security`, `cwe` and `fix`; the waivers as
+   with lens `security`, `cwe` and `fix`, built also when the run stops
+   before every picked item is done. A code finding fixed through the fix
+   flow has a `fix` that starts with `Fixed by <SPEC-ID>-ACnn`, an
+   unfinished one `Not fixed: <reason>` (with its spec ID when it has one),
+   an untested one `Untested: <reason>`. The waivers as
    `{"id": "F2" or "<advisory ID>", "by": "<name>", "reason": "<the user's words>"}`.
    Pipe it on stdin to
    `specone audit --sarif .specone/reports/secure-<YYYYMMDD-HHMMSS>.sarif --input - --json`
@@ -268,8 +282,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
    Never write or edit a `.sarif` file yourself.
 9. **Summary.** Counts of found (code findings and advisories), fixed and
-   waived; the report path, or why there is none; the branch name; the
-   test result.
+   waived; the report path, or why there is none; each spec branch and the
+   `fix/secure-<YYYYMMDD>` branch; the test result.
 
 ## Blocked and handoff
 
@@ -308,8 +322,9 @@ finding and keep the ones you reproduce.
 
 ## Finish
 
-When step 6 made fixes, the one next step is "Review and commit the branch
-`fix/secure-<YYYYMMDD>`" (its real name); do not run `specone next`.
+When step 6 made fixes, the one next step is "Look over each spec branch, then
+commit the branch `fix/secure-<YYYYMMDD>`" (their real names); do not run
+`specone next`.
 Otherwise:
 
 Run `specone next --json`. End with exactly one next step: its reason and its
