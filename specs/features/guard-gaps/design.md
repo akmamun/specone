@@ -51,12 +51,12 @@ None.
 
 ### 2. Code
 
-- [ ] 2.1 Add `R` to `PYTHON_MODULE_FLAG`; `_cli_starts` accepts any `-<flags>mspecone` (covers: GUARD-GAPS-AC02; reuse: PYTHON_MODULE_FLAG (plugin/cli/src/specone/guard.py:424), _cli_starts (plugin/cli/src/specone/guard.py:401))
-- [ ] 2.2 Add lazy `_command_names()` from the source search (covers: GUARD-GAPS-AC01; reuse: command_module_names (plugin/cli/src/specone/command.py:140), registered_commands (plugin/cli/src/specone/command.py:167))
-- [ ] 2.3 Add the any-prefix `--force` rule in `_human_only_words`: bounded 8-word read, `bisect` over forces/helps, `_command_start` rule kept (covers: GUARD-GAPS-AC01; reuse: 8-word read (plugin/cli/src/specone/guard.py:488), _command_start (plugin/cli/src/specone/guard.py:443))
-- [ ] 2.4 Change the description in plugin/skills/help/SKILL.md:3; run `make skills` (covers: GUARD-GAPS-AC03; reuse: `make skills` (Makefile:85))
+- [x] 2.1 Add `R` to `PYTHON_MODULE_FLAG`; `_cli_starts` accepts any `-<flags>mspecone` (covers: GUARD-GAPS-AC02; reuse: PYTHON_MODULE_FLAG (plugin/cli/src/specone/guard.py:424), _cli_starts (plugin/cli/src/specone/guard.py:401))
+- [x] 2.2 Add lazy `_command_names()` from the source search (covers: GUARD-GAPS-AC01; reuse: command_module_names (plugin/cli/src/specone/command.py:140), registered_commands (plugin/cli/src/specone/command.py:167))
+- [x] 2.3 Add the any-prefix `--force` rule in `_human_only_words`: bounded 8-word read, `bisect` over forces/helps, `_command_start` rule kept (covers: GUARD-GAPS-AC01; reuse: 8-word read (plugin/cli/src/specone/guard.py:488), _command_start (plugin/cli/src/specone/guard.py:443))
+- [x] 2.4 Change the description in plugin/skills/help/SKILL.md:3; run `make skills` (covers: GUARD-GAPS-AC03; reuse: `make skills` (Makefile:85))
 
 ### 3. Records and F6
 
-- [ ] 3.1 History lines (GUARD-GAPS, D0057) on FIX-BATCH-FOUR, HUMAN-ONLY and DESC-TRIM (covers: GUARD-GAPS-AC01, GUARD-GAPS-AC03; new pattern: docs only)
+- [x] 3.1 History lines (GUARD-GAPS, D0057) on FIX-BATCH-FOUR, HUMAN-ONLY and DESC-TRIM (covers: GUARD-GAPS-AC01, GUARD-GAPS-AC03; new pattern: docs only)
 - [x] 3.2 Test only: the FIX-BATCH-FOUR-AC01 done test runs `state set DEMO done` from `self.other` with a fixture that meets the done guard (covers: GUARD-GAPS-AC01; reuse: the cancel test move (plugin/cli/tests/test_fix_batch_four.py:118))

@@ -216,3 +216,4 @@ dependency audit and init fixes.
 - 2026-12-20: Draft.
 - 2026-12-20: Review F2: the guard hook stays in shell form (quoted path plus `guard`); only the `|` matcher changed. The hooks docs give no minimum Claude Code version for exec-form `args`, and a version that ignores it would run `specone` with no subcommand, which exits 0 and turns the guard off.
 - 2026-12-20: Done (full lane); change note changes/2026-12-20-fix-batch-four.md.
+- 2026-12-21: FIX-BATCH-FOUR-AC07 widened by GUARD-GAPS-AC01: `specone <command> ... --force` is also refused after any prefix (owner approval of GUARD-GAPS, D0057).

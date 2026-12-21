@@ -17,7 +17,9 @@ would block the user's session.
 
 from __future__ import annotations
 
+import bisect
 import fnmatch
+import functools
 import json
 import os
 import posixpath
@@ -28,7 +30,13 @@ from collections import deque
 from collections.abc import Iterable
 from typing import IO, Any
 
-from specone.command import Result, Subparsers, add_command
+from specone.command import (
+    Result,
+    Subparsers,
+    add_command,
+    command_module_names,
+    registered_commands,
+)
 from specone.secrets import DENYLIST, is_secret
 
 # Tool name -> the tool_input keys that hold a path, a glob or a file pattern.
@@ -402,13 +410,15 @@ def _cli_starts(words: list[str]) -> list[int]:
     """The indexes where the specone CLI's own words start (HUMAN-ONLY-AC01).
 
     The CLI is a word named `specone` (a path to it, or the module name in
-    `python -m specone`) or python's joined `-mspecone`. One pass, so the hook
-    stays linear in the command's length.
+    `python -m specone`) or python's joined `-<flags>mspecone`
+    (GUARD-GAPS-AC02). One pass, so the hook stays linear in the command's
+    length.
     """
     starts: list[int] = []
     for index, word in enumerate(words):
         name = word.replace("\\", "/").rsplit("/", 1)[-1]
-        if name == "specone" or word == "-mspecone":
+        joined = PYTHON_MODULE_FLAG.fullmatch(word) if word.startswith("-") else None
+        if name == "specone" or (joined is not None and joined[1] == "specone"):
             starts.append(index + 1)
     return starts
 
@@ -421,7 +431,7 @@ RUN_WRAPPERS = frozenset({"uv", "pipx", "poetry"})  # followed by `run`
 ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=.*", re.DOTALL)
 PYTHON = re.compile(r"python(?:3(?:\.\d+)?)?")
 PYTHON_VALUE_FLAGS = ("-X", "-W")
-PYTHON_MODULE_FLAG = re.compile(r"-[bBdEhiIOPqsSuvVx]*m(.*)", re.DOTALL)
+PYTHON_MODULE_FLAG = re.compile(r"-[bBdEhiIOPqRsSuvVx]*m(.*)", re.DOTALL)
 
 
 def _python_module_start(words: list[str], index: int) -> int | None:
@@ -474,6 +484,29 @@ def _command_start(words: list[str]) -> int | None:
     return None
 
 
+@functools.cache
+def _command_names() -> frozenset[str]:
+    """The CLI's top-level command names, found in the source with no import (GUARD-GAPS-AC01)."""
+    return frozenset(
+        name for module in command_module_names() for name in registered_commands(module)
+    )
+
+
+def _command_words(words: list[str], start: int) -> list[tuple[int, str]]:
+    """The first words after a CLI start that are not global flags, with their indexes."""
+    names: list[tuple[int, str]] = []
+    skip = False
+    for index in range(start, min(start + 8, len(words))):  # the command words come first
+        word = words[index]
+        if skip:
+            skip = False
+        elif word.startswith("-"):
+            skip = word in VALUE_FLAGS
+        else:
+            names.append((index, word))
+    return names
+
+
 def _human_only_words(words: list[str]) -> str | None:
     """Returns the human-only command one simple command runs, or None."""
     helps = [index for index, word in enumerate(words) if word in HELP_WORDS]
@@ -483,19 +516,19 @@ def _human_only_words(words: list[str]) -> str | None:
     if command is not None and forces[-1] >= command and last_help < command:
         return "--force"  # only the specone command's own `--force` (FIX-BATCH-FOUR-AC07)
     for start in _cli_starts(words):
+        names = _command_words(words, start)
+        if forces and names and names[0][1] in _command_names():
+            # GUARD-GAPS-AC01: `specone <command> ... --force` after any prefix, unless
+            # a help word sits between the specone word and the force.
+            at = bisect.bisect_right(forces, names[0][0])
+            if at < len(forces):
+                help_at = bisect.bisect_left(helps, start)
+                if help_at == len(helps) or helps[help_at] > forces[at]:
+                    return "--force"
         if last_help >= start:
             continue
-        rest = words[start : start + 8]  # the command words come first
-        names: list[str] = []
-        skip = False
-        for word in rest:
-            if skip:
-                skip = False
-            elif word.startswith("-"):
-                skip = word in VALUE_FLAGS
-            else:
-                names.append(word)
-        found = HUMAN_ONLY.get(tuple(names[:1])) or HUMAN_ONLY.get(tuple(names[:2]))
+        key = tuple(word for _index, word in names[:2])
+        found = HUMAN_ONLY.get(key[:1]) or HUMAN_ONLY.get(key)
         if found:
             return found
     return None
