@@ -489,7 +489,7 @@ class SkillsAC05Test(unittest.TestCase):
     def text(self, path: Path) -> str:
         return with_parts(path)
 
-    def test_HUMAN_ONLY_AC05_approval_shown_with_bang(self) -> None:
+    def test_HUMAN_ONLY_AC05_approval_shown_to_owner(self) -> None:
         # HUMAN-ONLY-AC05
         for path in (
             SKILLS / "spec" / "review-and-approval.md",
@@ -499,21 +499,25 @@ class SkillsAC05Test(unittest.TestCase):
         ):
             with self.subTest(path=path.name, parent=path.parent.name):
                 text = self.text(path)
-                self.assertIn("`! specone approve <ID>`", text)
-                self.assertIn("without `! `", text)
+                flat = " ".join(text.split())
+                # OWNER-COMMANDS-AC04 amends AC05: the owner command, or the CLI elsewhere.
+                self.assertIn("`owner_command`", text)
+                self.assertIn("`cli_command`, `specone approve <ID>`, to run in a terminal", flat)
                 self.assertIn("specone state get", text)
 
-    def test_HUMAN_ONLY_AC05_waiver_shown_with_bang(self) -> None:
+    def test_HUMAN_ONLY_AC05_waiver_shown_to_owner(self) -> None:
         # HUMAN-ONLY-AC05
         for path in (SKILLS / "review" / "SKILL.md", PORTABLE / "specone-review" / "SKILL.md"):
             with self.subTest(path=str(path)):
                 text = self.text(path)
+                # OWNER-COMMANDS-AC04 amends AC05: the owner command, or the CLI elsewhere.
+                self.assertIn("`owner_command`", text)
                 self.assertIn(
                     # HUMAN-COMMANDS-AC01 amends AC05: no `--by` (the name is from git).
-                    '`! specone findings waive <ID> <id> --reason "<their reason>"`',
+                    '`specone findings waive <ID> <id> --reason "<their reason>"`',
                     text,
                 )
-                self.assertIn("without `! `", text)
+                self.assertIn("to run in a terminal", text)
                 self.assertIn("specone findings list", text)
 
     def test_HUMAN_ONLY_AC05_review_accepts_nothing(self) -> None:

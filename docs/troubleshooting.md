@@ -80,8 +80,9 @@ In Claude Code, the specone plugin's hook stops an agent from running
 `specone findings accept` or any specone command with `--force`, from
 approving a pull request with `gh pr review --approve` or `gh api`, and from editing a spec's `state.json`
 or `review.sarif` by hand. These are your decisions. Run the command the
-agent shows you yourself, at the prompt with `!` in front (for example
-`! specone approve CHECKOUT`), or in a terminal. The hook is a
+agent shows you yourself: in Claude Code the slash command (for example
+`/specone:approve CHECKOUT`, `/specone:waive` or `/specone:accept`, which
+only a person can start), or the CLI command in a terminal. The hook is a
 safety net, not a sandbox: a script that calls the CLI itself is not
 caught.
 

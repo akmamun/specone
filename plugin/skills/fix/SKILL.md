@@ -162,12 +162,12 @@ changed criteria require fresh approval.
 5. **Approval.** A spec in `draft`: run
    `specone state set <ID> spec_review --by specone --note "fix: AC ready for approval" --json`.
    Show the AC and ask "Approve <ID>-ACnn? Suggested: yes". Yes: ask the
-   owner to run, at the prompt, `! specone approve <ID>`: show the
-   `cli_command` from `specone next <ID> --json`; when it gives no approve
-   command, build it with the launcher `.specone/bin/specone` (the approver
+   owner to approve: show the `owner_command` from `specone next <ID> --json`,
+   else `/specone:approve <ID>`. If this skill is named `specone-fix`, show
+   instead its `cli_command`, `specone approve <ID>`, to run in a terminal;
+   when it gives no approve command, build it with the launcher `.specone/bin/specone` (the approver
    name comes from `git config user.name`; add `--by "<name>"` only to approve
-   under another name). If this skill is named `specone-fix`, show the
-   command without `! `, to run in a terminal. Never run `specone approve`
+   under another name). Never run `specone approve`
    yourself, with or without `--pr` (the plugin's hook refuses it). When the owner says it ran,
    run `specone state get <ID> --json`; still not `approved`: say so, show the command again and do not go on.
    No: change the AC with the user and ask again. "Stop": end the run; the
@@ -244,9 +244,9 @@ Only for a command handoff, end every reply with exactly one `Next:` line
 as the last line: `Next: <text>`, the step `specone next` gives,
 using exactly what the user types: show its `command` (the skill
 `/specone:<name>`, one `$` prefix in Codex) or, only for a human-only step,
-the exact `cli_command` from `specone next`, prefixed with `!` in Claude Code
-and bare elsewhere, never your own full CLI path. Show it whole, on one line, in a code span
-(`! ` (a space after `!`) in Claude Code). No condition word ("if", "first", "after")
+its `owner_command` in Claude Code (`command` for an open blocker) and
+elsewhere the exact `cli_command` from `specone next`, bare, never your own
+full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after")
 and nothing else on the line. Put prerequisites above that line.
 Ask for at most one command per reply, in that `Next:` line; ask for the next
 one in a later reply. Batched questions (D0023) stay allowed.

@@ -192,6 +192,7 @@ class GitNameAC01Test(Case):
         self.assertNotIn("--by", message)
 
 
+OWNER = ("approve", "waive", "accept")  # OWNER-COMMANDS-AC02 skill folders
 SHOWN = re.compile(r"`(?P<cmd>[^`\n]*(?:approve|findings waive|findings accept) [^`\n]*<[^`\n]*)`")
 
 
@@ -220,6 +221,8 @@ class SkillCommandsAC02Test(GuardHelpers):
         for path in skill_files():
             for match in SHOWN.finditer(flat(path)):
                 command = match.group("cmd").strip()
+                if command.startswith(("/specone:", "specone-")) or path.parent.name in OWNER:
+                    continue  # OWNER-COMMANDS-AC02/AC04: the owner's slash commands
                 bare = command.removeprefix("! ")
                 with self.subTest(path=str(path.relative_to(REPO)), command=command):
                     seen += 1
@@ -244,7 +247,7 @@ class SkillCommandsAC02Test(GuardHelpers):
                     self.assertIn("`cli_command`", text)
                     self.assertIn("`specone next", text)
                     self.assertIn(f"`{LAUNCHER}`", text)
-                    self.assertIn("without `! `", text)
+                    self.assertIn("to run in a terminal", text)  # OWNER-COMMANDS-AC04
 
     def test_HUMAN_COMMANDS_AC02_waive_shown_without_by(self) -> None:
         for path in (
@@ -253,8 +256,8 @@ class SkillCommandsAC02Test(GuardHelpers):
         ):
             with self.subTest(path=str(path.relative_to(REPO))):
                 text = flat(path)
-                self.assertIn(
-                    '`! specone findings waive <ID> <id> --reason "<their reason>"`', text
+                self.assertIn(  # OWNER-COMMANDS-AC04: the CLI form, for a terminal
+                    '`specone findings waive <ID> <id> --reason "<their reason>"`', text
                 )
 
 

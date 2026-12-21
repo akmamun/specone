@@ -50,12 +50,13 @@ quick lane skips `planned` and `reviewing`.
 
 specone asks only the questions the code cannot answer. Each question comes
 with a recommended answer. Then you approve the ACs. That is your main job:
-the ACs are the contract. You run the approval yourself: the agent shows
-the command and you type it at the prompt with `!` in front (for example
-`! specone approve CHECKOUT`; the approver name comes from git
-`user.name`, and `--by "<name>"` approves under another name; the ID can
-be left out when only one spec waits, or your branch names it) or run it in
-a terminal. In
+the ACs are the contract. You run the approval yourself: in Claude Code
+type the command the agent shows, `/specone:approve CHECKOUT` (only a person
+can start it; the approver name comes from git `user.name`; the ID can be
+left out when only one spec waits, or your branch names it). In other tools
+run `specone approve CHECKOUT` in a terminal (`--by "<name>"` approves under
+another name). `/specone:waive` and `/specone:accept` close review findings
+the same way. In
 Claude Code, a hook stops the agent from approving, waiving or accepting a
 finding, or forcing a move, on its own.
 

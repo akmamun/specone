@@ -53,7 +53,15 @@ ALL_TOOLS = (
 )
 CLAUDE_DIR = ".claude/skills"
 AGENTS_DIR = ".agents/skills"
-SKILL_NAMES = tuple(sorted(p.name for p in SKILLS.iterdir() if (p / "SKILL.md").is_file()))
+# OWNER-COMMANDS-AC02: the owner's skills (approve, waive, accept) have no portable copy.
+OWNER_SKILLS = ("approve", "waive", "accept")
+SKILL_NAMES = tuple(
+    sorted(
+        p.name
+        for p in SKILLS.iterdir()
+        if (p / "SKILL.md").is_file() and p.name not in OWNER_SKILLS
+    )
+)
 SUBMODULE = "tools/specone"
 GITMODULES = '[submodule "specone"]\n\tpath = tools/specone\n\turl = ../specone.git\n'
 

@@ -104,7 +104,7 @@ class OwnerSkillsAC02Test(unittest.TestCase):
     def test_OWNER_COMMANDS_AC02_words_reach_stdin_as_text(self) -> None:
         # The block as Claude Code runs it: `${CLAUDE_PLUGIN_ROOT}` and `$ARGUMENTS`
         # are filled in, then the shell runs it; the words are never executed.
-        words = "X F1 it's \"fine\" $(touch pwned) `touch pwned2` $HOME"
+        words = 'X F1 it\'s "fine" $(touch pwned) `touch pwned2` $HOME'
         for launcher in ("project", "plugin"):
             with self.subTest(launcher=launcher), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)

@@ -58,7 +58,9 @@ class ToolCheckTest(TestCase):
         # TOOL-CHECK-ALL-AC01: the default run checks every supported tool,
         # in the CLI's order.
         self.assertEqual(names, list(TOOL_CHECK.supported_tools()))
-        skills = len(list((REPO / "plugin" / "skills").glob("*/SKILL.md")))
+        # OWNER-COMMANDS-AC02: the owner's skills have no portable copy.
+        portable = REPO / "plugin" / "cli" / "src" / "specone" / "templates" / "skills"
+        skills = len(list(portable.glob("specone-*/SKILL.md")))
         for item in report["tools"]:
             with self.subTest(tool=item["tool"]):
                 self.assertEqual(item["problems"], [])
@@ -94,7 +96,9 @@ class ToolCheckTest(TestCase):
     def test_INSTALL_ANY_TOOL_AC02_text_report_lists_each_tool(self) -> None:
         code, out = run_main(["--tools", "claude, copilot"])
         self.assertEqual(code, 0, out)
-        skills = len(list((REPO / "plugin" / "skills").glob("*/SKILL.md")))
+        # OWNER-COMMANDS-AC02: the owner's skills have no portable copy.
+        portable = REPO / "plugin" / "cli" / "src" / "specone" / "templates" / "skills"
+        skills = len(list(portable.glob("specone-*/SKILL.md")))
         self.assertIn(f"ok   claude: {skills} skills in .claude/skills", out)
         self.assertIn("tool check: 2 tools, 0 failed", out)
 
