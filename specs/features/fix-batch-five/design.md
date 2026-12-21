@@ -47,8 +47,8 @@ None.
 
 ### 1. Failing tests (plugin/cli/tests/test_fix_batch_five.py)
 
-- [ ] 1.1 Write failing tests for AC01 and AC02: every refused and allowed example of both ACs through the hook, the too-complex reason, and a 64,000-character brace command decided in time (covers: FIX-BATCH-FIVE-AC01, FIX-BATCH-FIVE-AC02; reuse: hook helpers (plugin/cli/tests/test_guard_gaps.py:15))
-- [ ] 1.2 Write failing tests for AC03, AC04, AC05: the key words in init's comment, the guide, review/ARCHITECTURE.md and both skill copies (covers: FIX-BATCH-FIVE-AC03, FIX-BATCH-FIVE-AC04, FIX-BATCH-FIVE-AC05; reuse: whitespace-normalized doc reads (plugin/cli/tests/test_slim_tag.py:198))
+- [x] 1.1 Write failing tests for AC01 and AC02: every refused and allowed example of both ACs through the hook, the too-complex reason, and a 64,000-character brace command decided in time (covers: FIX-BATCH-FIVE-AC01, FIX-BATCH-FIVE-AC02; reuse: hook helpers (plugin/cli/tests/test_guard_gaps.py:15))
+- [x] 1.2 Write failing tests for AC03, AC04, AC05: the key words in init's comment, the guide, review/ARCHITECTURE.md and both skill copies (covers: FIX-BATCH-FIVE-AC03, FIX-BATCH-FIVE-AC04, FIX-BATCH-FIVE-AC05; reuse: whitespace-normalized doc reads (plugin/cli/tests/test_slim_tag.py:198))
 
 ### 2. Code
 

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH-FIVE",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -26,7 +26,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "47248fc12c457c5763b025326250a22d76bb7bb3",
+      "dirty": true,
+      "duration_s": 212.591,
+      "started_at": "2026-12-21T12:41:15Z",
+      "output_tail": "ect>/plugin/cli/tests/test_fix_batch_five.py\", line 128, in test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain\n    self.assertTrue(refused, f\"not refused: {command}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: not refused: specone.exe approve A\n\n======================================================================\nFAIL: test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain (tests.test_fix_batch_five.WindowsNamesAC02Test.test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain) (command='SPECONE approve A')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_five.py\", line 128, in test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain\n    self.assertTrue(refused, f\"not refused: {command}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: not refused: SPECONE approve A\n\n======================================================================\nFAIL: test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain (tests.test_fix_batch_five.WindowsNamesAC02Test.test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain) (command=\"'.specone\\\\bin\\\\SPECONE.CMD' findings waive A F1 --reason -\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_five.py\", line 128, in test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain\n    self.assertTrue(refused, f\"not refused: {command}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: not refused: '.specone\\bin\\SPECONE.CMD' findings waive A F1 --reason -\n\n======================================================================\nFAIL: test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain (tests.test_fix_batch_five.WindowsNamesAC02Test.test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain) (command='specone.cmd state set A done --force')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_five.py\", line 128, in test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain\n    self.assertTrue(refused, f\"not refused: {command}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: not refused: specone.cmd state set A done --force\n\n======================================================================\nFAIL: test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain (tests.test_fix_batch_five.WindowsNamesAC02Test.test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain) (command='specone.bat approve A')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_five.py\", line 128, in test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain\n    self.assertTrue(refused, f\"not refused: {command}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: not refused: specone.bat approve A\n\n======================================================================\nFAIL: test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain (tests.test_fix_batch_five.WindowsNamesAC02Test.test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain) (command='tools/Specone.Py approve A')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_five.py\", line 128, in test_FIX_BATCH_FIVE_AC02_launcher_names_refused_like_plain\n    self.assertTrue(refused, f\"not refused: {command}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: not refused: tools/Specone.Py approve A\n\n----------------------------------------------------------------------\nRan 11 tests in 6.652s\n\nFAILED (failures=34)\nFAILED: 1 of 129 modules failed (129 modules, 3864 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -61,6 +78,15 @@
       "at": "2026-12-21T12:40:27Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-21T12:40:27Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
