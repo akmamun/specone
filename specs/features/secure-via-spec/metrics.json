@@ -1,0 +1,20 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SECURE-VIA-SPEC",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "Untestable findings: skip as Not fixed or fix directly as Untested? Save the picked list to resume across sessions? Does stop end the whole audit or one finding?",
+      "step": null,
+      "at": "2026-12-21T19:46:36Z"
+    },
+    {
+      "kind": "question",
+      "value": "Windows CI speed-up for v0.31: more workers plus longest-first (measured on the PR), or also drop the review Action suite from Windows?",
+      "step": null,
+      "at": "2026-12-21T19:53:00Z"
+    }
+  ],
+  "summary": null
+}

@@ -8,6 +8,12 @@
       "value": "Keep the launcher or check PATH for plain specone (AC02); which command a terminal shows for AI steps (AC01); does one decision per reply mean one command, with batched questions still allowed (AC03)?",
       "step": null,
       "at": "2026-12-21T19:08:30Z"
+    },
+    {
+      "kind": "question",
+      "value": "v0.31 skill size trim: drop it (the only big repetition is the safety preamble, repeated on purpose), or do a small wording-only trim?",
+      "step": null,
+      "at": "2026-12-21T19:44:30Z"
     }
   ],
   "summary": {
