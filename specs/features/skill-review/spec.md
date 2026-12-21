@@ -108,3 +108,4 @@ stops the spec, is in CLI-FINDINGS.
 - 2026-12-07: Amended by NO-BEHAVIOR-CHANGE (D0051 item 4): AC04's no-behavior fix leaves `implementing` with `--no-behavior-change --note`, not `--force`.
 - 2026-12-07: Changed by HUMAN-ONLY (owner-approved, D0051 item 5): AC04: findings not fixed stay open (no `findings accept --by specone`); AC05: the owner runs `findings waive` with their own reason.
 - 2026-12-13: CLI-HARDENING-AC02 makes a non-object history or runs item a clean error (exit 1 naming the file); AC text unchanged.
+- 2026-12-21: Changed by CONTEXT-TRIM (owner decision D0056 item 3): the constraint "recorded only when a second independent pass reproduces it" now holds for blocker and major findings only; minor and nit findings are recorded as found, with `"verified": false`, in both lanes (CONTEXT-TRIM-AC05). AC text unchanged.

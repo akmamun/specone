@@ -1,13 +1,13 @@
 ---
 id: CONTEXT-TRIM
 title: Leaner context with a short main-session output and role bundles
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/context.py, plugin/cli/src/specone/cli.py, plugin/skills/spec/SKILL.md, plugin/skills/plan/SKILL.md, plugin/skills/implement/full-lane.md, plugin/skills/review/SKILL.md, plugin/skills/verify/failures.md, plugin/cli/src/specone/templates/skills/, docs/cli-json.md, docs/schemas/]
 tests: [plugin/cli/tests/test_context_trim.py, plugin/cli/tests/test_context.py]
 depends_on: [CLI-CONTEXT, STEP-KNOWLEDGE, SKILL-REVIEW, HUMAN-NEXT-STEP]
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-21
 ---
 
 # Leaner context with a short main-session output and role bundles
@@ -175,3 +175,4 @@ guard or finding format changes.
 ## History
 
 - 2026-12-20: Draft.
+- 2026-12-21: Done (full lane); change note changes/2026-12-21-context-trim.md.

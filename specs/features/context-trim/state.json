@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CONTEXT-TRIM",
-  "state": "approved",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -26,7 +26,120 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4fb83e8b13a3d1f2700671697db65f4d1f215177",
+      "dirty": true,
+      "duration_s": 497.965,
+      "started_at": "2026-12-21T00:44:10Z",
+      "output_tail": ": the `patterns` from the same call (each `title`, `file`, `line`), to flag a duplicated helper; - the `open_findings` of its lens (`id`, `slug`, `file`, `line`, `summary`, from `specone findings scope` or `specone findings list`), so a finding still present is reported with the same `slug`; tell it to set `same_as` to a finding\\'s `id` when it reports that finding again, even under another slug; - for security only: `secret_files` (never opened; a tracked one is reported by path only) and `.specone/knowledge/apps/<app>/stack-deps.md` when it exists (`<app>` is `app.name` from `specone context`). - Quick lane: start one fresh read-only `specone:reviewer-spec-compliance` agent for both lenses (the change is small, D0017). Give it the inputs of both lenses above, the path `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-security.md`, and say \"both lenses\". It returns `findings` with one list per lens: `{\"spec-compliance\": [...], \"security\": [...]}`. Verify stays a separate step. - No subagents, or this skill is named `specone-review`: run both lenses yourself, inline, one after the other: spec-compliance first, then security, with the same inputs. Before each, re-read only the spec, the diff file and that lens\\'s agent file: `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-spec-compliance.md` and `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-security.md` (in other tools, `references/reviewer-spec-compliance.md` and `references/reviewer-security.md` in this skill\\'s folder). - The spec-compliance lens also reports each piece of code no AC needs (its checklist item 3, D0021): the finding names the code and its summary says \"no AC requires it\". - Each reviewer returns `{\"status\": \"ok\", \"findings\": [...], \"summary\": \"<= 300 words\"}`. Keep only that. 3. **Second pass and record** (D0034 item 2). For each lens: - With findings: start a fresh reviewer of the same lens in verify mode. In the quick lane, only its blocker and major findings go to the second pass; its minor and nit findings are recorded as found. Give it the diff file and, per finding, only `file`, `line` and `summary`, plus `same_as` when set. It returns the findings it reproduced, complete, with `\"verified\": false`. Inline: do the second pass yourself after re-reading only the code each finding points at. Tell the user how many findings were dropped. - Write the reproduced list to a temp file in the session scratch folder and run `specone findings add <ID> --lens <lens> --input <file> --json`. A lens with no findings is still recorded with `[]` (it marks the lens\\'s old open findings fixed and stores the last review). - Rejected (exit 1 with `errors[]`): run that lens\\'s verify-mode reviewer once more with each `field: message` from `errors[]`, then record again. Rejected again: stop. Show both error lists and ask the user what to do. Do not change the state. Inline: redo the list once yourself, then ask. 4. **Decide.** With open findings, read **Decide** in [findings.md](findings.md) and follow it (it also says what to ask the user); with none, go to step 5. 5. **Act.** - Fixes chosen: `specone state set <ID> implementing --by specone --note - --json` (stdin: review fixes <ids>) (from `reviewing` in the full lane, from `verifying` in the quick lane; the CLI counts it as rework). Hand the finding ids to the implement step\\'s \"Fix mode\", which alone holds the test and move rules for fixes. After fix mode moves the spec back, run this step again from step 1: the scope then starts at the last review. - No fix chosen and no open blocker, also with no findings: full lane `specone state set <ID> verifying --by specone --note \"review clean\" --json`; quick lane, the spec is already in `verifying`, so no move. A refusal with `open_blockers` goes back to step 4. - Never use `--force` in this skill.'\n\n----------------------------------------------------------------------\nRan 23 tests in 2.096s\n\nFAILED (failures=1)\nFAILED: 4 of 123 modules failed (123 modules, 3727 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "833c7d31236878b2217007ffed5a2575cf15620e",
+      "dirty": false,
+      "duration_s": 302.542,
+      "started_at": "2026-12-21T01:06:26Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 123 modules, 3727 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7d908767785ad145d30ddafa988748f3533da19f",
+      "dirty": true,
+      "duration_s": 568.985,
+      "started_at": "2026-12-21T01:12:49Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_context_trim (exit 1) ====\n......................F...\n======================================================================\nFAIL: test_CONTEXT_TRIM_AC02_conftest_names_count_without_test_file (tests.test_context_trim.TaskFixturesTest.test_CONTEXT_TRIM_AC02_conftest_names_count_without_test_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_context_trim.py\", line 356, in test_CONTEXT_TRIM_AC02_conftest_names_count_without_test_file\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        paths & FIXTURES,\n        ^^^^^^^^^^^^^^^^^\n    ...<4 lines>...\n        },\n        ^^\n    )\n    ^\nAssertionError: Items in the second set but not the first:\n'tests/data/only_conftest.csv'\n'tests/data/helper_named.txt'\n\n----------------------------------------------------------------------\nRan 26 tests in 16.209s\n\nFAILED (failures=1)\nFAILED: 1 of 123 modules failed (123 modules, 3728 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a8a7cfec12cc2b4521aec159229ae6e1f8d8019d",
+      "dirty": false,
+      "duration_s": 437.955,
+      "started_at": "2026-12-21T01:23:03Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 123 modules, 3728 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": null,
+      "timed_out": true,
+      "matched": false,
+      "commit": "adb29c7b335986bc3d74efc7761509978abeac7c",
+      "dirty": false,
+      "duration_s": 901.063,
+      "started_at": "2026-12-21T01:31:05Z",
+      "output_tail": "",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "adb29c7b335986bc3d74efc7761509978abeac7c",
+      "dirty": false,
+      "duration_s": 765.57,
+      "started_at": "2026-12-21T09:10:17Z",
+      "output_tail": " task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/docs-gaps/spec.md:64: warning untested_ac: DOCS-GAPS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC01.\nspecs/features/docs-gaps/spec.md:94: warning untested_ac: DOCS-GAPS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC02.\nspecs/features/docs-gaps/spec.md:122: warning untested_ac: DOCS-GAPS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC03.\nspecs/features/docs-gaps/spec.md:131: warning untested_ac: DOCS-GAPS-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC04.\nspecs/features/guard-gaps/spec.md:65: warning untested_ac: GUARD-GAPS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC01.\nspecs/features/guard-gaps/spec.md:84: warning untested_ac: GUARD-GAPS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC02.\nspecs/features/guard-gaps/spec.md:97: warning untested_ac: GUARD-GAPS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC03.\nspecs/features/human-commands/spec.md:60: warning untested_ac: HUMAN-COMMANDS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains HUMAN-COMMANDS-AC01.\nspecs/features/human-commands/spec.md:77: warning untested_ac: HUMAN-COMMANDS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains HUMAN-COMMANDS-AC02.\nspecs/features/human-commands/spec.md:90: warning untested_ac: HUMAN-COMMANDS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains HUMAN-COMMANDS-AC03.\nspecs/features/review-harden/spec.md:79: warning untested_ac: REVIEW-HARDEN-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC01.\nspecs/features/review-harden/spec.md:87: warning untested_ac: REVIEW-HARDEN-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC02.\nspecs/features/review-harden/spec.md:113: warning untested_ac: REVIEW-HARDEN-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC03.\nspecs/features/review-harden/spec.md:126: warning untested_ac: REVIEW-HARDEN-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC04.\nspecs/features/review-harden/spec.md:144: warning untested_ac: REVIEW-HARDEN-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC05.\nspecs/features/review-harden/spec.md:156: warning untested_ac: REVIEW-HARDEN-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC06.\nspecs/features/review-harden/spec.md:171: warning untested_ac: REVIEW-HARDEN-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC07.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 24 warning(s) in 133 spec(s)\nmake: *** [check] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ea7cc1852afaee3af38ccdc181d36bfa631ec40e",
+      "dirty": false,
+      "duration_s": 249.97,
+      "started_at": "2026-12-21T09:43:41Z",
+      "output_tail": "); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/docs-gaps/spec.md:64: warning untested_ac: DOCS-GAPS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC01.\nspecs/features/docs-gaps/spec.md:94: warning untested_ac: DOCS-GAPS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC02.\nspecs/features/docs-gaps/spec.md:122: warning untested_ac: DOCS-GAPS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC03.\nspecs/features/docs-gaps/spec.md:131: warning untested_ac: DOCS-GAPS-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC04.\nspecs/features/guard-gaps/spec.md:65: warning untested_ac: GUARD-GAPS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC01.\nspecs/features/guard-gaps/spec.md:84: warning untested_ac: GUARD-GAPS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC02.\nspecs/features/guard-gaps/spec.md:97: warning untested_ac: GUARD-GAPS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC03.\nspecs/features/human-commands/spec.md:60: warning untested_ac: HUMAN-COMMANDS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains HUMAN-COMMANDS-AC01.\nspecs/features/human-commands/spec.md:77: warning untested_ac: HUMAN-COMMANDS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains HUMAN-COMMANDS-AC02.\nspecs/features/human-commands/spec.md:90: warning untested_ac: HUMAN-COMMANDS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains HUMAN-COMMANDS-AC03.\nspecs/features/review-harden/spec.md:79: warning untested_ac: REVIEW-HARDEN-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC01.\nspecs/features/review-harden/spec.md:87: warning untested_ac: REVIEW-HARDEN-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC02.\nspecs/features/review-harden/spec.md:113: warning untested_ac: REVIEW-HARDEN-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC03.\nspecs/features/review-harden/spec.md:126: warning untested_ac: REVIEW-HARDEN-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC04.\nspecs/features/review-harden/spec.md:144: warning untested_ac: REVIEW-HARDEN-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC05.\nspecs/features/review-harden/spec.md:156: warning untested_ac: REVIEW-HARDEN-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC06.\nspecs/features/review-harden/spec.md:171: warning untested_ac: REVIEW-HARDEN-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC07.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 24 warning(s) in 133 spec(s)\n",
+      "move_index": 7,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -54,6 +167,63 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-21T00:39:38Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-21T00:39:42Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-21T01:30:34Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-21T01:30:57Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-21T09:48:52Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "2c79480196a8a67d4f2883dc23cb003f12f8a61f",
+    "at": "2026-12-21T01:30:56Z"
+  },
+  "knowledge": {
+    "at": "2026-12-21T09:48:34Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "CLI flag and filter added inside the existing context module; the rules live in docs/cli-json.md and the context schemas, so no knowledge entry is new.",
+    "move_index": 7
+  }
 }

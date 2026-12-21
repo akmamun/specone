@@ -190,6 +190,35 @@ class RoleBundleTest(RoleCase):
                 self.assertEqual(code, 2, f"--role {role!r} should be a usage error")
 
 
+def trimmed(full: dict[str, Any], role: str) -> dict[str, Any]:
+    """Applies the role cuts of CONTEXT-TRIM-AC03 (D0056) to a payload without `--role`.
+
+    Args:
+        full: The payload without `--role`.
+        role: The role.
+
+    Returns:
+        A copy without `state.last_run.output_tail` (all roles but implement),
+        without trace line numbers (plan) and, with `--task`, with only that
+        task in `design.tasks`.
+    """
+    out = dict(full)
+    last = full["state"]["last_run"]
+    if role != "implement" and last is not None:
+        out["state"] = {
+            **full["state"],
+            "last_run": {k: v for k, v in last.items() if k != "output_tail"},
+        }
+    if role == "plan":
+        out["trace"] = [
+            {**row, "tests": [{"file": t["file"]} for t in row["tests"]]} for row in full["trace"]
+        ]
+    if full["task"] is not None and full["design"] is not None:
+        tasks = [t for t in full["design"]["tasks"] if t["id"] == full["task"]["id"]]
+        out["design"] = {**full["design"], "tasks": tasks}
+    return out
+
+
 class OnlyKnowledgeChangesTest(RoleCase):
     """STEP-KNOWLEDGE-AC02: only the knowledge rows change."""
 
@@ -207,7 +236,7 @@ class OnlyKnowledgeChangesTest(RoleCase):
         self.assertEqual(list(payload), list(full))
         for key in full:
             if key not in self.CHANGED:
-                self.assertEqual(payload[key], full[key], key)
+                self.assertEqual(payload[key], trimmed(full, role)[key], key)
         kept = ROLE_FILES[role]
         task_paths = {str(r["path"]) for r in (full["task"] or {}).get("files", [])}
         expected_files = [
@@ -311,6 +340,7 @@ COPIES_DIR = CLI_DIR / "src" / "specone" / "templates" / "skills"
 CONTEXT_SPAN = re.compile(r"`(specone context[^`]*)`")
 ROLE_FLAG = re.compile(r"--role (\S+)")
 FULL_LANE_CALL = "`specone context <ID> --task <n> --role <role> --json`"
+BRIEF_CALL = "`specone context <ID> --brief --task <n> --role <role> --json`"  # CONTEXT-TRIM-AC04
 ROLE_SENTENCE = "`<role>` is `test` for a test task and `implement` for a code task"
 
 # STEP-KNOWLEDGE-AC04: the `--role` of each `specone context` command, in file
@@ -427,7 +457,7 @@ class SkillsAskForRoleTest(unittest.TestCase):
                 start = flat.find("5. **Tests**")
                 self.assertGreaterEqual(start, 0, "no step 5 Tests")
                 tests_step = flat[start:]
-                self.assertIn(f"Run {FULL_LANE_CALL}.", tests_step)
+                self.assertIn(f"Run {BRIEF_CALL}.", tests_step)
                 self.assertIn(f"It reads {FULL_LANE_CALL} itself.", tests_step)
                 self.assertIn(ROLE_SENTENCE, tests_step)
                 self.assertLess(tests_step.rindex(FULL_LANE_CALL), tests_step.index(ROLE_SENTENCE))

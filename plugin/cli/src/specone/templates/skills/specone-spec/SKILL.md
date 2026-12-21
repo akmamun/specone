@@ -170,9 +170,9 @@ only that. By `status`:
 
 ### After each step
 
-1. Run `specone context <ID> --json` again and take the new state from it,
-   never from memory. Take the next step from `step` in
-   `specone next <ID> --json`.
+1. Run `specone context <ID> --brief --json` and take the new state from
+   it, never from memory. Take the next step from its `step`, the same as
+   from `step` in `specone next <ID> --json`.
 2. Print exactly one line: `<step> done: state <new state>, next: <next step>`
    (`next: none` when the build ends).
 3. When the host showed the tokens the step used (add up the step's

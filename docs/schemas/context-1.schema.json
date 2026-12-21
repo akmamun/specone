@@ -228,6 +228,7 @@
               "type": "string"
             },
             "output_tail": {
+              "description": "Left out for `--role plan`, `test` and `review` (CONTEXT-TRIM-AC03).",
               "type": "string"
             },
             "command_sha256": {
@@ -253,7 +254,6 @@
             "dirty",
             "duration_s",
             "started_at",
-            "output_tail",
             "move_index"
           ],
           "additionalProperties": false
@@ -306,13 +306,13 @@
                   "type": "string"
                 },
                 "line": {
+                  "description": "Left out for `--role plan` (CONTEXT-TRIM-AC03).",
                   "type": "integer",
                   "minimum": 1
                 }
               },
               "required": [
-                "file",
-                "line"
+                "file"
               ],
               "additionalProperties": false
             }
