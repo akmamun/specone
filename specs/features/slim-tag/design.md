@@ -24,6 +24,9 @@ Rejected: putting the logic in `scripts/dist.py` (spec constraint: no change); m
 | docs/contract.md | pinned ref and what the slim tag holds | SLIM-TAG-AC02 |
 | docs/troubleshooting.md | pinned ref | SLIM-TAG-AC02 |
 | CONTRIBUTING.md | release section names the slim tag | SLIM-TAG-AC04 |
+| plugin/cli/tests/test_dist.py | INSTALL-ANY-TOOL-AC04 and RELEASE-GUARD-AC02 tests read the dist push in slim_tag.sh | SLIM-TAG-AC01 |
+| specs/features/install-any-tool/spec.md | History line | SLIM-TAG-AC01 |
+| specs/features/release-guard/spec.md | History line | SLIM-TAG-AC01 |
 | plugin/cli/tests/test_slim_tag.py | New: AC tests | SLIM-TAG-AC01, SLIM-TAG-AC02, SLIM-TAG-AC03, SLIM-TAG-AC04 |
 
 ## Stack check

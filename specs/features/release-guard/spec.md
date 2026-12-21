@@ -112,3 +112,4 @@ and run `make mass` before anything is built or published.
 - 2026-12-08: Done (full lane); change note changes/2026-12-08-release-guard.md.
 - 2026-12-17: Proposed parallel release checks with publication gated on both results.
 - 2026-12-18: Done (full lane); change note changes/2026-12-18-release-guard.md.
+- 2026-12-21: RELEASE-GUARD-AC02's test reads the `dist` push in `scripts/slim_tag.sh` (SLIM-TAG-AC01, owner approval of SLIM-TAG): the workflow pushes `dist` and the `dist-vX.Y.Z` tag in one atomic push after `make dist` and before the GitHub Release. AC text unchanged.

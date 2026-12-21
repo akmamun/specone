@@ -973,7 +973,8 @@ class ReleaseWorkflowTest(unittest.TestCase):
             "make check BIN=",
             "scripts/dist.py notes",
             "make dist",
-            "push origin dist",
+            # The dist push runs in scripts/slim_tag.sh since SLIM-TAG-AC01.
+            'scripts/slim_tag.sh "$TAG"',
             "gh release create",
             "--notes-file",
             "--verify-tag",
@@ -1182,7 +1183,8 @@ class ReleaseGuardTest(DistTestCase):
         self.assertIn("needs: [check, mass]", publish)
         self.assertIn("contents: write", publish)
         self.assertIn("fetch-depth: 0", publish)
-        steps = ("make dist PY=python", "push origin dist", "gh release create")
+        # The dist push runs in scripts/slim_tag.sh since SLIM-TAG-AC01.
+        steps = ("make dist PY=python", 'scripts/slim_tag.sh "$TAG"', "gh release create")
         order = [publish.index(command) for command in steps]
         self.assertEqual(order, sorted(order))
 
