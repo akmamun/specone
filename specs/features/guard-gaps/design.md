@@ -44,10 +44,10 @@ None.
 
 ### 1. Failing tests (plugin/cli/tests/test_guard_gaps.py)
 
-- [ ] 1.1 Write failing tests for AC01: the `eval`/`eval --root`/`stdbuf`/`flock`/`uv --directory x run` examples are refused; help forms, `git -C ../specone push --force`, `rm -rf build/specone --force` and `echo specone --force` are allowed; every FIX-BATCH-FOUR-AC07 example keeps its result; `_command_names()` equals `cli.command_names()` (covers: GUARD-GAPS-AC01; reuse: hook helpers (plugin/cli/tests/test_fix_batch_four.py:545))
-- [ ] 1.2 Write a failing timing test: a 64,000-char repeated `eval specone state ` command with `--force` at the end is refused in time (covers: GUARD-GAPS-AC01; reuse: timing test (plugin/cli/tests/test_fix_batch_four.py:545))
-- [ ] 1.3 Write failing tests for AC02: `-Imspecone approve A`, `-Im specone approve A`, `-Rmspecone state set A done --force`, `-IRm specone findings waive A F1 --reason -`, each with the same reason text as the plain form (covers: GUARD-GAPS-AC02; reuse: human_only_reason (plugin/cli/src/specone/guard.py:641))
-- [ ] 1.4 Write failing tests for AC03: both help copies have exactly the new description; the body still has the Codex all-commands text (covers: GUARD-GAPS-AC03; new pattern: front matter read with parse_frontmatter)
+- [x] 1.1 Write failing tests for AC01: the `eval`/`eval --root`/`stdbuf`/`flock`/`uv --directory x run` examples are refused; help forms, `git -C ../specone push --force`, `rm -rf build/specone --force` and `echo specone --force` are allowed; every FIX-BATCH-FOUR-AC07 example keeps its result; `_command_names()` equals `cli.command_names()` (covers: GUARD-GAPS-AC01; reuse: hook helpers (plugin/cli/tests/test_fix_batch_four.py:545))
+- [x] 1.2 Write a failing timing test: a 64,000-char repeated `eval specone state ` command with `--force` at the end is refused in time (covers: GUARD-GAPS-AC01; reuse: timing test (plugin/cli/tests/test_fix_batch_four.py:545))
+- [x] 1.3 Write failing tests for AC02: `-Imspecone approve A`, `-Im specone approve A`, `-Rmspecone state set A done --force`, `-IRm specone findings waive A F1 --reason -`, each with the same reason text as the plain form (covers: GUARD-GAPS-AC02; reuse: human_only_reason (plugin/cli/src/specone/guard.py:641))
+- [x] 1.4 Write failing tests for AC03: both help copies have exactly the new description; the body still has the Codex all-commands text (covers: GUARD-GAPS-AC03; new pattern: front matter read with parse_frontmatter)
 
 ### 2. Code
 
@@ -59,4 +59,4 @@ None.
 ### 3. Records and F6
 
 - [ ] 3.1 History lines (GUARD-GAPS, D0057) on FIX-BATCH-FOUR, HUMAN-ONLY and DESC-TRIM (covers: GUARD-GAPS-AC01, GUARD-GAPS-AC03; new pattern: docs only)
-- [ ] 3.2 Test only: the FIX-BATCH-FOUR-AC01 done test runs `state set DEMO done` from `self.other` with a fixture that meets the done guard (covers: GUARD-GAPS-AC01; reuse: the cancel test move (plugin/cli/tests/test_fix_batch_four.py:118))
+- [x] 3.2 Test only: the FIX-BATCH-FOUR-AC01 done test runs `state set DEMO done` from `self.other` with a fixture that meets the done guard (covers: GUARD-GAPS-AC01; reuse: the cancel test move (plugin/cli/tests/test_fix_batch_four.py:118))

@@ -43,8 +43,8 @@ from tests.test_map import FillProject, spec_file
 from tests.test_metrics import SPEC as METRICS_SPEC
 from tests.test_metrics import MetricsCase
 from tests.test_spec_pr_sync import REPO_PREFIX, REVIEWER, SPEC, RefusalCase
+from tests.test_workflow import AC1, AC2, WorkflowCase, path_to
 from tests.test_workflow import SPEC as FLOW_SPEC
-from tests.test_workflow import WorkflowCase, path_to
 
 
 def flat(text: str) -> str:
@@ -133,15 +133,51 @@ class ClaimMovesAC01Test(ClaimCase):
         self.assertNotIn("claim", row)
 
     def test_FIX_BATCH_FOUR_AC01_done_from_other_folder_finishes_claim(self) -> None:
-        # FIX-BATCH-FOUR-AC01: the finish at done uses the same claim call as cancelled;
-        # here through `Claims.record(..., finish=True)` from another worktree, as the
-        # `state set <ID> done` move calls it.
-        try:
-            from specone.claims import Claims
-            from specone.project import load_project
-        except ImportError:
-            self.fail("specone.claims is missing")
-        Claims(load_project(str(self.other))).record(FLOW_SPEC, "Bob", finish=True)
+        # FIX-BATCH-FOUR-AC01, GUARD-GAPS-AC01 (review F6): the real `state set DEMO done`
+        # move from another worktree, with a fixture that meets the done guard (no
+        # --force on the done move), finishes the claim.
+        command = f"{PY} -c pass"
+        (self.other / ".specone" / "config.toml").write_text(
+            f'[[apps]]\nname = "app"\npath = "."\ntest = {json.dumps(command)}\n',
+            encoding="utf-8",
+        )
+        (self.other / "tests").mkdir(exist_ok=True)
+        (self.other / "tests" / "test_demo.py").write_text(
+            f"# covers: {AC1}, {AC2}\n", encoding="utf-8"
+        )
+        commit_all(self.other, "app")
+        for target in ("planned", "implementing", "reviewing", "verifying"):  # setup only
+            code, data = self.cli(
+                self.other,
+                "state",
+                "set",
+                FLOW_SPEC,
+                target,
+                "--by",
+                "Bob",
+                "--note",
+                "setup",
+                "--force",
+            )
+            self.assertEqual(code, 0, data)
+        code, data = self.cli(
+            self.other, "testrun", FLOW_SPEC, "--phase", "verify", "--cmd", command
+        )
+        self.assertEqual(code, 0, data)
+        review = self.tmp() / "review.json"
+        review.write_text("[]", encoding="utf-8")
+        for lens in ("spec-compliance", "security"):  # the end review has two lenses
+            code, data = self.cli(
+                self.other, "findings", "add", FLOW_SPEC, "--lens", lens, "--input", str(review)
+            )
+            self.assertEqual(code, 0, data)
+        code, data = self.cli(
+            self.other, "knowledge", "record", FLOW_SPEC, "--nothing-new", "--reason", "x"
+        )
+        self.assertEqual(code, 0, data)
+        code, data = self.cli(self.other, "state", "set", FLOW_SPEC, "done", "--by", "Bob")
+        self.assertEqual(code, 0, data)
+        self.assertFalse(data["forced"], data)
         self.assertTrue(self.claim().get("finished"), self.claim())
         row = self.cli(self.root, "status")[1]["specs"][0]
         self.assertNotIn("claim", row)
