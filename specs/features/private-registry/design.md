@@ -1,0 +1,47 @@
+# Design: Keep private-registry packages out of OSV (PRIVATE-REGISTRY)
+
+## Host plan
+
+None.
+
+## Approach
+
+- `stack/locks.py`: `PUBLIC_HOSTS`, `url_host(url)` (host after `user@`, lower-cased, no port; None for a path or a value with no host) and `private_entries(name, text, public)`: the `(name, version)` keys of a lockfile's registry entries whose host is not public: npm v1 (`dependencies`, recursive) and v2/v3 (`packages`) `resolved`; yarn v1 `resolved` (a berry `name@npm:` resolution has no host, so it stays public); uv `source.registry` (a path is private); Poetry `legacy` source `url`; Pipfile `index` (else the first `_meta.sources` entry) `url`. An entry with no URL stays public.
+- `transitive_packages(..., private=frozenset())` threads the set to `_walk`, whose key reads a private key as None, so the walk neither lists nor passes it (the FIX-DEPS-INIT-AC02 path); `_pipfile_tree` skips it.
+- `audit.py`: `public_hosts(config)` checks `[audit] public_registries` (list of strings; no scheme, `/`, `:`, `@`, `*` or whitespace; lower-cased) and `go_private(environ)` parses `GOPRIVATE` (`path.Match` patterns on leading path elements; empty items ignored; a malformed one is an error). Both raise `SpeconeError` (exit 1, `specone.error/1`) before `detect` and any OSV call. `_private_keys(root, detection, public)` reads each app's lockfile (the one `_trees` uses) once; `_trees` passes the set to the walk; `collect(..., private=..., go_private=...)` lists a direct private dependency or a matching Go module as `"reason": "private registry"` with `"constraint": null`, and sends no query for it.
+- Docs: docs/security.md, the `[audit]` row in docs/guide.md, a troubleshooting section; CHANGELOG.
+
+Rejected: reading `.npmrc`/`pip.conf` (they can hold tokens); a sentinel version in `Dependency.resolved` (it would leak into `stack.md`).
+
+## Files to change
+
+| File | Change | ACs |
+|---|---|---|
+| plugin/cli/src/specone/stack/locks.py | `PUBLIC_HOSTS`, `url_host`, `private_entries`, `private` through the walks | PRIVATE-REGISTRY-AC01, PRIVATE-REGISTRY-AC02 |
+| plugin/cli/src/specone/audit.py | `public_hosts`, `go_private`, `_private_keys`, `collect` rows, `run` order | PRIVATE-REGISTRY-AC01, PRIVATE-REGISTRY-AC02, PRIVATE-REGISTRY-AC03, PRIVATE-REGISTRY-AC04 |
+| docs/security.md | what is and is not sent | PRIVATE-REGISTRY-AC05 |
+| docs/guide.md | `[audit] public_registries` row | PRIVATE-REGISTRY-AC05 |
+| docs/troubleshooting.md | every package shows `private registry` | PRIVATE-REGISTRY-AC05 |
+| CHANGELOG.md | 0.30.0 entry | PRIVATE-REGISTRY-AC05 |
+| plugin/cli/tests/test_private_registry.py | New: AC tests | PRIVATE-REGISTRY-AC01, PRIVATE-REGISTRY-AC02, PRIVATE-REGISTRY-AC03, PRIVATE-REGISTRY-AC04, PRIVATE-REGISTRY-AC05 |
+
+## Stack check
+
+| Library or API | Version in use | How it was verified |
+|---|---|---|
+| Python stdlib `urllib.parse`, `re`, `json`, `tomllib` | python >=3.11 | stack.md |
+
+## New dependencies
+
+None.
+
+## Tasks
+
+### 1. Failing tests (plugin/cli/tests/test_private_registry.py)
+
+- [ ] 1.1 Write failing tests for AC01 to AC05 through `specone audit --json` with a fake OSV (covers: PRIVATE-REGISTRY-AC01, PRIVATE-REGISTRY-AC02, PRIVATE-REGISTRY-AC03, PRIVATE-REGISTRY-AC04, PRIVATE-REGISTRY-AC05; reuse: audit test helpers (plugin/cli/tests/test_fix_deps_init.py:1))
+
+### 2. Code
+
+- [ ] 2.1 Lockfile hosts and the walk (covers: PRIVATE-REGISTRY-AC01, PRIVATE-REGISTRY-AC02; reuse: _walk (plugin/cli/src/specone/stack/locks.py:395))
+- [ ] 2.2 Audit config, GOPRIVATE, rows and docs (covers: PRIVATE-REGISTRY-AC03, PRIVATE-REGISTRY-AC04, PRIVATE-REGISTRY-AC05; reuse: collect (plugin/cli/src/specone/audit.py:465))
