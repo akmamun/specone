@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "OWNER-COMMANDS",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "Owner commands: which CLI they run, developer-review owner_command, multi-line waive reason.",
+      "step": null,
+      "at": "2026-12-21T20:03:02Z"
+    }
+  ],
+  "summary": null
+}
