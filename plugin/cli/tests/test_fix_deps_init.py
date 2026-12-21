@@ -669,8 +669,8 @@ FIRST_NO_TEST = (
 )
 
 
-class MultiAppAC06Test(Case):
-    """FIX-DEPS-INIT-AC06: `multi_app_tests` for a spec in progress naming two apps."""
+class MultiAppHelpers(Case):
+    """Project and validate helpers shared by the AC06 test classes."""
 
     def multi_project(self, specs: Mapping[str, tuple[str, str]], config: str = TWO_APPS) -> Path:
         """Writes specs (ID -> (extra front matter, state)) with their state files."""
@@ -696,6 +696,10 @@ class MultiAppAC06Test(Case):
             for issue in payload.get("issues", [])
             if issue.get("code") == "multi_app_tests" and issue.get("spec_id") == spec_id
         ]
+
+
+class MultiAppAC06Test(MultiAppHelpers):
+    """FIX-DEPS-INIT-AC06: `multi_app_tests` for a spec in progress naming two apps."""
 
     def test_FIX_DEPS_INIT_AC06_two_apps_without_spec_test_warn(self) -> None:
         # FIX-DEPS-INIT-AC06: the warning names the first app and the others.
@@ -1073,12 +1077,8 @@ class ReviewFixesTest(Case):
         self.assertEqual(namespace.get("TARGET"), target, "TARGET changed")
 
 
-class MultiAppReviewTest(Case):
+class MultiAppReviewTest(MultiAppHelpers):
     """Review findings F2 and F7 of FIX-DEPS-INIT (AC06)."""
-
-    multi_project = MultiAppAC06Test.multi_project
-    validate = MultiAppAC06Test.validate
-    warnings = MultiAppAC06Test.warnings
 
     def test_FIX_DEPS_INIT_AC06_first_configured_app_is_named(self) -> None:
         # FIX-DEPS-INIT-AC06 (F2): with `app: [missing, api]` the warning names
