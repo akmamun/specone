@@ -13,6 +13,11 @@ The detailed log of how 0.1.0 was built is in
 
 ### Added
 
+- Each release also tags the slim `dist` commit `dist-vX.Y.Z`; the docs pin
+  plugin installs to `#dist-vX.Y.Z`, so a pinned install holds only the
+  launcher, the plugin and the CLI (no tests, docs or dev files; about
+  1.4 MB instead of 4.6 MB). The tag is annotated, pushed with `dist` in one
+  atomic push, and never moved.
 - `specone context <ID> --brief --json` (`specone.context-brief/1`): state,
   lane, question, verify rounds, next step and plan totals; with `--task`
   also the task and its token estimate.
