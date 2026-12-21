@@ -346,6 +346,8 @@ def url_host(value: str) -> str | None:
 
     A local path (`../wheels`, `file:///x`) has no host.
     """
+    if "\\" in value:  # read as `/` by some clients: never trust the host
+        return None
     try:
         parts = urlsplit(value.strip())
         host = parts.hostname
@@ -388,7 +390,8 @@ def private_entries(name: str, text: str, public: frozenset[str]) -> frozenset[t
                 if isinstance(info, dict) and _private_url(info.get("resolved"), public):
                     key = _npm_registry_entry(path, info)
                     if key is not None:
-                        found.add(key)
+                        # The folder name too: an `npm:` alias is read by it.
+                        found |= {key, (path.rpartition("node_modules/")[2], key[1])}
         elif isinstance(data, dict):
             _npm_v1_private(data.get("dependencies"), public, found)
     elif name == "yarn.lock":
@@ -397,7 +400,8 @@ def private_entries(name: str, text: str, public: frozenset[str]) -> frozenset[t
             resolved = (entry.source or "").partition("#")[0]
             web = resolved.startswith(("http://", "https://"))  # berry: no host recorded
             if key is not None and web and _private_url(resolved, public):
-                found.add(key)
+                # Every name it is asked for by, so an `npm:` alias matches too.
+                found |= {key, *((_yarn_name(spec), key[1]) for spec in entry.specs)}
     elif name in ("uv.lock", "poetry.lock"):
         for item in _toml_packages(name, text):
             source = item.get("source")
@@ -416,20 +420,27 @@ def private_entries(name: str, text: str, public: frozenset[str]) -> frozenset[t
 
 
 def _npm_v1_private(deps: object, public: frozenset[str], found: set[tuple[str, str]]) -> None:
-    """Adds the private entries of an npm v1 `dependencies` tree, nested ones too."""
-    if not isinstance(deps, dict):
-        return
-    for package, info in deps.items():
-        if not isinstance(info, dict):
+    """Adds the private entries of an npm v1 `dependencies` tree, nested ones too.
+
+    Walks with a stack, not recursion, so a deep tree cannot make the scan
+    fail while the direct reader still sends the entries.
+    """
+    stack = [deps]
+    while stack:
+        level = stack.pop()
+        if not isinstance(level, dict):
             continue
-        version = info.get("version")
-        if (
-            isinstance(version, str)
-            and registry_value(version)
-            and _private_url(info.get("resolved"), public)
-        ):
-            found.add((package, version))
-        _npm_v1_private(info.get("dependencies"), public, found)
+        for package, info in level.items():
+            if not isinstance(info, dict):
+                continue
+            version = info.get("version")
+            if (
+                isinstance(version, str)
+                and registry_value(version)
+                and _private_url(info.get("resolved"), public)
+            ):
+                found.add((package, version))
+            stack.append(info.get("dependencies"))
 
 
 def _pipfile_private(text: str, public: frozenset[str]) -> set[tuple[str, str]]:
@@ -452,7 +463,9 @@ def _pipfile_private(text: str, public: frozenset[str]) -> set[tuple[str, str]]:
         url = urls.get(str(index)) if index is not None else first
         locked = info.get("version")
         version = registry_value(locked.lstrip("=")) if isinstance(locked, str) else None
-        if version and url is not None and _private_url(url, public):
+        # An index with no known URL is private, unless it is PyPI by name.
+        unknown = index is not None and not isinstance(url, str) and index != "pypi"
+        if version and (unknown or (url is not None and _private_url(url, public))):
             found.add((pep503(package), version))
     return found
 

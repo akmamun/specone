@@ -31,10 +31,11 @@ it on every pull request in CI.
   that match the `GOPRIVATE` environment variable are not sent either.
 - Limits: a `pnpm-lock.yaml`, a yarn berry lock, a `pdm.lock` and a
   `requirements.txt` do not record the registry, so their packages are
-  sent; so are dependencies with no lockfile. Only the `GOPRIVATE`
-  environment variable is read, not a value set with `go env -w`. The
-  dependencies of a private package are not checked unless your project
-  pulls them in another way. specone never reads `.npmrc`, `.yarnrc.yml`
+  sent; so are dependencies with no lockfile, and lockfile entries with
+  no `resolved` URL (npm's `omit-lockfile-registry-resolved` setting).
+  Only the `GOPRIVATE` environment variable is read, not a value set with
+  `go env -w`. The dependencies of a private package are not checked
+  unless your project pulls them in another way. specone never reads `.npmrc`, `.yarnrc.yml`
   or `pip.conf` (they can hold tokens).
 
 Each advisory has `upgrade_to`, the lowest version that fixes it (null when

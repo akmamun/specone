@@ -172,9 +172,7 @@ def public_hosts(config: Mapping[str, Any]) -> frozenset[str]:
         SpeconeError: When the value is not a list of plain host names.
     """
     table = config.get("audit")
-    if table is None:
-        return locks.PUBLIC_HOSTS
-    value = table.get("public_registries") if isinstance(table, dict) else table
+    value = table.get("public_registries") if isinstance(table, dict) else None
     if value is None:
         return locks.PUBLIC_HOSTS
     if not isinstance(value, list) or not all(
@@ -184,51 +182,67 @@ def public_hosts(config: Mapping[str, Any]) -> frozenset[str]:
     return locks.PUBLIC_HOSTS | {h.lower() for h in value}
 
 
+def _go_escape(pattern: str, index: int) -> tuple[str, int]:
+    """Reads one character of a `[...]` class, as Go's `getEsc` does.
+
+    Raises:
+        ValueError: For a class character that is `-` or `]`, a trailing
+            backslash, or a class that does not end.
+    """
+    if index >= len(pattern) or pattern[index] in "-]":
+        raise ValueError("bad character class")
+    if pattern[index] == "\\":
+        index += 1
+        if index >= len(pattern):
+            raise ValueError("trailing backslash")
+    if index + 1 >= len(pattern):
+        raise ValueError("open character class")
+    return pattern[index], index + 1
+
+
+def _go_class(pattern: str, index: int) -> tuple[str, int]:
+    """Turns the `[...]` class after `pattern[index - 1]` into a regular expression."""
+    negate = index < len(pattern) and pattern[index] == "^"
+    index += negate
+    ranges: list[tuple[str, str]] = []
+    while not (ranges and pattern[index] == "]"):
+        low, index = _go_escape(pattern, index)
+        high = low
+        if pattern[index] == "-":
+            high, index = _go_escape(pattern, index + 1)
+        ranges.append((low, high))
+    # A reversed range matches nothing in Go; it is not an error there.
+    body = "".join(f"{re.escape(lo)}-{re.escape(hi)}" for lo, hi in ranges if lo <= hi)
+    if negate:
+        return (f"[^{body}]" if body else "(?s:.)"), index + 1
+    return (f"[{body}]" if body else "(?!)"), index + 1
+
+
 def _go_pattern(pattern: str) -> re.Pattern[str]:
     """Turns one Go `path.Match` pattern into a regular expression.
 
     Raises:
-        ValueError: For a malformed pattern (an open `[`, an empty class or a
-            trailing backslash).
+        ValueError: For a pattern Go's `path.Match` calls malformed.
     """
     out: list[str] = []
     index = 0
     while index < len(pattern):
         char = pattern[index]
+        index += 1
         if char == "*":
             out.append("[^/]*")
         elif char == "?":
             out.append("[^/]")
+        elif char == "[":
+            regex, index = _go_class(pattern, index)
+            out.append(regex)
         elif char == "\\":
-            index += 1
             if index >= len(pattern):
                 raise ValueError("trailing backslash")
             out.append(re.escape(pattern[index]))
-        elif char == "[":
             index += 1
-            negate = index < len(pattern) and pattern[index] == "^"
-            index += negate
-            start, parts = index, ["^/" if negate else ""]
-            while True:
-                if index >= len(pattern):
-                    raise ValueError("open character class")
-                char = pattern[index]
-                if char == "]":
-                    if index == start:
-                        raise ValueError("empty character class")
-                    break
-                if char == "\\":
-                    index += 1
-                    if index >= len(pattern):
-                        raise ValueError("trailing backslash")
-                    parts.append(re.escape(pattern[index]))
-                else:
-                    parts.append("-" if char == "-" else re.escape(char))
-                index += 1
-            out.append("[" + "".join(parts) + "]")
         else:
             out.append(re.escape(char))
-        index += 1
     return re.compile("".join(out))
 
 
@@ -241,7 +255,8 @@ def go_private(environ: Mapping[str, str]) -> tuple[tuple[int, re.Pattern[str]],
         SpeconeError: When a pattern is malformed.
     """
     found: list[tuple[int, re.Pattern[str]]] = []
-    items = [item.strip() for item in environ.get("GOPRIVATE", "").split(",")]
+    # Go trims one trailing `/` from each item (`module.MatchPrefixPatterns`).
+    items = [item.strip().removesuffix("/") for item in environ.get("GOPRIVATE", "").split(",")]
     for number, item in enumerate(items, start=1):
         if not item:
             continue
@@ -263,46 +278,9 @@ def _go_matches(path: str, patterns: Sequence[tuple[int, re.Pattern[str]]]) -> b
     )
 
 
-def _lock_of(app: AppStack, ecosystem: str) -> str | None:
-    """The root-relative lockfile an app's direct versions came from, in `TREE_LOCKS`."""
-    locks_used = sorted(
-        {
-            d.resolved_from
-            for d in app.dependencies
-            if d.ecosystem == ecosystem
-            and d.resolved_from
-            and d.resolved_from.rsplit("/", 1)[-1] in TREE_LOCKS
-        }
-    )
-    return root_rel(app.path, locks_used[0]) if locks_used else None
-
-
-def private_keys(root: Path, detection: Detection, public: frozenset[str]) -> PrivateKeys:
-    """Gives each app's private `(name, version)` keys per ecosystem.
-
-    Spec: PRIVATE-REGISTRY-AC01, AC02. A lockfile that cannot be read gives
-    none; `_trees` then warns `lock_tree_unreadable` for it.
-    """
-    found: PrivateKeys = {}
-    for app in detection.apps:
-        for ecosystem in ("node", "python"):
-            lock = _lock_of(app, ecosystem)
-            if lock is None:
-                continue
-            try:
-                keys = locks.private_entries(
-                    lock.rsplit("/", 1)[-1], read_text(root / lock), public
-                )
-            except (ReadError, ValueError, TypeError, RecursionError):
-                continue
-            if keys:
-                found[(app.name, ecosystem)] = keys
-    return found
-
-
 def _trees(
-    root: Path, detection: Detection, private: PrivateKeys | None = None
-) -> tuple[Trees, list[dict[str, Any]]]:
+    root: Path, detection: Detection, public: frozenset[str] = locks.PUBLIC_HOSTS
+) -> tuple[Trees, list[dict[str, Any]], PrivateKeys]:
     """Reads the dependency tree of each app's lockfile in `TREE_LOCKS`.
 
     Spec: AUDIT-TRANSITIVE-AC01, AC02, AC04, AC05. The lockfile is the one the app's
@@ -314,37 +292,42 @@ def _trees(
     Args:
         root: The project root.
         detection: The stack detection result.
-        private: Private registry keys per app and ecosystem; never walked.
+        public: The public registry hosts (`public_hosts`).
 
     Returns:
-        The trees by app and ecosystem, and the `lock_tree_unreadable`
-        warnings in the `warnings` shape.
+        The trees by app and ecosystem, the `lock_tree_unreadable` warnings
+        in the `warnings` shape, and the private registry keys per app and
+        ecosystem (PRIVATE-REGISTRY-AC01, AC02), read from the same lockfile
+        and never walked through.
     """
     trees: Trees = {}
     warnings: list[dict[str, Any]] = []
+    private: PrivateKeys = {}
     for app in detection.apps:
         for ecosystem in ("node", "python"):
             deps = [d for d in app.dependencies if d.ecosystem == ecosystem]
-            locks = sorted(
+            lock_files = sorted(
                 {
                     d.resolved_from
                     for d in deps
                     if d.resolved_from and d.resolved_from.rsplit("/", 1)[-1] in TREE_LOCKS
                 }
             )
-            if not locks:
+            if not lock_files:
                 continue
-            lock = root_rel(app.path, locks[0])
+            lock = root_rel(app.path, lock_files[0])
             name = lock.rsplit("/", 1)[-1]
             try:
+                text = read_text(root / lock)
+                keys = private[(app.name, ecosystem)] = locks.private_entries(name, text, public)
                 tree = transitive_packages(
                     name,
-                    read_text(root / lock),
+                    text,
                     app_in_lock_folder(app.path, lock),
                     {d.name for d in deps},
                     resolved={d.name: d.resolved for d in deps if d.resolved},
                     extras=_requested_extras(root, app) if name == "pdm.lock" else None,
-                    private=(private or {}).get((app.name, ecosystem), frozenset()),
+                    private=keys,
                 )
             except (ReadError, ValueError, TypeError, RecursionError) as err:
                 reason = str(_masked(str(err).splitlines()[0] if str(err) else type(err).__name__))
@@ -360,7 +343,7 @@ def _trees(
                 continue
             if tree is not None:
                 trees[(app.name, ecosystem)] = (lock, tree)
-    return trees, warnings
+    return trees, warnings, private
 
 
 def _requested_extras(root: Path, app: AppStack) -> dict[str, set[str]]:
@@ -1539,12 +1522,11 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         errors += check_waivers(raw_waivers, len(items), None)
         if errors:
             return _error_result(errors)
-    public = public_hosts(project.config)  # checked before any read or OSV call
+    public = public_hosts(project.config)  # checked before detection and any OSV call
     go_patterns = go_private(os.environ)
     refs = apps_from_config(project.config) if project.has_config else None
     detection = detect(project.root, refs)
-    private = private_keys(project.root, detection, public)
-    trees, tree_warnings = _trees(project.root, detection, private)
+    trees, tree_warnings, private = _trees(project.root, detection, public)
     queries, not_checkable = collect(detection, trees, private, go_patterns)
     go_via, go_warnings = _go_parents(project.root, detection)
     marks = transitive_marks(detection, trees, go_via)
