@@ -46,7 +46,7 @@ from specone_review.event import Event
 from specone_review.findings import Finding, Severity
 from specone_review.fingerprint import short
 from specone_review.gitcmd import Git
-from specone_review.github import GitHubClient, GitHubError
+from specone_review.github import GRAPHQL_CALL, GitHubClient, GitHubError
 from specone_review.inputs import Inputs
 from specone_review.llm import LlmClient, LlmRequest
 from specone_review.mapping import ReviewMap, build_map
@@ -810,9 +810,11 @@ def _load(inputs: Inputs, event: Event, github: GitHubClient, ctx: StatusContext
     except GitHubError as err:
         if err.rate_limited or err.is_server_error:
             return _Loaded(Store({}, {}), None, False, ctx, notes, _stop(err), False)
-        if not err.is_forbidden or (trusted and err.call != _GRAPHQL_CALL):
+        graphql = err.call == GRAPHQL_CALL
+        if not err.is_forbidden or (trusted and not graphql):
             raise
-        notes = notes if READ_ONLY_NOTE in notes else [*notes, READ_ONLY_NOTE]
+        if graphql and READ_ONLY_NOTE not in notes:
+            notes = [*notes, READ_ONLY_NOTE]
         return _Loaded(Store({}, {}), None, False, ctx, notes, None, False, read_only=True)
     return _Loaded(store, parent, writable, ctx, notes + read_notes, bot_id=account[0])
 
@@ -1182,9 +1184,6 @@ def _ac_lines(
             for ac in specdoc.parse_acs(text):
                 titles.setdefault(ac.ac_id, ac.title)
     return lines, titles
-
-
-_GRAPHQL_CALL = "POST /graphql"
 
 
 def _stop(err: GitHubError) -> limits.Partial:

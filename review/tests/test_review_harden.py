@@ -64,6 +64,7 @@ from specone_review.workspace import materialize
 from tests.support.ac import ac_id
 from tests.support.fake_git import FakeGit
 from tests.support.fake_specone import FakeSpeconeRunner
+from tests.support.fork_case import Answer
 from tests.support.git_repo import GIT_EXE, make_repo
 from tests.support.replies import ac_reply, bug, bugs_reply, hunk_label
 from tests.support.spec_project import BASE_SHA, HEAD_SHA, FixtureSpec, commits, payloads
@@ -71,6 +72,7 @@ from tests.support.stub_llm import StubLlm
 from tests.support.workflow_text import run_blocks
 from tests.test_action_io import input_env, no_network_no_subprocess, read_outputs
 from tests.test_clients import API, REPO, HttpCase, http_error
+from tests.test_fork_publish import HttpCase as DownloadCase
 from tests.test_partial_runs import PartialRunCase, RunResult
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -306,6 +308,17 @@ class HttpServerErrorTest(HttpCase):
             self.client().get_ref("refs/x")
         self.assertTrue(caught.exception.rate_limited)
         self.assertEqual(len(api.requests), 7)
+
+
+class DownloadRetryTest(DownloadCase):
+    def test_REVIEW_HARDEN_AC02_artifact_download_server_error_retried(self) -> None:
+        location = "https://blob.example.test/artifact.zip"
+        fake = self.serve(
+            Answer(502, b"{}"), Answer(302, b"", {"Location": location}), Answer(200, b"zip")
+        )
+        self.assertEqual(self.client().download_artifact(900, 1000), b"zip")
+        self.assertEqual(len(fake.seen), 3)
+        self.assertEqual(self.sleeps, [2.0])
 
 
 # --- AC02: publishing re-reads before it resends --------------------------

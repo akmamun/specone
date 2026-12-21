@@ -28,6 +28,8 @@ MAX_RETRY_AFTER_S = 300.0
 """The longest wait before a retry, whatever `retry-after` says (PARTIAL-RUNS-AC02)."""
 SERVER_RETRY_WAITS_S = (2.0, 4.0, 8.0)
 """Waits before the retries of a server error or a call without a reply (REVIEW-HARDEN-AC02)."""
+GRAPHQL_CALL = "POST /graphql"
+"""`GitHubError.call` of every GraphQL query and mutation."""
 _RETRIED_METHODS = frozenset({"GET", "PUT", "PATCH"})
 """Methods whose server errors `HttpGitHub` retries by default; a POST opts in."""
 PER_PAGE = 100
@@ -359,9 +361,9 @@ class HttpGitHub:
             limited = any(e.get("type") == "RATE_LIMITED" for e in items)
             message = f"GitHub GraphQL: {errors}"
             if not limited and any(_refused(e) for e in items):
-                raise GitHubError(403, message, rate_limited=False, call="POST /graphql")
+                raise GitHubError(403, message, rate_limited=False, call=GRAPHQL_CALL)
             if not limited or attempt == RATE_LIMIT_RETRIES:
-                raise GitHubError(200, message, rate_limited=limited, call="POST /graphql")
+                raise GitHubError(200, message, rate_limited=limited, call=GRAPHQL_CALL)
             self._sleep(RATE_LIMIT_WAIT_S)
         raise AssertionError("unreachable")  # pragma: no cover
 
