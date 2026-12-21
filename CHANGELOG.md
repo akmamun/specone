@@ -53,6 +53,16 @@ The detailed log of how 0.1.0 was built is in
 
 ### Fixed
 
+- The human-only and `--force` guard reads words as bash makes them: brace
+  lists (`{--force,}`, `{a..a}pprove`, nested) and `$'...'` escapes are
+  expanded, and `specone.cmd`, `.exe`, `.bat`, `.py` and any letter case
+  count as the CLI. A specone command too complex to read (more than 256
+  words from brace lists, or an escape it cannot place) is refused; an
+  error while reading one refuses it too.
+- The init `[models]` comment and the guide say `light` runs the spec
+  review and the knowledge step; review/ARCHITECTURE.md matches the
+  v0.30.0 review Action; two skill sentences match the CLI (a cancelled
+  spec's next step, the second pass only for blockers and majors).
 - The `--force` guard refuses `specone <command> ... --force` behind any
   prefix (`eval`, `stdbuf`, `uv run` ...) and any number of global flags,
   reads python's joined flags before `-m` (`-Imspecone`, `-R`) and `$'...'`

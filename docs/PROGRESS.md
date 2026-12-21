@@ -103,7 +103,7 @@ only when you need the reason behind an old choice.
 
 ## v0.30.0 batch (2026-12-21, branch `feat/v030`, not yet pushed)
 
-- Eight specs, all `done` locally (SLIM-TAG added 2026-12-21 at the owner's request: pinned installs from the slim `dist-vX.Y.Z` tag) (decisions D0056, D0057): FIX-BATCH-FOUR
+- Nine specs, all `done` locally (SLIM-TAG added 2026-12-21 at the owner's request: pinned installs from the slim `dist-vX.Y.Z` tag; FIX-BATCH-FIVE added 2026-12-21 at the owner's request: the guard reads brace lists, `$'...'` escapes and Windows launcher names, plus the end review's docs and skill gaps; owner waived its F11 and F13, fixed but recorded after the fix) (decisions D0056, D0057): FIX-BATCH-FOUR
   (incl. the Windows CRLF summary-line fix), FIX-DEPS-INIT, GUARD-GAPS,
   HUMAN-COMMANDS, CONTEXT-TRIM, REVIEW-HARDEN, DOCS-GAPS. The last four were
   built in parallel git worktrees (`/Users/mamun/specone-wt/<id>`, owner
@@ -123,8 +123,9 @@ only when you need the reason behind an old choice.
   claims (AUDIT-MAJOR, AUDIT-TRANSITIVE, CI-FAST, CLI-KNOWLEDGE, DESC-TRIM).
 - PR #146 (`feat/v030`). Next: CI, merge queue, tag `v0.30.0` on the merge
   commit (the workflow then pushes `dist` and `dist-v0.30.0`), install
-  refresh, remove the worktrees. Owner to-do: extend the `release-tags`
-  ruleset to `dist-v*` (SLIM-TAG F6).
+  refresh, remove the worktrees. The `release-tags` ruleset covers
+  `dist-v*` (SLIM-TAG F6, done 2026-12-21). Checkpoint proposal:
+  docs/proposals/2026-12-21-v030-followups.md (items 1, 6, 7, 10-12 open).
 
 ## Next (owner decides at a checkpoint)
 
