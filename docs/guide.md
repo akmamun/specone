@@ -240,7 +240,7 @@ and `[agents]` `max_context_tokens` and `stall_hours`; the skills read the rest 
 | `[size]` `max_acs`, `max_apps`, `max_estimated_files` | 7, 1, 15 | Above these, specone suggests splitting the spec (a warning only) |
 | `[quick]` `allow_new_dependencies` | `false` | The agent keeps a change that needs a new package out of the quick lane |
 | `[reviewers]` `spec` | `"self"` | Who approves a spec: `self` or `developer` |
-| `[models]` `default` | `"inherit"` | Claude Code only: the model for the plan, tests, code and reviews (`inherit` uses your main model) |
+| `[models]` `default` | `"inherit"` | Claude Code only: not read by any step yet (`inherit` uses your main model) |
 | `[models]` `light` | `"sonnet"` | Claude Code only: the model for the simple jobs (`inherit` uses your main model) |
 | `specs_dir` | `"specs/features"` | Where spec folders live |
 | `ignore_apps` | none (not written) | Folders that are not apps, for example `["examples/demo"]`: `specone validate` does not warn `stack_new_app` for them, `specone next` does not suggest adding them and `specone stack detect --write` does not add them to `[[apps]]` |

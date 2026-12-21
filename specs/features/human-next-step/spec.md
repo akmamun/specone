@@ -60,3 +60,4 @@ command, and the agent should end every reply with it.
 
 - 2026-12-10: Created from pilot findings #2 to #4 (owner: "fix it").
 - 2026-12-10: Done (full lane); change note changes/2026-12-10-human-next-step.md.
+- 2026-12-21: Constraint "`specone next --json` and its schema do not change" narrowed to the schema by HUMAN-COMMANDS-AC03 (D0056 item 6): for a cancelled spec `command` is `/specone:spec <idea>` and `cli_command` is `specone new <NEW-ID> --title "<title>"` (both were null). AC text unchanged.

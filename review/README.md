@@ -124,7 +124,7 @@ Known prices (official pages, checked 2026-12-02): `claude-fable-5-2`,
 | `fail-on` | `blocker` | Fail the job at or above this severity, or `never` |
 | `sarif` | `true` | Upload SARIF to code scanning |
 | `correctness` | `false` | Also look for likely bugs (one extra LLM call per spec) |
-| `state-ref` | `refs/specone-review/state` | Git ref holding the findings store |
+| `state-ref` | `refs/specone-review/state` | Git ref holding the findings store (the state of at most 100 pull requests is kept; a pruned pull request is reviewed in full again) |
 | `budget-usd` | `1.00` | Most LLM spend per run (needs a known model price); with `llm-provider: openai` input tokens are estimated as bytes divided by 3, so a run may pass it by at most one call |
 | `max-input-tokens` | `200000` | Most input tokens per run; with `llm-provider: openai` input tokens are estimated as bytes divided by 3, so a run may pass it by at most one call |
 | `max-files` | `300` | Most changed files reviewed; more gives a partial review |

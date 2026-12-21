@@ -104,3 +104,4 @@ reuses the last result and calls no AI at all (decision 0004).
 - 2026-12-01: AC05: the reuse key also covers `llm-base-url`, the input added to ACTION-IO-AC02 by the decided provider answer (decision 0006).
 - 2026-12-02: Moved from the fspec-review repo into this repo as `review/` ([D0038](../../../docs/decisions/0038-review-is-free-and-in-specone.md)); front matter paths now start with `review/`; "decision 000N" here means [`docs/decisions/review/`](../../../docs/decisions/review/). ACs unchanged.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
+- 2026-12-21: Changed by REVIEW-HARDEN-AC06 (D0056 item 5): the store keeps the state of at most 100 pull requests; a pull request whose state was pruned is reviewed in full again (AC01), not incrementally or by reuse (AC02, AC04); accepted and waived findings stay settled. AC text unchanged.

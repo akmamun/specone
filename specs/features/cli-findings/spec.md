@@ -101,3 +101,4 @@ while a blocker finding is still open.
 - 2026-12-07: Changed by HARDENING (owner-approved): a rename or copy touching a secret file lists both paths in `secret_files` and diffs neither; `last_review` stores `ac_sha256`.
 - 2026-12-13: Amended by FIX-BATCH: an unknown `--lens` is a usage error
   (exit 2, `unknown_lens`), checked before any finding is read.
+- 2026-12-21: Changed by HUMAN-COMMANDS-AC01 (D0056 item 1): `--by` of `findings waive` and `findings accept` is optional; missing or blank, it is the trimmed `git config user.name`, and with no usable git name the command exits 2. The hints the CLI prints have no `--by`. AC text unchanged.
