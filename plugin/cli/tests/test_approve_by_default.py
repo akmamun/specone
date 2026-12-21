@@ -337,7 +337,8 @@ class CliOtherNameAC01Test(approve_tests.ApproveCase):
         self.assertEqual(payload["action"], "approve")
         # APPROVE-NO-ID-AC01: the only spec waiting needs no ID.
         self.assertEqual(payload["cli_command"], "specone approve")
-        self.assert_names_other_name(payload["reason"], bare=True)
+        # OWNER-COMMANDS-AC03: the next-step reason names no CLI approve command.
+        self.assertNotIn("specone approve", payload["reason"])
 
     def test_APPROVE_BY_DEFAULT_AC01_developer_review_step_names_by_for_another_name(
         self,
@@ -350,7 +351,8 @@ class CliOtherNameAC01Test(approve_tests.ApproveCase):
         self.assertEqual(payload["command"], "specone approve")
         # APPROVE-NO-ID-AC01: the only spec waiting needs no ID.
         self.assertEqual(payload["cli_command"], "specone approve")
-        self.assert_names_other_name(payload["reason"], bare=True)
+        # OWNER-COMMANDS-AC03: the next-step reason names no CLI approve command.
+        self.assertNotIn("specone approve", payload["reason"])
 
 
 if __name__ == "__main__":

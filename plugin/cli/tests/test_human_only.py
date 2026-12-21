@@ -95,7 +95,10 @@ class HookAC01Test(unittest.TestCase):
             with self.subTest(command=command):
                 refused, reason = denied(bash(command))
                 self.assertTrue(refused, command)
-                self.assertIn(f"! {command}", reason)
+                # OWNER-COMMANDS-AC04: the slash command (the command itself for
+                # `--force`), never `! <command>`.
+                self.assertTrue("/specone:" in reason or command in reason, reason)
+                self.assertNotIn(f"! {command}", reason)
                 self.assertIn("owner", reason)
                 names = ("approve", "findings waive", "findings accept", "--force")
                 self.assertTrue(any(f"`{name}`" in reason for name in names), reason)
@@ -111,7 +114,9 @@ class HookAC01Test(unittest.TestCase):
             with self.subTest(command=command):
                 refused, reason = denied(bash(command))
                 self.assertTrue(refused, command)
-                self.assertIn(f"! {command}", reason)
+                # OWNER-COMMANDS-AC04: the slash command, never `! <command>`.
+                self.assertIn("/specone:approve", reason)
+                self.assertNotIn(f"! {command}", reason)
                 self.assertIn("owner", reason)
                 self.assertIn("`approve`", reason)
 
@@ -586,7 +591,9 @@ class ApprovePrAC03Test(unittest.TestCase):
                 refused, reason = denied(bash(command))
                 self.assertTrue(refused, command)
                 self.assertIn("`approve`", reason)
-                self.assertIn(f"! {command}", reason)
+                # OWNER-COMMANDS-AC04: the slash command, never `! <command>`.
+                self.assertIn("/specone:approve", reason)
+                self.assertNotIn(f"! {command}", reason)
                 self.assertIn("owner", reason)
 
     def test_SPEC_PR_SYNC_AC03_raw_line_refused(self) -> None:

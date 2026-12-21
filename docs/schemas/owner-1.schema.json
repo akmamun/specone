@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.owner/1",
+  "description": "`specone owner approve|waive|accept --json` prints the payload of the command it runs, unchanged: specone.approve/1 or specone.findings/1 (OWNER-COMMANDS-AC01). No payload carries the schema name specone.owner/1.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "enum": [
+        "specone.approve/1",
+        "specone.findings/1"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "ok"
+  ]
+}

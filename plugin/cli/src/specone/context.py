@@ -15,7 +15,7 @@ from typing import Any, TypeGuard, cast
 
 from specone.adopt import PLANS_DIR, SPECIFY_DIR, generated_tool
 from specone.adopt import adopt as run_adopt
-from specone.approve import changed_acs, is_stale, only_waiting, open_questions, reapprove_hint
+from specone.approve import changed_acs, is_stale, only_waiting, open_questions
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.findings import open_blockers
 from specone.frontmatter import FrontMatterError, parse_frontmatter
@@ -38,7 +38,6 @@ from specone.state import (
     STATE_DIR,
     StateData,
     allowed_moves,
-    approve_hint,
     find_spec,
     load_state,
     locked,
@@ -764,6 +763,7 @@ def _step(
     command: str | None,
     cli: str | None = None,
     step: str | None = None,
+    owner: str | None = None,
 ) -> dict[str, Any]:
     """Builds one `specone.next/1` payload.
 
@@ -775,6 +775,7 @@ def _step(
         cli: The plain CLI command for the same step, for any AI tool or a
             terminal; defaults to `command` when that is already a CLI command.
         step: The build step `/specone:spec <ID>` starts with (CLI-CONTEXT-AC06), or None.
+        owner: The owner's slash command for an owner step (OWNER-COMMANDS-AC03), or None.
 
     Returns:
         The payload fields.
@@ -788,6 +789,7 @@ def _step(
         "command": command,
         "cli_command": cli,
         "step": step,
+        "owner_command": owner,
     }
 
 
@@ -897,15 +899,18 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
                 f"open review blockers: {', '.join(blockers)}",
                 build,
                 f"specone findings waive {spec_id} {blockers[0]} --reason <text>",
+                owner=f"/specone:waive {spec_id} {blockers[0]} <reason>",
             )
     if current not in ("spec_review", "draft", "cancelled") and is_stale(spec, state):
         changed = ", ".join(changed_acs(spec, state)) or "the ACs"
         if current == "done":
             # CLI-STATE-AC02: done allows only draft, which the stale guard refuses.
+            # OWNER-COMMANDS-AC03: the reason names no CLI approve command.
             return _step(
                 spec_id,
                 "re-approve",
-                f"{changed} changed after approval; {reapprove_hint(spec_id, state)}",
+                f"{changed} changed after approval; a done spec reopens through draft, "
+                "then spec review and approval",
                 f"specone state set {spec_id} draft --by <name>",
             )
         return _step(
@@ -917,21 +922,24 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
     if current == "spec_review":
         bare = only_waiting(project, spec_id)  # APPROVE-NO-ID-AC01: no ID when it is alone
         approve = "specone approve" if bare else approve
+        # OWNER-COMMANDS-AC03: the owner's slash command; the reason names no CLI command.
+        owner = "/specone:approve" if bare else f"/specone:approve {spec_id}"
         if (spec.path.parent / "review-request.md").exists():
             return _step(
                 spec_id,
                 "developer review",
-                "the spec waits for a developer to review and approve it with "
-                + approve_hint(spec_id, bare=bare),
+                "the spec waits for a developer to review and approve it",
                 approve,
+                owner=owner,
             )
         # The spec review and open questions come before approval.
         return _step(
             spec_id,
             "approve",
-            "the spec waits for review and approval with " + approve_hint(spec_id, bare=bare),
+            "the spec waits for review and approval",
             spec_command,
             approve,
+            owner=owner,
         )
     if current == "draft":
         return _step(spec_id, "review spec", "the spec is a draft", spec_command, to_review)
