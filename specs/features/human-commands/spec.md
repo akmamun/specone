@@ -109,8 +109,8 @@ spec also gives no next step. D0056 items 1 and 6.
 - A blank `--by` no longer fails when a git name exists, as in `specone
   approve`. The hook still refuses `findings waive` and `findings accept`
   run by an agent, with or without `--by` (HUMAN-ONLY-AC01).
-- The agent rule "Write that path out in full in every command" for the
-  commands it runs itself stays.
+- The agent rule to write that path out in full in the commands it runs
+  itself stays (worded by HUMAN-NEXT-STEP-AC04).
 - This spec amends HUMAN-ONLY-AC05 (D0056 item 1): the shown waive command
   has no `--by` and uses the launcher, not the full CLI path. HUMAN-ONLY
   gets a History line.
@@ -135,3 +135,4 @@ spec also gives no next step. D0056 items 1 and 6.
 
 - 2026-12-20: Draft.
 - 2026-12-21: Done (full lane); change note changes/2026-12-21-human-commands.md.
+- 2026-12-22: Constraint wording follows the new "Find the CLI" sentence (HUMAN-NEXT-STEP-AC04); meaning unchanged.

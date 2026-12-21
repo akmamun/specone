@@ -24,7 +24,7 @@ replaced), else `.specone/bin/specone`. Below, `specone` means that path.
 Always pass `--json` and read the JSON. Never re-check by hand what the CLI
 checks.
 Write that path out in full in commands you run, never in a variable; show
-the user the `cli_command` from `specone next` instead.
+the user the `cli_command` from `specone next`, not this path.
 
 Check the two paths before running anything: if neither exists, run no
 command and go straight to step 2 (**Not set up**).

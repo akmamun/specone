@@ -22,7 +22,7 @@ replaced), else `.specone/bin/specone`. Below, `specone` means that path.
 Always pass `--json` and read the JSON. Never re-check by hand what the CLI
 checks.
 Write that path out in full in commands you run, never in a variable; show
-the user the `cli_command` from `specone next` instead.
+the user the `cli_command` from `specone next`, not this path.
 
 First run `specone --version`. If it fails because Python is missing or older
 than 3.11, write nothing, show its message and

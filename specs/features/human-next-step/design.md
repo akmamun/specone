@@ -14,7 +14,7 @@ copies are regenerated with `make skills` so they stay identical. One test
 file reads the text in all twelve copies. Rejected: a new CLI flag (the
 payload is a stable contract).
 
-Fix (AC04): the shared "Find the CLI" line "Write that path out in full in every command" now says "in every command you run yourself" and, in the next sentence, that a command shown to the user is the `cli_command` from `specone next`, never this path; in all eleven skills, copies regenerated.
+Fix (AC04): the shared "Find the CLI" line becomes one sentence: "Write that path out in full in commands you run, never in a variable; show the user the `cli_command` from `specone next`, not this path." It stays short for the SKILL-TRIM budget and names no `specone approve` (SKILL-SECURE-AC01). All eleven skills, copies regenerated.
 
 Risks: the section must not clash with the shared "Find the CLI" block
 (PLUGIN-BASE); it is a separate section, so the block is unchanged.
@@ -43,5 +43,5 @@ None.
 ## Tasks
 
 - [x] 1.1 Write failing tests, then the `next_text` change and the skill section with regenerated copies (covers: HUMAN-NEXT-STEP-AC01, HUMAN-NEXT-STEP-AC02, HUMAN-NEXT-STEP-AC03; reuse: `GROUPS` (plugin/cli/src/specone/context.py:833))
-- [x] 2.1 Test: AC04 sentence in all 22 skill copies (covers: HUMAN-NEXT-STEP-AC04; reuse: `skill_texts` (plugin/cli/tests/test_human_next_step.py:17))
+- [x] 2.1 Test: AC04 sentence in all 22 skill copies (covers: HUMAN-NEXT-STEP-AC04; new pattern: loops over all eleven skills, `skill_texts` covers only the six user skills)
 - [x] 2.2 Change the "Find the CLI" line in the 11 skills, regenerate the copies (covers: HUMAN-NEXT-STEP-AC04; new pattern: none, one sentence)

@@ -16,7 +16,7 @@ PLUGIN_SKILLS = REPO / "plugin" / "skills"
 # HUMAN-NEXT-STEP-AC04: the "Find the CLI" sentence, read with spaces normalized.
 OWN_PATH_ONLY = (
     "Write that path out in full in commands you run, never in a variable; show"
-    " the user the `cli_command` from `specone next` instead."
+    " the user the `cli_command` from `specone next`, not this path."
 )
 
 

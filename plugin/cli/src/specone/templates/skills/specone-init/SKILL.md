@@ -27,7 +27,7 @@ replaced), else `.specone/bin/specone`. Below, `specone` means that path.
 Always pass `--json` and read the JSON. Never re-check by hand what the CLI
 checks.
 Write that path out in full in commands you run, never in a variable; show
-the user the `cli_command` from `specone next` instead.
+the user the `cli_command` from `specone next`, not this path.
 
 If neither exists (specone added as a git submodule, not set up yet), use
 `<submodule>/specone`, for example `tools/specone/specone`.
