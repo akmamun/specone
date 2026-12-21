@@ -534,6 +534,52 @@ class ReviewFixesTest(PrivateCase):
         self.assertFalse({"billing", "@acme/billing"} & names, "aliased private package sent")
         self.assertEqual(set(self.private_rows(payload)), {"billing"}, "private rows")
 
+    def test_PRIVATE_REGISTRY_AC01_alias_hides_no_public_twin(self) -> None:
+        package = json.dumps(
+            {"name": "web", "dependencies": {"lodash": "npm:@acme/lodash@4.17.21", "other": "^1"}}
+        )
+        lock = json.dumps(
+            {
+                "name": "web",
+                "lockfileVersion": 3,
+                "packages": {
+                    "": {"name": "web", "dependencies": json.loads(package)["dependencies"]},
+                    "node_modules/lodash": {
+                        "name": "@acme/lodash",
+                        "version": "4.17.21",
+                        "resolved": f"https://{PRIVATE_HOST}/@acme/lodash/-/lodash-4.17.21.tgz",
+                    },
+                    "node_modules/other": {
+                        "version": "1.0.0",
+                        "resolved": "https://registry.npmjs.org/other/-/other-1.0.0.tgz",
+                        "dependencies": {"lodash": "4.17.21"},
+                    },
+                    "node_modules/other/node_modules/lodash": {
+                        "version": "4.17.21",
+                        "resolved": "https://registry.npmjs.org/lodash/-/lodash-4.17.21.tgz",
+                    },
+                },
+            }
+        )
+        pairs, payload = self.names_sent(
+            {"web/package.json": package, "web/package-lock.json": lock}
+        )
+        self.assertTrue(("lodash", "4.17.21") in pairs, "public twin of an alias not sent")
+        self.assertFalse("@acme/lodash" in {n for n, _v in pairs}, "private package sent")
+        self.assertEqual(set(self.private_rows(payload)), {"lodash"}, "private rows")
+
+    def test_PRIVATE_REGISTRY_AC01_yarn_alias_not_sent(self) -> None:
+        yarn = (
+            "# yarn lockfile v1\n\n\n"
+            '"billing@npm:@acme/billing@^1.0.0":\n'
+            '  version "1.0.0"\n'
+            f'  resolved "{BILLING_URL}#bbbb"\n'
+        )
+        pairs, _payload = self.names_sent(
+            {"web/package.json": ALIAS_PACKAGE, "web/yarn.lock": yarn}
+        )
+        self.assertFalse({"billing", "@acme/billing"} & {n for n, _v in pairs}, "alias sent")
+
     def test_PRIVATE_REGISTRY_AC01_each_version_judged_alone(self) -> None:
         pairs, payload = self.names_sent(
             {"web/package.json": MIXED_PACKAGE, "web/package-lock.json": MIXED_LOCK}

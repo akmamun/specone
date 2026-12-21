@@ -137,10 +137,28 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-21T14:19:52Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-21T14:22:40Z",
+      "by": "specone",
+      "note": "review fixes F14-F17",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "904665d2b03a6d84e81b95f8516720790c6d6563",
-    "at": "2026-12-21T14:08:21Z"
+    "commit": "f3a2058085a99c14be53efdad11d642cb4faaeda",
+    "at": "2026-12-21T14:21:45Z"
   }
 }
