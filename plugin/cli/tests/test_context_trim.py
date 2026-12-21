@@ -250,7 +250,8 @@ def fixture_design() -> str:
         f"| `tests/rows/row.yaml` | New | {AC1} |\n\n"
         "## Tasks\n\n"
         f"- [ ] 1.1 Write tests reading `blobs/` (covers: {AC1})\n"
-        f"- [ ] 1.2 Change the app (covers: {AC2})\n\n"
+        f"- [ ] 1.2 Change the app (covers: {AC2})\n"
+        f"- [ ] 1.3 Read `unused.txt` in the app (covers: {AC2})\n\n"
         "## Risks\n\n- None.\n"
     )
 
@@ -346,6 +347,20 @@ class TaskFixturesTest(ContextCase):
         self.assertTrue(paths >= ALWAYS)
         self.assertIn("src/app.py", paths)
         self.assertEqual(payload["estimated_tokens"], sum(r["tokens"] for r in payload["files"]))
+
+    def test_CONTEXT_TRIM_AC02_conftest_names_count_without_test_file(self) -> None:
+        # CONTEXT-TRIM-AC02 (review F1): a task with no test file whose task line
+        # names a fixture also gets the fixtures a listed conftest.py names.
+        root = self.project()
+        _payload, paths = self.task_files(root, "1.3")
+        self.assertEqual(
+            paths & FIXTURES,
+            {
+                "tests/data/unused.txt",
+                "tests/data/only_conftest.csv",
+                "tests/data/helper_named.txt",
+            },
+        )
 
     def test_CONTEXT_TRIM_AC02_relative_path_names_a_fixture(self) -> None:
         root = self.project()
