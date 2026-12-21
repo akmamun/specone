@@ -509,8 +509,8 @@ class SkillsAC05Test(unittest.TestCase):
             with self.subTest(path=str(path)):
                 text = self.text(path)
                 self.assertIn(
-                    '`! specone findings waive <ID> <id> --by "<git user.name>" '
-                    '--reason "<their reason>"`',
+                    # HUMAN-COMMANDS-AC01 amends AC05: no `--by` (the name is from git).
+                    '`! specone findings waive <ID> <id> --reason "<their reason>"`',
                     text,
                 )
                 self.assertIn("without `! `", text)
