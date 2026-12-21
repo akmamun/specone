@@ -238,9 +238,9 @@ Only for a command handoff, end every reply with exactly one `Next:` line
 as the last line: `Next: <text>`, the step `specone next` gives,
 using exactly what the user types: show its `command` (the skill
 `/specone:<name>`, one `$` prefix in Codex) or, only for a human-only step,
-the exact `cli_command` from `specone next`, prefixed with `!` in Claude Code
-and bare elsewhere, never your own full CLI path. Show it whole, on one line, in a code span
-(`! ` (a space after `!`) in Claude Code). No condition word ("if", "first", "after")
+its `owner_command` in Claude Code (`command` for an open blocker) and
+elsewhere the exact `cli_command` from `specone next`, bare, never your own
+full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after")
 and nothing else on the line. Put prerequisites above that line.
 Ask for at most one command per reply, in that `Next:` line; ask for the next
 one in a later reply. Batched questions (D0023) stay allowed.

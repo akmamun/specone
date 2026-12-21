@@ -41,7 +41,8 @@ files and tasks that cover every AC).
   an open blocker. Whether a test really checks its AC is judged by the
   review step and by you, not by the CLI.
 - **Your decisions stay yours:** you run the approval yourself (the agent
-  shows the command; in Claude Code type it with `!` in front). In Claude
+  shows the command; in Claude Code it is `/specone:approve`, which only a
+  person can start). In Claude
   Code a hook stops agents from approving, waiving, accepting or forcing
   on their own ([details](docs/troubleshooting.md#is-a-human-only-command-or-written-only-by-the-specone-cli)).
 - **Secrets stay out:** agents never open `.env`, keys or credentials

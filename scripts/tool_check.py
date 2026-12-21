@@ -40,6 +40,7 @@ from typing import Any
 REPO = Path(__file__).resolve().parents[1]
 CLI_SRC = REPO / "plugin" / "cli" / "src"
 SKILLS = REPO / "plugin" / "skills"
+PORTABLE = "plugin/cli/src/specone/templates/skills"
 TEMPLATE = REPO / "plugin" / "templates" / "feature-spec.md"
 SPEC_ID = "TOOLCHECK"
 # Project skills folders each tool's docs name (read 2026-12-01; research note
@@ -181,7 +182,8 @@ def check_tool(tool: str, tmp: Path) -> dict[str, Any]:
         if found is None or found.group(1) != path.rsplit("/", 1)[-1]:
             problems.append(f"{path}/SKILL.md missing or its name is not the folder name")
     result["skills"] = len(items)
-    expected = len(list(SKILLS.glob("*/SKILL.md")))
+    # OWNER-COMMANDS-AC02: the owner's skills have no portable copy.
+    expected = len(list((REPO / PORTABLE).glob("specone-*/SKILL.md")))
     if len(items) != expected:
         problems.append(f"{len(items)} skills placed, {expected} expected")
     apps = init.get("apps") or [{}]

@@ -253,8 +253,10 @@ class SkillTest(unittest.TestCase):
 
     def test_APPROVE_NO_ID_AC06_skill_left_out_until_tested(self) -> None:
         # APPROVE-NO-ID-AC06: the interactive safety test was not run, so the
-        # /specone:approve skill and its hook are left out of this release.
-        self.assertFalse((self.REPO / "plugin/skills/approve").exists())
+        # hook-based /specone:approve skill is left out. OWNER-COMMANDS-AC02 adds
+        # a different skill: only a person starts it (`disable-model-invocation`).
+        skill = (self.REPO / "plugin/skills/approve/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("disable-model-invocation: true", skill)
         self.assertFalse((self.REPO / "plugin/hooks/skill-user-only.sh").exists())
         hooks = (self.REPO / "plugin/hooks/hooks.json").read_text(encoding="utf-8")
         self.assertNotIn("PreSkillShellCommand", hooks)

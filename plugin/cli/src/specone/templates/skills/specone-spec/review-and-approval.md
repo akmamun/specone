@@ -48,18 +48,18 @@ recorded as `--spec-finding`).
    unset (or has another value), ask one question: "Approve it yourself, or
    send it to a developer?" Suggested: yourself (on the same line).
    - Self: name the lane, show the AC list (ID and title), get an explicit
-     yes (Suggested: yes), then ask the owner to approve by running, at the
-     prompt, `! specone approve <ID>`: show the `cli_command` from `specone
-     next <ID> --json`; when it gives no approve command, build it with the
-     launcher `.specone/bin/specone` (the approver name comes from `git
-     config user.name`; add `--by "<name>"` only to approve under another
-     name). If this skill is
-     named `specone-spec`, show the command without `! `, to run in a
-     terminal. The approval is the owner's act: never run `specone approve`
+     yes (Suggested: yes), then ask the owner to approve: show the
+     `owner_command` from `specone next <ID> --json`, else `specone-approve
+     <ID>`. If this skill is named `specone-spec`, show instead its
+     `cli_command`, `specone approve <ID>`, to run in a terminal; when it
+     gives no approve command, build
+     it with the launcher `.specone/bin/specone` (the approver name comes
+     from `git config user.name`; add `--by "<name>"` only to approve under
+     another name). The approval is the owner's act: never run `specone approve`
      yourself (the plugin's hook refuses it). When the owner says it ran,
      run `specone state get <ID> --json`. Still not `approved`: say so,
-     show each `refusals[].message` the command printed (with `!` it is
-     in the chat; otherwise ask the owner to paste it), fix it with the
+     show each `refusals[].message` the command printed (with `specone-approve` it
+     is in the chat; otherwise ask the owner to paste it), fix it with the
      user, then
      show the command again and do not go on. Never pass `--force`, and never change the
      state another way. Once `approved`, go straight on with **Build**.

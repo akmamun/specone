@@ -199,7 +199,8 @@ class FreshAgentsC2Test(unittest.TestCase):
         # SKILL-BUILD-AC06: every agent and skill separates evidence, inference,
         # unknowns and command outcomes.
         paths = [*AGENTS.glob("*.md"), *SKILLS.glob("*/SKILL.md")]
-        for path in sorted(paths):
+        owner = ("approve", "waive", "accept")  # OWNER-COMMANDS-AC02: run one command
+        for path in sorted(p for p in paths if p.parent.name not in owner):
             with self.subTest(path=path.relative_to(REPO)):
                 body = normalize(path.read_text(encoding="utf-8"))
                 self.assertIn(normalize(EVIDENCE_RULE), body)

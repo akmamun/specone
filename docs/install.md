@@ -155,6 +155,11 @@ against the tool's own docs; a full run there is not recorded yet.
 
 When lost, ask for the skill `specone-help`.
 
+The owner's steps come as slash commands only with the Claude Code plugin:
+`/specone:approve`, `/specone:waive` and `/specone:accept`, which only a
+person can start. Everywhere else, run the CLI command the agent shows (such
+as `specone approve <ID>`) in a terminal.
+
 Good to know:
 
 - Running `init` again changes nothing that is already in place
