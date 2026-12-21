@@ -279,10 +279,13 @@ class EverydaySituationsTest(unittest.TestCase):
         )
         for name, words, needed in self.ENTRIES:
             with self.subTest(entry=name):
-                text = plain(everyday_entry(*words))
+                raw = everyday_entry(*words)
+                text = plain(raw)
                 self.assertTrue(text, f"entry {name} is missing")
                 for item in needed:
-                    self.assertIn(item, text, f"entry {name} lacks {item}")
+                    # plain() drops `*`, so a glob is looked up in the squashed raw text.
+                    where = squash(raw) if "*" in item else text
+                    self.assertIn(item, where, f"entry {name} lacks {item}")
 
     def test_DOCS_GAPS_AC02_remove_entry_covers_init_paths(self) -> None:
         entry = everyday_entry("remove")

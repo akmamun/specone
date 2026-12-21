@@ -140,7 +140,7 @@ Known prices (official pages, checked 2026-12-02): `claude-fable-5-2`,
 | `acs-untested` | Touched ACs no test mentions, one per line |
 | `cost-usd` | LLM cost of the run in US dollars; `0` with no LLM call, `unknown` for a model with no known price |
 | `reused` | `true` when an earlier review of the same inputs was reused |
-| `sarif-file` | Path of the SARIF file; empty with `sarif: false` |
+| `sarif-file` | Path of the SARIF file; empty with `sarif: false` and in `mode: analyze` |
 | `review-url` | Link to the posted or updated review, if any |
 
 ## Fork pull requests
@@ -236,6 +236,10 @@ Python 3.11+, standard library only at run time. From the repo root, run
 the repo's own CLI (the root `specone` launcher); set `SPECONE_EXE` to test
 another build. The evaluation suite is described in
 [`evals/README.md`](evals/README.md); run its commands from this folder.
+
+The `review-smoke` job in this repository's CI runs the Action in
+`mode: analyze` on pull requests when the repository variable
+`SPECONE_REVIEW_SMOKE` is `true`; otherwise it is skipped.
 
 ### Read first
 

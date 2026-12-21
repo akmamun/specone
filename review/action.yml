@@ -95,7 +95,7 @@ outputs:
     description: "`true` when an earlier review of the same inputs was reused."
     value: ${{ steps.review.outputs.reused }}
   sarif-file:
-    description: "Path of the SARIF file; empty when `sarif` is `false`."
+    description: "Path of the SARIF file; empty when `sarif` is `false` and in `mode: analyze`."
     value: ${{ steps.review.outputs.sarif-file }}
   review-url:
     description: "URL of the posted review, if any."
