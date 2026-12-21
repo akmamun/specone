@@ -41,8 +41,8 @@ None.
 
 ### 1. Failing tests (plugin/cli/tests/test_slim_tag.py)
 
-- [ ] 1.1 Write failing tests for AC01: run scripts/slim_tag.sh in a temp clone with a bare `origin`: fresh run pushes `dist` and an annotated `dist-<tag>` (tagger github-actions[bot], message names tag and sha); re-run with the same sha exits 0 and changes nothing; an existing tag for another sha exits 1, names the tag, and leaves remote `dist` unchanged; release.yml calls the script with `github.sha`, has no `--force` push, and `v*` does not match `dist-v0.30.0` (covers: SLIM-TAG-AC01; new pattern: real bare-remote fixture)
-- [ ] 1.2 Write failing tests for AC02, AC03, AC04: doc plugin refs are `dist` or `dist-v<__version__>` and no `#v<version>`; contract.md names the slim tag's content; release.py moves `#dist-v<old>` to `#dist-v<new>`; CONTRIBUTING.md names `dist-vX.Y.Z`, the docs pin and `dist-v*` ruleset (covers: SLIM-TAG-AC02, SLIM-TAG-AC03, SLIM-TAG-AC04; reuse: MakeReleaseTest fixture (plugin/cli/tests/test_make_release.py:59))
+- [x] 1.1 Write failing tests for AC01: run scripts/slim_tag.sh in a temp clone with a bare `origin`: fresh run pushes `dist` and an annotated `dist-<tag>` (tagger github-actions[bot], message names tag and sha); re-run with the same sha exits 0 and changes nothing; an existing tag for another sha exits 1, names the tag, and leaves remote `dist` unchanged; release.yml calls the script with `github.sha`, has no `--force` push, and `v*` does not match `dist-v0.30.0` (covers: SLIM-TAG-AC01; new pattern: real bare-remote fixture)
+- [x] 1.2 Write failing tests for AC02, AC03, AC04: doc plugin refs are `dist` or `dist-v<__version__>` and no `#v<version>`; contract.md names the slim tag's content; release.py moves `#dist-v<old>` to `#dist-v<new>`; CONTRIBUTING.md names `dist-vX.Y.Z`, the docs pin and `dist-v*` ruleset (covers: SLIM-TAG-AC02, SLIM-TAG-AC03, SLIM-TAG-AC04; reuse: MakeReleaseTest fixture (plugin/cli/tests/test_make_release.py:59))
 
 ### 2. Code
 

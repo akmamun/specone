@@ -1,0 +1,202 @@
+"""Tests for the slim pinned install tag `dist-vX.Y.Z` (SLIM-TAG).
+
+AC01 runs `scripts/slim_tag.sh` for real in a temporary clone whose `origin`
+is a local bare repository; the specone repository is never touched.
+"""
+
+from __future__ import annotations
+
+import fnmatch
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from typing import Any, cast
+
+import tests.test_make_release as make_release
+from tests.git_support import REPO, commit_all, git, git_env
+from tests.test_ci_hygiene import cli_version
+
+SCRIPT = REPO / "scripts" / "slim_tag.sh"
+WORKFLOW = REPO / ".github" / "workflows" / "release.yml"
+TAG = "v9.8.7"
+SHA = "a" * 40
+OTHER_SHA = "b" * 40
+BASH = shutil.which("bash")
+
+
+@unittest.skipIf(BASH is None, "bash not found")
+class SlimTagScriptAC01Test(unittest.TestCase):
+    """SLIM-TAG-AC01: the dist commit gets an annotated dist-<tag>, pushed atomically."""
+
+    def setUp(self) -> None:
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.origin = tmp / "origin.git"
+        git(tmp, "init", "-q", "--bare", str(self.origin))
+        self.work = tmp / "work"
+        self.work.mkdir()
+        git(self.work, "init", "-q")
+        (self.work / "a.txt").write_text("one\n", encoding="utf-8")
+        commit_all(self.work, "first")
+        git(self.work, "branch", "-M", "dist")
+        git(self.work, "remote", "add", "origin", str(self.origin))
+        git(self.work, "push", "-q", "origin", "dist")
+        (self.work / "a.txt").write_text("two\n", encoding="utf-8")
+        commit_all(self.work, "release build")
+        self.built = git(self.work, "rev-parse", "dist")
+
+    def run_script(self, sha: str) -> subprocess.CompletedProcess[str]:
+        assert BASH is not None
+        return subprocess.run(
+            [BASH, str(SCRIPT), TAG, sha],
+            cwd=self.work,
+            capture_output=True,
+            text=True,
+            env=git_env(),
+            check=False,
+        )
+
+    def remote(self, ref: str) -> str:
+        return git(self.origin, "rev-parse", "--verify", "--quiet", ref)
+
+    def test_SLIM_TAG_AC01_fresh_run_pushes_branch_and_annotated_tag(self) -> None:
+        proc = self.run_script(SHA)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(self.remote("refs/heads/dist"), self.built)
+        slim = f"refs/tags/dist-{TAG}"
+        self.assertEqual(git(self.origin, "cat-file", "-t", slim), "tag", "not annotated")
+        self.assertEqual(self.remote(f"{slim}^{{commit}}"), self.built)
+        tagger = git(self.origin, "for-each-ref", "--format=%(taggername)", slim)
+        self.assertEqual(tagger, "github-actions[bot]")
+        message = git(self.origin, "for-each-ref", "--format=%(contents)", slim)
+        self.assertIn(TAG, message)
+        self.assertIn(f"Source-Commit: {SHA}", message)
+
+    def test_SLIM_TAG_AC01_rerun_of_same_build_pushes_nothing(self) -> None:
+        self.assertEqual(self.run_script(SHA).returncode, 0)
+        slim = f"refs/tags/dist-{TAG}"
+        before = (self.remote(slim), self.remote("refs/heads/dist"))
+        proc = self.run_script(SHA)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual((self.remote(slim), self.remote("refs/heads/dist")), before)
+
+    def test_SLIM_TAG_AC01_existing_tag_of_other_build_fails_and_pushes_nothing(self) -> None:
+        self.assertEqual(self.run_script(OTHER_SHA).returncode, 0)
+        slim = f"refs/tags/dist-{TAG}"
+        tag_before = self.remote(slim)
+        (self.work / "a.txt").write_text("three\n", encoding="utf-8")
+        commit_all(self.work, "another build")
+        git(self.work, "tag", "-d", f"dist-{TAG}")
+        proc = self.run_script(SHA)
+        self.assertNotEqual(proc.returncode, 0, proc.stdout)
+        self.assertIn(f"dist-{TAG}", proc.stdout + proc.stderr)
+        self.assertEqual(self.remote(slim), tag_before)
+        self.assertEqual(self.remote("refs/heads/dist"), self.built)
+
+
+class SlimTagWorkflowAC01Test(unittest.TestCase):
+    """SLIM-TAG-AC01: the release workflow pushes through the script, never forced."""
+
+    def test_SLIM_TAG_AC01_workflow_calls_script_without_force(self) -> None:
+        text = WORKFLOW.read_text(encoding="utf-8")
+        self.assertTrue(
+            re.search(r'scripts/slim_tag\.sh "\$TAG" "\$SHA"', text), "script call missing"
+        )
+        self.assertTrue("SHA: ${{ github.sha }}" in text, f"{'SHA: ${{ github.sha }}'!r} missing")
+        self.assertFalse("--force" in text, "--force in workflow")
+        self.assertFalse(re.search(r"push origin dist\b", text), "plain dist push left")
+        script = SCRIPT.read_text(encoding="utf-8")
+        self.assertIn("push --atomic", script)
+        self.assertNotIn("--force", script)
+        self.assertNotRegex(script, r"\s\+refs/")
+
+    def test_SLIM_TAG_AC01_tag_trigger_ignores_dist_tags(self) -> None:
+        text = WORKFLOW.read_text(encoding="utf-8")
+        found = re.search(r"tags:\s*\[([^\]]*)\]", text)
+        self.assertIsNotNone(found)
+        assert found is not None
+        patterns = [p.strip().strip("\"'") for p in found.group(1).split(",")]
+        self.assertTrue(any(fnmatch.fnmatchcase("v0.30.0", p) for p in patterns))
+        self.assertFalse(any(fnmatch.fnmatchcase("dist-v0.30.0", p) for p in patterns))
+
+
+PLUGIN_LINE = re.compile(r"/plugin install|/plugin marketplace add|claude plugin")
+DOC_FILES = ("README.md", "docs/install.md", "docs/contract.md", "docs/troubleshooting.md")
+
+
+class DocsPinAC02Test(unittest.TestCase):
+    """SLIM-TAG-AC02: pinned plugin installs in the docs use the slim tag."""
+
+    def test_SLIM_TAG_AC02_plugin_refs_pin_the_slim_tag(self) -> None:
+        version = cli_version()
+        allowed = {"dist", f"dist-v{version}"}
+        for rel in DOC_FILES:
+            text = (REPO / rel).read_text(encoding="utf-8")
+            with self.subTest(file=rel):
+                refs = re.findall(r"visieai/specone[#@]([\w.+-]+)", text)
+                plugin_lines = [line for line in text.splitlines() if PLUGIN_LINE.search(line)]
+                for line in plugin_lines:
+                    for ref in re.findall(r"visieai/specone#([\w.+-]+)", line):
+                        self.assertIn(ref, allowed, line)
+                self.assertFalse(f"#v{version}" in text, f"#v{version} still pinned")
+                self.assertTrue(refs or rel != "docs/install.md")
+        install = (REPO / "docs/install.md").read_text(encoding="utf-8")
+        self.assertTrue(
+            f"visieai/specone#dist-v{version}" in install,
+            f"{f'visieai/specone#dist-v{version}'!r} missing",
+        )
+
+    def test_SLIM_TAG_AC02_contract_says_what_the_slim_tag_holds(self) -> None:
+        text = " ".join((REPO / "docs/contract.md").read_text(encoding="utf-8").split())
+        self.assertTrue("dist-v" in text, f"{'dist-v'!r} missing")
+        self.assertTrue(
+            re.search(r"same files as the `dist` branch", text), "content sentence missing"
+        )
+        self.assertTrue(re.search(r"no tests", text), "no tests missing")
+
+    def test_SLIM_TAG_AC02_uv_and_action_pins_unchanged(self) -> None:
+        version = cli_version()
+        install = (REPO / "docs/install.md").read_text(encoding="utf-8")
+        self.assertTrue(f"@v{version}" in install, f"{f'@v{version}'!r} missing")
+        self.assertFalse(f"@dist-v{version}#subdirectory" in install, "uv pin changed")
+
+
+class MakeReleaseMovesSlimPinAC03Test(unittest.TestCase):
+    """SLIM-TAG-AC03: `make release` moves `#dist-v<old>` to `#dist-v<new>`."""
+
+    # The MAKE-RELEASE fixture, without collecting its tests a second time.
+    def repo(self) -> Path:
+        return make_release.MakeReleaseTest.repo(cast(Any, self))
+
+    def release(self, root: Path, version: str) -> tuple[int, str]:
+        return make_release.MakeReleaseTest.release(cast(Any, self), root, version)
+
+    def test_SLIM_TAG_AC03_release_moves_dist_pins(self) -> None:
+        root = self.repo()
+        readme = root / "README.md"
+        readme.write_text(
+            readme.read_text(encoding="utf-8")
+            + f"/plugin install specone --marketplace visieai/specone#dist-v{make_release.OLD}\n",
+            encoding="utf-8",
+        )
+        commit_all(root, "pin")
+        code, out = self.release(root, make_release.NEW)
+        self.assertEqual(code, 0, out)
+        text = readme.read_text(encoding="utf-8")
+        self.assertTrue(
+            f"visieai/specone#dist-v{make_release.NEW}" in text,
+            f"{f'visieai/specone#dist-v{make_release.NEW}'!r} missing",
+        )
+        self.assertFalse(f"dist-v{make_release.OLD}" in text, "old pin left")
+
+
+class ContributingAC04Test(unittest.TestCase):
+    """SLIM-TAG-AC04: the release rules name the slim tag."""
+
+    def test_SLIM_TAG_AC04_contributing_names_slim_tag_and_ruleset(self) -> None:
+        text = " ".join((REPO / "CONTRIBUTING.md").read_text(encoding="utf-8").split())
+        self.assertTrue("dist-vX.Y.Z" in text, f"{'dist-vX.Y.Z'!r} missing")
+        self.assertTrue("#dist-vX.Y.Z" in text, f"{'#dist-vX.Y.Z'!r} missing")
+        self.assertTrue("dist-v*" in text, f"{'dist-v*'!r} missing")
