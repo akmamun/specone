@@ -56,6 +56,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_skill_build (exit 1) ====\n......F.........................\n======================================================================\nFAIL: test_SKILL_BUILD_AC02_start_table_agrees_with_specone_next (tests.test_skill_build.CliAC02Test.test_SKILL_BUILD_AC02_start_table_agrees_with_specone_next) (state='cancelled')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_build.py\", line 446, in test_SKILL_BUILD_AC02_start_table_agrees_with_specone_next\n    self.assertEqual(payload[\"command\"], expected, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '/specone:spec <idea>' != None : {'schema': 'specone.next/1', 'ok': True, 'spec_id': 'DEMO', 'action': 'cancelled', 'reason': 'the spec is cancelled; start a new spec', 'command': '/specone:spec <idea>', 'cli_command': 'specone new <NEW-ID> --title \"<title>\"', 'step': None}\n\n----------------------------------------------------------------------\nRan 32 tests in 32.668s\n\nFAILED (failures=1)\nFAILED: 1 of 123 modules failed (123 modules, 3723 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "196cf3dc2bd40b0ddb80d0774d0b08e452e0d2dc",
+      "dirty": false,
+      "duration_s": 525.132,
+      "started_at": "2026-12-21T01:01:02Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 123 modules, 3723 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
