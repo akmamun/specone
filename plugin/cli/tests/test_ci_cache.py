@@ -76,10 +76,7 @@ def parse_list(value: str) -> list[str]:
 def matrix_entries(block: list[str]) -> list[dict[str, str]]:
     """Expands a job's `strategy.matrix`: inline-list axes, or `include:` entries alone.
 
-    An `exclude:` whose entries are `${{ }}` expressions is skipped: it only
-    drops a job for some events (CI-QUEUE-MACOS-AC01, the merge queue), and a
-    pull request run keeps every entry. Other shapes fail the test, so a new
-    ci.yml matrix shape is never misread.
+    Other shapes fail the test, so a new ci.yml matrix shape is never misread.
     """
     matrix = sub_block(block, "matrix")
     lines = [line for line in matrix if line.strip() and not line.strip().startswith("#")]
@@ -88,22 +85,14 @@ def matrix_entries(block: list[str]) -> list[dict[str, str]]:
     indent = min(len(line) - len(line.lstrip()) for line in lines)
     axes: dict[str, list[str]] = {}
     includes: list[dict[str, str]] = []
-    excluding = False
     for line in lines:
         stripped = line.strip()
         if len(line) - len(line.lstrip()) == indent:
             key, _, value = stripped.partition(":")
-            excluding = key.strip() == "exclude"
-            if excluding:
-                continue
             if key.strip() != "include":
                 if not value.strip().startswith("["):
                     raise AssertionError(f"unsupported matrix axis: {stripped}")
                 axes[key.strip()] = parse_list(value)
-            continue
-        if excluding:
-            if "${{" not in stripped:
-                raise AssertionError(f"unsupported literal matrix exclude: {stripped}")
             continue
         if stripped.startswith("- "):
             includes.append({})

@@ -60,4 +60,3 @@ CI-FAST turned on the pip cache, but CI no longer runs on `main`, so every cache
 - 2026-12-19: Created.
 - 2026-12-19: AC02 changed from a post-merge cache hit to a pre-merge key check (owner).
 - 2026-12-19: Done (quick lane); change note changes/2026-12-19-ci-cache.md.
-- 2026-12-21: The AC02 test's matrix parser skips an `exclude:` of `${{ }}` expressions (CI-QUEUE-MACOS leaves macOS out of merge-queue runs; pull request runs, which the cache serves, keep every entry). AC text unchanged.

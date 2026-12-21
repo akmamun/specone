@@ -5,10 +5,10 @@
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-21T17:31:09Z",
-    "hash": "2a4fea001d81ceee99bf54ba63e8714085200c5a506b06d49f7182a284940873",
+    "at": "2026-12-21T17:43:55Z",
+    "hash": "484849771271f09671808ecef909363827ed65ef5698fc66a9e1b783a042f723",
     "ac_hashes": {
-      "CI-QUEUE-MACOS-AC01": "2a4fea001d81ceee99bf54ba63e8714085200c5a506b06d49f7182a284940873"
+      "CI-QUEUE-MACOS-AC01": "484849771271f09671808ecef909363827ed65ef5698fc66a9e1b783a042f723"
     },
     "test_hash": "bac4384b86202c3b69e099f0e2a587d1833a8f07d1972f1e6f0e0058b03143a7",
     "test_field_hashes": {
@@ -137,7 +137,59 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-21T17:41:12Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "spec_review",
+      "at": "2026-12-21T17:43:06Z",
+      "by": "specone",
+      "note": "review F2: branch protection requires os-tests (macos-latest); excluding it from merge_group would stall the queue. AC01 must change.",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-21T17:43:55Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-21T17:44:26Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-21T17:44:26Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
     }
   ],
-  "branch_base": "fe11402ec5969236fccf51df6ae774ad7252565a"
+  "branch_base": "fe11402ec5969236fccf51df6ae774ad7252565a",
+  "last_review": {
+    "commit": "873c6312a434b0600c7258ac3f71d79264938f43",
+    "at": "2026-12-21T17:42:57Z"
+  },
+  "previous_ac_hashes": {
+    "CI-QUEUE-MACOS-AC01": "2a4fea001d81ceee99bf54ba63e8714085200c5a506b06d49f7182a284940873"
+  }
 }

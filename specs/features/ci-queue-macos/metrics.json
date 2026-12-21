@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "CI-QUEUE-MACOS",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "How should merge-queue runs handle the required os-tests (macos-latest) check: report it from a Linux runner with tests skipped, keep running macOS, or drop it from the required checks?",
+      "step": null,
+      "at": "2026-12-21T17:43:07Z"
+    }
+  ],
+  "summary": null
+}

@@ -6,18 +6,16 @@ None.
 
 ## Approach
 
-- `.github/workflows/ci.yml`, job `os-tests`: keep `os: [macos-latest, windows-latest]` and add `exclude: - os: ${{ github.event_name == 'merge_group' && 'macos-latest' || 'none' }}`. `strategy.matrix` may use the `github` context; on a pull request the value is `none`, which matches no entry, so both jobs stay. A comment in the job says why.
-- `plugin/cli/tests/test_ci_cache.py`: its matrix parser skips an `exclude:` made of `${{ }}` expressions (pull request runs keep every entry, so the cached setups do not change); a literal exclude still fails the test. History line on CI-CACHE.
+- `.github/workflows/ci.yml`, job `os-tests`: keep `os: [macos-latest, windows-latest]` with no `exclude`; set `runs-on: ${{ github.event_name == 'merge_group' && matrix.os == 'macos-latest' && 'ubuntu-latest' || matrix.os }}`. The job name stays `os-tests (macos-latest)` (it comes from the matrix value), so the required check reports; its steps and their `if:` are unchanged, so in the merge queue they run the suites on Linux. A comment says why and names the residual risk.
+- Undo the earlier `exclude` and the CI-CACHE matrix parser change (no exclude left), with its History line.
 
-Rejected: skipping the steps of the macOS job in the merge queue (the job would still wait for a runner); `continue-on-error` (a real macOS failure could pass the queue); a ruleset change (its check limit is already 60 minutes; the 15-minute cancel happens while no runner is assigned).
+Rejected: `exclude` in the merge queue (branch protection requires `os-tests (macos-latest)`, review F2); skipping steps (changes the CI-HYGIENE-AC02 step conditions); dropping the required check (macOS would no longer block pull requests).
 
 ## Files to change
 
 | File | Change | ACs |
 |---|---|---|
-| .github/workflows/ci.yml | `os-tests` matrix `exclude` for `merge_group`, comment | CI-QUEUE-MACOS-AC01 |
-| plugin/cli/tests/test_ci_cache.py | matrix parser skips an expression `exclude` | CI-QUEUE-MACOS-AC01 |
-| specs/features/ci-cache/spec.md | History line | CI-QUEUE-MACOS-AC01 |
+| .github/workflows/ci.yml | `os-tests` `runs-on` expression, comment | CI-QUEUE-MACOS-AC01 |
 
 ## New dependencies
 
@@ -25,5 +23,5 @@ None.
 
 ## Tasks
 
-- [x] 1.1 Test: `plugin/cli/tests/test_ci_queue_macos.py` (CI-QUEUE-MACOS-AC01)
-- [x] 2.1 Code: the `os-tests` exclude and the CI-CACHE parser (CI-QUEUE-MACOS-AC01)
+- [ ] 1.1 Test: `plugin/cli/tests/test_ci_queue_macos.py` (CI-QUEUE-MACOS-AC01); reuse: plugin/cli/tests/test_ci_tool_check.py:17 (`job_block`)
+- [ ] 2.1 Code: the `os-tests` `runs-on` and comment (CI-QUEUE-MACOS-AC01); new pattern: no job chooses its runner by event yet

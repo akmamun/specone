@@ -14,31 +14,31 @@ last_reviewed: 2026-12-21
 
 ## Purpose
 
-The merge queue re-runs CI before it merges a pull request. Twice during the v0.30.0 release its macOS test job waited 15 minutes for a GitHub macOS runner, was cancelled without running a test, and dropped the pull request from the queue. The pull request checks already run the macOS tests on the same code, so the queue need not wait on a macOS runner again.
+The merge queue re-runs CI before it merges a pull request. Twice during the v0.30.0 release its macOS test job waited 15 minutes for a GitHub macOS runner, was cancelled without running a test, and dropped the pull request from the queue. Branch protection requires the `os-tests (macos-latest)` check, so the job cannot simply be left out. In the merge queue it runs on a Linux runner instead; pull requests still run it on macOS.
 
 ## Users and scenarios
 
-- A maintainer enqueues a pull request whose checks passed; the queue merges it without waiting for a macOS runner.
-- A contributor opens a pull request; the macOS and Windows tests still run on it as before.
+- A maintainer enqueues a pull request whose checks passed; the queue reports every required check without waiting for a macOS runner.
+- A contributor opens a pull request; the macOS and Windows tests still run on real macOS and Windows runners.
 
 ## Requirements
 
-- When CI runs for a `merge_group` event, the system shall leave the macOS job out of the `os-tests` matrix.
+- When CI runs for a `merge_group` event, the system shall run the `os-tests (macos-latest)` job on a Linux runner.
 - When CI runs for a `pull_request` event, the system shall run `os-tests` on macOS and Windows as before.
 
 ## Acceptance criteria
 
-### CI-QUEUE-MACOS-AC01: The merge queue runs no macOS os-tests job
+### CI-QUEUE-MACOS-AC01: The merge queue runs the macOS check on Linux
 
 - **Given** `.github/workflows/ci.yml`
 - **When** its `os-tests` job is read
-- **Then** its matrix still lists `macos-latest` and `windows-latest`, and its `exclude` drops `macos-latest` only when `github.event_name` is `merge_group` (an expression on the event name), so a `pull_request` run keeps both jobs and a `merge_group` run has only the Windows job; a comment in the job says why
+- **Then** its matrix still lists `macos-latest` and `windows-latest` with no `exclude`, and its `runs-on` is `ubuntu-latest` only when `github.event_name` is `merge_group` and `matrix.os` is `macos-latest`, else `matrix.os`; so a merge-queue run reports the required `os-tests (macos-latest)` check from a Linux runner and a pull request run keeps macOS and Windows runners; a comment in the job says why and that the merged result is not tested on macOS
 
 ## Constraints and non-goals
 
-- No change to the merge-queue ruleset, the other jobs, or the Windows job.
+- No change to branch protection, the merge-queue ruleset, the other jobs, the Windows job or the step conditions (CI-HYGIENE-AC02).
 - The `review-smoke` macOS job is out of scope (it does not run in the merge queue).
-- Residual risk, accepted: the merged result is not re-tested on macOS; the pull request run tested the same code.
+- Residual risk, accepted: the merge-queue commit (the pull request on top of the latest `main` and any pull requests queued ahead) is not tested on macOS; each pull request run tested its own changes on macOS.
 
 ## Glossary
 
@@ -47,3 +47,4 @@ The merge queue re-runs CI before it merges a pull request. Twice during the v0.
 ## History
 
 - 2026-12-21: Created.
+- 2026-12-21: Review F2: branch protection requires `os-tests (macos-latest)`, so AC01 changed from excluding the macOS job in the merge queue to running it on a Linux runner there (owner's choice).
