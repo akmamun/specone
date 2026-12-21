@@ -4,7 +4,7 @@ title: Slim pinned install tag
 status: draft
 owner: akmamun
 app: cli
-code: [.github/workflows/release.yml, README.md, docs/install.md, docs/contract.md, docs/troubleshooting.md, CONTRIBUTING.md]
+code: [scripts/slim_tag.sh, .github/workflows/release.yml, README.md, docs/install.md, docs/contract.md, docs/troubleshooting.md, CONTRIBUTING.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/test_slim_tag.py]
 depends_on: []
