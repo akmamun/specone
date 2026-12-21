@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SLIM-TAG",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -153,6 +153,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 128 modules, 3853 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5c7bc5d77ebc989dfa36805063e4beef2f9a4175",
+      "dirty": false,
+      "duration_s": 201.45,
+      "started_at": "2026-12-21T11:40:47Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 128 modules, 3853 tests, 10 workers\n",
+      "move_index": 9,
+      "collection_error": false
     }
   ],
   "history": [
@@ -236,12 +252,31 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-21T11:44:09Z",
+      "by": "specone",
+      "note": "AC01 wording only after re-approval, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-21T11:44:20Z",
+      "by": "specone",
+      "note": "review: F6 nit open",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "bd29db99eeda32c0f2eef76c77452c3602b18e6c",
   "last_review": {
-    "commit": "aeca664a03f44b9f4b1d08f327c49a815ac6f55d",
-    "at": "2026-12-21T11:39:51Z"
+    "commit": "5c7bc5d77ebc989dfa36805063e4beef2f9a4175",
+    "at": "2026-12-21T11:44:19Z"
   },
   "previous_ac_hashes": {
     "SLIM-TAG-AC01": "20ff79882012610c3d99d95d81e598dd45b792b474a88bb3f952c640a0948b05",

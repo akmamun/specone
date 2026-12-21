@@ -1,0 +1,383 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.29.0",
+          "rules": [
+            {
+              "id": "security/slim-tag-rerun-accepts-older-dist-commit"
+            },
+            {
+              "id": "security/slim-tag-reuse-trusts-message-only"
+            },
+            {
+              "id": "spec-compliance/ac01-text-lags-stricter-rerun-rule"
+            },
+            {
+              "id": "spec-compliance/ac04-test-checks-substrings-only"
+            },
+            {
+              "id": "spec-compliance/old-tests-do-not-read-slim-tag-script"
+            },
+            {
+              "id": "spec-compliance/plus-refspec-check-misses-quoted-refspec"
+            },
+            {
+              "id": "spec-compliance/ruleset-text-still-v-star-only"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/old-tests-do-not-read-slim-tag-script",
+          "level": "warning",
+          "message": {
+            "text": "The changed INSTALL-ANY-TOOL-AC04 and RELEASE-GUARD-AC02 tests check only that the workflow names scripts/slim_tag.sh, not that dist is pushed, while the History lines say they read the push in the script."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_dist.py"
+                },
+                "region": {
+                  "startLine": 977
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "old-tests-do-not-read-slim-tag-script",
+            "file": "plugin/cli/tests/test_dist.py",
+            "line": 977,
+            "ac": "SLIM-TAG-AC01",
+            "summary": "The changed INSTALL-ANY-TOOL-AC04 and RELEASE-GUARD-AC02 tests check only that the workflow names scripts/slim_tag.sh, not that dist is pushed, while the History lines say they read the push in the script.",
+            "evidence": "test_dist.py:977 and :1187 search release.yml only.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T11:29:47Z",
+            "fixed_at": "2026-12-21T11:39:52Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "2.1",
+              "commit": "aeca664a03f44b9f4b1d08f327c49a815ac6f55d",
+              "at": "2026-12-21T11:39:52Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "6822e906df412f8d276884865f4a7e1536a7d1af67c971f50a6bcf581eee6b40"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ruleset-text-still-v-star-only",
+          "level": "note",
+          "message": {
+            "text": "The ruleset text after '(and extend it to dist-v*)' still limits release-tags to a v* tag."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "CONTRIBUTING.md"
+                },
+                "region": {
+                  "startLine": 137
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "ruleset-text-still-v-star-only",
+            "file": "CONTRIBUTING.md",
+            "line": 137,
+            "ac": "SLIM-TAG-AC04",
+            "summary": "The ruleset text after '(and extend it to dist-v*)' still limits release-tags to a v* tag.",
+            "evidence": "CONTRIBUTING.md:137-139",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T11:29:48Z",
+            "fixed_at": "2026-12-21T11:39:52Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "2.2",
+              "commit": "aeca664a03f44b9f4b1d08f327c49a815ac6f55d",
+              "at": "2026-12-21T11:39:52Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "08893138b73a2ff1cb12826c024012b71333ebe5d36fc718d5b825be91fc42b3"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/plus-refspec-check-misses-quoted-refspec",
+          "level": "warning",
+          "message": {
+            "text": "The no-`+`-refspec check cannot match the quoted refspec form, so a forced push would pass."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_slim_tag.py"
+                },
+                "region": {
+                  "startLine": 113
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "plus-refspec-check-misses-quoted-refspec",
+            "file": "plugin/cli/tests/test_slim_tag.py",
+            "line": 113,
+            "ac": "SLIM-TAG-AC01",
+            "summary": "The no-`+`-refspec check cannot match the quoted refspec form, so a forced push would pass.",
+            "evidence": "test_slim_tag.py:113 regex \\s\\+refs/",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T11:29:48Z",
+            "fixed_at": "2026-12-21T11:39:51Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "aeca664a03f44b9f4b1d08f327c49a815ac6f55d",
+              "at": "2026-12-21T11:39:51Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "9052637970be7b6d93b298989bea1e42c9c6016df5c123cb056e438801f3579d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac04-test-checks-substrings-only",
+          "level": "warning",
+          "message": {
+            "text": "The AC04 test checks three substrings only, not the tag on the dist commit or the no-delete/move rule for dist-v*."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_slim_tag.py"
+                },
+                "region": {
+                  "startLine": 198
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac04-test-checks-substrings-only",
+            "file": "plugin/cli/tests/test_slim_tag.py",
+            "line": 198,
+            "ac": "SLIM-TAG-AC04",
+            "summary": "The AC04 test checks three substrings only, not the tag on the dist commit or the no-delete/move rule for dist-v*.",
+            "evidence": "test_slim_tag.py:198-202",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T11:29:48Z",
+            "fixed_at": "2026-12-21T11:39:51Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "aeca664a03f44b9f4b1d08f327c49a815ac6f55d",
+              "at": "2026-12-21T11:39:51Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "9052637970be7b6d93b298989bea1e42c9c6016df5c123cb056e438801f3579d"
+            }
+          }
+        },
+        {
+          "ruleId": "security/slim-tag-reuse-trusts-message-only",
+          "level": "warning",
+          "message": {
+            "text": "An existing dist-<tag> is accepted on re-run from a predictable message line only, not its type, tagger or commit, so a planted tag by someone with write access is kept."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/slim_tag.sh"
+                },
+                "region": {
+                  "startLine": 23
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "slim-tag-reuse-trusts-message-only",
+            "file": "scripts/slim_tag.sh",
+            "line": 23,
+            "ac": "SLIM-TAG-AC01",
+            "summary": "An existing dist-<tag> is accepted on re-run from a predictable message line only, not its type, tagger or commit, so a planted tag by someone with write access is kept.",
+            "evidence": "slim_tag.sh:23 grep -qxF Source-Commit",
+            "verified": false,
+            "cwe": "CWE-345",
+            "fix": "Also require an annotated tag by github-actions[bot] whose commit is in the remote dist history.",
+            "status": "fixed",
+            "first_seen": "2026-12-21T11:29:49Z",
+            "fixed_at": "2026-12-21T11:39:50Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "aeca664a03f44b9f4b1d08f327c49a815ac6f55d",
+              "at": "2026-12-21T11:39:50Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "bca007c79ebef7664d87c174afec5cb1ec9e9b4dcb600a3eb7ca7da9bd7c316f"
+            }
+          }
+        },
+        {
+          "ruleId": "security/slim-tag-rerun-accepts-older-dist-commit",
+          "level": "note",
+          "message": {
+            "text": "The re-run check accepts a bot-named tag on any ancestor of published dist; someone with write access could plant one on an older dist commit before the release. Residual risk covered by the dist-v* tag ruleset."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/slim_tag.sh"
+                },
+                "region": {
+                  "startLine": 29
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "slim-tag-rerun-accepts-older-dist-commit",
+            "file": "scripts/slim_tag.sh",
+            "line": 29,
+            "ac": "SLIM-TAG-AC01",
+            "summary": "The re-run check accepts a bot-named tag on any ancestor of published dist; someone with write access could plant one on an older dist commit before the release. Residual risk covered by the dist-v* tag ruleset.",
+            "evidence": "slim_tag.sh:29 merge-base --is-ancestor",
+            "verified": false,
+            "cwe": "CWE-345",
+            "fix": "Compare the tag's tree with the built dist tree, or require the dist-v* ruleset.",
+            "status": "open",
+            "first_seen": "2026-12-21T11:39:50Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "c36063ef2e454dcf0029f581034e8628d2f4cfce67036cbd728b1b462b7e4a70"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac01-text-lags-stricter-rerun-rule",
+          "level": "note",
+          "message": {
+            "text": "AC01 describes the message-only re-run rule; the script also requires an annotated bot tag on a commit of published dist."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/slim-tag/spec.md"
+                },
+                "region": {
+                  "startLine": 59
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "ac01-text-lags-stricter-rerun-rule",
+            "file": "specs/features/slim-tag/spec.md",
+            "line": 59,
+            "ac": "SLIM-TAG-AC01",
+            "summary": "AC01 describes the message-only re-run rule; the script also requires an annotated bot tag on a commit of published dist.",
+            "evidence": "spec.md:59-61 vs slim_tag.sh:26-29",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T11:39:51Z",
+            "fixed_at": "2026-12-21T11:44:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "5c7bc5d77ebc989dfa36805063e4beef2f9a4175",
+              "at": "2026-12-21T11:44:19Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "5e9f407f17ddb71f75729887daa22b3128b12f6cd3089207a98b7ff0245368af"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "SLIM-TAG",
+        "last_review": {
+          "commit": "5c7bc5d77ebc989dfa36805063e4beef2f9a4175",
+          "spec_sha256": "076520a437be773ed025287c2bedc300f552154fec813d1be6fbd90c15680f03",
+          "ac_sha256": "6ba365fdbe986ee1a48b670ada75ffcdf8f35f46242f9b6cc6e2520ee47e6969",
+          "at": "2026-12-21T11:44:19Z",
+          "lenses": {
+            "spec-compliance": "5c7bc5d77ebc989dfa36805063e4beef2f9a4175",
+            "security": "5c7bc5d77ebc989dfa36805063e4beef2f9a4175"
+          },
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "aeca664a03f44b9f4b1d08f327c49a815ac6f55d",
+            "2.2": "aeca664a03f44b9f4b1d08f327c49a815ac6f55d"
+          }
+        }
+      }
+    }
+  ]
+}
