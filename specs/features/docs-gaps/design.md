@@ -50,7 +50,7 @@ None.
 
 ### 2. Docs
 
-- [ ] 2.1 Edit README, SECURITY.md, docs/security.md, docs/install.md (Network use), docs/cli-json.md, the ARCHITECTURE.md audit row, review/README.md, review/action.yml and docs/guide.md for items 1-8 (covers: DOCS-GAPS-AC01; reuse: existing table rows in place (docs/cli-json.md:62))
-- [ ] 2.2 Add "Everyday situations" to docs/troubleshooting.md before "Something else", linking install.md uninstall lines (covers: DOCS-GAPS-AC02; reuse: `## ` section layout (docs/troubleshooting.md:117))
-- [ ] 2.3 Extend the `app` row in docs/spec-format.md (covers: DOCS-GAPS-AC03; reuse: front matter table (docs/spec-format.md:30))
-- [ ] 2.4 Add the `claims.py` row to plugin/cli/ARCHITECTURE.md (covers: DOCS-GAPS-AC04; reuse: module table rows (plugin/cli/ARCHITECTURE.md:49))
+- [x] 2.1 Edit README, SECURITY.md, docs/security.md, docs/install.md (Network use), docs/cli-json.md, the ARCHITECTURE.md audit row, review/README.md, review/action.yml and docs/guide.md for items 1-8 (covers: DOCS-GAPS-AC01; reuse: existing table rows in place (docs/cli-json.md:62))
+- [x] 2.2 Add "Everyday situations" to docs/troubleshooting.md before "Something else", linking install.md uninstall lines (covers: DOCS-GAPS-AC02; reuse: `## ` section layout (docs/troubleshooting.md:117))
+- [x] 2.3 Extend the `app` row in docs/spec-format.md (covers: DOCS-GAPS-AC03; reuse: front matter table (docs/spec-format.md:30))
+- [x] 2.4 Add the `claims.py` row to plugin/cli/ARCHITECTURE.md (covers: DOCS-GAPS-AC04; reuse: module table rows (plugin/cli/ARCHITECTURE.md:49))
