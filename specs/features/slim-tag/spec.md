@@ -40,7 +40,8 @@ install is as small as a `#dist` install.
   `dist` commit `dist-<tag>` with an annotated tag that names the source
   tag and commit, and push the branch and the tag in one atomic push.
 - When a `dist-<tag>` tag already exists, the system shall never move it:
-  a re-run of the same build goes on without pushing, any other build fails.
+  a re-run of the same build goes on without pushing; a tag this release did
+  not make fails.
 - When `make release VERSION=<new>` runs, the system shall move every
   `dist-v<old>` pin in the docs to `dist-v<new>`.
 - When the docs show a pinned plugin install, the system shall pin the
@@ -56,10 +57,11 @@ install is as small as a `#dist` install.
   `github-actions[bot]` as the tagger and a message that names `$TAG` and the
   source commit (`github.sha`), and pushes `dist` and `refs/tags/dist-$TAG`
   with one `git push --atomic`, with no `--force` and no `+` refspec; when
-  `dist-$TAG` already exists on the remote and its message names the same
-  `github.sha`, it skips tagging and pushing and goes on to create the
-  GitHub Release; when it names another commit, the job fails with an error
-  that names `dist-$TAG` and nothing is pushed; the workflow's tag trigger
+  `dist-$TAG` already exists on the remote, is annotated, has
+  `github-actions[bot]` as the tagger, names the same `github.sha` and points
+  to a commit of the published `dist` branch, it skips tagging and pushing
+  and goes on to create the GitHub Release; any other existing `dist-$TAG`
+  fails the job with an error that names `dist-$TAG`, and nothing is pushed; the workflow's tag trigger
   (`v*`) does not match a `dist-` tag, so it starts no second release.
 
 ### SLIM-TAG-AC02: The docs pin the slim tag
@@ -100,7 +102,9 @@ install is as small as a `#dist` install.
 - `scripts/release.py` already replaces `v<old>` inside `dist-v<old>`; AC03
   needs only a test.
 - Repository settings (the tag ruleset) are the owner's; this spec only
-  documents them.
+  documents them. Without a `dist-v*` rule, someone with write access could
+  plant a bot-named tag on an older `dist` commit before the release; the
+  rule closes that.
 
 ## Glossary
 

@@ -1,28 +1,9 @@
 {
   "schema_version": 1,
   "id": "SLIM-TAG",
-  "state": "implementing",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-21T11:00:44Z",
-    "hash": "72a79294fb7bbed089c0b60e8f73cc76260ecb6f6530f1b62f987c83112ffd19",
-    "ac_hashes": {
-      "SLIM-TAG-AC01": "20ff79882012610c3d99d95d81e598dd45b792b474a88bb3f952c640a0948b05",
-      "SLIM-TAG-AC02": "20312fc09a0268fc3497282e82085fce5fb623edd4c88e6b37d0452abf759c13",
-      "SLIM-TAG-AC03": "1eee1f191bb2180fbd12a6f23e47460b9e1c14a83f643f24eb823d9e1db3ed27",
-      "SLIM-TAG-AC04": "7af9c03244762ddd6ae7d561231783c0239d27ba77ddf5be4613d5a7b2547947"
-    },
-    "test_hash": "f1eac7c77bd6bb8ffe1f1029ff00c172f3c02c87bcb01e3bb33d4c649d8c366f",
-    "test_field_hashes": {
-      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
-      "tests": "1000fcf6692d28d4e0a42b8bc480168ce7784e97556e45973dbe552743a8bdf5"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -200,11 +181,26 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "spec_review",
+      "at": "2026-12-21T11:40:04Z",
+      "by": "specone",
+      "note": "fix: AC01 re-run rule matches the stricter script (review F7)",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "bd29db99eeda32c0f2eef76c77452c3602b18e6c",
   "last_review": {
-    "commit": "3f7758b728a622f51b0d6729d389f55df5f559b1",
-    "at": "2026-12-21T11:29:49Z"
+    "commit": "aeca664a03f44b9f4b1d08f327c49a815ac6f55d",
+    "at": "2026-12-21T11:39:51Z"
+  },
+  "previous_ac_hashes": {
+    "SLIM-TAG-AC01": "20ff79882012610c3d99d95d81e598dd45b792b474a88bb3f952c640a0948b05",
+    "SLIM-TAG-AC02": "20312fc09a0268fc3497282e82085fce5fb623edd4c88e6b37d0452abf759c13",
+    "SLIM-TAG-AC03": "1eee1f191bb2180fbd12a6f23e47460b9e1c14a83f643f24eb823d9e1db3ed27",
+    "SLIM-TAG-AC04": "7af9c03244762ddd6ae7d561231783c0239d27ba77ddf5be4613d5a7b2547947"
   }
 }
