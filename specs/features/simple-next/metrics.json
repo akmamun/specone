@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SIMPLE-NEXT",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "Keep the launcher or check PATH for plain specone (AC02); which command a terminal shows for AI steps (AC01); does one decision per reply mean one command, with batched questions still allowed (AC03)?",
+      "step": null,
+      "at": "2026-12-21T19:08:30Z"
+    }
+  ],
+  "summary": null
+}
