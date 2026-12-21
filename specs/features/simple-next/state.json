@@ -23,7 +23,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c9cc3bed76ddff66dff5d060d026ce8aeecfc362",
+      "dirty": false,
+      "duration_s": 234.621,
+      "started_at": "2026-12-21T19:24:19Z",
+      "output_tail": "ts, 3 green failures; 5. anything that would install a package, push or touch secrets. Otherwise continue without asking. Never ask \"continue?\". Ask a step\\'s question as the step wrote it, with its `Suggested:` answer; independent questions go in one message, at most 4. A stopped run resumes with the same command. ### Blocked and outgrown - State `blocked`, or a step returns `blocked`: read **Blocked** in [build-exceptions.md](build-exceptions.md) and follow it. - Implement returns `outgrown`: read **Quick lane outgrown** in the same file. ### Handoff and summaries only - A step returns `handoff`: run `specone handoff <ID> --note - --json` (stdin: <its notes>), then run the step again; a fresh agent starts from `specone context <ID> --json` and the handoff note only. - Never paste a subagent\\'s transcript or a step\\'s tool output into this session; keep only the four-field results. - A new session resumes from `specone context` and `.specone/state/<ID>.handoff.md` alone. ## Rules Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result. - Never write code, tests or `design.md` yourself in this skill; the steps do. - Never push, never merge into the base branch, never open the PR. - Never change an approved AC without the owner\\'s new approval. - Never pass `--force`; a fix with no behavior change uses `--no-behavior-change` instead. ## Tell the human the next step Codex progress updates have no `Next:` line. Show a resume command only when a stopped run needs resuming. Only for a command handoff, end every reply with exactly one `Next:` line as the last line: `Next: <text>`, the step `specone next` gives, using exactly what the user types: show its `command` (the skill `/specone:<name>`, one `$` prefix in Codex) or, only for a human-only step, the exact `cli_command` from `specone next`, prefixed with `!` in Claude Code and bare elsewhere, never your own full CLI path. Show it whole, on one line, in a code span (`! ` (a space after `!`) in Claude Code). No condition word (\"if\", \"first\", \"after\") and nothing else on the line. Put prerequisites above that line. ## Without subagents or hooks Do the spec review yourself, in a separate pass: read the agent file (`${CLAUDE_PLUGIN_ROOT}/agents/spec-reviewer.md`, or `${CLAUDE_SKILL_DIR}/references/spec-reviewer.md`; in other tools: `references/spec-reviewer.md` in this skill\\'s folder), reread only the files it lists as input, play a strict spec reviewer, and use its checklist and its return format. Record and show the findings exactly as in step 1 and step 2 of **Review and approval**. Run every build step yourself, in this session, in the same order, and write the handoff note after each step. Reviews run inline, one lens after the other. ## Finish Run `specone next --json`. End with exactly one next step: its reason and its command. Offer to run it. Never make up a different step. For an existing spec run `specone next <ID> --json` instead. Use global next for an unknown ID or no `command` (`done`). For a `cancelled` spec, `specone next <ID>` gives `/specone:spec <idea>`: start a new spec. When its `action` is `developer review`, the command is the one the developer runs to approve: show it that way and never offer to run it yourself. When the spec reached `done` in this run, end instead with the done step\\'s line: \"Branch `<branch>` is ready (the spec\\'s branch, such as `feat/<id-lower>`): push it and open a PR with `specs/features/<id-lower>/pr.md` as the description.\" Offer nothing else. Every run ends here, also when the user stops before approval.' : plugin/spec: missing one-command sentence\n\n----------------------------------------------------------------------\nRan 1 test in 0.014s\n\nFAILED (failures=1)\nFAILED: 2 of 133 modules failed (133 modules, 3904 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

@@ -185,6 +185,8 @@ the exact `cli_command` from `specone next`, prefixed with `!` in Claude Code
 and bare elsewhere, never your own full CLI path. Show it whole, on one line, in a code span
 (`! ` (a space after `!`) in Claude Code). No condition word ("if", "first", "after")
 and nothing else on the line. Put prerequisites above that line.
+Ask for at most one command per reply, in that `Next:` line; ask for the next
+one in a later reply. Batched questions (D0023) stay allowed.
 
 ## Without subagents or hooks
 
