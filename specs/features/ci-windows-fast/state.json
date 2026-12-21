@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-WINDOWS-FAST",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -23,7 +23,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3d850563c96ffaa7a48b02ffad24709a2f340bf1",
+      "dirty": true,
+      "duration_s": 270.737,
+      "started_at": "2026-12-21T20:01:04Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_ci_windows_fast (exit 1) ====\nFE.F.E\n======================================================================\nERROR: test_CI_WINDOWS_FAST_AC01_big_module_of_second_project_runs_first (tests.test_ci_windows_fast.WorkListTest.test_CI_WINDOWS_FAST_AC01_big_module_of_second_project_runs_first)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_windows_fast.py\", line 40, in test_CI_WINDOWS_FAST_AC01_big_module_of_second_project_runs_first\n    pairs = self.mod.work_list([self.a, self.b])\n            ^^^^^^^^^^^^^^^^^^\nAttributeError: module 'tf_par_tests' has no attribute 'work_list'\n\n======================================================================\nERROR: test_CI_WINDOWS_FAST_AC01_ties_by_project_relative_path (tests.test_ci_windows_fast.WorkListTest.test_CI_WINDOWS_FAST_AC01_ties_by_project_relative_path)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_windows_fast.py\", line 55, in test_CI_WINDOWS_FAST_AC01_ties_by_project_relative_path\n    pairs = self.mod.work_list([c, d])\n            ^^^^^^^^^^^^^^^^^^\nAttributeError: module 'tf_par_tests' has no attribute 'work_list'\n\n======================================================================\nFAIL: test_CI_WINDOWS_FAST_AC02_jobs_8_only_on_windows (tests.test_ci_windows_fast.WindowsJobsTest.test_CI_WINDOWS_FAST_AC02_jobs_8_only_on_windows)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_windows_fast.py\", line 99, in test_CI_WINDOWS_FAST_AC02_jobs_8_only_on_windows\n    self.assertIn(\"${{ matrix.os == 'windows-latest' && '--jobs 8' || '' }}\", line)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"${{ matrix.os == 'windows-latest' && '--jobs 8' || '' }}\" not found in 'python scripts/par_tests.py plugin/cli review'\n\n======================================================================\nFAIL: test_CI_WINDOWS_FAST_AC01_each_module_runs_in_its_own_project (tests.test_ci_windows_fast.WorkListTest.test_CI_WINDOWS_FAST_AC01_each_module_runs_in_its_own_project)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_windows_fast.py\", line 74, in test_CI_WINDOWS_FAST_AC01_each_module_runs_in_its_own_project\n    self.assertEqual(seen[0], (\"b\", \"tests.test_b_big\"))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: ('a', 'tests.test_a_mid') != ('b', 'tests.test_b_big')\n\nFirst differing element 0:\n'a'\n'b'\n\n- ('a', 'tests.test_a_mid')\n?   ^               ^ ^ ^\n\n+ ('b', 'tests.test_b_big')\n?   ^               ^ ^ ^\n\n\n----------------------------------------------------------------------\nRan 6 tests in 0.070s\n\nFAILED (failures=2, errors=2)\nFAILED: 1 of 134 modules failed (134 modules, 3910 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -58,6 +75,15 @@
       "at": "2026-12-21T20:00:42Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-21T20:00:58Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
