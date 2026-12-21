@@ -1,7 +1,7 @@
 ---
 id: SLIM-TAG
 title: Slim pinned install tag
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [scripts/slim_tag.sh, .github/workflows/release.yml, README.md, docs/install.md, docs/contract.md, docs/troubleshooting.md, CONTRIBUTING.md]
@@ -119,3 +119,6 @@ install is as small as a `#dist` install.
 
 ## Open questions
 
+## History
+- 2026-12-21: AC01 re-run rule made stricter after review F5/F7 (owner re-approval).
+- 2026-12-21: Done (full lane); change note changes/2026-12-21-slim-tag.md.
