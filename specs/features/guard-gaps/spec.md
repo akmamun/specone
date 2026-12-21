@@ -1,14 +1,14 @@
 ---
 id: GUARD-GAPS
 title: Close the --force and human-only guard gaps from the FIX-BATCH-FOUR review
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/guard.py, plugin/skills/help/SKILL.md, plugin/cli/src/specone/templates/skills/specone-help/SKILL.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/test_guard_gaps.py]
 depends_on: [FIX-BATCH-FOUR, HUMAN-ONLY, DESC-TRIM, CODEX-COMMAND-DISCOVERY, SECRET-GUARD]
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-21
 ---
 
 # Close the --force and human-only guard gaps from the FIX-BATCH-FOUR review
@@ -141,3 +141,4 @@ Code loads in every session.
 
 - 2026-12-20: Draft, from the FIX-BATCH-FOUR review (F1, F3, F6, F7) and
   the plugin revalidation (help description), owner choice "Everything".
+- 2026-12-21: Done (full lane); change note changes/2026-12-21-guard-gaps.md.
