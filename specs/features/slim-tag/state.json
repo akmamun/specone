@@ -121,6 +121,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 128 modules, 3851 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3f7758b728a622f51b0d6729d389f55df5f559b1",
+      "dirty": true,
+      "duration_s": 206.688,
+      "started_at": "2026-12-21T11:30:48Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_slim_tag (exit 1) ====\nF......FF.F..\n======================================================================\nFAIL: test_SLIM_TAG_AC04_contributing_names_slim_tag_and_ruleset (tests.test_slim_tag.ContributingAC04Test.test_SLIM_TAG_AC04_contributing_names_slim_tag_and_ruleset)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slim_tag.py\", line 246, in test_SLIM_TAG_AC04_contributing_names_slim_tag_and_ruleset\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        re.search(r\"no deleting, moving or force-pushing a `v\\*` or `dist-v\\*` tag\", text),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"dist-v* ruleset rule missing\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: None is not true : dist-v* ruleset rule missing\n\n======================================================================\nFAIL: test_SLIM_TAG_AC01_planted_tags_are_not_taken_as_a_rerun (tests.test_slim_tag.SlimTagScriptAC01Test.test_SLIM_TAG_AC01_planted_tags_are_not_taken_as_a_rerun) (case='lightweight')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slim_tag.py\", line 120, in test_SLIM_TAG_AC01_planted_tags_are_not_taken_as_a_rerun\n    self.assertNotEqual(proc.returncode, 0, proc.stdout)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 == 0 : dist-v9.8.7 is already published for aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; nothing pushed\n\n\n======================================================================\nFAIL: test_SLIM_TAG_AC01_planted_tags_are_not_taken_as_a_rerun (tests.test_slim_tag.SlimTagScriptAC01Test.test_SLIM_TAG_AC01_planted_tags_are_not_taken_as_a_rerun) (case='other tagger')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slim_tag.py\", line 120, in test_SLIM_TAG_AC01_planted_tags_are_not_taken_as_a_rerun\n    self.assertNotEqual(proc.returncode, 0, proc.stdout)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 == 0 : dist-v9.8.7 is already published for aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; nothing pushed\n\n\n======================================================================\nFAIL: test_SLIM_TAG_AC01_tag_off_published_dist_is_not_a_rerun (tests.test_slim_tag.SlimTagScriptAC01Test.test_SLIM_TAG_AC01_tag_off_published_dist_is_not_a_rerun)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slim_tag.py\", line 133, in test_SLIM_TAG_AC01_tag_off_published_dist_is_not_a_rerun\n    self.assertNotEqual(proc.returncode, 0, proc.stdout)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 == 0 : dist-v9.8.7 is already published for aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; nothing pushed\n\n\n----------------------------------------------------------------------\nRan 12 tests in 8.655s\n\nFAILED (failures=4)\nFAILED: 1 of 128 modules failed (128 modules, 3853 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
@@ -170,5 +186,9 @@
       "forced": false
     }
   ],
-  "branch_base": "bd29db99eeda32c0f2eef76c77452c3602b18e6c"
+  "branch_base": "bd29db99eeda32c0f2eef76c77452c3602b18e6c",
+  "last_review": {
+    "commit": "3f7758b728a622f51b0d6729d389f55df5f559b1",
+    "at": "2026-12-21T11:29:49Z"
+  }
 }

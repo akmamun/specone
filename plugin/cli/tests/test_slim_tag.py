@@ -95,6 +95,44 @@ class SlimTagScriptAC01Test(unittest.TestCase):
         self.assertEqual(self.remote(slim), tag_before)
         self.assertEqual(self.remote("refs/heads/dist"), self.built)
 
+    def plant(self, *args: str) -> str:
+        """Pushes a `dist-<tag>` made by hand, as someone with write access could."""
+        message = f"specone {TAG}\n\nSource-Commit: {SHA}"
+        git(self.work, "tag", *args, f"dist-{TAG}", "dist", *(["-m", message] if args else []))
+        git(self.work, "push", "-q", "origin", f"refs/tags/dist-{TAG}")
+        git(self.work, "tag", "-d", f"dist-{TAG}")
+        return self.remote(f"refs/tags/dist-{TAG}")
+
+    def test_SLIM_TAG_AC01_planted_tags_are_not_taken_as_a_rerun(self) -> None:
+        # SLIM-TAG-AC01 (review F5): a re-run keeps only an annotated tag by
+        # github-actions[bot] on a commit of the published `dist`; anything else fails.
+        cases = {
+            "lightweight": (),
+            "other tagger": ("-a",),
+        }
+        for name, args in cases.items():
+            with self.subTest(case=name):
+                self.setUp()
+                if name == "lightweight":
+                    git(self.work, "commit", "-q", "--amend", "-m", f"Source-Commit: {SHA}")
+                planted = self.plant(*args)
+                proc = self.run_script(SHA)
+                self.assertNotEqual(proc.returncode, 0, proc.stdout)
+                self.assertIn(f"dist-{TAG}", proc.stdout + proc.stderr)
+                self.assertEqual(self.remote(f"refs/tags/dist-{TAG}"), planted)
+
+    def test_SLIM_TAG_AC01_tag_off_published_dist_is_not_a_rerun(self) -> None:
+        # SLIM-TAG-AC01 (review F5): a bot-made tag whose commit is not in the
+        # remote `dist` history is refused.
+        env = git_env({"GIT_COMMITTER_NAME": "github-actions[bot]"})
+        message = f"specone {TAG}\n\nSource-Commit: {SHA}"
+        git(self.work, "tag", "-a", f"dist-{TAG}", "dist", "-m", message, env=env)
+        git(self.work, "push", "-q", "origin", f"refs/tags/dist-{TAG}")
+        git(self.work, "tag", "-d", f"dist-{TAG}")
+        proc = self.run_script(SHA)
+        self.assertNotEqual(proc.returncode, 0, proc.stdout)
+        self.assertEqual(self.remote("refs/heads/dist"), git(self.work, "rev-parse", "dist~1"))
+
 
 class SlimTagWorkflowAC01Test(unittest.TestCase):
     """SLIM-TAG-AC01: the release workflow pushes through the script, never forced."""
@@ -110,7 +148,10 @@ class SlimTagWorkflowAC01Test(unittest.TestCase):
         script = SCRIPT.read_text(encoding="utf-8")
         self.assertIn("push --atomic", script)
         self.assertNotIn("--force", script)
-        self.assertNotRegex(script, r"\s\+refs/")
+        pushes = [line for line in script.splitlines() if re.search(r"\bgit push\b", line)]
+        self.assertEqual(len(pushes), 1, pushes)
+        self.assertNotIn("+", pushes[0].replace("--atomic", ""), "forced refspec")
+        self.assertIn('"refs/heads/dist:refs/heads/dist"', pushes[0])
 
     def test_SLIM_TAG_AC01_tag_trigger_ignores_dist_tags(self) -> None:
         text = WORKFLOW.read_text(encoding="utf-8")
@@ -199,4 +240,10 @@ class ContributingAC04Test(unittest.TestCase):
         text = " ".join((REPO / "CONTRIBUTING.md").read_text(encoding="utf-8").split())
         self.assertTrue("dist-vX.Y.Z" in text, f"{'dist-vX.Y.Z'!r} missing")
         self.assertTrue("#dist-vX.Y.Z" in text, f"{'#dist-vX.Y.Z'!r} missing")
-        self.assertTrue("dist-v*" in text, f"{'dist-v*'!r} missing")
+        self.assertTrue(
+            re.search(r"tags the `dist` commit `dist-vX\.Y\.Z`", text), "tag on dist commit"
+        )
+        self.assertTrue(
+            re.search(r"no deleting, moving or force-pushing a `v\*` or `dist-v\*` tag", text),
+            "dist-v* ruleset rule missing",
+        )

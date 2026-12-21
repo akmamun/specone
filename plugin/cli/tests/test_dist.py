@@ -981,6 +981,8 @@ class ReleaseWorkflowTest(unittest.TestCase):
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, text)
+        script = (REPO / "scripts" / "slim_tag.sh").read_text(encoding="utf-8")
+        self.assertIn('git push --atomic origin "refs/heads/dist:refs/heads/dist"', script)
         order = [text.index(n) for n in ("make check BIN=", "make dist", "gh release create")]
         self.assertEqual(order, sorted(order))
         # Tag text reaches scripts through env only, never `${{ }}` inside `run:`.
