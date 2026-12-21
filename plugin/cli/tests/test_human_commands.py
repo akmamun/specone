@@ -11,7 +11,6 @@ from __future__ import annotations
 import json
 import os
 import re
-import shutil
 from pathlib import Path
 from typing import Any
 from unittest import mock
@@ -150,7 +149,7 @@ class GitNameAC01Test(Case):
     def test_HUMAN_COMMANDS_AC01_no_repository_exits_2(self) -> None:
         root = self.repo("Ann Lee")
         self.add(root, [finding("minor")])
-        shutil.rmtree(root / ".git")
+        (root / ".git").rename(root.parent / f"{root.name}-git")  # read-only objects on Windows
         self.assert_no_name(root)
 
     def test_HUMAN_COMMANDS_AC01_git_not_found_exits_2(self) -> None:

@@ -1098,7 +1098,9 @@ class BlobBatchTest(unittest.TestCase):
             with mock.patch.object(gitcmd, "BLOB_BATCH_BYTES", 64):
                 materialize(Git(repo.work), repo.head_sha, dest)
             written = {
-                str(p.relative_to(dest)): p.read_bytes() for p in dest.rglob("*") if p.is_file()
+                p.relative_to(dest).as_posix(): p.read_bytes()
+                for p in dest.rglob("*")
+                if p.is_file()
             }
             self.assertEqual(written, files)
 
