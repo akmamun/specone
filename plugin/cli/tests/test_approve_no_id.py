@@ -239,11 +239,13 @@ class NextTest(NoIdCase):
         root = waiting_project(self, {"ONE": "spec_review"})
         _code, payload = self.cli(root, "next", "ONE")
         self.assertEqual(payload["cli_command"], "specone approve")
-        self.assertIn("`specone approve`", payload["reason"])
+        # OWNER-COMMANDS-AC03: the reason names no CLI approve command; the
+        # owner's slash command drops the ID the same way.
+        self.assertEqual(payload["owner_command"], "/specone:approve")
         root = waiting_project(self, {"ONE": "spec_review", "TWO": "spec_review"})
         _code, payload = self.cli(root, "next", "ONE")
         self.assertEqual(payload["cli_command"], "specone approve ONE")
-        self.assertIn("`specone approve ONE`", payload["reason"])
+        self.assertEqual(payload["owner_command"], "/specone:approve ONE")
 
 
 class SkillTest(unittest.TestCase):

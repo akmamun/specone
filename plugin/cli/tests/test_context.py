@@ -31,7 +31,6 @@ from tests.flow_support import (
 )
 from tests.schema_check import check, load_schema
 from tests.support import make_project, run_cli
-from tests.test_approve_by_default import OTHER_NAME
 
 SPEC = "DEMO"
 AC1, AC2 = ac_ids(SPEC, 2)
@@ -948,12 +947,13 @@ class AcceptedNextTest(ContextCase):
         root = self.spec_project("spec_review", {spec_rel(SPEC, "review-request.md"): "x\n"})
         code, payload = self.cli(root, "next", SPEC)
         self.assertEqual(payload["action"], "developer review")
-        # APPROVE-BY-DEFAULT-AC01 (review F5): the reason names `--by` for another name.
+        # OWNER-COMMANDS-AC03 (replaces APPROVE-BY-DEFAULT-AC01 review F5 here): the
+        # reason names no CLI approve command, so no `--by` either.
         self.assertTrue(
             payload["reason"].startswith("the spec waits for a developer to review and approve it"),
             payload["reason"],
         )
-        self.assertRegex(payload["reason"], OTHER_NAME)
+        self.assertNotIn("specone approve", payload["reason"])
         self.assertEqual(payload["command"], "specone approve")
 
     def test_CLI_CONTEXT_AC02_commands_name_the_project_launcher(self) -> None:

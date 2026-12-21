@@ -62,6 +62,13 @@
         "null"
       ]
     },
+    "owner_command": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The owner's slash command for an owner step: /specone:approve [<ID>] or /specone:waive <ID> <finding> <reason>; null otherwise (OWNER-COMMANDS-AC03)"
+    },
     "step": {
       "enum": [
         "plan",
