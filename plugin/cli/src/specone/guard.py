@@ -198,6 +198,7 @@ ANSI_C_LETTERS = {
     "r": "\r", "t": "\t", "v": "\v", "\\": "\\", "'": "'", '"': '"', "?": "?",
 }  # fmt: skip
 LINE_BREAK = re.compile(r"[\n\r\v\f\x85\u2028\u2029]")
+QUOTED_BRACE = re.compile(r"['\"\\\\][{},]|[{},]['\"]")  # a quote or backslash at a brace mark
 RAW_ANSI_C = re.compile(r"\$'[^']*\\")  # an escape inside an unclosed `$'...'`
 MAX_BRACE_WORDS = 256  # words one simple command's brace lists may make
 MAX_BRACE_MARKS = 2048  # braces and commas in one simple command before it is too complex
@@ -218,7 +219,7 @@ def _ansi_c_char(match: re.Match[str]) -> str:
     if head in "xuU" and len(code) > 1:
         value = int(code[1:], 16)
         return chr(value) if value <= 0x10FFFF else match.group(0)
-    if head.isdigit():
+    if head in "01234567":
         return chr(int(code, 8) & 0xFF)
     if head == "c" and len(code) == 2:
         return chr(ord(code[1]) & 0x1F)
@@ -341,30 +342,34 @@ def _expand(word: str, budget: list[int]) -> list[str] | None:
     return results
 
 
-def _expand_words(words: list[str]) -> list[str] | None:
+def _expand_words(words: list[str], budget: list[int]) -> list[str] | None:
     """A simple command's words after brace expansion, or None when too complex.
 
     FIX-BATCH-FIVE-AC01: the brace lists of one simple command may make at
-    most MAX_BRACE_WORDS words in total. MAX_BRACE_MARKS and MAX_BRACE_STEPS
-    keep the work linear (SECRET-GUARD-AC03); past them it is too complex.
+    most MAX_BRACE_WORDS words. `budget` ([words, steps, marks] left) is
+    shared by the whole command, so MAX_BRACE_STEPS and MAX_BRACE_MARKS keep
+    the work linear (SECRET-GUARD-AC03); past them it is too complex.
     """
     braced = [word for word in words if "{" in word and "}" in word]
     if not braced:
         return words
-    if sum(len(BRACE_MARK.findall(word)) for word in braced) > MAX_BRACE_MARKS:
+    budget[2] -= sum(len(BRACE_MARK.findall(word)) for word in braced)
+    if budget[2] < 0:
         return None
     out: list[str] = []
-    budget = [MAX_BRACE_WORDS, MAX_BRACE_STEPS]
+    words_left = MAX_BRACE_WORDS
     for word in words:
         if "{" not in word or "}" not in word:
             out.append(word)
             continue
-        made = _expand(word, budget)
+        step_budget = [words_left, budget[1]]
+        made = _expand(word, step_budget)
+        budget[1] = step_budget[1]
         if made is None:
             return None
         if made != [word]:
-            budget[0] -= len(made)
-            if budget[0] < 0:
+            words_left -= len(made)
+            if words_left < 0:
                 return None
         out.extend(made)
     return out
@@ -765,19 +770,29 @@ def _human_only(command: str) -> str | None:
         if "specone" in command.lower() or _raw_gh_review(command):
             return "a command too long to check"
         return None
+    budget = [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS]  # shared by the command
     for part in _parts(_ansi_c(command)):
         segments = _segments(part)
+        specone_part = SPECONE_WORD.search(part) is not None
+        if specone_part and RAW_ANSI_C.search(part):
+            # FIX-BATCH-FIVE-AC01: a `$'...'` with an escape left unread (its
+            # quote was taken for another one, or it cannot be split).
+            return TOO_COMPLEX
+        if specone_part and QUOTED_BRACE.search(part) and RAW_KEYWORD.search(part):
+            # FIX-BATCH-FIVE-AC01: a quoted or escaped `{`, `,` or `}` changes how
+            # bash pairs a list; read such a part on its raw text.
+            raw = _raw_human_only(part)
+            if raw:
+                return raw
         if segments is None:
-            if SPECONE_WORD.search(part) and RAW_ANSI_C.search(part):
-                return TOO_COMPLEX  # FIX-BATCH-FIVE-AC01: an escape we cannot place
             raw = _raw_human_only(part) or (GH_REVIEW if _raw_gh_review(part) else None)
             if raw:
                 return raw
             continue
         gh_in_part = RAW_GH.search(part) is not None
         for split, _writes in segments:
-            expanded = _expand_words(split)
-            if expanded is None and SPECONE_WORD.search(part):
+            expanded = _expand_words(split, budget)
+            if expanded is None and specone_part:
                 return TOO_COMPLEX
             words = split if expanded is None else expanded
             approves = gh_in_part and _gh_review_approves(words, gh_in_part)

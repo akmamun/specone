@@ -105,6 +105,29 @@ class BashExpansionAC01Test(unittest.TestCase):
                 self.assertTrue(denied(bash(command))[0], f"not refused: {command[:60]}")
         self.assertTrue(silent(bash("echo {1.." + "9" * 5000 + "}")), "no specone, refused")
 
+    def test_FIX_BATCH_FIVE_AC01_rereview_bypasses_refused(self) -> None:
+        # FIX-BATCH-FIVE-AC01 re-review: quoted or escaped brace marks, and an
+        # apostrophe in a comment or heredoc before a `$'...'`.
+        cases = [
+            "specone state set A done --note {x'}',--force}",
+            "specone state set A done --note {x\\},--force}",
+            "# it's\nspecone state set A done --note x $'\\x2d\\x2dforce'",
+            "cat <<EOF\ndon't\nEOF\nspecone state set A done --note x $'\\x2d\\x2dforce'",
+        ]
+        for command in cases:
+            with self.subTest(command=command[:60]):
+                self.assertTrue(denied(bash(command))[0], f"not refused: {command[:60]}")
+        self.assertTrue(silent(bash("specone status $'\\8'")), "`\\8` is literal in bash")
+
+    def test_FIX_BATCH_FIVE_AC01_many_parts_in_time(self) -> None:
+        # FIX-BATCH-FIVE-AC01 re-review (SECRET-GUARD-AC03): the budget is shared by the parts.
+        command = (("specone context x" + "{1..1}" * 1000 + "; ") * 10)[:64_000]
+        started = time.perf_counter()
+        refused, _reason = denied(bash(command))
+        elapsed = time.perf_counter() - started
+        self.assertLess(elapsed, MAX_SECONDS, f"took {elapsed:.2f} s")
+        self.assertTrue(refused, "many brace parts not refused")
+
     def test_FIX_BATCH_FIVE_AC01_many_brace_steps_in_time(self) -> None:
         # FIX-BATCH-FIVE-AC01 review F6 (SECRET-GUARD-AC03): one-item lists in a row.
         command = (("specone context x" + "{1..1}" * 1000 + " ") * 10)[:64_000]
