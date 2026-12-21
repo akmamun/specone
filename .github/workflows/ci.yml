@@ -72,9 +72,16 @@ jobs:
     # still runs, so its check names still report (CI-HYGIENE-AC02). Only an
     # explicit `false` skips them, and the job runs even when `changes`
     # fails, so the tests fail closed (CLI-HARDENING-AC09).
+    # In the merge queue, the macOS entry runs on Linux (CI-QUEUE-MACOS-AC01):
+    # a queued job could wait 15 minutes for a free macOS runner, be cancelled
+    # and drop the pull request from the merge queue, and branch protection
+    # requires the `os-tests (macos-latest)` check, so it must still report.
+    # Residual risk: the merge-queue commit (the pull request on the latest
+    # main and any queued ahead) is not tested on macOS; each pull request
+    # run tested its own changes on macOS.
     needs: changes
     if: ${{ !cancelled() }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ github.event_name == 'merge_group' && matrix.os == 'macos-latest' && 'ubuntu-latest' || matrix.os }}
     timeout-minutes: 30
     strategy:
       fail-fast: false

@@ -1,0 +1,238 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.30.0",
+          "rules": [
+            {
+              "id": "spec-compliance/design-text-differs-from-skill-sentence"
+            },
+            {
+              "id": "spec-compliance/human-commands-quotes-old-rule"
+            },
+            {
+              "id": "spec-compliance/never-that-path-implicit"
+            },
+            {
+              "id": "spec-compliance/plan-reuse-skill-texts-not-used"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/plan-reuse-skill-texts-not-used",
+          "level": "note",
+          "message": {
+            "text": "Task 2.1 claims reuse of skill_texts, which the AC04 test does not use."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/human-next-step/design.md"
+                },
+                "region": {
+                  "startLine": 45
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "plan-reuse-skill-texts-not-used",
+            "file": "specs/features/human-next-step/design.md",
+            "line": 45,
+            "ac": "HUMAN-NEXT-STEP-AC04",
+            "summary": "Task 2.1 claims reuse of skill_texts, which the AC04 test does not use.",
+            "evidence": "test_human_next_step.py:74-86",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T18:48:10Z",
+            "fixed_at": "2026-12-21T18:49:34Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "2.1",
+              "commit": "77c3a1b0565fcccf477400762757067e1d574253",
+              "at": "2026-12-21T18:49:34Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "4f6244c1b1d711a6953acbe85bda4d2431f1ecb108c1e3a6b0780ff48b02264b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/never-that-path-implicit",
+          "level": "warning",
+          "message": {
+            "text": "The sentence says 'never that path' only through an ambiguous 'instead'."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/spec/SKILL.md"
+                },
+                "region": {
+                  "startLine": 28
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "never-that-path-implicit",
+            "file": "plugin/skills/spec/SKILL.md",
+            "line": 28,
+            "ac": "HUMAN-NEXT-STEP-AC04",
+            "summary": "The sentence says 'never that path' only through an ambiguous 'instead'.",
+            "evidence": "SKILL.md:28-29",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T18:48:10Z",
+            "fixed_at": "2026-12-21T18:49:35Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "2.2",
+              "commit": "77c3a1b0565fcccf477400762757067e1d574253",
+              "at": "2026-12-21T18:49:35Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "125240810fcf31d3897fc2fc1b6329714152603917f9109baeef7eabc468204f"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/design-text-differs-from-skill-sentence",
+          "level": "note",
+          "message": {
+            "text": "design.md describes another wording than the shipped sentence."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/human-next-step/design.md"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "design-text-differs-from-skill-sentence",
+            "file": "specs/features/human-next-step/design.md",
+            "line": 17,
+            "ac": "HUMAN-NEXT-STEP-AC04",
+            "summary": "design.md describes another wording than the shipped sentence.",
+            "evidence": "design.md:17",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T18:48:10Z",
+            "fixed_at": "2026-12-21T18:49:36Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "77c3a1b0565fcccf477400762757067e1d574253",
+              "at": "2026-12-21T18:49:36Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "4f6244c1b1d711a6953acbe85bda4d2431f1ecb108c1e3a6b0780ff48b02264b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/human-commands-quotes-old-rule",
+          "level": "note",
+          "message": {
+            "text": "HUMAN-COMMANDS quotes the old rule text no skill has."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/human-commands/spec.md"
+                },
+                "region": {
+                  "startLine": 112
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "human-commands-quotes-old-rule",
+            "file": "specs/features/human-commands/spec.md",
+            "line": 112,
+            "ac": null,
+            "summary": "HUMAN-COMMANDS quotes the old rule text no skill has.",
+            "evidence": "human-commands/spec.md:112",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T18:48:10Z",
+            "fixed_at": "2026-12-21T18:49:36Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "77c3a1b0565fcccf477400762757067e1d574253",
+              "at": "2026-12-21T18:49:36Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "45fbdac86751686d54211c15cfa51ccc2cddbb9b5ebb566f2000ac53f42fba9c"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "HUMAN-NEXT-STEP",
+        "last_review": {
+          "commit": "77c3a1b0565fcccf477400762757067e1d574253",
+          "spec_sha256": "04e64c1f81db1142af775c0cc3c9e6c919a3117249c78a62cae5e994b8a68e7f",
+          "ac_sha256": "f4e0b2745fe5ed54862d89d3ab5c024c5fd7cfc4c4c221b6cbd9b1a8a3141aa7",
+          "at": "2026-12-21T18:58:45Z",
+          "lenses": {
+            "security": "77c3a1b0565fcccf477400762757067e1d574253",
+            "spec-compliance": "77c3a1b0565fcccf477400762757067e1d574253"
+          },
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "77c3a1b0565fcccf477400762757067e1d574253",
+            "2.2": "77c3a1b0565fcccf477400762757067e1d574253"
+          }
+        }
+      }
+    }
+  ]
+}

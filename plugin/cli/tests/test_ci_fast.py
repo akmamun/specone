@@ -119,7 +119,13 @@ class CiFastOsTestsTest(TestCase):
         # CI-FAST-AC01: matrix (macOS, Windows), name, Python 3.11, --require-hashes install.
         text = "\n".join(self.block)
         self.assertRegex(text, r"os:\s*\[macos-latest,\s*windows-latest\]")
-        self.assertRegex(text, r"runs-on:\s*\$\{\{\s*matrix\.os\s*\}\}")
+        # The runner is the matrix OS; CI-QUEUE-MACOS-AC01 may move the
+        # macOS entry to Linux in the merge queue only.
+        self.assertRegex(
+            text,
+            r"runs-on:\s*\$\{\{\s*(github\.event_name == 'merge_group' && matrix\.os =="
+            r" 'macos-latest' && 'ubuntu-latest' \|\| )?matrix\.os\s*\}\}",
+        )
         self.assertIn("os-tests:", ci_text())
         pythons = [
             line

@@ -11,7 +11,7 @@ only when you need the reason behind an old choice.
 
 ## Current state (2026-12-21)
 
-- **Release:** v0.29.0 (2026-12-20; FIX-BATCH-THREE, #139: the 29 real
+- **Release:** v0.30.0 (2026-12-21; #146, tag on the merge commit `2a124cdc`; ten specs, see the v0.30.0 section; the release workflow pushed `dist` and `dist-v0.30.0`). Before it: v0.29.0 (2026-12-20; FIX-BATCH-THREE, #139: the 29 real
   open findings of older specs fixed; tag on the merge of the
   `release/v0.29.0` PR). Before it: v0.28.0 (2026-12-20; tag on `d9bb40b4`,
   the merge of #136, after the two re-tags below), v0.27.0 (2026-12-19, #116, tag on
@@ -101,7 +101,7 @@ only when you need the reason behind an old choice.
   stable contract, the code-of-conduct private route kept on purpose.
 - Open, non-blocking findings stay recorded in each spec's review.sarif.
 
-## v0.30.0 batch (2026-12-21, branch `feat/v030`, PR #146 open, not merged)
+## v0.30.0 batch (released 2026-12-21, PR #146 merged, tag `v0.30.0`)
 
 - Ten specs, all `done` locally (PRIVATE-REGISTRY added 2026-12-21 at the owner's request: `specone audit` never sends packages from a private registry or `GOPRIVATE` modules to OSV, `[audit] public_registries` names proxy hosts; 24 review findings, all fixed; SLIM-TAG added 2026-12-21 at the owner's request: pinned installs from the slim `dist-vX.Y.Z` tag; FIX-BATCH-FIVE added 2026-12-21 at the owner's request: the guard reads brace lists, `$'...'` escapes and Windows launcher names, plus the end review's docs and skill gaps; owner waived its F11 and F13, fixed but recorded after the fix) (decisions D0056, D0057): FIX-BATCH-FOUR
   (incl. the Windows CRLF summary-line fix), FIX-DEPS-INIT, GUARD-GAPS,
@@ -118,9 +118,12 @@ only when you need the reason behind an old choice.
 - Every review finding of the batch is fixed, waived or accepted by the
   owner (0 open, 2026-12-21). Follow-ups: all done (item 7 became
   PRIVATE-REGISTRY: private-registry packages stay out of OSV).
-- PR #146 (`feat/v030`). Next: CI, merge queue, tag `v0.30.0` on the merge
-  commit (the workflow then pushes `dist` and `dist-v0.30.0`), install
-  refresh, remove the worktrees. The `release-tags` ruleset covers
+- Released: PR #146 merged through the merge queue (its macOS job was
+  cancelled twice at the queue's 15-minute limit while waiting for a
+  runner; the PR was re-enqueued), tag `v0.30.0` on `2a124cdc`, `dist` and
+  `dist-v0.30.0` pushed by the workflow. Installs refreshed to 0.30.0 (user
+  and 3 project plugin scopes; the CLI through pip in its uv tool
+  environment, since `uv` is no longer installed). Worktrees removed. The `release-tags` ruleset covers
   `dist-v*` (SLIM-TAG F6, done 2026-12-21). Checkpoint proposal:
   docs/proposals/2026-12-21-v030-followups.md (all items done).
 

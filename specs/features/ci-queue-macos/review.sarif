@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.30.0",
+          "rules": [
+            {
+              "id": "security/merge-group-not-same-code"
+            },
+            {
+              "id": "spec-compliance/comment-test-runner-word-preexisting"
+            },
+            {
+              "id": "spec-compliance/exclude-expr-not-anchored"
+            },
+            {
+              "id": "spec-compliance/parser-skips-inline-exclude"
+            },
+            {
+              "id": "spec-compliance/required-macos-check-missing-in-queue"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "security/merge-group-not-same-code",
+          "level": "note",
+          "message": {
+            "text": "The comment and spec say the PR run tested the same code on macOS; a merge-group commit also holds the latest main and PRs queued ahead, so combined changes are not tested on macOS."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/ci.yml"
+                },
+                "region": {
+                  "startLine": 77
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "merge-group-not-same-code",
+            "file": ".github/workflows/ci.yml",
+            "line": 77,
+            "ac": "CI-QUEUE-MACOS-AC01",
+            "summary": "The comment and spec say the PR run tested the same code on macOS; a merge-group commit also holds the latest main and PRs queued ahead, so combined changes are not tested on macOS.",
+            "evidence": "ci.yml:77-78",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T17:41:50Z",
+            "fixed_at": "2026-12-21T17:53:41Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": "2.1",
+              "commit": "8f1e7e9daa83882c6d9a0b6db6c9b44db7377679",
+              "at": "2026-12-21T17:53:41Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "c3f3a8d5a1ffe3cef12dfe03016ee14d35979268e33bcc04db70d1d434bbb188"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/parser-skips-inline-exclude",
+          "level": "warning",
+          "message": {
+            "text": "matrix_entries skips an inline exclude value without checking it, so a literal inline exclude is silently ignored."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_ci_cache.py"
+                },
+                "region": {
+                  "startLine": 96
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "parser-skips-inline-exclude",
+            "file": "plugin/cli/tests/test_ci_cache.py",
+            "line": 96,
+            "ac": "CI-QUEUE-MACOS-AC01",
+            "summary": "matrix_entries skips an inline exclude value without checking it, so a literal inline exclude is silently ignored.",
+            "evidence": "test_ci_cache.py:96-98",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T17:42:45Z",
+            "fixed_at": "2026-12-21T17:53:54Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "2.1",
+              "commit": "8f1e7e9daa83882c6d9a0b6db6c9b44db7377679",
+              "at": "2026-12-21T17:53:54Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "218cb6c709e1b55a13268c25eb1fa7e88e7b33b99b416630545069aaf799f7c8"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/required-macos-check-missing-in-queue",
+          "level": "error",
+          "message": {
+            "text": "Branch protection on main requires `os-tests (macos-latest)`; with it excluded from merge_group runs the check never reports and every queued PR fails."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/ci.yml"
+                },
+                "region": {
+                  "startLine": 88
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "blocker",
+            "slug": "required-macos-check-missing-in-queue",
+            "file": ".github/workflows/ci.yml",
+            "line": 88,
+            "ac": "CI-QUEUE-MACOS-AC01",
+            "summary": "Branch protection on main requires `os-tests (macos-latest)`; with it excluded from merge_group runs the check never reports and every queued PR fails.",
+            "evidence": "gh api branches/main/protection/required_status_checks lists os-tests (macos-latest)",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T17:42:57Z",
+            "fixed_at": "2026-12-21T17:53:54Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8f1e7e9daa83882c6d9a0b6db6c9b44db7377679",
+              "at": "2026-12-21T17:53:54Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "c3f3a8d5a1ffe3cef12dfe03016ee14d35979268e33bcc04db70d1d434bbb188"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/comment-test-runner-word-preexisting",
+          "level": "warning",
+          "message": {
+            "text": "The comment test's word 'runner' was already in the job, so it proves nothing about the new comment."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_ci_queue_macos.py"
+                },
+                "region": {
+                  "startLine": 47
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "comment-test-runner-word-preexisting",
+            "file": "plugin/cli/tests/test_ci_queue_macos.py",
+            "line": 47,
+            "ac": "CI-QUEUE-MACOS-AC01",
+            "summary": "The comment test's word 'runner' was already in the job, so it proves nothing about the new comment.",
+            "evidence": "ci.yml:69",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T17:42:57Z",
+            "fixed_at": "2026-12-21T17:53:54Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8f1e7e9daa83882c6d9a0b6db6c9b44db7377679",
+              "at": "2026-12-21T17:53:54Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "5b292873aa81b6151cb2e02092f88372334ac1c59f09a15d210a350e3283be3e"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/exclude-expr-not-anchored",
+          "level": "note",
+          "message": {
+            "text": "The test does not tie the expression to the exclude list."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_ci_queue_macos.py"
+                },
+                "region": {
+                  "startLine": 32
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "exclude-expr-not-anchored",
+            "file": "plugin/cli/tests/test_ci_queue_macos.py",
+            "line": 32,
+            "ac": "CI-QUEUE-MACOS-AC01",
+            "summary": "The test does not tie the expression to the exclude list.",
+            "evidence": "test_ci_queue_macos.py:100-102",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-21T17:42:57Z",
+            "fixed_at": "2026-12-21T17:53:54Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8f1e7e9daa83882c6d9a0b6db6c9b44db7377679",
+              "at": "2026-12-21T17:53:54Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "5b292873aa81b6151cb2e02092f88372334ac1c59f09a15d210a350e3283be3e"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "CI-QUEUE-MACOS",
+        "last_review": {
+          "commit": "8f1e7e9daa83882c6d9a0b6db6c9b44db7377679",
+          "spec_sha256": "01ac1852b6f61057e1b69f5f33ffb8925ab6f312b9d3ed3d724db68e244a8923",
+          "ac_sha256": "49f2864acfbcf96cf4a75b35bd6f2b91c70378ffa9ef717b20be1c25951d3ce7",
+          "at": "2026-12-21T17:53:54Z",
+          "lenses": {
+            "security": "8f1e7e9daa83882c6d9a0b6db6c9b44db7377679",
+            "spec-compliance": "8f1e7e9daa83882c6d9a0b6db6c9b44db7377679"
+          },
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "8f1e7e9daa83882c6d9a0b6db6c9b44db7377679",
+            "1.1": "8f1e7e9daa83882c6d9a0b6db6c9b44db7377679"
+          }
+        }
+      }
+    }
+  ]
+}
