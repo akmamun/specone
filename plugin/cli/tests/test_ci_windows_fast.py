@@ -1,5 +1,8 @@
-"""CI-WINDOWS-FAST: par_tests runs one queue across projects, biggest first;
-the Windows test job uses 8 workers."""
+"""CI-WINDOWS-FAST: one test queue across projects, and 8 Windows workers.
+
+par_tests runs every project's modules in one queue, biggest first; the
+Windows test job uses 8 workers.
+"""
 
 from __future__ import annotations
 
@@ -8,6 +11,7 @@ import io
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from tests.test_ci_fast import ci_text, run_lines, suite_step
 from tests.test_ci_tool_check import job_block
@@ -67,14 +71,24 @@ class WorkListTest(unittest.TestCase):
             seen.append((project.name, module))
             return self.mod.Outcome(project, module, 0, "Ran 1 test\n")
 
-        self.mod.run_module = fake
-        with contextlib.redirect_stdout(io.StringIO()):
+        with (
+            mock.patch.object(self.mod, "run_module", fake),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
             code = self.mod.run_all([self.a, self.b], jobs=1, coverage=False)
         self.assertEqual(code, 0)
         self.assertEqual(seen[0], ("b", "tests.test_b_big"))
-        self.assertEqual(sorted(seen), sorted(
-            [("a", "tests.test_a_mid"), ("a", "tests.test_a_small"),
-             ("b", "tests.test_b_big"), ("b", "tests.test_b_tiny")]))
+        self.assertEqual(
+            sorted(seen),
+            sorted(
+                [
+                    ("a", "tests.test_a_mid"),
+                    ("a", "tests.test_a_small"),
+                    ("b", "tests.test_b_big"),
+                    ("b", "tests.test_b_tiny"),
+                ]
+            ),
+        )
 
     def test_CI_WINDOWS_FAST_AC01_empty_project_still_fails(self) -> None:
         # CI-WINDOWS-FAST-AC01: a project with no test files still exits 1.

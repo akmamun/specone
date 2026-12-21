@@ -59,7 +59,8 @@ def work_list(projects: list[Path]) -> list[tuple[Path, str]]:
     for project in projects:
         for module in discover(project):
             path = project / Path(*module.split(".")).with_suffix(".py")
-            work.append((-path.stat().st_size, path.relative_to(project).as_posix(), project, module))
+            rel = path.relative_to(project).as_posix()
+            work.append((-path.stat().st_size, rel, project, module))
     work.sort(key=lambda w: (w[0], w[1]))
     return [(project, module) for _, _, project, module in work]
 
