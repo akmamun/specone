@@ -492,11 +492,15 @@ def _command_names() -> frozenset[str]:
     )
 
 
-def _command_words(words: list[str], start: int) -> list[tuple[int, str]]:
-    """The first words after a CLI start that are not global flags, with their indexes."""
+def _command_words(words: list[str], start: int, end: int) -> list[tuple[int, str]]:
+    """The first two words after a CLI start that are not global flags, with their indexes.
+
+    Any number of global flags is skipped (GUARD-GAPS review F1), but the scan
+    stops at `end`, the next CLI start, so the whole pass stays linear.
+    """
     names: list[tuple[int, str]] = []
     skip = False
-    for index in range(start, min(start + 8, len(words))):  # the command words come first
+    for index in range(start, end):  # the command words come first
         word = words[index]
         if skip:
             skip = False
@@ -504,19 +508,26 @@ def _command_words(words: list[str], start: int) -> list[tuple[int, str]]:
             skip = word in VALUE_FLAGS
         else:
             names.append((index, word))
+            if len(names) == 2:
+                break
     return names
 
 
 def _human_only_words(words: list[str]) -> str | None:
     """Returns the human-only command one simple command runs, or None."""
+    # Bash reads `$'--force'` and `$"approve"` as the plain word; shlex keeps the
+    # `$` (GUARD-GAPS review F2), so it is dropped before matching.
+    words = [word[1:] if word.startswith("$") and len(word) > 1 else word for word in words]
     helps = [index for index, word in enumerate(words) if word in HELP_WORDS]
     last_help = helps[-1] if helps else -1
     forces = [i for i, w in enumerate(words) if w == "--force" or w.startswith("--force=")]
     command = _command_start(words) if forces else None
     if command is not None and forces[-1] >= command and last_help < command:
         return "--force"  # only the specone command's own `--force` (FIX-BATCH-FOUR-AC07)
-    for start in _cli_starts(words):
-        names = _command_words(words, start)
+    starts = _cli_starts(words)
+    for position, start in enumerate(starts):
+        end = starts[position + 1] - 1 if position + 1 < len(starts) else len(words)
+        names = _command_words(words, start, end)
         if forces and names and names[0][1] in _command_names():
             # GUARD-GAPS-AC01: `specone <command> ... --force` after any prefix, unless
             # a help word sits between the specone word and the force.
