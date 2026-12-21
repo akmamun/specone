@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "SLIM-TAG",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-21T11:40:32Z",
+    "hash": "edff587dfbe7753ce0debc083aa3b94536e243ed782516efd4e53f6343c19e01",
+    "ac_hashes": {
+      "SLIM-TAG-AC01": "62f628b5d967b9dfbd7fa970ccc8cb0122b44e97956f8a024e7f1c7f356656ae",
+      "SLIM-TAG-AC02": "20312fc09a0268fc3497282e82085fce5fb623edd4c88e6b37d0452abf759c13",
+      "SLIM-TAG-AC03": "1eee1f191bb2180fbd12a6f23e47460b9e1c14a83f643f24eb823d9e1db3ed27",
+      "SLIM-TAG-AC04": "7af9c03244762ddd6ae7d561231783c0239d27ba77ddf5be4613d5a7b2547947"
+    },
+    "test_hash": "f1eac7c77bd6bb8ffe1f1029ff00c172f3c02c87bcb01e3bb33d4c649d8c366f",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "1000fcf6692d28d4e0a42b8bc480168ce7784e97556e45973dbe552743a8bdf5"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -189,6 +208,33 @@
       "by": "specone",
       "note": "fix: AC01 re-run rule matches the stricter script (review F7)",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-21T11:40:32Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-21T11:40:41Z",
+      "by": "specone",
+      "note": "plan unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-21T11:40:42Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
       "forced": false
     }
   ],
