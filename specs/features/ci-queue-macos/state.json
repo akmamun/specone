@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "CI-QUEUE-MACOS",
   "state": "implementing",
-  "lane": "quick",
+  "lane": "full",
   "approval": {
     "by": "akmamun",
     "at": "2026-12-21T17:31:09Z",
@@ -36,6 +36,22 @@
       "duration_s": 249.61,
       "started_at": "2026-12-21T17:31:38Z",
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_ci_queue_macos (exit 1) ====\nF.F\n======================================================================\nFAIL: test_CI_QUEUE_MACOS_AC01_comment_says_why (tests.test_ci_queue_macos.QueueMacosAC01Test.test_CI_QUEUE_MACOS_AC01_comment_says_why)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_queue_macos.py\", line 46, in test_CI_QUEUE_MACOS_AC01_comment_says_why\n    self.assertTrue(\"merge queue\" in text, \"no comment on the merge queue\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : no comment on the merge queue\n\n======================================================================\nFAIL: test_CI_QUEUE_MACOS_AC01_merge_group_excludes_macos (tests.test_ci_queue_macos.QueueMacosAC01Test.test_CI_QUEUE_MACOS_AC01_merge_group_excludes_macos)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_queue_macos.py\", line 31, in test_CI_QUEUE_MACOS_AC01_merge_group_excludes_macos\n    self.assertTrue(\"exclude:\" in flat, \"no exclude in os-tests\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : no exclude in os-tests\n\n----------------------------------------------------------------------\nRan 3 tests in 0.012s\n\nFAILED (failures=2)\nFAILED: 1 of 131 modules failed (131 modules, 3897 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8a0e6e36d342eb90aeec637faaa9dbbe30f87ff1",
+      "dirty": false,
+      "duration_s": 237.953,
+      "started_at": "2026-12-21T17:36:40Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 131 modules, 3897 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
     }
@@ -81,6 +97,42 @@
       "from": "approved",
       "to": "implementing",
       "at": "2026-12-21T17:31:18Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-21T17:40:43Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "approved",
+      "at": "2026-12-21T17:40:52Z",
+      "by": "specone",
+      "note": "lane switch",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-21T17:41:07Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-21T17:41:08Z",
       "by": "specone",
       "note": "start",
       "rework": false,
