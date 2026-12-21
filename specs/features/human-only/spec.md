@@ -179,3 +179,4 @@ for forced moves (decision D0051, item 5).
   review.sarif (new AC06, open question closed); the CLI takes no
   shortened options (AC03).
 - 2026-12-20: HUMAN-ONLY-AC01 amended by FIX-BATCH-FOUR-AC07 for `--force` (owner approval of FIX-BATCH-FOUR, D0034).
+- 2026-12-21: HUMAN-ONLY-AC05 amended by HUMAN-COMMANDS-AC01 and AC02 (D0056 item 1): the shown waive command has no `--by` and uses the launcher or the `cli_command` from `specone next`, not the full CLI path.

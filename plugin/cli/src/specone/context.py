@@ -34,6 +34,7 @@ from specone.secrets import (
 from specone.spec import Spec, SpecLoadError, load_specs, relative
 from specone.state import (
     ACTIVE,
+    CANCELLED_CLI,
     STATE_DIR,
     StateData,
     allowed_moves,
@@ -798,7 +799,7 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
                 "fix blockers",
                 f"open review blockers: {', '.join(blockers)}",
                 build,
-                f"specone findings waive {spec_id} {blockers[0]} --by <name> --reason <text>",
+                f"specone findings waive {spec_id} {blockers[0]} --reason <text>",
             )
     if current not in ("spec_review", "draft", "cancelled") and is_stale(spec, state):
         changed = ", ".join(changed_acs(spec, state)) or "the ACs"
@@ -866,7 +867,14 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
         )
     if current == "done":
         return _step(spec_id, "done", "the spec is done", None)
-    return _step(spec_id, "cancelled", "the spec is cancelled", None)
+    # HUMAN-COMMANDS-AC03: no move leaves cancelled, so the next step is a new spec.
+    return _step(
+        spec_id,
+        "cancelled",
+        "the spec is cancelled; start a new spec",
+        f"{skill_ref(project, 'spec')} <idea>",
+        CANCELLED_CLI,
+    )
 
 
 def _unconfirmed_stacks(project: Project) -> list[str]:
