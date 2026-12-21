@@ -25,6 +25,8 @@ Rejected: a new `Dependency` field (changes the stack JSON); `ensure_ascii=False
 | plugin/cli/tests/test_fix_deps_init.py | New: tests for every AC | FIX-DEPS-INIT-AC01, FIX-DEPS-INIT-AC02, FIX-DEPS-INIT-AC03, FIX-DEPS-INIT-AC04, FIX-DEPS-INIT-AC05, FIX-DEPS-INIT-AC06, FIX-DEPS-INIT-AC07 |
 | plugin/cli/src/specone/stack/python.py | Logical lines and option cut; "" lock value in resolve | FIX-DEPS-INIT-AC01, FIX-DEPS-INIT-AC02 |
 | plugin/cli/src/specone/stack/locks.py | Lock readers use the registry checks | FIX-DEPS-INIT-AC02 |
+| plugin/cli/src/specone/stack/node.py | skip exact-pin fallback for a non-registry lock entry | FIX-DEPS-INIT-AC02 |
+| plugin/cli/tests/test_audit.py | CLI-AUDIT-AC01 v1 lock test: a non-registry entry is now marked "" | FIX-DEPS-INIT-AC02 |
 | plugin/cli/src/specone/audit.py | Name-only rows; catch HTTPException | FIX-DEPS-INIT-AC02, FIX-DEPS-INIT-AC04 |
 | plugin/cli/src/specone/init.py | toml_str escapes; RecursionError; `reports/` | FIX-DEPS-INIT-AC03, FIX-DEPS-INIT-AC07 |
 | plugin/cli/src/specone/templates/launcher.tmpl | Join surrogate pairs in TARGET | FIX-DEPS-INIT-AC03 |

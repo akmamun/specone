@@ -396,16 +396,13 @@ def _dep_query(dep: Dependency) -> Query | None:
 
 
 def _private(dep: Dependency) -> bool:
-    """Tells whether a dependency without a query is a git, path, file or URL entry.
+    """Tells whether a locked dependency is a git, path, file or URL entry.
 
-    Spec: FIX-DEPS-INIT-AC02. A Python lockfile marks one with no version; a
-    Node one shows in its non-registry constraint.
+    Spec: FIX-DEPS-INIT-AC02. The lockfile readers mark one with no version,
+    so it has a lockfile but no resolved version; an unlocked dependency
+    keeps its `no resolved version` row.
     """
-    if dep.resolved is not None:
-        return False
-    if dep.resolved_from is not None:
-        return True
-    return bool(dep.constraint) and locks.registry_value(dep.constraint) is None
+    return dep.resolved is None and dep.resolved_from is not None
 
 
 def _direct_queries(app: AppStack) -> set[Query]:

@@ -48,17 +48,16 @@ def read_python_lock(name: str, text: str) -> dict[str, str]:
     found: dict[str, str] = {}
     if name == "Pipfile.lock":
         for package, info in _pipfile_entries(text):
-            version = info.get("version") if isinstance(info, dict) else None
-            if isinstance(version, str):
-                private = any(info.get(k) for k in PIPFILE_NOT_REGISTRY)
-                found.setdefault(pep503(package), "" if private else version.lstrip("="))
+            if not isinstance(info, dict):
+                continue
+            version = info.get("version")
+            private = any(info.get(k) for k in PIPFILE_NOT_REGISTRY)
+            if private or isinstance(version, str):
+                found.setdefault(pep503(package), "" if private else str(version).lstrip("="))
         return found
     for item in _toml_packages(name, text):
-        source = item.get("source")
         if name == "pdm.lock":
             private = _pdm_key(item) is None
-        elif name == "uv.lock":
-            private = isinstance(source, dict) and "registry" not in source
         else:
             private = _toml_registry_entry(name, item) is None
         found.setdefault(pep503(item["name"]), "" if private else item["version"])
@@ -158,7 +157,8 @@ def read_package_lock(text: str, app_rel: str) -> dict[str, str]:
 
     Returns:
         Package names mapped to their locked versions; the app's own
-        `node_modules` entries win over the lock folder's.
+        `node_modules` entries win over the lock folder's. "" marks an entry
+        that is not a registry one (link, file or git: FIX-DEPS-INIT-AC02).
 
     Raises:
         ValueError: When the lockfile cannot be parsed or has the wrong shape.
@@ -176,15 +176,18 @@ def read_package_lock(text: str, app_rel: str) -> dict[str, str]:
             for key, info in packages.items():
                 rest = key[len(prefix) :] if key.startswith(prefix) else ""
                 usable = rest and "/node_modules/" not in rest and isinstance(info, dict)
-                if usable and _npm_registry_entry(key, info) is not None:
-                    found[rest] = info["version"]
+                if usable:
+                    registry = _npm_registry_entry(key, info) is not None
+                    found[rest] = info["version"] if registry else ""
         return found
     dependencies = data.get("dependencies", {})
     if isinstance(dependencies, dict):
         for key, info in dependencies.items():
             version = info.get("version") if isinstance(info, dict) else None
-            if isinstance(version, str) and registry_value(version):
-                found[key] = version
+            if isinstance(version, str):
+                # A v1 entry that is not a registry one is marked "" so the
+                # package.json pin is not used for it (FIX-DEPS-INIT-AC02).
+                found[key] = version if registry_value(version) else ""
     return found
 
 
@@ -245,10 +248,11 @@ def read_pnpm_lock(text: str, importer: str) -> dict[str, str]:
         importer: The app folder relative to the lock folder (`.` for the same).
 
     Returns:
-        Direct dependency names of the importer mapped to their versions.
+        Direct dependency names of the importer mapped to their versions;
+        "" for a link or local file (FIX-DEPS-INIT-AC02).
     """
     raw = _pnpm_importer(text.splitlines(), importer)
-    return {name: version for name, value in raw.items() if (version := _pnpm_version(value))}
+    return {name: _pnpm_version(value) or "" for name, value in raw.items()}
 
 
 def _pnpm_importer(lines: list[str], importer: str) -> dict[str, str]:
@@ -293,12 +297,13 @@ def read_yarn_lock(text: str) -> dict[str, str]:
         text: The lockfile text.
 
     Returns:
-        Specs (`name@range`) mapped to their versions.
+        Specs (`name@range`) mapped to their versions; "" for an entry that
+        is not a registry one (file or git: FIX-DEPS-INIT-AC02).
     """
     return {
-        spec: entry.version
+        spec: entry.version if _yarn_key(entry) is not None else ""
         for entry in _yarn_entries(text)
-        if entry.version is not None and _yarn_key(entry) is not None
+        if entry.version is not None
         for spec in entry.specs
     }
 
@@ -494,7 +499,7 @@ def _toml_registry_entry(name: str, item: dict[str, Any]) -> tuple[str, str] | N
     """Gives a uv or Poetry entry's `(name, version)`, or None when not a registry one."""
     source = item.get("source")
     if name == "uv.lock":
-        registry = isinstance(source, dict) and "registry" in source
+        registry = not isinstance(source, dict) or "registry" in source
     else:
         registry = not isinstance(source, dict) or source.get("type") not in POETRY_NOT_REGISTRY
     version = str(item["version"])

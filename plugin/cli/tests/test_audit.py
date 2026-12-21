@@ -287,7 +287,11 @@ class CollectTest(AuditTestCase):
                 },
             }
         )
-        self.assertEqual(locks.read_package_lock(lock, ""), {"a": "1.0.0"})
+        # CLI-AUDIT-AC01: only registry values are versions. FIX-DEPS-INIT-AC02
+        # marks a non-registry entry "" so no package.json pin replaces it.
+        self.assertEqual(
+            locks.read_package_lock(lock, ""), {"a": "1.0.0", "b": "", "c": "", "d": ""}
+        )
         for value in ("link:../x", "file:../x", "git+https://h/r.git", "https://h/x.tgz"):
             with self.subTest(value):
                 self.assertIsNone(locks._pnpm_version(value))

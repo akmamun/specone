@@ -163,9 +163,10 @@ Given/When/Then line that is only `...`, the sample requirement), so an
 unfilled spec cannot be approved.
 
 `multi_app_tests` (warning): a spec not in `done` or `cancelled` whose `app` lists
-two or more apps and that sets no spec-level `test`. The message names the
-first app, whose tests run, and the others, whose tests do not; when the first
-app has no `test`, it says no app's tests run. The exit code does not change
+two or more apps and that sets no spec-level (non-blank) `test`; a spec with
+no `state.json` counts too. The message names the first listed app that is
+configured in `[[apps]]`, whose tests run, and the others, whose tests do
+not; when that app has no `test`, it says no app's tests run. The exit code does not change
 (FIX-DEPS-INIT-AC06).
 
 `requirement_form` (warning): a requirement in `## Requirements` that does
@@ -416,7 +417,10 @@ OSV (`POST https://api.osv.dev/v1/querybatch`, then `GET /v1/vulns/{id}` once
 per ID). Only registry versions are sent: a resolved value that is a git
 URL, a `file:`/`link:` path or an alias is listed in `not_checkable` with
 reason `not a registry version`, and URL user info and known token formats
-in its `constraint` are masked. At most 50 result pages per query; an
+in its `constraint` are masked. A direct dependency whose lockfile entry is
+not a registry entry (a git, path, file, link or URL entry) is listed by
+name only, with reason `not a registry entry` and `constraint` null; an
+unlocked dependency keeps the `no resolved version` row. At most 50 result pages per query; an
 endless or repeated page token is an unexpected answer (exit 1). The text
 output ends with one line naming what was sent to api.osv.dev. With advisories it also prints one line per package with more than one
 advisory and an `upgrade_to` (ending in `(major)` when its `upgrade_major`

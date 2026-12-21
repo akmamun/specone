@@ -649,6 +649,22 @@ def _check_requirement_form(context: CheckContext, spec: Spec) -> list[Issue]:
     ]
 
 
+def _in_progress(context: CheckContext, spec: Spec) -> bool:
+    """Tells whether a spec is neither done nor cancelled (FIX-DEPS-INIT-AC06).
+
+    A spec with no `state.json` counts as in progress; one whose state
+    cannot be read does not.
+    """
+    try:
+        path = state_path(context.project, str(spec.id), spec=spec)
+        return not path.exists() or context.state(spec, path)["state"] not in (
+            "done",
+            "cancelled",
+        )
+    except SpeconeError:
+        return False  # a symlink or a bad state file: the state is unknown
+
+
 def _check_multi_app(context: CheckContext, spec: Spec) -> list[Issue]:
     """Warns that only the first app's tests run for a spec naming two apps (FIX-DEPS-INIT-AC06).
 
@@ -660,16 +676,15 @@ def _check_multi_app(context: CheckContext, spec: Spec) -> list[Issue]:
         One `multi_app_tests` warning for a spec in progress whose `app` lists
         two or more apps and that sets no spec-level `test`.
     """
+    from specone import workflow  # lazy: workflow imports this module
+
     names = spec.list_field("app")
-    values = spec.frontmatter.values if spec.frontmatter else {}
-    if len(names) < 2 or values.get("test") or not _form_checked(context, spec):
+    if len(names) < 2 or workflow.spec_test(spec) or not _in_progress(context, spec):
         return []
-    first, others = names[0], ", ".join(names[1:])
-    apps = context.project.config.get("apps")
-    tested = isinstance(apps, list) and any(
-        isinstance(a, dict) and a.get("name") == first and str(a.get("test") or "").strip()
-        for a in apps
-    )
+    app = workflow.app_for(context.project, spec)
+    first = str(app.get("name")) if app else names[0]
+    others = ", ".join(name for name in names if name != first)
+    tested = app is not None and bool(str(app.get("test") or "").strip())
     message = (
         f"tests run for app {first} only; not for {others}; set a spec-level test"
         if tested
