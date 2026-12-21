@@ -115,8 +115,8 @@ The full index of docs is [docs/README.md](docs/README.md).
 - `make release` moves the `## [Unreleased]` section of `CHANGELOG.md` to
   `## [X.Y.Z] - YYYY-MM-DD` in the release commit; the release workflow
   uses that section as the release notes.
-- Docs and examples name a release tag (`@v0.30.0`) or the release-only
-  `dist` branch, never `main`.
+- Docs and examples name a release tag (`@v0.30.0`; plugin installs
+  `#dist-v0.30.0`) or the release-only `dist` branch, never `main`.
 - `make release` updates the latest stable release named in
   `README.md` (Status and Versions) and the release tags in `README.md`,
   `docs/install.md` and the other docs and examples.
@@ -124,12 +124,17 @@ The full index of docs is [docs/README.md](docs/README.md).
   description has a summary, the ACs with their tests, red/green
   evidence and the review findings.
 - A `v*` tag runs `.github/workflows/release.yml`: checks, the `dist`
-  branch and a GitHub Release with that version's CHANGELOG section.
+  branch and a GitHub Release with that version's CHANGELOG section. It
+  also tags the `dist` commit `dist-vX.Y.Z` (`scripts/slim_tag.sh`) and
+  pushes `dist` and that tag in one atomic push; plugin installs in the
+  docs pin `#dist-vX.Y.Z`, so a pinned install holds no tests or docs. A
+  re-run of the same build pushes nothing; a `dist-vX.Y.Z` of another
+  build fails the release.
 - Release only from `main`. Merge the release pull request first, then tag
   the merge commit on `main`. The release workflow refuses a tag that is
   not on `main` (`scripts/dist.py check-main`). It runs `make check` and
   `make mass` before it publishes anything. In the repository settings,
-  the owner can add a tag rule for `v*` tags and branch protection for
+  the owner can add a tag rule for `v*` tags (and extend it to `dist-v*`) and branch protection for
   `dist`. Both are set as rulesets: `release-tags` (no deleting, moving or
   force-pushing a `v*` tag) and `dist-branch` (no deleting or
   force-pushing `dist`); only repository admins can bypass them.

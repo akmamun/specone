@@ -46,5 +46,5 @@ None.
 
 ### 2. Code
 
-- [ ] 2.1 Add scripts/slim_tag.sh and call it from release.yml (covers: SLIM-TAG-AC01; new pattern: release shell script)
-- [ ] 2.2 Docs pins and CONTRIBUTING.md (covers: SLIM-TAG-AC02, SLIM-TAG-AC04; reuse: release tag docs (CONTRIBUTING.md:126))
+- [x] 2.1 Add scripts/slim_tag.sh and call it from release.yml (covers: SLIM-TAG-AC01; new pattern: release shell script)
+- [x] 2.2 Docs pins and CONTRIBUTING.md (covers: SLIM-TAG-AC02, SLIM-TAG-AC04; reuse: release tag docs (CONTRIBUTING.md:126))

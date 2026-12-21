@@ -36,13 +36,13 @@ below).
 In Claude Code:
 
 ```text
-/plugin install specone --marketplace visieai/specone#v0.30.0
+/plugin install specone --marketplace visieai/specone#dist-v0.30.0
 ```
 
 This needs Claude Code 2.1.275 or later. On older versions:
-`/plugin marketplace add visieai/specone#v0.30.0`, then
+`/plugin marketplace add visieai/specone#dist-v0.30.0`, then
 `/plugin install specone@specone`. From a shell (2.1.292 or later):
-`claude plugin install specone --marketplace visieai/specone#v0.30.0`.
+`claude plugin install specone --marketplace visieai/specone#dist-v0.30.0`.
 
 Then run `/specone:spec <idea>` in your project; the first run sets the
 project up. `/specone:init` is only for setting up again or changing
@@ -64,7 +64,7 @@ Then run `/plugin`, open **Marketplaces**, select `specone` and turn on
 auto-update. Claude Code keeps auto-update off for marketplaces other than
 the official ones, and a marketplace cannot turn it on by itself. Without
 auto-update, `claude plugin update specone@specone` updates by hand. A tag
-such as `#v0.30.0` stays on that release, even after `claude plugin update`.
+such as `#dist-v0.30.0` stays on that release, even after `claude plugin update`.
 Uninstall: `claude plugin marketplace remove specone` (it also removes the
 plugin).
 

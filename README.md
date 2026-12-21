@@ -59,7 +59,7 @@ You need Python 3.11 or newer and git. specone detects Python, Node
 (JavaScript and TypeScript) and Go projects. In Claude Code, install once:
 
 ```text
-/plugin install specone --marketplace visieai/specone#v0.30.0
+/plugin install specone --marketplace visieai/specone#dist-v0.30.0
 ```
 
 Then, in your project:
