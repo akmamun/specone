@@ -367,10 +367,12 @@ into `&lt;!--`, `--&gt;` and `@name` into `@​name`.
 ```python
 @dataclass(frozen=True)
 class LlmRequest:
-    system: str                          # fixed instructions (prompt version)
-    prefix: str                          # stable, cacheable: spec text
-    user: str                            # quoted hunks and tests for one AC
+    system: str                          # one fixed text (prompt version)
+    prefix: str                          # cacheable, one per spec: both task instructions,
+                                         # spec text, hunks H1..Hn (REVIEW-HARDEN-AC04)
+    user: str                            # task, then one AC, its tests, stack summary
     max_tokens: int                      # always set (COST-NOISE-AC04)
+    cache: bool = True                   # False: no cache marker (one-call spec)
 @dataclass(frozen=True)
 class LlmReply: text: str; input_tokens: int; output_tokens: int; cached_input_tokens: int
                 cache_write_input_tokens: int = 0     # COST-NOISE-AC06
@@ -387,7 +389,7 @@ class AnthropicClient:      # POST {base}/v1/messages (anthropic-version 2026-10
                             # /v1/messages/count_tokens; system, then prefix block with
                             # cache_control, then user block; post injected (default post_json)
 class OpenAICompatibleClient:  # POST {base}/chat/completions; no count endpoint, so the
-                            # count is the UTF-8 byte length of the request (a safe upper bound);
+                            # count is ceil(UTF-8 bytes / 3), an estimate (REVIEW-HARDEN-AC05);
                             # system message, then one user message: prefix + "\n\n" + user
 # A reply without the documented fields is LlmError(200, None), not retried. cli.build_llm
 # wraps the provider client in RetryingClient in mode both with an api-key.

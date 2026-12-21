@@ -31,6 +31,8 @@ Status = Literal["open", "fixed", "accepted", "waived"]
 RANK: Mapping[str, int] = {"open": 0, "fixed": 1, "accepted": 2, "waived": 3}
 WRITE_PERMISSIONS = frozenset({"admin", "maintain", "write"})
 SETTLED = frozenset({"accepted", "waived"})
+MAX_PR_STATES = 100
+"""Most pull request states a saved store keeps (REVIEW-HARDEN-AC06)."""
 _WAIVE_RE = re.compile(r"^\s*/specone waive\s+(\S.*?)\s*$", re.MULTILINE)
 
 
@@ -417,6 +419,25 @@ def merge(ours: Store, theirs: Store, base: Store | None = None) -> Store:
     return Store(entries, prs)
 
 
+def prune(store: Store, keep: int | None) -> Store:
+    """Returns the store with at most `MAX_PR_STATES` pull request states (REVIEW-HARDEN-AC06).
+
+    Keeps the state of pull request `keep` (when it has one) and the highest
+    numbered others; every finding entry is kept (FINDINGS-STORE-AC05). A
+    pruned pull request that runs again is reviewed in full.
+
+    Args:
+        store: The store to save.
+        keep: The pull request of this run; None keeps only the highest.
+    """
+    if len(store.prs) <= MAX_PR_STATES:
+        return store
+    kept = [keep] if keep in store.prs else []
+    others = sorted((n for n in store.prs if n != keep), reverse=True)
+    numbers = kept + others[: MAX_PR_STATES - len(kept)]
+    return Store(store.entries, {n: store.prs[n] for n in sorted(numbers)})
+
+
 def read_threads(raw: Sequence[Mapping[str, Any]], bot_id: int) -> list[Thread]:
     """Returns the threads whose first comment is a trusted finding comment.
 
@@ -493,7 +514,13 @@ class StoreRepo:
         return (Store({}, {}) if content is None else Store.from_json(content.decode())), commit
 
     def save(
-        self, store: Store, parent: str | None, retries: int = 3, *, base: Store | None = None
+        self,
+        store: Store,
+        parent: str | None,
+        retries: int = 3,
+        *,
+        base: Store | None = None,
+        pr: int | None = None,
     ) -> bool:
         """Commits the store on top of `parent` with a fast-forward ref update (AC07).
 
@@ -501,7 +528,9 @@ class StoreRepo:
         times. `base` is the store `store` was made from (what `load`
         returned); with it the merge is three-way (`merge`). The ref is
         never forced. A ref that now holds an unreadable store is never
-        overwritten: the save gives up (FINDINGS-STORE-AC06).
+        overwritten: the save gives up (FINDINGS-STORE-AC06). Every store
+        written, a merged one too, keeps at most `MAX_PR_STATES` pull request
+        states, `pr`'s among them (`prune`, REVIEW-HARDEN-AC06).
 
         Returns:
             True when an update succeeded, False when every one failed.
@@ -514,6 +543,7 @@ class StoreRepo:
                 except ReviewError:
                     return False
                 store, base = merge(store, theirs, base), theirs
+            store = prune(store, pr)
             commit = self._gh.create_commit(parent, STORE_FILE, store.to_json().encode(), message)
             if self._gh.set_ref(self._ref, commit, create=parent is None):
                 return True

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-HARDEN",
-  "state": "approved",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -28,7 +28,72 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest",
+      "command_sha256": "3ca18261795809d5cff23cdee178af01929d5681edd5fdc5987b47791c8e0b5d",
+      "cwd": "review",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "04107a8f0f67d7b8a0e6f59376440da92e86a1c3",
+      "dirty": true,
+      "duration_s": 285.055,
+      "started_at": "2026-12-21T00:47:43Z",
+      "output_tail": " 109, in test_REVIEW_HARDEN_AC01_every_python_call_in_install_has_P\n    self.assertRegex(line, r\"(?:^|\\s)python3?\\s+-P\\s+-m\\s+pip\\s\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: '(?:^|\\\\s)python3?\\\\s+-P\\\\s+-m\\\\s+pip\\\\s' not found in 'python -m pip install --quiet --disable-pip-version-check --no-build-isolation --no-deps \"$GITHUB_ACTION_PATH/../plugin/cli\"'\n\n======================================================================\nFAIL: test_REVIEW_HARDEN_AC05_bytes_divided_by_3_rounded_up (tests.test_review_harden.OpenAiCountTest.test_REVIEW_HARDEN_AC05_bytes_divided_by_3_rounded_up)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_review_harden.py\", line 849, in test_REVIEW_HARDEN_AC05_bytes_divided_by_3_rounded_up\n    self.assertEqual(self.count(\"a\" * 1000, \"b\" * 1000, \"c\" * 1001), 1001)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 3001 != 1001\n\n======================================================================\nFAIL: test_REVIEW_HARDEN_AC05_readme_rows_say_the_estimate (tests.test_review_harden.OpenAiCountTest.test_REVIEW_HARDEN_AC05_readme_rows_say_the_estimate) (input='max-input-tokens')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_review_harden.py\", line 861, in test_REVIEW_HARDEN_AC05_readme_rows_say_the_estimate\n    self.assertIn(\"openai\", row)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 'openai' not found in '| `max-input-tokens` | `200000` | most input tokens per run |'\n\n======================================================================\nFAIL: test_REVIEW_HARDEN_AC05_readme_rows_say_the_estimate (tests.test_review_harden.OpenAiCountTest.test_REVIEW_HARDEN_AC05_readme_rows_say_the_estimate) (input='budget-usd')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_review_harden.py\", line 861, in test_REVIEW_HARDEN_AC05_readme_rows_say_the_estimate\n    self.assertIn(\"openai\", row)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 'openai' not found in '| `budget-usd` | `1.00` | most llm spend per run (needs a known model price) |'\n\n======================================================================\nFAIL: test_REVIEW_HARDEN_AC06_partial_run_keeps_old_state_and_prunes (tests.test_review_harden.PruneRunTest.test_REVIEW_HARDEN_AC06_partial_run_keeps_old_state_and_prunes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_review_harden.py\", line 949, in test_REVIEW_HARDEN_AC06_partial_run_keeps_old_state_and_prunes\n    self.assertEqual(set(saved.prs), expected_prs(numbers, 7))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the first set but not the second:\n1\n2\n3\n4\n5\n\n======================================================================\nFAIL: test_REVIEW_HARDEN_AC06_pruned_pr_reviewed_in_full_and_settled_stays (tests.test_review_harden.PruneRunTest.test_REVIEW_HARDEN_AC06_pruned_pr_reviewed_in_full_and_settled_stays)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_review_harden.py\", line 966, in test_REVIEW_HARDEN_AC06_pruned_pr_reviewed_in_full_and_settled_stays\n    self.assertEqual(calls, [ac_id(\"SHOP\", 1), ac_id(\"SHOP\", 2)])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['SHOP-AC02', 'SHOP-AC01'] != ['SHOP-AC01', 'SHOP-AC02']\n\nFirst differing element 0:\n'SHOP-AC02'\n'SHOP-AC01'\n\n- ['SHOP-AC02', 'SHOP-AC01']\n+ ['SHOP-AC01', 'SHOP-AC02']\n\n----------------------------------------------------------------------\nRan 1061 tests in 283.313s\n\nFAILED (failures=17, errors=40)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest",
+      "command_sha256": "3ca18261795809d5cff23cdee178af01929d5681edd5fdc5987b47791c8e0b5d",
+      "cwd": "review",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "516e0e5a206d7e6d90128634980c3405925e780d",
+      "dirty": false,
+      "duration_s": 234.105,
+      "started_at": "2026-12-21T01:08:50Z",
+      "output_tail": "..................................................................................................................................................................................................................................................................................................................specone-review: blocker spec-drift CALC-AC01: CALC-AC01 was approved on the base branch and changed in this pull request without re-approval. Re-approve it with `specone approve` or undo the change. [spec-drift/0d2fae]\nspecone-review: 1 finding(s) at or above fail-on blocker\n...................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 1061 tests in 233.470s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "review",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "62a9e6cdf33ad38cc645001b11789a4b6d8d1caa",
+      "dirty": false,
+      "duration_s": 0.261,
+      "started_at": "2026-12-21T01:17:49Z",
+      "output_tail": "make: *** No rule to make target `check'.  Stop.\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C .. check",
+      "command_sha256": "7b7e76853eb15219baf654a81d2c7197c09de27967fc6cd9491bd12e2111fbcc",
+      "cwd": "review",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "62a9e6cdf33ad38cc645001b11789a4b6d8d1caa",
+      "dirty": false,
+      "duration_s": 557.426,
+      "started_at": "2026-12-21T01:18:02Z",
+      "output_tail": "RACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/context-trim/spec.md:69: warning untested_ac: CONTEXT-TRIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC01.\nspecs/features/context-trim/spec.md:87: warning untested_ac: CONTEXT-TRIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC02.\nspecs/features/context-trim/spec.md:105: warning untested_ac: CONTEXT-TRIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC03.\nspecs/features/context-trim/spec.md:120: warning untested_ac: CONTEXT-TRIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC04.\nspecs/features/context-trim/spec.md:134: warning untested_ac: CONTEXT-TRIM-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC05.\nspecs/features/docs-gaps/spec.md:64: warning untested_ac: DOCS-GAPS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC01.\nspecs/features/docs-gaps/spec.md:94: warning untested_ac: DOCS-GAPS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC02.\nspecs/features/docs-gaps/spec.md:122: warning untested_ac: DOCS-GAPS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC03.\nspecs/features/docs-gaps/spec.md:131: warning untested_ac: DOCS-GAPS-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC04.\nspecs/features/guard-gaps/spec.md:65: warning untested_ac: GUARD-GAPS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC01.\nspecs/features/guard-gaps/spec.md:84: warning untested_ac: GUARD-GAPS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC02.\nspecs/features/guard-gaps/spec.md:97: warning untested_ac: GUARD-GAPS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC03.\nspecs/features/human-commands/spec.md:60: warning untested_ac: HUMAN-COMMANDS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains HUMAN-COMMANDS-AC01.\nspecs/features/human-commands/spec.md:77: warning untested_ac: HUMAN-COMMANDS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains HUMAN-COMMANDS-AC02.\nspecs/features/human-commands/spec.md:90: warning untested_ac: HUMAN-COMMANDS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains HUMAN-COMMANDS-AC03.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 22 warning(s) in 133 spec(s)\n",
+      "move_index": 7,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -56,6 +121,63 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-21T00:39:39Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-21T00:39:42Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-21T01:15:10Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-21T01:17:41Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-21T01:29:39Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "62a9e6cdf33ad38cc645001b11789a4b6d8d1caa",
+    "at": "2026-12-21T01:27:47Z"
+  },
+  "knowledge": {
+    "at": "2026-12-21T01:29:12Z",
+    "by": "specone",
+    "summary": "apps/action/patterns/review-harden.md: how we resend a GitHub write that must not land twice (publish.resend)\napps/action/patterns/review-harden.md: how we end the GitHub phase on a call that keeps failing (publish.github_stop)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 7
+  }
 }
