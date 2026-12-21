@@ -107,3 +107,8 @@ None.
 ### Phase 4: hooks
 
 - [x] 4.1 Read the current hooks docs first (CLAUDE.md item 8); write the matcher with `|` (the guard command stays in shell form, review F2); `claude plugin validate ./plugin --strict` passes (covers: FIX-BATCH-FOUR-AC07; reuse: `|` matcher (plugin/hooks/hooks.json:18))
+
+### Phase 5: Windows fix (reopened)
+
+- [x] 5.1 Write a failing test: each runner summary with CRLF line ends counts as a summary line (covers: FIX-BATCH-FOUR-AC04; reuse: SUMMARIES (plugin/cli/tests/test_fix_batch_four.py:299))
+- [ ] 5.2 `RUNNER_SUMMARY_RE` accepts a `\r` before the line end (covers: FIX-BATCH-FOUR-AC04; reuse: RUNNER_SUMMARY_RE (plugin/cli/src/specone/workflow.py:1881))

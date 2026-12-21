@@ -406,6 +406,16 @@ class RunKindAC04Test(WorkflowCase):
             with self.subTest(output=output):
                 self.assertTrue(collection_error("npm test", 1, output))
 
+    def test_FIX_BATCH_FOUR_AC04_summary_lines_with_crlf(self) -> None:
+        # FIX-BATCH-FOUR-AC04 (reopened, Windows CI): output with CRLF line ends
+        # still has a runner summary line, so the run did start.
+        from specone.workflow import not_started
+
+        for runner, summary in SUMMARIES.items():
+            with self.subTest(runner=runner):
+                output = f"{NOT_FOUND}\n{summary}\n".replace("\n", "\r\n")
+                self.assertFalse(not_started(1, output))
+
 
 # --- FIX-BATCH-FOUR-AC05: approve --pr works below the git root ---------------
 

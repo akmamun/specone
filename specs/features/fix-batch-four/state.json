@@ -1,9 +1,32 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH-FOUR",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-20T16:58:11Z",
+    "hash": "823fbd78a8336b3b08d84e68232a436f2615ea12bd2fbbe0b2cfc8afa04ee0b1",
+    "ac_hashes": {
+      "FIX-BATCH-FOUR-AC01": "bc949a3053b98738be4bfee4484442008b89bc969e875ef70f86e96369f108b5",
+      "FIX-BATCH-FOUR-AC02": "fbe21c80ee63ea886bfada701cda7974848a155caee7a49292dbdda91b9c4037",
+      "FIX-BATCH-FOUR-AC03": "f9e0def338b32f3e9980522a2cd8636b72c2d551077d71f5ae60658dc5ed1bb6",
+      "FIX-BATCH-FOUR-AC04": "e0b4c9459194454a6ebf3c5b3ce65cc00cd6d3deb4e3b67c9f17a2d4896000ca",
+      "FIX-BATCH-FOUR-AC05": "971e07f1d4b150292604622bf2f60954ed68df280872454e92967f0327f03681",
+      "FIX-BATCH-FOUR-AC06": "abaadd0a96ac2351514ea8c097a65f48a4dee63343d542b350d852b78e1fc653",
+      "FIX-BATCH-FOUR-AC07": "bc202a0217b4045b62fa27edd8704fbdd345a4f66f3809274f874a58703286f0",
+      "FIX-BATCH-FOUR-AC08": "328e63a9ac2d36ed90f8c02f80d174dad2c3f5a970e27f56ba2b141e798f1df4"
+    },
+    "test_hash": "6e7212ebb5d46592761d75851cb50122e8b9f1cec0291b6dbbe0661f8875d206",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "a8b94d1bfbcea6bf10b8353a1d9ef0d8eb03a55d603f3ccc49b7a091bdd773d5"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -134,6 +157,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 121 modules, 3678 tests, 10 workers\n",
       "move_index": 9,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0da1706210810245ef165cad5c61328a21307acc",
+      "dirty": true,
+      "duration_s": 220.758,
+      "started_at": "2026-12-21T00:23:38Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_fix_batch_four (exit 1) ====\n...............................F......\n======================================================================\nFAIL: test_FIX_BATCH_FOUR_AC04_summary_lines_with_crlf (tests.test_fix_batch_four.RunKindAC04Test.test_FIX_BATCH_FOUR_AC04_summary_lines_with_crlf) (runner='pytest')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_four.py\", line 417, in test_FIX_BATCH_FOUR_AC04_summary_lines_with_crlf\n    self.assertFalse(not_started(1, output))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 38 tests in 32.802s\n\nFAILED (failures=1)\nFAILED: 1 of 122 modules failed (122 modules, 3702 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 15,
+      "collection_error": false
     }
   ],
   "history": [
@@ -242,6 +281,33 @@
       "at": "2026-12-20T16:52:03Z",
       "by": "specone",
       "note": "fix: AC ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-20T16:58:11Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-21T00:23:25Z",
+      "by": "specone",
+      "note": "plan revised: Windows CRLF fix",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-21T00:23:26Z",
+      "by": "specone",
+      "note": "start: Windows CRLF fix",
       "rework": false,
       "forced": false
     }
