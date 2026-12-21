@@ -1,24 +1,26 @@
-feat(HUMAN-NEXT-STEP): a human step is shown as one copy-ready command
+fix(HUMAN-NEXT-STEP): the full CLI path is only for the agent's own commands
 
 ## What changed
 
-`specone next` prints one `you run:` line for human-only steps; skills show the human the exact `cli_command` and end each reply with `Next:`.
+- All eleven skills and their portable copies: "Write that path out in full in commands you run, never in a variable; show the user the `cli_command` from `specone next`, not this path." An agent no longer shows the owner its own full plugin path as the command to type.
+- HUMAN-COMMANDS constraint wording follows (History line).
 
 ## Acceptance criteria
 
 | AC | Title | Tests |
 |---|---|---|
-| HUMAN-NEXT-STEP-AC01 | next shows only the human's command for a human step | plugin/cli/tests/test_human_next_step.py |
-| HUMAN-NEXT-STEP-AC02 | Skills show the human the command specone gives | plugin/cli/tests/test_human_next_step.py |
-| HUMAN-NEXT-STEP-AC03 | Every reply ends with one next step | plugin/cli/tests/test_human_next_step.py |
+| HUMAN-NEXT-STEP-AC04 | The full CLI path is only for the agent's own commands | plugin/cli/tests/test_human_next_step.py |
 
 ## Red and green
 
-Red: make -C ../.. test, exit 2. Green: make -C ../.. test, exit 0. Verify: make -C ../.. check, exit 0.
+| Phase | Command | Exit | Time |
+|---|---|---|---|
+| red | `make -C ../.. test` | 2 | 2026-12-21T18:28:16Z |
+| green | `make -C ../.. test` | 0 | 2026-12-21T18:48:53Z |
 
 ## Review
 
-Review: no findings
+4 findings: 1 minor, 3 nit (spec-compliance 4). Open 0, fixed 4, waived 0.
 
 ## Waivers
 
@@ -26,4 +28,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-10-human-next-step.md](changes/2026-12-10-human-next-step.md)
+[changes/2026-12-22-human-next-step.md](changes/2026-12-22-human-next-step.md)
