@@ -127,7 +127,13 @@ only when you need the reason behind an old choice.
   `dist-v*` (SLIM-TAG F6, done 2026-12-21). Checkpoint proposal:
   docs/proposals/2026-12-21-v030-followups.md (all items done).
 
-## After v0.30.0 (2026-12-22, PR #147, not released)
+## v0.31.0 batch (in progress, 2026-12-22)
+
+- SIMPLE-NEXT done (PR #148, with the `chore(release): v0.31.0` bump; the tag waits): `specone next` prints one command line; skills ask for one command per reply. Owner choices: keep the launcher, `/specone:spec <ID>` for AI steps, batched questions stay. Built by a workflow in two parallel worktree tracks; the separate verify spec sync was skipped (each track's reviewer checked its AC).
+- Owner 2026-12-22: three more items go into v0.31.0 before the tag: security fixes through the spec flow (docs/proposals/2026-12-22-security-fix-via-spec.md), faster Windows CI (test step 558 s with 4 workers against about 200 s on macOS; measuring per-module times), and the skill size trim (route skills 183 bytes under the SKILL-TRIM budget).
+- After the tag: refresh installs (user and 3 project scopes, CLI) and the kothokai-backend and kothokai-website skill copies (one PR each).
+
+## After v0.30.0 (2026-12-22, PR #147, in v0.31.0)
 
 - CI-QUEUE-MACOS (owner: "fix the merge queue time limit"): in `merge_group` runs the `os-tests (macos-latest)` job runs on `ubuntu-latest`, so the required check (classic branch protection on `main` requires it) reports without waiting for a macOS runner; pull requests still test on macOS and Windows. The first design (exclude the job) was dropped in review (F2: the required check would never report); AC01 re-approved.
 - HUMAN-NEXT-STEP-AC04 (owner: "make sure future it not need full command"): every skill's "Find the CLI" sentence says the full plugin path is only for the agent's own commands; the user is shown the `cli_command` from `specone next`. Ships with the next batch (owner 2026-12-22: no v0.30.1).
