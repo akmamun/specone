@@ -143,15 +143,33 @@ def file_tokens(project: Project, path: Path, *, text: str | None = None) -> dic
         from their first 1 MB.
     """
     full = path if path.is_absolute() else project.root / path
-    if is_secret(full.name) or not _inside(project, full) or not is_regular_file(full):
+    if text is None:
+        text = read_text(project, full)
+    elif is_secret(full.name) or not _inside(project, full) or not is_regular_file(full):
         return None
     if text is None:
-        try:
-            data = read_bounded(full, MAX_FILE_BYTES)[:MAX_FILE_BYTES]
-        except OSError:
-            return None
-        text = data.decode("utf-8", errors="replace")
+        return None
     return {"path": relative(full, project.root), "tokens": tokens(text)}
+
+
+def read_text(project: Project, full: Path) -> str | None:
+    """Reads a project file as text, from at most its first 1 MB.
+
+    Args:
+        project: The project.
+        full: The absolute path.
+
+    Returns:
+        The text (invalid UTF-8 replaced), or None for a secret name, a path
+        outside the root, or a missing, non-regular or unreadable file.
+    """
+    if is_secret(full.name) or not _inside(project, full) or not is_regular_file(full):
+        return None
+    try:
+        data = read_bounded(full, MAX_FILE_BYTES)[:MAX_FILE_BYTES]
+    except OSError:
+        return None
+    return data.decode("utf-8", errors="replace")
 
 
 STACK_DEPS = "stack-deps.md"
@@ -483,25 +501,17 @@ def _names_fixture(texts: list[str], rel: str) -> bool:
 
 
 def _read_texts(project: Project, paths: Iterable[str]) -> list[str]:
-    """Reads files as text, skipping secret, outside, missing or unreadable ones.
+    """Reads files with `read_text`, skipping the ones it refuses.
 
     Args:
         project: The project.
         paths: Root-relative paths.
 
     Returns:
-        The texts, each from at most `MAX_FILE_BYTES` bytes.
+        The texts.
     """
-    texts: list[str] = []
-    for rel in paths:
-        full = project.root / rel
-        if is_secret(full.name) or not _inside(project, full) or not is_regular_file(full):
-            continue
-        try:
-            texts.append(read_bounded(full, MAX_FILE_BYTES).decode("utf-8", errors="replace"))
-        except OSError:
-            continue
-    return texts
+    texts = (read_text(project, project.root / rel) for rel in paths)
+    return [text for text in texts if text is not None]
 
 
 def task_paths(design: Design, task: Task, mentions: Iterable[Any]) -> list[str]:
@@ -554,11 +564,12 @@ def _task_files(
     covers = set(task.covers)
     own_tests = sorted({m.file for m in mentions if m.ac_id in covers})
     # CONTEXT-TRIM-AC02: a data fixture only when the task's test files, task
-    # line or plan rows name it; conftest and helper modules count only for a
-    # task with test files, as they are loaded by those tests.
+    # line, plan rows or listed conftest and helper modules name it; a task with
+    # no test file and no name in its task line or plan rows lists none.
     plan_texts = [task.text, *(path for path, acs in design.files if set(acs) & covers)]
     texts = plan_texts + _read_texts(project, own_tests)
-    if own_tests:
+    fixtures = [h for h in helpers if _is_fixture(h)]
+    if own_tests or any(_names_fixture(plan_texts, f) for f in fixtures):
         texts += _read_texts(project, (h for h in helpers if not _is_fixture(h)))
     paths += [h for h in helpers if not _is_fixture(h) or _names_fixture(texts, h)]
     rows = _dedupe(file_tokens(project, Path(p)) for p in paths if p)
