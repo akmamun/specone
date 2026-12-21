@@ -416,7 +416,13 @@ def private_entries(
                         # The direct reader names an `npm:` alias by its folder,
                         # and reads only the app's top-level entries.
                         folder = path.rpartition("node_modules/")[2]
-                        tops = {f"node_modules/{folder}", f"{app_rel}/node_modules/{folder}"}
+                        # The app's own entry wins over the root one, as there.
+                        own = f"{app_rel}/node_modules/{folder}"
+                        tops = (
+                            {own}
+                            if app_rel and own in packages
+                            else {own, f"node_modules/{folder}"}
+                        )
                         if "node_modules/" not in folder and path in tops:
                             aliases.add((folder, key[1]))
         elif isinstance(data, dict):
