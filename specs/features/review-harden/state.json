@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-HARDEN",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -114,6 +114,15 @@
       "at": "2026-12-21T01:15:10Z",
       "by": "specone",
       "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-21T01:17:41Z",
+      "by": "specone",
+      "note": "review clean",
       "rework": false,
       "forced": false
     }
