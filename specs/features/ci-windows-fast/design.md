@@ -6,7 +6,7 @@ None.
 
 ## Approach
 
-`scripts/par_tests.py` gets `work_list(projects)`: every project's `discover()` modules as `(project, module)` pairs, sorted by file size (biggest first), ties by project-relative POSIX path. `run_all` uses it; `run_modules` takes the ordered pairs. `discover` is unchanged. The `os-tests` step passes `--jobs 8` only on `windows-latest` with a matrix expression.
+`scripts/par_tests.py` gets `work_list(projects)`: every project's `discover()` modules as `(project, module)` pairs, sorted by file size (biggest first), ties by project-relative POSIX path. `run_all` uses it through a new `run_work` that takes the ordered pairs; `run_modules` keeps its dict form for `scripts/test_spec.py`. `discover` is unchanged. The `os-tests` step passes `--jobs 8` only on `windows-latest` with a matrix expression.
 
 ## Files to change
 
