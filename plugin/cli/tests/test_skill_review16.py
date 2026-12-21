@@ -170,7 +170,7 @@ class StepTextTest(unittest.TestCase):
         )
         self.assertIn("`${CLAUDE_PLUGIN_ROOT}/agents/reviewer-security.md`", steps)
         self.assertIn('`{"spec-compliance": [...], "security": [...]}`', steps)
-        self.assertIn("In the quick lane, only its blocker and major findings", steps)
+        self.assertIn("In both lanes, also inline, only its blocker and major findings", steps)
         agent = normalize(
             (REPO / "plugin" / "agents" / "reviewer-spec-compliance.md").read_text("utf-8")
         )
