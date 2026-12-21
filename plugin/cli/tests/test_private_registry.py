@@ -614,6 +614,46 @@ class ReviewFixesTest(PrivateCase):
         self.assertEqual(mark.get("transitive"), True, "public twin marked direct")
         self.assertEqual(mark.get("via"), ["other"], "public twin has no parents")
 
+    def test_PRIVATE_REGISTRY_AC01_workspace_alias(self) -> None:
+        # web's own alias is hoisted to the root; another root alias must not
+        # hide web's own public lodash at the same version.
+        deps = {"billing": "npm:@acme/billing@^1.0.0", "lodash": "^4.17.21"}
+        lock = json.dumps(
+            {
+                "name": "root",
+                "lockfileVersion": 3,
+                "packages": {
+                    "": {"name": "root", "workspaces": ["web"]},
+                    "web": {"name": "web", "dependencies": deps},
+                    "node_modules/web": {"resolved": "web", "link": True},
+                    "node_modules/billing": {
+                        "name": "@acme/billing",
+                        "version": "1.0.0",
+                        "resolved": BILLING_URL,
+                    },
+                    "node_modules/lodash": {
+                        "name": "@acme/lodash",
+                        "version": "4.17.21",
+                        "resolved": f"https://{PRIVATE_HOST}/@acme/lodash/-/lodash-4.17.21.tgz",
+                    },
+                    "web/node_modules/lodash": {
+                        "version": "4.17.21",
+                        "resolved": "https://registry.npmjs.org/lodash/-/lodash-4.17.21.tgz",
+                    },
+                },
+            }
+        )
+        files = {
+            "package.json": json.dumps({"name": "root", "workspaces": ["web"]}),
+            "package-lock.json": lock,
+            "web/package.json": json.dumps({"name": "web", "dependencies": deps}),
+        }
+        pairs, payload = self.names_sent(files)
+        names = {n for n, _v in pairs}
+        self.assertFalse({"billing", "@acme/billing", "@acme/lodash"} & names, "private sent")
+        self.assertTrue(("lodash", "4.17.21") in pairs, "own public package hidden")
+        self.assertEqual(set(self.private_rows(payload)), {"billing"}, "private rows")
+
     def test_PRIVATE_REGISTRY_AC01_yarn_alias_not_sent(self) -> None:
         yarn = (
             "# yarn lockfile v1\n\n\n"

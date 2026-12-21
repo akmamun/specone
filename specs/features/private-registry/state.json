@@ -138,6 +138,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_private_registry (exit 1) ====\n.................E...F...\n======================================================================\nERROR: test_PRIVATE_REGISTRY_AC01_alias_twin_marked_transitive (tests.test_private_registry.ReviewFixesTest.test_PRIVATE_REGISTRY_AC01_alias_twin_marked_transitive)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_private_registry.py\", line 612, in test_PRIVATE_REGISTRY_AC01_alias_twin_marked_transitive\n    marks = audit.transitive_marks(detection, trees, None, private)\nTypeError: transitive_marks() takes from 2 to 3 positional arguments but 4 were given\n\n======================================================================\nFAIL: test_PRIVATE_REGISTRY_AC01_nested_alias_hides_no_direct (tests.test_private_registry.ReviewFixesTest.test_PRIVATE_REGISTRY_AC01_nested_alias_hides_no_direct)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_private_registry.py\", line 602, in test_PRIVATE_REGISTRY_AC01_nested_alias_hides_no_direct\n    self.assertTrue((\"lodash\", \"4.17.21\") in pairs, \"public direct dependency hidden\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: public direct dependency hidden\n\n----------------------------------------------------------------------\nRan 25 tests in 1.474s\n\nFAILED (failures=1, errors=1)\nFAILED: 1 of 130 modules failed (130 modules, 3893 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 9,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "85dbe8a5c0fadced5e8eb7c7f9b22e1c7c4fd2c2",
+      "dirty": false,
+      "duration_s": 206.112,
+      "started_at": "2026-12-21T14:39:44Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 130 modules, 3893 tests, 10 workers\n",
+      "move_index": 9,
+      "collection_error": false
     }
   ],
   "history": [
@@ -221,10 +237,28 @@
       "note": "review fixes F17-F21",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-21T14:43:10Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-21T14:44:18Z",
+      "by": "specone",
+      "note": "review fixes F21-F23",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "85068b427279ea497c3dffdc4c1207470ae1f454",
-    "at": "2026-12-21T14:34:44Z"
+    "commit": "85dbe8a5c0fadced5e8eb7c7f9b22e1c7c4fd2c2",
+    "at": "2026-12-21T14:44:01Z"
   }
 }
