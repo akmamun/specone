@@ -651,6 +651,12 @@ class ReviewFixesTest(PrivateCase):
         pairs, payload = self.names_sent(files)
         names = {n for n, _v in pairs}
         self.assertFalse({"billing", "@acme/billing", "@acme/lodash"} & names, "private sent")
+        # A malformed own entry is skipped by the reader: the root alias counts.
+        broken = json.loads(lock)
+        broken["packages"]["web/node_modules/billing"] = "broken"
+        pairs, _payload = self.names_sent({**files, "package-lock.json": json.dumps(broken)})
+        self.assertFalse("billing" in {n for n, _v in pairs}, "alias sent past a broken entry")
+        pairs, payload = self.names_sent(files)
         self.assertTrue(("lodash", "4.17.21") in pairs, "own public package hidden")
         self.assertEqual(set(self.private_rows(payload)), {"billing"}, "private rows")
 

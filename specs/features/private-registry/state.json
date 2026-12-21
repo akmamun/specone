@@ -170,6 +170,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_private_registry (exit 1) ====\n......................F...\n======================================================================\nFAIL: test_PRIVATE_REGISTRY_AC01_workspace_alias (tests.test_private_registry.ReviewFixesTest.test_PRIVATE_REGISTRY_AC01_workspace_alias)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_private_registry.py\", line 654, in test_PRIVATE_REGISTRY_AC01_workspace_alias\n    self.assertTrue((\"lodash\", \"4.17.21\") in pairs, \"own public package hidden\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: own public package hidden\n\n----------------------------------------------------------------------\nRan 26 tests in 1.462s\n\nFAILED (failures=1)\nFAILED: 1 of 130 modules failed (130 modules, 3894 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 11,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "75944c5eb614eea35e9340fbd820559ab1c57ff3",
+      "dirty": false,
+      "duration_s": 194.059,
+      "started_at": "2026-12-21T14:48:21Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 130 modules, 3894 tests, 10 workers\n",
+      "move_index": 11,
+      "collection_error": false
     }
   ],
   "history": [
@@ -271,10 +287,28 @@
       "note": "review fixes F21-F23",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-21T14:51:36Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-21T14:52:18Z",
+      "by": "specone",
+      "note": "review fix F24",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "85dbe8a5c0fadced5e8eb7c7f9b22e1c7c4fd2c2",
-    "at": "2026-12-21T14:44:01Z"
+    "commit": "75944c5eb614eea35e9340fbd820559ab1c57ff3",
+    "at": "2026-12-21T14:52:04Z"
   }
 }
