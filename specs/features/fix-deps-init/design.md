@@ -26,6 +26,8 @@ Rejected: a new `Dependency` field (changes the stack JSON); `ensure_ascii=False
 | plugin/cli/src/specone/stack/python.py | Logical lines and option cut; "" lock value in resolve | FIX-DEPS-INIT-AC01, FIX-DEPS-INIT-AC02 |
 | plugin/cli/src/specone/stack/locks.py | Lock readers use the registry checks | FIX-DEPS-INIT-AC02 |
 | plugin/cli/src/specone/stack/node.py | skip exact-pin fallback for a non-registry lock entry | FIX-DEPS-INIT-AC02 |
+| plugin/cli/src/specone/project.py | `app_for` and `spec_test` moved here so validate loads no command module | FIX-DEPS-INIT-AC06 |
+| plugin/cli/src/specone/workflow.py | imports `app_for` and `spec_test` from project.py | FIX-DEPS-INIT-AC06 |
 | plugin/cli/tests/test_audit.py | CLI-AUDIT-AC01 v1 lock test: a non-registry entry is now marked "" | FIX-DEPS-INIT-AC02 |
 | plugin/cli/src/specone/audit.py | Name-only rows; catch HTTPException | FIX-DEPS-INIT-AC02, FIX-DEPS-INIT-AC04 |
 | plugin/cli/src/specone/init.py | toml_str escapes; RecursionError; `reports/` | FIX-DEPS-INIT-AC03, FIX-DEPS-INIT-AC07 |

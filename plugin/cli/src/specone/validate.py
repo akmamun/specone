@@ -27,7 +27,7 @@ from specone.command import (
     import_command_modules,
     modules_calling,
 )
-from specone.project import Project, skill_ref
+from specone.project import Project, app_for, skill_ref, spec_test
 from specone.secrets import walk_files
 from specone.spec import (
     AC,
@@ -676,12 +676,10 @@ def _check_multi_app(context: CheckContext, spec: Spec) -> list[Issue]:
         One `multi_app_tests` warning for a spec in progress whose `app` lists
         two or more apps and that sets no spec-level `test`.
     """
-    from specone import workflow  # lazy: workflow imports this module
-
     names = spec.list_field("app")
-    if len(names) < 2 or workflow.spec_test(spec) or not _in_progress(context, spec):
+    if len(names) < 2 or spec_test(spec) or not _in_progress(context, spec):
         return []
-    app = workflow.app_for(context.project, spec)
+    app = app_for(context.project, spec)
     first = str(app.get("name")) if app else names[0]
     others = ", ".join(name for name in names if name != first)
     tested = app is not None and bool(str(app.get("test") or "").strip())
