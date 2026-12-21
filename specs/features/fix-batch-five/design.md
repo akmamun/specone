@@ -31,6 +31,8 @@ Rejected: a full bash parser (too big for a hook; SECRET-GUARD-AC03); decoding i
 | plugin/cli/tests/test_fix_batch_five.py | New: AC tests | FIX-BATCH-FIVE-AC01, FIX-BATCH-FIVE-AC02, FIX-BATCH-FIVE-AC03, FIX-BATCH-FIVE-AC04, FIX-BATCH-FIVE-AC05 |
 | specs/features/fix-batch-four/spec.md | History line (AC08 `light` wording) | FIX-BATCH-FIVE-AC03 |
 | specs/features/human-only/spec.md | History line (CLI word widened) | FIX-BATCH-FIVE-AC02 |
+| plugin/cli/tests/test_skill_build.py | SKILL-BUILD-AC02 text check follows the Finish change | FIX-BATCH-FIVE-AC05 |
+| specs/features/skill-build/spec.md | History line | FIX-BATCH-FIVE-AC05 |
 | specs/features/guard-gaps/spec.md | History line (CLI word widened, F2 closed) | FIX-BATCH-FIVE-AC01, FIX-BATCH-FIVE-AC02 |
 
 ## Stack check
