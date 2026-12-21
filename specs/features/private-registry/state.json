@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PRIVATE-REGISTRY",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -26,7 +26,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8701c3803a10359a29a3d02bcf0cae9e26a534ca",
+      "dirty": true,
+      "duration_s": 216.366,
+      "started_at": "2026-12-21T13:56:16Z",
+      "output_tail": "ate_registry.ProxyAC03Test.test_PRIVATE_REGISTRY_AC03_bad_values_refused_before_osv) (value='[\"tok@npm.acme.example\"]')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_private_registry.py\", line 325, in test_PRIVATE_REGISTRY_AC03_bad_values_refused_before_osv\n    self.assertEqual(code, 1, \"bad value not refused\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: bad value not refused\n\n======================================================================\nFAIL: test_PRIVATE_REGISTRY_AC03_bad_values_refused_before_osv (tests.test_private_registry.ProxyAC03Test.test_PRIVATE_REGISTRY_AC03_bad_values_refused_before_osv) (value='[\"*.acme.example\"]')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_private_registry.py\", line 325, in test_PRIVATE_REGISTRY_AC03_bad_values_refused_before_osv\n    self.assertEqual(code, 1, \"bad value not refused\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: bad value not refused\n\n======================================================================\nFAIL: test_PRIVATE_REGISTRY_AC03_bad_values_refused_before_osv (tests.test_private_registry.ProxyAC03Test.test_PRIVATE_REGISTRY_AC03_bad_values_refused_before_osv) (value='[\"npm acme\"]')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_private_registry.py\", line 325, in test_PRIVATE_REGISTRY_AC03_bad_values_refused_before_osv\n    self.assertEqual(code, 1, \"bad value not refused\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: bad value not refused\n\n======================================================================\nFAIL: test_PRIVATE_REGISTRY_AC02_private_python_entries_not_sent (tests.test_private_registry.PythonAC02Test.test_PRIVATE_REGISTRY_AC02_private_python_entries_not_sent) (lock='uv.lock')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_private_registry.py\", line 278, in test_PRIVATE_REGISTRY_AC02_private_python_entries_not_sent\n    self.assertFalse(private & names, \"private package sent\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: private package sent\n\n======================================================================\nFAIL: test_PRIVATE_REGISTRY_AC02_private_python_entries_not_sent (tests.test_private_registry.PythonAC02Test.test_PRIVATE_REGISTRY_AC02_private_python_entries_not_sent) (lock='poetry.lock')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_private_registry.py\", line 278, in test_PRIVATE_REGISTRY_AC02_private_python_entries_not_sent\n    self.assertFalse(private & names, \"private package sent\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: private package sent\n\n======================================================================\nFAIL: test_PRIVATE_REGISTRY_AC02_private_python_entries_not_sent (tests.test_private_registry.PythonAC02Test.test_PRIVATE_REGISTRY_AC02_private_python_entries_not_sent) (lock='Pipfile.lock')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_private_registry.py\", line 278, in test_PRIVATE_REGISTRY_AC02_private_python_entries_not_sent\n    self.assertFalse(private & names, \"private package sent\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: private package sent\n\n----------------------------------------------------------------------\nRan 10 tests in 1.453s\n\nFAILED (failures=25)\nFAILED: 1 of 130 modules failed (130 modules, 3878 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -61,6 +78,15 @@
       "at": "2026-12-21T13:56:15Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-21T13:56:16Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }

@@ -39,7 +39,7 @@ None.
 
 ### 1. Failing tests (plugin/cli/tests/test_private_registry.py)
 
-- [ ] 1.1 Write failing tests for AC01 to AC05 through `specone audit --json` with a fake OSV (covers: PRIVATE-REGISTRY-AC01, PRIVATE-REGISTRY-AC02, PRIVATE-REGISTRY-AC03, PRIVATE-REGISTRY-AC04, PRIVATE-REGISTRY-AC05; reuse: audit test helpers (plugin/cli/tests/test_fix_deps_init.py:1))
+- [x] 1.1 Write failing tests for AC01 to AC05 through `specone audit --json` with a fake OSV (covers: PRIVATE-REGISTRY-AC01, PRIVATE-REGISTRY-AC02, PRIVATE-REGISTRY-AC03, PRIVATE-REGISTRY-AC04, PRIVATE-REGISTRY-AC05; reuse: audit test helpers (plugin/cli/tests/test_fix_deps_init.py:1))
 
 ### 2. Code
 
