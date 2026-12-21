@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-DEPS-INIT",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -123,6 +123,19 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-20T17:18:09Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "50ef67cfeb40ead0971bfcf3d93a459f0aa7d178",
+    "at": "2026-12-21T00:28:39Z"
+  }
 }

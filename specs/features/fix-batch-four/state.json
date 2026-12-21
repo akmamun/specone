@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH-FOUR",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -326,12 +326,30 @@
       "note": "start: Windows CRLF fix",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-21T00:32:15Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-21T00:32:33Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "525e8e8a2e0a9a3ecb98d61cb6b7e61c096a53d8",
   "last_review": {
-    "commit": "dd9aa38223bfd61ac2ce50855773f4e47f089221",
-    "at": "2026-12-20T16:18:19Z"
+    "commit": "72f03a17fe56bbc8ef643088340c08f7214023a7",
+    "at": "2026-12-21T00:32:32Z"
   },
   "knowledge": {
     "at": "2026-12-20T16:39:02Z",
