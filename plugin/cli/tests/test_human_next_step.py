@@ -12,6 +12,13 @@ CLI_DIR = Path(__file__).resolve().parents[1]
 REPO = CLI_DIR.parents[1]
 USER_SKILLS = ("spec", "fix", "status", "help", "init", "security")
 PORTABLE = CLI_DIR / "src" / "specone" / "templates" / "skills"
+PLUGIN_SKILLS = REPO / "plugin" / "skills"
+# HUMAN-NEXT-STEP-AC04: the "Find the CLI" sentence, read with spaces normalized.
+OWN_PATH_ONLY = (
+    "Write that path out in full in every command you run yourself; never keep it"
+    " in a shell variable. A command you show the user is the `cli_command` from"
+    " `specone next` (such as `specone approve <ID>`), never this path."
+)
 
 
 def skill_texts() -> dict[str, str]:
@@ -64,6 +71,20 @@ class HumanNextStepTest(unittest.TestCase):
         for name, text in skill_texts().items():
             flat = " ".join(text.split())
             self.assertTrue(re.search(r"end every reply with exactly one `Next:` line", flat), name)
+
+    def test_HUMAN_NEXT_STEP_AC04_full_path_only_for_own_commands(self) -> None:
+        names = sorted(
+            path.name for path in PLUGIN_SKILLS.iterdir() if (path / "SKILL.md").is_file()
+        )
+        self.assertEqual(len(names), 11, "expected the eleven plugin skills")
+        for name in names:
+            for label, path in (
+                (f"plugin/{name}", PLUGIN_SKILLS / name / "SKILL.md"),
+                (f"portable/{name}", PORTABLE / f"specone-{name}" / "SKILL.md"),
+            ):
+                flat = " ".join(path.read_text("utf-8").split())
+                self.assertTrue(OWN_PATH_ONLY in flat, f"{label}: no own-path-only sentence")
+                self.assertFalse("in full in every command;" in flat, f"{label}: old sentence")
 
 
 if __name__ == "__main__":

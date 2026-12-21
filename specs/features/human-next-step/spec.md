@@ -49,6 +49,15 @@ command, and the agent should end every reply with it.
   step: the human's command when the step is theirs, else what the agent will
   do next; a test checks the instruction in every copy
 
+### HUMAN-NEXT-STEP-AC04: The full CLI path is only for the agent's own commands
+
+- **Given** every plugin skill and its portable copy
+- **When** the skill tells the agent to write the CLI path in full
+- **Then** the same sentence says this is for the commands the agent runs
+  itself, and that a command shown to the human is the `cli_command` from
+  `specone next` (such as `specone approve <ID>`), never that path; a test
+  checks the sentence in every copy
+
 ## Constraints and non-goals
 
 - The agent still writes the full CLI path in the commands it runs itself;
@@ -61,3 +70,4 @@ command, and the agent should end every reply with it.
 - 2026-12-10: Created from pilot findings #2 to #4 (owner: "fix it").
 - 2026-12-10: Done (full lane); change note changes/2026-12-10-human-next-step.md.
 - 2026-12-21: Constraint "`specone next --json` and its schema do not change" narrowed to the schema by HUMAN-COMMANDS-AC03 (D0056 item 6): for a cancelled spec `command` is `/specone:spec <idea>` and `cli_command` is `specone new <NEW-ID> --title "<title>"` (both were null). AC text unchanged.
+- 2026-12-22: Fix: AC04 added. An agent showed `! <full plugin path>/specone approve <ID>` because the line to write the path in full did not say it covers only the agent's own commands.

@@ -1,16 +1,17 @@
 {
   "schema_version": 1,
   "id": "HUMAN-NEXT-STEP",
-  "state": "done",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-10T12:33:34Z",
-    "hash": "0dc99d3a6af94782701f44f4483f029e507a4ea41219d1fe3599a3cd84aed3a0",
+    "at": "2026-12-21T18:27:35Z",
+    "hash": "f937f1f962427e446a89afc7a3e09eefe7df6e9e1d85d00d15554b754c4cd6a5",
     "ac_hashes": {
       "HUMAN-NEXT-STEP-AC01": "fb4c99c43705a80f50b236c58b3f4ceb56183f648100e3de3d418123c6ece3fb",
       "HUMAN-NEXT-STEP-AC02": "fa38b0c3d84a890bb3bf46509beddcde0bc57332362749119d93a8bca0cbd9ae",
-      "HUMAN-NEXT-STEP-AC03": "a68df4d2edf79f9860c6016897f50f27cc16cfb83422fa6ecf376a4ee84ff3f2"
+      "HUMAN-NEXT-STEP-AC03": "a68df4d2edf79f9860c6016897f50f27cc16cfb83422fa6ecf376a4ee84ff3f2",
+      "HUMAN-NEXT-STEP-AC04": "2ebca114603e055e3e56c351df7e252c7c66546b642afd4fca5bbc68811a8ac9"
     },
     "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
     "test_field_hashes": {
@@ -263,6 +264,51 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-21T18:03:15Z",
+      "by": "specone",
+      "note": "fix: an agent showed the human its own full CLI path (`! /\u2026/cli/bin/specone approve <ID>`) because the \"Write that path out in full in every command\" line reads as covering shown commands too",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-21T18:03:17Z",
+      "by": "specone",
+      "note": "fix: AC ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-21T18:27:35Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-21T18:27:55Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-21T18:28:15Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -276,5 +322,10 @@
     "nothing_new": true,
     "reason": "no new knowledge: the change adds no module, integration or convention",
     "move_index": 7
+  },
+  "previous_ac_hashes": {
+    "HUMAN-NEXT-STEP-AC01": "fb4c99c43705a80f50b236c58b3f4ceb56183f648100e3de3d418123c6ece3fb",
+    "HUMAN-NEXT-STEP-AC02": "fa38b0c3d84a890bb3bf46509beddcde0bc57332362749119d93a8bca0cbd9ae",
+    "HUMAN-NEXT-STEP-AC03": "a68df4d2edf79f9860c6016897f50f27cc16cfb83422fa6ecf376a4ee84ff3f2"
   }
 }
