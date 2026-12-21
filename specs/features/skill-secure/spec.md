@@ -94,3 +94,4 @@ last_reviewed: 2026-11-30
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section B.1, recheck round 2): AC01 names the argument `[folder]`, as B.1 and the docs do (name only).
 - 2026-12-05: Changed by the owner ("Fix it in v0.4.0"): AC05 a fix changes only what its picked finding needs; a related problem becomes a new finding, not an extra fix (the A/B security task failed 2 of 3 runs by changing other endpoints).
 - 2026-12-06: Changed by owner approval (v0.8.0 plan: "yes add them, do v0.8"): the spec's build branch is `feat/<id-lower>` or `fix/<id-lower>`, chosen by `specone branch` (CLI-WORKFLOW-AC09).
+- 2026-12-22: SECURE-VIA-SPEC amends AC01 and AC05: picked code findings go through the fix flow.

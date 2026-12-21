@@ -28,6 +28,7 @@ Risks: skill size. Replaced text is removed so the file does not grow much.
 | `plugin/cli/src/specone/templates/skills/specone-security/SKILL.md` | Regenerated copy (`make skills`) | SECURE-VIA-SPEC-AC01, SECURE-VIA-SPEC-AC02, SECURE-VIA-SPEC-AC03 |
 | `plugin/cli/tests/test_secure_via_spec.py` | New tests | SECURE-VIA-SPEC-AC01, SECURE-VIA-SPEC-AC02, SECURE-VIA-SPEC-AC03 |
 | `plugin/cli/tests/test_skill_secure.py` | Needles for the amended sentences | SECURE-VIA-SPEC-AC01, SECURE-VIA-SPEC-AC02, SECURE-VIA-SPEC-AC03 |
+| `plugin/cli/tests/test_skill_review16.py` | Stash needle: no fix while the tree is not clean | SECURE-VIA-SPEC-AC01 |
 | `specs/features/skill-secure/spec.md` | History line | SECURE-VIA-SPEC-AC01 |
 
 ## Stack check
@@ -42,5 +43,5 @@ None.
 
 ## Tasks
 
-- [ ] 1 Tests that read the new text in both copies, whitespace normalized (covers: SECURE-VIA-SPEC-AC01, SECURE-VIA-SPEC-AC02, SECURE-VIA-SPEC-AC03; reuse: `skill_texts` (plugin/cli/tests/test_human_next_step.py:23))
-- [ ] 2 Security skill steps 6-9 and Finish, portable copy regenerated, SKILL-SECURE History line (covers: SECURE-VIA-SPEC-AC01, SECURE-VIA-SPEC-AC02, SECURE-VIA-SPEC-AC03; reuse: `write_skills` (scripts/dist.py:575))
+- [x] 1 Tests that read the new text in both copies, whitespace normalized (covers: SECURE-VIA-SPEC-AC01, SECURE-VIA-SPEC-AC02, SECURE-VIA-SPEC-AC03; reuse: `skill_texts` (plugin/cli/tests/test_human_next_step.py:23))
+- [x] 2 Security skill steps 6-9 and Finish, portable copy regenerated, SKILL-SECURE History line (covers: SECURE-VIA-SPEC-AC01, SECURE-VIA-SPEC-AC02, SECURE-VIA-SPEC-AC03; reuse: `write_skills` (scripts/dist.py:575))
