@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH-FOUR",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -189,6 +189,38 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 122 modules, 3702 tests, 10 workers\n",
       "move_index": 15,
       "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "75e250e3bbcb81dfba29c47a7aaedf57b9f8238a",
+      "dirty": false,
+      "duration_s": 232.402,
+      "started_at": "2026-12-21T00:32:39Z",
+      "output_tail": "87: warning untested_ac: CONTEXT-TRIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC02.\nspecs/features/context-trim/spec.md:105: warning untested_ac: CONTEXT-TRIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC03.\nspecs/features/context-trim/spec.md:120: warning untested_ac: CONTEXT-TRIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC04.\nspecs/features/context-trim/spec.md:134: warning untested_ac: CONTEXT-TRIM-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains CONTEXT-TRIM-AC05.\nspecs/features/docs-gaps/spec.md:64: warning untested_ac: DOCS-GAPS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC01.\nspecs/features/docs-gaps/spec.md:94: warning untested_ac: DOCS-GAPS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC02.\nspecs/features/docs-gaps/spec.md:122: warning untested_ac: DOCS-GAPS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC03.\nspecs/features/docs-gaps/spec.md:131: warning untested_ac: DOCS-GAPS-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-GAPS-AC04.\nspecs/features/guard-gaps/spec.md:65: warning untested_ac: GUARD-GAPS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC01.\nspecs/features/guard-gaps/spec.md:84: warning untested_ac: GUARD-GAPS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC02.\nspecs/features/guard-gaps/spec.md:97: warning untested_ac: GUARD-GAPS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-GAPS-AC03.\nspecs/features/human-commands/spec.md:60: warning untested_ac: HUMAN-COMMANDS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains HUMAN-COMMANDS-AC01.\nspecs/features/human-commands/spec.md:77: warning untested_ac: HUMAN-COMMANDS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains HUMAN-COMMANDS-AC02.\nspecs/features/human-commands/spec.md:90: warning untested_ac: HUMAN-COMMANDS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains HUMAN-COMMANDS-AC03.\nspecs/features/review-harden/spec.md:79: warning untested_ac: REVIEW-HARDEN-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC01.\nspecs/features/review-harden/spec.md:87: warning untested_ac: REVIEW-HARDEN-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC02.\nspecs/features/review-harden/spec.md:113: warning untested_ac: REVIEW-HARDEN-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC03.\nspecs/features/review-harden/spec.md:126: warning untested_ac: REVIEW-HARDEN-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC04.\nspecs/features/review-harden/spec.md:144: warning untested_ac: REVIEW-HARDEN-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC05.\nspecs/features/review-harden/spec.md:156: warning untested_ac: REVIEW-HARDEN-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC06.\nspecs/features/review-harden/spec.md:171: warning untested_ac: REVIEW-HARDEN-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains REVIEW-HARDEN-AC07.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 29 warning(s) in 133 spec(s)\n",
+      "move_index": 17,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "75e250e3bbcb81dfba29c47a7aaedf57b9f8238a",
+      "dirty": false,
+      "duration_s": 194.872,
+      "started_at": "2026-12-21T00:36:56Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 122 modules, 3702 tests, 10 workers\n",
+      "move_index": 17,
+      "collection_error": false
     }
   ],
   "history": [
@@ -344,6 +376,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-21T00:40:16Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "525e8e8a2e0a9a3ecb98d61cb6b7e61c096a53d8",
@@ -352,12 +393,12 @@
     "at": "2026-12-21T00:32:32Z"
   },
   "knowledge": {
-    "at": "2026-12-20T16:39:02Z",
+    "at": "2026-12-21T00:36:44Z",
     "by": "specone",
-    "summary": "guard command word (guard.py:443); claim follows branch (claims.py:113); run classification (workflow.py:1881)",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 9
+    "summary": null,
+    "nothing_new": true,
+    "reason": "no new knowledge: a one-line regex fix for CRLF output",
+    "move_index": 17
   },
   "previous_ac_hashes": {
     "FIX-BATCH-FOUR-AC01": "bc949a3053b98738be4bfee4484442008b89bc969e875ef70f86e96369f108b5",

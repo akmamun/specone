@@ -36,3 +36,9 @@
 - Review F2: the guard hook stays in shell form. The hooks docs name no minimum Claude Code version for exec-form `args`, and a version without it would run `specone` with no subcommand, which exits 0 and turns the guard off.
 - Review F3 (minor): prefixes outside AC07's wrapper list (`eval`, `stdbuf`, `flock`) are not refused; raised as `docs/proposals/2026-12-20-force-guard-unknown-prefix.md`.
 - Open minors: F1 (`-R` before `m`), F6 (the done test calls the claim code directly), F7 (`-Imspecone approve` not found as human-only). No waivers and no forced moves.
+
+## Re-run 2026-12-21 (fix)
+
+- Type: fix
+- FIX-BATCH-FOUR-AC04: the pytest summary line is found when the output has CRLF line ends (Windows CI); test `test_FIX_BATCH_FOUR_AC04_summary_lines_with_crlf`.
+- Commits: 2214e765 (test), 50ef67cf (fix).

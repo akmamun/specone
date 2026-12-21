@@ -2,6 +2,8 @@ fix(FIX-BATCH-FOUR): build-flow fixes from the v0.30.0 release audit
 
 ## What changed
 
+- Reopened fix: the pytest summary line is found with CRLF line ends (Windows CI).
+
 - Build claims follow `specone branch` and end at `done`/`cancelled` from any folder or branch (no more "build elsewhere, stalled" for finished specs).
 - `metrics add` refuses values above 10^15 and masks secrets in question and finding text.
 - `map --fill` turns a one-value `code:`/`tests:` into a list; `[a, b] # comment` reads as a list.
@@ -33,6 +35,8 @@ fix(FIX-BATCH-FOUR): build-flow fixes from the v0.30.0 release audit
 | red (review fixes) | `make -C ../.. test` | 2 | 2026-12-20T16:06:33Z |
 | green (review fixes) | `make -C ../.. test` | 0 | 2026-12-20T16:13:18Z |
 | verify | `make -C ../.. check` | 0 | 2026-12-20T16:18:33Z |
+| red (CRLF fix) | `make -C ../.. test` | 2 | 2026-12-21T00:23:38Z |
+| green (CRLF fix) | `make -C ../.. test` | 0 | 2026-12-21T00:28:39Z |
 
 ## Review
 
