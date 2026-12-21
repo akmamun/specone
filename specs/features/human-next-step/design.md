@@ -44,4 +44,4 @@ None.
 
 - [x] 1.1 Write failing tests, then the `next_text` change and the skill section with regenerated copies (covers: HUMAN-NEXT-STEP-AC01, HUMAN-NEXT-STEP-AC02, HUMAN-NEXT-STEP-AC03; reuse: `GROUPS` (plugin/cli/src/specone/context.py:833))
 - [x] 2.1 Test: AC04 sentence in all 22 skill copies (covers: HUMAN-NEXT-STEP-AC04; reuse: `skill_texts` (plugin/cli/tests/test_human_next_step.py:17))
-- [ ] 2.2 Change the "Find the CLI" line in the 11 skills, regenerate the copies (covers: HUMAN-NEXT-STEP-AC04; new pattern: none, one sentence)
+- [x] 2.2 Change the "Find the CLI" line in the 11 skills, regenerate the copies (covers: HUMAN-NEXT-STEP-AC04; new pattern: none, one sentence)

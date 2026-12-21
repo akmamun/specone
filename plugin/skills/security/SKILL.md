@@ -27,8 +27,9 @@ Code plugin; skip it when the text `${CLAUDE_PLUGIN_ROOT}` was not
 replaced), else `.specone/bin/specone`. Below, `specone` means that path.
 Always pass `--json` and read the JSON. Never re-check by hand what the CLI
 checks.
-Write that path out in full in every command; never keep it in a shell
-variable.
+Write that path out in full in every command you run yourself; never keep
+it in a shell variable. A command you show the user is the `cli_command`
+from `specone next` (such as `specone approve <ID>`), never this path.
 
 First run `specone --version`. If it fails because Python is missing or older
 than 3.11, write nothing, show its message and

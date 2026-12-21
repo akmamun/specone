@@ -23,8 +23,9 @@ Code plugin; skip it when the text `${CLAUDE_PLUGIN_ROOT}` was not
 replaced), else `.specone/bin/specone`. Below, `specone` means that path.
 Always pass `--json` and read the JSON. Never re-check by hand what the CLI
 checks.
-Write that path out in full in every command; never keep it in a shell
-variable.
+Write that path out in full in every command you run yourself; never keep
+it in a shell variable. A command you show the user is the `cli_command`
+from `specone next` (such as `specone approve <ID>`), never this path.
 
 Check the two paths before running anything: if neither exists, run no
 command and go straight to step 2 (**Not set up**).
