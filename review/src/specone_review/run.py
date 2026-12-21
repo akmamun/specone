@@ -34,7 +34,6 @@ from specone_review import (
     limits,
     markers,
     noise,
-    prompts,
     publish,
     sarif,
     specdoc,
@@ -688,44 +687,29 @@ def _checks_reviewer(
     A spec whose run makes one LLM call sends its prompt without a cache
     marker: a cache write costs more than it can save (REVIEW-HARDEN-AC04).
     """
-    texts = _texts(head, review_map)
-    single = _one_call_prefixes(review_map, texts, order, inputs)
+    single: set[str] = set()
 
     def ask(request: LlmRequest) -> str:
         if request.prefix in single:
             request = dataclasses.replace(request, cache=False)
         return client.complete(request).text
 
-    return checks.AcReviewer(
+    reviewer = checks.AcReviewer(
         review_map,
         diff,
         ask=ask,
         correctness=inputs.correctness,
         stack=specone.stack(head),
-        texts=texts,
+        texts=_texts(head, review_map),
         order=order,
     )
-
-
-def _one_call_prefixes(
-    review_map: ReviewMap, texts: Mapping[str, str], order: Sequence[str], inputs: Inputs
-) -> frozenset[str]:
-    """Returns the cached prefixes of the specs this run asks about exactly once.
-
-    A spec gets `reproduce` calls per AC in `order` and, with `correctness`,
-    `reproduce` more when every live touched AC of it is in `order` and it
-    has hunks (`checks.AcReviewer`).
-    """
-    single: set[str] = set()
-    for spec_id, refs in review_map.touched.items():
-        live = [ref.ac_id for ref in refs if ref.head_hash is not None]
-        asked = sum(ac in live for ac in order)
-        hunks = review_map.hunks.get(spec_id, ())
-        correctness = inputs.correctness and bool(hunks) and all(ac in order for ac in live)
-        if asked and (asked + correctness) * inputs.reproduce == 1:
-            spec_text = texts.get(review_map.spec_files.get(spec_id, ""), "")
-            single.add(prompts.spec_prefix(spec_text, prompts.hunk_ids(hunks)))
-    return frozenset(single)
+    # The reviewer's own call count, so the rule lives in one place (REVIEW-HARDEN F1).
+    single.update(
+        reviewer.prefix(spec_id)
+        for spec_id, count in reviewer.calls().items()
+        if count * inputs.reproduce == 1
+    )
+    return reviewer
 
 
 def _texts(head: Path, review_map: ReviewMap) -> dict[str, str]:

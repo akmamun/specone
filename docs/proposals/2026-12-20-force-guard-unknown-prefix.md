@@ -2,6 +2,8 @@
 
 Date: 2026-12-20. Source: FIX-BATCH-FOUR review finding F3 (minor, security).
 
+Status: done in v0.30.0 by GUARD-GAPS-AC01 (any prefix, any global flags).
+
 ## Problem
 
 FIX-BATCH-FOUR-AC07 refuses `--force` only when `specone` is the command word

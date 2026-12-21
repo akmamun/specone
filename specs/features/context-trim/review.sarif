@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.29.0",
+          "version": "0.30.0",
           "rules": [
             {
               "id": "spec-compliance/review-step3-order"
@@ -148,10 +148,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-21T01:30:55Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-21T13:39:15Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0",
+              "at": "2026-12-21T13:39:15Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -163,15 +168,17 @@
       "properties": {
         "spec_id": "CONTEXT-TRIM",
         "last_review": {
-          "commit": "2c79480196a8a67d4f2883dc23cb003f12f8a61f",
-          "spec_sha256": "6c3181e5b8ba922013484e148a60bf5ca022bc3c21fa6a85498e2c0b1ada9dcb",
+          "commit": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0",
+          "spec_sha256": "ab9d089872c7073ba27fa79e38e5518ef308c6722caeff5dc889def4b2b76385",
           "ac_sha256": "bdf5ba921e0efa4c05376b022f6656e343c853aed1ded48e17a7c1bad58bd002",
-          "at": "2026-12-21T01:30:56Z",
+          "at": "2026-12-21T13:39:15Z",
           "lenses": {
-            "spec-compliance": "2c79480196a8a67d4f2883dc23cb003f12f8a61f",
+            "spec-compliance": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0",
             "security": "2c79480196a8a67d4f2883dc23cb003f12f8a61f"
           },
-          "dirty_lenses": [],
+          "dirty_lenses": [
+            "spec-compliance"
+          ],
           "task_reviews": {
             "1.4": "7d908767785ad145d30ddafa988748f3533da19f",
             "2.8": "2c79480196a8a67d4f2883dc23cb003f12f8a61f"

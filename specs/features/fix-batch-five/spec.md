@@ -145,6 +145,14 @@ wrongly. This spec closes these gaps before the v0.30.0 release (owner,
   secret guard (`shell_words`) and the proof-file write check stay as they
   are (owner choice at approval).
 - No new dependency.
+- Limits that keep the reading linear (SECRET-GUARD-AC03), each refusing a
+  specone command as `a command too complex to check`: more than 2048 brace
+  marks or 1024 brace expansion steps in one command (shared by all its
+  parts), a `$'...'` escape still unread after the rewrite, or an error
+  while reading it. A part that holds `specone`, a quote or backslash at a
+  brace mark and a human-only word is read on its raw text, so a quoted `}`
+  never hides a list bash expands. These only refuse more (review F1, F11,
+  F13).
 
 ## Glossary
 
@@ -163,3 +171,4 @@ wrongly. This spec closes these gaps before the v0.30.0 release (owner,
 ## History
 
 - 2026-12-21: Done (full lane); change note changes/2026-12-21-fix-batch-five.md.
+- 2026-12-21: Constraints name the guard's reading limits (review F1); AC text unchanged.

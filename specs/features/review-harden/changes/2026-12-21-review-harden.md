@@ -36,4 +36,4 @@
 
 ## Follow-ups
 
-- F1 (minor, open): `run._one_call_prefixes` repeats the rule of when `checks.AcReviewer` makes its correctness call.
+- F1 (minor, fixed 2026-12-21 after done): `run._one_call_prefixes` repeated the rule of when `checks.AcReviewer` makes its correctness call; run.py now asks `AcReviewer.calls()`.

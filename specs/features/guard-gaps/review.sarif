@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.29.0",
+          "version": "0.30.0",
           "rules": [
             {
               "id": "security/force-rule-flag-window-bypass"
@@ -99,10 +99,15 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Fail closed on brace lists or escaped $'...' words after a CLI start.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-21T10:02:09Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-21T13:39:16Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0",
+              "at": "2026-12-21T13:39:16Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -161,15 +166,17 @@
       "properties": {
         "spec_id": "GUARD-GAPS",
         "last_review": {
-          "commit": "34473874a299a3700c89ff6842dc160bc6b8d93c",
-          "spec_sha256": "49f5cbaa07d04da2271d9d1ee9c200e4dbd8fff63c75d92fe89d9a1b146169d5",
+          "commit": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0",
+          "spec_sha256": "833aa74507e028bfa4a3fd66f6326fc3d6ff548751b7f0dee6a6765e4091196e",
           "ac_sha256": "72446166e8581a231af24022d89f321aa646d3ee546a47cbd866d94549a0a0d0",
-          "at": "2026-12-21T10:11:31Z",
+          "at": "2026-12-21T13:39:16Z",
           "lenses": {
-            "security": "34473874a299a3700c89ff6842dc160bc6b8d93c",
+            "security": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0",
             "spec-compliance": "34473874a299a3700c89ff6842dc160bc6b8d93c"
           },
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security"
+          ]
         }
       }
     }

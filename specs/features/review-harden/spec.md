@@ -208,3 +208,4 @@ D0056 item 5 decides the cost and store items; the rest are bugs.
 - 2026-12-20: Draft.
 - 2026-12-21: Done (full lane); change note changes/2026-12-21-review-harden.md.
 - 2026-12-21: End review: AC02 also narrows FINDINGS-STORE-AC06 (a server error on the state ref read ends the run) and AC06 changes REVIEW-INCREMENTAL-AC02/AC04 (pruned pull requests are reviewed in full); each got a History line. AC text unchanged.
+- 2026-12-21: Review F1 fixed: the one-call cache rule now reads `checks.AcReviewer.calls()`, so the rule lives in one place (refactor, no behavior change; v0.30.0 follow-ups item 6). AC text unchanged.
