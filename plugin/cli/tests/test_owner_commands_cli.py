@@ -1,0 +1,343 @@
+"""Tests for OWNER-COMMANDS (CLI track): `specone owner`, `owner_command` and the guard.
+
+`specone owner approve|waive|accept` reads the owner's words on stdin, never
+through a shell (AC01); `specone next --json` names the slash command for an
+owner step (AC03); the guard refuses `specone owner` from an agent and names
+the slash command (AC01, AC04).
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import os
+from pathlib import Path
+from typing import Any
+from unittest import mock
+
+from tests.flow_support import read_state, spec_md, spec_rel, write_state
+from tests.git_support import git, git_env
+from tests.schema_check import check, load_schema
+from tests.support import run_cli
+from tests.test_approve import ApproveCase, path_to
+from tests.test_findings_close import CloseCase, finding
+from tests.test_human_only import bash, denied
+
+REPO = Path(__file__).resolve().parents[3]
+DEMO = "DEMO"
+OWNER = "Owner Name"
+
+
+def owner_env() -> dict[str, str]:
+    """git_env with `user.name` set, so the owner's git name is read."""
+    return git_env(
+        {
+            "GIT_CONFIG_COUNT": "1",
+            "GIT_CONFIG_KEY_0": "user.name",
+            "GIT_CONFIG_VALUE_0": OWNER,
+        }
+    )
+
+
+def owner(root: Path, action: str, words: str, *extra: str) -> tuple[int, str, str]:
+    """Runs `specone owner <action>` with the words on stdin."""
+    with mock.patch("sys.stdin", io.StringIO(words)):
+        return run_cli(["owner", action, "--root", str(root), *extra])
+
+
+def flat(text: str) -> str:
+    return " ".join(text.split())
+
+
+def snapshot(root: Path) -> dict[str, bytes]:
+    return {
+        str(p.relative_to(root)): p.read_bytes()
+        for p in sorted(root.rglob("*"))
+        if p.is_file() and ".git" not in p.relative_to(root).parts
+    }
+
+
+class OwnerApproveAC01Test(ApproveCase):
+    """OWNER-COMMANDS-AC01: `specone owner approve` does what `specone approve` does."""
+
+    def setUp(self) -> None:
+        self.enterContext(mock.patch.dict(os.environ, owner_env(), clear=True))
+
+    def waiting(self) -> Path:
+        root = self.project()
+        write_state(root, DEMO, state="spec_review", history=path_to("spec_review"))
+        git(root, "init", "-q", "-b", "main")
+        return root
+
+    def test_OWNER_COMMANDS_AC01_approve_with_id_then_next_step(self) -> None:
+        root = self.waiting()
+        code, out, err = owner(root, "approve", f"{DEMO}\n")
+        self.assertEqual(code, 0, (out, err))
+        self.assertEqual(read_state(root, DEMO)["state"], "approved")
+        self.assertEqual(read_state(root, DEMO)["approval"]["by"], OWNER)
+        self.assertTrue(out.startswith(f"{DEMO}: approved by {OWNER}"), out)
+        _c, next_out, _e = run_cli(["next", "--root", str(root)])
+        self.assertTrue(flat(out).endswith(flat(next_out)), (out, next_out))
+
+    def test_OWNER_COMMANDS_AC01_approve_without_id(self) -> None:
+        root = self.waiting()
+        code, out, err = owner(root, "approve", "\n")
+        self.assertEqual(code, 0, (out, err))
+        self.assertEqual(read_state(root, DEMO)["state"], "approved")
+
+    def test_OWNER_COMMANDS_AC01_approve_json_is_the_cli_payload(self) -> None:
+        root = self.waiting()
+        code, out, err = owner(root, "approve", DEMO, "--json")
+        self.assertEqual(code, 0, (out, err))
+        payload = json.loads(out)
+        self.assertEqual(payload["schema"], "specone.approve/1")
+        self.assertEqual(check(payload, load_schema("approve-1")), [])
+
+    def test_OWNER_COMMANDS_AC01_approve_bad_words_exit_2_write_nothing(self) -> None:
+        root = self.waiting()
+        before = snapshot(root)
+        for words in (
+            f"{DEMO} --by Mallory",
+            f"--force {DEMO}",
+            f"{DEMO} EXTRA",
+            f"{DEMO} --pr",
+            f"{DEMO} --pr 0",
+            f"{DEMO} --pr x",
+            "<ID>",
+            f"{DEMO} --note hi",
+        ):
+            with self.subTest(words=words):
+                code, out, err = owner(root, "approve", words)
+                self.assertEqual(code, 2, (out, err))
+                self.assertIn("/specone:approve", err)
+                self.assertEqual(snapshot(root), before)
+
+    def test_OWNER_COMMANDS_AC01_words_never_reach_a_shell(self) -> None:
+        root = self.waiting()
+        marker = root / "pwned"
+        for words in (f"$(touch {marker})", f"`touch {marker}`", f"{DEMO};touch {marker}"):
+            with self.subTest(words=words):
+                code, _out, _err = owner(root, "approve", words)
+                self.assertNotEqual(code, 0)
+                self.assertFalse(marker.exists())
+        self.assertEqual(read_state(root, DEMO)["state"], "spec_review")
+
+    def test_OWNER_COMMANDS_AC01_unknown_action_exits_2(self) -> None:
+        root = self.waiting()
+        code, _out, err = owner(root, "delete", DEMO)
+        self.assertEqual(code, 2)
+        for slash in ("/specone:approve", "/specone:waive", "/specone:accept"):
+            self.assertIn(slash, err)
+
+
+class OwnerFindingsAC01Test(CloseCase):
+    """OWNER-COMMANDS-AC01: `specone owner waive|accept` do what `findings waive|accept` do."""
+
+    def setUp(self) -> None:
+        self.enterContext(mock.patch.dict(os.environ, owner_env(), clear=True))
+
+    def with_findings(self) -> Path:
+        root = self.repo()
+        self.add(
+            root,
+            [
+                finding(),
+                finding(slug="minor-one", severity="minor", file="src/b.py", evidence="y = 1"),
+                finding(slug="minor-two", severity="nit", file="src/b.py", evidence="y = 1"),
+            ],
+        )
+        return root
+
+    def stored(self, root: Path) -> dict[str, dict[str, Any]]:
+        _code, payload = self.cli(root, "findings", "list", DEMO)
+        return {f["id"]: f for f in payload["findings"]}
+
+    def test_OWNER_COMMANDS_AC01_waive_reason_kept_exactly(self) -> None:
+        root = self.with_findings()
+        reason = "it's \"fine\" $(rm -rf x) `id` 'q'  two  spaces"
+        code, out, err = owner(root, "waive", f"{DEMO} F1 {reason}\nnext line\r\n  third\n")
+        self.assertEqual(code, 0, (out, err))
+        waived = self.stored(root)["F1"]
+        self.assertEqual(waived["status"], "waived")
+        self.assertEqual(waived["waiver"]["by"], OWNER)
+        self.assertEqual(waived["waiver"]["reason"], f"{reason} next line third")
+        self.assertIn(f"{DEMO}: F1 waived by {OWNER}", out)
+        _c, next_out, _e = run_cli(["next", "--root", str(root)])
+        self.assertTrue(flat(out).endswith(flat(next_out)), (out, next_out))
+
+    def test_OWNER_COMMANDS_AC01_waive_splits_on_any_whitespace(self) -> None:
+        root = self.with_findings()
+        code, out, err = owner(root, "waive", f"\n  {DEMO}\tF1\n risk taken\n")
+        self.assertEqual(code, 0, (out, err))
+        self.assertEqual(self.stored(root)["F1"]["waiver"]["reason"], "risk taken")
+
+    def test_OWNER_COMMANDS_AC01_accept_many(self) -> None:
+        root = self.with_findings()
+        code, out, err = owner(root, "accept", f"{DEMO} F2\n F3\n")
+        self.assertEqual(code, 0, (out, err))
+        stored = self.stored(root)
+        self.assertEqual((stored["F2"]["status"], stored["F3"]["status"]), ("accepted",) * 2)
+
+    def test_OWNER_COMMANDS_AC01_waive_accept_bad_words_exit_2(self) -> None:
+        root = self.with_findings()
+        before = snapshot(root)
+        for action, words in (
+            ("waive", f"{DEMO} F1"),
+            ("waive", f"{DEMO} F1   \n  \n"),
+            ("waive", f"{DEMO} F1 <their reason>"),
+            ("waive", f"{DEMO} F1 because <reason> here"),
+            ("waive", "<ID> <finding> <reason>"),
+            ("waive", f"{DEMO} --by Mallory F1 ok"),
+            ("waive", f"{DEMO} F1 --reason ok"),
+            ("waive", ""),
+            ("accept", DEMO),
+            ("accept", f"{DEMO} --by Mallory F2"),
+            ("accept", f"{DEMO} <finding>"),
+        ):
+            with self.subTest(action=action, words=words):
+                code, out, err = owner(root, action, words)
+                self.assertEqual(code, 2, (out, err))
+                self.assertIn(f"/specone:{action}", err)
+                self.assertEqual(snapshot(root), before)
+
+
+class GuardAC01Test(ApproveCase):
+    """OWNER-COMMANDS-AC01, AC04: the guard refuses `specone owner` and names the slash command."""
+
+    def test_OWNER_COMMANDS_AC01_guard_refuses_owner_from_agents(self) -> None:
+        for command in (
+            "specone owner approve <<'E'\nDEMO\nE",
+            ".specone/bin/specone owner waive <<'E'\nDEMO F1 ok\nE",
+            "echo DEMO F2 | python3 -m specone owner accept",
+            "specone --root /p owner approve",
+        ):
+            with self.subTest(command=command):
+                refused, reason = denied(bash(command))
+                self.assertTrue(refused, command)
+                self.assertIn("/specone:", reason)
+
+    def test_OWNER_COMMANDS_AC04_refusal_names_the_slash_command(self) -> None:
+        for command, slash in (
+            ("specone approve DEMO", "/specone:approve"),
+            ("specone findings waive DEMO F1 --reason x", "/specone:waive"),
+            ("specone findings accept DEMO F2", "/specone:accept"),
+        ):
+            with self.subTest(command=command):
+                refused, reason = denied(bash(command))
+                self.assertTrue(refused, command)
+                self.assertIn(slash, reason)
+                self.assertNotIn("! specone", reason)
+                self.assertNotIn("! .specone/bin/specone", reason)
+                self.assertNotIn(f"! {command}", reason)
+
+    def test_OWNER_COMMANDS_AC01_guard_allows_owner_help(self) -> None:
+        refused, _reason = denied(bash("specone owner --help"))
+        self.assertFalse(refused)
+
+
+class NextOwnerCommandAC03Test(ApproveCase):
+    """OWNER-COMMANDS-AC03: `specone next --json` names the owner's slash command."""
+
+    def next(self, root: Path, *spec: str) -> dict[str, Any]:
+        code, payload = self.cli(root, "next", *spec)
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(check(payload, load_schema("next-1")), [], payload)
+        self.assertIn("owner_command", payload)
+        return payload
+
+    def waiting(self, request: bool = False, other: bool = False) -> Path:
+        root = self.project()
+        write_state(root, DEMO, state="spec_review", history=path_to("spec_review"))
+        if request:
+            (root / spec_rel(DEMO, "review-request.md")).write_text("Please.\n", encoding="utf-8")
+        if other:
+            path = root / spec_rel("OTHER")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(spec_md("OTHER"), encoding="utf-8")
+            write_state(root, "OTHER", state="spec_review", history=path_to("spec_review"))
+        return root
+
+    def assert_no_cli_approve(self, payload: dict[str, Any]) -> None:
+        self.assertNotIn("specone approve", payload["reason"])
+        self.assertNotIn("bin/specone approve", payload["reason"])
+
+    def test_OWNER_COMMANDS_AC03_approve_alone_has_no_id(self) -> None:
+        payload = self.next(self.waiting())
+        self.assertEqual(payload["action"], "approve")
+        self.assertEqual(payload["owner_command"], "/specone:approve")
+        self.assertEqual(payload["cli_command"], "specone approve")
+        self.assertEqual(payload["command"], f"/specone:spec {DEMO}")
+        self.assert_no_cli_approve(payload)
+
+    def test_OWNER_COMMANDS_AC03_approve_among_others_has_id(self) -> None:
+        payload = self.next(self.waiting(other=True), DEMO)
+        self.assertEqual(payload["owner_command"], f"/specone:approve {DEMO}")
+        self.assertEqual(payload["cli_command"], f"specone approve {DEMO}")
+        self.assert_no_cli_approve(payload)
+
+    def test_OWNER_COMMANDS_AC03_developer_review(self) -> None:
+        payload = self.next(self.waiting(request=True))
+        self.assertEqual(payload["action"], "developer review")
+        self.assertEqual(payload["owner_command"], "/specone:approve")
+        self.assertEqual(payload["command"], "specone approve")
+        self.assert_no_cli_approve(payload)
+        payload = self.next(self.waiting(request=True, other=True), DEMO)
+        self.assertEqual(payload["owner_command"], f"/specone:approve {DEMO}")
+
+    def test_OWNER_COMMANDS_AC03_stale_approval_is_null(self) -> None:
+        root = self.approved_project()
+        self.edit_spec(root, "- **Given** a thing", "- **Given** another thing")
+        payload = self.next(root, DEMO)
+        self.assertEqual(payload["action"], "re-approve")
+        self.assertIsNone(payload["owner_command"])
+        self.assertEqual(
+            payload["cli_command"], f"specone state set {DEMO} spec_review --by <name>"
+        )
+        self.assert_no_cli_approve(payload)
+        data = read_state(root, DEMO)
+        write_state(root, DEMO, state="done", approval=data["approval"], history=path_to("done"))
+        payload = self.next(root, DEMO)
+        self.assertEqual(payload["action"], "re-approve")
+        self.assertIsNone(payload["owner_command"])
+        self.assertEqual(payload["cli_command"], f"specone state set {DEMO} draft --by <name>")
+        self.assert_no_cli_approve(payload)
+
+    def test_OWNER_COMMANDS_AC03_other_steps_are_null(self) -> None:
+        root = self.project()
+        payload = self.next(root, DEMO)  # draft
+        self.assertIsNone(payload["owner_command"])
+        root = self.approved_project()
+        payload = self.next(root)
+        self.assertEqual(payload["action"], "start build")
+        self.assertIsNone(payload["owner_command"])
+        nothing = self.next(self.tmp_project())
+        self.assertIsNone(nothing["owner_command"])
+
+    def tmp_project(self) -> Path:
+        root = self.project()
+        (root / spec_rel(DEMO)).unlink()
+        return root
+
+    def test_OWNER_COMMANDS_AC03_docs_name_the_field(self) -> None:
+        text = flat((REPO / "docs" / "cli-json.md").read_text("utf-8"))
+        self.assertIn("owner_command", text)
+        self.assertIn("/specone:waive <ID> <finding> <reason>", text)
+        self.assertIn("specone owner", text)
+
+
+class NextBlockerAC03Test(CloseCase):
+    """OWNER-COMMANDS-AC03: an open blocker names `/specone:waive <ID> <finding> <reason>`."""
+
+    def test_OWNER_COMMANDS_AC03_open_blocker_names_waive(self) -> None:
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.repo()
+            self.add(root, [finding()])
+            code, payload = self.cli(root, "next", DEMO)
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(payload["action"], "fix blockers")
+        self.assertIn("owner_command", payload)
+        self.assertEqual(payload["owner_command"], f"/specone:waive {DEMO} F1 <reason>")
+        self.assertEqual(
+            payload["cli_command"], f"specone findings waive {DEMO} F1 --reason <text>"
+        )
+        self.assertEqual(payload["command"], f"/specone:spec {DEMO}")
