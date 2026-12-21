@@ -186,6 +186,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 130 modules, 3894 tests, 10 workers\n",
       "move_index": 11,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "36d845546bd628b322426912ed18af15cfd7f111",
+      "dirty": false,
+      "duration_s": 197.29,
+      "started_at": "2026-12-21T14:52:28Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_private_registry (exit 1) ====\n......................F...\n======================================================================\nFAIL: test_PRIVATE_REGISTRY_AC01_workspace_alias (tests.test_private_registry.ReviewFixesTest.test_PRIVATE_REGISTRY_AC01_workspace_alias)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_private_registry.py\", line 658, in test_PRIVATE_REGISTRY_AC01_workspace_alias\n    self.assertFalse(\"billing\" in {n for n, _v in pairs}, \"alias sent past a broken entry\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: alias sent past a broken entry\n\n----------------------------------------------------------------------\nRan 26 tests in 1.873s\n\nFAILED (failures=1)\nFAILED: 1 of 130 modules failed (130 modules, 3894 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 13,
+      "collection_error": false
     }
   ],
   "history": [

@@ -420,7 +420,7 @@ def private_entries(
                         own = f"{app_rel}/node_modules/{folder}"
                         tops = (
                             {own}
-                            if app_rel and own in packages
+                            if app_rel and isinstance(packages.get(own), dict)
                             else {own, f"node_modules/{folder}"}
                         )
                         if "node_modules/" not in folder and path in tops:
