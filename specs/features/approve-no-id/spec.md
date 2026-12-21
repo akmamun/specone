@@ -99,3 +99,4 @@ spec, and say which spec it approved.
 - 2026-12-12: Done (full lane); change note changes/2026-12-12-approve-no-id.md.
 - 2026-12-12: AC06: the interactive safety test was not run (owner: "skip"), so `/specone:approve` is left out of v0.20.0; `specone approve` without an ID ships.
 - 2026-12-22: OWNER-COMMANDS-AC02 adds the plugin skill `approve` (a person-only slash command, `disable-model-invocation: true`); AC06's rule that no approve skill exists is replaced by that.
+- 2026-12-22: AC06's condition holds: a real `claude -p` run (no auto mode) showed the model refused to start the approve skill, and `/specone:approve` typed by a person approved under the git name.

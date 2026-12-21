@@ -164,7 +164,7 @@ changed criteria require fresh approval.
    `specone state set <ID> spec_review --by specone --note "fix: AC ready for approval" --json`.
    Show the AC and ask "Approve <ID>-ACnn? Suggested: yes". Yes: ask the
    owner to approve: show the `owner_command` from `specone next <ID> --json`,
-   else `specone-approve <ID>`. If this skill is named `specone-fix`, show
+   or its `cli_command` when that is null. If this skill is named `specone-fix`, show
    instead its `cli_command`, `specone approve <ID>`, to run in a terminal;
    when it gives no approve command, build it with the launcher `.specone/bin/specone` (the approver
    name comes from `git config user.name`; add `--by "<name>"` only to approve

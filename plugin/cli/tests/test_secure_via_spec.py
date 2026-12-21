@@ -10,7 +10,13 @@ CLI_DIR = Path(__file__).resolve().parents[1]
 REPO = CLI_DIR.parents[1]
 COPIES = {
     "plugin": REPO / "plugin" / "skills" / "security" / "SKILL.md",
-    "portable": CLI_DIR / "src" / "specone" / "templates" / "skills" / "specone-security" / "SKILL.md",
+    "portable": CLI_DIR
+    / "src"
+    / "specone"
+    / "templates"
+    / "skills"
+    / "specone-security"
+    / "SKILL.md",
 }
 
 
@@ -100,7 +106,9 @@ class SecureViaSpecTest(unittest.TestCase):
             )
             # The untested fixes come after the fix flow, upgrades after them.
             self.assertLess(fix.index("`specone:fix`"), fix.index("fix/secure-<YYYYMMDD>"))
-            self.assertLess(fix.index("`Untested: <reason>`"), fix.index("**Dependency advisory:**"))
+            self.assertLess(
+                fix.index("`Untested: <reason>`"), fix.index("**Dependency advisory:**")
+            )
             suite = step(text, 7)
             self.assert_all(suite, ("test suite", "on `fix/secure-<YYYYMMDD>`"), name)
 

@@ -42,7 +42,8 @@ SPEC = REPO / "specs" / "features" / "skill-spec-review" / "spec.md"
 NEW_SEEDS = ("export-csv-weak", "export-csv-spec", "export-csv-design", "broken-spec")
 LATE_STATES = ("approved", "planned", "implementing", "reviewing", "verifying")
 SPEC_FINDING_CALL = "`specone metrics add <ID> --spec-finding - --json` (stdin: <check>: <problem>)"
-APPROVE_CALL = "`/specone:approve <ID>`"  # HUMAN-ONLY-AC05, OWNER-COMMANDS-AC04: the owner runs it
+# OWNER-COMMANDS-AC04: the owner runs it; the skill shows the `owner_command`.
+APPROVE_CALL = "`owner_command` from `specone next <ID> --json`"
 WHO_QUESTION = '"Approve it yourself, or send it to a developer?"'
 STATUS_PORTABLE_RULE = (
     "If this skill is named `specone-status`, write each `/specone:<name>` command as "

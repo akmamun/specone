@@ -60,15 +60,14 @@ class OwnerSkillsAC02Test(unittest.TestCase):
                 self.assertTrue(1 <= len(description) <= 1024)
 
     def test_OWNER_COMMANDS_AC02_injection_runs_launcher_with_quoted_heredoc(self) -> None:
+        # OWNER-COMMANDS: one plain plugin command; the CLI picks the project launcher.
         for action in OWNER:
             with self.subTest(skill=action):
                 lines = injected(action).strip().split("\n")
                 self.assertEqual(
                     lines,
                     [
-                        'L=.specone/bin/specone; [ -x "$L" ] || '
-                        'L="${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"; '
-                        f"\"$L\" owner {action} <<'{END}'",
+                        f"\"${{CLAUDE_PLUGIN_ROOT}}/cli/bin/specone\" owner {action} <<'{END}'",
                         "$ARGUMENTS",
                         END,
                     ],
@@ -80,14 +79,10 @@ class OwnerSkillsAC02Test(unittest.TestCase):
                 fields, _ = skill_fields(owner_text(action))
                 tools = str(fields.get("allowed-tools", ""))
                 rules = re.findall(r"Bash\(([^)]*)\)", tools)
+                # OWNER-COMMANDS: only the plugin command is allowed.
                 self.assertEqual(
-                    sorted(rules),
-                    sorted(
-                        [
-                            f".specone/bin/specone owner {action} *",
-                            f'"${{CLAUDE_PLUGIN_ROOT}}/cli/bin/specone" owner {action} *',
-                        ]
-                    ),
+                    rules,
+                    [f'"${{CLAUDE_PLUGIN_ROOT}}/cli/bin/specone" owner {action} *'],
                 )
                 self.assertEqual(re.sub(r"Bash\([^)]*\)", "", tools).strip(" ,"), "")
 
@@ -98,21 +93,21 @@ class OwnerSkillsAC02Test(unittest.TestCase):
                 self.assertIn("output and exit status as they are", text)
                 self.assertIn("run nothing else", text)
                 self.assertIn("`next:` line the output names", text)
-                self.assertIn("failed: show the error and no other command", text)
+                # OWNER-COMMANDS: new failure sentence.
+                self.assertIn("if it failed, show the error and no other command", text)
 
     @POSIX_ONLY
     def test_OWNER_COMMANDS_AC02_words_reach_stdin_as_text(self) -> None:
         # The block as Claude Code runs it: `${CLAUDE_PLUGIN_ROOT}` and `$ARGUMENTS`
         # are filled in, then the shell runs it; the words are never executed.
         words = 'X F1 it\'s "fine" $(touch pwned) `touch pwned2` $HOME'
-        for launcher in ("project", "plugin"):
+        # OWNER-COMMANDS: the launcher choice is inside the CLI (LauncherAC02Test);
+        # here only the plugin command runs.
+        for launcher in ("plugin",):
             with self.subTest(launcher=launcher), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 plugin = root / "plugin"
-                if launcher == "project":
-                    script = root / ".specone" / "bin" / "specone"
-                else:
-                    script = plugin / "cli" / "bin" / "specone"
+                script = plugin / "cli" / "bin" / "specone"
                 script.parent.mkdir(parents=True)
                 script.write_text(
                     '#!/bin/sh\nprintf "%s|" "$@"; printf "\\n"; cat\n', encoding="utf-8"
@@ -162,12 +157,10 @@ class OneFormAC04Test(unittest.TestCase):
 
     def test_OWNER_COMMANDS_AC04_approval_and_waiver_show_slash_command(self) -> None:
         for path, needles in (
-            (SKILLS / "spec" / "review-and-approval.md", ("`/specone:approve <ID>`",)),
-            (SKILLS / "fix" / "SKILL.md", ("`/specone:approve <ID>`",)),
-            (
-                SKILLS / "review" / "findings.md",
-                ("`/specone:waive <ID> <id> <their reason>`", "chooses to waive"),
-            ),
+            # OWNER-COMMANDS: they show the `owner_command` (or `cli_command` when null).
+            (SKILLS / "spec" / "review-and-approval.md", ("`cli_command`",)),
+            (SKILLS / "fix" / "SKILL.md", ("`cli_command`",)),
+            (SKILLS / "review" / "findings.md", ("`cli_command`", "chooses to waive")),
         ):
             with self.subTest(path=str(path.relative_to(REPO))):
                 body = flat(path.read_text("utf-8"))

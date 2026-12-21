@@ -49,8 +49,8 @@ recorded as `--spec-finding`).
    send it to a developer?" Suggested: yourself (on the same line).
    - Self: name the lane, show the AC list (ID and title), get an explicit
      yes (Suggested: yes), then ask the owner to approve: show the
-     `owner_command` from `specone next <ID> --json`, else `/specone:approve
-     <ID>`. If this skill is named `specone-spec`, show instead its
+     `owner_command` from `specone next <ID> --json`, or its `cli_command`
+     when that is null. If this skill is named `specone-spec`, show instead its
      `cli_command`, `specone approve <ID>`, to run in a terminal; when it
      gives no approve command, build
      it with the launcher `.specone/bin/specone` (the approver name comes
