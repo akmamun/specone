@@ -42,11 +42,11 @@ None.
 
 ### 1. Failing tests
 
-- [ ] 1.1 Write failing tests for the 8 AC01 items, one subTest each, naming every unmet item (covers: DOCS-GAPS-AC01; reuse: section (plugin/cli/tests/test_smoke_docs.py:243), squash (plugin/cli/tests/test_smoke_docs.py:257))
-- [ ] 1.2 Write failing tests for the 6 entries under "Everyday situations" (covers: DOCS-GAPS-AC02; reuse: section (plugin/cli/tests/test_smoke_docs.py:243))
-- [ ] 1.3 Write failing test that every init dry-run path is covered by entry 1 (`specone-*` for skills) (covers: DOCS-GAPS-AC02; reuse: run_cli (plugin/cli/tests/support.py:128), copy_fixture (plugin/cli/tests/support.py:172))
-- [ ] 1.4 Write failing test for the `app` row or the paragraph under it (covers: DOCS-GAPS-AC03; reuse: squash (plugin/cli/tests/test_smoke_docs.py:257))
-- [ ] 1.5 Write failing test that every module/subpackage is named in ARCHITECTURE.md, and that it fails when no module is found (covers: DOCS-GAPS-AC04; new pattern: no module-listing helper exists; pathlib glob only)
+- [x] 1.1 Write failing tests for the 8 AC01 items, one subTest each, naming every unmet item (covers: DOCS-GAPS-AC01; reuse: section (plugin/cli/tests/test_smoke_docs.py:243), squash (plugin/cli/tests/test_smoke_docs.py:257))
+- [x] 1.2 Write failing tests for the 6 entries under "Everyday situations" (covers: DOCS-GAPS-AC02; reuse: section (plugin/cli/tests/test_smoke_docs.py:243))
+- [x] 1.3 Write failing test that every init dry-run path is covered by entry 1 (`specone-*` for skills) (covers: DOCS-GAPS-AC02; reuse: run_cli (plugin/cli/tests/support.py:128), copy_fixture (plugin/cli/tests/support.py:172))
+- [x] 1.4 Write failing test for the `app` row or the paragraph under it (covers: DOCS-GAPS-AC03; reuse: squash (plugin/cli/tests/test_smoke_docs.py:257))
+- [x] 1.5 Write failing test that every module/subpackage is named in ARCHITECTURE.md, and that it fails when no module is found (covers: DOCS-GAPS-AC04; new pattern: no module-listing helper exists; pathlib glob only)
 
 ### 2. Docs
 
