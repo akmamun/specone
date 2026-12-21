@@ -121,6 +121,28 @@ def field(lines: list[str], key: str) -> str | None:
     return None
 
 
+# A runner chosen by event (CI-QUEUE-MACOS-AC01): in the merge queue the
+# matched matrix OS runs on another runner, so both runners cache.
+EVENT_RUNNER = re.compile(
+    r"\$\{\{\s*github\.event_name == 'merge_group' && matrix\.os == '([\w.-]+)'"
+    r" && '([\w.-]+)' \|\| matrix\.os\s*\}\}"
+)
+
+
+def runners(runs_on: str, combo: dict[str, str]) -> list[str]:
+    """The runners one matrix entry uses: `runs-on`, or both sides of the event choice.
+
+    Any other expression with `github.` fails the test, so it is never misread.
+    """
+    found = EVENT_RUNNER.fullmatch(unquote(runs_on))
+    if found:
+        os_name = combo.get("os", "")
+        return [os_name, found.group(2)] if os_name == found.group(1) else [os_name]
+    if "github." in runs_on:
+        raise AssertionError(f"unsupported runs-on: {runs_on}")
+    return [resolve(runs_on, combo)]
+
+
 def cached_setups(text: str, job: str) -> list[tuple[str, str, str, str]]:
     """Returns (runs-on, python-version, cache, cache-dependency-path) per cached setup."""
     block = job_block(text, job)
@@ -132,14 +154,15 @@ def cached_setups(text: str, job: str) -> list[tuple[str, str, str, str]]:
                 continue
             if unquote(field(step, "cache") or "") != "pip":
                 continue
-            out.append(
-                (
-                    resolve(runs_on or "", combo),
-                    resolve(field(step, "python-version") or "", combo),
-                    resolve(field(step, "cache") or "", combo),
-                    resolve(field(step, "cache-dependency-path") or "", combo),
+            for runner in runners(runs_on or "", combo):
+                out.append(
+                    (
+                        runner,
+                        resolve(field(step, "python-version") or "", combo),
+                        resolve(field(step, "cache") or "", combo),
+                        resolve(field(step, "cache-dependency-path") or "", combo),
+                    )
                 )
-            )
     return out
 
 
