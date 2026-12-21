@@ -30,6 +30,13 @@ The detailed log of how 0.1.0 was built is in
   with the new `github_error` partial and fails the job unless
   `fail-on: never`.
 
+- `specone audit` never sends a package from a private registry or index to
+  OSV: a `package-lock.json`, yarn v1 `yarn.lock`, `uv.lock`, Poetry or
+  `Pipfile.lock` entry resolved from a host other than the public
+  registries, and a Go module matching `GOPRIVATE`, is listed in
+  `not_checkable` by name only (`private registry`). `[audit]
+  public_registries` names company proxy hosts to treat as public.
+
 ### Changed
 
 - `specone findings waive` and `findings accept` take the approver from

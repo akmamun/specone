@@ -427,8 +427,13 @@ URL, a `file:`/`link:` path or an alias is listed in `not_checkable` with
 reason `not a registry version`, and URL user info and known token formats
 in its `constraint` are masked. A direct dependency whose lockfile entry is
 not a registry entry (a git, path, file, link or URL entry) is listed by
-name only, with reason `not a registry entry` and `constraint` null; an
-unlocked dependency keeps the `no resolved version` row. At most 50 result pages per query; an
+name only, with reason `not a registry entry` and `constraint` null. A
+package resolved from a host other than the public registries (or those in
+`[audit] public_registries`), or a Go module matching `GOPRIVATE`, is never
+sent: a direct one is listed by name only, with reason `private registry`
+and `constraint` null (see [Security](security.md)). A bad
+`[audit] public_registries` or `GOPRIVATE` value exits 1 before any OSV
+call. An unlocked dependency keeps the `no resolved version` row. At most 50 result pages per query; an
 endless or repeated page token is an unexpected answer (exit 1). The text
 output ends with one line naming what was sent to api.osv.dev. With advisories it also prints one line per package with more than one
 advisory and an `upgrade_to` (ending in `(major)` when its `upgrade_major`
