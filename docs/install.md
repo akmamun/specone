@@ -270,7 +270,8 @@ rule there is the instruction in each skill.
 
 ## Network use
 
-`specone audit` is the only command that uses the network. It sends
-package names and versions to OSV (osv.dev) and nothing else; git URLs and
-local paths are never sent. For Go the name is the module path, also for a
-private module.
+Two commands use the network. `specone audit` sends package names and
+versions to OSV (osv.dev) and nothing else; git URLs and local paths are
+never sent. For Go the name is the module path, also for a private module.
+`specone approve --pr` reads the spec pull request and its reviews from
+GitHub through `gh`, with your `gh` login.

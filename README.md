@@ -113,8 +113,9 @@ spec's `state.json`, so the evidence stays in the repository.
   Follow the setup steps printed by `specone init`.
 - **Always the newest release:** use `#dist` (or `@dist`) instead of the
   tag, and turn on plugin auto-update.
-- **No AI tool?** `specone new <ID> --title "<title>"` writes the spec
-  template; `specone validate <ID>` checks it.
+- **No AI tool?** Run `specone init` once in the project; then
+  `specone new <ID> --title "<title>"` writes the spec template and
+  `specone validate <ID>` checks it.
 - **Upgrading?** Install the new tag
   ([how](docs/install.md#claude-code-plugin)), restart Claude Code, then run
   `/specone:init` (or `specone init`) once in each project. `specone next`
