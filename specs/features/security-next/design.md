@@ -17,6 +17,6 @@ None.
 
 ## Tasks
 
-- [ ] 1. Failing tests for all three ACs (SECURITY-NEXT-AC01, SECURITY-NEXT-AC02, SECURITY-NEXT-AC03). new pattern: audit text and issue checks with a fake OSV
+- [x] 1. Failing tests for all three ACs (SECURITY-NEXT-AC01, SECURITY-NEXT-AC02, SECURITY-NEXT-AC03). new pattern: audit text and issue checks with a fake OSV
 - [ ] 2. Audit next line, JSON `next` and the issue's How to fix section (SECURITY-NEXT-AC02, SECURITY-NEXT-AC03). reuse: plugin/cli/src/specone/project.py:129 (skill_ref)
 - [ ] 3. Security skill summary and Next line (SECURITY-NEXT-AC01). new pattern: skill wording only
