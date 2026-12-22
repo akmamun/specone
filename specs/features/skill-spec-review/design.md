@@ -225,27 +225,29 @@ None.
 
 ### Phase 1: Tests and evals first
 
-- [x] 1.1 Write `test_skill_spec_review.py` AC01 tests (agent read-only tools, checklist items, envelope keys, skill records `--spec-finding`, quick lane skips, batches of 4, inline fallback names `references/spec-reviewer.md`); red on the drafts (covers: SKILL-SPEC-REVIEW-AC01)
-- [x] 1.2 AC02 tests: CLI contract on a temp project (`approve` from `spec_review`; refusal with an open question; `review-request.md` gives `developer_review` in `status` and `developer review` in `next`); skill text asks one who-approves question and never approves on the developer route (covers: SKILL-SPEC-REVIEW-AC02)
-- [x] 1.3 AC03 tests: every AC03 state moves to the target with the CLI (`done`→`draft`, five late states→`spec_review` with `approval: null`, `draft`/`spec_review` unchanged); `done`→`draft` is refused after an AC edit (proves "move before edit"); unknown ID exits 1 and writes nothing; the skill's ID route regex equals `SPEC_ID_RE` on sample words (covers: SKILL-SPEC-REVIEW-AC03)
-- [x] 1.4 AC04 tests: `validate --json` on `broken-spec` gives `spec_id`, `file`, `line`, `hint`; unknown ID gives `specone.error/1`; sample outputs built from the skill's line format match eval 09 and 10 regexes, bad ones fail (covers: SKILL-SPEC-REVIEW-AC04)
-- [x] 1.5 Eval tests: every scenario in `evals/spec-review/` parses, cites a SKILL-SPEC-REVIEW AC, names existing fixtures and seeds; every AC has a scenario (covers: SKILL-SPEC-REVIEW-AC01, SKILL-SPEC-REVIEW-AC02, SKILL-SPEC-REVIEW-AC03, SKILL-SPEC-REVIEW-AC04)
-- [x] 1.6 Write the four seeds and scenarios 11 to 13; switch 05 to `states` (covers: SKILL-SPEC-REVIEW-AC01, SKILL-SPEC-REVIEW-AC02, SKILL-SPEC-REVIEW-AC03, SKILL-SPEC-REVIEW-AC04)
+- [x] 1.1 Write `test_skill_spec_review.py` AC01 tests (agent read-only tools, checklist items, envelope keys, skill records `--spec-finding`, quick lane skips, batches of 4, inline fallback names `references/spec-reviewer.md`); red on the drafts (covers: SKILL-SPEC-REVIEW-AC01; new pattern: planned before the reuse rule)
+- [x] 1.2 AC02 tests: CLI contract on a temp project (`approve` from `spec_review`; refusal with an open question; `review-request.md` gives `developer_review` in `status` and `developer review` in `next`); skill text asks one who-approves question and never approves on the developer route (covers: SKILL-SPEC-REVIEW-AC02; new pattern: planned before the reuse rule)
+- [x] 1.3 AC03 tests: every AC03 state moves to the target with the CLI (`done`→`draft`, five late states→`spec_review` with `approval: null`, `draft`/`spec_review` unchanged); `done`→`draft` is refused after an AC edit (proves "move before edit"); unknown ID exits 1 and writes nothing; the skill's ID route regex equals `SPEC_ID_RE` on sample words (covers: SKILL-SPEC-REVIEW-AC03; new pattern: planned before the reuse rule)
+- [x] 1.4 AC04 tests: `validate --json` on `broken-spec` gives `spec_id`, `file`, `line`, `hint`; unknown ID gives `specone.error/1`; sample outputs built from the skill's line format match eval 09 and 10 regexes, bad ones fail (covers: SKILL-SPEC-REVIEW-AC04; new pattern: planned before the reuse rule)
+- [x] 1.5 Eval tests: every scenario in `evals/spec-review/` parses, cites a SKILL-SPEC-REVIEW AC, names existing fixtures and seeds; every AC has a scenario (covers: SKILL-SPEC-REVIEW-AC01, SKILL-SPEC-REVIEW-AC02, SKILL-SPEC-REVIEW-AC03, SKILL-SPEC-REVIEW-AC04; new pattern: planned before the reuse rule)
+- [x] 1.6 Write the four seeds and scenarios 11 to 13; switch 05 to `states` (covers: SKILL-SPEC-REVIEW-AC01, SKILL-SPEC-REVIEW-AC02, SKILL-SPEC-REVIEW-AC03, SKILL-SPEC-REVIEW-AC04; new pattern: planned before the reuse rule)
 
 ### Phase 2: Agent and skills
 
-- [x] 2.1 Read the sub-agents and skills docs again (CLAUDE.md rule 8); note changes in `docs/research/plugin-formats.md` (covers: SKILL-SPEC-REVIEW-AC01, SKILL-SPEC-REVIEW-AC04)
-- [x] 2.2 Finish `plugin/agents/spec-reviewer.md` (covers: SKILL-SPEC-REVIEW-AC01)
-- [x] 2.3 Finish the review and approval sections of `plugin/skills/spec/SKILL.md` (covers: SKILL-SPEC-REVIEW-AC01, SKILL-SPEC-REVIEW-AC02)
-- [x] 2.4 Finish the route and reopen sections (covers: SKILL-SPEC-REVIEW-AC03)
-- [x] 2.5 Finish `plugin/skills/validate/SKILL.md` (covers: SKILL-SPEC-REVIEW-AC04)
-- [x] 2.6 `make skills`, then `make check` and `claude plugin validate ./plugin --strict` (covers: SKILL-SPEC-REVIEW-AC01, SKILL-SPEC-REVIEW-AC02, SKILL-SPEC-REVIEW-AC03, SKILL-SPEC-REVIEW-AC04)
+- [x] 2.1 Read the sub-agents and skills docs again (CLAUDE.md rule 8); note changes in `docs/research/plugin-formats.md` (covers: SKILL-SPEC-REVIEW-AC01, SKILL-SPEC-REVIEW-AC04; new pattern: planned before the reuse rule)
+- [x] 2.2 Finish `plugin/agents/spec-reviewer.md` (covers: SKILL-SPEC-REVIEW-AC01; new pattern: planned before the reuse rule)
+- [x] 2.3 Finish the review and approval sections of `plugin/skills/spec/SKILL.md` (covers: SKILL-SPEC-REVIEW-AC01, SKILL-SPEC-REVIEW-AC02; new pattern: planned before the reuse rule)
+- [x] 2.4 Finish the route and reopen sections (covers: SKILL-SPEC-REVIEW-AC03; new pattern: planned before the reuse rule)
+- [x] 2.5 Finish `plugin/skills/validate/SKILL.md` (covers: SKILL-SPEC-REVIEW-AC04; new pattern: planned before the reuse rule)
+- [x] 2.6 `make skills`, then `make check` and `claude plugin validate ./plugin --strict` (covers: SKILL-SPEC-REVIEW-AC01, SKILL-SPEC-REVIEW-AC02, SKILL-SPEC-REVIEW-AC03, SKILL-SPEC-REVIEW-AC04; new pattern: planned before the reuse rule)
 
 ### Phase 3: Evals and docs
 
-- [ ] 3.1 Run scenarios 01 to 13 by hand once (`claude -p` with `--plugin-dir ./plugin` on a scratch copy of the fixture) and fix the skill text from what is seen; 5 runs each, pass rate 0.8 once the agent runner (QA-MASS-AC04) exists (covers: SKILL-SPEC-REVIEW-AC01, SKILL-SPEC-REVIEW-AC02, SKILL-SPEC-REVIEW-AC03, SKILL-SPEC-REVIEW-AC04)
-- [x] 3.2 Write `docs/proposals/2026-12-01-step-1-5-followups.md` items for owner questions 1 to 3 (covers: SKILL-SPEC-REVIEW-AC02, SKILL-SPEC-REVIEW-AC03)
-- [x] 3.3 `specone validate SKILL-SPEC-REVIEW --require-tests`; update CHANGELOG and `docs/PROGRESS.md` (covers: SKILL-SPEC-REVIEW-AC01, SKILL-SPEC-REVIEW-AC02, SKILL-SPEC-REVIEW-AC03, SKILL-SPEC-REVIEW-AC04)
+- [ ] 3.1 Run scenarios 01 to 13 by hand once (`claude -p` with `--plugin-dir ./plugin` on a scratch copy of the fixture) and fix the skill text from what is seen; 5 runs each, pass rate 0.8 once the agent runner (QA-MASS-AC04) exists (covers: SKILL-SPEC-REVIEW-AC01, SKILL-SPEC-REVIEW-AC02, SKILL-SPEC-REVIEW-AC03, SKILL-SPEC-REVIEW-AC04; new pattern: planned before the reuse rule)
+- [x] 3.2 Write `docs/proposals/2026-12-01-step-1-5-followups.md` items for owner questions 1 to 3 (covers: SKILL-SPEC-REVIEW-AC02, SKILL-SPEC-REVIEW-AC03; new pattern: planned before the reuse rule)
+- [x] 3.3 `specone validate SKILL-SPEC-REVIEW --require-tests`; update CHANGELOG and `docs/PROGRESS.md` (covers: SKILL-SPEC-REVIEW-AC01, SKILL-SPEC-REVIEW-AC02, SKILL-SPEC-REVIEW-AC03, SKILL-SPEC-REVIEW-AC04; new pattern: planned before the reuse rule)
+- [ ] 4.1 Tests follow amended SKILL-SPEC-REVIEW-AC03: edit the AC first, then `specone amend` (covers: SKILL-SPEC-REVIEW-AC03; new pattern: skill wording only)
+- [ ] 4.2 Skill text uses `specone amend` (covers: SKILL-SPEC-REVIEW-AC03; new pattern: skill wording only)
 
 ## Test plan (QA)
 
