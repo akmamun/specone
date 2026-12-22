@@ -152,3 +152,4 @@ lints `evals/` and adds one test that every version and pin agree.
 - 2026-12-12: Done (full lane); change note changes/2026-12-12-ci-hygiene.md.
 - 2026-12-13: CLI-HARDENING-AC09 makes os-tests fail closed (`!= 'false'`, job `if: ${{ !cancelled() }}`); AC text unchanged.
 - 2026-12-18: Changed by CI-FAST (owner-approved with CI-FAST): CI no longer runs on a push to `main` (CI-FAST-AC03), so the push case of AC03 no longer occurs; AC text kept.
+- 2026-12-22: Changed by CI-DEDUP (owner-approved with CI-DEDUP): `mass` now needs `changes` and skips its steps on a docs-only pull request with the same fail-closed rule as `os-tests` (CI-DEDUP-AC02); `evals/` counts as code. AC text unchanged.

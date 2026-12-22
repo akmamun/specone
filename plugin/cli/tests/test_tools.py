@@ -285,24 +285,35 @@ class RootLauncherAC01Test(unittest.TestCase):
 
 
 class EndToEndAC01Test(unittest.TestCase):
-    """INSTALL-ANY-TOOL-AC01, AC02: dist branch as a submodule, init, clone."""
+    """INSTALL-ANY-TOOL-AC01, AC02: dist branch as a submodule, init, clone.
 
-    def tmp(self) -> Path:
-        """Creates a temporary folder removed after the test.
+    The source repo and the project that adds it are built once for the
+    class (CI-DEDUP-AC03); each test clones the project into its own folder.
+    """
 
-        Returns:
-            The resolved folder.
-        """
-        return Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+    tmp: Path
+    project: Path
+    env: dict[str, str]
 
-    def dist_project(self) -> tuple[Path, Path, dict[str, str]]:
+    @classmethod
+    def setUpClass(cls) -> None:
+        """Builds the source repo and the project once, in a temporary folder."""
+        super().setUpClass()
+        cls.tmp = Path(cls.enterClassContext(tempfile.TemporaryDirectory())).resolve()
+        cls.project, cls.env = cls.dist_project(cls.tmp)
+
+    @staticmethod
+    def dist_project(tmp: Path) -> tuple[Path, dict[str, str]]:
         """Builds a specone repo with a dist branch and a project that adds it.
 
+        Args:
+            tmp: The temporary folder to build in.
+
         Returns:
-            The temp folder, the project (with one commit holding specone and
-            the init output) and the environment.
+            The project (with one commit holding specone and the init output)
+            and the environment.
         """
-        tmp = self.tmp()
+        check = unittest.TestCase()
         env = path_env(tmp)
         source = copy_specone(tmp / "specone-src")
         (source / ".gitignore").write_text("/build/\n", encoding="utf-8")
@@ -315,7 +326,7 @@ class EndToEndAC01Test(unittest.TestCase):
             contextlib.redirect_stdout(out),
             contextlib.redirect_stderr(out),
         ):
-            self.assertEqual(dist.main(["--repo", str(source)]), 0, out.getvalue())
+            check.assertEqual(dist.main(["--repo", str(source)]), 0, out.getvalue())
         project = write_files(tmp / "proj", {"app.py": "print(1)\n"})
         git(project, "init", "-q")
         commit_all(project, "app")
@@ -323,18 +334,18 @@ class EndToEndAC01Test(unittest.TestCase):
         code, text = run_cmd(
             ["tools/specone/specone", "init", "--tools", "claude,codex", "--json"], project, env
         )
-        self.assertEqual(code, 0, text)
+        check.assertEqual(code, 0, text)
         items = json.loads(text)["tools"]
-        self.assertEqual({i["method"] for i in items}, {"link"})
-        self.assertEqual(len(items), 2 * len(SKILL_NAMES))
+        check.assertEqual({i["method"] for i in items}, {"link"})
+        check.assertEqual(len(items), 2 * len(SKILL_NAMES))
         commit_all(project, "add specone")
-        return tmp, project, env
+        return project, env
 
     @POSIX_ONLY
     def test_INSTALL_ANY_TOOL_AC01_submodule_init_clone_recursive(self) -> None:
         # INSTALL-ANY-TOOL-AC01, INSTALL-ANY-TOOL-AC02: after `git clone --recursive`
         # the launcher runs and every specone-* link resolves to a SKILL.md.
-        tmp, project, env = self.dist_project()
+        tmp, project, env = self.tmp, self.project, self.env
         clone = tmp / "clone"
         git(tmp, "clone", "-q", "--recursive", str(project), str(clone))
         code, out = run_cmd([str(clone / ".specone/bin/specone"), "--version"], tmp, env)
@@ -350,7 +361,7 @@ class EndToEndAC01Test(unittest.TestCase):
 
     def test_INSTALL_ANY_TOOL_AC01_clone_without_recursive_gives_hint(self) -> None:
         # INSTALL-ANY-TOOL-AC01: a clone without --recursive gets exit 2 and the hint.
-        tmp, project, env = self.dist_project()
+        tmp, project, env = self.tmp, self.project, self.env
         clone = tmp / "flat"
         git(tmp, "clone", "-q", str(project), str(clone))
         code, out = run_cmd([str(clone / ".specone/bin/specone"), "--version"], tmp, env)
