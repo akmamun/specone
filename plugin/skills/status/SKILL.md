@@ -88,6 +88,8 @@ Ask for at most one command per reply, in that `Next:` line; ask for the next
 one in a later reply. Batched questions (D0023) stay allowed.
 A human-only step (approve, developer review, a waive) is shown this way;
 never offer to run it.
+When `specone next` has `update`, show its `text` as the line directly
+before the `Next:` line.
 
 ## Without subagents or hooks
 

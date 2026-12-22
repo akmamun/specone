@@ -796,7 +796,7 @@ class ReviewFixesTest(unittest.TestCase):
         # command as the developer's and never offers to run it.
         finish = normalize(section(read(SPEC_SKILL), "Finish"))
         # Since v0.31 one rule covers every human-only step, developer review included.
-        self.assertIn("A human-only step (approve, developer review, a waive)", finish)
+        self.assertIn("A human-only step (developer review too)", finish)
         self.assertIn("never offer to run it", finish)
 
     def test_SKILL_SPEC_REVIEW_AC02_suggested_approver_from_config(self) -> None:

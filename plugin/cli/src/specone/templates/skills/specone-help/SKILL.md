@@ -76,8 +76,9 @@ touch secrets unless the user approved it in this session.
    stop. Never guess a step.
 4. **First and last line.** Otherwise line 1 is the `reason` of
    `specone next`, word for word, with no `Next:` prefix. The last line is `Next: <step>`, holding only the
-   step: its `owner_command` for a human-only step in Claude Code (not for an
-   open blocker), else its `command` (with the rewrite above).
+   step: for a human-only step (not an open blocker), its `owner_command` in
+   Claude Code and its bare `cli_command` in other tools; else its `command`
+   (with the rewrite above).
 5. **Main commands.** After line 1, leave one empty line, then write these
    lines, in this order:
    - Add or change a feature, from idea to done: `specone-spec <idea>` (resume with `specone-spec <ID>`)
@@ -126,6 +127,8 @@ full CLI path. Show it whole, on one line, in a code span. No condition word ("i
 and nothing else on the line. Put prerequisites above that line.
 Ask for at most one command per reply, in that `Next:` line; ask for the next
 one in a later reply. Batched questions (D0023) stay allowed.
+When `specone next` has `update`, show its `text` as the line directly
+before the `Next:` line.
 
 ## Without subagents or hooks
 
