@@ -23,7 +23,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "43feafea521c550a4b4b69dd263490d3b8c162ad",
+      "dirty": false,
+      "duration_s": 100.8,
+      "started_at": "2026-12-22T07:09:23Z",
+      "output_tail": "st):\n  File \"<project>/plugin/cli/tests/test_spec_amend.py\", line 239, in test_SPEC_AMEND_AC02_skills_run_amend_and_never_show_it\n    self.assertTrue(\"specone amend\" in text, f\"{rel} does not run `specone amend`\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : spec/reopen.md does not run `specone amend`\n\n======================================================================\nFAIL: test_SPEC_AMEND_AC02_skills_run_amend_and_never_show_it (tests.test_spec_amend.AmendAC02Test.test_SPEC_AMEND_AC02_skills_run_amend_and_never_show_it) (skill='fix/SKILL.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_spec_amend.py\", line 239, in test_SPEC_AMEND_AC02_skills_run_amend_and_never_show_it\n    self.assertTrue(\"specone amend\" in text, f\"{rel} does not run `specone amend`\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : fix/SKILL.md does not run `specone amend`\n\n----------------------------------------------------------------------\nRan 7 tests in 0.851s\n\nFAILED (failures=13)\n==== FAILED cli: tests.test_approve_many (exit 1) ====\n.FFFF.\n======================================================================\nFAIL: test_CLI_APPROVE_AC06_json_results_in_order (tests.test_approve_many.ApproveManyAC06Test.test_CLI_APPROVE_AC06_json_results_in_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_approve_many.py\", line 117, in test_CLI_APPROVE_AC06_json_results_in_order\n    self.assertEqual(code, 1, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 1 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: ALPHA'}\n\n======================================================================\nFAIL: test_CLI_APPROVE_AC06_one_refused_other_still_approved (tests.test_approve_many.ApproveManyAC06Test.test_CLI_APPROVE_AC06_one_refused_other_still_approved)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_approve_many.py\", line 87, in test_CLI_APPROVE_AC06_one_refused_other_still_approved\n    self.assertEqual(code, 1, out + err)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 1 : specone: error: unrecognized arguments: BETA\n\n\n======================================================================\nFAIL: test_CLI_APPROVE_AC06_two_ids_approved_one_line_each (tests.test_approve_many.ApproveManyAC06Test.test_CLI_APPROVE_AC06_two_ids_approved_one_line_each)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_approve_many.py\", line 70, in test_CLI_APPROVE_AC06_two_ids_approved_one_line_each\n    self.assertEqual(code, 0, out + err)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : specone: error: unrecognized arguments: BETA\n\n\n======================================================================\nFAIL: test_CLI_APPROVE_AC06_unknown_id_refused_others_go_on (tests.test_approve_many.ApproveManyAC06Test.test_CLI_APPROVE_AC06_unknown_id_refused_others_go_on)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_approve_many.py\", line 102, in test_CLI_APPROVE_AC06_unknown_id_refused_others_go_on\n    self.assertEqual(code, 1, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 1 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: NOPE GAMMA'}\n\n----------------------------------------------------------------------\nRan 6 tests in 0.258s\n\nFAILED (failures=4)\nFAILED: 2 of 151 modules failed (151 modules, 4140 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
