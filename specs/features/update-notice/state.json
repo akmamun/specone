@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "UPDATE-NOTICE",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -120,6 +120,22 @@
       "started_at": "2026-12-22T08:35:51Z",
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 151 modules, 4161 tests, 10 workers\n",
       "move_index": 12,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "60414d8567c3686035ba31bf37183c96b66579f0",
+      "dirty": false,
+      "duration_s": 101.981,
+      "started_at": "2026-12-22T08:59:55Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_flow_ship (exit 1) ====\n...........................F........\n======================================================================\nFAIL: test_FLOW_SHIP_AC02_fix_spec_pushes_its_fix_branch (tests.test_flow_ship.PrCommandTests.test_FLOW_SHIP_AC02_fix_spec_pushes_its_fix_branch)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_flow_ship.py\", line 268, in test_FLOW_SHIP_AC02_fix_spec_pushes_its_fix_branch\n    self.assertEqual(code, 0, out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : the current branch is fix/demo, not DEMO's branch feat/demo; run `specone branch DEMO` first; nothing was pushed\n\n\n----------------------------------------------------------------------\nRan 36 tests in 14.232s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_owner_commands_cli (exit 1) ====\n......F.....................\n======================================================================\nFAIL: test_OWNER_COMMANDS_AC02_older_launcher_falls_back_with_json (tests.test_owner_commands_cli.LauncherAC02Test.test_OWNER_COMMANDS_AC02_older_launcher_falls_back_with_json)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_owner_commands_cli.py\", line 297, in test_OWNER_COMMANDS_AC02_older_launcher_falls_back_with_json\n    self.assertEqual(code, 0, (out, err))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : ('{\\n  \"schema\": \"specone.error/1\",\\n  \"ok\": false,\\n  \"error\": \"argument command: invalid choice: \\'owner\\'\"\\n}\\n', '')\n\n----------------------------------------------------------------------\nRan 28 tests in 5.553s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_update_notice (exit 1) ====\n...................F\n======================================================================\nFAIL: test_UPDATE_NOTICE_AC02_owner_step_makes_no_request (tests.test_update_notice.OwnerNoCheckAC02Test.test_UPDATE_NOTICE_AC02_owner_step_makes_no_request)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_update_notice.py\", line 193, in test_UPDATE_NOTICE_AC02_owner_step_makes_no_request\n    self.assertEqual(opener.call_count, 0)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0\n\n----------------------------------------------------------------------\nRan 20 tests in 1.102s\n\nFAILED (failures=1)\nFAILED: 3 of 151 modules failed (151 modules, 4164 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 15,
       "collection_error": false
     }
   ],
@@ -248,6 +264,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-22T08:55:57Z",
+      "by": "specone",
+      "note": "final review fix",
+      "rework": true,
       "forced": false
     }
   ],
