@@ -32,6 +32,8 @@ jobs:
           python-version: "3.12"
       - name: Install specone {{VERSION}}
         run: pip install "git+https://github.com/visieai/specone.git@v{{VERSION}}#subdirectory=plugin/cli"
+      # A Go project with private modules: add `env:` with `GOPRIVATE: <your module
+      # paths>` to this step, so Go does not ask the public proxy for them.
       - name: Check dependencies
         run: specone audit --issue --json > audit.json
       - name: Update the audit issue
@@ -40,6 +42,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           count=$(python3 -c 'import json; d = json.load(open("audit.json", encoding="utf-8")); open("issue.md", "w", encoding="utf-8").write(d["issue"]); print(len(d["advisories"]))')
+          checked=$(python3 -c 'import json; print(json.load(open("audit.json", encoding="utf-8"))["checked"])')
+          counts=$(head -n 1 issue.md)
           number=$(gh issue list --label specone-audit --author "app/github-actions" --state open --json number --jq '.[0].number // empty')
           if [ "$count" -gt 0 ]; then
             if [ -n "$number" ]; then
@@ -48,6 +52,7 @@ jobs:
               gh label create specone-audit --color d73a4a --description "Dependency advisories found by specone audit" || true
               gh issue create --label specone-audit --title "specone: dependency advisories" --body-file issue.md
             fi
-          elif [ -n "$number" ]; then
-            gh issue close "$number" --comment "specone audit finds no known advisories now."
+          elif [ "$checked" -gt 0 ] && [ -n "$number" ]; then
+            # Close only after a real check: with nothing checked, the issue stays open.
+            gh issue close "$number" --comment "specone audit finds no known advisories now. $counts"
           fi

@@ -6,13 +6,13 @@ most 2 seconds, sends no project or user data and stays silent on any failure.
 
 from __future__ import annotations
 
-import itertools
 import json
 import os
 import re
 import tempfile
 import time
 import urllib.request
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -115,6 +115,58 @@ def latest_release(now: float | None = None) -> str | None:
     return latest
 
 
+def in_plugin(cli: Path, env: Mapping[str, str]) -> bool:
+    """Tells whether a CLI runs from an installed Claude Code plugin.
+
+    Shared by `init` (launcher choice) and the update notice.
+
+    Plugins are copied to `<plugins root>/cache/<marketplace>/<plugin>/<version>/`;
+    the root is `~/.claude/plugins` unless `CLAUDE_CODE_PLUGIN_CACHE_DIR` moves
+    it (code.claude.com plugins loading reference, read 2026-12-01).
+    `CLAUDE_PLUGIN_ROOT` is not set in the Bash tool, so the cache layout
+    itself is checked too: the version folder holds a specone manifest.
+
+    Args:
+        cli: The resolved `cli/bin/specone` path.
+        env: The environment.
+
+    Returns:
+        True for a plugin install, False for a checkout or a copy.
+    """
+    if "/.claude/plugins/" in cli.as_posix():
+        return True
+    for name in ("CLAUDE_PLUGIN_ROOT", "CLAUDE_CODE_PLUGIN_CACHE_DIR"):
+        value = env.get(name)
+        if value and cli.is_relative_to(Path(value).resolve()):
+            return True
+    parents = cli.parents
+    if len(parents) < 6 or parents[5].name != "cache" or parents[3].name != "specone":
+        return False
+    try:
+        manifest = json.loads((parents[2] / ".claude-plugin" / "plugin.json").read_bytes())
+    except (OSError, ValueError):
+        return False
+    return isinstance(manifest, dict) and manifest.get("name") == "specone"
+
+
+def _submodule_path(where: Path, root: Path) -> str:
+    """The specone submodule folder, relative to the project root.
+
+    Found in `.gitmodules` the way `init` finds it; else the folder of the
+    running copy (`<folder>/plugin/cli/src/specone`); else `tools/specone`.
+    """
+    from specone.init import SUBMODULE_CLI, submodule_cli  # init imports this module
+
+    cli = submodule_cli(root)
+    if cli is not None:
+        folder = cli.parents[len(SUBMODULE_CLI) - 1]
+        return folder.relative_to(root.resolve()).as_posix()
+    folder = where.parents[3] if len(where.parents) > 3 else root
+    if folder != root and folder.is_relative_to(root):
+        return folder.relative_to(root).as_posix()
+    return "tools/specone"
+
+
 def notice_text(latest: str, current: str, where: Path, root: Path) -> str:
     """The notice line for the install type (UPDATE-NOTICE-AC04).
 
@@ -127,15 +179,19 @@ def notice_text(latest: str, current: str, where: Path, root: Path) -> str:
     Returns:
         `specone <latest> is out (you have <current>). Update: <how>`.
     """
-    parts = where.parts
-    if any(pair == (".claude", "plugins") for pair in itertools.pairwise(parts)):
+    cli = where.parent.parent / "bin" / "specone"
+    if in_plugin(cli, os.environ):
         how = (
             "`claude plugin marketplace remove specone`, then "
             f"`/plugin install specone --marketplace visieai/specone#dist-v{latest}`, "
-            "restart, then `/specone:init`"
+            "restart, then `/specone:init` "
+            "(added from `#dist`: `claude plugin update specone@specone` instead)"
         )
     elif where.is_relative_to(root):
-        how = "`git submodule update --remote tools/specone`, then `specone init` (docs/install.md)"
+        how = (
+            f"`git submodule update --remote {_submodule_path(where, root)}`, "
+            "then `.specone/bin/specone init` (docs/install.md)"
+        )
     else:
         how = (
             f'`uv tool install --force "git+{_REPO}@v{latest}#subdirectory=plugin/cli"`, '

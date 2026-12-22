@@ -22,7 +22,7 @@ A new `specone pr <ID>` command (`pr.py`) checks the branch against `specone bra
 
 ## Tasks
 
-- [ ] 1. Failing tests for all four ACs (FLOW-SHIP-AC01, FLOW-SHIP-AC02, FLOW-SHIP-AC03, FLOW-SHIP-AC04). new pattern: fake git and gh on PATH for `specone pr`
+- [x] 1. Failing tests for all four ACs (FLOW-SHIP-AC01, FLOW-SHIP-AC02, FLOW-SHIP-AC03, FLOW-SHIP-AC04). new pattern: fake git and gh on PATH for `specone pr`
 - [ ] 2. `specone pr` (FLOW-SHIP-AC02). reuse: plugin/cli/src/specone/branch.py:166 (run)
 - [ ] 3. PR check workflow and init flags (FLOW-SHIP-AC03). reuse: plugin/cli/src/specone/init.py:1128 (_audit_workflow_file)
 - [ ] 4. Fixed findings in SARIF (FLOW-SHIP-AC04). reuse: plugin/cli/src/specone/findings.py:331 (sarif_result)

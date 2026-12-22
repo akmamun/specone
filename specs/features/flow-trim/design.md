@@ -23,7 +23,7 @@ CLI first (D0013 item 7: deterministic logic in the CLI). `specone owner --exit-
 
 ## Tasks
 
-- [ ] 1. Failing tests for all six ACs (FLOW-TRIM-AC01, FLOW-TRIM-AC02, FLOW-TRIM-AC03, FLOW-TRIM-AC04, FLOW-TRIM-AC05, FLOW-TRIM-AC06). new pattern: one test file per spec for CLI and skill text
+- [x] 1. Failing tests for all six ACs (FLOW-TRIM-AC01, FLOW-TRIM-AC02, FLOW-TRIM-AC03, FLOW-TRIM-AC04, FLOW-TRIM-AC05, FLOW-TRIM-AC06). new pattern: one test file per spec for CLI and skill text
 - [ ] 2. `owner --exit-zero` (FLOW-TRIM-AC01). reuse: plugin/cli/src/specone/owner.py:141 (run)
 - [ ] 3. init `commit` field (FLOW-TRIM-AC02). reuse: plugin/cli/src/specone/init.py:1426 (_next_lines)
 - [ ] 4. `--skip-proven` without `check` (FLOW-TRIM-AC04). reuse: plugin/cli/src/specone/workflow.py:2096 (skip_proven)

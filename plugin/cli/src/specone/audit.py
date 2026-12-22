@@ -1569,11 +1569,17 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         for invalid report input (nothing written).
 
     Raises:
-        UsageError: For `--sarif` without `--input` or the reverse.
+        UsageError: For `--sarif` without `--input` or the reverse, or
+            `--issue` with `--sarif`.
         SpeconeError: When OSV cannot be reached, or for a refused path.
     """
     if (args.sarif is None) != (args.input is None):
         raise UsageError("--sarif and --input go together")
+    if args.issue and args.sarif is not None:
+        raise UsageError(
+            "--issue and --sarif do not go together: --issue prints the issue text, "
+            "--sarif writes the security report; run them separately"
+        )
     code: list[dict[str, Any]] = []
     raw_waivers: object = []
     target: tuple[Path, str] | None = None

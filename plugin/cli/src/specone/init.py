@@ -651,41 +651,9 @@ def choose_launcher(root: Path, cli_bin: Path, env: Mapping[str, str]) -> Launch
     submodule = submodule_cli(root)
     if submodule is not None:
         return _relative_launcher(base, submodule)
-    if _in_plugin(cli, env):
+    if update.in_plugin(cli, env):
         return Launcher("plugin", "specone")
     return Launcher("absolute", str(cli))
-
-
-def _in_plugin(cli: Path, env: Mapping[str, str]) -> bool:
-    """Tells whether a CLI runs from an installed Claude Code plugin.
-
-    Plugins are copied to `<plugins root>/cache/<marketplace>/<plugin>/<version>/`;
-    the root is `~/.claude/plugins` unless `CLAUDE_CODE_PLUGIN_CACHE_DIR` moves
-    it (code.claude.com plugins loading reference, read 2026-12-01).
-    `CLAUDE_PLUGIN_ROOT` is not set in the Bash tool, so the cache layout
-    itself is checked too: the version folder holds a specone manifest.
-
-    Args:
-        cli: The resolved `cli/bin/specone` path.
-        env: The environment.
-
-    Returns:
-        True for a plugin install, False for a checkout or a copy.
-    """
-    if "/.claude/plugins/" in cli.as_posix():
-        return True
-    for name in ("CLAUDE_PLUGIN_ROOT", "CLAUDE_CODE_PLUGIN_CACHE_DIR"):
-        value = env.get(name)
-        if value and cli.is_relative_to(Path(value).resolve()):
-            return True
-    parents = cli.parents
-    if len(parents) < 6 or parents[5].name != "cache" or parents[3].name != "specone":
-        return False
-    try:
-        manifest = json.loads((parents[2] / ".claude-plugin" / "plugin.json").read_bytes())
-    except (OSError, ValueError):
-        return False
-    return isinstance(manifest, dict) and manifest.get("name") == "specone"
 
 
 def _relative_launcher(base: Path, cli: Path) -> Launcher:
@@ -1453,6 +1421,7 @@ def _next_lines(apps: Sequence[AppStack], plan: InitPlan, root: Path) -> list[st
     if plan.launcher.mode == "absolute":
         # launcher_absolute says to keep the launcher out of git (it works only here).
         add.append(f"':(exclude){LAUNCHER_PATH}'")
+        add.append(f"':(exclude){WINDOWS_LAUNCHER_PATH}'")
     add += [AGENTS_PATH]
     # INIT-NUDGE-AC01: name the rule file when init created or updated it.
     add += [
@@ -1461,12 +1430,21 @@ def _next_lines(apps: Sequence[AppStack], plan: InitPlan, root: Path) -> list[st
         if f.path in (CLAUDE_MD_PATH, DOT_CLAUDE_MD_PATH) and f.action != "skip"
     ]
     add += folders
+    # SCHEDULED-AUDIT-AC01: the workflow init wrote or kept is the user's to commit.
+    if any(f.path == AUDIT_WORKFLOW_PATH for f in plan.files):
+        add.append(AUDIT_WORKFLOW_PATH)
     if (root / ".gitmodules").is_file():
         add.append(".gitmodules")
     spec_hint = hint.format(skill="specone-spec", plugin="spec <idea>")
+    new_spec = f'{spec_hint} (or {cli} new <ID> --title "<title>")'
+    has_specs = any(root.glob(f"{SPECS_DIR}*/spec.md")) or any(root.glob(f"{SPECS_DIR}*/*/spec.md"))
+    first = (
+        f"{cli} next shows the next step; start a new spec with {new_spec}"
+        if has_specs
+        else f"write the first spec: {new_spec}; {cli} next shows the next step"
+    )
     steps = [
-        f'write the first spec: {spec_hint} (or {cli} new <ID> --title "<title>"); '
-        f"{cli} next shows the next step",
+        first,
         f"check the detected stack: {review}; confirm it with "
         f"{cli} stack detect --write --confirmed",
         "fill the TODO notes in .specone/knowledge/ "
