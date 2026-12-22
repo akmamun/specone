@@ -132,8 +132,8 @@ None.
 - [x] 3.2 Run own tests, ruff and mypy (covers: CLI-APPROVE-AC01, CLI-APPROVE-AC02, CLI-APPROVE-AC03, CLI-APPROVE-AC04)
 
 - [x] 3.3 Review request renamed on approval, built 2026-12-01 (tests in plugin/cli/tests/test_approve.py) (covers: CLI-APPROVE-AC05; reuse: plugin/cli/src/specone/approve.py:322 (reapprove_hint))
-- [ ] 4.1 Failing tests: several IDs approved or refused each on its own, one line each, exit 1 when any refused; JSON `results`; repeated ID, empty `--by`, `--pr` with several IDs exit 2 before any approval; the human-only guard blocks the several-ID form (covers: CLI-APPROVE-AC06; new pattern: a loop over the single-ID approve)
-- [ ] 4.2 `approve` takes several IDs; usage in owner.USAGES and docs/cli-json.md (covers: CLI-APPROVE-AC06; reuse: owner.USAGES (plugin/cli/src/specone/owner.py:27))
+- [x] 4.1 Failing tests: several IDs approved or refused each on its own, one line each, exit 1 when any refused; JSON `results`; repeated ID, empty `--by`, `--pr` with several IDs exit 2 before any approval; the human-only guard blocks the several-ID form (covers: CLI-APPROVE-AC06; new pattern: a loop over the single-ID approve)
+- [x] 4.2 `approve` takes several IDs; usage in owner.USAGES and docs/cli-json.md (covers: CLI-APPROVE-AC06; reuse: owner.USAGES (plugin/cli/src/specone/owner.py:27))
 
 ## Risks
 

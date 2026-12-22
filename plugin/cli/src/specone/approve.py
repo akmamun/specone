@@ -551,7 +551,7 @@ register_check(_approval_check)
 
 
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone approve <id> [--by NAME | --pr N] [--note TEXT]`.
+    """Registers `specone approve [<id>...] [--by NAME | --pr N] [--note TEXT]`.
 
     Args:
         subparsers: The top-level subparsers object.
@@ -560,9 +560,9 @@ def register(subparsers: Subparsers) -> None:
     parser.add_argument(
         "id",
         metavar="ID",
-        nargs="?",
-        help="spec ID or folder name (default: the one spec waiting for approval, "
-        "or the one the current branch names when several wait)",
+        nargs="*",
+        help="spec IDs or folder names, each approved on its own (default: the one spec "
+        "waiting for approval, or the one the current branch names when several wait)",
     )
     parser.add_argument(
         "--by", help='who approves (default: git user.name; example: --by "Your Name")'
@@ -686,6 +686,10 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         UsageError: When `--by` is blank and there is no usable git name, or
             when `--pr` comes with `--by`.
     """
+    ids: list[str] = args.id or []
+    if len(ids) > 1:
+        return _run_many(args, project, ids)
+    args.id = ids[0] if ids else None
     if args.pr is not None:
         return _run_pr(args, project)
     picked: dict[str, Any] | None = None
@@ -704,6 +708,59 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     return record(
         project, spec, by=by, note=args.note or "approved", identity=identity, picked=picked
     )
+
+
+def _run_many(args: argparse.Namespace, project: Project, ids: list[str]) -> Result:
+    """Approves several specs, each on its own, in the order given (CLI-APPROVE-AC06).
+
+    Args:
+        args: The parsed arguments.
+        project: The project.
+        ids: The spec IDs or folder names, two or more.
+
+    Returns:
+        The `specone.approve/1` result with `results`: exit 0 when every ID
+        was approved, else 1.
+
+    Raises:
+        UsageError: For a repeated ID, a blank `--by`, `--pr`, or no usable
+            approver name, before anything is approved.
+    """
+    repeated = sorted({ref for ref in ids if ids.count(ref) > 1})
+    if repeated:
+        raise UsageError(f"each spec ID once; repeated: {', '.join(repeated)}")
+    if args.pr is not None:
+        raise UsageError("--pr approves one spec; give one ID with --pr")
+    if args.by is not None and not args.by.strip():
+        raise UsageError('--by needs a name; for example: --by "Your Name"')
+    identity = git_identity(project)
+    by = (args.by or "").strip() or (identity["name"] or "").strip()
+    if not by:
+        raise UsageError(
+            f'--by needs a name; for example: specone approve {ids[0]} --by "Your Name"'
+        )
+    results: list[Result] = []
+    for ref in ids:
+        try:
+            spec, _state, refused = _prechecked(project, ref)
+        except SpeconeError as error:
+            refusal = Refusal("unknown_spec", str(error), False)
+            data = {"id": ref, "approved": False, "refusals": [refusal.to_dict()]}
+            results.append(Result(SCHEMA, {**data, "approval": None, "state": None}, 1, ""))
+            continue
+        if refused is None:
+            refused = record(project, spec, by=by, note=args.note or "approved", identity=identity)
+        results.append(refused)
+    lines = []
+    for result in results:
+        refusals = result.data["refusals"]
+        if not refusals:
+            lines.append(f"{result.data['id']}: approved by {by}")
+        else:
+            reasons = "; ".join(f"({r['code']}) {r['message']}" for r in refusals)
+            lines.append(f"{result.data['id']}: refused {reasons}")
+    code = 1 if any(result.exit_code for result in results) else 0
+    return Result(SCHEMA, {"results": [r.data for r in results]}, code, "\n".join(lines))
 
 
 def waiting_specs(project: Project) -> list[Spec]:
