@@ -19,7 +19,7 @@ from collections.abc import Callable
 from typing import cast
 
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
-from specone.project import Project
+from specone.project import Project, load_project
 
 # The owner's slash command per action; the guard and `specone next` name these too.
 SLASH = {"approve": "/specone:approve", "waive": "/specone:waive", "accept": "/specone:accept"}
@@ -45,6 +45,8 @@ def register(subparsers: Subparsers) -> None:
         "owner",
         "run an owner step with the words on stdin (the /specone:approve, "
         "/specone:waive and /specone:accept skills; human-only)",
+        # FLOW-TRIM-AC01: run() checks the config, so --exit-zero covers that refusal.
+        needs_config=False,
     )
     parser.add_argument("action", metavar="ACTION", help="approve, waive or accept")
     parser.add_argument(
@@ -160,6 +162,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     """
     exit_zero = bool(getattr(args, "exit_zero", False))
     try:
+        if not project.has_config:
+            load_project(getattr(args, "root", None))  # raises the no-config refusal
         result = _run(args, project)
     except SpeconeError as err:
         if not exit_zero:
