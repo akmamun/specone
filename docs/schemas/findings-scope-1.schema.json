@@ -103,6 +103,13 @@
           "items": {
             "type": "string"
           }
+        },
+        "base_from": {
+          "description": "Where the end review's diff started, as `base_from` (FLOW-TRIM-AC05).",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [

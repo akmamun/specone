@@ -19,11 +19,12 @@ from typing import Any
 from unittest import mock
 
 from tests.flow_support import json_out, read_state, spec_md, write_state
-from tests.git_support import git, git_env
+from tests.git_support import commit_all, git, git_env
 from tests.support import PY, run_cli
 from tests.test_approve import ApproveCase, path_to
 from tests.test_done_lean import GitProject, proof_run, sha
 from tests.test_owner_commands_cli import owner, owner_env
+from tests.test_skill_review import ReviewCase
 from tests.test_workflow import AC1, AC2, SPEC
 
 CLI = Path(__file__).resolve().parents[1]
@@ -336,6 +337,24 @@ class VerifyReusesEndReviewTest(unittest.TestCase):
                 self.assertIn("spec-compliance finding", low)
                 self.assertIn("one line", low)
                 self.assertIn("skip", low)
+
+
+class EndReviewBaseTest(ReviewCase):
+    """FLOW-TRIM-AC05: the last review record names the end review's base."""
+
+    def test_FLOW_TRIM_AC05_last_review_stores_base_from(self) -> None:
+        git(self.root, "switch", "-q", "-c", "specone/demo")
+        (self.root / "src" / "fix.py").write_text("y = 2\n", encoding="utf-8")
+        commit_all(self.root, "fix")
+        self.assertEqual(self.add("spec-compliance", [])[0], 0)
+        self.assertEqual(self.add("security", [])[0], 0)  # same round keeps the base
+        code, payload = self.scope()
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(payload["last_review"]["base_from"], "merge_base:main")
+        (self.root / "src" / "more.py").write_text("z = 3\n", encoding="utf-8")
+        commit_all(self.root, "more")
+        self.assertEqual(self.add("spec-compliance", [])[0], 0)
+        self.assertEqual(self.scope()[1]["last_review"]["base_from"], "last_review")
 
 
 # ---------------------------------------------------------------- AC06

@@ -1473,6 +1473,13 @@ def _add(
             lenses = previous.get("lenses") if previous else None
             kept = dict(lenses) if isinstance(lenses, dict) else {}
             last_review = {**cast(dict[str, Any], last_review), "lenses": {**kept, lens: head}}
+            # Where this review's diff started, so verify can tell a review from
+            # the merge base (FLOW-TRIM-AC05); a lens of the same round keeps it.
+            same_round = previous is not None and previous.get("commit") == head
+            if same_round and previous and "base_from" in previous:
+                last_review["base_from"] = previous["base_from"]
+            elif project is not None:
+                last_review["base_from"] = _base(project, spec, None, previous)[1]
             old = previous.get("dirty_lenses") if previous else None
             dirty_lenses = {str(x) for x in old} - {lens} if isinstance(old, list) else set()
             last_review["dirty_lenses"] = sorted(dirty_lenses | ({lens} if dirty else set()))

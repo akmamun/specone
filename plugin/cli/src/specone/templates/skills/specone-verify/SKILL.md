@@ -18,9 +18,9 @@ last, ending with `Suggested: <answer>`, and wait.
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
 form), `/specone-<name>` or the skill `specone-<name>`; in this tool
-always write it as `specone-<name>`.
+always write it as `specone-<name>` with this tool's prefix:
 Claude Code: `/specone-<name>`. Codex chat (including Next): `$specone-<name>`.
-Never prefix CLI commands.
+Other tools: the skill `specone-<name>`. Never prefix CLI commands.
 
 ## Find the CLI
 
@@ -114,8 +114,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    AC look unbuilt).
    - Skip it, saying so in one line, when
      `specone findings scope <ID> --json` gives `reuse` true, the end
-     review's base was the merge base (its `base_from`
-     `merge_base:<branch>`; unknown counts as no) and `open_findings` has
+     review's base was the merge base (`last_review.base_from` starts
+     `merge_base:`; missing counts as no) and `open_findings` has
      no open spec-compliance finding.
    - Run `specone findings scope <ID> --full --json`. It writes the whole
      final diff of the branch since it left the main branch (not only the
