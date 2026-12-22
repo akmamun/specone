@@ -1481,9 +1481,9 @@ def _commit_command(plan: InitPlan, root: Path) -> str:
         if f.path in (CLAUDE_MD_PATH, DOT_CLAUDE_MD_PATH) and f.action != "skip"
     ]
     add += folders
-    # SCHEDULED-AUDIT-AC01, FLOW-SHIP-AC03: a workflow init wrote or kept is the user's to commit.
-    planned = {f.path for f in plan.files}
-    add += [p for p in (AUDIT_WORKFLOW_PATH, CHECK_WORKFLOW_PATH) if p in planned]
+    # SCHEDULED-AUDIT-AC01, FLOW-SHIP-AC03: only a workflow init wrote; a kept one is skipped.
+    written = {f.path for f in plan.files if f.action != "skip"}
+    add += [p for p in (AUDIT_WORKFLOW_PATH, CHECK_WORKFLOW_PATH) if p in written]
     if (root / ".gitmodules").is_file():
         add.append(".gitmodules")
     return f"git add {' '.join(add)}"
