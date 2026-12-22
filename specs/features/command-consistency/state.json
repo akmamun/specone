@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "COMMAND-CONSISTENCY",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-22T05:07:35Z",
+    "hash": "c341690233463846b3a8f4e0a8cfd5a9442652c09b784204b4a18d84582e2eb7",
+    "ac_hashes": {
+      "COMMAND-CONSISTENCY-AC01": "4d8aca6362aaf4505e501b678524b9cc444b3d37573d05e0490aac65bf1c1987",
+      "COMMAND-CONSISTENCY-AC02": "8d8e1cec5c02a3ef562eb8b996405f949d7f31197e587711dcccb1a2a443d088",
+      "COMMAND-CONSISTENCY-AC03": "feeec480f71f94d44265c04b9bd2f8d00c6aa9c7ea335d4739b6dff172ef4031",
+      "COMMAND-CONSISTENCY-AC04": "b8078801e26553024e6e9797181423b5cf4d303c7086f90c6d0cfbc46a81cc57",
+      "COMMAND-CONSISTENCY-AC05": "de6ad2b8e707409957a9a7942b726f193076a5a6af2de480dcbdf795b6d216a2"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -37,6 +57,22 @@
       "started_at": "2026-12-22T04:31:55Z",
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 140 modules, 3989 tests, 10 workers\n",
       "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d25843fda606043c6516389e00f06ee9be0446c6",
+      "dirty": false,
+      "duration_s": 191.414,
+      "started_at": "2026-12-22T05:21:34Z",
+      "output_tail": "t`, or neither CLI path exists, write exactly these lines and nothing else, even when the user asked for `all`: specone is the proof layer for spec-driven development. It checks by code that every acceptance criterion has a test, that the tests failed first, and that nothing ships with open blockers. `specone-spec <idea>` sets specone up on first use. Next: `specone-spec <idea>` 3. **CLI error.** If `specone next` exits 1 or 2, show the `error` of its `specone.error/1` JSON and the fix it names, with no `Next:` line, and stop. Never guess a step. 4. **First and last line.** Otherwise line 1 is the `reason` of `specone next`, word for word, with no `Next:` prefix. The last line is `Next: <step>`, holding only the step: its `owner_command` for a human-only step in Claude Code (not for an open blocker), else its `command` (with the rewrite above). 5. **Main commands.** After line 1, leave one empty line, then write these lines, in this order: - Add or change a feature, from idea to done: `specone-spec <idea>` (resume with `specone-spec <ID>`) - Fix a bug so it stays fixed: `specone-fix <bug>` - See every spec, its problems and what waits for you: `specone-status` - Check security, code and dependencies: `specone-security [folder]` 6. **All commands.** In Codex, show every name and description from the three CLI groups (`you use`, `you decide` and `used by the skills`) once, in order. On failure show the error. For nested actions and options, point to `specone <group> --help`. **Not in Codex.** Only when the argument is `all` (in Claude Code the arguments are: $ARGUMENTS; in other tools, the word `all` in the user\\'s request), add these lines after the main commands: - `specone-init` (advanced): set up again or change settings - Prove Spec Kit or Superpowers output: `specone adopt`, then `specone validate --require-tests` 7. **Less common operation.** In Codex only, for a requested operation outside the main workflows, read its `--help` with `specone <command> --help`, then run the requested command through the project launcher. Do not guess or substitute another command. If the CLI reports an unknown command, show the CLI error and supported choices. Preserve all existing command gates: never run `approve`, `findings waive`, `findings accept` or `owner` (show their `cli_command` to run in a terminal), and never approve a pull request. ## Rules Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result. - Never list internal steps (plan, implement, review, verify, done). - Showing help is read-only. Run another CLI command only when the user asked for that operation, and respect its human approval gates. ## Tell the human the next step Codex progress updates have no `Next:` line. Show a resume command only when a stopped run needs resuming. Only for a command handoff, end every reply with exactly one `Next:` line as the last line: `Next: <text>`, the step `specone next` gives, using exactly what the user types: show its `command` (the skill `specone-<name>`, one `$` prefix in Codex) or, only for a human-only step, its `owner_command` in Claude Code (`command` for an open blocker) and elsewhere the exact `cli_command` from `specone next`, bare, never your own full CLI path. Show it whole, on one line, in a code span. No condition word (\"if\", \"first\", \"after\") and nothing else on the line. Put prerequisites above that line. Ask for at most one command per reply, in that `Next:` line; ask for the next one in a later reply. Batched questions (D0023) stay allowed. ## Without subagents or hooks This skill uses neither. It works the same in every tool.'\n\n----------------------------------------------------------------------\nRan 15 tests in 0.048s\n\nFAILED (failures=2)\nFAILED: 2 of 141 modules failed (141 modules, 4008 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 9,
       "collection_error": false
     }
   ],
@@ -93,6 +129,33 @@
       "by": "specone",
       "note": "AC01 amended: owner step outside Claude Code shows the terminal cli_command",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-22T05:07:35Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T05:07:40Z",
+      "by": "specone",
+      "note": "AC01 amended",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T05:07:40Z",
+      "by": "specone",
+      "note": "AC01 amended",
+      "rework": false,
       "forced": false
     }
   ],
