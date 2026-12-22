@@ -1767,7 +1767,7 @@ def with_launcher(data: Mapping[str, Any], launcher: str) -> dict[str, Any]:
 HUMAN_ONLY_ACTIONS = ("approve", "re-approve", "developer review")
 
 
-def human_only(data: Mapping[str, Any]) -> bool:
+def human_step(data: Mapping[str, Any]) -> bool:
     """Tells whether a `specone.next/1` step is the human's alone (HUMAN-NEXT-STEP-AC01).
 
     A `re-approve` whose `command` is a skill (an active spec, which the agent
@@ -1792,7 +1792,7 @@ def next_text(data: Mapping[str, Any]) -> str:
         reason line when both are null.
     """
     text = f"{data['action']}: {data['reason']}"
-    if human_only(data):
+    if human_step(data):
         return f"{text}\n  you run: {data['cli_command']}"
     command = data["command"] or data["cli_command"]
     if command:

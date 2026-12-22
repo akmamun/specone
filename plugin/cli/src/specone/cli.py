@@ -138,10 +138,10 @@ class _Parser(argparse.ArgumentParser):
 
 
 class _TopParser(_Parser):
-    """The top-level parser: its help lists the commands in two groups (AC05)."""
+    """The top-level parser: its help lists the commands in three groups."""
 
     def format_help(self) -> str:
-        """Formats the help with "you use" and "used by the skills" groups.
+        """Formats the help with "you use", "you decide" and "used by the skills" groups.
 
         Returns:
             The help text.
