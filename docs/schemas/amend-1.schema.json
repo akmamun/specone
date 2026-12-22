@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.amend/1",
+  "description": "Output of `specone amend <id> --note <reason> --json` (SPEC-AMEND-AC01).",
+  "type": "object",
+  "properties": {
+    "schema": {"const": "specone.amend/1"},
+    "ok": {"type": "boolean"},
+    "id": {"type": "string"},
+    "from": {"enum": ["approved", "planned", "implementing", "reviewing", "verifying", "done"]},
+    "changed": {"type": "array", "items": {"type": "string"}},
+    "approve": {"type": ["string", "null"]}
+  },
+  "required": ["schema", "ok", "id", "from", "changed", "approve"],
+  "additionalProperties": false
+}

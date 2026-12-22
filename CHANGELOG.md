@@ -13,6 +13,11 @@ The detailed log of how 0.1.0 was built is in
 
 ### Added
 
+- `specone approve A B C` approves several specs in one command, each on
+  its own; `--json` prints `results`, one result per ID (CLI-APPROVE-AC06).
+- `specone amend <ID> --note -`, used by the skills: after an approved AC
+  changes, it writes the History line and sends the spec back for approval
+  in one step (SPEC-AMEND-AC01).
 - `/specone:approve`, `/specone:waive` and `/specone:accept`: the owner's
   steps are slash commands that only a person can start (the model cannot
   run them). They run the new `specone owner approve|waive|accept`, which

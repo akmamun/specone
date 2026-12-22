@@ -23,5 +23,5 @@ A new internal command `specone amend <ID> --note -` in `amend.py`. It reuses `a
 ## Tasks
 
 - [ ] 1. Failing tests for both ACs (SPEC-AMEND-AC01, SPEC-AMEND-AC02). new pattern: amend command tests with a temp project
-- [ ] 2. `specone amend` command, schema and docs (SPEC-AMEND-AC01). reuse: plugin/cli/src/specone/approve.py:285 (changed_acs)
+- [x] 2. `specone amend` command, schema and docs (SPEC-AMEND-AC01). reuse: plugin/cli/src/specone/approve.py:285 (changed_acs)
 - [ ] 3. Spec and fix skills use it; never shown to the user (SPEC-AMEND-AC02). new pattern: skill wording only
