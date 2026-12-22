@@ -60,6 +60,16 @@ def next_line(project: str, fix: str = TOP_FIX) -> str:
     return f"next: {security} fixes them with tests, or {fix_skill} {fix} for one"
 
 
+def no_fix_line(project: str) -> str:
+    """The expected `next:` line when no advisory has a fixed version (AC02, 2026-12-22)."""
+    security = {
+        "plugin": "/specone:security",
+        "claude": "/specone-security",
+        "agents": "the skill specone-security",
+    }[project]
+    return f"next: {security} reviews them; no fixed version yet"
+
+
 def no_fix_first() -> FakeOsv:
     """A fake OSV: a critical advisory with no fix, then an unrated one with a fix."""
     fake = fake_with({NO_FIX_ID: [], LATER_FIX_ID: ["2.20.0"]})
@@ -131,6 +141,34 @@ class AuditNextTests(audit_tests.AuditTestCase):
         payload: dict[str, Any] = json.loads(self.audit_out(audit_tests.PROJECT, "--json"))
         self.assertIn("next", payload, "--json has no `next` field")
         self.assertEqual(payload["next"], next_line("plugin").removeprefix("next: "))
+
+    # SECURITY-NEXT-AC02 (amended 2026-12-22): with advisories but none with a
+    # fixed version, the next line still names the security command.
+
+    def test_SECURITY_NEXT_AC02_no_fixed_version_next_line_names_security(self) -> None:
+        # SECURITY-NEXT-AC02: no fixed version -> `next: /specone:security reviews
+        # them; no fixed version yet` is the last line.
+        out = self.audit_out(REQUESTS, fake=fake_with({NO_FIX_ID: []}))
+        self.assertIn(NO_FIX_ID, out, "advisory missing from the report")
+        self.assertEqual(last_line(out), no_fix_line("plugin"), out)
+
+    def test_SECURITY_NEXT_AC02_no_fixed_version_claude_skill_form(self) -> None:
+        # SECURITY-NEXT-AC02: the security command is named per project.skill_ref.
+        out = self.audit_out(REQUESTS, fake=fake_with({NO_FIX_ID: []}), skills=".claude")
+        self.assertEqual(last_line(out), no_fix_line("claude"), out)
+
+    def test_SECURITY_NEXT_AC02_no_fixed_version_agents_skill_form(self) -> None:
+        # SECURITY-NEXT-AC02: with only .agents skills the line names the skill.
+        out = self.audit_out(REQUESTS, fake=fake_with({NO_FIX_ID: []}), skills=".agents")
+        self.assertEqual(last_line(out), no_fix_line("agents"), out)
+
+    def test_SECURITY_NEXT_AC02_no_fixed_version_json_next(self) -> None:
+        # SECURITY-NEXT-AC02: --json `next` is the text after `next: `.
+        payload: dict[str, Any] = json.loads(
+            self.audit_out(REQUESTS, "--json", fake=fake_with({NO_FIX_ID: []}))
+        )
+        self.assertIn("next", payload, "--json has no `next` field")
+        self.assertEqual(payload["next"], no_fix_line("plugin").removeprefix("next: "))
 
 
 class AuditIssueHowToFixTests(audit_tests.AuditTestCase):
