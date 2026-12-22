@@ -24,7 +24,7 @@ from specone.project import Project, load_project
 # The owner's slash command per action; the guard and `specone next` name these too.
 SLASH = {"approve": "/specone:approve", "waive": "/specone:waive", "accept": "/specone:accept"}
 USAGES = {
-    "approve": f"{SLASH['approve']} [<ID>] [--pr <N>]",
+    "approve": f"{SLASH['approve']} [<ID>...] [--pr <N>]",
     "waive": f"{SLASH['waive']} <ID> <finding> <reason>",
     "accept": f"{SLASH['accept']} <ID> <finding>...",
 }
@@ -72,8 +72,8 @@ def _plain(action: str, word: str, what: str) -> str:
 
 
 def approve_argv(words: str) -> list[str]:
-    """Builds `specone approve [<ID>] [--pr <N>]` from the owner's words."""
-    spec_id: str | None = None
+    """Builds `specone approve [<ID>...] [--pr <N>]` from the owner's words."""
+    ids: list[str] = []
     pr: str | None = None
     tokens = words.split()
     index = 0
@@ -85,11 +85,10 @@ def approve_argv(words: str) -> list[str]:
             pr = tokens[index + 1]
             index += 2
             continue
-        if spec_id is not None:
-            raise _bad("approve", f"one spec ID only, not also {word!r}")
-        spec_id = _plain("approve", word, "spec ID")
+        # OWNER-COMMANDS-AC01: several IDs, as `specone approve` takes them (CLI-APPROVE-AC06).
+        ids.append(_plain("approve", word, "spec ID"))
         index += 1
-    argv = ["approve"] + ([spec_id] if spec_id else [])
+    argv = ["approve", *ids]
     return argv + ([f"--pr={pr}"] if pr is not None else [])
 
 

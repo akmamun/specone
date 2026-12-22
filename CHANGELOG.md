@@ -13,8 +13,9 @@ The detailed log of how 0.1.0 was built is in
 
 ### Added
 
-- `specone approve A B C` approves several specs in one command, each on
-  its own; `--json` prints `results`, one result per ID (CLI-APPROVE-AC06).
+- `specone approve A B C` (and `/specone:approve A B C`) approves several
+  specs in one command, each on its own; `--json` prints `results`, one
+  result per ID (CLI-APPROVE-AC06, OWNER-COMMANDS-AC01).
 - `specone amend <ID> --note -`, used by the skills: after an approved AC
   changes, it writes the History line and sends the spec back for approval
   in one step (SPEC-AMEND-AC01).

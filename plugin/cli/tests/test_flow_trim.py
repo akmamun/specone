@@ -124,7 +124,7 @@ class OwnerExitZeroTest(ApproveCase):
         root = self.waiting()
         code, _o, _e = owner(root, "approve", "NOPE\n")
         self.assertEqual(code, 1)
-        code, _o, _e = owner(root, "approve", f"{DEMO} EXTRA")
+        code, _o, _e = owner(root, "approve", f"{DEMO} --by Mallory")
         self.assertEqual(code, 2)
         # The flag itself must be known to the CLI.
         code, out, err = owner(root, "approve", f"{DEMO}\n", "--exit-zero")

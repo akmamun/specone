@@ -688,7 +688,7 @@ names no CLI approve command.
 `specone owner approve|waive|accept` (OWNER-COMMANDS-AC01; human-only, the
 guard refuses it from an agent) runs an owner step with the owner's words on
 stdin, the way the `/specone:approve`, `/specone:waive` and `/specone:accept`
-skills pass them: `approve [<ID>] [--pr <N>]` is `specone approve`;
+skills pass them: `approve [<ID>...] [--pr <N>]` is `specone approve`;
 `waive <ID> <finding> <reason...>` is `specone findings waive <ID> <finding>
 --reason <reason>`, the reason being the rest of the words as typed (line
 breaks joined by one space); `accept <ID> <finding>...` is `specone findings

@@ -122,7 +122,6 @@ class OwnerApproveAC01Test(ApproveCase):
         for words in (
             f"{DEMO} --by Mallory",
             f"--force {DEMO}",
-            f"{DEMO} EXTRA",
             f"{DEMO} --pr",
             f"{DEMO} --pr 0",
             f"{DEMO} --pr x",

@@ -226,7 +226,7 @@ terminal commands for you.
 | `$specone-help` | `/specone:help` | List the commands and say the one next step |
 | `$specone-security [folder]` | `/specone:security [folder]` | Review the code and audit the dependencies for security problems |
 | `$specone-init` | `/specone:init` | Set up again, or change settings |
-| `specone approve <ID>` (terminal) | `/specone:approve [<ID>] [--pr <N>]` | Approve a spec's ACs (only you can start it) |
+| `specone approve <ID>` (terminal) | `/specone:approve [<ID>...] [--pr <N>]` | Approve a spec's ACs (only you can start it) |
 | `specone findings waive <ID> <F> --reason "<text>"` (terminal) | `/specone:waive <ID> <finding> <reason>` | Waive a review finding with a reason (only you) |
 | `specone findings accept <ID> <F>` (terminal) | `/specone:accept <ID> <finding>` | Accept a review finding's risk (only you) |
 
