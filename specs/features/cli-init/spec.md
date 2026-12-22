@@ -37,7 +37,7 @@ Files that already exist are left alone.
 
 - **Given** a project
 - **When** `specone init --json` runs
-- **Then** every folder at depth 2 or less from the root that contains `pyproject.toml`, `setup.py`, `requirements*.txt` or `package.json` is an app named after its folder (an app at the root takes the project folder's name), except that a `package.json` with a `name` gives that name as a slug (scope `@x/` dropped, lowercase, each run of other characters than letters and digits turned into `-`); a folder at the same depth with no manifest that holds a package folder with `__init__.py` and a `tests/` folder of `test_*.py` files is a Python app; git submodules, hidden folders, `node_modules` and `.venv` are skipped; `--app <name>=<path>` (repeatable) replaces detection, and a path that does not exist exits with code 2; when no app is found, init still writes the config without `[[apps]]` and warns
+- **Then** every folder at depth 2 or less from the root that contains `pyproject.toml`, `setup.py`, `requirements*.txt` or `package.json` is an app named after its folder (an app at the root takes the project folder's name), except that a `package.json` with a `name` gives that name as a slug (scope `@x/` dropped, lowercase, each run of other characters than letters and digits turned into `-`); a folder at the same depth with no manifest that holds a package folder with `__init__.py` and a `tests/` folder of `test_*.py` files is a Python app, unless a Python app holds it (AC08); git submodules, hidden folders, `node_modules` and `.venv` are skipped; `--app <name>=<path>` (repeatable) replaces detection, and a path that does not exist exits with code 2; when no app is found, init still writes the config without `[[apps]]` and warns
 
 ### CLI-INIT-AC02: Write config, knowledge files and AGENTS.md
 
@@ -77,10 +77,9 @@ Files that already exist are left alone.
 
 ### CLI-INIT-AC08: A package folder inside a Python app is part of that app
 
-- **Given** a folder that is an app only by the stdlib package rule of AC01 (no manifest of its own) and that sits inside a folder that is a Python app by a manifest (`pyproject.toml`, `setup.py`, `Pipfile` or `requirements*.txt`), such as a Django app folder `orders/` with `orders/migrations/__init__.py` and `orders/tests/` under a root with `requirements.txt`
-- **When** apps are detected (`specone init`, `specone stack detect`, `specone next`, `specone validate`)
-- **Then** that folder is not an app of its own: it is part of the Python app that holds it, so it is never listed, never written to `[[apps]]` and never named as a new app folder
-- **And** a folder with its own manifest stays its own app, and a stdlib package folder that no Python app holds stays an app as in AC01
+- **Given** a folder with no manifest that holds a package folder with `__init__.py` and a `tests/` folder, inside a folder with `pyproject.toml`, `setup.py`, `Pipfile` or `requirements*.txt` (such as a Django app folder `orders/` under a root with `requirements.txt`)
+- **When** specone detects apps
+- **Then** that folder is part of the app that holds it and is not an app of its own
 
 ## Constraints and non-goals
 
@@ -132,4 +131,4 @@ Files that already exist are left alone.
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
 - 2026-12-15: Amended by INIT-NUDGE (INIT-NUDGE-AC01): CLI-INIT-AC03 ("Never overwrite"): the marked rule block (`<!-- specone:rule -->` to `<!-- /specone:rule -->`) in `CLAUDE.md` or `.claude/CLAUDE.md` is one more thing init may write in an existing file; `[init] rule = false` turns it off (INIT-NUDGE-AC03). No AC text changed.
 - 2026-12-20: Constraints (`.specone/.gitignore`) amended by FIX-DEPS-INIT-AC07: it also ignores `reports/` (owner approval of FIX-DEPS-INIT, D0034).
-- 2026-12-22: fix: AC08 added: a Django app folder (package with tests) inside a Python app with a manifest was detected as an app of its own (34 apps in one Django project); owner chose the fix for v0.31.
+- 2026-12-22: fix: AC08 added and AC01 points to it: a Django app folder inside a Python app was detected as an app of its own.
