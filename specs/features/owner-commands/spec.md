@@ -77,3 +77,4 @@ In Claude Code every step is a slash command (`/specone:spec <ID>`) except the o
 
 - 2026-12-21: Created.
 - 2026-12-22: Spec review; owner chose the launcher first, `/specone:approve <ID>` for developer review, multi-line reasons joined.
+- 2026-12-22: Owner decisions: Codex and other tools keep the terminal command for owner steps; a Claude Code project with copied skills (no plugin) gets `owner_command` null and runs the `cli_command` in a terminal, documented in docs/cli-json.md. Known limit: a line `SPECONE_OWNER_WORDS_END` in the owner's own words would end the heredoc early (the owner types them; no permission boundary).

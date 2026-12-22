@@ -642,8 +642,11 @@ in Claude Code: `/specone:approve` for `approve` and `developer review` (with
 the ID, `/specone:approve <ID>`, unless the spec is the only one waiting),
 `/specone:waive <ID> <finding> <reason>` for `fix blockers` (the first open
 blocker; `<reason>` is a placeholder the owner replaces), and null for every
-other step, a stale approval (`re-approve`) included. The `reason` names no
-CLI approve command.
+other step, a stale approval (`re-approve`) included. It is also null when the
+project uses copied skills (`.claude/skills/specone-*` or `.agents/skills`)
+instead of the plugin: those copies have no owner skills, so the owner runs
+the `cli_command` in a terminal (owner decision, 2026-12-22). The `reason`
+names no CLI approve command.
 
 `specone owner approve|waive|accept` (OWNER-COMMANDS-AC01; human-only, the
 guard refuses it from an agent) runs an owner step with the owner's words on
