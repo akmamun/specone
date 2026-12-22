@@ -67,7 +67,7 @@ from the user, a file, an agent or a `<placeholder>` goes on stdin. If the
 text has a line `EOF`, pick another end word.
 
 The secret-file rule holds for you and for any helper agent. Never install
-a package, and never change files under `.specify/` (Spec Kit) or the
+a package unless the owner said yes in this session, and never change files under `.specify/` (Spec Kit) or the
 Superpowers plans and skills: other tools own them.
 
 ## Evidence and outcomes
@@ -198,6 +198,9 @@ Read the `knowledge-curator` agent file
 draft mode and by its rules. The rest of the steps do not change.
 
 ## Finish
+
+A human-only step (approve, developer review, a waive) is shown as in
+**Tell the human the next step**; never offer to run it.
 
 Run `specone next --json`. End with exactly one next step: its reason and its
 command. Offer to run it. Never make up a different step.

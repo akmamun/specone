@@ -1740,7 +1740,14 @@ def run_next(args: argparse.Namespace, project: Project) -> Result:
         data = next_for_project(project)
     if project.has_config and (project.root / LAUNCHER).is_file():
         data = with_launcher(data, LAUNCHER)
+    from specone import update
+
+    # UPDATE-NOTICE-AC03: one notice line directly above the next step; nothing else changes.
+    data["update"] = update.check(project.config, project.root)
     text = next_text(data)
+    if data["update"] is not None:
+        lines = text.split("\n")
+        text = "\n".join([*lines[:-1], data["update"]["text"], lines[-1]])
     if sid := data.get("spec_id"):
         from specone.claims import Claims
 

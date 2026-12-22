@@ -45,10 +45,13 @@ class HelpNextLineAC01Test(unittest.TestCase):
     def test_COMMAND_CONSISTENCY_AC01_reply_ends_with_one_next_line(self) -> None:
         for name, text in copies("help").items():
             with self.subTest(copy=name):
+                # COMMAND-CONSISTENCY-AC01 (amended 2026-12-22): an owner step shows the
+                # owner_command in Claude Code and the bare cli_command in other tools.
                 self.assertIn(
-                    "The last line is `Next: <step>`, holding only the step: its"
-                    " `owner_command` for a human-only step in Claude Code (not for an"
-                    " open blocker), else its `command`",
+                    "The last line is `Next: <step>`, holding only the step: for a"
+                    " human-only step (not an open blocker), its `owner_command` in"
+                    " Claude Code and its bare `cli_command` in other tools; else its"
+                    " `command`",
                     text,
                 )
 

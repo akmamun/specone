@@ -668,8 +668,9 @@ class SkillTextAC04Test(unittest.TestCase):
         self.assertIn(shared_blocks()["finish-command"], finish)
         self.assertIn("`specone next <ID> --json`", finish)
         done = normalize(with_parts(DONE_SKILL))
-        self.assertIn("a note starting `fix:`", done)
-        self.assertIn("since the spec last left `done`", done)
+        # Since v0.31 the CLI derives the type: context gives `state.change_type`.
+        self.assertIn("`state.change_type`", done)
+        self.assertIn("is `fix`; else `feature`", done)
 
     def test_SKILL_FIX_AC04_change_note_patterns(self) -> None:
         # SKILL-FIX-AC04: eval 05's change-note regexes match a fix note and

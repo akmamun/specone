@@ -188,7 +188,7 @@ changed criteria require fresh approval.
    (agent file `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md`, or
    `${CLAUDE_SKILL_DIR}/references/test-writer.md`; in other tools:
    `references/test-writer.md` in this skill's folder) writes it from
-   `specone context <ID> --role test --json` and the bug in a few words; without
+   `specone context <ID> --role test --json`, the fix AC ID and the bug in a few words; without
    subagents, write it yourself. Change no other file. Run
    `specone testrun <ID> --phase red --json` before any code change. It
    runs the spec's own `test` command when its front matter sets one, else
@@ -258,6 +258,9 @@ order: never edit a non-test file before the red run is recorded. Run
 reviews inline. Everything else is the same.
 
 ## Finish
+
+A human-only step (approve, developer review, a waive) is shown as in
+**Tell the human the next step**; never offer to run it.
 
 Run `specone next --json`. End with exactly one next step: its reason and its
 command. Offer to run it. Never make up a different step.

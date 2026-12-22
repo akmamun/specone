@@ -264,9 +264,9 @@ command. Offer to run it. Never make up a different step.
 
 For an existing spec run `specone next <ID> --json` instead. Use global next
 for an unknown ID or no `command` (`done`). For a `cancelled` spec,
-`specone next <ID>` gives `/specone:spec <idea>`: start a new spec. When its `action` is `developer review`,
-the command is the one the developer runs to approve: show it that way and
-never offer to run it yourself.
+`specone next <ID>` gives `/specone:spec <idea>`: start a new spec. A human-only step
+(approve, developer review, a waive) is shown as in **Tell the human the
+next step**; never offer to run it.
 
 When the spec reached `done` in this run, end instead with the done step's
 line: "Branch `<branch>` is ready (the spec's branch, such as

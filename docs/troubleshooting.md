@@ -107,7 +107,8 @@ refusal code says why:
 - `head_differs`: the pull request's `spec.md` has other ACs than your
   local copy. Pull or check out the pull request's branch, then run it
   again.
-- `gh_missing`: install the GitHub CLI (`gh`), or run `specone approve <ID>`.
+- `gh_missing`: install the GitHub CLI (`gh`), or approve without `--pr`:
+  `/specone:approve <ID>` in Claude Code, `specone approve <ID>` in a terminal.
 - `gh_not_logged_in`: run `gh auth login`.
 - `gh_bad_output`: `gh` gave an answer specone could not read. Update `gh`
   and run it again.

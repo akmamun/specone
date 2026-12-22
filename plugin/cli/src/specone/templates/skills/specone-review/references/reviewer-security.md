@@ -77,6 +77,14 @@ words. Never write a working exploit or name a live target.
 - One spec or one path per run. Stop after the tool-call limit the caller
   gives (default 60) and return `handoff`.
 
+## Audit mode (`/specone:security`)
+
+When the caller says "audit mode", it gives you a path to audit (no diff,
+no spec), `.specone/knowledge/common/security.md` as the checklist, and the
+tool-call limit. Read the code under that path, check it against the
+checklist and **What to check**, and return the same JSON with `ac` set to
+`null`.
+
 ## Verify mode (second pass, D0034 item 2)
 
 When the caller says "verify", it gives you the diff file and, per

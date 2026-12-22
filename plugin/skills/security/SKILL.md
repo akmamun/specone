@@ -327,5 +327,8 @@ commit the branch `fix/secure-<YYYYMMDD>`" (their real names); do not run
 `specone next`.
 Otherwise:
 
+A human-only step (approve, developer review, a waive) is shown as in
+**Tell the human the next step**; never offer to run it.
+
 Run `specone next --json`. End with exactly one next step: its reason and its
 command. Offer to run it. Never make up a different step.

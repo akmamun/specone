@@ -795,8 +795,9 @@ class ReviewFixesTest(unittest.TestCase):
         # SKILL-SPEC-REVIEW-AC02: when next says `developer review`, Finish shows the
         # command as the developer's and never offers to run it.
         finish = normalize(section(read(SPEC_SKILL), "Finish"))
-        self.assertIn("When its `action` is `developer review`", finish)
-        self.assertIn("never offer to run it yourself", finish)
+        # Since v0.31 one rule covers every human-only step, developer review included.
+        self.assertIn("A human-only step (approve, developer review, a waive)", finish)
+        self.assertIn("never offer to run it", finish)
 
     def test_SKILL_SPEC_REVIEW_AC02_suggested_approver_from_config(self) -> None:
         # SKILL-SPEC-REVIEW-AC02: the suggested approver comes from `[reviewers] spec`

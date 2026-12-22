@@ -637,6 +637,13 @@ a terminal or an AI tool without the `/specone:*` commands; it equals
 `command` when that is already a CLI command, and is null when there is
 nothing to do.
 
+`update` (UPDATE-NOTICE) is null, or `{current, latest, text}` when a newer
+specone release is out: `specone next` asks GitHub at most once a day (2-second
+timeout, no project or user data, silent on any failure; off with
+`SPECONE_NO_UPDATE_CHECK=1`, in CI, or `[updates] check = false`). The text
+output shows `text` as one line directly above the next step; no other field
+changes.
+
 `owner_command` (OWNER-COMMANDS-AC03) is the slash command for an owner step
 in Claude Code: `/specone:approve` for `approve` and `developer review` (with
 the ID, `/specone:approve <ID>`, unless the spec is the only one waiting),

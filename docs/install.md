@@ -31,6 +31,12 @@ Then, in your project: `/specone:spec <idea>` with the Claude Code plugin
 (below), or `specone init --tools <name>` once for another AI tool (names
 below).
 
+**New releases:** `specone next` (and so `/specone:help`, `/specone:status`
+and the end of `/specone:spec`) says when a newer release is out, with the
+update command for your install. It asks GitHub at most once a day and sends
+no project data; turn it off with `SPECONE_NO_UPDATE_CHECK=1` or
+`[updates] check = false` in `.specone/config.toml` (it is off in CI).
+
 ## Claude Code plugin
 
 In Claude Code:

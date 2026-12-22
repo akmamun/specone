@@ -919,7 +919,8 @@ class SafetyTests(AdoptCase):
             code, out, _ = run_cli(["adopt"])
         self.assertEqual(code, 0)
         self.assertIn(
-            f"next: .specone/bin/specone validate --require-tests {SK}",
+            # COMMAND-CONSISTENCY-AC03: the next command has no launcher path.
+            f"next: specone validate --require-tests {SK}",
             out.strip().splitlines()[-1],
         )
         with mock.patch.object(mod, "today", return_value=TODAY), contextlib.chdir(root):

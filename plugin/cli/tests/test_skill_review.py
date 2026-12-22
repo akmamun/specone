@@ -78,8 +78,10 @@ SCOPE_CALL = "`specone findings scope <ID> --json`"
 ADD_CALL = "`specone findings add <ID> --lens <lens> --input <file> --json`"
 # HUMAN-ONLY-AC05 amended SKILL-REVIEW-AC05: the owner runs the waiver; the name
 # comes from git (HUMAN-COMMANDS-AC01).
-# OWNER-COMMANDS-AC04: the skill shows the `owner_command` once the owner chooses to waive.
-WAIVE_CALL = "chooses to waive, show the `owner_command`"
+# OWNER-COMMANDS-AC04: the skill shows the waive command once the owner chooses to waive
+# (since v0.31 the plugin's waive command, as `owner_command` is the waive only for the
+# first open blocker).
+WAIVE_CALL = "chooses to waive, show the plugin's waive command with `<ID> <id> <their reason>`"
 # SKILL-WORDING-AC02: a note with a `<placeholder>` goes on stdin.
 REWORK_CALL = (
     "`specone state set <ID> implementing --by specone --note - --json` (stdin: review fixes <ids>)"

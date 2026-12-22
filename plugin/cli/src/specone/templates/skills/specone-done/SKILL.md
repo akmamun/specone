@@ -89,10 +89,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      A finding with `severity` `major` and `status` `open` stops done;
      accepted and waived ones do not. Then write nothing, name each open
      major's ID, say to fix it in the review step (`specone-spec <ID>`) or
-     that the owner closes it: in Claude Code with the plugin's accept or
-     waive slash command, elsewhere with `specone findings accept` or
-     `specone findings waive` in a terminal,
-     and return status `refused`.
+     that the owner closes it: with the plugin's accept or waive command,
+     else `specone findings accept` or `specone findings waive` in a
+     terminal, and return status `refused`.
 1. **Spec.** In the `spec.md` front matter set `status: active` and
    `last_reviewed: <today>` (`YYYY-MM-DD`). Add one History line
    `- <today>: Done (<lane> lane); change note changes/<file>.` These are
@@ -117,7 +116,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    value is `inherit` or missing; other tools ignore it), in the
    background, right after step 1, and write steps 2, 5 and 6 while it
    works: knowledge, change note and PR text are made in parallel. Give it
-   only the spec path, the files the branch changed
+   only the app name, the token budget (below), the spec path, the files the branch changed
    (`git diff --name-only <merge-base>..HEAD`) and the app's knowledge
    file paths (`knowledge[].path` of step 0's context). It
    returns `items` (`file`, `text`, `source`, `updated`, `scope`) or a
@@ -138,9 +137,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - Run `specone validate --json`. For each `knowledge_source_missing`,
      correct the source from the code or drop the entry: the CLI refuses
      the knowledge record and done while one is open.
-     A file you wrote over the `file_over_budget` limit (1,500 tokens, about
-     6,000 characters, unless `[knowledge] file_token_budget` says
-     otherwise): shorten that file.
+     A file you wrote over the token budget (`file_over_budget`: 1,500
+     tokens unless `[knowledge] file_token_budget` says otherwise): shorten that
+     file.
    - Record the step: `specone knowledge record <ID> --summary - --json`
      with one line per entry written; with no items,
      `specone knowledge record <ID> --nothing-new --reason - --json` with

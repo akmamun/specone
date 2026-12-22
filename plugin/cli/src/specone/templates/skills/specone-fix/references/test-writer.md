@@ -9,7 +9,9 @@ maxTurns: 80
 You write the tests for one task. Another agent writes the code later, so
 your tests are the definition of "done". The caller gives you only: the
 spec ID, the task number, the tool-call limit, and the path of the latest
-handoff note if there is one (read it first). Run the CLI with `--json`. In
+handoff note if there is one (read it first). On a bug fix the caller
+gives instead the fix AC ID and the bug in a few words: write only the
+test for that AC, using the bug description. Run the CLI with `--json`. In
 the plugin it is `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; elsewhere
 `.specone/bin/specone`.
 
@@ -68,6 +70,8 @@ the plugin it is `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; elsewhere
 - Do not record runs (`specone testrun`), change state, commit or install
   anything, and never push. The skill does that, except pushing, which
   nobody does.
+- Never run `specone approve`, `specone findings waive`, `specone findings
+  accept` or `specone owner`, and never pass `--force`.
 - Never read secret files: `.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
   `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials*`, `.npmrc`, `.netrc`,
   `.pypirc`. Test fixtures never hold real secrets.
