@@ -61,6 +61,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_init_root_name (exit 1) ====\nFF\n======================================================================\nFAIL: test_CLI_INIT_AC01_root_package_name_does_not_name_the_root_app (tests.test_init_root_name.RootNameAC01Test.test_CLI_INIT_AC01_root_package_name_does_not_name_the_root_app)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_root_name.py\", line 43, in test_CLI_INIT_AC01_root_package_name_does_not_name_the_root_app\n    self.assertEqual(init_apps(root), [{\"name\": \"shop\", \"path\": \".\"}])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [{'name': 'my-app', 'path': '.'}] != [{'name': 'shop', 'path': '.'}]\n\nFirst differing element 0:\n{'name': 'my-app', 'path': '.'}\n{'name': 'shop', 'path': '.'}\n\n- [{'name': 'my-app', 'path': '.'}]\n?            ^^^^^\n\n+ [{'name': 'shop', 'path': '.'}]\n?            ^^^\n\n\n======================================================================\nFAIL: test_CLI_INIT_AC01_subfolder_package_name_still_names_its_app (tests.test_init_root_name.RootNameAC01Test.test_CLI_INIT_AC01_subfolder_package_name_still_names_its_app)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_root_name.py\", line 52, in test_CLI_INIT_AC01_subfolder_package_name_still_names_its_app\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        init_apps(root),\n        ^^^^^^^^^^^^^^^^\n        [{\"name\": \"shop\", \"path\": \".\"}, {\"name\": \"storefront\", \"path\": \"web\"}],\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Lists differ: [{'name': 'my-app', 'path': '.'}, {'name': 'storefront', 'path': 'web'}] != [{'name': 'shop', 'path': '.'}, {'name': 'storefront', 'path': 'web'}]\n\nFirst differing element 0:\n{'name': 'my-app', 'path': '.'}\n{'name': 'shop', 'path': '.'}\n\n- [{'name': 'my-app', 'path': '.'}, {'name': 'storefront', 'path': 'web'}]\n?            ^^^^^\n\n+ [{'name': 'shop', 'path': '.'}, {'name': 'storefront', 'path': 'web'}]\n?            ^^^\n\n\n----------------------------------------------------------------------\nRan 2 tests in 0.406s\n\nFAILED (failures=2)\nFAILED: 1 of 147 modules failed (147 modules, 4099 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 8,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "dbd23203ef16f4d079291431313cbdb5dc76717c",
+      "dirty": false,
+      "duration_s": 105.678,
+      "started_at": "2026-12-22T07:48:14Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 151 modules, 4153 tests, 10 workers\n",
+      "move_index": 8,
+      "collection_error": false
     }
   ],
   "history": [
