@@ -814,8 +814,9 @@ class ReviewFixesTest(unittest.TestCase):
         self.assertIn("`developer`: take the developer route without asking", review)
         self.assertIn("Only when it is unset (or has another value), ask one question", review)
         self.assertLess(review.index("Only when it is unset"), review.index(WHO_QUESTION))
-        # The self route still needs the explicit yes on the AC list.
-        self.assertIn("show the AC list (ID and title), get an explicit yes", review)
+        # FLOW-TRIM-AC03: the self route shows the AC list and one `Next:` line with
+        # the approve step (no separate "Approve?" question).
+        self.assertIn("show the AC list (ID and title), then end with one `Next:` line", review)
         developer = scenarios()["04-route-developer"]["setup"]["commands"]
         self.assertTrue(
             any('spec = \\"developer\\"' in c or 'spec = "developer"' in c for c in developer),

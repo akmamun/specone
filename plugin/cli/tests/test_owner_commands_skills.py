@@ -67,7 +67,9 @@ class OwnerSkillsAC02Test(unittest.TestCase):
                 self.assertEqual(
                     lines,
                     [
-                        f"\"${{CLAUDE_PLUGIN_ROOT}}/cli/bin/specone\" owner {action} <<'{END}'",
+                        # FLOW-TRIM-AC01: the owner skills pass --exit-zero.
+                        f"\"${{CLAUDE_PLUGIN_ROOT}}/cli/bin/specone\" owner {action} "
+                        f"--exit-zero <<'{END}'",
                         "$ARGUMENTS",
                         END,
                     ],
@@ -79,10 +81,11 @@ class OwnerSkillsAC02Test(unittest.TestCase):
                 fields, _ = skill_fields(owner_text(action))
                 tools = str(fields.get("allowed-tools", ""))
                 rules = re.findall(r"Bash\(([^)]*)\)", tools)
-                # OWNER-COMMANDS: only the plugin command is allowed.
+                # OWNER-COMMANDS: only the plugin command is allowed
+                # (FLOW-TRIM-AC01: with --exit-zero).
                 self.assertEqual(
                     rules,
-                    [f'"${{CLAUDE_PLUGIN_ROOT}}/cli/bin/specone" owner {action} *'],
+                    [f'"${{CLAUDE_PLUGIN_ROOT}}/cli/bin/specone" owner {action} --exit-zero *'],
                 )
                 self.assertEqual(re.sub(r"Bash\([^)]*\)", "", tools).strip(" ,"), "")
 
@@ -127,7 +130,8 @@ class OwnerSkillsAC02Test(unittest.TestCase):
                     env={"PATH": os.environ.get("PATH", ""), "HOME": "/nohome"},
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual(result.stdout, f"owner|waive|\n{words}\n")
+                # FLOW-TRIM-AC01: the skill passes --exit-zero before the words.
+                self.assertEqual(result.stdout, f"owner|waive|--exit-zero|\n{words}\n")
                 self.assertFalse((root / "pwned").exists())
                 self.assertFalse((root / "pwned2").exists())
 

@@ -423,7 +423,8 @@ class SkillTextAC02Test(unittest.TestCase):
         # SKILL-FIX-AC02: approval is asked with a suggested yes; `specone approve`
         # comes before the first mention of writing the test.
         approval = step(5)
-        self.assertIn('"Approve <ID>-ACnn? Suggested: yes"', approval)
+        # FLOW-TRIM-AC03: no separate approval question; one `Next:` line instead.
+        self.assertIn("ask no separate approval question", approval)
         self.assertIn("`git config user.name`", approval)
         self.assertIn(APPROVE, approval)
         self.assertIn("Write no test before the state is `approved`.", approval)  # HUMAN-ONLY-AC05

@@ -60,6 +60,11 @@ the same way. In
 Claude Code, a hook stops the agent from approving, waiving or accepting a
 finding, or forcing a move, on its own.
 
+You approve once: the agent shows the ACs and the approve command as its
+`Next:` line, with no separate "Approve?" question. In Claude Code the build
+goes on right after `/specone:approve`; in other tools, say so in your next
+message.
+
 A spec has one AC per behaviour. Variants and edge cases go under that AC
 or into Constraints, so specs stay short. Bugs go to `/specone:fix <bug>`.
 
@@ -132,6 +137,9 @@ It stops only for:
 - tests still failing after 3 verify rounds, or another retry limit (3 red
   attempts, 3 green failures);
 - anything that would install a package, push or touch secrets.
+
+When the spec is done, the agent asks "Push `<branch>` and open a PR?
+Suggested: yes" and runs `specone pr <ID>` only on your yes.
 
 Resume with `$specone-spec <ID>` in Codex or `/specone:spec <ID>` in Claude Code.
 Use `specone next <ID>` in a terminal to see the current step.

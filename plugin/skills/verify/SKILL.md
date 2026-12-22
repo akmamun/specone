@@ -96,7 +96,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 2. **Run each check once, through the CLI:** test, lint and typecheck,
    each as `specone testrun <ID> --phase verify --cmd "<command>" --json`,
    all three calls in one message, so they run in parallel. The test check
-   passes its command with `--cmd` too, so the three calls look the same. Never run a check command yourself, before or after: the
+   passes its command with `--cmd` too, plus `--skip-proven`. Never run a check command yourself, before or after: the
    CLI's recorded run is the only result. Then run
    `specone validate <ID> --require-tests --json`.
    - A check passes only with exit code 0. A command that cannot start
@@ -109,6 +109,11 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      failure. Any failed check: go to "When a check fails".
 3. **Spec sync.** Only when every check passed (a failing build makes every
    AC look unbuilt).
+   - Skip it, saying so in one line, when
+     `specone findings scope <ID> --json` gives `reuse` true, the end
+     review's base was the merge base (its `base_from`
+     `merge_base:<branch>`; unknown counts as no) and `open_findings` has
+     no open spec-compliance finding.
    - Run `specone findings scope <ID> --full --json`. It writes the whole
      final diff of the branch since it left the main branch (not only the
      part since the last review), without secret files, and names it in

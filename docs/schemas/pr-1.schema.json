@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.pr/1",
+  "description": "specone pr <id>: push a done spec's branch with `git push -u origin <branch>` and open its pull request with `gh pr create`, or print the open one (FLOW-SHIP-AC02). Exit 1 when the spec is not done, the current branch is not the spec's branch or is the main branch, gh or origin is missing, or a command fails; then `error` holds the message as it is and `commands` the commands to run by hand.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "id",
+    "branch",
+    "base",
+    "pushed",
+    "created",
+    "url",
+    "error",
+    "commands"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "specone.pr/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "branch": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "the spec's branch as `specone branch <id>` names it; null when the command stopped before finding it"
+    },
+    "base": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "the main branch: origin's default branch, else a local main or master"
+    },
+    "pushed": {
+      "type": "boolean",
+      "description": "the branch was pushed in this run"
+    },
+    "created": {
+      "type": "boolean",
+      "description": "a pull request was opened in this run; false when one was already open"
+    },
+    "url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "the pull request link"
+    },
+    "error": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "the error as it is; null on success"
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "the commands still to run by hand; empty on success"
+    }
+  }
+}

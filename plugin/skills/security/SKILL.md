@@ -267,7 +267,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    `{"findings": [...], "waivers": [...]}`: the findings in `F1`..`Fn` order
    with lens `security`, `cwe` and `fix`, built also when the run stops
    before every picked item is done. A code finding fixed through the fix
-   flow has a `fix` that starts with `Fixed by <SPEC-ID>-ACnn`, an
+   flow has a `fix` that starts with `Fixed by <SPEC-ID>-ACnn` and
+   `"status": "fixed"` (others leave `status` out: `open`), an
    unfinished one `Not fixed: <reason>` (with its spec ID when it has one),
    an untested one `Untested: <reason>`. The waivers as
    `{"id": "F2" or "<advisory ID>", "by": "<name>", "reason": "<the user's words>"}`.

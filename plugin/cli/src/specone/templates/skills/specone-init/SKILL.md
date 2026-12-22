@@ -100,6 +100,12 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    dependency check in GitHub Actions? Suggested: yes" (with the step 3
    batch). Yes: run `specone init --audit-schedule --json`; no: run
    `specone init --no-audit-schedule --json` (it saves the answer).
+   Under the same conditions, with its own file
+   `.github/workflows/specone-check.yml` and key `[ci] pr_check`, ask in
+   the same batch "Add a pull request check that runs specone validate in
+   GitHub Actions? Suggested: yes". Yes: run
+   `specone init --pr-check --json`; no: run
+   `specone init --no-pr-check --json`.
 3. **Confirm the stack.** For each app, show one line
    `<app>: kind <kind>, <detected stack values>` from the init output. Ask in one batch (at most 4
    questions), each with `Suggested:` and an answer:
@@ -165,7 +171,7 @@ app as in step 3 (Confirm the stack).
 `specone-spec`, `specone-fix` and `specone-security` load this skill with the argument `auto`
 on first use (the arguments: $ARGUMENTS). Then run the steps above with
 these changes, and ask at most one question in all (the step 2
-weekly-check question may join it):
+GitHub Actions questions may join it):
 
 - Step 3: show the stack lines and ask one question that holds everything
   to confirm, for example "Stack: proj, kind backend-api, Python 3.12,
@@ -179,8 +185,8 @@ weekly-check question may join it):
   instead of asking it.
 - Step 5: write each draft only into a file in the `knowledge_templates`
   list (never over a file the project changed); list the files written.
-- Skip **Finish**: return to the calling skill, which goes on in the same
-  reply.
+- Skip **Finish**: show the `commit` line as in **Finish**, then return
+  to the calling skill, which goes on in the same reply.
 
 ## Tell the human the next step
 
@@ -208,6 +214,10 @@ draft mode and by its rules. The rest of the steps do not change.
 
 A human-only step (approve, developer review, a waive) is shown as in
 **Tell the human the next step**; never offer to run it.
+
+Show the `commit` command from the last `specone init --json` output (the
+`git add ...` line; skip it when null) for the user to run, to commit the
+setup files. Commit nothing yourself.
 
 Run `specone next --json`. End with exactly one next step: its reason and its
 command. Offer to run it. Never make up a different step.

@@ -39,16 +39,18 @@ recorded as `--spec-finding`).
    spec, and remove or tick the item. Validate again.
    In Codex, combine steps 3 and 4 into one approval summary. Include a
    link to the full spec, the goal, each AC ID and title, exclusions,
-   defaults and required lane details. Ask for an explicit yes on the self
-   route only after open questions are resolved. Show only changes on
+   defaults and required lane details. On the self route, show the approve
+   step only after open questions are resolved; running it is the
+   owner's explicit yes. Show only changes on
    follow-up, unless the owner requests the full list again.
 4. **Who approves?** Read `reviewers.spec` in `.specone/config.toml`.
    `self`: take the self route below without asking who approves.
    `developer`: take the developer route without asking. Only when it is
    unset (or has another value), ask one question: "Approve it yourself, or
    send it to a developer?" Suggested: yourself (on the same line).
-   - Self: name the lane, show the AC list (ID and title), get an explicit
-     yes (Suggested: yes), then ask the owner to approve: show the
+   - Self: name the lane, show the AC list (ID and title), then end with one
+     `Next:` line with the approve step; ask no separate "Approve?"
+     question. That step is the
      `owner_command` from `specone next <ID> --json`, or its `cli_command`
      when that is null. If this skill is named `specone-spec`, show instead its
      `cli_command`, `specone approve <ID>`, to run in a terminal; when it
@@ -56,8 +58,9 @@ recorded as `--spec-finding`).
      it with the launcher `.specone/bin/specone` (the approver name comes
      from `git config user.name`; add `--by "<name>"` only to approve under
      another name). The approval is the owner's act: never run `specone approve`
-     yourself (the plugin's hook refuses it). When the owner says it ran,
-     run `specone state get <ID> --json`. Still not `approved`: say so,
+     yourself (the plugin's hook refuses it). In Claude Code a successful
+     approve command goes on with the build. Otherwise, at the owner's next
+     message run `specone state get <ID> --json`. Still not `approved`: say so,
      show each `refusals[].message` the command printed (with the `owner_command` it
      is in the chat; otherwise ask the owner to paste it), fix it with the
      user, then

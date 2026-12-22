@@ -161,16 +161,17 @@ changed criteria require fresh approval.
    Say one line: the lane and why.
 5. **Approval.** A spec in `draft`: run
    `specone state set <ID> spec_review --by specone --note "fix: AC ready for approval" --json`.
-   Show the AC and ask "Approve <ID>-ACnn? Suggested: yes". Yes: ask the
-   owner to approve: show the `owner_command` from `specone next <ID> --json`,
-   or its `cli_command` when that is null. If this skill is named `specone-fix`, show
+   Show the AC, then ask the owner to approve: show the `owner_command` from
+   `specone next <ID> --json`, or its `cli_command` when that is null, as one
+   `Next:` line; ask no separate approval question. If this skill is named `specone-fix`, show
    instead its `cli_command`, `specone approve <ID>`, to run in a terminal;
    when it gives no approve command, build it with the launcher `.specone/bin/specone` (the approver
    name comes from `git config user.name`; add `--by "<name>"` only to approve
    under another name). Never run `specone approve`
-   yourself, with or without `--pr` (the plugin's hook refuses it). When the owner says it ran,
+   yourself, with or without `--pr` (the plugin's hook refuses it). In Claude Code a
+   successful approve command goes on with the build. Otherwise, at the owner's next message,
    run `specone state get <ID> --json`; still not `approved`: say so, show the command again and do not go on.
-   No: change the AC with the user and ask again. "Stop": end the run; the
+   The owner asks for a change: change the AC with the user and show the step again. "Stop": end the run; the
    spec stays in `spec_review` (Finish). Write no test before the state is
    `approved`.
 6. **Get to `implementing`.** Write no code in this step.
@@ -269,3 +270,9 @@ Once the run has a spec (the one picked, or the one `specone new` made), run
 `specone next <ID> --json` instead, so another spec that waits cannot take
 the step. Before that, or when that result has no `command` (the spec is
 `done`), use `specone next --json`. Copy the command word for word.
+
+When the spec reached `done` in this run, ask "Push `<branch>` and open a
+PR? Suggested: yes" (`<branch>` from `specone branch <ID> --dry-run --json`).
+Run `specone pr <ID> --json` only on the user's yes in this run, then show
+its PR link, or its error and the commands to run by hand. On a no, end with
+the branch line of the done step. Never push or open a PR any other way.

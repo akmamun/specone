@@ -337,8 +337,9 @@ class SkillTextAC01Test(unittest.TestCase):
         for needle in (
             "Never pass `--force`",
             "Never run `git push`, `gh pr create` or any other command that opens a PR",
-            "Commit only in step 8",
-            "Only after the move to done",
+            # FLOW-TRIM-AC06: done commits before the move (step 7), then amends (step 8).
+            "Commit only in steps 7 and 8",
+            "nothing to commit",
             "`docs(<ID>): done, change note and knowledge`",
             "`<spec folder>/state.json`",
             "Never stage another path",

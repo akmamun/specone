@@ -94,3 +94,4 @@ removes both repeats without weakening the proof.
 - 2026-12-14: Spec review applied: exact hash and file terms, run matching
   and window, skip output, Glossary, Constraints.
 - 2026-12-14: Done (full lane); change note changes/2026-12-14-done-lean.md.
+- 2026-12-22: Amended by FLOW-TRIM-AC04: `testrun --skip-proven` reuses a proven run also when the app sets no `check`; the proof rules stay. AC text unchanged.

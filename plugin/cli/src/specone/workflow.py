@@ -771,7 +771,9 @@ def masked_mismatch(runs: list[dict[str, Any]], commands: list[tuple[str, str]])
     )
 
 
-def test_proven(project: Project, spec: Spec, state: StateData) -> dict[str, Any] | None:
+def test_proven(
+    project: Project, spec: Spec, state: StateData, command: str | None = None
+) -> dict[str, Any] | None:
     """Finds an earlier passing run of the spec's `test` at HEAD (DONE-LEAN-AC02).
 
     A green run of this implementing round or a verify run since entering
@@ -783,11 +785,13 @@ def test_proven(project: Project, spec: Spec, state: StateData) -> dict[str, Any
         project: The project.
         spec: The spec.
         state: The spec's state data.
+        command: The test command to look for; default the spec's `test`
+            (FLOW-TRIM-AC04 passes the app's `test` when the spec has none).
 
     Returns:
         The latest such run, or None.
     """
-    own = _command_pairs([spec_test(spec)])
+    own = _command_pairs([command if command is not None else spec_test(spec)])
     head = secrets.git_text(project.root, "rev-parse", "--verify", "-q", "HEAD")
     if not own or not head:
         return None
@@ -1331,8 +1335,8 @@ def register(subparsers: Subparsers) -> None:
     testrun.add_argument(
         "--skip-proven",
         action="store_true",
-        help="verify only: when the app sets `check` and a clean passing green or verify run "
-        "of the spec's `test` is at HEAD, run and record nothing",
+        help="verify only: when a clean passing green or verify run of the test command "
+        "(the spec's `test`, else the app's) is at HEAD, run and record nothing",
     )
     testrun.set_defaults(run=run_testrun)
 
@@ -2094,10 +2098,11 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
             ".specone/config.toml, or pass --cmd"
         )
     if args.skip_proven:
-        own = spec_test(spec)
+        # FLOW-TRIM-AC04: the spec's `test`, else the app's, with or without `check`.
+        own = spec_test(spec) or (app.get("test") if app else None)
         proof = (
-            test_proven(project, spec, load_state(project, spec_id))
-            if own and command_sha256(command) == command_sha256(own) and app_check(project, spec)
+            test_proven(project, spec, load_state(project, spec_id), own)
+            if isinstance(own, str) and command_sha256(command) == command_sha256(own)
             else None
         )
         if proof is not None:

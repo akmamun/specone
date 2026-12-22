@@ -174,7 +174,9 @@
               "plugin_provides_skills",
               "claude_md_skipped",
               "audit_workflow_exists",
-              "audit_workflow_outdated"
+              "audit_workflow_outdated",
+              "pr_check_workflow_exists",
+              "pr_check_workflow_outdated"
             ]
           },
           "app": {
@@ -304,6 +306,13 @@
         "type": "string"
       },
       "description": "Knowledge files still identical to their init template (CLI-INIT Constraints); /specone:init may replace them after approval."
+    },
+    "commit": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The `git add ...` command the text output prints after `commit: ` (FLOW-TRIM-AC02); null with --dry-run or outside a git work tree."
     }
   },
   "required": [
@@ -324,7 +333,8 @@
     "tools",
     "completion_guidance",
     "prompt_guidance",
-    "knowledge_templates"
+    "knowledge_templates",
+    "commit"
   ],
   "additionalProperties": false
 }

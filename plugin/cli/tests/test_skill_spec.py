@@ -852,7 +852,8 @@ class ReviewFixesTest(unittest.TestCase):
         # questions, who approves, the explicit yes) also end with Suggested:.
         review = normalize(section(skill_text(), "Review and approval"))
         self.assertIn("End every question in this section with `Suggested: <answer>`.", review)
-        self.assertIn("get an explicit yes (Suggested: yes)", review)
+        # FLOW-TRIM-AC03: the self route asks no separate "Approve?" question.
+        self.assertIn('ask no separate "Approve?" question', review)
 
     def test_SKILL_SPEC_AC03_config_is_in_the_read_list(self) -> None:
         # SKILL-SPEC-AC03: the pre-draft read list names `.specone/config.toml`, which

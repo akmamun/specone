@@ -89,14 +89,16 @@ specone: PWRESET has 3 ACs, full lane:
   PWRESET-AC01  Request a reset link by email
   PWRESET-AC02  A link works once, within 30 minutes
   PWRESET-AC03  An unknown email gets the same answer
-Approve them? Suggested: yes
-> yes
+Next: `/specone:approve PWRESET`
+> /specone:approve PWRESET
 
 plan done: state planned, next: implement
 implement done: red run (3 tests failed), green run (3 passed)
 review done: no blocker or major
 verify done: make check passed at commit 4f2a9c1
 done: PWRESET done; change note and PR text written
+specone: Push `feat/pwreset` and open a PR? Suggested: yes
+> yes
 ```
 
 Your part is the answer and the approval. The CLI records each run in the
@@ -241,6 +243,7 @@ For example, `specone status` and `.specone/bin/specone status` both show projec
 | `specone status` | Show every spec and its next step |
 | `specone validate --require-tests --from-state implementing` | Check every spec, and fail when a spec in progress has an acceptance criterion without a test (use in CI) |
 | `specone audit` | Check dependency versions for known vulnerabilities (OSV; uses the network) |
+| `specone pr <ID>` | Push a done spec's branch and open its PR with `gh`, titled from `pr.md` (the skills run it only after your yes) |
 | `specone approve [<ID>]` | Approve a spec's ACs yourself (name from git `user.name`, or `--by "<name>"` for another name); `--pr <n>` records an approving GitHub review of the spec's pull request ([details](docs/guide.md#in-a-team-someone-else-approves-the-spec-engineers-build)) |
 
 `specone --help` lists every command in three groups: **you use** (`init`,
@@ -325,6 +328,10 @@ setup asks) adds a GitHub Actions workflow that runs `specone audit` every
 week and keeps one issue listing new advisories. GitHub pauses scheduled
 workflows in a public repository after 60 days without activity.
 [Details](docs/install.md#weekly-dependency-check).
+
+**Pull request check:** `specone init --pr-check` (or yes when setup asks)
+adds a GitHub Actions workflow that runs `specone validate --require-tests`
+on each pull request. [Details](docs/install.md#pull-request-check).
 
 ## Versions
 

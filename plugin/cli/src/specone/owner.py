@@ -18,7 +18,7 @@ import sys
 from collections.abc import Callable
 from typing import cast
 
-from specone.command import Result, Subparsers, UsageError, add_command
+from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.project import Project
 
 # The owner's slash command per action; the guard and `specone next` name these too.
@@ -47,6 +47,11 @@ def register(subparsers: Subparsers) -> None:
         "/specone:waive and /specone:accept skills; human-only)",
     )
     parser.add_argument("action", metavar="ACTION", help="approve, waive or accept")
+    parser.add_argument(
+        "--exit-zero",
+        action="store_true",
+        help="exit 0 on a refusal and show `refused (exit <N>)` and the next step (the skills)",
+    )
     parser.set_defaults(run=run)
 
 
@@ -139,6 +144,55 @@ def _parse(action: str, argv: list[str]) -> argparse.Namespace:
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
+    """Runs `specone owner <action>`, with `--exit-zero` applied last (FLOW-TRIM-AC01).
+
+    Args:
+        args: The parsed arguments.
+        project: The project.
+
+    Returns:
+        The owner step's result; with `--exit-zero` a refusal exits 0, its
+        text followed by `refused (exit <N>)` and the next step, its payload
+        by `exit_code` N.
+
+    Raises:
+        SpeconeError: A refusal without `--exit-zero`.
+    """
+    exit_zero = bool(getattr(args, "exit_zero", False))
+    try:
+        result = _run(args, project)
+    except SpeconeError as err:
+        if not exit_zero:
+            raise
+        error = {"error": str(err)}
+        result = Result("specone.error/1", error, err.exit_code, f"specone: error: {err}")
+    if not exit_zero or result.exit_code == 0:
+        return result
+    shown = _shown(_next_step(project))
+    lines = [result.text, f"refused (exit {result.exit_code})"]
+    if shown:
+        lines.append(f"Next: {shown}")
+    data = {**result.data, "ok": False, "exit_code": result.exit_code}
+    return Result(result.schema, data, 0, "\n".join(lines))
+
+
+def _next_step(project: Project) -> dict[str, object]:
+    """The next step as `specone next` gives it."""
+    from specone.context import run_next
+
+    step: dict[str, object] = run_next(argparse.Namespace(id=None), project).data
+    return step
+
+
+def _shown(step: dict[str, object]) -> str | None:
+    """The command of the next step shown to the owner (OWNER-COMMANDS-AC04)."""
+    # OWNER-COMMANDS-AC04: an open blocker keeps the build command, not the waive.
+    owner_step = None if step.get("action") == "fix blockers" else step.get("owner_command")
+    shown = owner_step or step.get("command") or step.get("cli_command")
+    return str(shown) if shown else None
+
+
+def _run(args: argparse.Namespace, project: Project) -> Result:
     """Runs `specone owner <action>` (OWNER-COMMANDS-AC01).
 
     Args:
@@ -162,12 +216,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     result: Result = inner.run(inner, project)
     if result.exit_code != 0:
         return result
-    from specone.context import run_next
-
-    step = run_next(argparse.Namespace(id=None), project).data
-    # OWNER-COMMANDS-AC04: an open blocker keeps the build command, not the waive.
-    owner_step = None if step.get("action") == "fix blockers" else step.get("owner_command")
-    shown = owner_step or step.get("command") or step.get("cli_command")
+    step = _next_step(project)
+    shown = _shown(step)
     lines = [result.text, str(step.get("reason") or "")]
     if shown:
         lines.append(f"Next: {shown}")

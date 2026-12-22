@@ -1186,6 +1186,37 @@ def _waiver_target(
     return advisory_ids[value]
 
 
+# FLOW-SHIP-AC04: the statuses a code finding may have in the `--sarif` input.
+CODE_STATUSES = ("open", "fixed")
+
+
+def split_statuses(
+    items: Sequence[object],
+) -> tuple[list[object], list[str], list[FieldError]]:
+    """Takes the optional `status` (`open` or `fixed`, default `open`) off each code finding.
+
+    Args:
+        items: The findings from the input.
+
+    Returns:
+        The findings without `status`, the status of each, and one error per
+        finding whose status is another value.
+    """
+    rest: list[object] = []
+    statuses: list[str] = []
+    errors: list[FieldError] = []
+    for index, item in enumerate(items):
+        status: object = "open"
+        if isinstance(item, dict) and "status" in item:
+            status = item["status"]
+            item = {k: v for k, v in item.items() if k != "status"}
+        if status not in CODE_STATUSES:
+            errors.append(FieldError(index, "status", "must be `open` or `fixed`"))
+        rest.append(item)
+        statuses.append(status if isinstance(status, str) else "open")
+    return rest, statuses, errors
+
+
 def _slug(advisory_id: str) -> str:
     """Turns an advisory ID into a finding slug (lower-case, at most 64)."""
     slug = re.sub(r"[^a-z0-9]+", "-", advisory_id.lower()).strip("-")[: findings.SLUG_MAX]
@@ -1259,7 +1290,8 @@ def report(
         }
     stored: list[dict[str, Any]] = []
     for number, item in enumerate(code, start=1):
-        stored.append({"id": f"F{number}", **item, "status": "open", "waiver": None})
+        status = item.get("status") or "open"  # FLOW-SHIP-AC04: `fixed` or `open`
+        stored.append({"id": f"F{number}", **item, "status": status, "waiver": None})
     for item in advisories:
         stored += advisory_findings(item)
     for finding in stored:
@@ -1293,7 +1325,7 @@ def register(subparsers: Subparsers) -> None:
         help=(
             'with --sarif: JSON {"findings": [...], "waivers": [{"id": "F1", "by": "...", '
             '"reason": "..."}]} (`-` reads stdin); findings use the `specone findings add` '
-            "format with lens security"
+            'format with lens security and an optional "status": "open" (default) or "fixed"'
         ),
     )
     parser.add_argument(
@@ -1586,7 +1618,10 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     if args.sarif is not None:
         target = _sarif_target(project, args.sarif)
         items, raw_waivers = _read_report_input(args.input)
+        items, statuses, status_errors = split_statuses(items)
         code, errors = findings.check_findings(items, lens="security", ac_ids=())
+        errors = status_errors + errors
+        code = [{**item, "status": status} for item, status in zip(code, statuses, strict=False)]
         if not errors:  # findings name real files and lines (owner plan C.3)
             errors = findings.check_locations(project.root, code)
         errors += check_waivers(raw_waivers, len(items), None)

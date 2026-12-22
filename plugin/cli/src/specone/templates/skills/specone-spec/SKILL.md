@@ -228,7 +228,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 - Never write code, tests or `design.md` yourself in this skill; the steps
   do.
-- Never push, never merge into the base branch, never open the PR.
+- Never push, never merge into the base branch, never open the PR. Only
+  `specone pr <ID>` after a yes (Finish) may.
 - Never change an approved AC without the owner's new approval.
 - Never pass `--force`; a fix with no behavior change uses `--no-behavior-change` instead.
 
@@ -270,8 +271,9 @@ for an unknown ID or no `command` (`done`). For a `cancelled` spec,
 shown as in **Tell the human the next step**; never offer to run it. Show
 `update.text`, when set, right above `Next:`.
 
-When the spec reached `done` in this run, end instead with the done step's
-line: "Branch `<branch>` is ready (the spec's branch, such as
+When the spec reached `done` in this run, ask "Push `<branch>` and open a
+PR? Suggested: yes". Run `specone pr <ID> --json` only on the user's yes and
+show its output. On a no, end with the done step's line: "Branch `<branch>` is ready (the spec's branch, such as
 `feat/<id-lower>`): push it and open a PR titled with the first line of
 `specs/features/<id-lower>/pr.md`, the rest as the description." Offer nothing else.
 

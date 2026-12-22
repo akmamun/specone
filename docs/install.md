@@ -239,6 +239,22 @@ workflow after upgrading specone, delete the file and run
 must add `GOPRIVATE: <patterns>` to the `env` of the workflow's "Check
 dependencies" step; else the private module paths are sent to OSV.
 
+### Pull request check
+
+`specone init --pr-check` (or answering yes when setup asks, in the same
+batch as the weekly check) writes `.github/workflows/specone-check.yml`. On
+each pull request, and from the "Run workflow" button, it runs
+`specone validate --require-tests` and fails the job when that fails. It
+needs only `contents: read`. A no is saved as `[ci] pr_check = false`
+(`specone init --no-pr-check`). An existing file is never changed; to
+update it, delete it and run `specone init --pr-check` again.
+
+Setup prints the `git add ...` command for the files it wrote (its `commit`
+field); specone commits nothing itself. After a spec is done, the spec and
+fix skills ask "Push `<branch>` and open a PR?" and run `specone pr <ID>`
+only on your yes; it pushes the spec's branch and opens the PR with `gh`
+(without `gh` it prints the commands to run by hand).
+
 ## Spec Kit and Superpowers
 
 specone can check the output of these tools without changing their files.

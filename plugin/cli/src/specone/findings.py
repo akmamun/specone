@@ -336,13 +336,16 @@ def sarif_result(finding: dict[str, Any]) -> dict[str, Any]:
 
     Returns:
         The result with `ruleId`, `level`, `message`, `locations` (when a
-        file is set), `suppressions` (when waived) and `properties`.
+        file is set), `suppressions` (when waived) and `properties`; a fixed
+        finding has `kind` `pass` and `level` `none` (FLOW-SHIP-AC04).
     """
-    result: dict[str, Any] = {
-        "ruleId": f"{finding['lens']}/{finding['slug']}",
-        "level": LEVELS[finding["severity"]],
-        "message": {"text": finding["summary"]},
-    }
+    result: dict[str, Any] = {"ruleId": f"{finding['lens']}/{finding['slug']}"}
+    if finding.get("status") == "fixed":
+        result["kind"] = "pass"
+        result["level"] = "none"
+    else:
+        result["level"] = LEVELS[finding["severity"]]
+    result["message"] = {"text": finding["summary"]}
     if finding.get("file"):
         location: dict[str, Any] = {"artifactLocation": {"uri": finding["file"]}}
         if finding.get("line") is not None:
