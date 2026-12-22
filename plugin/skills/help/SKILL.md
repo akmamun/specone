@@ -58,15 +58,19 @@ touch secrets unless the user approved it in this session.
 ## Steps
 
 1. Run `specone next --json` once, with no spec ID.
-2. **Not set up.** If its `action` is `init`, or neither CLI path exists,
-   write exactly these lines and nothing else, even when the user asked for
-   `all`:
+2. **Not set up.** Only when specone is really not set up (neither CLI path
+   exists, or no `.specone/config.toml`: its `action` is `init` and its
+   `reason` says specone is not set up), write exactly these lines and
+   nothing else, even when the user asked for `all`:
 
    specone is the proof layer for spec-driven development. It checks by code
    that every acceptance criterion has a test, that the tests failed first,
    and that nothing ships with open blockers.
-   `/specone:spec <idea>` sets specone up on first use.
+   specone sets itself up on first use:
    Next: `/specone:spec <idea>`
+
+   Any other `init` step (such as an unconfirmed `stack.md`) follows step 4
+   on, with the `reason` and command from `specone next`.
 
 3. **CLI error.** If `specone next` exits 1 or 2, show the `error` of its
    `specone.error/1` JSON and the fix it names, with no `Next:` line, and

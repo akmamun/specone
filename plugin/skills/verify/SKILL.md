@@ -161,4 +161,5 @@ failed round or a "change the code" answer; `stopped` with `spec` after
 the user cancelled.
 
 When run alone, run `specone next --json`, end with exactly that one next
-step, and offer to run it.
+step, and offer to run it. A human-only step is only shown, as in the spec
+skill's **Tell the human the next step**.

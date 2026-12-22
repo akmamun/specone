@@ -343,8 +343,9 @@ class SkillTextAC01Test(unittest.TestCase):
             "`<spec folder>/state.json`",
             "Never stage another path",
             "Branch `<branch>` is ready (the spec's branch, such as `feat/<id-lower>`): "
-            "push it and open a PR with "
-            "`specs/features/<id-lower>/pr.md` as the description.",
+            # v0.31: the PR title is pr.md's first line, the rest its description.
+            "push it and open a PR titled with the first line of "
+            "`specs/features/<id-lower>/pr.md`, the rest as the description.",
             "do not run it a third time",
         ):
             with self.subTest(needle=needle):

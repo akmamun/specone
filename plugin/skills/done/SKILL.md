@@ -113,7 +113,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    value is `inherit` or missing; other tools ignore it), in the
    background, right after step 1, and write steps 2, 5 and 6 while it
    works: knowledge, change note and PR text are made in parallel. Give it
-   only the app name, the token budget (below), the spec path, the files the branch changed
+   only the app name, its path (`app.path`), the token budget (below), the spec path, the files the branch changed
    (`git diff --name-only <merge-base>..HEAD`) and the app's knowledge
    file paths (`knowledge[].path` of step 0's context). It
    returns `items` (`file`, `text`, `source`, `updated`, `scope`) or a
@@ -123,8 +123,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `<!-- source: <source>, updated: <today> -->`. A `patterns.md` item
      goes into `patterns/<spec-id-lower>.md` in that folder (make the
      folder and file when needed, same `## ` entry format); never edit
-     the app's `patterns.md`, so two specs built at the same time never
-     change the same file. In each entry,
+     the app's `patterns.md`. In each entry,
      `Paths` lists only the files the pattern is about, never a whole
      folder tree (`specone validate` warns `pattern_paths_broad` above 10
      files).
@@ -197,7 +196,6 @@ Commit only in step 8. A blocked spec is never moved by this step.
 - `{"status": "handoff", "notes": ...}`: run `specone handoff <ID> --note - --json`
   (stdin: <its notes>) and start a fresh curator from
   step 0's context and `.specone/state/<ID>.handoff.md` only.
-- Keep only the `items` and a summary of at most about 300 words.
 
 ## Without subagents or hooks
 
@@ -211,8 +209,8 @@ write and record rules apply.
 
 List the files this step wrote and committed. Then say one line:
 "Branch `<branch>` is ready (the spec's branch, such as
-`feat/<id-lower>`): push it and open a PR with
-`specs/features/<id-lower>/pr.md` as the description."
+`feat/<id-lower>`): push it and open a PR titled with the first line of
+`specs/features/<id-lower>/pr.md`, the rest as the description."
 
 When `/specone:spec` runs this step, return to it only:
 `{"step": "done", "status": "ok" | "refused" | "stopped", "summary": "<= 300 words", "next": "<from specone next>"}`
@@ -220,4 +218,5 @@ When `/specone:spec` runs this step, return to it only:
 `verifying`).
 
 When run alone, run `specone next --json`, end with exactly that one next
-step, and offer to run it.
+step, and offer to run it. A human-only step is only shown, as in the spec
+skill's **Tell the human the next step**.

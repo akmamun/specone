@@ -58,10 +58,11 @@ class HelpNextLineAC01Test(unittest.TestCase):
     def test_COMMAND_CONSISTENCY_AC01_not_set_up_ends_with_next_spec(self) -> None:
         texts = copies("help")
         self.assertIn(
-            "sets specone up on first use. Next: `/specone:spec <idea>`", texts["plugin/help"]
+            # v0.31: the command is given once, on the Next line.
+            "sets itself up on first use: Next: `/specone:spec <idea>`", texts["plugin/help"]
         )
         self.assertIn(
-            "sets specone up on first use. Next: `specone-spec <idea>`", texts["portable/help"]
+            "sets itself up on first use: Next: `specone-spec <idea>`", texts["portable/help"]
         )
 
     def test_COMMAND_CONSISTENCY_AC01_cli_error_has_no_next_line(self) -> None:

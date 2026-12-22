@@ -126,7 +126,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - "audit mode" and the path to audit;
    - `.specone/knowledge/common/security.md` as the checklist;
    - the tool-call limit, `[agents] max_tool_calls` from
-     `.specone/config.toml` (default 60);
+     `.specone/config.toml` (default 60; pass at most 60);
    - this rule, word for word: "Always pass a `glob` or a narrow path to
      Grep; never search the whole project." (so a search never shows the
      content of a secret file);
@@ -135,8 +135,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    Each returns `{"status", "summary", "findings"}`; keep only that. `ac`
    is always `null` here.
 3. **Second pass** (D0034 item 2). With findings: start a fresh
-   `specone:reviewer-security` in verify mode. Give it, per first-pass
-   finding, only `file`, `line` and `summary`. Keep only the findings it
+   `specone:reviewer-security` in verify mode. Give it "audit mode", the
+   audited path, the tool-call limit and the Grep rule of step 2, and, per
+   first-pass finding, only `file`, `line` and `summary`. Keep only the findings it
    reproduced. Tell the user how many were dropped.
 4. **Dependencies.** Run `specone audit --json` (schema `specone.audit/1`).
    Show each item of `advisories[]`: `package`, `version`, `id`,
@@ -165,7 +166,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    the order you will send them to the CLI; advisories keep their `id`.
    Highest severity first, one line each:
    `<F-number or advisory ID> <severity> <file>:<line> <summary>`, secrets
-   masked. Ask one question: "Which should I fix? Suggested: <all blockers
+   masked. An advisory shows the report's severity (critical = blocker,
+   high = major, medium = minor, low = nit, unknown = major) at
+   `apps[0].source:line` (no line: the source alone). Ask one question: "Which should I fix? Suggested: <all blockers
    and majors, and every advisory with an `upgrade_to`>". Then ask, for each
    item not picked, "Why not fix <id>? Type the reason." in one batch (at
    most 4 per message). One typed reason may cover a group the user names

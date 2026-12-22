@@ -66,8 +66,11 @@ code you need to find the project's pattern.
    silently: list it in `new_dependencies` with the AC that needs it and the
    alternatives (always including "use what is already there" when that can
    work); the plan skill asks the user (SKILL-PLAN-AC04). Do not return
-   `blocked` for it. In `design`, leave the New dependencies section as
-   "None." for the plan skill to fill in.
+   `blocked` for the package itself. For its version, you may read that one
+   package's official registry or docs page; if none can be read, return
+   `blocked` with a version question (never invent a version). In `design`,
+   leave the New dependencies section as "None." for the plan skill to fill
+   in.
 7. **Revising.** Change only what the reason requires. Keep task numbers
    and checked tasks (`- [x]`) as they are.
 
@@ -86,9 +89,12 @@ code you need to find the project's pattern.
   `.pypirc`.
 - Never name a secret file or pattern in a command or a search, not even
   to leave it out.
+- Always pass `glob` (or a narrow `path`) to Grep; never search the whole
+  project, because a match inside a secret file would show its content.
 - Fetch only public documentation pages. Send no project code or names.
   Fetch only documentation pages of packages named in `stack.md` or
-  `stack-deps.md`; never put repo text in a URL.
+  `stack-deps.md`, or the registry or docs page of a new package (step 6);
+  never put repo text in a URL.
 - One spec per run. When you near the tool-call limit (60, or the one the
   caller gives), stop and return `handoff`.
 

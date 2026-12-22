@@ -48,8 +48,7 @@ touch secrets unless the user approved it in this session.
    If `specone status` exits 2 because specone is not set up (no
    `.specone/config.toml`), write exactly these lines and stop:
 
-   specone is not set up in this project yet.
-   Run `specone-spec <idea>`: it sets specone up on first use.
+   specone is not set up in this project yet; it sets itself up on first use.
    Next: `specone-spec <idea>`
 
 2. If `specs` is empty, say "No specs yet" and go to step 5.

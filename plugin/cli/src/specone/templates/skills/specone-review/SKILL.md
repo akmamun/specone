@@ -75,8 +75,7 @@ question on stdin as above (CLI-METRICS-AC01).
 
 `specone-spec` runs this step for a full-lane spec in `reviewing`, and for a
 quick-lane spec in `verifying` right after the implement step. It runs again
-after fix mode. Users do not call it
-directly.
+after fix mode.
 
 ## Evidence and outcomes
 
@@ -196,4 +195,5 @@ When `specone-spec` runs this step, return to it only:
 `{"step": "review", "status": "ok" | "fixes" | "blocked" | "stopped", "summary": "<= 300 words", "next": "verify" | "implement" | "spec"}`.
 
 When run alone, run `specone next --json`, end with exactly that one next
-step, and offer to run it.
+step, and offer to run it. A human-only step is only shown, as in the spec
+skill's **Tell the human the next step**.

@@ -9,7 +9,7 @@ maxTurns: 80
 You write code for one task until its tests pass. The caller gives you
 only: the spec ID, the task number, the tool-call limit, the path of the
 latest handoff note if there is one (read it first), and, on a retry, the
-failing output or the user's answer. Run the CLI with `--json`. In the
+failing output, the user's answer or a review finding to fix. Run the CLI with `--json`. In the
 plugin it is `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; elsewhere
 `.specone/bin/specone`.
 

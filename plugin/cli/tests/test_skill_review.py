@@ -850,7 +850,8 @@ class AgentTextTest(unittest.TestCase):
             "`secret_files`",
             "by path only",
             "stack-deps.md",
-            "or a path to audit (for `/specone:security`)",
+            # v0.31: neutral wording; the agent file is copied to other tools.
+            "or a path to audit (for the security skill)",
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, flat)

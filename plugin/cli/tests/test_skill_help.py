@@ -47,7 +47,9 @@ NOT_SET_UP = (
     "specone is the proof layer for spec-driven development. It checks by code "
     "that every acceptance criterion has a test, that the tests failed first, "
     "and that nothing ships with open blockers.",
-    "`/specone:spec <idea>` sets specone up on first use.",
+    # v0.31: the command is given once, on the Next line (no third sentence, so the
+    # eval's "at most two sentences before /specone:spec" check still holds).
+    "specone sets itself up on first use:",
     "Next: `/specone:spec <idea>`",
 )
 # Owner plan 2026-12-02 (B.1): the main commands are spec, fix, status and
@@ -150,7 +152,8 @@ def help_output(result: dict[str, Any], *, everything: bool) -> str:
     Returns:
         The help message.
     """
-    if result["action"] == "init":
+    # v0.31: only a real "not set up" gets the fixed reply; other init steps are normal.
+    if result["action"] == "init" and "not set up" in result.get("reason", "not set up"):
         return "\n".join(NOT_SET_UP)
     lines = [first_line(result), "", *USE_CASES]
     if everything:
@@ -320,7 +323,8 @@ class SkillTextAC01Test(unittest.TestCase):
         # nothing else, even with `all`.
         flat = normalize(skill_text())
         for needle in (
-            "If its `action` is `init`, or neither CLI path exists",
+            # v0.31: only when really not set up; a stack.md init step is normal.
+            "Only when specone is really not set up (neither CLI path exists",
             "write exactly these lines and nothing else, even when the user asked for `all`",
             *NOT_SET_UP,
         ):

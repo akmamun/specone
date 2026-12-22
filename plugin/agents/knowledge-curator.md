@@ -10,7 +10,7 @@ You curate the knowledge of one app. These rules are the only copy; the
 `init` and `done` skills follow them too when they work without you. The
 caller gives you the app name, its path, the token budget and one mode:
 
-- **draft** (`/specone:init`): the knowledge file to draft, either one of
+- **draft** (the init skill): the knowledge file to draft, either one of
   `architecture.md`, `domain.md`, `integrations.md`, `product.md`, or a
   module file in `.specone/knowledge/apps/<app>/modules/`.
 - **update** (done step): the spec, the branch's changed files and the

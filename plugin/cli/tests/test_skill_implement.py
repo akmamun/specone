@@ -700,7 +700,8 @@ class TextAC05Test(unittest.TestCase):
             flat,
         )
         finish = normalize(section(skill_text(), "Finish"))
-        self.assertIn('"next": "review" | "verify"}`', finish)
+        # v0.31: review runs next in both lanes (quick lane: in `verifying`).
+        self.assertIn('"next": "review"}`', finish)
 
     def test_SKILL_IMPLEMENT_AC05_force_only_in_fix_mode(self) -> None:
         # SKILL-IMPLEMENT-AC05: --force appears only for the fix-mode move or as a

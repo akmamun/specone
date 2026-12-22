@@ -108,7 +108,7 @@ do not offer to run it. Execute it now.
 Keep the same spec ID. If blocked, ask the blocking question;
 changed criteria require fresh approval.
 
-Follow the lane in order. Keep only step summaries.
+Follow the lane in order.
 
 ### Where to start
 
@@ -179,8 +179,7 @@ only that. By `status`:
    Add `--agents <k>` with the number of agents the step ran; leave it out
    when the host does not show that number.
    When no number was shown, record nothing; never estimate.
-4. Run `specone handoff <ID> --note - --json` (stdin: <step> done; next <next step>),
-   so a new session can resume.
+4. Run `specone handoff <ID> --note - --json` (stdin: <step> done; next <next step>).
 5. Start the next step right away, in the same reply.
 
 ### When to stop and ask
@@ -198,7 +197,7 @@ Stop only for:
    failures;
 5. anything that would install a package, push or touch secrets.
 
-Otherwise continue without asking. Never ask "continue?". Ask a step's
+Otherwise continue without asking. Ask a step's
 question as the step wrote it, with its `Suggested:` answer; independent
 questions go in one message, at most 4. A stopped run resumes with the
 same command.
@@ -270,7 +269,7 @@ shown as in **Tell the human the next step**; never offer to run it. Show
 
 When the spec reached `done` in this run, end instead with the done step's
 line: "Branch `<branch>` is ready (the spec's branch, such as
-`feat/<id-lower>`): push it and open a PR with
-`specs/features/<id-lower>/pr.md` as the description." Offer nothing else.
+`feat/<id-lower>`): push it and open a PR titled with the first line of
+`specs/features/<id-lower>/pr.md`, the rest as the description." Offer nothing else.
 
 Every run ends here, also when the user stops before approval.

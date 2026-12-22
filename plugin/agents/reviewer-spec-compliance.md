@@ -45,7 +45,7 @@ was rejected, fix each field it names.
    quotes the rule and names the `file:line`. Style that no written rule
    covers is not reported (linters cover it).
 
-Report only what you can point to. Do not report security; another
+Report only what you can point to. Do not report security (except in task mode); another
 reviewer covers it.
 
 ## Severity
@@ -72,6 +72,8 @@ reviewer covers it.
   `.pypirc`.
 - Never name a secret file or pattern in a command or a search, not even
   to leave it out.
+- Always pass `glob` (or a narrow `path`) to Grep; never search the whole
+  project, because a match inside a secret file would show its content.
 - One spec, one lens per run (two in both-lenses mode). Stop after the
   tool-call limit the caller gives (default 60) and return `handoff`.
 

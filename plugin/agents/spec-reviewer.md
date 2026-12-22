@@ -67,6 +67,8 @@ ask a question instead.
   `.pypirc`.
 - Never name a secret file or pattern in a command or a search, not even
   to leave it out.
+- Always pass `glob` (or a narrow `path`) to Grep; never search the whole
+  project, because a match inside a secret file would show its content.
 - One spec per run. Stop after the tool-call limit the caller gives
   (default 60) and return `handoff`.
 
