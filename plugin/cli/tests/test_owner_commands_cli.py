@@ -276,6 +276,27 @@ class LauncherAC02Test(ApproveCase):
         self.assertFalse(payload["ok"])
         self.assertIn("broken", payload["error"])
 
+    def test_OWNER_COMMANDS_AC02_older_launcher_falls_back_with_json(self) -> None:
+        # OWNER-COMMANDS-AC02: a launcher too old for `owner` prints its invalid-choice
+        # error as specone.error/1 JSON with --json; this CLI then runs the step itself.
+        root = self.project()
+        write_state(root, DEMO, state="spec_review", history=path_to("spec_review"))
+        launcher = root / ".specone" / "bin" / "specone"
+        launcher.parent.mkdir(parents=True, exist_ok=True)
+        launcher.write_text(
+            "#!/bin/sh\ncat >/dev/null\n"
+            'echo \'{"schema": "specone.error/1", "ok": false, "error": '
+            '"argument command: invalid choice: \\u0027owner\\u0027"}\'\nexit 2\n',
+            encoding="utf-8",
+        )
+        launcher.chmod(0o755)
+        if os.name == "nt":
+            self.skipTest("the fake launcher is a POSIX shell script")
+        with mock.patch.dict(os.environ, owner_env()):
+            code, out, err = owner(root, "approve", f"{DEMO}\n", "--json")
+        self.assertEqual(code, 0, (out, err))
+        self.assertEqual(read_state(root, DEMO)["state"], "approved")
+
 
 class GuardAC01Test(ApproveCase):
     """OWNER-COMMANDS-AC01, AC04: the guard refuses `specone owner` and names the slash command."""
