@@ -59,7 +59,8 @@ class HelpNextLineAC01Test(unittest.TestCase):
         texts = copies("help")
         self.assertIn(
             # v0.31: the command is given once, on the Next line.
-            "sets itself up on first use: Next: `/specone:spec <idea>`", texts["plugin/help"]
+            "sets itself up on first use: Next: `/specone:spec <idea>`",
+            texts["plugin/help"],
         )
         self.assertIn(
             "sets itself up on first use: Next: `specone-spec <idea>`", texts["portable/help"]
