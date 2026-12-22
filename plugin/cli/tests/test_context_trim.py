@@ -596,8 +596,10 @@ class SkillBriefTest(unittest.TestCase):
     def test_CONTEXT_TRIM_AC04_other_state_get_calls_unchanged(self) -> None:
         for path in copies("spec", "SKILL.md"):
             with self.subTest(copy=str(path.relative_to(REPO))):
+                # COMMAND-CONSISTENCY-AC05: spec reads `verify_rounds` from the brief
+                # context call it already makes, no longer from `specone state get`.
                 self.assertIn(
-                    "(`verify_rounds` from `specone state get <ID> --json`; the CLI counts them)",
+                    "(`verify_rounds` from the brief `specone context` call above)",
                     flat(path),
                 )
         for path in copies("review", "SKILL.md"):

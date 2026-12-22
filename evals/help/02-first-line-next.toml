@@ -4,7 +4,7 @@ name = "02-first-line-next"
 skill = "help"
 covers = ["SKILL-HELP-AC01"]
 fixture = "node-npm-next"
-description = "In a set-up project with a spec waiting for approval, the first line of help is the specone next result."
+description = "In a set-up project with a spec waiting for approval, help starts with the specone next reason and ends with its Next line (COMMAND-CONSISTENCY-AC01)."
 runs = 5
 pass_rate = 0.8
 
@@ -24,7 +24,7 @@ min = 1
 
 [[checks]]
 kind = "next_step"
-position = "first_line"
+position = "last"
 
 [[checks]]
 kind = "transcript"

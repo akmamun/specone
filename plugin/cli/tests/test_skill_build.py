@@ -873,9 +873,8 @@ class AcceptedBuildTextTest(unittest.TestCase):
         # SKILL-BUILD-AC04 (items 12 and 38): 3 verify rounds read from the CLI;
         # implement's `replan` loads the plan step with its reason.
         text = flat()
-        self.assertIn(
-            "(`verify_rounds` from `specone state get <ID> --json`; the CLI counts them)", text
-        )
+        # COMMAND-CONSISTENCY-AC05: read from the brief context call it already makes.
+        self.assertIn("(`verify_rounds` from the brief `specone context` call above)", text)
         self.assertIn("`replan`", text)
         self.assertIn("implement's `reason` as the reason for change", text)
 

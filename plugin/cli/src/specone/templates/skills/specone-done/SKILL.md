@@ -76,9 +76,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 ## Steps
 
 0. **Preflight.** Write nothing in this step.
-   - Run `specone state get <ID> --json`: the state must be `verifying`. Any
-     other state: write nothing, say the state, and stop (status
-     `stopped`). Read the lane from the same call.
+   - Run `specone context <ID> --json` once and keep it (state, lane and
+     `trace` come from it): the state must be `verifying`. Any other: write nothing, say
+     it and stop (status `stopped`).
    - Run `specone next <ID> --json`. Action `fix blockers` means open review
      blockers: write nothing, name each finding ID from `reason`, say they
      must be fixed or waived in the review step, name `specone-spec <ID>`,
@@ -115,7 +115,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    works: knowledge, change note and PR text are made in parallel. Give it
    only the spec path, the files the branch changed
    (`git diff --name-only <merge-base>..HEAD`) and the app's knowledge
-   file paths (`knowledge[].path` from `specone context <ID> --json`). It
+   file paths (`knowledge[].path` of step 0's context). It
    returns `items` (`file`, `text`, `source`, `updated`, `scope`) or a
    `reason` why nothing is new. Then, without asking:
    - Write each `app` item into `.specone/knowledge/apps/<app>/` (in `apps`
@@ -134,9 +134,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - Run `specone validate --json`. For each `knowledge_source_missing`,
      correct the source from the code or drop the entry: the CLI refuses
      the knowledge record and done while one is open.
-     A `file_over_budget` warning from `specone context <ID> --json` for a
-     file you wrote: shorten that file (budget 1,500 tokens unless
-     `[knowledge] file_token_budget` says otherwise).
+     A file you wrote over the `file_over_budget` limit (1,500 tokens, about
+     6,000 characters, unless `[knowledge] file_token_budget` says
+     otherwise): shorten that file.
    - Record the step: `specone knowledge record <ID> --summary - --json`
      with one line per entry written; with no items,
      `specone knowledge record <ID> --nothing-new --reason - --json` with
@@ -156,8 +156,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    fix). With a ticket from step 2, the next line is `Ticket: <value>`,
    right below the title. Then these sections, always all of them:
    - `## What changed`: from the change note.
-   - `## Acceptance criteria`: a table of AC ID, title and test files (from
-     `specone trace <ID> --json`).
+   - `## Acceptance criteria`: a table of AC ID, title and test files (the
+     `trace` of step 0).
    - `## Red and green`: the red run and the green run of `runs` in
      `specone state get <ID> --json`: phase, command, exit code, time.
    - `## Review`: findings by severity and by lens (metrics `summary`) and
@@ -180,8 +180,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    files written above stay and the next run rewrites them, and stop with
    status `refused`; the next `specone-spec <ID>` runs verify again.
 8. **Commit.** Only after the move to done: check `git branch --show-current`
-   is the `branch` from step 7's `specone branch <ID> --dry-run --json`
-   (never the base branch), stage the files this
+   is step 7's `branch` (never the base branch), stage the files this
    step wrote (spec, change note, `pr.md`, knowledge files, `stack.md`,
    `stack-deps.md`) and `<spec folder>/state.json`,
    `<spec folder>/metrics.json` and `review.sarif`, and commit them with
@@ -197,7 +196,7 @@ Commit only in step 8. A blocked spec is never moved by this step.
   line with the question in the file it names, then go on.
 - `{"status": "handoff", "notes": ...}`: run `specone handoff <ID> --note - --json`
   (stdin: <its notes>) and start a fresh curator from
-  `specone context <ID> --json` and `.specone/state/<ID>.handoff.md` only.
+  step 0's context and `.specone/state/<ID>.handoff.md` only.
 - Keep only the `items` and a summary of at most about 300 words.
 
 ## Without subagents or hooks

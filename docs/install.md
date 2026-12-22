@@ -49,8 +49,8 @@ project up. `/specone:init` is only for setting up again or changing
 settings.
 
 Upgrade: `claude plugin marketplace remove specone`, then the install
-line with the new tag. Restart Claude Code, then run `/specone:init` (or
-`specone init`) once in each project.
+line with the new tag. Restart Claude Code, then update with
+`/specone:init`, or `specone init` in a terminal, once in each project.
 
 **Always the newest release:** add the marketplace from the `dist` branch,
 which moves only when a release is published, and turn on auto-update:
@@ -249,8 +249,8 @@ open them, and in Claude Code this is enforced:
   `.claude/settings.json` when the project uses Claude Code (`--tools claude`
   or an existing `.claude/` folder). Your other settings are kept.
 
-`specone init` also sets `"promptSuggestionEnabled": true` in that file when the
-key is absent, so Claude Code can show your likely next prompt (such as the
+Setup turns on prompt suggestions in Claude Code: `specone init` sets
+`"promptSuggestionEnabled": true` in that file when the key is absent, so Claude Code can show your likely next prompt (such as the
 `Next:` step) as grey text, accepted with the right arrow or Tab. Suggestions
 are best-effort: Claude Code skips them in some turns (for example after an
 error, in plan mode or near a usage limit), so copy the command from the

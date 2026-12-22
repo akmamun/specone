@@ -318,7 +318,7 @@ class SkillTextAC01Test(unittest.TestCase):
             "`last_reviewed: <today>`",
             "`- <today>: Done (<lane> lane); change note changes/<file>.`",
             "`changes/<YYYY-MM-DD>-<slug>.md`",
-            "`specone trace <ID> --json`",
+            "`trace`",  # COMMAND-CONSISTENCY-AC05: from the one context call, no trace call
             "`{{TITLE}}`, `{{ID}}`, `{{DATE}}` and `{{SPEC_PATH}}`",
             DONE_CALL,
             "the spec stays in `verifying`",

@@ -47,7 +47,8 @@ class HelpNextLineAC01Test(unittest.TestCase):
             with self.subTest(copy=name):
                 self.assertIn(
                     "The last line is `Next: <step>`, holding only the step: its"
-                    " `owner_command` when it is set (Claude Code), else its `command`",
+                    " `owner_command` for a human-only step in Claude Code (not for an"
+                    " open blocker), else its `command`",
                     text,
                 )
 
@@ -83,8 +84,8 @@ class HelpNextLineAC01Test(unittest.TestCase):
 
 class ToolFormAC02Test(unittest.TestCase):
     FORM = (
-        "a copy writes a `/specone:`, `/specone-` or skill `specone-` name as"
-        " `/specone-<name>` in Claude Code, one `$` prefix in Codex)"
+        "a copy writes each form (plugin, `/specone-`, skill `specone-`)"
+        " as `/specone-<name>` in Claude Code, one `$` prefix in Codex)"
     )
 
     def test_COMMAND_CONSISTENCY_AC02_every_copy_rewrites_all_three_forms(self) -> None:
@@ -124,7 +125,7 @@ class DocsAC04Test(unittest.TestCase):
             text = doc(rel).lower()
             with self.subTest(doc=rel):
                 self.assertIn(self.UPGRADE, text)
-                self.assertIn(self.SUGGEST, text)
+                self.assertIn(self.SUGGEST.lower(), text)
 
 
 class NoRepeatedCallsAC05Test(unittest.TestCase):
@@ -133,9 +134,8 @@ class NoRepeatedCallsAC05Test(unittest.TestCase):
             with self.subTest(copy=name):
                 self.assertEqual(text.count("`specone context <ID> --json`"), 1)
                 self.assertIn(
-                    "Run `specone context <ID> --json` once and keep it: read the state"
-                    " (`state.state`), the lane (`state.lane`) and the AC trace (`trace`)"
-                    " from it",
+                    "Run `specone context <ID> --json` once and keep it (state, lane and"
+                    " `trace` come from it)",
                     text,
                 )
                 self.assertEqual(text.count("specone state get"), 1)
@@ -145,14 +145,14 @@ class NoRepeatedCallsAC05Test(unittest.TestCase):
     def test_COMMAND_CONSISTENCY_AC05_verify_reuses_its_first_context(self) -> None:
         for name, text in copies("verify").items():
             with self.subTest(copy=name):
-                self.assertEqual(text.count("specone context"), 1)
-                self.assertIn("`spec.acs` from step 1's context", text)
+                self.assertEqual(text.count("Run `specone context"), 1)
+                self.assertIn("`spec.acs` from step 1's `specone context <ID> --json`", text)
 
     def test_COMMAND_CONSISTENCY_AC05_spec_reads_rounds_from_its_context(self) -> None:
         for name, text in copies("spec").items():
             with self.subTest(copy=name):
                 self.assertNotIn("specone state get", text)
-                self.assertIn("`verify_rounds` from the `specone context <ID> --brief", text)
+                self.assertIn("`verify_rounds` from the brief `specone context` call above", text)
 
     def test_COMMAND_CONSISTENCY_AC05_status_runs_trace_once(self) -> None:
         for name, text in copies("status").items():

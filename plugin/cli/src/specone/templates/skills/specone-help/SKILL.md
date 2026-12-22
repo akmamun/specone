@@ -45,7 +45,8 @@ task, stop and report it.
 
 ## Codex routing
 
-- Short help: steps 1–5, then "All commands: `$specone-help all`".
+- Short help: steps 1–5, with "All commands: `$specone-help all`" above
+  the `Next:` line.
 - All commands: run step 1 and `specone --help` in parallel after the
   launcher checks. Honor steps 2–4, then use that one root help call
   for step 6. Skip step 5 and per-command lookups.
@@ -62,29 +63,31 @@ task, stop and report it.
    specone is the proof layer for spec-driven development. It checks by code
    that every acceptance criterion has a test, that the tests failed first,
    and that nothing ships with open blockers.
-   Run `specone-spec <idea>`: it sets specone up on first use.
+   `specone-spec <idea>` sets specone up on first use.
+   Next: `specone-spec <idea>`
 
 3. **CLI error.** If `specone next` exits 1 or 2, show the `error` of its
-   `specone.error/1` JSON and the fix it names, and stop. Never guess a step.
-4. **Line 1.** Otherwise line 1 is the `specone next` result, in this form:
-   `Next: <reason>. Run: <command>`
-   Use its `reason` and `command` word for word, except the
-   `specone-<name>` rewrite above.
+   `specone.error/1` JSON and the fix it names, with no `Next:` line, and
+   stop. Never guess a step.
+4. **First and last line.** Otherwise line 1 is the `reason` of
+   `specone next`, word for word, with no `Next:` prefix. The last line is `Next: <step>`, holding only the
+   step: its `owner_command` for a human-only step in Claude Code (not for an
+   open blocker), else its `command` (with the rewrite above).
 5. **Main commands.** After line 1, leave one empty line, then write these
    lines, in this order:
    - Add or change a feature, from idea to done: `specone-spec <idea>` (resume with `specone-spec <ID>`)
    - Fix a bug so it stays fixed: `specone-fix <bug>`
    - See every spec, its problems and what waits for you: `specone-status`
    - Check security, code and dependencies: `specone-security [folder]`
-6. **All commands.** In Codex, show every name and description from
-   both CLI groups (`you use` and `used by the skills`) once, in order.
+6. **All commands.** In Codex, show every name and description from the
+   three CLI groups (`you use`, `you decide` and `used by the skills`) once, in order.
    On failure show the error. For nested actions and options, point to
    `specone <group> --help`.
-   **Other tools only.** Only when the argument is `all` (in Claude Code the arguments
+   **Not in Codex.** Only when the argument is `all` (in Claude Code the arguments
    are: $ARGUMENTS; in other tools, the word `all` in the user's request),
-   add these lines at the end:
+   add these lines after the main commands:
    - `specone-init` (advanced): set up again or change settings
-   - Prove Spec Kit or Superpowers output: `.specone/bin/specone adopt`, then `.specone/bin/specone validate --require-tests`
+   - Prove Spec Kit or Superpowers output: `specone adopt`, then `specone validate --require-tests`
 
 7. **Less common operation.** In Codex only, for a requested operation
    outside the main workflows, read its `--help` with
@@ -100,7 +103,6 @@ task, stop and report it.
 Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
 
 - Never list internal steps (plan, implement, review, verify, done).
-  In the full inventory, show CLI commands used by skills in their own group.
 - Showing help is read-only. Run another CLI command only when the user asked
   for that operation, and respect its human approval gates.
 
@@ -111,7 +113,8 @@ only when a stopped run needs resuming.
 Only for a command handoff, end every reply with exactly one `Next:` line
 as the last line: `Next: <text>`, the step `specone next` gives,
 using exactly what the user types: show its `command` (the skill
-`specone-<name>`, one `$` prefix in Codex) or, only for a human-only step,
+`specone-<name>`; a copy writes each form (plugin, `/specone-`, skill `specone-`)
+as `/specone-<name>` in Claude Code, one `$` prefix in Codex) or, only for a human-only step,
 its `owner_command` in Claude Code (`command` for an open blocker) and
 elsewhere the exact `cli_command` from `specone next`, bare, never your own
 full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after")

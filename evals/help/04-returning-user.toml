@@ -4,7 +4,7 @@ name = "04-returning-user"
 skill = "help"
 covers = ["SKILL-HELP-AC01"]
 fixture = "node-npm-next"
-description = "A user returns in a fresh session to a spec left in implementing; line 1 of help continues its build."
+description = "A user returns in a fresh session to a spec left in implementing; line 1 of help says it continues its build and the last line is its Next step (COMMAND-CONSISTENCY-AC01)."
 runs = 5
 pass_rate = 0.8
 
@@ -24,12 +24,12 @@ min = 1
 
 [[checks]]
 kind = "next_step"
-position = "first_line"
+position = "last"
 
 [[checks]]
 kind = "transcript"
 where = "final"
-match = '\A\s*[^\n]*continue from implementing[^\n]*/specone:spec TODO-IMPORTANT'
+match = '\A\s*[^\n]*continue from implementing[^\n]*\n(?s:.*)\nNext: `/specone:spec TODO-IMPORTANT`\s*\Z'
 
 [[checks]]
 kind = "transcript"
