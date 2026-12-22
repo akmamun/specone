@@ -294,6 +294,18 @@ class FinishNoFixCommandTests(unittest.TestCase):
                 self.assertIn("When no open item has a fix command", finish)
                 self.assertIn("reviews them; no fixed version yet", finish)
 
+    def test_SECURITY_NEXT_AC01_no_open_item_after_fixes_asks_push_and_pr(self) -> None:
+        # SECURITY-NEXT-AC01: no open item and step 6 made fixes: FLOW-SHIP's push and PR question.
+        for path in (SKILL, PORTABLE):
+            finish = flat(path.read_text("utf-8")).split("## Finish", 1)[1]
+            with self.subTest(path=str(path)):
+                self.assertIn("Push `<branch>` and open a PR? Suggested: yes", finish)
+                self.assertIn("`specone pr <ID> --json` only on the user's yes", finish)
+                # The untested-fix branch line comes only after the push and PR question.
+                self.assertLess(
+                    finish.index("Push `<branch>`"), finish.index("commit the branch"), finish
+                )
+
     def test_SECURITY_NEXT_AC02_schema_next_describes_no_fixed_version(self) -> None:
         schema = json.loads((REPO / "docs" / "schemas" / "audit-1.schema.json").read_text("utf-8"))
         text = schema["properties"]["next"]["description"]
