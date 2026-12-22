@@ -342,10 +342,14 @@ most severe open item that has one, as the `Next:` line; do not run
 `specone next`. When no open item has a fix command (only advisories with
 no fixed version), the `Next:` line is "`specone-security` reviews them;
 no fixed version yet". With no open item:
-when step 6 made fixes, the one next step is "Look over each spec branch, then
-commit the branch `fix/secure-<YYYYMMDD>`" (their real names; name the branch
-`fix/secure-<YYYYMMDD>` when step 6 made it, else only the spec branches); do
-not run `specone next`.
+when step 6 made fixes, do not run `specone next`. For each spec branch whose
+spec reached `done` in this run, ask "Push `<branch>` and open a PR?
+Suggested: yes" and run `specone pr <ID> --json` only on the user's yes and
+show its output; on a no, say "Branch `<branch>` is ready: push it and open a
+PR titled with the first line of `specs/features/<id-lower>/pr.md`, the rest
+as the description." Then, only with the branch `fix/secure-<YYYYMMDD>` when
+step 6 made it, end with "Look over each spec branch, then commit the branch
+`fix/secure-<YYYYMMDD>`" (its real name).
 Otherwise:
 
 A human-only step (approve, developer review, a waive) is shown as in
