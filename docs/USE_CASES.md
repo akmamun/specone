@@ -78,7 +78,9 @@ It works in Claude Code (verified), in OpenAI Codex and GitHub Copilot
 - **Do:** `/specone:security [folder]`
 - **Get:** one SARIF report with code issues and known vulnerabilities in
   the exact dependency versions you use (OSV), each with severity and a
-  suggested fix; the ones you pick are fixed with a regression test.
+  suggested fix; the ones you pick are fixed through the `/specone:fix`
+  flow (spec, failing test, fix). Ones that cannot be tested are fixed
+  directly and marked `Untested`.
 - **Done when:** found, fixed and waived counts are reported, and every
   waiver has a reason.
 

@@ -118,7 +118,7 @@ def branch_start(project: Project, spec_id: str, tip: str = "HEAD") -> tuple[str
     return merge_base
 
 
-def _is_fix(history: list[Any]) -> bool:
+def is_fix(history: list[Any]) -> bool:
     """Whether a move since the last `done` has a note starting with `fix:`."""
     since: list[Any] = []
     for entry in history:
@@ -187,7 +187,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         if git(root, "rev-parse", "--verify", "--quiet", f"refs/heads/{name}") is not None
     ]
     history = load_state(project, spec_id).get("history") or []
-    kind = "fix" if _is_fix(history) else "feat"
+    kind = "fix" if is_fix(history) else "feat"
     current = git_text(root, "branch", "--show-current") or ""
     preferred = f"{kind}/{spec_id.lower()}"
     legacy = f"specone/{spec_id.lower()}"

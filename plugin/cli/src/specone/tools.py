@@ -385,7 +385,8 @@ PORTABLE_RULE = (
     b"The CLI may name a command as `/specone:<name>` (the Claude Code plugin\n"
     b"form), `/specone-<name>` or the skill `specone-<name>`; in this tool\n"
     b"always write it as `specone-<name>`.\n"
-    b"Codex chat (including Next): `$specone-<name>`. Never prefix CLI commands."
+    b"Claude Code: `/specone-<name>`. Codex chat (including Next): `$specone-<name>`.\n"
+    b"Never prefix CLI commands."
 )
 
 

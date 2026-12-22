@@ -16,6 +16,7 @@ from typing import Any, TypeGuard, cast
 from specone.adopt import PLANS_DIR, SPECIFY_DIR, generated_tool
 from specone.adopt import adopt as run_adopt
 from specone.approve import changed_acs, is_stale, only_waiting, open_questions
+from specone.branch import is_fix
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.findings import open_blockers
 from specone.frontmatter import FrontMatterError, parse_frontmatter
@@ -730,6 +731,13 @@ def build_context(
             "blocked_from": state["blocked_from"],
             "question": state["question"],
             "last_run": last_run,
+            # COMMAND-CONSISTENCY-AC05: the done step reads these here, not from `state get`.
+            "change_type": "fix" if is_fix(state.get("history", [])) else "feature",
+            "forced_moves": [
+                {k: h.get(k) for k in ("from", "to", "by", "at", "note")}
+                for h in state.get("history", [])
+                if isinstance(h, dict) and h.get("forced") is True
+            ],
         },
         "allowed_next": allowed_moves(state),
         "trace": trace,
@@ -794,13 +802,15 @@ def _step(
 
 
 def owner_ref(project: Project, command: str) -> str | None:
-    """The owner's slash command, or None where only copied skills exist (OWNER-COMMANDS-AC03).
+    """The owner's slash command, or None with copied Claude Code skills (OWNER-COMMANDS-AC03).
 
-    The owner skills come only with the Claude Code plugin; a project that
-    uses copied skills (`skill_ref` names no plugin command) shows the CLI
-    command instead.
+    The owner skills come only with the Claude Code plugin. Only Claude Code
+    skills read `owner_command`, so it is None only when copied Claude Code
+    skills (`.claude/skills/specone-spec`) exist; copies for other tools
+    (`.agents/skills`) leave the plugin's slash command in place.
     """
-    return command if skill_ref(project, "spec").startswith("/specone:") else None
+    copied = (project.root / ".claude" / "skills" / "specone-spec").is_dir()
+    return None if copied else command
 
 
 def start_step(project: Project, spec: Spec, state: StateData) -> str | None:

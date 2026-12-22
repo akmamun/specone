@@ -163,7 +163,9 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     from specone.context import run_next
 
     step = run_next(argparse.Namespace(id=None), project).data
-    shown = step.get("owner_command") or step.get("command") or step.get("cli_command")
+    # OWNER-COMMANDS-AC04: an open blocker keeps the build command, not the waive.
+    owner_step = None if step.get("action") == "fix blockers" else step.get("owner_command")
+    shown = owner_step or step.get("command") or step.get("cli_command")
     lines = [result.text, str(step.get("reason") or "")]
     if shown:
         lines.append(f"Next: {shown}")

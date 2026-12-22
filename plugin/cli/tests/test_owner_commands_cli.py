@@ -79,7 +79,9 @@ class OwnerApproveAC01Test(ApproveCase):
         # OWNER-COMMANDS-AC04: the output ends with the next step in its Claude Code form.
         _c, next_out, _e = run_cli(["next", "--root", str(root), "--json"])
         step = json.loads(next_out)
-        shown = step["owner_command"] or step["command"]
+        # An open blocker keeps the build command (OWNER-COMMANDS-AC04).
+        owner_step = None if step["action"] == "fix blockers" else step["owner_command"]
+        shown = owner_step or step["command"]
         self.assertTrue(out.rstrip().endswith(f"Next: {shown}"), (out, step))
 
     def test_OWNER_COMMANDS_AC01_approve_without_id(self) -> None:
@@ -155,6 +157,18 @@ class OwnerFindingsAC01Test(CloseCase):
         _code, payload = self.cli(root, "findings", "list", DEMO)
         return {f["id"]: f for f in payload["findings"]}
 
+    def test_OWNER_COMMANDS_AC04_open_blocker_next_is_the_build_command(self) -> None:
+        # OWNER-COMMANDS-AC04: with a blocker still open, Next is the build command.
+        root = self.repo()
+        self.add(root, [finding(), finding(slug="second-one", file="src/b.py", evidence="y = 1")])
+        code, out, err = owner(root, "waive", f"{DEMO} F1 checked by hand\n")
+        self.assertEqual(code, 0, (out, err))
+        _c, next_out, _e = run_cli(["next", "--root", str(root), "--json"])
+        step = json.loads(next_out)
+        self.assertEqual(step["action"], "fix blockers")
+        self.assertTrue(out.rstrip().endswith(f"Next: {step['command']}"), (out, step))
+        self.assertNotIn("Next: /specone:waive", out)
+
     def test_OWNER_COMMANDS_AC01_waive_reason_kept_exactly(self) -> None:
         root = self.with_findings()
         reason = "it's \"fine\" $(rm -rf x) `id` 'q'  two  spaces"
@@ -168,7 +182,9 @@ class OwnerFindingsAC01Test(CloseCase):
         # OWNER-COMMANDS-AC04: the output ends with the next step in its Claude Code form.
         _c, next_out, _e = run_cli(["next", "--root", str(root), "--json"])
         step = json.loads(next_out)
-        shown = step["owner_command"] or step["command"]
+        # An open blocker keeps the build command (OWNER-COMMANDS-AC04).
+        owner_step = None if step["action"] == "fix blockers" else step["owner_command"]
+        shown = owner_step or step["command"]
         self.assertTrue(out.rstrip().endswith(f"Next: {shown}"), (out, step))
 
     def test_OWNER_COMMANDS_AC01_waive_splits_on_any_whitespace(self) -> None:
@@ -312,6 +328,13 @@ class NextOwnerCommandAC03Test(ApproveCase):
         payload = self.next(root)
         self.assertIsNone(payload["owner_command"])
         self.assertEqual(payload["cli_command"], "specone approve")
+
+    def test_OWNER_COMMANDS_AC03_other_tool_copies_keep_owner_command(self) -> None:
+        # OWNER-COMMANDS-AC03: only Claude Code reads owner_command, so copies for
+        # other tools (`.agents/skills`) leave the plugin's slash command in place.
+        root = self.waiting()
+        (root / ".agents" / "skills" / "specone-spec").mkdir(parents=True)
+        self.assertEqual(self.next(root)["owner_command"], "/specone:approve")
 
     def test_OWNER_COMMANDS_AC03_approve_alone_has_no_id(self) -> None:
         payload = self.next(self.waiting())

@@ -19,7 +19,8 @@ last, ending with `Suggested: <answer>`, and wait.
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
 form), `/specone-<name>` or the skill `specone-<name>`; in this tool
 always write it as `specone-<name>`.
-Codex chat (including Next): `$specone-<name>`. Never prefix CLI commands.
+Claude Code: `/specone-<name>`. Codex chat (including Next): `$specone-<name>`.
+Never prefix CLI commands.
 
 ## Find the CLI
 
@@ -88,7 +89,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      A finding with `severity` `major` and `status` `open` stops done;
      accepted and waived ones do not. Then write nothing, name each open
      major's ID, say to fix it in the review step (`specone-spec <ID>`) or
-     that the owner closes it with `findings accept` or `findings waive`,
+     that the owner closes it: in Claude Code with the plugin's accept or
+     waive slash command, elsewhere with `specone findings accept` or
+     `specone findings waive` in a terminal,
      and return status `refused`.
 1. **Spec.** In the `spec.md` front matter set `status: active` and
    `last_reviewed: <today>` (`YYYY-MM-DD`). Add one History line

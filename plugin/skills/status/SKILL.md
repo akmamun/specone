@@ -44,6 +44,7 @@ task, stop and report it.
 
    specone is not set up in this project yet.
    Run `/specone:spec <idea>`: it sets specone up on first use.
+   Next: `/specone:spec <idea>`
 
 2. If `specs` is empty, say "No specs yet" and go to step 5.
 3. Show one table row per spec: ID, state, lane, tested/total ACs

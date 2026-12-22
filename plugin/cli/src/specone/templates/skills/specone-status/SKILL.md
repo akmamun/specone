@@ -13,7 +13,8 @@ Show the state of every spec. All facts come from the CLI. Do not guess.
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
 form), `/specone-<name>` or the skill `specone-<name>`; in this tool
 always write it as `specone-<name>`.
-Codex chat (including Next): `$specone-<name>`. Never prefix CLI commands.
+Claude Code: `/specone-<name>`. Codex chat (including Next): `$specone-<name>`.
+Never prefix CLI commands.
 
 ## Find the CLI
 
@@ -46,6 +47,7 @@ task, stop and report it.
 
    specone is not set up in this project yet.
    Run `specone-spec <idea>`: it sets specone up on first use.
+   Next: `specone-spec <idea>`
 
 2. If `specs` is empty, say "No specs yet" and go to step 5.
 3. Show one table row per spec: ID, state, lane, tested/total ACs

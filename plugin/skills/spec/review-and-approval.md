@@ -69,8 +69,9 @@ recorded as `--spec-finding`).
      (in a terminal: `specone approve <ID>`). Leave the spec in `spec_review` and
      never run `specone approve` on this route. The developer's `specone
      approve` renames the file to `review-request.done.md`. When the team
-     reviews on GitHub, the owner can instead run, in a terminal, `specone
-     approve <ID> --pr <number>` after a reviewer with write access approved the
+     reviews on GitHub, the owner can instead run `/specone:approve <ID>
+     --pr <number>` in Claude Code (in other tools, in a terminal: `specone
+     approve <ID> --pr <number>`) after a reviewer with write access approved the
      spec pull request. Never run `specone approve` yourself, with or
      without `--pr`, and never approve a pull request with `gh` (the
      plugin's hook refuses both). Go to **Finish**.

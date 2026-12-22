@@ -22,6 +22,7 @@ from tests.test_upgrade import OLD_STATE
 from tests.test_upgrade import SPEC as OLD_SPEC
 
 DEMO = "DEMO"
+REPO = Path(__file__).resolve().parents[3]
 
 
 def flat(text: str) -> str:
@@ -222,3 +223,41 @@ class HelpGroupsAC04Test(ApproveCase):
         epilog = out[out.index("getting started") :]
         self.assertIn("findings waive", epilog)
         self.assertIn("findings accept", epilog)
+
+
+class DoneContextAC05Test(ApproveCase):
+    """COMMAND-CONSISTENCY-AC05: done reads change type and forced moves from context."""
+
+    def context(self, root: Path) -> dict[str, Any]:
+        code, payload = self.cli(root, "context", DEMO)
+        self.assertEqual(code, 0, payload)
+        state: dict[str, Any] = payload["state"]
+        return state
+
+    def test_COMMAND_CONSISTENCY_AC05_context_gives_change_type_and_forced_moves(self) -> None:
+        root = self.project()
+        history = path_to("verifying")
+        history[-1] = {**history[-1], "forced": True, "note": "skip review"}
+        write_state(root, DEMO, state="verifying", history=history)
+        state = self.context(root)
+        self.assertEqual(state["change_type"], "feature")
+        self.assertEqual([m["note"] for m in state["forced_moves"]], ["skip review"])
+
+    def test_COMMAND_CONSISTENCY_AC05_fix_note_since_done_makes_a_fix(self) -> None:
+        root = self.project()
+        history = path_to("verifying")
+        history[1] = {**history[1], "note": "fix: wrong total"}
+        write_state(root, DEMO, state="verifying", history=history)
+        state = self.context(root)
+        self.assertEqual(state["change_type"], "fix")
+        self.assertEqual(state["forced_moves"], [])
+
+    def test_COMMAND_CONSISTENCY_AC05_done_uses_state_get_only_for_runs(self) -> None:
+        for path in (
+            REPO / "plugin" / "skills" / "done" / "change-note-rules.md",
+            REPO / "plugin" / "skills" / "done" / "SKILL.md",
+        ):
+            with self.subTest(path=path.name):
+                text = " ".join(path.read_text(encoding="utf-8").split())
+                self.assertNotIn("from one `specone state get", text)
+                self.assertNotIn("from the `state get` history", text)
