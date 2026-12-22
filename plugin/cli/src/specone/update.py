@@ -170,11 +170,12 @@ def _in_checkout(where: Path, root: Path) -> bool:
     return where.is_relative_to(root) and parts[-4:] == ("plugin", "cli", "src", "specone")
 
 
-def _submodule_path(where: Path, root: Path) -> str:
+def _submodule_path(where: Path, root: Path) -> str | None:
     """The specone submodule folder, relative to the project root.
 
     Found in `.gitmodules` the way `init` finds it; else the folder of the
-    running copy (`<folder>/plugin/cli/src/specone`); else `tools/specone`.
+    running copy (`<folder>/plugin/cli/src/specone`) when it sits below the
+    root; else None (not a submodule install, UPDATE-NOTICE-AC04).
     """
     from specone.init import SUBMODULE_CLI, submodule_cli  # init imports this module
 
@@ -182,10 +183,10 @@ def _submodule_path(where: Path, root: Path) -> str:
     if cli is not None:
         folder = cli.parents[len(SUBMODULE_CLI) - 1]
         return folder.relative_to(root.resolve()).as_posix()
-    folder = where.parents[3] if len(where.parents) > 3 else root
+    folder = where.parents[3]
     if folder != root and folder.is_relative_to(root):
         return folder.relative_to(root).as_posix()
-    return "tools/specone"
+    return None
 
 
 def notice_text(latest: str, current: str, where: Path, root: Path) -> str:
@@ -208,9 +209,9 @@ def notice_text(latest: str, current: str, where: Path, root: Path) -> str:
             "restart, then `/specone:init` "
             "(added from `#dist`: `claude plugin update specone@specone` instead)"
         )
-    elif _in_checkout(where, root):
+    elif _in_checkout(where, root) and (path := _submodule_path(where, root)):
         how = (
-            f"`git submodule update --remote {_submodule_path(where, root)}`, "
+            f"`git submodule update --remote {path}`, "
             "then `.specone/bin/specone init` (docs/install.md)"
         )
     else:

@@ -245,7 +245,6 @@ class HowAC04Test(unittest.TestCase):
             text,
         )
 
-
     def test_UPDATE_NOTICE_AC04_checkout_at_root_is_not_a_submodule(self) -> None:
         # Running from a specone checkout at the project root (no .gitmodules
         # entry, no submodule folder): no made-up submodule path.
