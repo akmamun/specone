@@ -179,6 +179,13 @@ D0056 item 5 decides the cost and store items; the rest are bugs.
   `<sha> missing`), the run ends with the Action's review error naming the
   file path or the object, not an `IndexError`
 
+### REVIEW-HARDEN-AC08: No secret goes to the model provider
+
+- **Given** a pull request whose changed files include a file whose name matches the CLI's secret denylist (`specone.secrets.DENYLIST`, such as `.env` or `*.pem`), or whose changed lines or test files hold a secret value
+- **When** the Action builds a request to the model provider
+- **Then** no hunk or test file of a secret-named file is in it, and every secret value in the text it sends is replaced by `***` with the CLI's masking rules (`mask_secret_values`)
+- **And** the Action's denylist and masking rules equal the CLI's, and review/README.md says what a request holds: one AC's text, its spec's changed hunks, the linked test files and the stack summary
+
 ## Constraints and non-goals
 
 - Changes, by D0056 item 5: COST-NOISE-AC05 (the stable prefix is the
@@ -209,3 +216,4 @@ D0056 item 5 decides the cost and store items; the rest are bugs.
 - 2026-12-21: Done (full lane); change note changes/2026-12-21-review-harden.md.
 - 2026-12-21: End review: AC02 also narrows FINDINGS-STORE-AC06 (a server error on the state ref read ends the run) and AC06 changes REVIEW-INCREMENTAL-AC02/AC04 (pruned pull requests are reviewed in full); each got a History line. AC text unchanged.
 - 2026-12-21: Review F1 fixed: the one-call cache rule now reads `checks.AcReviewer.calls()`, so the rule lives in one place (refactor, no behavior change; v0.30.0 follow-ups item 6). AC text unchanged.
+- 2026-12-22: fix: AC08 added: the Action filtered no secret files or values before calling the model provider (privacy check).
