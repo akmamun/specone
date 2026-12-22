@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "OWNER-COMMANDS",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -185,6 +185,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_owner_commands_cli (exit 1) ====\n...................F...F......\n======================================================================\nFAIL: test_OWNER_COMMANDS_AC01_approve_several_ids (tests.test_owner_commands_cli.OwnerApproveAC01Test.test_OWNER_COMMANDS_AC01_approve_several_ids)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_owner_commands_cli.py\", line 82, in test_OWNER_COMMANDS_AC01_approve_several_ids\n    self.assertEqual(code, 0, (out, err))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : ('', \"specone: error: one spec ID only, not also 'OTHER'; usage: /specone:approve [<ID>] [--pr <N>]\\n\")\n\n======================================================================\nFAIL: test_OWNER_COMMANDS_AC01_usage_names_several_ids (tests.test_owner_commands_cli.OwnerApproveAC01Test.test_OWNER_COMMANDS_AC01_usage_names_several_ids)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_owner_commands_cli.py\", line 88, in test_OWNER_COMMANDS_AC01_usage_names_several_ids\n    self.assertEqual(owner_mod.USAGES[\"approve\"], \"/specone:approve [<ID>...] [--pr <N>]\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '/specone:approve [<ID>] [--pr <N>]' != '/specone:approve [<ID>...] [--pr <N>]'\n- /specone:approve [<ID>] [--pr <N>]\n+ /specone:approve [<ID>...] [--pr <N>]\n?                       +++\n\n\n----------------------------------------------------------------------\nRan 30 tests in 4.912s\n\nFAILED (failures=2)\nFAILED: 1 of 151 modules failed (151 modules, 4166 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 20,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "76268bf3b7ebc933246d927aba73bcd574f5cab1",
+      "dirty": false,
+      "duration_s": 118.543,
+      "started_at": "2026-12-22T11:46:26Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 151 modules, 4166 tests, 10 workers\n",
+      "move_index": 20,
+      "collection_error": false
     }
   ],
   "history": [
@@ -366,6 +382,15 @@
       "at": "2026-12-22T11:44:21Z",
       "by": "specone",
       "note": "AC01 amended: several IDs",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T11:48:24Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
