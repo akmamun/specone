@@ -58,7 +58,7 @@ recorded as `--spec-finding`).
      another name). The approval is the owner's act: never run `specone approve`
      yourself (the plugin's hook refuses it). When the owner says it ran,
      run `specone state get <ID> --json`. Still not `approved`: say so,
-     show each `refusals[].message` the command printed (with `specone-approve` it
+     show each `refusals[].message` the command printed (with the `owner_command` it
      is in the chat; otherwise ask the owner to paste it), fix it with the
      user, then
      show the command again and do not go on. Never pass `--force`, and never change the

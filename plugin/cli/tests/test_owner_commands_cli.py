@@ -224,6 +224,25 @@ class LauncherAC02Test(ApproveCase):
         self.assertIn(f"launcher owner approve: {DEMO}", out)
         self.assertEqual(read_state(root, DEMO)["state"], "spec_review")
 
+    def test_OWNER_COMMANDS_AC01_launcher_json_is_the_commands_payload(self) -> None:
+        # OWNER-COMMANDS-AC01: through the launcher, --json prints the command's own payload.
+        root = self.project()
+        launcher = root / ".specone" / "bin" / "specone"
+        launcher.parent.mkdir(parents=True, exist_ok=True)
+        launcher.write_text(
+            "#!/bin/sh\ncat >/dev/null\n"
+            'echo \'{"schema": "specone.approve/1", "ok": true, "id": "X"}\'\n',
+            encoding="utf-8",
+        )
+        launcher.chmod(0o755)
+        if os.name == "nt":
+            self.skipTest("the fake launcher is a POSIX shell script")
+        code, out, err = owner(root, "approve", f"{DEMO}\n", "--json")
+        self.assertEqual(code, 0, (out, err))
+        payload = json.loads(out)
+        self.assertEqual(payload["schema"], "specone.approve/1")
+        self.assertEqual(payload["id"], "X")
+
 
 class GuardAC01Test(ApproveCase):
     """OWNER-COMMANDS-AC01, AC04: the guard refuses `specone owner` and names the slash command."""

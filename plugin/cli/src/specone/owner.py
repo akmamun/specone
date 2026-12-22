@@ -10,6 +10,7 @@ parser and run function, then adds the next step as `specone next` gives it.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -153,7 +154,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         usages = "; ".join(USAGES.values())
         raise UsageError(f"unknown owner action {action!r}; usage: {usages}")
     words = sys.stdin.read()
-    if delegated := _delegate(project, action, words):
+    if delegated := _delegate(project, action, words, bool(getattr(args, "json", False))):
         return delegated
     inner = _parse(action, BUILDERS[action](words))
     result: Result = inner.run(inner, project)
@@ -169,7 +170,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     return Result(result.schema, result.data, result.exit_code, "\n".join(lines))
 
 
-def _delegate(project: Project, action: str, words: str) -> Result | None:
+def _delegate(project: Project, action: str, words: str, want_json: bool) -> Result | None:
     """Runs the owner step with the project's launcher when it exists (owner decision 2026-12-22).
 
     The launcher runs the specone version the project chose. A launcher whose
@@ -182,7 +183,7 @@ def _delegate(project: Project, action: str, words: str) -> Result | None:
         return None
     env = dict(os.environ, **{_DELEGATED: "1"})
     done = subprocess.run(  # noqa: S603 (fixed argv; the words go on stdin)
-        [str(launcher), "owner", action],
+        [str(launcher), "owner", action, *(["--json"] if want_json else [])],
         input=words,
         capture_output=True,
         text=True,
@@ -193,4 +194,13 @@ def _delegate(project: Project, action: str, words: str) -> Result | None:
     if done.returncode == 2 and "owner" in done.stderr and "invalid choice" in done.stderr:
         return None
     text = (done.stdout + done.stderr).rstrip()
+    if want_json:
+        # OWNER-COMMANDS-AC01: the launcher's payload is the command's own, unchanged.
+        try:
+            payload = json.loads(done.stdout)
+        except ValueError:
+            payload = None
+        if isinstance(payload, dict) and isinstance(payload.get("schema"), str):
+            data = {k: v for k, v in payload.items() if k not in ("schema", "ok")}
+            return Result(payload["schema"], data, done.returncode, text)
     return Result("specone.owner/1", {"delegated": str(launcher)}, done.returncode, text)
