@@ -57,7 +57,7 @@ task, stop and report it.
    then on the next line its fix: the `hint`, in the CLI's words. An
    `untested_ac` of an adopted plan (Spec Kit or Superpowers) is an
    untested plan task: name its AC ID and its task, the AC title from
-   `specone trace <spec_id> --json` (`specs[0].acs[].title`). Then the
+   `specone trace --json` once for all specs (`specs[].acs[].title`). Then the
    totals from `counts`. Fix nothing here: tests and AC changes come from
    `/specone:spec <ID>`.
 5. Finish (below).

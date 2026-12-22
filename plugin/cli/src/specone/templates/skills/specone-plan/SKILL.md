@@ -18,7 +18,8 @@ Work in one go: pause only to ask the user a question. Put the question
 last, ending with `Suggested: <answer>`, and wait.
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
-form); in this tool always write it as `specone-<name>`.
+form), `/specone-<name>` or the skill `specone-<name>`; in this tool
+always write it as `specone-<name>`.
 Codex chat (including Next): `$specone-<name>`. Never prefix CLI commands.
 
 ## Find the CLI

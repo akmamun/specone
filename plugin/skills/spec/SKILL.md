@@ -192,8 +192,8 @@ Stop only for:
 2. the owner's AC approval;
 3. a finding that needs the owner's choice (a step returns it as
    `blocked` with its question);
-4. verify still failing after 3 rounds (`verify_rounds` from
-   `specone state get <ID> --json`; the CLI counts them), and the other
+4. verify still failing after 3 rounds (`verify_rounds` from the brief
+   `specone context` call above), and the other
    retry limits a step returns as `stopped`: 3 red attempts, 3 green
    failures;
 5. anything that would install a package, push or touch secrets.

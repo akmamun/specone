@@ -14,14 +14,14 @@ non-scalar value (such as a list or mapping): omit the entry and tell
 the user why. A value that contains `<`, `>` or `-->`: omit the entry
 and tell the user why (markup could hide parts of the PR text). `Type` is `fix`
 when the caller passed `type: fix` (`/specone:fix`) or when the `history`
-from `specone state get <ID> --json` has a note starting `fix:` since the
+from one `specone state get <ID> --json` (keep it for the `runs` of step 6) has a note starting `fix:` since the
 spec last left `done` (or since it was created); else `feature`. With
 `fix`, "What changed" names each AC added or changed by the fix by its
 full ID (`<ID>-ACnn`). Commit
 range: `<merge-base>..HEAD` when git has a merge base with the main
 branch, else leave the comment. "What changed": the user-visible
-behavior in plain words. The AC table: one row per AC from `specone trace
-<ID> --json`, with its test files. "Decisions made during the work":
+behavior in plain words. The AC table: one row per AC from the `trace` of
+step 0, with its test files. "Decisions made during the work":
 each waiver from `review.sarif` and each forced move from the `state
 get` history, with who and why.
 - **Re-run.** After a refused guard the next run starts here again: a

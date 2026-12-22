@@ -11,7 +11,8 @@ metadata:
 Show the state of every spec. All facts come from the CLI. Do not guess.
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
-form); in this tool always write it as `specone-<name>`.
+form), `/specone-<name>` or the skill `specone-<name>`; in this tool
+always write it as `specone-<name>`.
 Codex chat (including Next): `$specone-<name>`. Never prefix CLI commands.
 
 ## Find the CLI
@@ -58,7 +59,7 @@ task, stop and report it.
    then on the next line its fix: the `hint`, in the CLI's words. An
    `untested_ac` of an adopted plan (Spec Kit or Superpowers) is an
    untested plan task: name its AC ID and its task, the AC title from
-   `specone trace <spec_id> --json` (`specs[0].acs[].title`). Then the
+   `specone trace --json` once for all specs (`specs[].acs[].title`). Then the
    totals from `counts`. Fix nothing here: tests and AC changes come from
    `specone-spec <ID>`.
 5. Finish (below).

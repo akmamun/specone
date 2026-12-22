@@ -47,7 +47,8 @@ class HelpNextLineAC01Test(unittest.TestCase):
             with self.subTest(copy=name):
                 self.assertIn(
                     "The last line is `Next: <step>`, holding only the step: its"
-                    " `owner_command` when it is set (Claude Code), else its `command`",
+                    " `owner_command` for a human-only step in Claude Code (not for an"
+                    " open blocker), else its `command`",
                     text,
                 )
 
@@ -82,22 +83,29 @@ class HelpNextLineAC01Test(unittest.TestCase):
 
 
 class ToolFormAC02Test(unittest.TestCase):
-    FORM = (
-        "a copy writes a `/specone:`, `/specone-` or skill `specone-` name as"
-        " `/specone-<name>` in Claude Code, one `$` prefix in Codex)"
+    """COMMAND-CONSISTENCY-AC02: one rule in each copy turns every form into its tool's form."""
+
+    RULE = (
+        "The CLI may name a command as `/specone:<name>` (the Claude Code plugin form),"
+        " `/specone-<name>` or the skill `specone-<name>`; in this tool always write it as"
+        " `specone-<name>`. Codex chat (including Next): `$specone-<name>`."
     )
 
     def test_COMMAND_CONSISTENCY_AC02_every_copy_rewrites_all_three_forms(self) -> None:
         texts = skill_texts()
         self.assertEqual(len(texts), 12)
         for name, text in texts.items():
+            if name.startswith("plugin/"):
+                continue
             with self.subTest(copy=name):
-                self.assertIn(self.FORM, flat(text))
+                self.assertIn(self.RULE, flat(text))
+                # No second, conflicting rule about the Claude Code form.
+                self.assertNotIn("a copy writes each form", flat(text))
 
     def test_COMMAND_CONSISTENCY_AC02_plugin_keeps_its_own_form(self) -> None:
         for name, text in skill_texts().items():
             with self.subTest(copy=name):
-                want = "`/specone:<name>`;" if name.startswith("plugin/") else "`specone-<name>`;"
+                want = "`/specone:<name>`," if name.startswith("plugin/") else "`specone-<name>`,"
                 self.assertIn(f"show its `command` (the skill {want}", flat(text))
 
 
@@ -124,7 +132,7 @@ class DocsAC04Test(unittest.TestCase):
             text = doc(rel).lower()
             with self.subTest(doc=rel):
                 self.assertIn(self.UPGRADE, text)
-                self.assertIn(self.SUGGEST, text)
+                self.assertIn(self.SUGGEST.lower(), text)
 
 
 class NoRepeatedCallsAC05Test(unittest.TestCase):
@@ -133,9 +141,8 @@ class NoRepeatedCallsAC05Test(unittest.TestCase):
             with self.subTest(copy=name):
                 self.assertEqual(text.count("`specone context <ID> --json`"), 1)
                 self.assertIn(
-                    "Run `specone context <ID> --json` once and keep it: read the state"
-                    " (`state.state`), the lane (`state.lane`) and the AC trace (`trace`)"
-                    " from it",
+                    "Run `specone context <ID> --json` once and keep it (state, lane and"
+                    " `trace` come from it)",
                     text,
                 )
                 self.assertEqual(text.count("specone state get"), 1)
@@ -145,14 +152,14 @@ class NoRepeatedCallsAC05Test(unittest.TestCase):
     def test_COMMAND_CONSISTENCY_AC05_verify_reuses_its_first_context(self) -> None:
         for name, text in copies("verify").items():
             with self.subTest(copy=name):
-                self.assertEqual(text.count("specone context"), 1)
-                self.assertIn("`spec.acs` from step 1's context", text)
+                self.assertEqual(text.count("Run `specone context"), 1)
+                self.assertIn("`spec.acs` from step 1's `specone context <ID> --json`", text)
 
     def test_COMMAND_CONSISTENCY_AC05_spec_reads_rounds_from_its_context(self) -> None:
         for name, text in copies("spec").items():
             with self.subTest(copy=name):
                 self.assertNotIn("specone state get", text)
-                self.assertIn("`verify_rounds` from the `specone context <ID> --brief", text)
+                self.assertIn("`verify_rounds` from the brief `specone context` call above", text)
 
     def test_COMMAND_CONSISTENCY_AC05_status_runs_trace_once(self) -> None:
         for name, text in copies("status").items():

@@ -744,7 +744,8 @@ class SkillAC03Test(unittest.TestCase):
         for needle in (
             "specone validate --require-tests --json",
             "is an untested plan task: name its AC ID and its task, the AC title from "
-            "`specone trace <spec_id> --json` (`specs[0].acs[].title`)",
+            # COMMAND-CONSISTENCY-AC05: one trace call for all specs.
+            "`specone trace --json` once for all specs (`specs[].acs[].title`)",
             "Fix nothing here",
             "Only read. This command changes no file.",
         ):

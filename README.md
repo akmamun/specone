@@ -48,8 +48,8 @@ files and tasks that cover every AC).
 - **Secrets stay out:** agents never open `.env`, keys or credentials
   files; in Claude Code a hook refuses every tool call that names one
   ([details](docs/install.md#secret-files), [what specone trusts](SECURITY.md)).
-- **Next step often one key away:** in Claude Code, `specone init` turns on
-  prompt suggestions, so the `Next:` step often shows as grey text you accept
+- **Next step often one key away:** setup turns on prompt suggestions in
+  Claude Code, so the `Next:` step often shows as grey text you accept
   with the right arrow or Tab. Claude Code makes these suggestions on a
   best-effort basis and skips them in some turns; the `Next:` line always has
   the command. Turn it off in `/config`.
@@ -118,9 +118,9 @@ spec's `state.json`, so the evidence stays in the repository.
   `specone new <ID> --title "<title>"` writes the spec template and
   `specone validate <ID>` checks it.
 - **Upgrading?** Install the new tag
-  ([how](docs/install.md#claude-code-plugin)), restart Claude Code, then run
-  `/specone:init` (or `specone init`) once in each project. `specone next`
-  tells you when it is needed.
+  ([how](docs/install.md#claude-code-plugin)), restart Claude Code, then
+  update with `/specone:init`, or `specone init` in a terminal, once in each
+  project. `specone next` tells you when it is needed.
 
 Older Claude Code, pipx, a team submodule, Windows, upgrade and uninstall:
 [docs/install.md](docs/install.md). New to spec-driven development? Read
@@ -238,8 +238,9 @@ For example, `specone status` and `.specone/bin/specone status` both show projec
 | `specone audit` | Check dependency versions for known vulnerabilities (OSV; uses the network) |
 | `specone approve [<ID>]` | Approve a spec's ACs yourself (name from git `user.name`, or `--by "<name>"` for another name); `--pr <n>` records an approving GitHub review of the spec's pull request ([details](docs/guide.md#in-a-team-someone-else-approves-the-spec-engineers-build)) |
 
-`specone --help` lists every command. The ones you use most (`init`,
-`status`, `next`, `validate`, `audit`) come first; the skills use the rest.
+`specone --help` lists every command in three groups: **you use** (`init`,
+`status`, `next`, `validate`, `audit`), **you decide** (`approve`) and
+**used by the skills** (the rest).
 
 ## Supported AI tools
 

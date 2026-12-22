@@ -16,7 +16,8 @@ Work in one go. Never ask "continue?". End your reply only to ask a
 question (put it last, ending with `Suggested: <answer>`) or at **Finish**.
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
-form); in this tool always write it as `specone-<name>`.
+form), `/specone-<name>` or the skill `specone-<name>`; in this tool
+always write it as `specone-<name>`.
 Codex chat (including Next): `$specone-<name>`. Never prefix CLI commands.
 
 ## Find the CLI
@@ -193,8 +194,8 @@ Stop only for:
 2. the owner's AC approval;
 3. a finding that needs the owner's choice (a step returns it as
    `blocked` with its question);
-4. verify still failing after 3 rounds (`verify_rounds` from
-   `specone state get <ID> --json`; the CLI counts them), and the other
+4. verify still failing after 3 rounds (`verify_rounds` from the brief
+   `specone context` call above), and the other
    retry limits a step returns as `stopped`: 3 red attempts, 3 green
    failures;
 5. anything that would install a package, push or touch secrets.

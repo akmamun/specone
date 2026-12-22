@@ -17,7 +17,8 @@ Work in one go: pause only to ask the user a question. Put the question
 last, ending with `Suggested: <answer>`, and wait.
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
-form); in this tool always write it as `specone-<name>`.
+form), `/specone-<name>` or the skill `specone-<name>`; in this tool
+always write it as `specone-<name>`.
 Codex chat (including Next): `$specone-<name>`. Never prefix CLI commands.
 
 ## Find the CLI
@@ -118,7 +119,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      report "no code change found for the ACs" as a mismatch (below).
    - Start a fresh read-only `specone:reviewer-spec-compliance` agent in sync
      mode. Give it only the
-     spec path, the ACs (`spec.acs` in `specone context <ID> --json`) and the
+     spec path, the ACs (`spec.acs` from step 1's `specone context <ID> --json`) and the
      `diff_file`. It returns `mismatches`, each on its own line:
      - behavior in the diff that no AC describes, as
        `<file>:<line>: <what it does>`;
