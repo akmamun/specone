@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "CLI-INIT",
+  "state": "spec_review",
+  "lane": "full",
+  "approval": null,
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-22T05:48:41Z",
+      "by": "specone",
+      "note": "fix: Django app folders detected as separate apps",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

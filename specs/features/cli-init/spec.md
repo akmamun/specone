@@ -75,6 +75,13 @@ Files that already exist are left alone.
 - **When** `specone init --json` runs
 - **Then** those values become `spec_review` and `spec_finding`, the rewritten files are listed in `migrated` (with `--dry-run` listed but not written), free text such as notes is left as it is, and a second run migrates nothing
 
+### CLI-INIT-AC08: A package folder inside a Python app is part of that app
+
+- **Given** a folder that is an app only by the stdlib package rule of AC01 (no manifest of its own) and that sits inside a folder that is a Python app by a manifest (`pyproject.toml`, `setup.py`, `Pipfile` or `requirements*.txt`), such as a Django app folder `orders/` with `orders/migrations/__init__.py` and `orders/tests/` under a root with `requirements.txt`
+- **When** apps are detected (`specone init`, `specone stack detect`, `specone next`, `specone validate`)
+- **Then** that folder is not an app of its own: it is part of the Python app that holds it, so it is never listed, never written to `[[apps]]` and never named as a new app folder
+- **And** a folder with its own manifest stays its own app, and a stdlib package folder that no Python app holds stays an app as in AC01
+
 ## Constraints and non-goals
 
 - Clarifications (2026-12-01, from building the D0022 fixtures):
@@ -125,3 +132,4 @@ Files that already exist are left alone.
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
 - 2026-12-15: Amended by INIT-NUDGE (INIT-NUDGE-AC01): CLI-INIT-AC03 ("Never overwrite"): the marked rule block (`<!-- specone:rule -->` to `<!-- /specone:rule -->`) in `CLAUDE.md` or `.claude/CLAUDE.md` is one more thing init may write in an existing file; `[init] rule = false` turns it off (INIT-NUDGE-AC03). No AC text changed.
 - 2026-12-20: Constraints (`.specone/.gitignore`) amended by FIX-DEPS-INIT-AC07: it also ignores `reports/` (owner approval of FIX-DEPS-INIT, D0034).
+- 2026-12-22: fix: AC08 added: a Django app folder (package with tests) inside a Python app with a manifest was detected as an app of its own (34 apps in one Django project); owner chose the fix for v0.31.
