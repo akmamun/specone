@@ -29,12 +29,16 @@ from tests.test_scheduled_audit import (
     PIP_LINE,
     PROJECT,
     SHA_RE,
+    auto_mode_checks,
+    before_section,
     blocks,
     child_keys,
     commands,
     run_scripts,
     step_items,
 )
+from tests.test_scheduled_audit import QUESTION as WEEKLY_QUESTION
+from tests.test_scheduled_audit import SKILLS as INIT_SKILLS
 
 REPO = Path(__file__).resolve().parents[3]
 SKILLS = REPO / "plugin" / "skills"
@@ -475,6 +479,23 @@ class PrCheckInitTests(init_tests.InitTestCase):
         self.assertIn("specone init --pr-check", text)
         self.assertIn("specone init --no-pr-check", text)
         self.assertRegex(text, r"\[ci\]\s*`?\s*`?pr_check")
+
+    def test_FLOW_SHIP_AC03_auto_setup_asks_no_pr_check_question(self) -> None:
+        # FLOW-SHIP-AC03 (amended 2026-12-22 with SCHEDULED-AUDIT-AC04): the
+        # automatic first-run setup asks no CI question and names the init skill.
+        for path in INIT_SKILLS:
+            with self.subTest(skill=str(path.relative_to(REPO))):
+                auto_mode_checks(self, path)
+
+    def test_FLOW_SHIP_AC03_direct_run_asks_both_in_one_batch(self) -> None:
+        # FLOW-SHIP-AC03 (amended 2026-12-22): a direct init run asks the PR check
+        # question in the same batch as the weekly check question.
+        for path in INIT_SKILLS:
+            with self.subTest(skill=str(path.relative_to(REPO))):
+                direct = before_section(path.read_text(encoding="utf-8"), "Auto mode")
+                self.assertIn(CHECK_QUESTION, direct)
+                self.assertIn(WEEKLY_QUESTION, direct)
+                self.assertRegex(direct, r"(?i)same batch")
 
 
 class PrCheckSafetyTests(init_tests.InitTestCase):

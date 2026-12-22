@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import re
 import tomllib
+import unittest
 import urllib.parse
 from collections.abc import Callable
 from pathlib import Path
@@ -45,6 +46,62 @@ QUESTION = "Add a weekly dependency check in GitHub Actions? Suggested: yes"
 CUT_RE = re.compile(r"\.\.\. and (\d+) more; run specone audit locally")
 SHA_RE = re.compile(r"@[0-9a-f]{40}$")
 PROJECT = {"pyproject.toml": '[project]\nname = "demo"\n'}
+
+
+def init_skill_name(path: Path) -> str:
+    """How the user calls the init skill: `/specone:init` or the portable `specone-init`."""
+    return "specone-init" if "templates" in path.parts else "/specone:init"
+
+
+def section(text: str, heading: str) -> str:
+    """The whitespace-flattened body of a `## <heading>` section, up to the next `## `."""
+    lines = text.splitlines()
+    start = next((i for i, ln in enumerate(lines) if ln.strip() == f"## {heading}"), None)
+    if start is None:
+        return ""
+    body: list[str] = []
+    for line in lines[start + 1 :]:
+        if line.startswith("## "):
+            break
+        body.append(line)
+    return flat("\n".join(body))
+
+
+def before_section(text: str, heading: str) -> str:
+    """The whitespace-flattened text before the `## <heading>` section (the direct run)."""
+    lines = text.splitlines()
+    end = next((i for i, ln in enumerate(lines) if ln.strip() == f"## {heading}"), len(lines))
+    return flat("\n".join(lines[:end]))
+
+
+CI_WORDS = r"(CI|GitHub Actions|weekly|pull request check|dependency check)"
+NOT_ASKED_RE = re.compile(
+    r"(\b(no|not|never|nothing|skip|skips|without)\b[^.]*"
+    + CI_WORDS
+    + r")|("
+    + CI_WORDS
+    + r"[^.]*\b(not asked|never asked|is skipped|are skipped|skip)\b)",
+    re.IGNORECASE,
+)
+
+
+def auto_mode_checks(test: unittest.TestCase, path: Path) -> None:
+    """Shared checks: the `auto` route asks no CI question and names init for it."""
+    raw = path.read_text(encoding="utf-8")
+    auto = section(raw, "Auto mode")
+    test.assertTrue(auto, "the init skill has no `## Auto mode` section")
+    test.assertNotRegex(
+        auto,
+        re.compile(r"GitHub Actions questions may join", re.IGNORECASE),
+        "auto mode still lets the GitHub Actions questions join its one question",
+    )
+    test.assertRegex(auto, NOT_ASKED_RE, "auto mode does not say the CI questions are not asked")
+    name = init_skill_name(path)
+    sentences = [s for s in re.split(r"(?<=[.:;])\s", auto) if name in s]
+    test.assertTrue(
+        any(re.search(CI_WORDS + r"|\bchecks?\b", s, re.IGNORECASE) for s in sentences),
+        f"auto mode does not end with a line naming {name} for the CI checks",
+    )
 
 
 def flat(text: str) -> str:
@@ -518,3 +575,21 @@ class SetupOfferTests(init_tests.InitTestCase):
                 self.assertIn("--audit-schedule", text)
                 self.assertRegex(text, r"60[ -]days?")
                 self.assertIn("paus", text.lower())
+
+    def test_SCHEDULED_AUDIT_AC04_auto_setup_asks_no_ci_question(self) -> None:
+        # SCHEDULED-AUDIT-AC04 (amended 2026-12-22): the automatic first-run setup
+        # (init with `auto` from spec or fix) asks nothing about CI and ends with
+        # one line naming the init skill for the CI checks.
+        for path in SKILLS:
+            with self.subTest(skill=str(path.relative_to(REPO))):
+                auto_mode_checks(self, path)
+
+    def test_SCHEDULED_AUDIT_AC04_direct_run_still_asks(self) -> None:
+        # SCHEDULED-AUDIT-AC04 (amended 2026-12-22): a direct init run still asks
+        # the weekly check question, with the pull request check in one batch.
+        for path in SKILLS:
+            with self.subTest(skill=str(path.relative_to(REPO))):
+                direct = before_section(path.read_text(encoding="utf-8"), "Auto mode")
+                self.assertIn(QUESTION, direct)
+                self.assertIn("specone init --audit-schedule", direct)
+                self.assertRegex(direct, re.compile(r"same batch", re.IGNORECASE))
