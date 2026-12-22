@@ -120,22 +120,11 @@ changed criteria require fresh approval.
      `specone new <ID> --title - --app <app> --json` (stdin: <title>) (leave out
      `--app` only when no app is configured) and set `code` in its front
      matter to the involved files. If the ID is taken, pick another.
-2. **Reopen.** Run `specone state get <ID> --json` and move the spec by its
-   state before you edit `spec.md`. The first move of a fix always has a
-   note that starts with `fix:`, which keeps the change type for the done
-   step:
-   - `done`: `specone state set <ID> draft --by specone --note - --json` (stdin: fix: <bug>).
-   - `approved`, `planned`, `implementing`, `reviewing`, `verifying`:
-     `specone state set <ID> spec_review --by specone --note - --json` (stdin: fix: <bug>).
-     The CLI clears the approval but keeps `previous_ac_hashes`.
-   - `blocked`: show `state.question` from `specone context <ID> --json` and
-     ask it. Then run
-     `specone state set <ID> spec_review --by specone --note - --json` (stdin: fix: <bug>; answer: <the user's answer, word for word>).
-     Never leave `blocked` without `--note`.
-   - `draft`, `spec_review`: no move.
-   - The CLI refuses: show each `refusals[].message`, change nothing, and
-     go to Finish.
-
+2. **Reopen.** Run `specone state get <ID> --json`. Only a `blocked` spec
+   moves before the edit: show `state.question` from
+   `specone context <ID> --json` and ask it. Then run
+   `specone state set <ID> spec_review --by specone --note - --json` (stdin: fix: <bug>; answer: <the user's answer, word for word>).
+   Never leave `blocked` without `--note`. `draft`, `spec_review`: no move.
    `<bug>` is the bug in a few words.
 3. **Write the AC.** Add a new AC with the next free number, or correct
    the AC that describes the behavior, in plain Given/When/Then. Change no
@@ -143,8 +132,12 @@ changed criteria require fresh approval.
    `<ID>-AC01` in place of the template AC, and replace the template
    Requirements line and Purpose with one sentence each about the bug. Run `specone validate <ID> --json` and fix format errors, at
    most 3 rounds; then show the errors and stop before approval (Finish).
-   After a `done` reopen, `approval_stale` is expected: never edit the spec
-   to make it go away.
+   Before the amend, `approval_stale` is expected: never edit the spec to
+   make it go away. A spec in `approved` to `verifying`, or `done`: then run
+   `specone amend <ID> --note - --json` (stdin: fix: <bug>). It adds the
+   History line and moves the spec back for approval (`done` through
+   `draft`). Never show `specone amend` to the user. If it fails, show its
+   `error`, change nothing more, and go to Finish.
 4. **Lane, before approval.** Estimate how many files the fix changes
    (tests included) and run
    `specone lane <ID> quick --estimated-files <n> --json` now. Name the four D0017 `[quick]` limits with their values from
