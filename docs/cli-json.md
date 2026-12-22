@@ -594,7 +594,7 @@ A refused move lists each reason as `{"code", "message", "forceable"}`.
 `--force` (with a non-empty `--note`) passes only when every refusal is
 forceable. Codes: `not_allowed` (the transition table), `use_approve`,
 `approval_stale`, `not_in_spec_review`, `validation_errors`, `open_questions`
-(CLI-APPROVE), `no_spec_waiting` and `several_waiting` (APPROVE-NO-ID, `specone approve` without an ID), `unknown_spec` (CLI-APPROVE-AC06, one of several IDs names no spec), `open_blockers`, `review_missing`, `open_majors` and
+(CLI-APPROVE), `no_spec_waiting` and `several_waiting` (APPROVE-NO-ID, `specone approve` without an ID), `unknown_spec`, `state_unreadable` and `approve_failed` (CLI-APPROVE-AC06, one of several IDs names no spec, has a broken state file, or fails another check), `open_blockers`, `review_missing`, `open_majors` and
 `task_review_missing`, `knowledge_missing` and
 `plan_unchecked`, `plan_missing`, `red_green_missing`,
 `done_validate`, `done_test_missing`, `done_verify_missing`,

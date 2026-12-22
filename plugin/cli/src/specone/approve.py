@@ -741,10 +741,16 @@ def _run_many(args: argparse.Namespace, project: Project, ids: list[str]) -> Res
         )
     results: list[Result] = []
     for ref in ids:
+        kind = "unknown_spec"  # a missing spec; any later error has its own code
         try:
-            spec, _state, refused = _prechecked(project, ref)
+            spec = find_spec(project, ref)
+            kind = "state_unreadable"
+            state = load_state(project, cast(str, spec.id))
+            kind = "approve_failed"
+            refusals = _refusals(project, spec, state)
+            refused = _result(cast(str, spec.id), refusals, state) if refusals else None
         except SpeconeError as error:
-            refusal = Refusal("unknown_spec", str(error), False)
+            refusal = Refusal(kind, str(error), False)
             data = {"id": ref, "approved": False, "refusals": [refusal.to_dict()]}
             results.append(Result(SCHEMA, {**data, "approval": None, "state": None}, 1, ""))
             continue

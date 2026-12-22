@@ -19,6 +19,7 @@ from tests.flow_support import (
     read_state,
     spec_md,
     spec_rel,
+    state_file,
     write_state,
 )
 from tests.support import make_project, run_cli
@@ -107,6 +108,21 @@ class ApproveManyAC06Test(ApproveManyCase):
         self.assertEqual([r.get("approved") for r in results], [True, False, True], payload)
         states = self.states(root)
         self.assertEqual((states["ALPHA"], states["GAMMA"]), ("approved", "approved"))
+
+    def test_CLI_APPROVE_AC06_refusal_codes_name_the_cause(self) -> None:
+        # CLI-APPROVE-AC06: `unknown_spec` only for a missing spec; a broken state
+        # file gets `state_unreadable`; the other IDs are still approved.
+        root = self.project()
+        state_file(root, "BETA").write_text("{not json", encoding="utf-8")
+        code, payload = json_out(
+            ["approve", "ALPHA", "BETA", "NOPE", "--by", "anna", "--root", str(root)]
+        )
+        self.assertEqual(code, 1, payload)
+        results: Any = payload["results"]
+        codes = {r["id"]: [x["code"] for x in r["refusals"]] for r in results}
+        self.assertEqual(codes["ALPHA"], [], payload)
+        self.assertEqual(codes["BETA"], ["state_unreadable"], payload)
+        self.assertEqual(codes["NOPE"], ["unknown_spec"], payload)
 
     def test_CLI_APPROVE_AC06_json_results_in_order(self) -> None:
         # CLI-APPROVE-AC06: `--json` prints one object with `results`, the single-ID
