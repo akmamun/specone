@@ -916,8 +916,9 @@ class NeverOverwriteTests(InitTestCase):
             steps = out[out.index("next:") :]
             self.assertIn(f"git add .specone {exclude} AGENTS.md .agents/skills/specone-*", steps)
             self.assertNotIn(".claude", steps)
-            self.assertIn("skill specone-init in codex, cursor", steps)
-            self.assertIn("skill specone-spec", steps)
+            # COMMAND-CONSISTENCY-AC02: one skill form per tool (`$specone-<name>` in Codex).
+            self.assertIn("$specone-init in Codex; the skill specone-init in cursor", steps)
+            self.assertIn("the skill specone-spec", steps)
             self.assertNotIn("/specone:", steps)
             (root / ".gitmodules").write_text("", encoding="utf-8")
             code, out, _err = run_cli(["--root", str(root), "init", "--tools", "claude"])

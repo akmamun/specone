@@ -164,7 +164,7 @@ class CliMessagesAC03Test(ApproveCase):
 class UpgradeReasonAC03Test(ApproveCase):
     """COMMAND-CONSISTENCY-AC03: the upgrade reason names the init skill first."""
 
-    def project(self, spec_text: str | None = None, *, tests: str | None = None) -> Path:
+    def project(self) -> Path:
         tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         return make_project(
             tmp,

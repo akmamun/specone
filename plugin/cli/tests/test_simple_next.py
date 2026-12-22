@@ -14,7 +14,17 @@ from tests.test_human_next_step import payload
 
 class SimpleNextTextTest(unittest.TestCase):
     def test_SIMPLE_NEXT_AC01_human_step_prints_you_run(self) -> None:
-        for action in ("approve", "re-approve", "developer review"):
+        # COMMAND-CONSISTENCY-AC03: `re-approve` is human-only only for a done spec,
+        # whose command is the CLI line; an active spec's re-approve runs the spec skill.
+        done = payload("re-approve") | {"command": "specone approve X --by <name>"}
+        self.assertEqual(
+            next_text(done).splitlines(),
+            ["re-approve: the reason", "  you run: specone approve X --by <name>"],
+        )
+        self.assertEqual(
+            next_text(payload("re-approve")).splitlines()[1:], ["  run: /specone:spec X"]
+        )
+        for action in ("approve", "developer review"):
             lines = next_text(payload(action)).splitlines()
             self.assertEqual(
                 lines,

@@ -1341,11 +1341,15 @@ def _next_lines(apps: Sequence[AppStack], plan: InitPlan, root: Path) -> list[st
     cli = LAUNCHER_PATH
     placed = sorted({i.tool for i in plan.tools if i.method != "conflict"})
     others = [t for t in placed if t != "claude"]
+    # COMMAND-CONSISTENCY-AC02: one skill form per tool.
     hints: list[str] = []
     if "claude" in placed:
         hints.append("/{skill} in Claude Code")
-    if others:
-        hints.append(f"skill {{skill}} in {', '.join(others)}")
+    if "codex" in placed:
+        hints.append("${skill} in Codex")
+    rest = [t for t in others if t != "codex"]
+    if rest:
+        hints.append(f"the skill {{skill}} in {', '.join(rest)}")
     hint = "; ".join(hints) if hints else "/specone:{plugin} with the Claude Code plugin"
     # Only the specone skills: the tool folders may hold the user's own skills.
     folders = sorted(
