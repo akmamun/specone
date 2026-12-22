@@ -246,5 +246,17 @@ class HowAC04Test(unittest.TestCase):
         )
 
 
+    def test_UPDATE_NOTICE_AC04_checkout_at_root_is_not_a_submodule(self) -> None:
+        # Running from a specone checkout at the project root (no .gitmodules
+        # entry, no submodule folder): no made-up submodule path.
+        root = Path("/work/specone")
+        where = root / "plugin" / "cli" / "src" / "specone"
+        env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE_")}
+        with mock.patch.dict(os.environ, env, clear=True):
+            text = update.notice_text("99.0.0", "0.31.0", where, root)
+        self.assertNotIn("git submodule", text)
+        self.assertIn('`uv tool install --force "git+https://github.com/visieai/specone.git', text)
+
+
 if __name__ == "__main__":
     unittest.main()
