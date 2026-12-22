@@ -107,7 +107,9 @@ git commit -m "chore: add specone"
 **Update:** `git submodule update --remote tools/specone`, check with
 `tools/specone/specone --version`, then
 `git add tools/specone && git commit -m "chore: update specone"`.
-Teammates run `git submodule update --init` after they pull.
+Teammates run `git submodule update --init` after they pull. Then run
+`.specone/bin/specone init` once in the project, through the project
+launcher, to update the skills and files init writes.
 
 **specone in a local folder (no URL):** git blocks the `file` transport,
 so allow it for that command:
@@ -233,7 +235,9 @@ in public repositories and uses Actions minutes in private ones. GitHub
 pauses scheduled workflows in a public repository after 60 days without
 activity; re-enable it on the repository's Actions tab. To update the
 workflow after upgrading specone, delete the file and run
-`specone init --audit-schedule` again.
+`specone init --audit-schedule` again. A Go project with private modules
+must add `GOPRIVATE: <patterns>` to the `env` of the workflow's "Check
+dependencies" step; else the private module paths are sent to OSV.
 
 ## Spec Kit and Superpowers
 
@@ -296,8 +300,16 @@ rule there is the instruction in each skill.
 
 ## Network use
 
-Two commands use the network. `specone audit` sends package names and
+Three commands use the network. `specone audit` sends package names and
 versions to OSV (osv.dev) and nothing else; git URLs and local paths are
-never sent. For Go the name is the module path, also for a private module.
-`specone approve --pr` reads the spec pull request and its reviews from
-GitHub through `gh`, with your `gh` login.
+never sent. For Go the name is the module path, unless it matches
+`GOPRIVATE`. `specone approve --pr` reads the spec pull request and its
+reviews from GitHub through `gh`, with your `gh` login. `specone next` asks
+GitHub's releases API
+(`https://api.github.com/repos/visieai/specone/releases/latest`) for the
+latest release at most once a day; it sends no project data (only the
+header `User-Agent: specone/<version>`) and shows nothing when the request
+fails. Turn it off with `SPECONE_NO_UPDATE_CHECK=1` or
+`[updates] check = false` in `.specone/config.toml`; it is off in CI. The
+[weekly dependency check](#weekly-dependency-check) runs `specone audit`
+in GitHub Actions.

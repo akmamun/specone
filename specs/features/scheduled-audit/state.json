@@ -1,28 +1,9 @@
 {
   "schema_version": 1,
   "id": "SCHEDULED-AUDIT",
-  "state": "implementing",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-22T05:32:26Z",
-    "hash": "ab77e5ce0bf29de64865e678acbd5dee70be34a3eb09dce541f6c2ba4893abd8",
-    "ac_hashes": {
-      "SCHEDULED-AUDIT-AC01": "c25b7e2cc9911775b1fdf375086a4953f84b497b5cd745160c821adfcf5c6e18",
-      "SCHEDULED-AUDIT-AC02": "453edf27796dfd414034e4abe9556233f916982d8e193d1fd148b6a0dd504e2c",
-      "SCHEDULED-AUDIT-AC03": "8386cf38fa96ace938f33d0b2985bdc8043fd7931b727e226c75f0bdd9589169",
-      "SCHEDULED-AUDIT-AC04": "ed45a260ce3bc7772d833d0649b2bf47338096217687dc7bd48b06e0d1a9beb5"
-    },
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -39,6 +20,22 @@
       "duration_s": 198.183,
       "started_at": "2026-12-22T05:36:14Z",
       "output_tail": ": 0,\n    \"stdout\": \"ALPHA: verifying (full)\\n  specs/features/alpha/spec.md  97 tokens\\n  specs/features/alpha/design.md  58 tokens\\nestimated tokens: 155 of 40000\\n\",\n    \"stderr\": \"\"\n   }\n  }\n : step 3: output changed\n\n======================================================================\nFAIL: test_FAST_STATUS_AC02_state_change_in_same_process_matches_golden (tests.test_fast_status.GoldenOutputAC02Test.test_FAST_STATUS_AC02_state_change_in_same_process_matches_golden) (step=8, argv=['context', 'ALPHA'])\nFAST-STATUS-AC02: reads, `state set`, reads again, in one process, in order.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fast_status.py\", line 528, in test_FAST_STATUS_AC02_state_change_in_same_process_matches_golden\n    self.assert_same(got, want, f\"step {index}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_fast_status.py\", line 460, in assert_same\n    self.assertEqual(ordered(actual), ordered(expected), f\"{label}: output changed\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '{\\n [762 chars] null,\\n    \"change_type\": \"feature\",\\n    \"fo[1423 chars]}\\n}' != '{\\n [762 chars] null\\n   },\\n   \"allowed_next\": [],\\n   \"trac[1367 chars]}\\n}'\n  {\n   \"phase\": \"after\",\n   \"argv\": [\n    \"context\",\n    \"ALPHA\"\n   ],\n   \"json\": {\n    \"exit\": 0,\n    \"stdout\": {\n     \"schema\": \"specone.context/1\",\n     \"ok\": true,\n     \"id\": \"ALPHA\",\n     \"role\": null,\n     \"spec\": {\n      \"file\": \"specs/features/alpha/spec.md\",\n      \"frontmatter\": {\n       \"id\": \"ALPHA\",\n       \"title\": \"A test spec\",\n       \"status\": \"draft\",\n       \"owner\": \"tester\"\n      },\n      \"acs\": [\n       {\n        \"id\": \"ALPHA-AC01\",\n        \"title\": \"Thing 1\",\n        \"line\": 16\n       },\n       {\n        \"id\": \"ALPHA-AC02\",\n        \"title\": \"Thing 2\",\n        \"line\": 22\n       }\n      ],\n      \"open_questions\": []\n     },\n     \"state\": {\n      \"state\": \"cancelled\",\n      \"lane\": \"full\",\n      \"approval\": null,\n      \"blocked_from\": null,\n      \"question\": null,\n-     \"last_run\": null,\n?                     -\n+     \"last_run\": null\n-     \"change_type\": \"feature\",\n-     \"forced_moves\": []\n     },\n     \"allowed_next\": [],\n     \"trace\": [\n      {\n       \"id\": \"ALPHA-AC01\",\n       \"title\": \"Thing 1\",\n       \"tests\": [\n        {\n         \"file\": \"tests/test_alpha.py\",\n         \"line\": 1\n        }\n       ]\n      },\n      {\n       \"id\": \"ALPHA-AC02\",\n       \"title\": \"Thing 2\",\n       \"tests\": []\n      }\n     ],\n     \"app\": null,\n     \"knowledge\": [],\n     \"design\": {\n      \"file\": \"specs/features/alpha/design.md\",\n      \"tasks_done\": 0,\n      \"tasks_total\": 1,\n      \"tasks\": [\n       {\n        \"id\": \"1.1\",\n        \"text\": \"Write tests (covers: ALPHA-AC01)\",\n        \"done\": false,\n        \"line\": 17,\n        \"covers\": [\n         \"ALPHA-AC01\"\n        ]\n       }\n      ],\n      \"missing_acs\": [\n       \"ALPHA-AC02\"\n      ],\n      \"files\": [\n       {\n        \"path\": \"src/app.py\",\n        \"acs\": [\n         \"ALPHA-AC01\"\n        ]\n       }\n      ]\n     },\n     \"task\": null,\n     \"patterns\": [],\n     \"handoff\": null,\n     \"files\": [\n      {\n       \"path\": \"specs/features/alpha/spec.md\",\n       \"tokens\": 97\n      },\n      {\n       \"path\": \"specs/features/alpha/design.md\",\n       \"tokens\": 58\n      }\n     ],\n     \"estimated_tokens\": 155,\n     \"max_context_tokens\": 40000,\n     \"over_budget\": false,\n     \"warnings\": []\n    },\n    \"stderr\": \"\"\n   },\n   \"text\": {\n    \"exit\": 0,\n    \"stdout\": \"ALPHA: cancelled (full)\\n  specs/features/alpha/spec.md  97 tokens\\n  specs/features/alpha/design.md  58 tokens\\nestimated tokens: 155 of 40000\\n\",\n    \"stderr\": \"\"\n   }\n  }\n : step 8: output changed\n\n----------------------------------------------------------------------\nRan 19 tests in 10.085s\n\nFAILED (failures=5)\nFAILED: 2 of 143 modules failed (143 modules, 4034 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "13dfaf147ba04312cbb061eb06d09a23b9a3c584",
+      "dirty": false,
+      "duration_s": 185.526,
+      "started_at": "2026-12-22T05:45:58Z",
+      "output_tail": ": 0,\n    \"stdout\": \"ALPHA: verifying (full)\\n  specs/features/alpha/spec.md  97 tokens\\n  specs/features/alpha/design.md  58 tokens\\nestimated tokens: 155 of 40000\\n\",\n    \"stderr\": \"\"\n   }\n  }\n : step 3: output changed\n\n======================================================================\nFAIL: test_FAST_STATUS_AC02_state_change_in_same_process_matches_golden (tests.test_fast_status.GoldenOutputAC02Test.test_FAST_STATUS_AC02_state_change_in_same_process_matches_golden) (step=8, argv=['context', 'ALPHA'])\nFAST-STATUS-AC02: reads, `state set`, reads again, in one process, in order.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fast_status.py\", line 528, in test_FAST_STATUS_AC02_state_change_in_same_process_matches_golden\n    self.assert_same(got, want, f\"step {index}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_fast_status.py\", line 460, in assert_same\n    self.assertEqual(ordered(actual), ordered(expected), f\"{label}: output changed\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '{\\n [762 chars] null,\\n    \"change_type\": \"feature\",\\n    \"fo[1423 chars]}\\n}' != '{\\n [762 chars] null\\n   },\\n   \"allowed_next\": [],\\n   \"trac[1367 chars]}\\n}'\n  {\n   \"phase\": \"after\",\n   \"argv\": [\n    \"context\",\n    \"ALPHA\"\n   ],\n   \"json\": {\n    \"exit\": 0,\n    \"stdout\": {\n     \"schema\": \"specone.context/1\",\n     \"ok\": true,\n     \"id\": \"ALPHA\",\n     \"role\": null,\n     \"spec\": {\n      \"file\": \"specs/features/alpha/spec.md\",\n      \"frontmatter\": {\n       \"id\": \"ALPHA\",\n       \"title\": \"A test spec\",\n       \"status\": \"draft\",\n       \"owner\": \"tester\"\n      },\n      \"acs\": [\n       {\n        \"id\": \"ALPHA-AC01\",\n        \"title\": \"Thing 1\",\n        \"line\": 16\n       },\n       {\n        \"id\": \"ALPHA-AC02\",\n        \"title\": \"Thing 2\",\n        \"line\": 22\n       }\n      ],\n      \"open_questions\": []\n     },\n     \"state\": {\n      \"state\": \"cancelled\",\n      \"lane\": \"full\",\n      \"approval\": null,\n      \"blocked_from\": null,\n      \"question\": null,\n-     \"last_run\": null,\n?                     -\n+     \"last_run\": null\n-     \"change_type\": \"feature\",\n-     \"forced_moves\": []\n     },\n     \"allowed_next\": [],\n     \"trace\": [\n      {\n       \"id\": \"ALPHA-AC01\",\n       \"title\": \"Thing 1\",\n       \"tests\": [\n        {\n         \"file\": \"tests/test_alpha.py\",\n         \"line\": 1\n        }\n       ]\n      },\n      {\n       \"id\": \"ALPHA-AC02\",\n       \"title\": \"Thing 2\",\n       \"tests\": []\n      }\n     ],\n     \"app\": null,\n     \"knowledge\": [],\n     \"design\": {\n      \"file\": \"specs/features/alpha/design.md\",\n      \"tasks_done\": 0,\n      \"tasks_total\": 1,\n      \"tasks\": [\n       {\n        \"id\": \"1.1\",\n        \"text\": \"Write tests (covers: ALPHA-AC01)\",\n        \"done\": false,\n        \"line\": 17,\n        \"covers\": [\n         \"ALPHA-AC01\"\n        ]\n       }\n      ],\n      \"missing_acs\": [\n       \"ALPHA-AC02\"\n      ],\n      \"files\": [\n       {\n        \"path\": \"src/app.py\",\n        \"acs\": [\n         \"ALPHA-AC01\"\n        ]\n       }\n      ]\n     },\n     \"task\": null,\n     \"patterns\": [],\n     \"handoff\": null,\n     \"files\": [\n      {\n       \"path\": \"specs/features/alpha/spec.md\",\n       \"tokens\": 97\n      },\n      {\n       \"path\": \"specs/features/alpha/design.md\",\n       \"tokens\": 58\n      }\n     ],\n     \"estimated_tokens\": 155,\n     \"max_context_tokens\": 40000,\n     \"over_budget\": false,\n     \"warnings\": []\n    },\n    \"stderr\": \"\"\n   },\n   \"text\": {\n    \"exit\": 0,\n    \"stdout\": \"ALPHA: cancelled (full)\\n  specs/features/alpha/spec.md  97 tokens\\n  specs/features/alpha/design.md  58 tokens\\nestimated tokens: 155 of 40000\\n\",\n    \"stderr\": \"\"\n   }\n  }\n : step 8: output changed\n\n----------------------------------------------------------------------\nRan 19 tests in 10.886s\n\nFAILED (failures=5)\nFAILED: 1 of 143 modules failed (143 modules, 4034 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 5,
       "collection_error": false
     }
@@ -88,6 +85,21 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "spec_review",
+      "at": "2026-12-22T06:03:39Z",
+      "by": "specone",
+      "note": "AC amended in the final check",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "previous_ac_hashes": {
+    "SCHEDULED-AUDIT-AC01": "c25b7e2cc9911775b1fdf375086a4953f84b497b5cd745160c821adfcf5c6e18",
+    "SCHEDULED-AUDIT-AC02": "453edf27796dfd414034e4abe9556233f916982d8e193d1fd148b6a0dd504e2c",
+    "SCHEDULED-AUDIT-AC03": "8386cf38fa96ace938f33d0b2985bdc8043fd7931b727e226c75f0bdd9589169",
+    "SCHEDULED-AUDIT-AC04": "ed45a260ce3bc7772d833d0649b2bf47338096217687dc7bd48b06e0d1a9beb5"
+  }
 }

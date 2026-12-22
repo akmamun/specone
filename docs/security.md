@@ -17,9 +17,14 @@ it on every pull request in CI.
   When the `go` tool is installed, the audit runs `go mod graph` offline
   to name the direct modules that pull in each `// indirect` one.
 - Each version is checked against OSV (osv.dev), a free public database
-  of known vulnerabilities. specone uses the network in two places:
-  `specone audit` (OSV) and `specone approve --pr`, which reads the pull
-  request from GitHub through `gh`.
+  of known vulnerabilities. specone uses the network in three places:
+  `specone audit` (OSV), `specone approve --pr`, which reads the pull
+  request from GitHub through `gh`, and `specone next`, which asks
+  GitHub's releases API for the latest release at most once a day (no
+  project data; off with `SPECONE_NO_UPDATE_CHECK=1`, in CI, or with
+  `[updates] check = false`). The weekly audit workflow
+  ([Install details](install.md#weekly-dependency-check)) runs
+  `specone audit` in GitHub Actions.
 - The package names and versions sent to OSV are those from the public
   registries only. A package your lockfile resolves from any other host (a
   private registry, such as a company's own npm registry or Python index)
@@ -55,12 +60,12 @@ fields are in [CLI JSON output](cli-json.md#speconeaudit1).
 
 ## Run it on every pull request
 
-Add this file as `.github/workflows/specone-audit.yml`. Replace `<tag>`
+Add this file as `.github/workflows/specone-audit-pr.yml`. Replace `<tag>`
 with a specone release tag, for example the one in
 [Install details](install.md).
 
 ```yaml
-name: specone-audit
+name: specone-audit-pr
 on:
   pull_request:
 permissions:

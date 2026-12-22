@@ -11,6 +11,26 @@ The detailed log of how 0.1.0 was built is in
 
 ## [0.31.0] - 2026-12-22
 
+### Added
+
+- `/specone:approve`, `/specone:waive` and `/specone:accept`: the owner's
+  steps are slash commands that only a person can start (the model cannot
+  run them). They run the new `specone owner approve|waive|accept`, which
+  reads the owner's words on stdin. `specone next --json` has
+  `owner_command`, the slash command for an owner step (OWNER-COMMANDS).
+- `specone next` tells you when a newer specone release is out: one line
+  with the new version and the update command for your install, and the
+  `update` field in `--json`. It asks GitHub at most once a day, sends no
+  project data and shows nothing when offline. Turn it off with
+  `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false`; it is off in CI
+  (UPDATE-NOTICE).
+- A weekly dependency check in GitHub Actions: `specone init
+  --audit-schedule` writes `.github/workflows/specone-audit.yml`, which runs
+  `specone audit` every Monday and keeps one open issue that lists the
+  advisories (closed when there are none). `--no-audit-schedule` saves a no
+  as `[audit] schedule = false`. `specone audit --issue` prints the issue
+  text as Markdown (SCHEDULED-AUDIT).
+
 ### Changed
 
 - `specone next` prints the reason and one command line: `you run:` for your
@@ -25,6 +45,29 @@ The detailed log of how 0.1.0 was built is in
   (HUMAN-NEXT-STEP-AC04).
 - CI: in the merge queue the `os-tests (macos-latest)` check runs on Linux,
   so a queued pull request never waits for a macOS runner (CI-QUEUE-MACOS).
+- `/specone:security` fixes each picked code finding that a test can show
+  through the fix flow (its own AC, your approval, red, fix, green, review,
+  verify); only untestable fixes and dependency upgrades stay on the
+  `fix/secure-<date>` branch. The report names the AC behind each fix
+  (SECURE-VIA-SPEC).
+- Every command shown to you has one form per tool: `/specone:<name>` in
+  Claude Code, `$specone-<name>` in Codex, the skill `specone-<name>` in
+  other tools, `specone ...` in a terminal. Help ends with one `Next:` line;
+  `specone --help` groups commands into "you use", "you decide" and "used
+  by the skills"; the done step makes one `specone context` call where it
+  made four (COMMAND-CONSISTENCY).
+- CI runs each check once: lint and spec validation run only on Python
+  3.11, `mass` skips docs-only changes, and the clone tests build their
+  fixture once (CI-DEDUP).
+- CI: the Windows test job runs all modules in one queue, biggest first,
+  with 8 workers (CI-WINDOWS-FAST).
+- Skills and agents: consistency and safety fixes.
+
+### Fixed
+
+- `specone init` no longer treats a package folder inside a Python app (such
+  as a Django app folder next to the root `requirements.txt`) as an app of
+  its own (CLI-INIT-AC08).
 
 ## [0.30.0] - 2026-12-21
 
@@ -1254,7 +1297,11 @@ The first release: an early preview.
 - The launchers find Python 3.11 or newer on stock macOS (where `python3`
   is 3.9), and the project launcher works after a uv or pipx install.
 
-[Unreleased]: https://github.com/visieai/specone/compare/v0.27.0...HEAD
+[Unreleased]: https://github.com/visieai/specone/compare/v0.31.0...HEAD
+[0.31.0]: https://github.com/visieai/specone/compare/v0.30.0...v0.31.0
+[0.30.0]: https://github.com/visieai/specone/compare/v0.29.0...v0.30.0
+[0.29.0]: https://github.com/visieai/specone/compare/v0.28.0...v0.29.0
+[0.28.0]: https://github.com/visieai/specone/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/visieai/specone/compare/v0.26.2...v0.27.0
 [0.26.2]: https://github.com/visieai/specone/compare/v0.26.1...v0.26.2
 [0.26.1]: https://github.com/visieai/specone/compare/v0.26.0...v0.26.1

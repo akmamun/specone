@@ -120,7 +120,9 @@ spec's `state.json`, so the evidence stays in the repository.
 - **Upgrading?** Install the new tag
   ([how](docs/install.md#claude-code-plugin)), restart Claude Code, then
   update with `/specone:init`, or `specone init` in a terminal, once in each
-  project. `specone next` tells you when it is needed.
+  project. `specone next` tells you when it is needed, and also when a
+  newer release is out (turn that notice off with
+  `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false`).
 
 Older Claude Code, pipx, a team submodule, Windows, upgrade and uninstall:
 [docs/install.md](docs/install.md). New to spec-driven development? Read

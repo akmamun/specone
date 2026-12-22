@@ -45,7 +45,7 @@ last_reviewed: 2026-12-22
 - **When** it is read
 - **Then** it runs on `schedule` (cron `17 6 * * 1`) and `workflow_dispatch` only, with `concurrency` group `specone-audit` and `cancel-in-progress: false`
 - **And** its `permissions` are `contents: read` and `issues: write` only; every `uses:` is pinned to a full commit SHA; `actions/checkout` has `persist-credentials: false`; it installs specone with `pip install "git+https://github.com/visieai/specone.git@v<version>#subdirectory=plugin/cli"` for the version that wrote it; no `${{ }}` expression is inside a `run:` script; no secret other than the job's `GITHUB_TOKEN` is used
-- **And** a step runs `specone audit --issue --json`; the job fails, and changes no issue, when that command fails; it finds the audit issue only by the label `specone-audit` and the author `github-actions[bot]`; with advisories it creates that issue (label created when missing) or edits its body, always with `--body-file`; with none it closes the open audit issue with a comment
+- **And** a step runs `specone audit --issue --json`; the job fails, and changes no issue, when that command fails; it finds the audit issue only by the label `specone-audit` and the author `github-actions[bot]`; with advisories it creates that issue (label created when missing) or edits its body, always with `--body-file`; with none, and at least one package checked, it closes the open audit issue with a comment that holds the counts line; with nothing checked it changes no issue
 
 ### SCHEDULED-AUDIT-AC03: `specone audit --issue` writes the issue text
 
@@ -74,3 +74,4 @@ last_reviewed: 2026-12-22
 
 - 2026-12-22: Created (owner: dependency check only, optional CI workflow offered by init, in v0.31).
 - 2026-12-22: Spec review applied: label and bot author, concurrency, no persisted token, escaped cells, failure cases, saved no answer, outdated warning.
+- 2026-12-22: AC02 amended (final check): the issue is closed only when something was checked, and the close comment holds the counts.

@@ -57,8 +57,8 @@ Users stay on an old specone because nothing tells them a new release exists. `s
 - **Given** a newer release `<new>`
 - **When** the notice is built
 - **Then** `text` is `specone <new> is out (you have <current>). Update: <how>`, with `<how>` as docs/install.md gives it for the install type:
-  - plugin (the running CLI is inside a `.claude/plugins` folder): `` `claude plugin marketplace remove specone`, then `/plugin install specone --marketplace visieai/specone#dist-v<new>`, restart, then `/specone:init` ``;
-  - project copy (run through `.specone/bin/specone`): `` `git submodule update --remote tools/specone`, then `specone init` (docs/install.md) ``;
+  - plugin (the running CLI is a Claude Code plugin install, found the way `specone init` finds it): `` `claude plugin marketplace remove specone`, then `/plugin install specone --marketplace visieai/specone#dist-v<new>`, restart, then `/specone:init` (added from `#dist`: `claude plugin update specone@specone` instead) ``;
+  - project copy (run through `.specone/bin/specone`): `` `git submodule update --remote <submodule path from .gitmodules>`, then `.specone/bin/specone init` (docs/install.md) ``;
   - else (uv or pipx): `` `uv tool install --force "git+https://github.com/visieai/specone.git@v<new>#subdirectory=plugin/cli"`, then `specone init` (pipx and `@dist`: docs/install.md) ``
 
 ## Constraints and non-goals
@@ -74,3 +74,4 @@ Users stay on an old specone because nothing tells them a new release exists. `s
 ## History
 
 - 2026-12-22: Created (owner: check GitHub once a day, show in next and help, per-install command; in v0.31).
+- 2026-12-22: AC04 amended (final check): plugin found as init finds it, `#dist` installs update with `claude plugin update`, the submodule path comes from .gitmodules and init runs through the launcher.
