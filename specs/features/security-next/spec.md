@@ -60,3 +60,4 @@ A security review or a dependency audit lists problems but does not say how to f
 
 - 2026-12-22: Created (owner: after a security review or audit, say what next and how to fix it with specone).
 - 2026-12-22: AC02 amended (owner): with advisories but no fixed version, the next line still names the security command.
+- 2026-12-22: SECURITY-NEXT-AC01 amended: verify spec sync: the AC now names behavior the code already has (owner, v0.31)

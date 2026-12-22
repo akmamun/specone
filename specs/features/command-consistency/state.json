@@ -1,29 +1,9 @@
 {
   "schema_version": 1,
   "id": "COMMAND-CONSISTENCY",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-22T05:07:35Z",
-    "hash": "c341690233463846b3a8f4e0a8cfd5a9442652c09b784204b4a18d84582e2eb7",
-    "ac_hashes": {
-      "COMMAND-CONSISTENCY-AC01": "4d8aca6362aaf4505e501b678524b9cc444b3d37573d05e0490aac65bf1c1987",
-      "COMMAND-CONSISTENCY-AC02": "8d8e1cec5c02a3ef562eb8b996405f949d7f31197e587711dcccb1a2a443d088",
-      "COMMAND-CONSISTENCY-AC03": "feeec480f71f94d44265c04b9bd2f8d00c6aa9c7ea335d4739b6dff172ef4031",
-      "COMMAND-CONSISTENCY-AC04": "b8078801e26553024e6e9797181423b5cf4d303c7086f90c6d0cfbc46a81cc57",
-      "COMMAND-CONSISTENCY-AC05": "de6ad2b8e707409957a9a7942b726f193076a5a6af2de480dcbdf795b6d216a2"
-    },
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -223,10 +203,19 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-22T08:14:08Z",
+      "by": "specone",
+      "note": "verify spec sync: the AC now names behavior the code already has (owner, v0.31)",
+      "rework": true,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
-    "COMMAND-CONSISTENCY-AC01": "be51a51c61891bd6b843ebccfb932a3ecc98d9463d8d02fc6ae2b5aaf2664e20",
+    "COMMAND-CONSISTENCY-AC01": "4d8aca6362aaf4505e501b678524b9cc444b3d37573d05e0490aac65bf1c1987",
     "COMMAND-CONSISTENCY-AC02": "8d8e1cec5c02a3ef562eb8b996405f949d7f31197e587711dcccb1a2a443d088",
     "COMMAND-CONSISTENCY-AC03": "feeec480f71f94d44265c04b9bd2f8d00c6aa9c7ea335d4739b6dff172ef4031",
     "COMMAND-CONSISTENCY-AC04": "b8078801e26553024e6e9797181423b5cf4d303c7086f90c6d0cfbc46a81cc57",

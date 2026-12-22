@@ -1,28 +1,9 @@
 {
   "schema_version": 1,
   "id": "SKILL-FIX",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-22T07:21:27Z",
-    "hash": "f6e479676d8982558434ce8cc089b4d3da46049d6d984c3eb74afe38286e9e8a",
-    "ac_hashes": {
-      "SKILL-FIX-AC01": "c9222c2c2802e5be214656e3c57202f53aba175cb8e4f7487db4e4eec8af8cbe",
-      "SKILL-FIX-AC02": "779868424ee1539f6c0ecbbe946fc4ff6b7480e55fb008c90548353dd1211867",
-      "SKILL-FIX-AC03": "c815a857d23bbee2f992e92cfd20dfc864f687895897f54f098db45d585d5adb",
-      "SKILL-FIX-AC04": "45bcb1dd0e5818da5ac0c529fda3b246afe52923e3d040a7dccfef1d127cebed"
-    },
-    "test_hash": "01d2037ee1f1c5f74f5f093aa708ca1f9b8287da5b3a7f0ef8574f5af8e5da9a",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "81fbf8885871c68a32e66038d1de38dca2903c3cc7f5afa05d432bad80d09184"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -129,10 +110,25 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-22T08:14:06Z",
+      "by": "specone",
+      "note": "verify spec sync: the AC now names behavior the code already has (owner, v0.31)",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "c23772b8255c6721d38e779400639c98b3cd3e5a",
     "at": "2026-12-22T07:55:08Z"
+  },
+  "previous_ac_hashes": {
+    "SKILL-FIX-AC01": "c9222c2c2802e5be214656e3c57202f53aba175cb8e4f7487db4e4eec8af8cbe",
+    "SKILL-FIX-AC02": "779868424ee1539f6c0ecbbe946fc4ff6b7480e55fb008c90548353dd1211867",
+    "SKILL-FIX-AC03": "c815a857d23bbee2f992e92cfd20dfc864f687895897f54f098db45d585d5adb",
+    "SKILL-FIX-AC04": "45bcb1dd0e5818da5ac0c529fda3b246afe52923e3d040a7dccfef1d127cebed"
   }
 }

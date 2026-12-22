@@ -78,3 +78,4 @@ last_reviewed: 2026-11-30
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
 - 2026-12-07: Changed by HUMAN-ONLY (owner-approved, D0051 item 5): AC02: the owner runs `specone approve`; the skill shows the command and never runs it.
 - 2026-12-22: SKILL-FIX-AC02 amended (owner, v0.31): the skill edits the AC first, then runs `specone amend` (SPEC-AMEND-AC02).
+- 2026-12-22: SKILL-FIX-AC04 amended: verify spec sync: the AC now names behavior the code already has (owner, v0.31)

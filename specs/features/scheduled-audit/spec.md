@@ -76,3 +76,4 @@ last_reviewed: 2026-12-22
 - 2026-12-22: Spec review applied: label and bot author, concurrency, no persisted token, escaped cells, failure cases, saved no answer, outdated warning.
 - 2026-12-22: AC02 amended (final check): the issue is closed only when something was checked, and the close comment holds the counts.
 - 2026-12-22: AC04 amended (final check): the automatic first-run setup asks no CI question and names the init skill for it, so a first feature has fewer questions.
+- 2026-12-22: SCHEDULED-AUDIT-AC01 amended: verify spec sync: the AC now names behavior the code already has (owner, v0.31)

@@ -89,3 +89,4 @@ An audit (2026-12-22) found commands shown to users in several forms for the sam
 - 2026-12-21: Created.
 - 2026-12-22: Spec review; owner chose the spec skill for the no-config error, rewrite by each skill, `specone adopt` kept, CI and test work moved to CI-DEDUP.
 - 2026-12-22: AC01 amended (owner decision): an owner step outside Claude Code ends help with the bare `cli_command`, as in every other skill; re-approval needed.
+- 2026-12-22: COMMAND-CONSISTENCY-AC03 amended: verify spec sync: the AC now names behavior the code already has (owner, v0.31)

@@ -1,28 +1,9 @@
 {
   "schema_version": 1,
   "id": "SKILL-SPEC-REVIEW",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-22T07:21:28Z",
-    "hash": "6be5bd0a9ac74956b025e91c8f20460a6f1ac74efa9f01bebad9ba8152817f66",
-    "ac_hashes": {
-      "SKILL-SPEC-REVIEW-AC01": "852c19b9ad8398a9849537b4e4d4f936c40289028ad56f87943498363ad5d51d",
-      "SKILL-SPEC-REVIEW-AC02": "8c6717347599a84fc356c1fcaae78035d81ca882170ca39ec01f5b042d22d008",
-      "SKILL-SPEC-REVIEW-AC03": "fe64394f1c2a87bc3be2687affd1eca8ff9b554735cf0ea9b5c8f9650386c00f",
-      "SKILL-SPEC-REVIEW-AC04": "2f80561059bf4f6dc60f2888404d59f80f0bcfaaa4486a5b423edd2c770e4f91"
-    },
-    "test_hash": "892e018331e0bb26d5b08332b30bd72e437a35a8193fd5155f44f9a20ac2b27f",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53e645cb93b2c8b6e82088fe4a49a632111c92498ebecb9c45e15cec33bdab"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -129,10 +110,25 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-22T08:14:07Z",
+      "by": "specone",
+      "note": "verify spec sync: the AC now names behavior the code already has (owner, v0.31)",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "c23772b8255c6721d38e779400639c98b3cd3e5a",
     "at": "2026-12-22T07:55:41Z"
+  },
+  "previous_ac_hashes": {
+    "SKILL-SPEC-REVIEW-AC01": "852c19b9ad8398a9849537b4e4d4f936c40289028ad56f87943498363ad5d51d",
+    "SKILL-SPEC-REVIEW-AC02": "8c6717347599a84fc356c1fcaae78035d81ca882170ca39ec01f5b042d22d008",
+    "SKILL-SPEC-REVIEW-AC03": "fe64394f1c2a87bc3be2687affd1eca8ff9b554735cf0ea9b5c8f9650386c00f",
+    "SKILL-SPEC-REVIEW-AC04": "2f80561059bf4f6dc60f2888404d59f80f0bcfaaa4486a5b423edd2c770e4f91"
   }
 }

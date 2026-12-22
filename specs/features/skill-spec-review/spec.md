@@ -99,3 +99,4 @@ fix at any time. Writing the draft is in SKILL-SPEC.
 - 2026-12-12: Changed by SKILL-WORDING-AC05 (owner, v0.21.0 plan): the spec-reviewer also checks that every Requirement is covered by at least one AC; a missing one is a `scope` finding with `ac: null` (AC text unchanged).
 - 2026-12-22: Amended by FLOW-TRIM-AC03: AC02 self route shows the AC list and one `Next:` line with the approve step; no separate "Approve?" question. AC text unchanged.
 - 2026-12-22: SKILL-SPEC-REVIEW-AC03 amended (owner, v0.31): the skill edits the AC first, then runs `specone amend` (SPEC-AMEND-AC02).
+- 2026-12-22: SKILL-SPEC-REVIEW-AC02 amended: verify spec sync: the AC now names behavior the code already has (owner, v0.31)

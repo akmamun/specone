@@ -76,3 +76,4 @@ After approval the user types the build command again, and after done they push 
 
 - 2026-12-22: Spec review applied: push and PR through `specone pr` with argument lists, branch checks and error cases; approve continues only for the approved ID without --pr; PR check history, concurrency and flags; explicit fixed status; amendments named.
 - 2026-12-22: AC03 amended with SCHEDULED-AUDIT-AC04: no CI question in the automatic first-run setup.
+- 2026-12-22: FLOW-SHIP-AC02 amended: verify spec sync: the AC now names behavior the code already has (owner, v0.31)
