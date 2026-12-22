@@ -908,7 +908,7 @@ class NeverOverwriteTests(InitTestCase):
             # The launcher is absolute here (specone is outside the project), and the
             # warning says to keep it out of git, so the git add line excludes it.
             self.assertIn("launcher_absolute", out)
-            exclude = "':(exclude).specone/bin/specone'"
+            exclude = "':(exclude).specone/bin/specone' ':(exclude).specone/bin/specone.cmd'"
             self.assertIn(f"git add .specone {exclude} AGENTS.md\n", steps + "\n")
             self.assertIn("/specone:init with the Claude Code plugin", steps)
             code, out, _err = run_cli(["--root", str(root), "init", "--tools", "codex,cursor"])
@@ -933,6 +933,20 @@ class NeverOverwriteTests(InitTestCase):
             )
             self.assertNotIn(" .claude ", steps)
             self.assertIn("/specone-init in Claude Code", steps)
+
+    def test_CLI_INIT_AC03_next_step_one_follows_existing_specs(self) -> None:
+        # CLI-INIT-AC03: with specs already there, step 1 points at `next`, not
+        # at writing the first spec.
+        with temp_dir() as tmp:
+            root = copy_fixture("monorepo", tmp)
+            spec = root / "specs" / "features" / "demo" / "spec.md"
+            spec.parent.mkdir(parents=True)
+            spec.write_text("# demo\n", encoding="utf-8")
+            code, out, _err = run_cli(["--root", str(root), "init"])
+            self.assertEqual(code, 0, out)
+            steps = out[out.index("next:") :]
+            self.assertIn("  1. .specone/bin/specone next shows the next step;", steps)
+            self.assertNotIn("write the first spec", steps)
 
     def test_CLI_INIT_AC03_next_steps_name_each_stack_md(self) -> None:
         # CLI-INIT-AC03: with several apps the review step names the real files,

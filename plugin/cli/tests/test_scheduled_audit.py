@@ -20,6 +20,7 @@ from tests import test_audit as audit_tests
 from tests import test_init as init_tests
 from tests.osv_records import LODASH_ID, FakeOsv, _affected
 from tests.schema_check import check, load_schema
+from tests.support import run_cli
 
 REPO = Path(__file__).resolve().parents[3]
 WORKFLOW = ".github/workflows/specone-audit.yml"
@@ -207,6 +208,18 @@ class InitWorkflowTests(init_tests.InitTestCase):
             self.init_ok(root)
             self.assertEqual((root / WORKFLOW).read_text(encoding="utf-8"), old)
 
+    def test_SCHEDULED_AUDIT_AC01_git_add_line_names_the_workflow(self) -> None:
+        # SCHEDULED-AUDIT-AC01: the workflow init wrote, or kept, is in the git add line;
+        # without --audit-schedule it is not.
+        with init_tests.temp_dir() as tmp:
+            root = init_tests.write_files(tmp / "demo", PROJECT)
+            for extra, listed in ((("--audit-schedule",), True), ((), False)):
+                with self.subTest(extra=extra):
+                    code, out, _err = run_cli(["--root", str(root), "init", *extra])
+                    self.assertEqual(code, 0, out)
+                    line = next(ln for ln in out.splitlines() if "commit: git add " in ln)
+                    self.assertEqual(WORKFLOW in line.split(), listed, line)
+
 
 class WorkflowSafetyTests(init_tests.InitTestCase):
     """SCHEDULED-AUDIT-AC02: the written workflow is safe by default."""
@@ -324,6 +337,19 @@ class WorkflowSafetyTests(init_tests.InitTestCase):
             "the issue is closed without a comment",
         )
 
+    def test_SCHEDULED_AUDIT_AC02_close_only_after_a_real_check_with_counts(self) -> None:
+        # SCHEDULED-AUDIT-AC02: "with none" means packages were checked and no advisory
+        # was found; the close comment carries the issue's counts line.
+        text = self.workflow()
+        script = "\n".join(run_scripts(text))
+        self.assertIn('["checked"]', script)
+        self.assertIn("counts=$(head -n 1 issue.md)", script)
+        guard = next(ln for ln in script.splitlines() if "elif" in ln)
+        self.assertIn('[ "$checked" -gt 0 ]', guard)
+        closed = commands(text, "gh issue close")
+        self.assertTrue(all("$counts" in line for line in closed), closed)
+        self.assertIn("GOPRIVATE", text)
+
 
 def osv_record(vuln_id: str, fixed: list[str]) -> dict[str, Any]:
     """A made-up OSV record for requests."""
@@ -424,6 +450,18 @@ class AuditIssueTests(audit_tests.AuditTestCase):
                 with_issue, _o, err = self.cli(root, "--issue", "--json", fake=fake())
                 self.assertNotEqual(with_issue, 2, f"--issue is not an option: {err}")
                 self.assertEqual(with_issue, plain)
+
+    def test_SCHEDULED_AUDIT_AC03_issue_with_sarif_is_a_usage_error(self) -> None:
+        # SCHEDULED-AUDIT-AC03: --issue prints the issue text; with --sarif it is refused.
+        with audit_tests.temp_dir() as tmp:
+            root = audit_tests.write(tmp, audit_tests.PROJECT)
+            (root / "in.json").write_text('{"findings": []}', encoding="utf-8")
+            code, _out, err = self.cli(
+                root, "--issue", "--sarif", "out.sarif", "--input", "in.json", fake=FakeOsv()
+            )
+            self.assertEqual(code, 2, err)
+            self.assertIn("--issue and --sarif do not go together", err)
+            self.assertFalse((root / "out.sarif").exists())
 
     def test_SCHEDULED_AUDIT_AC03_long_table_cut_with_more_line(self) -> None:
         # SCHEDULED-AUDIT-AC03: above 60,000 characters the table is cut.

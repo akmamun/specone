@@ -162,11 +162,12 @@ class HowAC04Test(unittest.TestCase):
             Path("/home/u/.claude/plugins/cache/specone/specone/0.31.0/cli/src/specone"): (
                 "`claude plugin marketplace remove specone`, then "
                 "`/plugin install specone --marketplace visieai/specone#dist-v99.0.0`, "
-                "restart, then `/specone:init`"
+                "restart, then `/specone:init` "
+                "(added from `#dist`: `claude plugin update specone@specone` instead)"
             ),
             root / "tools" / "specone" / "plugin" / "cli" / "src" / "specone": (
-                "`git submodule update --remote tools/specone`, then `specone init` "
-                "(docs/install.md)"
+                "`git submodule update --remote tools/specone`, then "
+                "`.specone/bin/specone init` (docs/install.md)"
             ),
             Path("/home/u/.local/share/uv/tools/specone/lib/specone"): (
                 '`uv tool install --force "git+https://github.com/visieai/specone.git'
@@ -174,10 +175,40 @@ class HowAC04Test(unittest.TestCase):
                 "(pipx and `@dist`: docs/install.md)"
             ),
         }
+        env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE_")}
         for where, how in cases.items():
-            with self.subTest(where=str(where)):
+            with self.subTest(where=str(where)), mock.patch.dict(os.environ, env, clear=True):
                 text = update.notice_text("99.0.0", "0.31.0", where, root)
                 self.assertEqual(text, f"specone 99.0.0 is out (you have 0.31.0). Update: {how}")
+
+    def test_UPDATE_NOTICE_AC04_plugin_found_like_init_finds_it(self) -> None:
+        # A moved plugin cache (CLAUDE_CODE_PLUGIN_CACHE_DIR) is still a plugin install.
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp).resolve() / "plugin-cache"
+            where = cache / "cache" / "specone" / "specone" / "0.31.0" / "cli" / "src" / "specone"
+            env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE_")}
+            env["CLAUDE_CODE_PLUGIN_CACHE_DIR"] = str(cache)
+            with mock.patch.dict(os.environ, env, clear=True):
+                text = update.notice_text("99.0.0", "0.31.0", where, Path("/work/app"))
+        self.assertIn("claude plugin update specone@specone", text)
+        self.assertIn("#dist-v99.0.0", text)
+
+    def test_UPDATE_NOTICE_AC04_submodule_path_from_gitmodules(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            folder = root / "vendor" / "specone"
+            (folder / "plugin" / "cli" / "bin").mkdir(parents=True)
+            (folder / "plugin" / "cli" / "bin" / "specone").write_text("", encoding="utf-8")
+            (folder / "specone").write_text("", encoding="utf-8")
+            (root / ".gitmodules").write_text(
+                '[submodule "specone"]\n\tpath = vendor/specone\n', encoding="utf-8"
+            )
+            where = folder / "plugin" / "cli" / "src" / "specone"
+            text = update.notice_text("99.0.0", "0.31.0", where, root)
+        self.assertIn(
+            "`git submodule update --remote vendor/specone`, then `.specone/bin/specone init`",
+            text,
+        )
 
 
 if __name__ == "__main__":
