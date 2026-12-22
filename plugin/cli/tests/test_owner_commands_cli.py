@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+from specone import owner as owner_mod
 from tests.flow_support import read_state, spec_md, spec_rel, write_state
 from tests.git_support import git, git_env
 from tests.schema_check import check, load_schema
@@ -68,6 +69,23 @@ class OwnerApproveAC01Test(ApproveCase):
         write_state(root, DEMO, state="spec_review", history=path_to("spec_review"))
         git(root, "init", "-q", "-b", "main")
         return root
+
+    def test_OWNER_COMMANDS_AC01_approve_several_ids(self) -> None:
+        # OWNER-COMMANDS-AC01 (amended): `approve <ID>...` approves each spec in order,
+        # as `specone approve A B` does (CLI-APPROVE-AC06).
+        root = self.waiting()
+        other = root / spec_rel("OTHER")
+        other.parent.mkdir(parents=True, exist_ok=True)
+        other.write_text(spec_md("OTHER"), encoding="utf-8")
+        write_state(root, "OTHER", state="spec_review", history=path_to("spec_review"))
+        code, out, err = owner(root, "approve", f"{DEMO} OTHER\n")
+        self.assertEqual(code, 0, (out, err))
+        self.assertEqual(read_state(root, DEMO)["state"], "approved")
+        self.assertEqual(read_state(root, "OTHER")["state"], "approved")
+
+    def test_OWNER_COMMANDS_AC01_usage_names_several_ids(self) -> None:
+        # OWNER-COMMANDS-AC01 (amended): the usage is written as the slash command.
+        self.assertEqual(owner_mod.USAGES["approve"], "/specone:approve [<ID>...] [--pr <N>]")
 
     def test_OWNER_COMMANDS_AC01_approve_with_id_then_next_step(self) -> None:
         root = self.waiting()
