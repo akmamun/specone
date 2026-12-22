@@ -211,6 +211,9 @@ class NewAppWarningAC01Test(StackDriftCase):
                 "tools/tests/test_core.py": "import unittest\n",
             }
         )
+        # CLI-INIT-AC08: a Python app with a manifest holds the package, so the
+        # root here has none.
+        (root / "pyproject.toml").unlink()
         issues = self.new_app_issues(root)
         self.assertEqual([i.get("file") for i in issues], ["tools/kit/__init__.py"], issues)
         self.assertIn("tools", issues[0]["message"])

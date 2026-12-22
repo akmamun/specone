@@ -255,6 +255,7 @@ def find_apps(root: Path, files: frozenset[str]) -> list[AppRef]:
     """
     submodules = submodule_paths(root, files)
     folders: set[str] = set()
+    python_apps: set[str] = set()
     for rel in files:
         path = PurePosixPath(rel)
         if not is_marker(path.name):
@@ -263,9 +264,14 @@ def find_apps(root: Path, files: frozenset[str]) -> list[AppRef]:
         depth = 0 if folder == "." else len(path.parent.parts)
         if depth <= MAX_DEPTH and not is_skipped(root, folder, submodules):
             folders.add(folder)
+            if is_python_marker(path.name):
+                python_apps.add(folder)
     for folder in stdlib_packages(files):
         depth = 0 if folder == "." else len(PurePosixPath(folder).parts)
-        if depth <= MAX_DEPTH and not is_skipped(root, folder, submodules):
+        held = folder not in folders and any(
+            app == "." or PurePosixPath(folder).is_relative_to(app) for app in python_apps
+        )  # CLI-INIT-AC08: a package folder inside a Python app is part of that app
+        if depth <= MAX_DEPTH and not held and not is_skipped(root, folder, submodules):
             folders.add(folder)
     ordered = sorted(folders, key=lambda f: (f != ".", f))
     names = {
