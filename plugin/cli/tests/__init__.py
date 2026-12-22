@@ -18,3 +18,8 @@ if sys.platform == "win32":
         return _write_text(self, data, encoding, errors, newline)
 
     pathlib.Path.write_text = _write_text_lf  # type: ignore[method-assign]
+
+import os as _os
+
+# UPDATE-NOTICE-AC02: no test reaches the network; the update tests turn the check on.
+_os.environ.setdefault("SPECONE_NO_UPDATE_CHECK", "1")
