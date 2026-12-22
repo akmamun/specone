@@ -34,7 +34,7 @@ from specone import __version__
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.findings import FieldError
 from specone.metrics import METRICS_FILE
-from specone.project import Project
+from specone.project import Project, skill_ref
 from specone.secrets import find_program, is_secret, mask_secret_values
 from specone.spec import SARIF_NAME
 from specone.stack import locks
@@ -1464,6 +1464,7 @@ def _payload(
         ],
         "errors": [e.to_dict() for e in errors],
         "report": report_info,
+        "next": None,
     }
 
 
@@ -1545,7 +1546,32 @@ def _text(data: dict[str, Any], direct_only: bool) -> str:
             f"report: {info['path']} ({info['results']} result(s): {info['code_findings']} code "
             f"finding(s), {info['advisories']} advisory finding(s), {info['waived']} waived)"
         )
+    if data["next"]:
+        lines.append(f"next: {data['next']}")
     return "\n".join(lines)
+
+
+def fix_text(item: dict[str, Any]) -> str | None:
+    """The fix skill's bug text for an advisory, or None without a fixed version."""
+    if not item.get("upgrade_to"):
+        return None
+    return f"upgrade {item['package']} to {item['upgrade_to']} ({item['id']})"
+
+
+def next_step(project: Project, advisories: Sequence[dict[str, Any]]) -> str | None:
+    """The `next` text (SECURITY-NEXT-AC02), or None.
+
+    Names the security skill and the fix command of the most severe advisory
+    with a fixed version (`advisories` come sorted by severity), the way
+    `specone next` names skills; None when no advisory has a fixed version.
+    """
+    first = next((text for item in advisories if (text := fix_text(item))), None)
+    if first is None:
+        return None
+    return (
+        f"{skill_ref(project, 'security')} fixes them with tests, "
+        f"or {skill_ref(project, 'fix')} {first} for one"
+    )
 
 
 ISSUE_LIMIT = 60_000
@@ -1563,8 +1589,10 @@ def issue_text(data: dict[str, Any]) -> str:
         data: The `specone.audit/1` payload.
 
     Returns:
-        The counts line, then one table row per advisory (cut above
-        60,000 characters), or `No known advisories.`.
+        The counts line, then one table row per advisory and a "How to fix"
+        section with one fix command per shown row with a fixed version
+        (SECURITY-NEXT-AC03; rows and commands cut above 60,000
+        characters), or `No known advisories.`.
     """
     lines = [
         f"Checked {data['checked']} package(s); {len(data['not_checkable'])} could not be checked."
@@ -1573,6 +1601,7 @@ def issue_text(data: dict[str, Any]) -> str:
     if not advisories:
         return "\n".join([*lines, "", "No known advisories."])
     lines += ["", "| Package | Version | Advisory | Fixed |", "| --- | --- | --- | --- |"]
+    commands: list[str] = []
     size = len("\n".join(lines))
     for shown, item in enumerate(advisories):
         fixed = ", ".join(item["fixed"]) or "none"
@@ -1580,11 +1609,31 @@ def issue_text(data: dict[str, Any]) -> str:
             f"| `{_cell(item['package'])}` | {_cell(item['version'])} | "
             f"`{_cell(item['id'])}` | {_cell(fixed)} |"
         )
-        if size + len(row) + 2 > ISSUE_LIMIT:  # the row, its line break and the cut line's
+        text = fix_text(item)
+        command = f"- `/specone:fix {_cell(text)}`" if text else ""
+        extra = len(command) + 1 if command else 0
+        if size + len(row) + extra + 2 > ISSUE_LIMIT:  # row, command, line breaks, cut line
             lines.append(f"... and {len(advisories) - shown} more; run specone audit locally")
             break
         lines.append(row)
-        size += 1 + len(row)
+        size += 1 + len(row) + extra
+        if command:
+            commands.append(command)
+    lines += [
+        "",
+        "## How to fix",
+        "",
+        "Run `/specone:security` in Claude Code (or the skill `specone-security` in other "
+        "tools): it fixes each advisory you pick with a test, on its own branch.",
+    ]
+    if commands:
+        lines += [
+            "",
+            "Or fix one advisory with its fix command (in other tools, the skill "
+            "`specone-fix` with the same text):",
+            "",
+            *commands,
+        ]
     return "\n".join(lines)
 
 
@@ -1675,6 +1724,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         report_info,
         [*tree_warnings, *go_warnings],
     )
+    data["next"] = next_step(project, advisories)
     if args.issue:
         data["issue"] = issue_text(data)
         return Result(SCHEMA, data, 0, data["issue"])

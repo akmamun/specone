@@ -309,6 +309,13 @@
       ],
       "additionalProperties": false
     },
+    "next": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The text of the text output's last line after `next: `: the security skill and the fix command of the most severe advisory with a fixed version, named as `specone next` names skills; null when no advisory has a fixed version (SECURITY-NEXT-AC02)"
+    },
     "issue": {
       "type": "string",
       "description": "With --issue only: the Markdown for the audit issue (SCHEDULED-AUDIT-AC03)"
@@ -386,7 +393,8 @@
     "not_checkable",
     "warnings",
     "errors",
-    "report"
+    "report",
+    "next"
   ],
   "additionalProperties": false
 }

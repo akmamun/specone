@@ -68,7 +68,7 @@ class OwnerSkillsAC02Test(unittest.TestCase):
                     lines,
                     [
                         # FLOW-TRIM-AC01: the owner skills pass --exit-zero.
-                        f"\"${{CLAUDE_PLUGIN_ROOT}}/cli/bin/specone\" owner {action} "
+                        f'"${{CLAUDE_PLUGIN_ROOT}}/cli/bin/specone" owner {action} '
                         f"--exit-zero <<'{END}'",
                         "$ARGUMENTS",
                         END,

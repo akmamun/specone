@@ -418,9 +418,16 @@ skipped: no format, a symlink, over 1 MB or not UTF-8).
                      "line": 2, "reason": "no resolved version"}],
   "warnings": [],
   "errors": [],
-  "report": null
+  "report": null,
+  "next": "/specone:security fixes them with tests, or /specone:fix upgrade lodash to 4.17.21 (GHSA-aaaa-bbbb-cccc) for one"
 }
 ```
+
+`next` (SECURITY-NEXT-AC02) names the security skill and the fix command of
+the most severe advisory with a fixed version, with skills named as
+`specone next` names them (`/specone:<name>`, `/specone-<name>` or the
+skill `specone-<name>`); the text output then ends with `next: <that text>`.
+It is null, and the line is left out, when no advisory has a fixed version.
 
 `checked` counts the unique `(ecosystem, name, version)` queries sent to
 OSV (`POST https://api.osv.dev/v1/querybatch`, then `GET /v1/vulns/{id}` once
@@ -527,7 +534,12 @@ and fixed version (`none` when OSV gives none), or the line
 `No known advisories.`. Every cell has `|` escaped and line breaks replaced
 by spaces; package names and IDs are in backticks. Above 60,000 characters
 the table is cut with the line `... and <N> more; run specone audit
-locally`. The exit code is the same as without `--issue`. Without
+locally`. With advisories, a `## How to fix` section follows the table
+(SECURITY-NEXT-AC03): run `/specone:security` in Claude Code (or the skill
+`specone-security` in other tools), then one
+`/specone:fix upgrade <package> to <upgrade_to> (<ID>)` line per shown row
+with a fixed version; those lines count toward the 60,000 characters. The
+exit code is the same as without `--issue`. Without
 `--issue` the payload has no `issue` key.
 
 ## `specone findings add` input

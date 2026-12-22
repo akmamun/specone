@@ -287,7 +287,13 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    Never write or edit a `.sarif` file yourself.
 9. **Summary.** Counts of found (code findings and advisories), fixed and
    waived; the report path, or why there is none; each spec branch and the
-   `fix/secure-<YYYYMMDD>` branch; the test result.
+   `fix/secure-<YYYYMMDD>` branch; the test result. Then list each open item
+   (found, not fixed or waived in this run), most severe first, with one fix
+   command: a code finding as `/specone:fix <summary> (<file>:<line>)`; an
+   advisory with an `upgrade_to` as
+   `/specone:fix upgrade <package> to <upgrade_to> (<advisory ID>)`; an
+   advisory with none as "no fixed version yet: watch <advisory ID>", with no
+   command.
 
 ## Blocked and handoff
 
@@ -326,7 +332,10 @@ finding and keep the ones you reproduce.
 
 ## Finish
 
-When step 6 made fixes, the one next step is "Look over each spec branch, then
+When open items remain (step 9), the one next step is the fix command of the
+most severe open item that has one, as the `Next:` line; do not run
+`specone next`. With no open item:
+when step 6 made fixes, the one next step is "Look over each spec branch, then
 commit the branch `fix/secure-<YYYYMMDD>`" (their real names); do not run
 `specone next`.
 Otherwise:

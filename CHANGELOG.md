@@ -30,6 +30,11 @@ The detailed log of how 0.1.0 was built is in
   advisories (closed when there are none). `--no-audit-schedule` saves a no
   as `[audit] schedule = false`. `specone audit --issue` prints the issue
   text as Markdown (SCHEDULED-AUDIT).
+- Security results end with how to fix them: `/specone:security` lists each
+  open item, most severe first, with its `/specone:fix` command and ends with
+  the most severe one as `Next:`; `specone audit` ends with a `next:` line
+  (`next` in `--json`) and `--issue` adds a "How to fix" section
+  (SECURITY-NEXT).
 
 ### Changed
 
