@@ -27,7 +27,9 @@ fix(REVIEW-HARDEN): Review Action with a safe install, retries and cheaper promp
 
 ## Review
 
-Review: no findings (blocker 0, major 0, minor 0, nit 0; spec-compliance 0, security 0; open 0, fixed 0, waived 0).
+- By severity: major 1, minor 1
+- By lens: spec-compliance 1, security 1
+- Open 0, fixed 2, waived 0, accepted 0.
 
 ## Waivers
 

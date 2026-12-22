@@ -27,7 +27,9 @@ feat(SECURITY-NEXT): Security results end with how to fix them
 
 ## Review
 
-Review: no findings (open 0, fixed 0, waived 0).
+- By severity: minor 3
+- By lens: task 1, spec-compliance 2
+- Open 0, fixed 3, waived 0, accepted 0.
 
 ## Waivers
 

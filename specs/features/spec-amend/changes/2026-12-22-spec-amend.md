@@ -35,7 +35,7 @@ never `specone amend`. JSON output: `specone.amend/1`
 - Spec-review fixes (2026-12-22): amend checks every move and the spec's
   validation before any write; the reason is masked in History; the
   Constraints line on the build after approval matches AC02.
-- No review findings, no waivers, no forced moves.
+- Review: 3 minor findings, all fixed; no waivers, no forced moves.
 
 ## Follow-ups
 

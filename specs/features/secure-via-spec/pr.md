@@ -29,7 +29,9 @@ change.
 
 ## Review
 
-Review: no findings (open 0, fixed 0, waived 0).
+- By severity: minor 1, nit 1
+- By lens: spec-compliance 2
+- Open 0, fixed 2, waived 0, accepted 0.
 
 ## Waivers
 

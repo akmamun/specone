@@ -35,7 +35,9 @@ feat(COMMAND-CONSISTENCY): Every command shown to the user has one form per tool
 
 ## Review
 
-Review: no findings (no open, fixed or waived findings recorded).
+- By severity: minor 1, nit 1
+- By lens: spec-compliance 2
+- Open 0, fixed 2, waived 0, accepted 0.
 
 ## Waivers
 

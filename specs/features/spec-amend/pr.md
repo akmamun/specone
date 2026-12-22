@@ -27,7 +27,9 @@ the build resumes at `/specone:spec <ID>` with a new red, then green run.
 
 ## Review
 
-Review: no findings (0 open, 0 fixed, 0 waived).
+- By severity: minor 3
+- By lens: spec-compliance 2, security 1
+- Open 0, fixed 3, waived 0, accepted 0.
 
 ## Waivers
 

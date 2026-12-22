@@ -25,7 +25,7 @@ feat(SCHEDULED-AUDIT): A weekly dependency check in GitHub Actions
 
 ## Review
 
-Review: no findings (open 0, fixed 0, waived 0).
+Review: no findings.
 
 ## Waivers
 

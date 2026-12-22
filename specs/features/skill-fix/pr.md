@@ -27,7 +27,7 @@ run it (AC04 now names this existing behavior).
 
 ## Review
 
-Review: no findings (0 open, 0 fixed, 0 waived).
+Review: no findings.
 
 ## Waivers
 

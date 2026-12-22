@@ -37,7 +37,7 @@ rounds: red 06:15:05Z / green 07:46:27Z, red 08:19:03Z / green 08:28:38Z.
 
 ## Review
 
-Review: no findings (open 0, fixed 0, waived 0).
+Review: no findings.
 
 ## Waivers
 

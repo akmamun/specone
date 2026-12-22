@@ -29,7 +29,7 @@ feat(CI-DEDUP): CI runs each check once; clone tests build their fixture once
 
 ## Review
 
-Review: no findings (open 0, fixed 0, waived 0).
+Review: no findings.
 
 ## Waivers
 

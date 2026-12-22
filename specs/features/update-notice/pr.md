@@ -28,7 +28,9 @@ any failure shows nothing. `SPECONE_NO_UPDATE_CHECK=1`, `CI` or
 
 ## Review
 
-Review: no findings (open 0, fixed 0, waived 0).
+- By severity: minor 3, nit 1
+- By lens: spec-compliance 3, security 1
+- Open 0, fixed 4, waived 0, accepted 0.
 
 ## Waivers
 

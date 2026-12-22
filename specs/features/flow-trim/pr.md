@@ -28,7 +28,9 @@ feat(FLOW-TRIM): Fewer steps from setup to a shipped PR
 
 ## Review
 
-Review: no findings (0 open, 0 fixed, 0 waived).
+- By severity: major 1
+- By lens: spec-compliance 1
+- Open 0, fixed 1, waived 0, accepted 0.
 
 ## Waivers
 

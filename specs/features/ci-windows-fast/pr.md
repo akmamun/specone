@@ -22,7 +22,7 @@ Verify: `make -C ../.. check` passed (exit 0, 2026-12-22T08:02:33Z).
 
 ## Review
 
-Review: no findings (no `review.sarif`). Design finding F1 (name `run_work` in `design.md`) was fixed before review; 0 open, 0 waived.
+Review: no findings.
 
 ## Waivers
 

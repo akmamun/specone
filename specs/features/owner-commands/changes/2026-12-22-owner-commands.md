@@ -30,7 +30,7 @@
 - Amends HUMAN-NEXT-STEP, SIMPLE-NEXT-AC02 and HUMAN-ONLY-AC01's refusal text; `specone.next/1` gains only the optional `owner_command`.
 - Later amended by FLOW-TRIM-AC01 (the skills pass `--exit-zero`) and FLOW-SHIP-AC01 (a successful approve without `--pr` goes on with the build); AC text unchanged.
 - AC02 and AC03 amended at verify (spec sync) to name behavior the code already had.
-- Review: no findings, no waivers, no forced moves.
+- Review: 1 nit, fixed; no waivers, no forced moves.
 
 ## Follow-ups
 
