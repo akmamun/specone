@@ -37,7 +37,7 @@ Files that already exist are left alone.
 
 - **Given** a project
 - **When** `specone init --json` runs
-- **Then** every folder at depth 2 or less from the root that contains `pyproject.toml`, `setup.py`, `requirements*.txt` or `package.json` is an app named after its folder (an app at the root takes the project folder's name), except that a `package.json` with a `name` gives that name as a slug (scope `@x/` dropped, lowercase, each run of other characters than letters and digits turned into `-`); a folder at the same depth with no manifest that holds a package folder with `__init__.py` and a `tests/` folder of `test_*.py` files is a Python app, unless a Python app holds it (AC08); git submodules, hidden folders, `node_modules` and `.venv` are skipped; `--app <name>=<path>` (repeatable) replaces detection, and a path that does not exist exits with code 2; when no app is found, init still writes the config without `[[apps]]` and warns
+- **Then** every folder at depth 2 or less from the root that contains `pyproject.toml`, `setup.py`, `requirements*.txt` or `package.json` is an app named after its folder (an app at the root always takes the project folder's name), except that in a sub-folder a `package.json` with a `name` gives that name as a slug (scope `@x/` dropped, lowercase, each run of other characters than letters and digits turned into `-`); a folder at the same depth with no manifest that holds a package folder with `__init__.py` and a `tests/` folder of `test_*.py` files is a Python app, unless a Python app holds it (AC08); git submodules, hidden folders, `node_modules` and `.venv` are skipped; `--app <name>=<path>` (repeatable) replaces detection, and a path that does not exist exits with code 2; when no app is found, init still writes the config without `[[apps]]` and warns
 
 ### CLI-INIT-AC02: Write config, knowledge files and AGENTS.md
 
@@ -132,3 +132,4 @@ Files that already exist are left alone.
 - 2026-12-15: Amended by INIT-NUDGE (INIT-NUDGE-AC01): CLI-INIT-AC03 ("Never overwrite"): the marked rule block (`<!-- specone:rule -->` to `<!-- /specone:rule -->`) in `CLAUDE.md` or `.claude/CLAUDE.md` is one more thing init may write in an existing file; `[init] rule = false` turns it off (INIT-NUDGE-AC03). No AC text changed.
 - 2026-12-20: Constraints (`.specone/.gitignore`) amended by FIX-DEPS-INIT-AC07: it also ignores `reports/` (owner approval of FIX-DEPS-INIT, D0034).
 - 2026-12-22: fix: AC08 added and AC01 points to it: a Django app folder inside a Python app was detected as an app of its own.
+- 2026-12-22: AC01 amended: the root app always takes the project folder's name, so a template default `name` in package.json (such as `my-app`) no longer names it; sub-folder apps keep their package.json name.
