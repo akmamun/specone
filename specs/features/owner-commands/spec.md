@@ -33,7 +33,7 @@ In Claude Code every step is a slash command (`/specone:spec <ID>`) except the o
 
 - **Given** a project with a spec waiting for approval, and one with open findings
 - **When** `specone owner approve`, `specone owner waive` or `specone owner accept` reads the owner's words on stdin
-- **Then** `approve [<ID>] [--pr <N>]` does what `specone approve` does; `waive <ID> <finding> <reason...>` does what `specone findings waive <ID> <finding> --reason <reason>` does, the reason being the rest of the words exactly as typed (quotes and apostrophes kept, line breaks joined by one space); `accept <ID> <finding>...` does what `specone findings accept` does; words are split on whitespace only and never read by a shell; any other option, a missing word, an empty reason or a reason still holding a `<...>` placeholder exits 2 and writes nothing, with the usage written as the slash command; the output is the same as the CLI command's, followed by the next step as `specone next` gives it; and the guard refuses `specone owner` when an agent runs it, as it refuses `specone approve`
+- **Then** `approve [<ID>...] [--pr <N>]` does what `specone approve` does (several IDs approved in order, CLI-APPROVE-AC06); `waive <ID> <finding> <reason...>` does what `specone findings waive <ID> <finding> --reason <reason>` does, the reason being the rest of the words exactly as typed (quotes and apostrophes kept, line breaks joined by one space); `accept <ID> <finding>...` does what `specone findings accept` does; words are split on whitespace only and never read by a shell; any other option, a missing word, an empty reason or a reason still holding a `<...>` placeholder exits 2 and writes nothing, with the usage written as the slash command; the output is the same as the CLI command's, followed by the next step as `specone next` gives it; and the guard refuses `specone owner` when an agent runs it, as it refuses `specone approve`
 
 ### OWNER-COMMANDS-AC02: Three owner skills only a person can start
 
@@ -82,3 +82,4 @@ In Claude Code every step is a slash command (`/specone:spec <ID>`) except the o
 - 2026-12-22: Amended by FLOW-TRIM-AC01 (the approve, waive and accept skills pass `--exit-zero` and show a refusal with one `Next:` line) and FLOW-SHIP-AC01 (a successful approve without `--pr` goes on with the build of that spec in the same reply). AC text unchanged.
 - 2026-12-22: OWNER-COMMANDS-AC02, OWNER-COMMANDS-AC03 amended: verify spec sync: the AC now names behavior the code already has (owner, v0.31)
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-owner-commands.md.
+- 2026-12-22: OWNER-COMMANDS-AC01 amended: owner (v0.31): the slash command approves several IDs, as specone approve does (CLI-APPROVE F1)
