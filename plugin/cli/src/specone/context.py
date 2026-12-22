@@ -1746,7 +1746,8 @@ def run_next(args: argparse.Namespace, project: Project) -> Result:
     from specone import update
 
     # UPDATE-NOTICE-AC03: one notice line directly above the next step; nothing else changes.
-    data["update"] = update.check(project.config, project.root)
+    want = getattr(args, "update", True)
+    data["update"] = update.check(project.config, project.root) if want else None
     text = next_text(data)
     if data["update"] is not None:
         lines = text.split("\n")
