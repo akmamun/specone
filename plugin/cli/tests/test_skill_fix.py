@@ -392,25 +392,28 @@ class SkillTextAC02Test(unittest.TestCase):
     """SKILL-FIX-AC02: reopen by state, then the AC, approval before the test."""
 
     def test_SKILL_FIX_AC02_reopen_moves_by_state_before_edit(self) -> None:
-        # SKILL-FIX-AC02 (P14-11, P14-13, P14-20): done -> draft; approved to
-        # verifying -> spec_review; blocked -> spec_review with the answer as note;
-        # draft and spec_review stay; every move before the spec edit, with `fix:`.
+        # SKILL-FIX-AC02 as amended 2026-12-22 (SPEC-AMEND-AC02): only blocked moves
+        # before the edit (to spec_review with the answer); an approved or done spec
+        # gets the AC edit first, then `specone amend` (stdin: fix: <bug>), never
+        # shown to the user; draft and spec_review stay. Was: move, then edit.
         reopen = step(2)
         for needle in (
-            "`specone state set <ID> draft --by specone --note - --json` (stdin: fix: <bug>)",
-            "`approved`, `planned`, `implementing`, `reviewing`, `verifying`: "
-            "`specone state set <ID> spec_review --by specone --note - --json` (stdin: fix: <bug>)",
-            "`previous_ac_hashes`",
             "`state.question`",
             "`specone state set <ID> spec_review --by specone --note - --json` (stdin: fix: <bug>; "
             "answer: <the user's answer, word for word>)",
             "Never leave `blocked` without `--note`.",
             "`draft`, `spec_review`: no move.",
-            "`refusals[].message`",
-            "before you edit `spec.md`",
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, reopen)
+        self.assertNotIn("`specone state set <ID> draft", flat())
+        self.assertNotIn("before you edit `spec.md`", reopen)
+        write = step(3)
+        amend = "`specone amend <ID> --note - --json` (stdin: fix: <bug>)"
+        for needle in (amend, "Never show `specone amend` to the user", "show its `error`"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, write)
+        self.assertLess(write.index("Given/When/Then"), write.index(amend))
         self.assertNotIn("has no approval left", flat())
         self.assertNotIn("every AC counts", flat())
         write = step(3)

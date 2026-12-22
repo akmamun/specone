@@ -457,30 +457,33 @@ class SkillTextAC03Test(unittest.TestCase):
 
     def test_SKILL_SPEC_REVIEW_AC03_reopen_text(self) -> None:
         # SKILL-SPEC-REVIEW-AC03: state get first; unknown ID changes nothing and offers
-        # a new spec; the move table; move before any edit; then steps 6 to 8 and the
-        # review; blocked/cancelled make no move; every case ends at Finish.
+        # a new spec; edit, then `specone amend` (amended 2026-12-22); then steps 6 to 8
+        # and the review; blocked/cancelled make no move; every case ends at Finish.
         flat = normalize(section(read(SPEC_SKILL), "Reopen (`/specone:spec <ID>`)"))
         for needle in (
             "`specone state get <ID> --json`",
             "no spec with that ID exists",
             "change no file",
             "offer to start a new spec with that ID",
-            '`done`: `specone state set <ID> draft --by specone --note "reopened" --json`',
-            "`approved`, `planned`, `implementing`, `reviewing`, `verifying`: "
-            '`specone state set <ID> spec_review --by specone --note "reopened" --json`',
+            "`approved` to `verifying`, or `done`: edit the ACs, then run "
+            "`specone amend <ID> --note - --json`",
+            "Never show `specone amend` to the user",
+            "show its `error`",
             "`draft`, `spec_review`: leave it.",
-            "before any edit",
             "steps 6 to 8 of **New spec**",
             "`blocked`, `cancelled`",
             "its review is still to do",
             "go straight to **Review and approval**",
-            "`approval_stale`",
             "`allowed_next`",
             "go to **Finish**",
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, flat)
-        self.assertLess(flat.find("before any edit"), flat.find("Edit the spec"))
+        # SKILL-SPEC-REVIEW-AC03 as amended 2026-12-22 (SPEC-AMEND-AC02): the edit
+        # comes first, then `specone amend`; no hand move before the edit.
+        self.assertNotIn("before any edit", flat)
+        self.assertNotIn("`specone state set <ID> draft", flat)
+        self.assertLess(flat.find("edit the ACs"), flat.find("specone amend"))
         example = re.search(r'for example "(No spec with the ID NOPE[^"]+)"', flat)
         self.assertIsNotNone(example)
         assert example is not None
@@ -542,20 +545,24 @@ class CliContractAC03Test(ReviewCase):
         self.assertTrue(self.run_json(proj, "approve", "TODO-IMPORTANT", "--by", "a")["approved"])
 
     def test_SKILL_SPEC_REVIEW_AC03_move_before_edit(self) -> None:
-        # SKILL-SPEC-REVIEW-AC03: the skill moves before it edits. Since 2026-12-01
-        # (step-1-4 item 11, CLI-APPROVE-AC02) done -> draft also works after an AC
-        # edit, so a reopen that edited first is no dead end.
+        # SKILL-SPEC-REVIEW-AC03 as amended 2026-12-22 (SPEC-AMEND-AC02): the skill
+        # edits the AC first, then `specone amend` moves a done spec through draft
+        # to spec_review and adds the History line. The name is kept from the old
+        # move-first meaning.
         proj = self.seeded("todo-important-spec")
         self.approved(proj, "TODO-IMPORTANT")
         self.put_state(proj, "TODO-IMPORTANT", "done")
         spec = proj / "specs" / "features" / "todo-important" / "spec.md"
         original = read(spec)
         spec.write_text(original.replace("marks it as important", "marks it"), encoding="utf-8")
-        moved = self.run_json(proj, "state", "set", "TODO-IMPORTANT", "draft", "--by", "specone")
-        self.assertTrue(moved["moved"])
+        amended = self.run_json(proj, "amend", "TODO-IMPORTANT", "--note", "reopened")
+        self.assertEqual(amended["from"], "done")
+        state = self.run_json(proj, "state", "get", "TODO-IMPORTANT")
+        self.assertEqual(state["state"], "spec_review")
+        self.assertIn("amended: reopened", read(spec))
         flat = normalize(section(read(SPEC_SKILL), "Reopen (`/specone:spec <ID>`)"))
-        self.assertIn("before any edit", flat)
-        self.assertNotIn("refuses `done` to `draft`", flat)
+        self.assertLess(flat.find("edit the ACs"), flat.find("specone amend"))
+        self.assertNotIn("before any edit", flat)
 
     def test_SKILL_SPEC_REVIEW_AC03_unknown_id_writes_nothing(self) -> None:
         # SKILL-SPEC-REVIEW-AC03: state get on an unknown ID exits 1 with specone.error/1
