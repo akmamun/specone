@@ -30,6 +30,7 @@ from specone.state import (
     StateData,
     apply_move,
     approve_hint,
+    cli_launcher,
     find_spec,
     load_state,
     now_iso,
@@ -616,7 +617,8 @@ def _refusals(project: Project, spec: Spec, state: StateData) -> list[Refusal]:
         if is_stale(spec, state):
             message += f"; {reapprove_hint(spec.id, state)}"
         elif state["state"] == "draft":
-            message += f"; run `specone state set {spec.id} spec_review --by <name>` first"
+            command = f"{cli_launcher(project)} state set {spec.id} spec_review --by <name>"
+            message += f"; run `{command}` first"
         refusals.append(Refusal("not_in_spec_review", message, False))
     issues, _count = validate(project, [cast(str, spec.id)])
     refusals.extend(

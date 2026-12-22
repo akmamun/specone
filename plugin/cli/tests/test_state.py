@@ -188,6 +188,9 @@ class AllowedAndRefusedMoves(StateCase):
         self.assertIn("allowed", out)
         self.assertIn("spec_review", out)
         self.assertIn(f"specone state set {SPEC} spec_review --by <name>", out)
+        # CLI-STATE-AC01: the refused target is not allowed, so no "allowed moves" line
+        # repeats the next step, and the old "transition table" wording is gone.
+        self.assertNotIn("transition table", out)
 
     def test_CLI_STATE_AC01_move_to_same_state_is_refused(self) -> None:
         root = self.project()

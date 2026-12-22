@@ -21,6 +21,7 @@ from specone.command import Result, SpeconeError, Subparsers, UsageError, add_co
 from specone.findings import open_blockers
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.knowledge import is_patterns_file, matching_patterns
+from specone.owner import SLASH
 from specone.project import Project, app_for, skill_ref
 from specone.secrets import (
     COMMIT_RE,
@@ -36,6 +37,7 @@ from specone.spec import Spec, SpecLoadError, load_specs, relative
 from specone.state import (
     ACTIVE,
     CANCELLED_CLI,
+    LAUNCHER,
     STATE_DIR,
     StateData,
     allowed_moves,
@@ -198,9 +200,9 @@ def _md_files(project: Project, folder: Path, skip: str | None = None) -> list[d
 
 def knowledge_mode(project: Project) -> str:
     """Returns the config's `[knowledge] mode`: `apps`, else `common` (D0036)."""
-    table = project.config.get("knowledge")
-    mode = table.get("mode") if isinstance(table, dict) else None
-    return "apps" if mode == "apps" else "common"
+    from specone import init  # lazy: init sits above context; one rule for both
+
+    return init.knowledge_mode(None, project.config)
 
 
 def _module_globs(text: str) -> list[Glob] | None:
@@ -919,7 +921,7 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
                 f"open review blockers: {', '.join(blockers)}",
                 build,
                 f"specone findings waive {spec_id} {blockers[0]} --reason <text>",
-                owner=owner_ref(project, f"/specone:waive {spec_id} {blockers[0]} <reason>"),
+                owner=owner_ref(project, f"{SLASH['waive']} {spec_id} {blockers[0]} <reason>"),
             )
     if current not in ("spec_review", "draft", "cancelled") and is_stale(spec, state):
         changed = ", ".join(changed_acs(spec, state)) or "the ACs"
@@ -945,7 +947,8 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
         bare = only_waiting(project, spec_id)  # APPROVE-NO-ID-AC01: no ID when it is alone
         approve = "specone approve" if bare else approve
         # OWNER-COMMANDS-AC03: the owner's slash command; the reason names no CLI command.
-        owner = owner_ref(project, "/specone:approve" if bare else f"/specone:approve {spec_id}")
+        slash = SLASH["approve"]
+        owner = owner_ref(project, slash if bare else f"{slash} {spec_id}")
         if (spec.path.parent / "review-request.md").exists():
             return _step(
                 spec_id,
@@ -1757,7 +1760,6 @@ def run_next(args: argparse.Namespace, project: Project) -> Result:
     return Result(NEXT_SCHEMA, data, 0, text)
 
 
-LAUNCHER = ".specone/bin/specone"
 _BARE_SPECONE_RE = re.compile(r"(?<![\w./-])specone(?= [a-z])")
 
 

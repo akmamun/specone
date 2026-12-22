@@ -3,7 +3,7 @@
 Adds `specone new` (AC01), `specone lane` (AC02) and `specone testrun` (AC04), and
 registers three state guards: the plan guard and the done guard (AC03) and the
 red-before-green guard (AC05). Also holds small helpers later modules reuse:
-`load_design`, `config_int`, `git` and `changed_acs` (`app_for` and `spec_test`
+`load_design`, `config_int`, `git` and `acs_to_approve` (`app_for` and `spec_test`
 live in project.py).
 """
 
@@ -45,6 +45,7 @@ from specone.state import (
     Refusal,
     StateData,
     apply_move,
+    cli_launcher,
     create_state,
     find_spec,
     load_state,
@@ -552,7 +553,7 @@ def _named(commands: list[str]) -> str:
     return " or ".join(f"`{c}`" for c in commands)
 
 
-def changed_acs(spec: Spec, state: StateData) -> list[str]:
+def acs_to_approve(spec: Spec, state: StateData) -> list[str]:
     """Lists the ACs added or changed since the last approval.
 
     Args:
@@ -1414,7 +1415,8 @@ def run_new(args: argparse.Namespace, project: Project) -> Result:
     }
     text = f"created {data['file']} (draft, full lane)"
     text += note or (
-        f"\nnext: fill in the ACs, then `specone state set {spec_id} spec_review --by <name>`"
+        f"\nnext: fill in the ACs, then "
+        f"`{cli_launcher(project)} state set {spec_id} spec_review --by <name>`"
     )
     return Result("specone.new/1", data, 0, text)
 
@@ -1453,7 +1455,7 @@ def run_lane(args: argparse.Namespace, project: Project) -> Result:
     spec_id = cast(str, spec.id)
     state = load_state(project, spec_id)
     previous = state["lane"]
-    changed = changed_acs(spec, state)
+    changed = acs_to_approve(spec, state)
     data: dict[str, Any] = {
         "id": spec_id,
         "lane": previous,

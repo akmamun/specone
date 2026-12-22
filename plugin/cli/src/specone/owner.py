@@ -21,10 +21,12 @@ from typing import cast
 from specone.command import Result, Subparsers, UsageError, add_command
 from specone.project import Project
 
+# The owner's slash command per action; the guard and `specone next` name these too.
+SLASH = {"approve": "/specone:approve", "waive": "/specone:waive", "accept": "/specone:accept"}
 USAGES = {
-    "approve": "/specone:approve [<ID>] [--pr <N>]",
-    "waive": "/specone:waive <ID> <finding> <reason>",
-    "accept": "/specone:accept <ID> <finding>...",
+    "approve": f"{SLASH['approve']} [<ID>] [--pr <N>]",
+    "waive": f"{SLASH['waive']} <ID> <finding> <reason>",
+    "accept": f"{SLASH['accept']} <ID> <finding>...",
 }
 # A placeholder left in the words, such as `<reason>` or `<their reason>`.
 _DELEGATED = "SPECONE_OWNER_DELEGATED"
@@ -205,4 +207,7 @@ def _delegate(project: Project, action: str, words: str, want_json: bool) -> Res
         if isinstance(payload, dict) and isinstance(payload.get("schema"), str):
             data = {k: v for k, v in payload.items() if k not in ("schema", "ok")}
             return Result(payload["schema"], data, done.returncode, text)
+        # No payload from the launcher: report it as an error, never as a schema of its own.
+        message = f"{launcher} printed no JSON payload" + (f": {text}" if text else "")
+        return Result("specone.error/1", {"error": message}, done.returncode or 1, text)
     return Result("specone.owner/1", {"delegated": str(launcher)}, done.returncode, text)

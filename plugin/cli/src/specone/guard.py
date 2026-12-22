@@ -37,6 +37,7 @@ from specone.command import (
     command_module_names,
     registered_commands,
 )
+from specone.owner import SLASH, USAGES
 from specone.secrets import DENYLIST, is_secret
 
 # Tool name -> the tool_input keys that hold a path, a glob or a file pattern.
@@ -153,11 +154,11 @@ HUMAN_ONLY = {
 }
 # OWNER-COMMANDS-AC04: the slash command a person types for each human-only command.
 SLASH_COMMANDS = {
-    "approve": "`/specone:approve <ID>`",
-    "findings waive": "`/specone:waive <ID> <finding> <reason>`",
-    "findings accept": "`/specone:accept <ID> <finding>...`",
+    "approve": f"`{USAGES['approve']}`",
+    "findings waive": f"`{USAGES['waive']}`",
+    "findings accept": f"`{USAGES['accept']}`",
 }
-ALL_SLASH = "`/specone:approve`, `/specone:waive` or `/specone:accept`"
+ALL_SLASH = f"`{SLASH['approve']}`, `{SLASH['waive']}` or `{SLASH['accept']}`"
 VALUE_FLAGS = ("--root",)  # global flags that take a value (command.global_flags)
 HELP_WORDS = ("-h", "--help")
 PROOF_FILES = ("state.json", "review.sarif")
