@@ -292,7 +292,8 @@ class LauncherAC02Test(ApproveCase):
         launcher.chmod(0o755)
         if os.name == "nt":
             self.skipTest("the fake launcher is a POSIX shell script")
-        with mock.patch.dict(os.environ, owner_env()):
+        git(root, "init", "-q", "-b", "main")
+        with mock.patch.dict(os.environ, owner_env(), clear=True):
             code, out, err = owner(root, "approve", f"{DEMO}\n", "--json")
         self.assertEqual(code, 0, (out, err))
         self.assertEqual(read_state(root, DEMO)["state"], "approved")

@@ -184,8 +184,14 @@ def _next_step(project: Project) -> dict[str, object]:
     """The next step as `specone next` gives it."""
     from specone.context import run_next
 
-    step: dict[str, object] = run_next(argparse.Namespace(id=None), project).data
+    # UPDATE-NOTICE-AC02: only `specone next` itself checks for a newer release.
+    step: dict[str, object] = run_next(argparse.Namespace(id=None, update=False), project).data
     return step
+
+
+def _too_old(output: str) -> bool:
+    """Whether a launcher's output says it has no `owner` command (text or JSON error)."""
+    return "invalid choice" in output and "owner" in output
 
 
 def _shown(step: dict[str, object]) -> str | None:
@@ -249,7 +255,7 @@ def _delegate(project: Project, action: str, words: str, want_json: bool) -> Res
         env=env,
         check=False,
     )
-    if done.returncode == 2 and "owner" in done.stderr and "invalid choice" in done.stderr:
+    if done.returncode == 2 and _too_old(done.stdout + done.stderr):
         return None
     text = (done.stdout + done.stderr).rstrip()
     if want_json:
