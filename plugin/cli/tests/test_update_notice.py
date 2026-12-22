@@ -180,6 +180,20 @@ class NoticeAC03Test(UpdateCase):
                 self.assertEqual(opener.call_count, 1)
 
 
+class OwnerNoCheckAC02Test(UpdateCase):
+    def test_UPDATE_NOTICE_AC02_owner_step_makes_no_request(self) -> None:
+        # UPDATE-NOTICE-AC02: only `specone next` checks; an owner step that shows
+        # the next step makes no request.
+        opener = mock.Mock(side_effect=lambda *a, **k: response(NEWER))
+        with (
+            mock.patch("urllib.request.urlopen", opener),
+            mock.patch("sys.stdin", io.StringIO("NOPE\n")),
+        ):
+            run_cli(["owner", "approve", "--root", str(self.root), "--exit-zero"])
+        self.assertEqual(opener.call_count, 0)
+        self.assertFalse(self.cache_file().exists())
+
+
 class HowAC04Test(unittest.TestCase):
     def test_UPDATE_NOTICE_AC04_text_per_install_type(self) -> None:
         root = Path("/work/app")
