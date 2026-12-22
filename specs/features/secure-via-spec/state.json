@@ -291,8 +291,8 @@
     }
   ],
   "last_review": {
-    "commit": "27d542567be6197edd462828d711044de8648a72",
-    "at": "2026-12-22T11:05:50Z"
+    "commit": "145156f6512b09bf47caef40bd9591b2a957c3b6",
+    "at": "2026-12-22T11:12:33Z"
   },
   "previous_ac_hashes": {
     "SECURE-VIA-SPEC-AC01": "6cd8f284c692ef6e0396dfe7f409d4ddbbefe1271050a409a2a9269bb74f2391",
