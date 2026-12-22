@@ -217,7 +217,7 @@ class PromptTextTest(unittest.TestCase):
         from specone_review import prompts
         from specone_review.mapping import AcRef
 
-        ac = AcRef("APP-AC01", "t", ac_text or "### APP-AC01: t\n", None, None)
+        ac = AcRef("REVIEW-HARDEN-AC08", "t", ac_text or "### REVIEW-HARDEN-AC08: t\n", None, None)
         req = prompts.build(spec_text, ac, hunks, {}, "stack", 100)
         return _sent_text([req])
 
@@ -228,7 +228,7 @@ class PromptTextTest(unittest.TestCase):
         self.assertIn('API_KEY = "***"', text)
 
     def test_REVIEW_HARDEN_AC08_ac_text_values_masked(self) -> None:
-        ac_text = f"### APP-AC01: t\n\nGiven token: {TEST_TOKEN} the app logs in.\n"
+        ac_text = f"### REVIEW-HARDEN-AC08: t\n\nGiven token: {TEST_TOKEN} the app logs in.\n"
         text = self.request([], ac_text=ac_text)
         self.assertFalse(TEST_TOKEN in text, "AC text secret reached a request")
 
