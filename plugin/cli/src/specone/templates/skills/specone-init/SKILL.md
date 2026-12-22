@@ -170,8 +170,9 @@ app as in step 3 (Confirm the stack).
 
 `specone-spec`, `specone-fix` and `specone-security` load this skill with the argument `auto`
 on first use (the arguments: $ARGUMENTS). Then run the steps above with
-these changes, and ask at most one question in all (the step 2
-GitHub Actions questions may join it):
+these changes, and ask at most one question in all:
+
+- Step 2: skip the GitHub Actions questions; never ask about CI.
 
 - Step 3: show the stack lines and ask one question that holds everything
   to confirm, for example "Stack: proj, kind backend-api, Python 3.12,
@@ -186,7 +187,8 @@ GitHub Actions questions may join it):
 - Step 5: write each draft only into a file in the `knowledge_templates`
   list (never over a file the project changed); list the files written.
 - Skip **Finish**: show the `commit` line as in **Finish**, then return
-  to the calling skill, which goes on in the same reply.
+  to the calling skill, which goes on in the same reply. Before that, add
+  one line: "To add the CI checks later, run specone-init."
 
 ## Tell the human the next step
 

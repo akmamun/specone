@@ -27,4 +27,4 @@ A new `specone pr <ID>` command (`pr.py`) checks the branch against `specone bra
 - [ ] 3. PR check workflow and init flags (FLOW-SHIP-AC03). reuse: plugin/cli/src/specone/init.py:1128 (_audit_workflow_file)
 - [ ] 4. Fixed findings in SARIF (FLOW-SHIP-AC04). reuse: plugin/cli/src/specone/findings.py:331 (sarif_result)
 - [ ] 5. Skill text and History lines (FLOW-SHIP-AC01, FLOW-SHIP-AC02, FLOW-SHIP-AC03, FLOW-SHIP-AC04). new pattern: skill wording only
-- [ ] 6. Amended AC03 with SCHEDULED-AUDIT-AC04: no PR check question in the automatic first-run setup (FLOW-SHIP-AC03). new pattern: skill wording only
+- [x] 6. Amended AC03 with SCHEDULED-AUDIT-AC04: no PR check question in the automatic first-run setup (FLOW-SHIP-AC03). new pattern: skill wording only
