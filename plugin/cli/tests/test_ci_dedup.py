@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 from unittest import TestCase
 
-from tests.test_ci_fast import run_lines
+from tests.test_ci_fast import ci_text, run_lines
 from tests.test_ci_hygiene import JOB_IF, STEP_IF, job_keys, step_if
 from tests.test_ci_tool_check import job_block, steps
 from tests.test_test_fast import load
@@ -23,10 +23,6 @@ CI = REPO / ".github" / "workflows" / "ci.yml"
 TESTS = Path(__file__).resolve().parent
 PYTHONS = ("3.11", "3.15")
 PARALLEL = re.compile(r"(^|\s)(-j\s*\d*|--jobs(=\d+)?)(\s|$)")
-
-
-def ci_text() -> str:
-    return CI.read_text(encoding="utf-8")
 
 
 def runs_for(cond: str | None, python: str) -> bool:

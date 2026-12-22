@@ -399,7 +399,7 @@ class CiWorkflowTest(TestCase):
             "os-tests got a job name; its check names would change",
         )
 
-    def test_CI_HYGIENE_AC02_check_and_mass_do_not_read_changes(self) -> None:
+    def test_CI_HYGIENE_AC02_check_does_not_read_changes(self) -> None:
         # CI-DEDUP-AC02 amends this AC: mass now needs changes (test_ci_dedup.py);
         # check still does not read it.
         for job in ("check",):
