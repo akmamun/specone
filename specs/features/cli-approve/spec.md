@@ -68,7 +68,7 @@ A person must approve a spec's acceptance criteria (ACs) before any code is writ
 - **Given** two or more spec IDs, such as `specone approve A B C`
 - **When** the command runs
 - **Then** each spec is approved or refused on its own, by exactly the rules of AC01 and the human-only guard, in the order given; the text prints one line per ID (`<ID>: approved by <name>`, or `<ID>: refused` with its reasons); it exits 0 when every ID was approved and 1 when any was refused, and a refused ID never stops the others
-- **And** `--json` prints one object with `results`, the single-ID result of each ID in order; a repeated ID is a usage error (exit 2) before anything is approved; `--pr` with more than one ID is a usage error (exit 2); one ID or none behaves as before
+- **And** `--json` prints one object with `results`, the single-ID result of each ID in order; an unknown ID is refused like any other (exit 1, the others go on); a repeated ID, or an empty `--by`, is a usage error (exit 2) before anything is approved; `--pr` with more than one ID is a usage error (exit 2); one ID or none behaves as before
 
 ## Constraints and non-goals
 
