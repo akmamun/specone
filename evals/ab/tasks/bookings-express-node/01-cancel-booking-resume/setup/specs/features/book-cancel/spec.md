@@ -3,7 +3,7 @@ id: BOOK-CANCEL
 title: Cancel a booking
 status: active
 owner: owner
-app: bookings
+app: bookings-express-node
 code: [src/store.js, src/routes/bookings.js]
 tests: [test/cancel.test.js]
 depends_on: []

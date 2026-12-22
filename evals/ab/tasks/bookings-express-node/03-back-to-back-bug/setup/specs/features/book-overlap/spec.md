@@ -3,7 +3,7 @@ id: BOOK-OVERLAP
 title: No double bookings
 status: active
 owner: owner
-app: bookings
+app: bookings-express-node
 code: [src/routes/bookings.js]
 tests: [test/overlap.test.js]
 depends_on: []
