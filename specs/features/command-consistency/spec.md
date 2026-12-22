@@ -35,7 +35,7 @@ An audit (2026-12-22) found commands shown to users in several forms for the sam
 - **Given** the help skill (plugin and portable copy)
 - **When** it answers, also when specone is not set up
 - **Then** its first line is the reason, with no `Next:` prefix
-- **And** the reply ends with exactly one `Next:` line holding only the step in the user's tool form (`owner_command` for an owner step in Claude Code, else `command`; `/specone:spec <idea>` when not set up); on a CLI error it shows the error and no `Next:` line
+- **And** the reply ends with exactly one `Next:` line holding only the step in the user's tool form (for an owner step, the `owner_command` in Claude Code and the bare `cli_command` in other tools; else `command`; `/specone:spec <idea>` when not set up); on a CLI error it shows the error and no `Next:` line
 - **And** help names `specone adopt` and `specone validate --require-tests` without a launcher path, and `/specone:help all` in Claude Code lists `/specone:init`, as SKILL-HELP-AC02 already requires
 
 ### COMMAND-CONSISTENCY-AC02: One skill name per tool
@@ -88,3 +88,4 @@ An audit (2026-12-22) found commands shown to users in several forms for the sam
 
 - 2026-12-21: Created.
 - 2026-12-22: Spec review; owner chose the spec skill for the no-config error, rewrite by each skill, `specone adopt` kept, CI and test work moved to CI-DEDUP.
+- 2026-12-22: AC01 amended (owner decision): an owner step outside Claude Code ends help with the bare `cli_command`, as in every other skill; re-approval needed.
