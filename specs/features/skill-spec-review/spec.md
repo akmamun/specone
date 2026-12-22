@@ -53,7 +53,7 @@ fix at any time. Writing the draft is in SKILL-SPEC.
 
 - **Given** an existing spec ID
 - **When** `/specone:spec <ID>` runs
-- **Then** a spec in `approved` to `verifying`, or `blocked`, resumes its build (SKILL-BUILD-AC02); a spec in `spec_review` waiting for a developer is reported and left alone. To change a spec, a spec in `done` moves to `draft`. A spec in `approved`, `planned`, `implementing`, `reviewing` or `verifying` moves to `spec_review`, which clears its approval (CLI-APPROVE-AC02). A spec in `draft` or `spec_review` stays where it is. After the edits, `specone approve` is required again.
+- **Then** a spec in `approved` to `verifying`, or `blocked`, resumes its build (SKILL-BUILD-AC02); a spec in `spec_review` waiting for a developer is reported and left alone. To change a spec in `approved`, `planned`, `implementing`, `reviewing`, `verifying` or `done`, the skill edits the ACs, then runs `specone amend`, which moves it back to `spec_review` (a `done` spec through `draft`) and clears its approval (CLI-APPROVE-AC02). A spec in `draft` or `spec_review` stays where it is. After the edits, `specone approve` is required again.
 - **And** for an ID with no spec, specone says no spec with that ID exists, changes no files, and offers to start a new spec with that ID.
 - **And** in every case the last message is exactly one next step from `specone next --json`, with an offer to run it (D0023).
 
@@ -98,3 +98,4 @@ fix at any time. Writing the draft is in SKILL-SPEC.
 - 2026-12-07: Changed by HUMAN-ONLY (owner-approved, D0051 item 5): AC02 self route: the owner runs `specone approve` (shown as `! specone approve ...`); the skill never runs it.
 - 2026-12-12: Changed by SKILL-WORDING-AC05 (owner, v0.21.0 plan): the spec-reviewer also checks that every Requirement is covered by at least one AC; a missing one is a `scope` finding with `ac: null` (AC text unchanged).
 - 2026-12-22: Amended by FLOW-TRIM-AC03: AC02 self route shows the AC list and one `Next:` line with the approve step; no separate "Approve?" question. AC text unchanged.
+- 2026-12-22: SKILL-SPEC-REVIEW-AC03 amended (owner, v0.31): the skill edits the AC first, then runs `specone amend` (SPEC-AMEND-AC02).

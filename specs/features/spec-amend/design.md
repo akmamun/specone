@@ -16,6 +16,8 @@ A new internal command `specone amend <ID> --note -` in `amend.py`. It reuses `a
 | plugin/cli/src/specone/cli.py | register `amend` | SPEC-AMEND-AC01 |
 | docs/cli-json.md, docs/schemas/amend-1.schema.json | JSON output | SPEC-AMEND-AC01 |
 | plugin/skills/spec/reopen.md, plugin/skills/fix/SKILL.md | use `specone amend` | SPEC-AMEND-AC02 |
+| plugin/cli/ARCHITECTURE.md | module list names amend.py | SPEC-AMEND-AC01 |
+| plugin/cli/tests/test_skill_fix.py, plugin/cli/tests/test_skill_spec_review.py | reopen tests follow amended SKILL-FIX-AC02, SKILL-SPEC-REVIEW-AC03 | SPEC-AMEND-AC02 |
 | plugin/cli/tests/test_spec_amend.py | new tests | SPEC-AMEND-AC01, SPEC-AMEND-AC02 |
 
 ## Tasks
