@@ -88,5 +88,5 @@ None.
 - [x] 2.12 README rows for `budget-usd` and `max-input-tokens`; COST-NOISE History line (covers: REVIEW-HARDEN-AC04, REVIEW-HARDEN-AC05; reuse: inputs table (review/README.md:128))
 - [x] 2.13 `store.prune(store, keep)`; `save(pr=)` prunes before each `to_json` (covers: REVIEW-HARDEN-AC06; reuse: `StoreRepo.save` (review/src/specone_review/store.py:495))
 - [x] 2.14 `Git.blobs`: sizes by `--batch-check`, groups of at most 64 MB, `ReviewError` for a bad header (covers: REVIEW-HARDEN-AC07; reuse: `Git.blobs` (review/src/specone_review/gitcmd.py:104))
-- [ ] 3.1 Failing tests: secret-named files never reach a request; secret values masked; rules equal the CLI's; README says what a request holds (covers: REVIEW-HARDEN-AC08; new pattern: a test that compares two packages' rule tables)
+- [x] 3.1 Failing tests: secret-named files never reach a request; secret values masked; rules equal the CLI's; README says what a request holds (covers: REVIEW-HARDEN-AC08; new pattern: a test that compares two packages' rule tables)
 - [ ] 3.2 `secrets.py` in the Action, used where hunks and test files enter a request (covers: REVIEW-HARDEN-AC08; reuse: `spec_prefix` (review/src/specone_review/prompts.py:51))
