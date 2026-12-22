@@ -29,7 +29,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1e5de02154ef6a924f66ccfebaac0d6a153350d2",
+      "dirty": false,
+      "duration_s": 192.083,
+      "started_at": "2026-12-22T05:51:04Z",
+      "output_tail": "^\n  File \"<project>/plugin/cli/tests/test_init_django_apps.py\", line 109, in assert_apps_everywhere\n    self.assertEqual(self.find_apps(root), expected, \"find_apps\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'backend': 'backend', 'backend/accounts': 'accounts', 'backen[45 chars]ers'} != {'backend': 'backend'}\n- {'backend': 'backend',\n?                      ^\n\n+ {'backend': 'backend'}\n?                      ^\n\n-  'backend/accounts': 'accounts',\n-  'backend/billing': 'billing',\n-  'backend/orders': 'orders'} : find_apps\n\n======================================================================\nFAIL: test_CLI_INIT_AC08_django_under_root_pyproject_is_one_app (tests.test_init_django_apps.DjangoAppsTests.test_CLI_INIT_AC08_django_under_root_pyproject_is_one_app)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_django_apps.py\", line 127, in test_CLI_INIT_AC08_django_under_root_pyproject_is_one_app\n    self.assert_apps_everywhere(root, {\".\": \"proj\"})\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_init_django_apps.py\", line 109, in assert_apps_everywhere\n    self.assertEqual(self.find_apps(root), expected, \"find_apps\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'.': 'proj', 'accounts': 'accounts', 'billing': 'billing', 'orders': 'orders'} != {'.': 'proj'}\n- {'.': 'proj', 'accounts': 'accounts', 'billing': 'billing', 'orders': 'orders'}\n+ {'.': 'proj'} : find_apps\n\n======================================================================\nFAIL: test_CLI_INIT_AC08_django_under_root_requirements_is_one_app (tests.test_init_django_apps.DjangoAppsTests.test_CLI_INIT_AC08_django_under_root_requirements_is_one_app)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_django_apps.py\", line 118, in test_CLI_INIT_AC08_django_under_root_requirements_is_one_app\n    self.assert_apps_everywhere(root, {\".\": \"proj\"})\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_init_django_apps.py\", line 109, in assert_apps_everywhere\n    self.assertEqual(self.find_apps(root), expected, \"find_apps\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'.': 'proj', 'accounts': 'accounts', 'billing': 'billing', 'orders': 'orders'} != {'.': 'proj'}\n- {'.': 'proj', 'accounts': 'accounts', 'billing': 'billing', 'orders': 'orders'}\n+ {'.': 'proj'} : find_apps\n\n======================================================================\nFAIL: test_CLI_INIT_AC08_nested_folder_with_own_manifest_stays_an_app (tests.test_init_django_apps.DjangoAppsTests.test_CLI_INIT_AC08_nested_folder_with_own_manifest_stays_an_app)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_django_apps.py\", line 144, in test_CLI_INIT_AC08_nested_folder_with_own_manifest_stays_an_app\n    self.assert_apps_everywhere(root, {\".\": \"proj\", \"tools/x\": \"x\"})\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_init_django_apps.py\", line 109, in assert_apps_everywhere\n    self.assertEqual(self.find_apps(root), expected, \"find_apps\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'.': 'proj', 'accounts': 'accounts', 'billing': 'billin[34 chars] 'x'} != {'.': 'proj', 'tools/x': 'x'}\n+ {'.': 'proj', 'tools/x': 'x'}\n- {'.': 'proj',\n-  'accounts': 'accounts',\n-  'billing': 'billing',\n-  'orders': 'orders',\n-  'tools/x': 'x'} : find_apps\n\n----------------------------------------------------------------------\nRan 5 tests in 0.530s\n\nFAILED (failures=4)\nFAILED: 1 of 144 modules failed (144 modules, 4039 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 4,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": "draft",

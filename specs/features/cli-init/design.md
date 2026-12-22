@@ -338,7 +338,7 @@ Starts after CLI-STACK Phase 5 (init imports `specone.stack`).
 
 ### Phase 5: Package folders inside a Python app (fix)
 
-- [ ] 5.1 Failing tests: Django layout under a root `requirements.txt` gives one app; a nested folder with its own manifest stays an app; a stdlib package with no holding Python app stays an app (covers: CLI-INIT-AC08). new pattern: a fix test file per AC
+- [x] 5.1 Failing tests: Django layout under a root `requirements.txt` gives one app; a nested folder with its own manifest stays an app; a stdlib package with no holding Python app stays an app (covers: CLI-INIT-AC08). new pattern: a fix test file per AC
 - [ ] 5.2 `find_apps` drops stdlib-only folders that a Python manifest folder holds (covers: CLI-INIT-AC08). reuse: plugin/cli/src/specone/stack/apps.py:150 (stdlib_packages)
 
 ## Risks
