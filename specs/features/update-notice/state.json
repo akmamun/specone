@@ -147,5 +147,9 @@
     "UPDATE-NOTICE-AC02": "a6118dda9a7f0fd2737faf4ec0a54e9e0b99b70917fb9ccbabf4e112cd4a0786",
     "UPDATE-NOTICE-AC03": "025418ce8c4bd21412e40f10c85dbd2dc4092f10344373e4dd9b5fe213eb55fe",
     "UPDATE-NOTICE-AC04": "12c97cc4225d5dd25351ceeca9e19a8efb323563ab24c133a837323bf6b00434"
+  },
+  "last_review": {
+    "commit": "07c5ed2ea65fdd1138aff7a117d584f1444ad7ee",
+    "at": "2026-12-22T07:12:12Z"
   }
 }

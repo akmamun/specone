@@ -159,6 +159,7 @@ SLASH_COMMANDS = {
     "findings accept": f"`{USAGES['accept']}`",
 }
 ALL_SLASH = f"`{SLASH['approve']}`, `{SLASH['waive']}` or `{SLASH['accept']}`"
+OWNER_SUB = re.compile(r"\bowner\s+(approve|waive|accept)\b")
 VALUE_FLAGS = ("--root",)  # global flags that take a value (command.global_flags)
 HELP_WORDS = ("-h", "--help")
 PROOF_FILES = ("state.json", "review.sarif")
@@ -926,6 +927,9 @@ def human_only_reason(name: str, command: str) -> str:
         f"specone: `{name}` is a human-only command (approve, findings waive, findings "
         "accept, owner, --force, approving a pull request with gh); an agent never runs it."
     )
+    sub = OWNER_SUB.search(command) if name == "owner" else None
+    if sub:  # OWNER-COMMANDS-AC04: `owner <x>` names only its own slash command
+        name = sub.group(1) if sub.group(1) == "approve" else f"findings {sub.group(1)}"
     if name in SLASH_COMMANDS:  # OWNER-COMMANDS-AC04: the owner types the slash command
         return f"{head} Ask the owner to type {SLASH_COMMANDS[name]}, then check the result."
     if name in ("--force", GH_REVIEW, GH_API):

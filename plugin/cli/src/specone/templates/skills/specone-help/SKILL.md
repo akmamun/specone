@@ -15,9 +15,9 @@ commands, show the full CLI inventory instead; that answer may be longer.
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
 form), `/specone-<name>` or the skill `specone-<name>`; in this tool
-always write it as `specone-<name>`.
+always write it as `specone-<name>` with this tool's prefix:
 Claude Code: `/specone-<name>`. Codex chat (including Next): `$specone-<name>`.
-Never prefix CLI commands.
+Other tools: the skill `specone-<name>`. Never prefix CLI commands.
 
 ## Find the CLI
 

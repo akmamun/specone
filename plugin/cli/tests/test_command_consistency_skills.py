@@ -93,8 +93,8 @@ class ToolFormAC02Test(unittest.TestCase):
     RULE = (
         "The CLI may name a command as `/specone:<name>` (the Claude Code plugin form),"
         " `/specone-<name>` or the skill `specone-<name>`; in this tool always write it as"
-        " `specone-<name>`. Claude Code: `/specone-<name>`."
-        " Codex chat (including Next): `$specone-<name>`."
+        " `specone-<name>` with this tool's prefix: Claude Code: `/specone-<name>`."
+        " Codex chat (including Next): `$specone-<name>`. Other tools: the skill `specone-<name>`."
     )
 
     def test_COMMAND_CONSISTENCY_AC02_every_copy_rewrites_all_three_forms(self) -> None:

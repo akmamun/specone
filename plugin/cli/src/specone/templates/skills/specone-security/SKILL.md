@@ -19,9 +19,9 @@ the question last, ending with `Suggested: <answer>`, and wait.
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
 form), `/specone-<name>` or the skill `specone-<name>`; in this tool
-always write it as `specone-<name>`.
+always write it as `specone-<name>` with this tool's prefix:
 Claude Code: `/specone-<name>`. Codex chat (including Next): `$specone-<name>`.
-Never prefix CLI commands.
+Other tools: the skill `specone-<name>`. Never prefix CLI commands.
 
 ## Find the CLI
 
@@ -179,7 +179,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 6. **Fix**, only when something was picked. Run `git status --porcelain`.
    With uncommitted changes, ask: "There are uncommitted changes; please
    commit or stash them. Done? Suggested: yes"; start no fix while it
-   is not clean. Record the start branch (`git branch --show-current`).
+   is not clean. On "no", make no fix and go to step 8 (report) and step 9.
+   Record the start branch (`git branch --show-current`).
    - **Code finding** that a local test can reproduce or that changes
      behavior: switch to the start branch and load `specone:fix` (in other
      tools `specone-fix`; without a Skill tool, read that skill file and
@@ -192,7 +193,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      and after an approval reply go on with the next one. A "stop" at a
      finding ends only that finding.
    - **Audit branch.** When the code findings are done, switch to the start
-     branch and run `git switch -c fix/secure-<YYYYMMDD>` (add `-2`, `-3`
+     branch and, only when at least one picked item is an untested finding
+     or an upgrade, run `git switch -c fix/secure-<YYYYMMDD>` (add `-2`, `-3`
      when it exists). There, never commit or push; the changes stay
      uncommitted for the user. Fix each picked finding that no local test
      can reproduce and that changes no behavior (deploy, CI, server config,
@@ -290,7 +292,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    Never write or edit a `.sarif` file yourself.
 9. **Summary.** Counts of found (code findings and advisories), fixed and
    waived; the report path, or why there is none; each spec branch and the
-   `fix/secure-<YYYYMMDD>` branch; the test result. Then list each open item
+   `fix/secure-<YYYYMMDD>` branch when made; the test result. Then list each open item
    (found, not fixed or waived in this run), most severe first, with one fix
    command: a code finding as `specone-fix <summary> (<file>:<line>)`; an
    advisory with an `upgrade_to` as
@@ -337,10 +339,13 @@ finding and keep the ones you reproduce.
 
 When open items remain (step 9), the one next step is the fix command of the
 most severe open item that has one, as the `Next:` line; do not run
-`specone next`. With no open item:
+`specone next`. When no open item has a fix command (only advisories with
+no fixed version), the `Next:` line is "`specone-security` reviews them;
+no fixed version yet". With no open item:
 when step 6 made fixes, the one next step is "Look over each spec branch, then
-commit the branch `fix/secure-<YYYYMMDD>`" (their real names); do not run
-`specone next`.
+commit the branch `fix/secure-<YYYYMMDD>`" (their real names; name the branch
+`fix/secure-<YYYYMMDD>` when step 6 made it, else only the spec branches); do
+not run `specone next`.
 Otherwise:
 
 A human-only step (approve, developer review, a waive) is shown as in

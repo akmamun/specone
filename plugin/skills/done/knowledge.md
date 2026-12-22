@@ -8,9 +8,9 @@ Read by the done skill in step 3. Follow it as if it were written there.
 - Run `specone validate --json`. For each `knowledge_source_missing`,
   correct the source from the code or drop the entry: the CLI refuses
   the knowledge record and done while one is open.
-  A file you wrote over the token budget (`file_over_budget`: 1,500
-  tokens unless `[knowledge] file_token_budget` says otherwise): shorten that
-  file.
+  After writing the knowledge files, run `specone context <ID> --json`
+  once; for each file it flags `file_over_budget` (1,500 tokens unless
+  `[knowledge] file_token_budget` says otherwise), shorten that file.
 - Record the step: `specone knowledge record <ID> --summary - --json`
   with one line per entry written; with no items,
   `specone knowledge record <ID> --nothing-new --reason - --json` with

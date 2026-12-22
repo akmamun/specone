@@ -137,3 +137,25 @@ class SecureViaSpecTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SecureViaSpecReviewFixesTest(unittest.TestCase):
+    """SECURE-VIA-SPEC-AC01, AC02, AC03: a dirty tree and the audit branch."""
+
+    def test_SECURE_VIA_SPEC_AC01_no_to_clean_tree_skips_fixes(self) -> None:
+        for name, path in COPIES.items():
+            with self.subTest(copy=name):
+                self.assertIn(
+                    'On "no", make no fix and go to step 8 (report) and step 9', step(flat(path), 6)
+                )
+
+    def test_SECURE_VIA_SPEC_AC02_audit_branch_only_with_a_picked_item(self) -> None:
+        for name, path in COPIES.items():
+            text = flat(path)
+            with self.subTest(copy=name):
+                self.assertIn(
+                    "only when at least one picked item is an untested finding or an upgrade",
+                    step(text, 6),
+                )
+                made = "the branch `fix/secure-<YYYYMMDD>` when step 6 made it"
+                self.assertIn(made, finish(text))

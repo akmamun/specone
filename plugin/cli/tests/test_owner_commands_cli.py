@@ -306,6 +306,19 @@ class GuardAC01Test(ApproveCase):
                 self.assertNotIn("! .specone/bin/specone", reason)
                 self.assertNotIn(f"! {command}", reason)
 
+    def test_OWNER_COMMANDS_AC04_owner_refusal_names_only_its_slash_command(self) -> None:
+        for command, slash, others in (
+            ("specone owner approve <<'E'\nDEMO\nE", "/specone:approve", ("waive", "accept")),
+            ("specone owner waive <<'E'\nDEMO F1 ok\nE", "/specone:waive", ("approve", "accept")),
+            ("echo DEMO F2 | specone owner accept", "/specone:accept", ("approve", "waive")),
+        ):
+            with self.subTest(command=command):
+                refused, reason = denied(bash(command))
+                self.assertTrue(refused, command)
+                self.assertIn(slash, reason)
+                for other in others:
+                    self.assertNotIn(f"/specone:{other}", reason)
+
     def test_OWNER_COMMANDS_AC01_guard_allows_owner_help(self) -> None:
         refused, _reason = denied(bash("specone owner --help"))
         self.assertFalse(refused)

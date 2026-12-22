@@ -314,7 +314,7 @@
         "string",
         "null"
       ],
-      "description": "The text of the text output's last line after `next: `: the security skill and the fix command of the most severe advisory with a fixed version, named as `specone next` names skills; null when no advisory has a fixed version (SECURITY-NEXT-AC02)"
+      "description": "The text of the text output's last line after `next: `: the security skill and the fix command of the most severe advisory with a fixed version, named as `specone next` names skills; with advisories but none with a fixed version, `<security command> reviews them; no fixed version yet`; null only with no advisory (SECURITY-NEXT-AC02)"
     },
     "issue": {
       "type": "string",

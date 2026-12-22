@@ -282,3 +282,20 @@ class SecuritySkillSummaryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FinishNoFixCommandTests(unittest.TestCase):
+    """SECURITY-NEXT-AC01, AC02: open items with no fix command still get one Next."""
+
+    def test_SECURITY_NEXT_AC02_finish_names_security_without_fix_command(self) -> None:
+        for path in (SKILL, PORTABLE):
+            finish = flat(path.read_text("utf-8")).split("## Finish", 1)[1]
+            with self.subTest(path=str(path)):
+                self.assertIn("When no open item has a fix command", finish)
+                self.assertIn("reviews them; no fixed version yet", finish)
+
+    def test_SECURITY_NEXT_AC02_schema_next_describes_no_fixed_version(self) -> None:
+        schema = json.loads((REPO / "docs" / "schemas" / "audit-1.schema.json").read_text("utf-8"))
+        text = schema["properties"]["next"]["description"]
+        self.assertIn("reviews them; no fixed version yet", text)
+        self.assertIn("null only with no advisory", text)

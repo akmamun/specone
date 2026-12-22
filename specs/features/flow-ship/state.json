@@ -147,5 +147,9 @@
     "FLOW-SHIP-AC02": "482ad37362f447f544dee8eb0a9e9982f47f49468f1e8d5c2ef41600df4f8ff0",
     "FLOW-SHIP-AC03": "40b2d1cd62f3458407ba19981dc0b81fa2f22112d56a470b59475c6dc6285064",
     "FLOW-SHIP-AC04": "fa087d2191b62298c9bcf22b235ba3b68c9e95df56e709ef23c616c48acf949c"
+  },
+  "last_review": {
+    "commit": "07c5ed2ea65fdd1138aff7a117d584f1444ad7ee",
+    "at": "2026-12-22T07:11:39Z"
   }
 }

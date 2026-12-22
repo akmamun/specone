@@ -409,7 +409,7 @@ class PortableSkillsAC02Test(unittest.TestCase):
             )
             skill = write_files(Path(tmp) / "spec", {"SKILL.md": body})
             text = tools.render_portable(skill)["SKILL.md"].decode()
-        rule = "in this tool always write it as `specone-<name>`."
+        rule = "in this tool always write it as `specone-<name>` with this tool's prefix:"
         self.assertIn(rule, " ".join(text.split()))
         self.assertNotIn("If this skill is named", text)
         self.assertEqual(text.count("/specone:"), 1)  # only in the rule itself

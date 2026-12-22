@@ -428,7 +428,7 @@ skipped: no format, a symlink, over 1 MB or not UTF-8).
 the most severe advisory with a fixed version, with skills named as
 `specone next` names them (`/specone:<name>`, `/specone-<name>` or the
 skill `specone-<name>`); the text output then ends with `next: <that text>`.
-It is null, and the line is left out, when no advisory has a fixed version.
+With advisories but none with a fixed version it is `<security command> reviews them; no fixed version yet` (SECURITY-NEXT-AC02); it is null, and the line is left out, only with no advisory.
 
 `checked` counts the unique `(ecosystem, name, version)` queries sent to
 OSV (`POST https://api.osv.dev/v1/querybatch`, then `GET /v1/vulns/{id}` once

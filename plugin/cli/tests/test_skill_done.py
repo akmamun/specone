@@ -495,6 +495,11 @@ class SkillTextAC02Test(unittest.TestCase):
             with self.subTest(needle=needle):
                 self.assertIn(needle, text)
 
+    def test_SKILL_DONE_AC02_budget_checked_by_the_cli_after_writing(self) -> None:
+        # SKILL-DONE-AC02: the CLI, not the agent, measures the written files.
+        text = normalize(read(SKILL.parent / "knowledge.md"))
+        self.assertIn("After writing the knowledge files, run `specone context <ID> --json`", text)
+
     def test_SKILL_DONE_AC02_agent_update_mode_scope_and_max_turns(self) -> None:
         # SKILL-DONE-AC02 (P15-15, plan C3): curator read-only with maxTurns 80
         # (IMPLEMENTER-WORDING-AC05);
