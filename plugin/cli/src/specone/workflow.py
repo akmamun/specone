@@ -963,7 +963,7 @@ def _plan_guard(move: Move) -> list[Refusal]:
 _STATE_ERRORS = frozenset({"approval_stale", "untested_ac"})
 
 
-def _review_ready_guard(move: Move) -> list[Refusal]:
+def review_ready_guard(move: Move) -> list[Refusal]:
     """Refuses a move into spec_review while the spec has validation errors.
 
     SPEC-REVIEW-GUARD-AC01: a template-only or broken draft never reaches spec
@@ -1212,7 +1212,7 @@ def _done_guard(move: Move) -> list[Refusal]:
 
 
 register_guard(_plan_guard)
-register_guard(_review_ready_guard)
+register_guard(review_ready_guard)
 register_guard(_red_green_guard)
 register_guard(_done_guard)
 

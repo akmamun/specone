@@ -202,6 +202,31 @@ class AmendAC01Test(AmendCase):
         self.assertEqual((root / spec_rel(SPEC)).read_bytes(), spec_before)
         self.assertEqual(state_file(root, SPEC).read_bytes(), state_before)
 
+    def test_SPEC_AMEND_AC01_invalid_spec_from_done_changes_nothing(self) -> None:
+        # SPEC-AMEND-AC01: a spec that fails validation is refused before any write,
+        # so a spec in done is never left in draft without a History line.
+        root = self.late_project("done")
+        marker = f"### {AC1}: Behaviour 1\n\n{GWT}"
+        self.edit_spec(root, marker, marker.replace("- **When** it runs\n", ""))
+        spec_before = (root / spec_rel(SPEC)).read_bytes()
+        state_before = state_file(root, SPEC).read_bytes()
+        code, out, err = self.amend(root, REASON)
+        self.assertEqual(code, 1, f"exit {code}; {out}{err}")
+        self.assertIn("gwt_missing", flat(out + err))
+        self.assertEqual((root / spec_rel(SPEC)).read_bytes(), spec_before)
+        self.assertEqual(state_file(root, SPEC).read_bytes(), state_before)
+
+    def test_SPEC_AMEND_AC01_reason_secrets_masked_in_history(self) -> None:
+        # SPEC-AMEND-AC01: the reason goes into the committed spec.md with secrets masked.
+        root = self.late_project("implementing")
+        marker = f"### {AC1}: Behaviour 1\n\n{GWT}"
+        self.edit_spec(root, marker, marker.replace("**Then** it works", "**Then** it warns"))
+        secret = "hunter2" * 2
+        code, out, err = self.amend(root, f"rotated api_key={secret} for the fix")
+        self.assertEqual(code, 0, f"exit {code}; {out}{err}")
+        self.assertNotIn(secret, self.spec_text(root))
+        self.assertIn("***", self.history_lines(root)[-1])
+
 
 class AmendAC02Test(AmendCase):
     """SPEC-AMEND-AC02: after approval the build resumes."""

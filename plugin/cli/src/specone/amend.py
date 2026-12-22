@@ -11,11 +11,21 @@ import argparse
 import datetime
 from typing import cast
 
+from specone import secrets
 from specone.approve import changed_acs
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.context import next_for_spec, with_launcher
 from specone.project import Project
-from specone.state import LAUNCHER, apply_move, find_spec, load_state, write_text_atomic
+from specone.state import (
+    LAUNCHER,
+    Move,
+    allowed_moves,
+    apply_move,
+    find_spec,
+    load_state,
+    write_text_atomic,
+)
+from specone.workflow import review_ready_guard
 
 SCHEMA = "specone.amend/1"
 AMENDABLE = ("approved", "planned", "implementing", "reviewing", "verifying", "done")
@@ -76,7 +86,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         SpeconeError: When the spec is not approved or later, no AC changed
             since approval, or a move is refused.
     """
-    reason = " ".join(args.note.split())
+    reason = cast(str, secrets.mask_secret_values(" ".join(args.note.split())))
     if not reason:
         raise UsageError("--note needs the reason for the change")
     spec = find_spec(project, args.id, writes=True)
@@ -88,7 +98,17 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     changed = changed_acs(spec, state)
     if not changed:
         raise SpeconeError(f"{spec_id}: no AC changed since approval")
-    for to in ("draft", "spec_review") if origin == "done" else ("spec_review",):
+    steps = ("draft", "spec_review") if origin == "done" else ("spec_review",)
+    frm = origin
+    for to in steps:  # check every move before any write, so amend is all or nothing
+        if to not in allowed_moves({**state, "state": frm}):
+            raise SpeconeError(f"cannot move {spec_id} from {frm} to {to}")
+        frm = to
+    move = Move(project, spec, {**state, "state": "draft"}, origin, "spec_review", "state")
+    refusals = review_ready_guard(move)
+    if refusals:
+        raise SpeconeError("; ".join(r.message for r in refusals))
+    for to in steps:
         outcome = apply_move(project, spec, to, by=args.by, note=args.note.strip())
         if not outcome.moved:
             raise SpeconeError("; ".join(r.message for r in outcome.refusals))

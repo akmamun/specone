@@ -414,6 +414,9 @@ class SkillTextAC02Test(unittest.TestCase):
             with self.subTest(needle=needle):
                 self.assertIn(needle, write)
         self.assertLess(write.index("Given/When/Then"), write.index(amend))
+        # Review fix 2026-12-22: validate rounds come before the amend.
+        self.assertLess(write.index("`specone validate <ID> --json`"), write.index(amend))
+        self.assertIn("When it is valid", write)
         self.assertNotIn("has no approval left", flat())
         self.assertNotIn("every AC counts", flat())
         write = step(3)

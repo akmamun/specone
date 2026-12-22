@@ -133,8 +133,8 @@ changed criteria require fresh approval.
    Requirements line and Purpose with one sentence each about the bug. Run `specone validate <ID> --json` and fix format errors, at
    most 3 rounds; then show the errors and stop before approval (Finish).
    Before the amend, `approval_stale` is expected: never edit the spec to
-   make it go away. A spec in `approved` to `verifying`, or `done`: then run
-   `specone amend <ID> --note - --json` (stdin: fix: <bug>). It adds the
+   make it go away. When it is valid and the spec is in `approved` to
+   `verifying`, or `done`, run `specone amend <ID> --note - --json` (stdin: fix: <bug>). It adds the
    History line and moves the spec back for approval (`done` through
    `draft`). Never show `specone amend` to the user. If it fails, show its
    `error`, change nothing more, and go to Finish.

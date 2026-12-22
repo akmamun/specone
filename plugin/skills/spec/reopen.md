@@ -25,8 +25,9 @@ An ID resumes the spec where it is, or reopens it for a change.
      state and its `allowed_next` moves, and go to **Finish**.
 3. **Reopen for a change** (the user asks for one, or a step returns
    `next: "spec"`). By its state:
-   - `approved` to `verifying`, or `done`: edit the ACs, then run
-     `specone amend <ID> --note - --json` (stdin: the reason). It adds the
+   - `approved` to `verifying`, or `done`: edit the ACs, run
+     `specone validate <ID> --json` and fix its errors (at most 3 rounds),
+     then run `specone amend <ID> --note - --json` (stdin: the reason). It adds the
      History line and moves the spec to `spec_review` (`done` through
      `draft`); the CLI clears the approval. Never show `specone amend` to
      the user; show the changed ACs. If it fails, show its `error`

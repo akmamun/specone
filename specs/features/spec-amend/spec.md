@@ -45,8 +45,9 @@ Changing an approved AC takes six hand steps today: edit, History line, a move b
 - The owner's approval stays a human-only step; amend never approves.
 - Non-goal: editing the AC text; the user or the agent edits `spec.md` first.
 - `specone amend` is internal, like `specone state`: the skills run it, as Kiro's Refine and OpenSpec's change flow do after a requirement edit.
-- After approval the skill adds a plan task for the amended ACs and writes their failing tests before code.
+- After approval the build resumes from `implementing` and needs a new red run, then green (CLI-WORKFLOW-AC05).
 
 ## History
 
 - 2026-12-22: Created (owner: v0.31 improvement, one command for an AC change).
+- 2026-12-22: Review fixes: amend checks every move and the spec's validation before any write; the reason is masked in History; the Constraints line on the build after approval now matches AC02.

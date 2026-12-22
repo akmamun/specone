@@ -465,8 +465,9 @@ class SkillTextAC03Test(unittest.TestCase):
             "no spec with that ID exists",
             "change no file",
             "offer to start a new spec with that ID",
-            "`approved` to `verifying`, or `done`: edit the ACs, then run "
-            "`specone amend <ID> --note - --json`",
+            "`approved` to `verifying`, or `done`: edit the ACs, run "
+            "`specone validate <ID> --json`",
+            "then run `specone amend <ID> --note - --json`",
             "Never show `specone amend` to the user",
             "show its `error`",
             "`draft`, `spec_review`: leave it.",
@@ -484,6 +485,11 @@ class SkillTextAC03Test(unittest.TestCase):
         self.assertNotIn("before any edit", flat)
         self.assertNotIn("`specone state set <ID> draft", flat)
         self.assertLess(flat.find("edit the ACs"), flat.find("specone amend"))
+        # Review fix 2026-12-22: edit, then validate rounds, then amend.
+        edit = flat.find("edit the ACs")
+        validate = flat.find("`specone validate <ID> --json`", edit)
+        self.assertLess(edit, validate)
+        self.assertLess(validate, flat.find("specone amend", edit))
         example = re.search(r'for example "(No spec with the ID NOPE[^"]+)"', flat)
         self.assertIsNotNone(example)
         assert example is not None
