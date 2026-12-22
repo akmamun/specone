@@ -6,17 +6,44 @@
   "properties": {
     "claim": {
       "type": "object",
-      "required": ["folder", "branch", "tool", "at", "stalled", "history"],
+      "required": [
+        "folder",
+        "branch",
+        "tool",
+        "at",
+        "stalled",
+        "history"
+      ],
       "properties": {
-        "folder": {"type": "string"},
-        "branch": {"type": "string"},
-        "tool": {"type": "string"},
-        "at": {"type": "string"},
-        "stalled": {"type": "boolean"},
-        "history": {"type": "array", "items": {"type": "object"}}
+        "folder": {
+          "type": "string"
+        },
+        "branch": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string"
+        },
+        "stalled": {
+          "type": "boolean"
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
       }
     },
-    "warnings": {"type": "array", "items": {"type": "object"}},
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
     "schema": {
       "const": "specone.next/1"
     },
@@ -62,6 +89,13 @@
         "null"
       ]
     },
+    "owner_command": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The owner's slash command for an owner step: /specone:approve [<ID>] or /specone:waive <ID> <finding> <reason>; null otherwise (OWNER-COMMANDS-AC03)"
+    },
     "step": {
       "enum": [
         "plan",
@@ -72,6 +106,34 @@
         null
       ],
       "description": "The build step /specone:spec <ID> starts with (CLI-CONTEXT-AC06); null outside approved..verifying"
+    },
+    "update": {
+      "description": "UPDATE-NOTICE-AC03: a newer release, or null",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "current": {
+              "type": "string"
+            },
+            "latest": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "current",
+            "latest",
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      ]
     }
   },
   "required": [
@@ -81,7 +143,8 @@
     "action",
     "reason",
     "command",
-    "step"
+    "step",
+    "update"
   ],
   "additionalProperties": false
 }

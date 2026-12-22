@@ -239,7 +239,8 @@ class SecureTextTest(unittest.TestCase):
         steps = part("security", "Steps")
         self.assertIn("in the same message as the step 5 question", steps)
         self.assertIn("up to 4 per message", steps)
-        self.assertIn("No: continue on the new branch; the changes come along", steps)
+        # SECURE-VIA-SPEC-AC01: no fix starts while the tree is not clean.
+        self.assertIn("start no fix while it is not clean", steps)
 
 
 class QuotingTest(unittest.TestCase):

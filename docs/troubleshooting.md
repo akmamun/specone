@@ -77,11 +77,12 @@ CI runs, for example `check = "make check"` (it runs from the app's folder).
 
 In Claude Code, the specone plugin's hook stops an agent from running
 `specone approve` (also with `--pr`), `specone findings waive`,
-`specone findings accept` or any specone command with `--force`, from
+`specone findings accept`, `specone owner` or any specone command with `--force`, from
 approving a pull request with `gh pr review --approve` or `gh api`, and from editing a spec's `state.json`
 or `review.sarif` by hand. These are your decisions. Run the command the
-agent shows you yourself, at the prompt with `!` in front (for example
-`! specone approve CHECKOUT`), or in a terminal. The hook is a
+agent shows you yourself: in Claude Code the slash command (for example
+`/specone:approve CHECKOUT`, `/specone:waive` or `/specone:accept`, which
+only a person can start), or the CLI command in a terminal. The hook is a
 safety net, not a sandbox: a script that calls the CLI itself is not
 caught.
 
@@ -106,7 +107,8 @@ refusal code says why:
 - `head_differs`: the pull request's `spec.md` has other ACs than your
   local copy. Pull or check out the pull request's branch, then run it
   again.
-- `gh_missing`: install the GitHub CLI (`gh`), or run `specone approve <ID>`.
+- `gh_missing`: install the GitHub CLI (`gh`), or approve without `--pr`:
+  `/specone:approve <ID>` in Claude Code, `specone approve <ID>` in a terminal.
 - `gh_not_logged_in`: run `gh auth login`.
 - `gh_bad_output`: `gh` gave an answer specone could not read. Update `gh`
   and run it again.

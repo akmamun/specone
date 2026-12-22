@@ -22,7 +22,7 @@ In short:
 flowchart TD
   cli[cli.py: parse and dispatch] --> cmds
   subgraph cmds[command modules]
-    c1[init, context, status, branch]
+    c1[init, context, status, branch, pr]
     c2[workflow, approve, findings, knowledge, metrics]
     c3[validate, trace, map, adopt, audit, stack, tools]
   end
@@ -36,7 +36,7 @@ flowchart TD
 | Module | Role | Spec |
 |---|---|---|
 | `cli.py` | Parser, command discovery, dispatch, output, exit codes | CLI-CORE |
-| `guard.py` | `specone guard`: the plugin's PreToolUse hook; refuses a tool call that names a secret file, runs a human-only command (`approve`, also with `--pr`, `findings waive`, `findings accept`, `--force`, or `gh pr review --approve`/`-a`, and a `gh api` review write without an inline `COMMENT` or `REQUEST_CHANGES` event; one linear pass) or writes a spec's `state.json` or `review.sarif` (`deny` decision), lets everything else through, always exit 0. `cli.main` runs it before any project loading | SECRET-GUARD, HUMAN-ONLY, APPROVE-PR |
+| `guard.py` | `specone guard`: the plugin's PreToolUse hook; refuses a tool call that names a secret file, runs a human-only command (`approve`, also with `--pr`, `findings waive`, `findings accept`, `owner`, `--force`, or `gh pr review --approve`/`-a`, and a `gh api` review write without an inline `COMMENT` or `REQUEST_CHANGES` event; one linear pass) or writes a spec's `state.json` or `review.sarif` (`deny` decision), lets everything else through, always exit 0. `cli.main` runs it before any project loading | SECRET-GUARD, HUMAN-ONLY, APPROVE-PR |
 | `init.py` | `specone init`: config, knowledge files, module files (`apps` mode), AGENTS.md, launcher | CLI-INIT |
 | `upgrade.py` | `migrate`: renames the names from before 0.6 (`po_review`, `po_finding`) in spec `state.json` and `metrics.json` files; used by `init` (writes) and `next` (detects) | CLI-INIT |
 | `context.py` | `specone context` (module files by glob overlap in `apps` mode), `specone next`, `specone handoff` | CLI-CONTEXT |
@@ -45,8 +45,12 @@ flowchart TD
 | `workflow.py` | `specone new|lane|testrun`; plan, red-green and done guards | CLI-WORKFLOW |
 | `branch.py` | `specone branch <ID>`: the spec's build branch, `feat/<id-lower>` or `fix/<id-lower>` (after a `fix:` note), reusing an existing branch of that kind, else an older `specone/<id-lower>` branch; switches with `git switch` (`-c` new, `-C` when already merged) and lists the uncommitted paths it carried; `spec_branches()` is used by `findings scope` and `map --fill` | CLI-WORKFLOW |
 | `approve.py` | `specone approve [--pr N]`, AC hashes, `use_approve`/`approval_stale` guards, late-state check | CLI-APPROVE, APPROVE-PR |
+| `amend.py` | `specone amend <ID> --note -` (internal; the spec and fix skills run it after an approved AC edit): needs a changed or added AC (`approve.changed_acs`), adds the History line, moves the spec to `spec_review` (`done` through `draft`) with `apply_move` and prints the approve command from `specone next`; never approves | SPEC-AMEND |
+| `owner.py` | `specone owner approve|waive|accept`: the owner's words from stdin (the `/specone:approve`, `/specone:waive`, `/specone:accept` skills), split on whitespace, checked, then run through `approve`'s and `findings`' own parsers and run functions; on success the text adds `specone next`; `--exit-zero` (applied after any launcher hand-over, never passed to it) turns a refusal into exit 0 with `refused (exit <N>)`, the next step and `exit_code` | OWNER-COMMANDS, FLOW-TRIM |
+| `pr.py` | `specone pr <ID>`: for a `done` spec on its own branch (`branch.run` dry run names it; never the main branch), `git push -u origin <branch>`, then the open PR of the branch or `gh pr create` with pr.md's first line as title and the rest in a temporary body file; argument lists only, no `--force`; on any failure the error as it is and the commands to run by hand | FLOW-SHIP |
+| `update.py` | `check`: for `specone next` only, the latest release from GitHub (`https://api.github.com/repos/visieai/specone/releases/latest`, `User-Agent: specone/<version>`, no project data) at most once a day (cached in the user cache folder, 2-second timeout, silent on failure, off with `SPECONE_NO_UPDATE_CHECK`, `CI` or `[updates] check = false`) and the notice line with the update command for the install type | UPDATE-NOTICE |
 | `approval.py` | No command: the checks behind `specone approve <id> --pr <n>`. Reads the spec pull request through `gh` as untrusted data, checks that it changes a file in the spec's folder, the reviewer's write access, that the reviewer is not the author, the head commit and the AC hash, and returns the approver; each refusal is a `PrRefusedError` that `approve` reports in `refusals` | SPEC-PR-SYNC, APPROVE-PR |
-| `audit.py` | `specone audit`: OSV dependency check (`collect`, `lookup`, `advisory`, CVSS 3.x score, version key) and the `--sarif` security report through `findings` (no copy of its checks or mapping). One of the two network uses (the other is `specone approve --pr`, which calls GitHub through `gh` in `approval.py`): `_http_fetch`, only `https://api.osv.dev/v1/...`, stdlib `urllib`, 30 s timeout, 16 MB body limit, `User-Agent: specone/<version>`, nothing sent but package names and versions; tests pass a fake transport | CLI-AUDIT |
+| `audit.py` | `specone audit`: OSV dependency check (`collect`, `lookup`, `advisory`, CVSS 3.x score, version key) and the `--sarif` security report through `findings` (no copy of its checks or mapping). One of the three network uses (the others are `specone approve --pr`, which calls GitHub through `gh` in `approval.py`, and the release check of `specone next` in `update.py`): `_http_fetch`, only `https://api.osv.dev/v1/...`, stdlib `urllib`, 30 s timeout, 16 MB body limit, `User-Agent: specone/<version>`, nothing sent but package names and versions; tests pass a fake transport | CLI-AUDIT |
 | `findings.py` | `specone findings add|waive|accept|list|scope`, `review.sarif` (with the `last_review` run property), `open_blockers` guard; `scope` picks the review base, lists changed and secret files and writes `.specone/state/<ID>.review.diff` without secret files (imports `context.changed_files` inside the function: `context` imports `findings`) | CLI-FINDINGS, SKILL-REVIEW |
 | `knowledge.py` | `specone knowledge record` (the knowledge step), the `knowledge_missing` done guard, the `knowledge_source_missing` validate check (a cited path or `file:line` that does not exist) and pattern entries (`patterns.md` and the per-spec `patterns/<spec-id-lower>.md` files) matched to a task's files for `context` | CLI-KNOWLEDGE |
 | `claims.py` | No command: advisory worktree ownership of a spec build, kept under the git common dir; stalled after `[agents] stall_hours`; only `specone handoff --takeover` replaces another owner | SPEC-CLAIM |
@@ -174,7 +178,9 @@ def load_project(root: str | None, *, need_config: bool = True,
 
 `--root` is used as is (no upward search); a missing folder is a
 `UsageError`. No config and `need_config`: `UsageError("no .specone/config.toml
-found in <dir> or its parents; run `specone init` first")`. No config and not
+found in <dir> or any parent folder; start with <skill spec> <idea>, or `specone
+init` in a terminal")`, the skill in its `skill_ref` form (COMMAND-CONSISTENCY-AC03).
+No config and not
 `need_config`: root is `--root` or the current folder, config is defaults.
 
 ## secrets.py
@@ -414,6 +420,20 @@ contract) and each spec's design. The shared rules:
 - `init.py` (CLI-INIT): `plan_init` then `apply_plan`; templates live in
   `src/specone/templates/` (`AGENTS.md` must stay identical to
   `plugin/templates/AGENTS.md`, which a test checks).
+- `init --audit-schedule` (SCHEDULED-AUDIT): `_audit_workflow_file` renders
+  `templates/specone-audit.yml.tmpl` (`{{VERSION}}`) as a planned file; an
+  existing file is skipped with `audit_workflow_exists` or
+  `audit_workflow_outdated` (read from its first line).
+  `--no-audit-schedule` sets `[audit] schedule = false` through
+  `set_audit_schedule_off`. The workflow runs `specone audit --issue`
+  (`audit.issue_text`) and keeps one labelled issue with `gh`.
+- `init --pr-check` (FLOW-SHIP-AC03): `_check_workflow_file` renders
+  `templates/specone-check.yml.tmpl` through the same `_workflow_file`
+  (warnings `pr_check_workflow_exists`, `pr_check_workflow_outdated`);
+  `--no-pr-check` sets `[ci] pr_check = false` through `set_pr_check_off`.
+  The workflow runs `specone validate --require-tests` on pull requests.
+  `_commit_command` builds the printed `git add` line, also the JSON
+  `commit` (FLOW-TRIM-AC02).
 - `init --tools` (INSTALL-ANY-TOOL): `tools.parse_tools` runs first, so a
   bad name exits 2 before anything is written. `tools.plan_tools` plans one
   `ToolItem` per tool and portable skill; `apply_tools` writes each path

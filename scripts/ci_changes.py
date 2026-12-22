@@ -22,10 +22,13 @@ from collections.abc import Iterable
 
 
 def is_docs(path: str) -> bool:
-    """True when a path is docs: under docs/, or a lower-case .md outside code folders."""
+    """True when a path is docs: under docs/, or a lower-case .md outside code folders.
+
+    evals/ is code: its Markdown feeds the mass fixtures and the eval seeds (CI-DEDUP-AC02).
+    """
     if path.startswith("docs/"):
         return True
-    return path.endswith(".md") and not path.startswith(("plugin/", "review/src/"))
+    return path.endswith(".md") and not path.startswith(("plugin/", "review/src/", "evals/"))
 
 
 def code_changed(paths: Iterable[str]) -> bool:

@@ -50,14 +50,20 @@ quick lane skips `planned` and `reviewing`.
 
 specone asks only the questions the code cannot answer. Each question comes
 with a recommended answer. Then you approve the ACs. That is your main job:
-the ACs are the contract. You run the approval yourself: the agent shows
-the command and you type it at the prompt with `!` in front (for example
-`! specone approve CHECKOUT`; the approver name comes from git
-`user.name`, and `--by "<name>"` approves under another name; the ID can
-be left out when only one spec waits, or your branch names it) or run it in
-a terminal. In
+the ACs are the contract. You run the approval yourself: in Claude Code
+type the command the agent shows, `/specone:approve CHECKOUT` (only a person
+can start it; the approver name comes from git `user.name`; the ID can be
+left out when only one spec waits, or your branch names it). In other tools
+run `specone approve CHECKOUT` in a terminal (`--by "<name>"` approves under
+another name). `/specone:waive` and `/specone:accept` close review findings
+the same way. In
 Claude Code, a hook stops the agent from approving, waiving or accepting a
 finding, or forcing a move, on its own.
+
+You approve once: the agent shows the ACs and the approve command as its
+`Next:` line, with no separate "Approve?" question. In Claude Code the build
+goes on right after `/specone:approve`; in other tools, say so in your next
+message.
 
 A spec has one AC per behaviour. Variants and edge cases go under that AC
 or into Constraints, so specs stay short. Bugs go to `/specone:fix <bug>`.
@@ -104,8 +110,8 @@ security, customer data).
 2. **Spec review.** A teammate who is not the author reviews the ACs in
    the pull request, like any code review, and comments until they are
    right. To approve, a reviewer with write access approves the spec's
-   pull request on GitHub and the owner runs `specone approve <ID> --pr <n>`
-   (the reviewer's GitHub login is recorded), or the reviewer runs
+   pull request on GitHub and the owner runs `/specone:approve <ID> --pr <n>`
+   in Claude Code (`specone approve <ID> --pr <n>` in a terminal) (the reviewer's GitHub login is recorded), or the reviewer runs
    `specone approve <ID>` themselves. Commit the changed `state.json`. Then the spec PR is merged.
 3. **Code PR.** On the updated `main`, an engineer runs `/specone:spec
    <ID>`. It builds on branch `feat/<id>` (`fix/<id>` for a fix), with the
@@ -131,6 +137,9 @@ It stops only for:
 - tests still failing after 3 verify rounds, or another retry limit (3 red
   attempts, 3 green failures);
 - anything that would install a package, push or touch secrets.
+
+When the spec is done, the agent asks "Push `<branch>` and open a PR?
+Suggested: yes" and runs `specone pr <ID>` only on your yes.
 
 Resume with `$specone-spec <ID>` in Codex or `/specone:spec <ID>` in Claude Code.
 Use `specone next <ID>` in a terminal to see the current step.

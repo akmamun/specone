@@ -66,3 +66,5 @@ Taking the next step should be easy: read one line, run one command. Today `spec
 - 2026-12-21: Created.
 - 2026-12-22: Spec review: owner kept the launcher (plain `specone` dropped), chose `/specone:spec <ID>` for AI steps in a terminal, and one command per reply with batched questions still allowed (D0023).
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-simple-next.md.
+- 2026-12-22: OWNER-COMMANDS amends AC02's Next-line rule for owner steps: in Claude Code the line is the `owner_command` (such as `/specone:approve <ID>`, no `!`), except an open blocker; other tools keep the bare `cli_command`.
+- 2026-12-22: Amended by COMMAND-CONSISTENCY-AC03: AC01's `re-approve` prints `run: <skill spec> <ID>` for an active spec (the agent moves it to spec_review); a done spec keeps `you run: <cli_command>`. AC text unchanged.

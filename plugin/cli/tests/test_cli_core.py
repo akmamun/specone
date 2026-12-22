@@ -311,13 +311,16 @@ class CliCoreAC02Test(unittest.TestCase):
         self.assertEqual(USER_COMMANDS, ("init", "status", "next", "validate", "audit"))
         head, sep, rest = out.partition("\nyou use:\n")
         self.assertTrue(sep, out)
-        mine, sep, skills = rest.partition("\nused by the skills:\n")
+        # COMMAND-CONSISTENCY-AC04: "you decide" (approve) sits between the two groups.
+        mine, sep, rest = rest.partition("\nyou decide:\n")
+        self.assertTrue(sep, out)
+        _decide, sep, skills = rest.partition("\nused by the skills:\n")
         self.assertTrue(sep, out)
         skills = skills.split("\n\n", 1)[0]
         first = [line.split()[0] for line in mine.splitlines() if re.match(r"  \S", line)]
         self.assertEqual(first, list(USER_COMMANDS))
         rows = [line.split()[0] for line in skills.splitlines() if re.match(r"  \S", line)]
-        others = [n for n in command_names() if n not in USER_COMMANDS]
+        others = [n for n in command_names() if n not in (*USER_COMMANDS, "approve")]
         self.assertEqual(sorted(rows), others)
         self.assertIn("usage: specone", head)
         self.assertIn("--json", out)

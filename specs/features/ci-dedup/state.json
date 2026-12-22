@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "id": "CI-DEDUP",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-21T20:49:27Z",
+    "hash": "fe1828a7d135fb882d29fcd9430482a8d973b1fbd237fa04bf229697e96a70ab",
+    "ac_hashes": {
+      "CI-DEDUP-AC01": "7965c2ff5d08e6890bae8c3d0a4df60477202c13a9694e37776d954df81d2182",
+      "CI-DEDUP-AC02": "5578b2306c00c3c4d84e8a83a363d6a3be30f7bd0237c31df9a67979fddbc361",
+      "CI-DEDUP-AC03": "6576befafed56c334329e03fde51403814b8cd19f41da40bbbdcdeb35c4610c9"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a5a925d67cb066572b2d9527a56479d646c07453",
+      "dirty": false,
+      "duration_s": 386.954,
+      "started_at": "2026-12-22T00:41:06Z",
+      "output_tail": "/test_ci_dedup.py\", line 141, in test_CI_DEDUP_AC02_evals_changes_count_as_code\n    self.assertIs(mod.code_changed(paths), True, paths)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not True : ['docs/install.md', 'evals/seeds/x/README.md']\n\n======================================================================\nFAIL: test_CI_DEDUP_AC02_mass_needs_changes_and_runs_unless_cancelled (tests.test_ci_dedup.MassJobTest.test_CI_DEDUP_AC02_mass_needs_changes_and_runs_unless_cancelled)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_dedup.py\", line 119, in test_CI_DEDUP_AC02_mass_needs_changes_and_runs_unless_cancelled\n    self.assertIn(\"needs: changes\", keys, keys)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'needs: changes' not found in ['runs-on: ubuntu-latest', 'timeout-minutes: 30', 'steps:'] : ['runs-on: ubuntu-latest', 'timeout-minutes: 30', 'steps:']\n\n======================================================================\nFAIL: test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false (tests.test_ci_dedup.MassJobTest.test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false) (step='uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_dedup.py\", line 131, in test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false\n    self.assertEqual(step_if(step), STEP_IF)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != \"needs.changes.outputs.code != 'false'\"\n\n======================================================================\nFAIL: test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false (tests.test_ci_dedup.MassJobTest.test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false) (step='name: Fixture matrix, fuzz and eval tool tests')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_dedup.py\", line 131, in test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false\n    self.assertEqual(step_if(step), STEP_IF)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != \"needs.changes.outputs.code != 'false'\"\n\n======================================================================\nFAIL: test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false (tests.test_ci_dedup.MassJobTest.test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false) (step='name: Tool check (every supported AI tool, no model)')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_dedup.py\", line 131, in test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false\n    self.assertEqual(step_if(step), STEP_IF)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != \"needs.changes.outputs.code != 'false'\"\n\n======================================================================\nFAIL: test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false (tests.test_ci_dedup.MassJobTest.test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false) (step='name: Speed benchmark (warns only)')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_dedup.py\", line 131, in test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false\n    self.assertEqual(step_if(step), STEP_IF)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != \"needs.changes.outputs.code != 'false'\"\n\n----------------------------------------------------------------------\nRan 11 tests in 0.292s\n\nFAILED (failures=15)\nFAILED: 1 of 138 modules failed (138 modules, 3959 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6f8fda09bb166fc17402a4fb4ed2f944a3a9889d",
+      "dirty": false,
+      "duration_s": 160.797,
+      "started_at": "2026-12-22T04:34:44Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 140 modules, 3989 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "508f0983bcc0277209c0cecebb7b286d941047c1",
+      "dirty": false,
+      "duration_s": 1.469,
+      "started_at": "2026-12-22T08:02:16Z",
+      "output_tail": "== lint ==\n<project>/.venv/bin/ruff check plugin/cli review\nmake[1]: <project>/.venv/bin/ruff: No such file or directory\nmake[1]: *** [lint] Error 1\n== typecheck ==\ncd plugin/cli && <project>/.venv/bin/mypy\n/bin/sh: <project>/.venv/bin/mypy: No such file or directory\nmake[1]: *** [typecheck] Error 127\n== coverage ==\ncd plugin/cli && COVERAGE_RCFILE=<project>/plugin/cli/pyproject.toml COVERAGE_FILE=<project>/plugin/cli/.coverage <project>/.venv/bin/coverage erase\n/bin/sh: <project>/.venv/bin/coverage: No such file or directory\nmake[1]: *** [coverage] Error 127\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 7 warning(s) in 149 spec(s)\nmake: *** [check] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "367d21455f886bf25a165503aaaecf947bd70224",
+      "dirty": false,
+      "duration_s": 215.049,
+      "started_at": "2026-12-22T09:10:42Z",
+      "output_tail": "  95%   118, 162, 168\nsrc/specone_review/run.py                     445     13    112      8    96%   188, 200, 488, 561->573, 630, 727->725, 1030-1036, 1113, 1219\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5081    196   1350    112    95%\n\n15 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 7 warning(s) in 149 spec(s)\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e8ff39cad54d04247dbbb4c2d0cbf9154a29462e",
+      "dirty": false,
+      "duration_s": 302.06,
+      "started_at": "2026-12-22T11:17:47Z",
+      "output_tail": "  95%   118, 162, 168\nsrc/specone_review/run.py                     445     13    112      8    96%   188, 200, 488, 561->573, 630, 727->725, 1030-1036, 1113, 1219\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5081    196   1350    112    95%\n\n15 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 7 warning(s) in 149 spec(s)\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1ec3bd973153de4bd07da5e5dabfc3480c8864d7",
+      "dirty": false,
+      "duration_s": 292.961,
+      "started_at": "2026-12-22T11:54:33Z",
+      "output_tail": "  95%   118, 162, 168\nsrc/specone_review/run.py                     445     13    112      8    96%   188, 200, 488, 561->573, 630, 727->725, 1030-1036, 1113, 1219\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5081    196   1350    112    95%\n\n15 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 7 warning(s) in 149 spec(s)\n",
+      "move_index": 7,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-21T20:47:48Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-21T20:47:50Z",
+      "by": "specone",
+      "note": "draft ready",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-21T20:49:27Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T00:41:00Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T00:41:00Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T07:09:20Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-22T08:01:58Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-22T12:27:33Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "a113783cad3ceb1d32c06982b90c8d6f5005c516",
+    "at": "2026-12-22T11:48:50Z"
+  },
+  "knowledge": {
+    "at": "2026-12-22T11:03:36Z",
+    "by": "specone",
+    "summary": "## How a CI job skips its slow steps on a docs-only pull request and still fails closed\n## How a slow end-to-end test class shares one built fixture",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 7
+  }
+}

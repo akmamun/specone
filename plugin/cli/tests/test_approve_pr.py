@@ -146,7 +146,9 @@ class ApproveAC03Test(ImportCase):
                 refused, reason = denied(bash(command))
                 self.assertTrue(refused, command)
                 self.assertIn("`approve`", reason)
-                self.assertIn(f"! {command}", reason)
+                # OWNER-COMMANDS-AC04: the slash command, never `! <command>`.
+                self.assertIn("/specone:approve", reason)
+                self.assertNotIn(f"! {command}", reason)
 
 
 class ApproveAC04Test(SameAsCase):

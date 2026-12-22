@@ -1,13 +1,13 @@
 ---
 id: SKILL-SPEC-REVIEW
 title: /specone:spec review: spec review, approval, reopen, and spec problems in /specone:status
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/agents/spec-reviewer.md, plugin/skills/status/]
 tests: [evals/spec-review/, plugin/cli/tests/test_skill_spec_review.py]
 depends_on: [SKILL-SPEC, CLI-APPROVE]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-22
 ---
 
 # /specone:spec review: spec review, approval, reopen, and spec problems in /specone:status
@@ -47,13 +47,13 @@ fix at any time. Writing the draft is in SKILL-SPEC.
 
 - **Given** a reviewed spec
 - **When** the user chooses who approves
-- **Then** when `reviewers.spec` in `.specone/config.toml` is `self` or `developer`, that route is taken without asking; the user is asked only when it is unset. "self" runs `specone approve <id>`. "developer" writes `review-request.md` next to `spec.md` and leaves the spec in `spec_review`, and `specone status` shows it as waiting for developer review. After "self", the build starts right away in the same run (SKILL-BUILD-AC01). After "developer", the last message is exactly one next step from `specone next --json`, shown as the command the developer runs, without an offer to run it (D0023).
+- **Then** when `reviewers.spec` in `.specone/config.toml` is `self` or `developer`, that route is taken without asking; the user is asked only when it is unset. "self" shows the owner's approve command (`owner_command`, else `cli_command`, from `specone next`) for the owner to run (HUMAN-ONLY). "developer" writes `review-request.md` next to `spec.md` and leaves the spec in `spec_review`, and `specone status` shows it as waiting for developer review. After "self", the build starts right away in the same run (SKILL-BUILD-AC01). After "developer", the last message is exactly one next step from `specone next --json`, shown as the command the developer runs, without an offer to run it (D0023).
 
 ### SKILL-SPEC-REVIEW-AC03: Reopen a spec
 
 - **Given** an existing spec ID
 - **When** `/specone:spec <ID>` runs
-- **Then** a spec in `approved` to `verifying`, or `blocked`, resumes its build (SKILL-BUILD-AC02); a spec in `spec_review` waiting for a developer is reported and left alone. To change a spec, a spec in `done` moves to `draft`. A spec in `approved`, `planned`, `implementing`, `reviewing` or `verifying` moves to `spec_review`, which clears its approval (CLI-APPROVE-AC02). A spec in `draft` or `spec_review` stays where it is. After the edits, `specone approve` is required again.
+- **Then** a spec in `approved` to `verifying`, or `blocked`, resumes its build (SKILL-BUILD-AC02); a spec in `spec_review` waiting for a developer is reported and left alone. To change a spec in `approved`, `planned`, `implementing`, `reviewing`, `verifying` or `done`, the skill edits the ACs, then runs `specone amend`, which moves it back to `spec_review` (a `done` spec through `draft`) and clears its approval (CLI-APPROVE-AC02). A spec in `draft` or `spec_review` stays where it is. After the edits, `specone approve` is required again.
 - **And** for an ID with no spec, specone says no spec with that ID exists, changes no files, and offers to start a new spec with that ID.
 - **And** in every case the last message is exactly one next step from `specone next --json`, with an offer to run it (D0023).
 
@@ -97,3 +97,7 @@ fix at any time. Writing the draft is in SKILL-SPEC.
 - 2026-12-06: Changed by owner decision (v0.8.0 eval review: "Build right away"): AC02 after self-approval the build starts right away, as SKILL-BUILD-AC01 says; the one-next-step ending stays for the developer route.
 - 2026-12-07: Changed by HUMAN-ONLY (owner-approved, D0051 item 5): AC02 self route: the owner runs `specone approve` (shown as `! specone approve ...`); the skill never runs it.
 - 2026-12-12: Changed by SKILL-WORDING-AC05 (owner, v0.21.0 plan): the spec-reviewer also checks that every Requirement is covered by at least one AC; a missing one is a `scope` finding with `ac: null` (AC text unchanged).
+- 2026-12-22: Amended by FLOW-TRIM-AC03: AC02 self route shows the AC list and one `Next:` line with the approve step; no separate "Approve?" question. AC text unchanged.
+- 2026-12-22: SKILL-SPEC-REVIEW-AC03 amended (owner, v0.31): the skill edits the AC first, then runs `specone amend` (SPEC-AMEND-AC02).
+- 2026-12-22: SKILL-SPEC-REVIEW-AC02 amended: verify spec sync: the AC now names behavior the code already has (owner, v0.31)
+- 2026-12-22: Done (full lane); change note changes/2026-12-22-skill-spec-review.md.

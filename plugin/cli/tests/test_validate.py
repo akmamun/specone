@@ -807,7 +807,7 @@ class ValidateAC05Test(ValidateCase):
         self.assertIn("/specone:spec", issues_of(payload, "no_specs")[0]["hint"])
         code, out, _err = run_cli(["status", "--root", str(portable)])
         self.assertEqual(code, 0, out)  # CLI-WORKFLOW-AC06: status text uses the same name
-        self.assertIn("(or the skill specone-spec)", out)
+        self.assertIn("write the first one: the skill specone-spec", out)
 
     def test_CLI_VALIDATE_AC05_does_not_import_project_code(self) -> None:
         marker = "imported.txt"

@@ -1,0 +1,399 @@
+{
+  "schema_version": 1,
+  "id": "FLOW-SHIP",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-22T08:14:43Z",
+    "hash": "6ed10bff8077af91fb46ebf35f4ab341e7a3b471a8f3c7b5b289003b73b665fb",
+    "ac_hashes": {
+      "FLOW-SHIP-AC01": "3c45cac6a3889e5e97a5c6c1012a799147e4da959ac04266d699fdb8670a703e",
+      "FLOW-SHIP-AC02": "d1830128a0d2350f564d0ee5f25cb8807d4e7cf85e1e32c4c2d68f754bff4c3b",
+      "FLOW-SHIP-AC03": "7b881751923b6bde73fc17ba6ab747ee90acce1d93cb3bf3aad8eb56265686fa",
+      "FLOW-SHIP-AC04": "fa087d2191b62298c9bcf22b235ba3b68c9e95df56e709ef23c616c48acf949c"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "158f256887e2da74e6b064f8e88988045c360491",
+      "dirty": true,
+      "duration_s": 97.561,
+      "started_at": "2026-12-22T06:15:05Z",
+      "output_tail": "ce.HowAC04Test.test_UPDATE_NOTICE_AC04_plugin_found_like_init_finds_it)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_update_notice.py\", line 193, in test_UPDATE_NOTICE_AC04_plugin_found_like_init_finds_it\n    self.assertIn(\"claude plugin update specone@specone\", text)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'claude plugin update specone@specone' not found in 'specone 99.0.0 is out (you have 0.31.0). Update: `uv tool install --force \"git+https://github.com/visieai/specone.git@v99.0.0#subdirectory=plugin/cli\"`, then `specone init` (pipx and `@dist`: docs/install.md)'\n\n======================================================================\nFAIL: test_UPDATE_NOTICE_AC04_submodule_path_from_gitmodules (tests.test_update_notice.HowAC04Test.test_UPDATE_NOTICE_AC04_submodule_path_from_gitmodules)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_update_notice.py\", line 208, in test_UPDATE_NOTICE_AC04_submodule_path_from_gitmodules\n    self.assertIn(\n    ~~~~~~~~~~~~~^\n        \"`git submodule update --remote vendor/specone`, then `.specone/bin/specone init`\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        text,\n        ^^^^^\n    )\n    ^\nAssertionError: '`git submodule update --remote vendor/specone`, then `.specone/bin/specone init`' not found in 'specone 99.0.0 is out (you have 0.31.0). Update: `git submodule update --remote tools/specone`, then `specone init` (docs/install.md)'\n\n======================================================================\nFAIL: test_UPDATE_NOTICE_AC04_text_per_install_type (tests.test_update_notice.HowAC04Test.test_UPDATE_NOTICE_AC04_text_per_install_type) (where='/home/u/.claude/plugins/cache/specone/specone/0.31.0/cli/src/specone')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_update_notice.py\", line 182, in test_UPDATE_NOTICE_AC04_text_per_install_type\n    self.assertEqual(text, f\"specone 99.0.0 is out (you have 0.31.0). Update: {how}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'spec[188 chars]init`' != 'spec[188 chars]init` (added from `#dist`: `claude plugin upda[24 chars]ead)'\nDiff is 739 characters long. Set self.maxDiff to None to see it.\n\n======================================================================\nFAIL: test_UPDATE_NOTICE_AC04_text_per_install_type (tests.test_update_notice.HowAC04Test.test_UPDATE_NOTICE_AC04_text_per_install_type) (where='/work/app/tools/specone/plugin/cli/src/specone')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_update_notice.py\", line 182, in test_UPDATE_NOTICE_AC04_text_per_install_type\n    self.assertEqual(text, f\"specone 99.0.0 is out (you have 0.31.0). Update: {how}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'spec[80 chars]s/specone`, then `specone init` (docs/install.md)' != 'spec[80 chars]s/specone`, then `.specone/bin/specone init` (docs/install.md)'\n- specone 99.0.0 is out (you have 0.31.0). Update: `git submodule update --remote tools/specone`, then `specone init` (docs/install.md)\n+ specone 99.0.0 is out (you have 0.31.0). Update: `git submodule update --remote tools/specone`, then `.specone/bin/specone init` (docs/install.md)\n?                                                                                                       +       ++++++++++++\n\n\n----------------------------------------------------------------------\nRan 15 tests in 0.814s\n\nFAILED (failures=4)\nFAILED: 5 of 146 modules failed (146 modules, 4097 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d7961b67898ec47970dc6df60ab29f750f3b1455",
+      "dirty": false,
+      "duration_s": 109.763,
+      "started_at": "2026-12-22T07:00:21Z",
+      "output_tail": "its one question\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Regex matched: 'GitHub Actions questions may join' matches 'GitHub Actions questions may join' in '`/specone:spec`, `/specone:fix` and `/specone:security` load this skill with the argument `auto` on first use (the arguments: $ARGUMENTS). Then run the steps above with these changes, and ask at most one question in all (the step 2 GitHub Actions questions may join it): - Step 3: show the stack lines and ask one question that holds everything to confirm, for example \"Stack: proj, kind backend-api, Python 3.12, tests `python3 -m pytest`. Right? Suggested: yes\". With nothing to confirm (a test command is set), ask nothing: the stack lines shown count as confirmed, so run `specone stack detect --app <app> --write --confirmed --json` for each app. On a yes, run the commands of step 3. On a no, write no stack for that app and go on. - Step 4: put each curator question as a `- TODO` line in its file instead of asking it. - Step 5: write each draft only into a file in the `knowledge_templates` list (never over a file the project changed); list the files written. - Skip **Finish**: show the `commit` line as in **Finish**, then return to the calling skill, which goes on in the same reply.' : auto mode still lets the GitHub Actions questions join its one question\n\n======================================================================\nFAIL: test_SCHEDULED_AUDIT_AC04_auto_setup_asks_no_ci_question (tests.test_scheduled_audit.SetupOfferTests.test_SCHEDULED_AUDIT_AC04_auto_setup_asks_no_ci_question) (skill='plugin/cli/src/specone/templates/skills/specone-init/SKILL.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_scheduled_audit.py\", line 585, in test_SCHEDULED_AUDIT_AC04_auto_setup_asks_no_ci_question\n    auto_mode_checks(self, path)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_scheduled_audit.py\", line 93, in auto_mode_checks\n    test.assertNotRegex(\n    ~~~~~~~~~~~~~~~~~~~^\n        auto,\n        ^^^^^\n        re.compile(r\"GitHub Actions questions may join\", re.IGNORECASE),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"auto mode still lets the GitHub Actions questions join its one question\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Regex matched: 'GitHub Actions questions may join' matches 'GitHub Actions questions may join' in '`specone-spec`, `specone-fix` and `specone-security` load this skill with the argument `auto` on first use (the arguments: $ARGUMENTS). Then run the steps above with these changes, and ask at most one question in all (the step 2 GitHub Actions questions may join it): - Step 3: show the stack lines and ask one question that holds everything to confirm, for example \"Stack: proj, kind backend-api, Python 3.12, tests `python3 -m pytest`. Right? Suggested: yes\". With nothing to confirm (a test command is set), ask nothing: the stack lines shown count as confirmed, so run `specone stack detect --app <app> --write --confirmed --json` for each app. On a yes, run the commands of step 3. On a no, write no stack for that app and go on. - Step 4: put each curator question as a `- TODO` line in its file instead of asking it. - Step 5: write each draft only into a file in the `knowledge_templates` list (never over a file the project changed); list the files written. - Skip **Finish**: show the `commit` line as in **Finish**, then return to the calling skill, which goes on in the same reply.' : auto mode still lets the GitHub Actions questions join its one question\n\n----------------------------------------------------------------------\nRan 28 tests in 1.839s\n\nFAILED (failures=2)\nFAILED: 2 of 149 modules failed (149 modules, 4123 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "dbd23203ef16f4d079291431313cbdb5dc76717c",
+      "dirty": false,
+      "duration_s": 106.131,
+      "started_at": "2026-12-22T07:46:27Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 151 modules, 4153 tests, 10 workers\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "508f0983bcc0277209c0cecebb7b286d941047c1",
+      "dirty": false,
+      "duration_s": 1.478,
+      "started_at": "2026-12-22T08:02:07Z",
+      "output_tail": "== lint ==\n<project>/.venv/bin/ruff check plugin/cli review\nmake[1]: <project>/.venv/bin/ruff: No such file or directory\nmake[1]: *** [lint] Error 1\n== typecheck ==\ncd plugin/cli && <project>/.venv/bin/mypy\n/bin/sh: <project>/.venv/bin/mypy: No such file or directory\nmake[1]: *** [typecheck] Error 127\n== coverage ==\ncd plugin/cli && COVERAGE_RCFILE=<project>/plugin/cli/pyproject.toml COVERAGE_FILE=<project>/plugin/cli/.coverage <project>/.venv/bin/coverage erase\n/bin/sh: <project>/.venv/bin/coverage: No such file or directory\nmake[1]: *** [coverage] Error 127\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 7 warning(s) in 149 spec(s)\nmake: *** [check] Error 1\n",
+      "move_index": 11,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1114e0ee9330370ca1aa7bcece5dc0154e593c6d",
+      "dirty": false,
+      "duration_s": 99.905,
+      "started_at": "2026-12-22T08:19:03Z",
+      "output_tail": "AC01_no_open_item_after_fixes_asks_push_and_pr\n    self.assertIn(\"Push `<branch>` and open a PR? Suggested: yes\", finish)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'Push `<branch>` and open a PR? Suggested: yes' not found in ' When open items remain (step 9), the one next step is the fix command of the most severe open item that has one, as the `Next:` line; do not run `specone next`. When no open item has a fix command (only advisories with no fixed version), the `Next:` line is \"`/specone:security` reviews them; no fixed version yet\". With no open item: when step 6 made fixes, the one next step is \"Look over each spec branch, then commit the branch `fix/secure-<YYYYMMDD>`\" (their real names; name the branch `fix/secure-<YYYYMMDD>` when step 6 made it, else only the spec branches); do not run `specone next`. Otherwise: A human-only step (approve, developer review, a waive) is shown as in **Tell the human the next step**; never offer to run it. Run `specone next --json`. End with exactly one next step: its reason and its command. Offer to run it. Never make up a different step.'\n\n======================================================================\nFAIL: test_SECURITY_NEXT_AC01_no_open_item_after_fixes_asks_push_and_pr (tests.test_security_next.FinishNoFixCommandTests.test_SECURITY_NEXT_AC01_no_open_item_after_fixes_asks_push_and_pr) (path='<project>/plugin/cli/src/specone/templates/skills/specone-security/SKILL.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_next.py\", line 302, in test_SECURITY_NEXT_AC01_no_open_item_after_fixes_asks_push_and_pr\n    self.assertIn(\"Push `<branch>` and open a PR? Suggested: yes\", finish)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'Push `<branch>` and open a PR? Suggested: yes' not found in ' When open items remain (step 9), the one next step is the fix command of the most severe open item that has one, as the `Next:` line; do not run `specone next`. When no open item has a fix command (only advisories with no fixed version), the `Next:` line is \"`specone-security` reviews them; no fixed version yet\". With no open item: when step 6 made fixes, the one next step is \"Look over each spec branch, then commit the branch `fix/secure-<YYYYMMDD>`\" (their real names; name the branch `fix/secure-<YYYYMMDD>` when step 6 made it, else only the spec branches); do not run `specone next`. Otherwise: A human-only step (approve, developer review, a waive) is shown as in **Tell the human the next step**; never offer to run it. Run `specone next --json`. End with exactly one next step: its reason and its command. Offer to run it. Never make up a different step.'\n\n----------------------------------------------------------------------\nRan 19 tests in 0.584s\n\nFAILED (failures=2)\n==== FAILED cli: tests.test_update_notice (exit 1) ====\n.......F...........\n======================================================================\nFAIL: test_UPDATE_NOTICE_AC04_checkout_at_root_is_not_a_submodule (tests.test_update_notice.HowAC04Test.test_UPDATE_NOTICE_AC04_checkout_at_root_is_not_a_submodule)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_update_notice.py\", line 257, in test_UPDATE_NOTICE_AC04_checkout_at_root_is_not_a_submodule\n    self.assertNotIn(\"git submodule\", text)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'git submodule' unexpectedly found in 'specone 99.0.0 is out (you have 0.31.0). Update: `git submodule update --remote tools/specone`, then `.specone/bin/specone init` (docs/install.md)'\n\n----------------------------------------------------------------------\nRan 19 tests in 1.047s\n\nFAILED (failures=1)\nFAILED: 5 of 151 modules failed (151 modules, 4161 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 15,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f824c2b5fd09c89b266249705fa09e99fdfe5800",
+      "dirty": false,
+      "duration_s": 107.582,
+      "started_at": "2026-12-22T08:28:38Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 151 modules, 4161 tests, 10 workers\n",
+      "move_index": 15,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "60414d8567c3686035ba31bf37183c96b66579f0",
+      "dirty": false,
+      "duration_s": 122.98,
+      "started_at": "2026-12-22T08:56:01Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_flow_ship (exit 1) ====\n...........................F........\n======================================================================\nFAIL: test_FLOW_SHIP_AC02_fix_spec_pushes_its_fix_branch (tests.test_flow_ship.PrCommandTests.test_FLOW_SHIP_AC02_fix_spec_pushes_its_fix_branch)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_flow_ship.py\", line 268, in test_FLOW_SHIP_AC02_fix_spec_pushes_its_fix_branch\n    self.assertEqual(code, 0, out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : the current branch is fix/demo, not DEMO's branch feat/demo; run `specone branch DEMO` first; nothing was pushed\n\n\n----------------------------------------------------------------------\nRan 36 tests in 15.856s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_owner_commands_cli (exit 1) ====\n......F.....................\n======================================================================\nFAIL: test_OWNER_COMMANDS_AC02_older_launcher_falls_back_with_json (tests.test_owner_commands_cli.LauncherAC02Test.test_OWNER_COMMANDS_AC02_older_launcher_falls_back_with_json)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_owner_commands_cli.py\", line 297, in test_OWNER_COMMANDS_AC02_older_launcher_falls_back_with_json\n    self.assertEqual(code, 0, (out, err))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : ('{\\n  \"schema\": \"specone.error/1\",\\n  \"ok\": false,\\n  \"error\": \"argument command: invalid choice: \\'owner\\'\"\\n}\\n', '')\n\n----------------------------------------------------------------------\nRan 28 tests in 5.980s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_update_notice (exit 1) ====\n...................F\n======================================================================\nFAIL: test_UPDATE_NOTICE_AC02_owner_step_makes_no_request (tests.test_update_notice.OwnerNoCheckAC02Test.test_UPDATE_NOTICE_AC02_owner_step_makes_no_request)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_update_notice.py\", line 193, in test_UPDATE_NOTICE_AC02_owner_step_makes_no_request\n    self.assertEqual(opener.call_count, 0)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0\n\n----------------------------------------------------------------------\nRan 20 tests in 1.779s\n\nFAILED (failures=1)\nFAILED: 3 of 151 modules failed (151 modules, 4164 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 18,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "02263a329725c007b58d358764b11affe6a7d032",
+      "dirty": false,
+      "duration_s": 99.62,
+      "started_at": "2026-12-22T09:01:48Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 151 modules, 4164 tests, 10 workers\n",
+      "move_index": 18,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "367d21455f886bf25a165503aaaecf947bd70224",
+      "dirty": false,
+      "duration_s": 282.837,
+      "started_at": "2026-12-22T09:36:48Z",
+      "output_tail": "  95%   118, 162, 168\nsrc/specone_review/run.py                     445     13    112      8    96%   188, 200, 488, 561->573, 630, 727->725, 1030-1036, 1113, 1219\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5081    196   1350    112    95%\n\n15 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 7 warning(s) in 149 spec(s)\n",
+      "move_index": 20,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1ec3bd973153de4bd07da5e5dabfc3480c8864d7",
+      "dirty": false,
+      "duration_s": 284.791,
+      "started_at": "2026-12-22T12:13:05Z",
+      "output_tail": "  95%   118, 162, 168\nsrc/specone_review/run.py                     445     13    112      8    96%   188, 200, 488, 561->573, 630, 727->725, 1030-1036, 1113, 1219\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5081    196   1350    112    95%\n\n15 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 7 warning(s) in 149 spec(s)\n",
+      "move_index": 20,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-22T06:01:01Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-22T06:04:38Z",
+      "by": "specone",
+      "note": "spec review findings applied",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-22T06:06:11Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T06:07:29Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T06:07:29Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "spec_review",
+      "at": "2026-12-22T06:51:17Z",
+      "by": "specone",
+      "note": "AC amended: no CI question in the first-run setup",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-22T06:55:33Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T06:55:49Z",
+      "by": "specone",
+      "note": "AC amended",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T06:55:50Z",
+      "by": "specone",
+      "note": "AC amended",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T07:54:40Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-22T08:01:57Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-22T08:14:10Z",
+      "by": "specone",
+      "note": "verify spec sync: the AC now names behavior the code already has (owner, v0.31)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-22T08:14:43Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T08:14:54Z",
+      "by": "specone",
+      "note": "AC amended to verified behavior",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T08:14:54Z",
+      "by": "specone",
+      "note": "AC amended to verified behavior",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T08:47:42Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-22T08:48:49Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-22T08:55:57Z",
+      "by": "specone",
+      "note": "final review fix",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T09:03:28Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-22T09:07:26Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-22T12:27:37Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "previous_ac_hashes": {
+    "FLOW-SHIP-AC01": "3c45cac6a3889e5e97a5c6c1012a799147e4da959ac04266d699fdb8670a703e",
+    "FLOW-SHIP-AC02": "482ad37362f447f544dee8eb0a9e9982f47f49468f1e8d5c2ef41600df4f8ff0",
+    "FLOW-SHIP-AC03": "7b881751923b6bde73fc17ba6ab747ee90acce1d93cb3bf3aad8eb56265686fa",
+    "FLOW-SHIP-AC04": "fa087d2191b62298c9bcf22b235ba3b68c9e95df56e709ef23c616c48acf949c"
+  },
+  "last_review": {
+    "commit": "a113783cad3ceb1d32c06982b90c8d6f5005c516",
+    "at": "2026-12-22T11:48:54Z"
+  },
+  "knowledge": {
+    "at": "2026-12-22T11:03:39Z",
+    "by": "specone",
+    "summary": "`specone pr` pushes only a `done` spec, only from the branch `specone branch <ID> --dry-run` names (never the main branch), then reuses an open PR (`g\n`branch.is_fix` reads the current round of moves; for a spec whose last move is to `done` it reads the round that move ended, so a done fix spec keeps\n## How init writes an optional GitHub workflow",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 20
+  }
+}

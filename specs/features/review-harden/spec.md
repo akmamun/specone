@@ -7,7 +7,7 @@ app: action
 code: [review/action.yml, review/src/specone_review/github.py, review/src/specone_review/run.py, review/src/specone_review/publish.py, review/src/specone_review/prompts.py, review/src/specone_review/llm.py, review/src/specone_review/budget.py, review/src/specone_review/store.py, review/src/specone_review/workspace.py, review/src/specone_review/gitcmd.py, review/README.md, review/ARCHITECTURE.md, review/src/specone_review/errors.py, review/src/specone_review/summary.py]
 tests: [review/tests/test_review_harden.py]
 depends_on: [FORK-SECURITY, ACTION-IO, FINDINGS-STORE, REVIEW-INCREMENTAL, COST-NOISE, PARTIAL-RUNS, REVIEW-PUBLISH]
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 ---
 
 # Review Action with a safe install, retries and cheaper prompts
@@ -93,9 +93,11 @@ D0056 item 5 decides the cost and store items; the rest are bugs.
   thread, and the git blob, tree and commit POSTs are retried up to 3
   times, waiting 2, 4 and 8 seconds (injectable in tests), and succeed
   when a retry succeeds; a 200 reply that is not JSON is not retried
-- **And** creating a review, replying to a comment and uploading SARIF are
-  retried only after the Action re-reads the pull request and finds no
-  review or reply with this run's markers for the head commit; given
+- **And** creating a review and replying to a comment are retried only
+  after the Action re-reads the pull request and finds no review or reply
+  with this run's markers for the head commit; a SARIF upload is retried
+  without that check, as a new upload for the same commit and category
+  replaces the old analysis; given
   creating a review answers 502 after GitHub stored it, the pull request
   holds exactly one review of this run
 - **And** the server-error retries and the rate-limit retries each count to
@@ -179,6 +181,13 @@ D0056 item 5 decides the cost and store items; the rest are bugs.
   `<sha> missing`), the run ends with the Action's review error naming the
   file path or the object, not an `IndexError`
 
+### REVIEW-HARDEN-AC08: No secret goes to the model provider
+
+- **Given** a pull request whose changed files include a file whose name matches the CLI's secret denylist (`specone.secrets.DENYLIST`, such as `.env` or `*.pem`), or whose changed lines or test files hold a secret value
+- **When** the Action builds a request to the model provider
+- **Then** no hunk or test file of a secret-named file is in it, and every secret value in the text it sends is replaced by `***` with the CLI's masking rules (`mask_secret_values`)
+- **And** the Action's denylist and masking rules equal the CLI's, and review/README.md says what a request holds: one AC's text, its spec's changed hunks, the linked test files and the stack summary
+
 ## Constraints and non-goals
 
 - Changes, by D0056 item 5: COST-NOISE-AC05 (the stable prefix is the
@@ -209,3 +218,6 @@ D0056 item 5 decides the cost and store items; the rest are bugs.
 - 2026-12-21: Done (full lane); change note changes/2026-12-21-review-harden.md.
 - 2026-12-21: End review: AC02 also narrows FINDINGS-STORE-AC06 (a server error on the state ref read ends the run) and AC06 changes REVIEW-INCREMENTAL-AC02/AC04 (pruned pull requests are reviewed in full); each got a History line. AC text unchanged.
 - 2026-12-21: Review F1 fixed: the one-call cache rule now reads `checks.AcReviewer.calls()`, so the rule lives in one place (refactor, no behavior change; v0.30.0 follow-ups item 6). AC text unchanged.
+- 2026-12-22: fix: AC08 added: the Action filtered no secret files or values before calling the model provider (privacy check).
+- 2026-12-22: REVIEW-HARDEN-AC02 amended: verify spec sync: the AC now names behavior the code already has (owner, v0.31)
+- 2026-12-22: Done (full lane); change note changes/2026-12-22-review-harden.md.

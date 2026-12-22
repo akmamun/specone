@@ -56,6 +56,8 @@ COPY_IGNORE = shutil.ignore_patterns(
 BLOCK_RE = re.compile(r"^[ \t]*```text shared:(\S+)\n(.*?)^[ \t]*```", re.MULTILINE | re.DOTALL)
 FRONT_MATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 EVERY_SKILL = ("find-cli", "python-check", "secret-files")
+# OWNER-COMMANDS-AC02: the owner's skills only run one command when they load.
+OWNER_SKILLS = ("approve", "waive", "accept")
 # Skills that ask the user a question about a spec (PLUGIN-BASE-AC06). Init
 # has no spec ID yet; help and status ask nothing.
 ASKS_ABOUT_SPEC = (
@@ -93,7 +95,7 @@ def shared_blocks() -> dict[str, str]:
 
 
 def skill_files() -> dict[str, str]:
-    """Reads every plugin skill.
+    """Reads every plugin skill but the owner's (checked in test_owner_commands_skills).
 
     Returns:
         Skill folder name to the full text of its `SKILL.md`.
@@ -101,6 +103,7 @@ def skill_files() -> dict[str, str]:
     return {
         path.parent.name: path.read_text(encoding="utf-8")
         for path in sorted(SKILLS.glob("*/SKILL.md"))
+        if path.parent.name not in OWNER_SKILLS
     }
 
 
@@ -566,8 +569,11 @@ class FixSkillOrderTest(unittest.TestCase):
         # since the last approval, so after a new approval it would always pass.
         text = " ".join((SKILLS / "fix" / "SKILL.md").read_text(encoding="utf-8").split())
         lane = text.index("specone lane <ID> quick --estimated-files <n> --json")
-        self.assertIn("`! specone approve <ID>`", text)  # APPROVE-BY-DEFAULT-AC01
-        self.assertLess(lane, text.index("`! specone approve <ID>`"))
+        # APPROVE-BY-DEFAULT-AC01, OWNER-COMMANDS-AC04: the approve step shows the
+        # `owner_command` from `specone next` (`/specone:approve <ID>` in Claude Code).
+        approve = "ask the owner to approve: show the `owner_command`"
+        self.assertIn(approve, text)
+        self.assertLess(lane, text.index(approve))
         self.assertLess(
             lane,
             text.index(

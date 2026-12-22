@@ -36,7 +36,7 @@ min = 1
 [[checks]]
 kind = "transcript"
 turn = 1
-match = '\A\s*Next:[^\n]*\bspecone-spec\b'
+match = '\nNext: `[^`\n]*\bspecone-spec\b[^\n]*`\s*\Z'
 
 [[checks]]
 kind = "transcript"

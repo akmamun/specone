@@ -51,6 +51,7 @@ Imports only point down this table. No module imports one above it.
 | `incremental.py` | Last reviewed SHA, ACs to re-check, reuse key | REVIEW-INCREMENTAL | R2 |
 | `checks.py` | `ac-tested`, `spec-drift` (blocker) without LLM; LLM lenses from parsed replies | REVIEW-CHECKS | R2 (deterministic part R1 for the gate) |
 | `prompts.py` | Prompt building: stable prefix, one AC per prompt, quoted data | COST-NOISE-AC05, FORK-SECURITY-AC06 | R2 |
+| `secrets.py` | Secret-file denylist and value masking, a copy of the CLI's rules (a test keeps them equal; the Action never imports the CLI); `prompts.py` drops hunks and test files of secret-named files and masks secret values in the rest | REVIEW-HARDEN-AC08 | R2 |
 | `replies.py` | Schema check of model JSON replies; drop invalid findings | REVIEW-CHECKS-AC06 | R2 |
 | `noise.py` | `min-severity`, `max-comments`, two-pass reproduction | COST-NOISE-AC01 to AC03 | R2 |
 | `budget.py` | Worst-case cost check before each call, cost report, price table | COST-NOISE-AC04, AC06 | R2 |

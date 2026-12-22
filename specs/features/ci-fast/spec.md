@@ -127,3 +127,5 @@ run on `main`.
 - 2026-12-18: Done (full lane). See [change note](changes/2026-12-18-ci-fast.md).
 - 2026-12-19: CI-CACHE adds a cache-only workflow on push to main (`.github/workflows/cache-warm.yml`); `ci.yml` keeps CI-FAST-AC03's triggers.
 - 2026-12-21: The AC01 test also accepts the CI-QUEUE-MACOS `runs-on` (the macOS entry runs on Linux in the merge queue only). AC text unchanged.
+- 2026-12-22: CI-WINDOWS-FAST-AC02 replaces the default worker count for the Windows os-tests job (8 workers); the other jobs keep the default.
+- 2026-12-22: Changed by CI-DEDUP: the `check` job runs `make check BIN=` on 3.11 and typecheck and coverage in parallel on 3.15, so lint and validate-specs run once (CI-DEDUP-AC01). AC text unchanged.

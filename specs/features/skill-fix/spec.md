@@ -1,13 +1,13 @@
 ---
 id: SKILL-FIX
 title: /specone:fix: spec-driven bug fix
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/skills/fix/]
 tests: [evals/fix/]
 depends_on: [SKILL-BUILD]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-22
 ---
 
 # /specone:fix: spec-driven bug fix
@@ -38,7 +38,7 @@ last_reviewed: 2026-11-30
 
 - **Given** the owning spec
 - **When** the fix is prepared
-- **Then** an AC describing the correct behavior is added or corrected; a `done` spec is first moved from `done` to `draft`, a spec in progress moves to `spec_review`; and `specone approve` is required before the test is written
+- **Then** an AC describing the correct behavior is added or corrected; for an approved spec, `specone amend` then records the change and moves it back for approval (a `done` spec through `draft`, a spec in progress to `spec_review`); a `blocked` spec moves to `spec_review` with the user's answer first; and `specone approve` is required before the test is written
 
 ### SKILL-FIX-AC03: Reproduce first
 
@@ -51,7 +51,7 @@ last_reviewed: 2026-11-30
 - **Given** a reproduced bug
 - **When** the fix continues
 - **Then** it uses the quick lane when the D0017 `[quick]` thresholds hold, and runs the remaining build steps through done with the build of `/specone:spec` (SKILL-BUILD), knowledge step included; the change note has the line `- Type: fix` and lists the fix AC
-- **And** the last message gives exactly one next step from `specone next --json` and offers to run it (D0023)
+- **And** the last message gives exactly one next step from `specone next --json` and offers to run it (D0023), except a human-only step (approve, developer review, waive), which is shown and never offered (HUMAN-ONLY)
 
 ## Constraints and non-goals
 
@@ -77,3 +77,6 @@ last_reviewed: 2026-11-30
 - 2026-12-06: Changed by owner decision D0048 (production-only bugs): AC03 names the evidence to collect after "bug not reproduced".
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
 - 2026-12-07: Changed by HUMAN-ONLY (owner-approved, D0051 item 5): AC02: the owner runs `specone approve`; the skill shows the command and never runs it.
+- 2026-12-22: SKILL-FIX-AC02 amended (owner, v0.31): the skill edits the AC first, then runs `specone amend` (SPEC-AMEND-AC02).
+- 2026-12-22: SKILL-FIX-AC04 amended: verify spec sync: the AC now names behavior the code already has (owner, v0.31)
+- 2026-12-22: Done (full lane); change note changes/2026-12-22-skill-fix.md.

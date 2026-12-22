@@ -12,7 +12,7 @@
   ],
   "apps": [
     {
-      "name": "pages-site",
+      "name": "node-pages-router",
       "path": ".",
       "language": "node",
       "kind": "frontend-web"
@@ -21,26 +21,26 @@
   "warnings": [
     {
       "code": "runtime_missing",
-      "app": "pages-site"
+      "app": "node-pages-router"
     },
     {
       "code": "no_test_command",
-      "app": "pages-site"
+      "app": "node-pages-router"
     },
     {
       "code": "ui_test_runner_missing",
-      "app": "pages-site"
+      "app": "node-pages-router"
     }
   ],
   "modules": [
     {
-      "app": "pages-site",
+      "app": "node-pages-router",
       "name": "api",
       "path": "pages/api",
       "source": "pages/api/hello.ts"
     },
     {
-      "app": "pages-site",
+      "app": "node-pages-router",
       "name": "blog",
       "path": "pages/blog",
       "source": "pages/blog/index.tsx"

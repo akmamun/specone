@@ -38,7 +38,9 @@
         "approval": null,
         "blocked_from": null,
         "question": null,
-        "last_run": null
+        "last_run": null,
+        "change_type": "feature",
+        "forced_moves": []
       },
       "allowed_next": [
         "spec_review",

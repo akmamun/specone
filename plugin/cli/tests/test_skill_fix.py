@@ -57,7 +57,8 @@ SUPPORTED_SETUP = {"init", "seeds", "states", "commands"}
 RUNNER_KINDS = runner_kinds()  # the runner's one list (QA-MASS-AC04)
 LANE_QUICK = "`specone lane <ID> quick --estimated-files <n> --json`"
 LANE_FULL = "`specone lane <ID> full --json`"
-APPROVE = "`! specone approve <ID>`"  # HUMAN-ONLY-AC05: the owner runs it
+# OWNER-COMMANDS-AC04: the owner runs it; the skill shows the `owner_command` from `specone next`.
+APPROVE = "`owner_command` from `specone next <ID> --json`"
 RED = "`specone testrun <ID> --phase red --json`"
 BLOCKED_QUESTION = "Bug not reproduced: exact steps or input?"
 FIX_AC_TEST = '''"""A used reset token is rejected (covers: {ac})."""
@@ -391,25 +392,31 @@ class SkillTextAC02Test(unittest.TestCase):
     """SKILL-FIX-AC02: reopen by state, then the AC, approval before the test."""
 
     def test_SKILL_FIX_AC02_reopen_moves_by_state_before_edit(self) -> None:
-        # SKILL-FIX-AC02 (P14-11, P14-13, P14-20): done -> draft; approved to
-        # verifying -> spec_review; blocked -> spec_review with the answer as note;
-        # draft and spec_review stay; every move before the spec edit, with `fix:`.
+        # SKILL-FIX-AC02 as amended 2026-12-22 (SPEC-AMEND-AC02): only blocked moves
+        # before the edit (to spec_review with the answer); an approved or done spec
+        # gets the AC edit first, then `specone amend` (stdin: fix: <bug>), never
+        # shown to the user; draft and spec_review stay. Was: move, then edit.
         reopen = step(2)
         for needle in (
-            "`specone state set <ID> draft --by specone --note - --json` (stdin: fix: <bug>)",
-            "`approved`, `planned`, `implementing`, `reviewing`, `verifying`: "
-            "`specone state set <ID> spec_review --by specone --note - --json` (stdin: fix: <bug>)",
-            "`previous_ac_hashes`",
             "`state.question`",
             "`specone state set <ID> spec_review --by specone --note - --json` (stdin: fix: <bug>; "
             "answer: <the user's answer, word for word>)",
             "Never leave `blocked` without `--note`.",
             "`draft`, `spec_review`: no move.",
-            "`refusals[].message`",
-            "before you edit `spec.md`",
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, reopen)
+        self.assertNotIn("`specone state set <ID> draft", flat())
+        self.assertNotIn("before you edit `spec.md`", reopen)
+        write = step(3)
+        amend = "`specone amend <ID> --note - --json` (stdin: fix: <bug>)"
+        for needle in (amend, "Never show `specone amend` to the user", "show its `error`"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, write)
+        self.assertLess(write.index("Given/When/Then"), write.index(amend))
+        # Review fix 2026-12-22: validate rounds come before the amend.
+        self.assertLess(write.index("`specone validate <ID> --json`"), write.index(amend))
+        self.assertIn("When it is valid", write)
         self.assertNotIn("has no approval left", flat())
         self.assertNotIn("every AC counts", flat())
         write = step(3)
@@ -422,7 +429,8 @@ class SkillTextAC02Test(unittest.TestCase):
         # SKILL-FIX-AC02: approval is asked with a suggested yes; `specone approve`
         # comes before the first mention of writing the test.
         approval = step(5)
-        self.assertIn('"Approve <ID>-ACnn? Suggested: yes"', approval)
+        # FLOW-TRIM-AC03: no separate approval question; one `Next:` line instead.
+        self.assertIn("ask no separate approval question", approval)
         self.assertIn("`git config user.name`", approval)
         self.assertIn(APPROVE, approval)
         self.assertIn("Write no test before the state is `approved`.", approval)  # HUMAN-ONLY-AC05
@@ -667,8 +675,9 @@ class SkillTextAC04Test(unittest.TestCase):
         self.assertIn(shared_blocks()["finish-command"], finish)
         self.assertIn("`specone next <ID> --json`", finish)
         done = normalize(with_parts(DONE_SKILL))
-        self.assertIn("a note starting `fix:`", done)
-        self.assertIn("since the spec last left `done`", done)
+        # Since v0.31 the CLI derives the type: context gives `state.change_type`.
+        self.assertIn("`state.change_type`", done)
+        self.assertIn("is `fix`; else `feature`", done)
 
     def test_SKILL_FIX_AC04_change_note_patterns(self) -> None:
         # SKILL-FIX-AC04: eval 05's change-note regexes match a fix note and

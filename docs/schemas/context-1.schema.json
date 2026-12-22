@@ -257,6 +257,60 @@
             "move_index"
           ],
           "additionalProperties": false
+        },
+        "change_type": {
+          "enum": [
+            "fix",
+            "feature"
+          ],
+          "description": "fix when a move since the last done has a note starting fix: (COMMAND-CONSISTENCY-AC05)"
+        },
+        "forced_moves": {
+          "type": "array",
+          "description": "every forced move in the history (COMMAND-CONSISTENCY-AC05)",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "to": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "by",
+              "at",
+              "note"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "required": [
@@ -265,7 +319,9 @@
         "approval",
         "blocked_from",
         "question",
-        "last_run"
+        "last_run",
+        "change_type",
+        "forced_moves"
       ],
       "additionalProperties": false
     },

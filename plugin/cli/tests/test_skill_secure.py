@@ -360,6 +360,8 @@ class SkillTextAC01Test(unittest.TestCase):
         self.assertIn("`specone stack detect --json`", scope)
         text = flat()
         self.assertIn("needs no spec ID and creates no spec and no pipeline state", text)
+        # SECURE-VIA-SPEC-AC01: the rule holds outside the fix flow of step 6.
+        self.assertIn("Outside the fix flow of step 6, this skill never runs", text)
         never = (
             "never runs `specone new`, `specone state`, `specone approve`, `specone findings`, "
             "`specone testrun` or `specone handoff`"
@@ -380,7 +382,9 @@ class SkillTextAC01Test(unittest.TestCase):
             "Suggested: yes",
             "`git switch -c fix/secure-<YYYYMMDD>`",
             "add `-2`, `-3` when it exists",
-            "Never commit, never push, never touch the base branch",
+            # SECURE-VIA-SPEC-AC02: the audit branch only; the fix flow commits on
+            # its own spec branch.
+            "There, never commit or push",
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, fix)
@@ -667,7 +671,7 @@ class SkillTextAC04Test(unittest.TestCase):
         text = flat()
         self.assertNotIn("temp JSON file", text)
         self.assertNotIn("--input <file>", text)
-        self.assertLess(text.index("**Fix on a branch**"), text.index(REPORT_CALL))
+        self.assertLess(text.index("**Fix**,"), text.index(REPORT_CALL))
 
     def test_SKILL_SECURE_AC04_report_path_pattern_matches_eval(self) -> None:
         # SKILL-SECURE-AC04: the timestamp command gives the path eval 05 expects.
@@ -757,10 +761,8 @@ class SkillTextAC05Test(unittest.TestCase):
             "`yarn add <pkg>@<v>`",
             "Install nothing else.",
             '"no fixed version published"',
-            "regression test that reproduces the risk locally",
-            "show it failing",
-            "Write no source fix before the failing run.",
-            "never contact or attack a running system",
+            # SECURE-VIA-SPEC-AC01: a testable code finding goes through the fix
+            # flow (red before fix there); only untested direct fixes stay here.
             "`Untested: <reason>`",
         ):
             with self.subTest(needle=needle):
@@ -1106,7 +1108,10 @@ class AcceptedSecureTextTest(unittest.TestCase):
         # SKILL-SECURE-AC01 (item 36): after fixes the one next step is to review
         # and commit the branch; otherwise `specone next`.
         finish = part("Finish")
-        self.assertIn('"Review and commit the branch `fix/secure-<YYYYMMDD>`"', finish)
+        # SECURE-VIA-SPEC-AC03: the step also names each spec branch.
+        self.assertIn(
+            '"Look over each spec branch, then commit the branch `fix/secure-<YYYYMMDD>`"', finish
+        )
         self.assertIn("do not run `specone next`", finish)
         self.assertIn("Run `specone next --json`", finish)
 

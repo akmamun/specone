@@ -318,7 +318,7 @@ class SkillTextAC01Test(unittest.TestCase):
             "`last_reviewed: <today>`",
             "`- <today>: Done (<lane> lane); change note changes/<file>.`",
             "`changes/<YYYY-MM-DD>-<slug>.md`",
-            "`specone trace <ID> --json`",
+            "`trace`",  # COMMAND-CONSISTENCY-AC05: from the one context call, no trace call
             "`{{TITLE}}`, `{{ID}}`, `{{DATE}}` and `{{SPEC_PATH}}`",
             DONE_CALL,
             "the spec stays in `verifying`",
@@ -337,14 +337,16 @@ class SkillTextAC01Test(unittest.TestCase):
         for needle in (
             "Never pass `--force`",
             "Never run `git push`, `gh pr create` or any other command that opens a PR",
-            "Commit only in step 8",
-            "Only after the move to done",
+            # FLOW-TRIM-AC06: done commits before the move (step 7), then amends (step 8).
+            "Commit only in steps 7 and 8",
+            "nothing to commit",
             "`docs(<ID>): done, change note and knowledge`",
             "`<spec folder>/state.json`",
             "Never stage another path",
             "Branch `<branch>` is ready (the spec's branch, such as `feat/<id-lower>`): "
-            "push it and open a PR with "
-            "`specs/features/<id-lower>/pr.md` as the description.",
+            # v0.31: the PR title is pr.md's first line, the rest its description.
+            "push it and open a PR titled with the first line of "
+            "`specs/features/<id-lower>/pr.md`, the rest as the description.",
             "do not run it a third time",
         ):
             with self.subTest(needle=needle):
@@ -492,6 +494,11 @@ class SkillTextAC02Test(unittest.TestCase):
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, text)
+
+    def test_SKILL_DONE_AC02_budget_checked_by_the_cli_after_writing(self) -> None:
+        # SKILL-DONE-AC02: the CLI, not the agent, measures the written files.
+        text = normalize(read(SKILL.parent / "knowledge.md"))
+        self.assertIn("After writing the knowledge files, run `specone context <ID> --json`", text)
 
     def test_SKILL_DONE_AC02_agent_update_mode_scope_and_max_turns(self) -> None:
         # SKILL-DONE-AC02 (P15-15, plan C3): curator read-only with maxTurns 80

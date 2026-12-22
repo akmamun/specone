@@ -26,7 +26,6 @@ from tests.flow_support import portable_skill_text
 from tests.git_support import commit_all, git, path_env
 from tests.git_support import run as run_cmd
 from tests.support import POSIX_ONLY, script_argv
-from tests.test_approve_by_default import OTHER_NAME
 from tests.test_dist import DistTestCase, run_dist
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 
@@ -41,12 +40,17 @@ FIXTURES = REPO / "evals" / "mass" / "fixtures"
 SPEC = REPO / "specs" / "features" / "skill-help" / "spec.md"
 LAUNCHER = REPO / "specone"
 INTERNAL = ("plan", "implement", "review", "verify", "done")
-LINE_ONE = "Next: <reason>. Run: <command>"
+# COMMAND-CONSISTENCY-AC01: line 1 is the reason alone; the reply ends with one
+# `Next:` line that holds only the step.
+LINE_ONE = "line 1 is the `reason` of `specone next`, word for word, with no `Next:` prefix."
 NOT_SET_UP = (
     "specone is the proof layer for spec-driven development. It checks by code "
     "that every acceptance criterion has a test, that the tests failed first, "
     "and that nothing ships with open blockers.",
-    "Run `/specone:spec <idea>`: it sets specone up on first use.",
+    # v0.31: the command is given once, on the Next line (no third sentence, so the
+    # eval's "at most two sentences before /specone:spec" check still holds).
+    "specone sets itself up on first use:",
+    "Next: `/specone:spec <idea>`",
 )
 # Owner plan 2026-12-02 (B.1): the main commands are spec, fix, status and
 # security; init and the adopt line are shown only with `all`.
@@ -59,9 +63,9 @@ USE_CASES = (
 )
 ADVANCED = (
     "- `/specone:init` (advanced): set up again or change settings",
-    # The launcher path: plugin users have no `specone` on PATH (Step 1.6 review).
-    "- Prove Spec Kit or Superpowers output: `.specone/bin/specone adopt`, then "
-    "`.specone/bin/specone validate --require-tests`",
+    # COMMAND-CONSISTENCY-AC01: no launcher path for adopt and validate.
+    "- Prove Spec Kit or Superpowers output: `specone adopt`, then "
+    "`specone validate --require-tests`",
 )
 PORTABLE_RULE = (
     "If this skill is named `specone-help`, write each `/specone:<name>` command as "
@@ -101,7 +105,7 @@ def spec_ac_ids() -> list[str]:
 
 
 def first_line(result: dict[str, Any]) -> str:
-    """Formats line 1 the way the skill says: `Next: <reason>. Run: <command>`.
+    """Formats line 1 the way the skill says: the `reason`, word for word.
 
     Args:
         result: A parsed `specone.next/1` result.
@@ -109,9 +113,21 @@ def first_line(result: dict[str, Any]) -> str:
     Returns:
         The line.
     """
-    return LINE_ONE.replace("<reason>", str(result["reason"])).replace(
-        "<command>", str(result["command"])
-    )
+    return str(result["reason"])
+
+
+def next_line(result: dict[str, Any]) -> str:
+    """Formats the last line: `Next:` and only the step (COMMAND-CONSISTENCY-AC01).
+
+    Args:
+        result: A parsed `specone.next/1` result.
+
+    Returns:
+        The line: `owner_command` for a human-only step (not for an open
+        blocker), else `command`.
+    """
+    owner = result.get("owner_command") if result.get("action") != "fix blockers" else None
+    return f"Next: `{owner or result['command']}`"
 
 
 def portable(text: str) -> str:
@@ -136,12 +152,13 @@ def help_output(result: dict[str, Any], *, everything: bool) -> str:
     Returns:
         The help message.
     """
-    if result["action"] == "init":
+    # v0.31: only a real "not set up" gets the fixed reply; other init steps are normal.
+    if result["action"] == "init" and "not set up" in result.get("reason", "not set up"):
         return "\n".join(NOT_SET_UP)
     lines = [first_line(result), "", *USE_CASES]
     if everything:
         lines += ADVANCED
-    return "\n".join(lines)
+    return "\n".join([*lines, "", next_line(result)])
 
 
 def check_passes(check: dict[str, Any], message: str) -> bool:
@@ -306,7 +323,8 @@ class SkillTextAC01Test(unittest.TestCase):
         # nothing else, even with `all`.
         flat = normalize(skill_text())
         for needle in (
-            "If its `action` is `init`, or neither CLI path exists",
+            # v0.31: only when really not set up; a stack.md init step is normal.
+            "Only when specone is really not set up (neither CLI path exists",
             "write exactly these lines and nothing else, even when the user asked for `all`",
             *NOT_SET_UP,
         ):
@@ -317,15 +335,11 @@ class SkillTextAC01Test(unittest.TestCase):
         self.assertIn("proof layer for spec-driven development", sentences[0])
 
     def test_SKILL_HELP_AC01_line_one_template_and_no_heading(self) -> None:
-        # SKILL-HELP-AC01: line 1 is `Next: <reason>. Run: <command>` from specone next,
-        # word for word, with no heading or greeting before it.
+        # SKILL-HELP-AC01, COMMAND-CONSISTENCY-AC01: line 1 is the reason from specone
+        # next, word for word, with no heading or greeting before it.
         flat = normalize(skill_text())
-        self.assertIn(f"`{LINE_ONE}`", flat)
-        self.assertIn(
-            "Use its `reason` and `command` word for word, except the "
-            "`/specone:<name>` rewrite above.",
-            flat,
-        )
+        self.assertIn(LINE_ONE, flat)
+        self.assertIn("else its `command` (with the rewrite above).", flat)
         self.assertIn("no heading or greeting before line 1", flat)
 
     def test_SKILL_HELP_AC01_error_branch_never_guesses(self) -> None:
@@ -358,25 +372,28 @@ class CliContractAC01Test(TempMixin):
         self.assertFalse((proj / ".specone").exists())
         for everything in (False, True):
             out = help_output(data, everything=everything)
-            self.assertEqual(re.findall(r"/specone:[a-z-]+", out), ["/specone:spec"])
+            # COMMAND-CONSISTENCY-AC01: also named on the closing `Next:` line.
+            self.assertEqual(set(re.findall(r"/specone:[a-z-]+", out)), {"/specone:spec"})
+            self.assertTrue(out.endswith("\nNext: `/specone:spec <idea>`"), out)
 
     def test_SKILL_HELP_AC01_waiting_approval_is_line_one(self) -> None:
         # SKILL-HELP-AC01: a spec in spec_review: line 1 names the review step (since
         # 2026-12-01 the spec review comes first, step-1-5 item 12).
         proj = self.seeded("node-npm-next", "spec_review")
-        line = first_line(self.next_json(proj))
-        self.assertTrue(line.startswith("Next: the spec waits for review and approval"), line)
-        self.assertTrue(line.endswith(" Run: /specone:spec TODO-IMPORTANT"), line)
-        # APPROVE-BY-DEFAULT-AC01 (review F5): the reason names `--by` for another name.
-        self.assertRegex(line, OTHER_NAME)
+        data = self.next_json(proj)
+        line = first_line(data)
+        self.assertTrue(line.startswith("the spec waits for review and approval"), line)
+        # COMMAND-CONSISTENCY-AC01: approval is an owner step: its `owner_command`.
+        self.assertEqual(next_line(data), "Next: `/specone:approve`")
+        # OWNER-COMMANDS-AC03: the reason names no CLI approve command (no `--by`).
+        self.assertNotIn("specone approve", line)
 
     def test_SKILL_HELP_AC01_returning_user_continues_build(self) -> None:
         # SKILL-HELP-AC01: a spec left in implementing: line 1 continues the build.
         proj = self.seeded("node-npm-next", "implementing")
-        line = first_line(self.next_json(proj))
-        self.assertEqual(
-            line, "Next: continue from implementing. Run: /specone:spec TODO-IMPORTANT"
-        )
+        data = self.next_json(proj)
+        self.assertEqual(first_line(data), "continue from implementing")
+        self.assertEqual(next_line(data), "Next: `/specone:spec TODO-IMPORTANT`")
 
     def test_SKILL_HELP_AC01_no_specs_suggests_first_spec(self) -> None:
         # SKILL-HELP-AC01: set up but no specs: line 1 says write the first one.
@@ -386,9 +403,10 @@ class CliContractAC01Test(TempMixin):
         # NEXT-ONE-STEP-AC01: an unconfirmed stack comes first, so confirm it here.
         code, _, err = specone(proj, "stack", "detect", "--write", "--confirmed")
         self.assertEqual(code, 0, err)
-        line = first_line(self.next_json(proj))
-        self.assertTrue(line.startswith("Next: no specs yet; write the first one"), line)
-        self.assertTrue(line.endswith("Run: /specone:spec <idea>"), line)
+        data = self.next_json(proj)
+        line = first_line(data)
+        self.assertTrue(line.startswith("no specs yet; write the first one"), line)
+        self.assertEqual(next_line(data), "Next: `/specone:spec <idea>`")
         self.assertNotIn("\n", line)
 
     def test_SKILL_HELP_AC01_broken_config_gives_error_json(self) -> None:
@@ -541,7 +559,8 @@ class EvalScenariosTest(unittest.TestCase):
                 kinds = [c["kind"] for c in scenario["checks"]]
                 self.assertIn("next_step", kinds)
                 step = next(c for c in scenario["checks"] if c["kind"] == "next_step")
-                self.assertEqual(step["position"], "first_line")
+                # COMMAND-CONSISTENCY-AC01: the step is on the last line now.
+                self.assertEqual(step["position"], "last")
                 self.assertIn("todo-important-spec", scenario["setup"]["seeds"])
         self.assertEqual(
             fourth["setup"]["states"],
@@ -656,9 +675,8 @@ class PortableSubmoduleTest(DistTestCase):
                 self.assertEqual(code, 0, out)
                 data = json.loads(out)
                 self.assertEqual(data["command"], "/specone-spec <idea>")
-                self.assertEqual(
-                    portable(first_line(data)).split("Run: ")[1], "/specone-spec <idea>"
-                )
+                # COMMAND-CONSISTENCY-AC01: the step is on the closing `Next:` line.
+                self.assertEqual(portable(next_line(data)), "Next: `/specone-spec <idea>`")
 
     def test_SKILL_HELP_AC01_dist_without_commit_names_the_fix(self) -> None:
         # SKILL-HELP-AC01: until specone has a commit there is no dist branch for

@@ -15,3 +15,10 @@
 - Paths: `review/src/specone_review/publish.py`, `review/src/specone_review/run.py`
 
 <!-- source: review/src/specone_review/publish.py:516, updated: 2026-12-21 -->
+
+## How we keep secrets out of a model request
+
+- Use: `review/src/specone_review/prompts.py:145` (`hunk_ids` drops hunks of secret-named files, also files renamed from one; `review/src/specone_review/prompts.py:79` drops secret-named test files and masks the rest)
+- Helper: `is_secret` and `mask_secret_values` in `review/src/specone_review/secrets.py` (the Action's copy of the CLI's denylist and masking rules, since the Action never imports the CLI; `review/tests/test_review_secrets.py` keeps `DENYLIST` and the masking equal to `specone.secrets`; every text that goes to the model provider passes through them)
+- Paths: `review/src/specone_review/secrets.py`, `review/src/specone_review/prompts.py`
+<!-- source: review/src/specone_review/secrets.py:87, updated: 2026-12-22 -->

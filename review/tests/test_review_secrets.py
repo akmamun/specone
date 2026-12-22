@@ -1,0 +1,304 @@
+"""Tests for keeping secrets out of model requests (spec: REVIEW-HARDEN, AC08).
+
+Every test names the AC it covers. Outside effects go through fakes only:
+`FakeGit`, `FakeSpeconeRunner`, `FakeGitHub` and `StubLlm`, which records
+every request `run.run` sends with the production reviewer.
+`no_network_no_subprocess` fails any HTTPS call or started program.
+
+Secret-named files and secret values exist only as in-memory commit content
+of the fake git; no real secret file is ever read.
+
+Contract these tests fix beyond the design:
+
+- `specone_review.secrets` is the Action's own copy of the CLI rules (the
+  Action never imports the CLI, REVIEW-HARDEN-AC01): `DENYLIST` equals
+  `specone.secrets.DENYLIST` and `mask_secret_values(text)` gives the same
+  result as `specone.secrets.mask_secret_values`. The CLI module is loaded
+  here from its file, for the comparison only.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import importlib
+import importlib.util
+import io
+import re
+import tempfile
+import unittest
+from collections.abc import Sequence
+from decimal import Decimal
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+from specone_review import budget, run
+from specone_review.event import Event
+from specone_review.github_fake import FakeGitHub
+from specone_review.inputs import parse_inputs
+from specone_review.llm import LlmReply
+from specone_review.specone_cli import SpeconeCli
+from tests.support.fake_git import FakeGit
+from tests.support.fake_specone import FakeSpeconeRunner
+from tests.support.spec_project import BASE_SHA, HEAD_SHA, FixtureSpec, commits, payloads
+from tests.support.stub_llm import StubLlm
+from tests.test_action_io import input_env, no_network_no_subprocess
+
+REVIEW_ROOT = Path(__file__).resolve().parents[1]
+REPO = REVIEW_ROOT.parent
+CLI_SECRETS = REPO / "plugin" / "cli" / "src" / "specone" / "secrets.py"
+
+APP = FixtureSpec("APP", 1)
+
+# Secret-named files of the pull request; their markers are no secret values,
+# so only leaving the files out (not masking) keeps them out of a request.
+ENV_PATH = ".env"
+PEM_PATH = "config/prod.pem"
+ENV_MARKER = "envfile-marker-7731"
+PEM_MARKER = "pemfile-marker-4412"
+ENV_TEXT = f"FEATURE_FLAG={ENV_MARKER}\nDB_PASSWORD=hunter2-very-secret\n"
+PEM_TEXT = (
+    f"# {PEM_MARKER}\n-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASC\n"
+    "-----END PRIVATE KEY-----\n"
+)
+
+# Secret values in a code hunk and in the linked test file.
+OPENAI_VALUE = "sk-abcdefghijklmnop"
+AWS_VALUE = "AKIAIOSFODNN7EXAMPLE"
+CODE_TEXT = f'API_KEY = "{OPENAI_VALUE}"\naws_id = {AWS_VALUE}\nv0 = 1\n'
+TEST_TOKEN = "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8"
+TEST_TEXT = f'SERVICE_TOKEN = "{TEST_TOKEN}"\n\n\ndef test_app():\n    assert SERVICE_TOKEN\n'
+
+SAMPLES = (
+    'API_KEY = "sk-abcdefghijklmnop"',
+    f"aws_id = {AWS_VALUE}",
+    f"token: {TEST_TOKEN}",
+    "-----BEGIN RSA PRIVATE KEY-----\nabc\n-----END RSA PRIVATE KEY-----",
+    "password=hunter2-very-secret and more",
+    "client_secret: 'abcdefgh12345'",
+    "sk-ant-api03-abcdefghijklmnopqrstuvwxyz",
+    "xoxb-1234567890-abcdefghij",
+    "AIza" + "A" * 35,
+    "sk_live_" + "a1" * 10,
+    "npm_" + "a" * 36,
+    "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijklmnop",
+    "github_pat_" + "a" * 30,
+    "glpat-" + "b" * 22,
+    "name = 'not-a-secret-value'",
+    "KEY=short",
+    "TOKEN=***",
+    "plain text without any secret",
+    "",
+)
+
+
+def _fixture() -> dict[str, dict[str, bytes]]:
+    """Returns the base and head commits: the spec also owns `.env` and `config/*.pem`."""
+    trees = commits([APP])
+    base = dict(trees[BASE_SHA])
+    spec_md = APP.spec_md().replace(
+        f"code: [{APP.code_path}]".encode(),
+        f"code: [{APP.code_path}, {ENV_PATH}, config/*.pem]".encode(),
+    )
+    base[APP.spec_path] = spec_md
+    head = {
+        **base,
+        APP.code_path: CODE_TEXT.encode(),
+        APP.test_path: TEST_TEXT.encode(),
+        ENV_PATH: ENV_TEXT.encode(),
+        PEM_PATH: PEM_TEXT.encode(),
+    }
+    return {BASE_SHA: base, HEAD_SHA: head}
+
+
+def _load_cli_secrets() -> ModuleType:
+    """Loads the CLI's `secrets.py` from its file (stdlib only), under a private name."""
+    spec = importlib.util.spec_from_file_location("_specone_cli_secrets", CLI_SECRETS)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _sent_text(requests: Sequence[Any]) -> str:
+    """Returns every text field of every recorded request, joined."""
+    return "\n".join(f"{r.system}\n{r.prefix}\n{r.user}" for r in requests)
+
+
+class SecretRunCase(unittest.TestCase):
+    """Runs `run.run` with the production reviewer on the secret fixture."""
+
+    def setUp(self) -> None:
+        self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+
+    def sent(self) -> str:
+        output_file = self.tmp / "out"
+        summary_file = self.tmp / "summary"
+        output_file.write_text("")
+        summary_file.write_text("")
+        env = {
+            **input_env(reproduce="1", fail_on="never"),
+            "GITHUB_OUTPUT": str(output_file),
+            "GITHUB_STEP_SUMMARY": str(summary_file),
+            "RUNNER_TEMP": str(self.tmp),
+        }
+        workdir = self.tmp / "work"
+        workdir.mkdir()
+        event = Event(
+            name="pull_request",
+            repo="owner/repo",
+            pr_number=7,
+            base_sha=BASE_SHA,
+            head_sha=HEAD_SHA,
+            head_repo="owner/repo",
+            is_fork=False,
+            workflow_run=None,
+        )
+        price = budget.Price(Decimal(3), Decimal(15), Decimal("3.75"), Decimal("0.30"))
+        reply = LlmReply("{}", input_tokens=10, output_tokens=1, cached_input_tokens=0)
+        stub = StubLlm([reply] * 10)
+        with (
+            no_network_no_subprocess(),
+            contextlib.redirect_stdout(io.StringIO()),
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
+            run.run(
+                parse_inputs(env, "specs/features"),
+                event,
+                env,
+                git=FakeGit(_fixture(), merge_base=BASE_SHA),
+                specone=SpeconeCli(["specone"], runner=FakeSpeconeRunner(payloads([APP]))),
+                github=FakeGitHub(),
+                llm=stub,
+                workdir=workdir,
+                prices={"model-x": price},
+            )
+        self.assertTrue(stub.requests, "no request was sent to the model")
+        text = _sent_text(stub.requests)
+        # The spec's code hunk is reviewed: the fixture does reach a request.
+        self.assertIn(f'file "{APP.code_path}"', text)
+        return text
+
+
+class SecretFilesTest(SecretRunCase):
+    def test_REVIEW_HARDEN_AC08_env_file_never_in_a_request(self) -> None:
+        text = self.sent()
+        self.assertFalse(ENV_MARKER in text, ".env content reached a request")
+        self.assertFalse("hunter2-very-secret" in text, "env value reached a request")
+        self.assertFalse(f'file "{ENV_PATH}"' in text, ".env hunk reached a request")
+        self.assertFalse(f'File "{ENV_PATH}"' in text, "env file sent as a file")
+
+    def test_REVIEW_HARDEN_AC08_pem_file_never_in_a_request(self) -> None:
+        text = self.sent()
+        self.assertFalse(PEM_MARKER in text, "config/prod.pem content reached a request")
+        self.assertFalse("MIIEvQIBADANBgkqhkiG9w0BAQEFAASC" in text, "key body sent")
+        self.assertFalse(PEM_PATH in text, "config/prod.pem path reached a request")
+
+
+class SecretValuesTest(SecretRunCase):
+    def test_REVIEW_HARDEN_AC08_code_hunk_values_masked(self) -> None:
+        text = self.sent()
+        self.assertFalse(OPENAI_VALUE in text, "API key value reached a request")
+        self.assertFalse(AWS_VALUE in text, "AWS key ID reached a request")
+        self.assertIn('API_KEY = "***"', text)
+        self.assertIn("aws_id = ***", text)
+
+    def test_REVIEW_HARDEN_AC08_linked_test_file_values_masked(self) -> None:
+        text = self.sent()
+        self.assertIn(f'File "{APP.test_path}"', text, "the linked test file is not sent")
+        self.assertFalse(TEST_TOKEN in text, "test file token reached a request")
+        self.assertIn('SERVICE_TOKEN = "***"', text)
+
+
+class PromptTextTest(unittest.TestCase):
+    """Prompt-level checks: spec and AC text are masked, renamed secret files left out."""
+
+    def request(self, hunks: Sequence[Any], spec_text: str = "", ac_text: str = "") -> str:
+        from specone_review import prompts
+        from specone_review.mapping import AcRef
+
+        ac = AcRef("REVIEW-HARDEN-AC08", "t", ac_text or "### REVIEW-HARDEN-AC08: t\n", None, None)
+        req = prompts.build(spec_text, ac, hunks, {}, "stack", 100)
+        return _sent_text([req])
+
+    def test_REVIEW_HARDEN_AC08_spec_text_values_masked(self) -> None:
+        spec = f'# APP\n\nUse API_KEY = "{OPENAI_VALUE}" in prod.\n'
+        text = self.request([], spec_text=spec)
+        self.assertFalse(OPENAI_VALUE in text, "spec text secret reached a request")
+        self.assertIn('API_KEY = "***"', text)
+
+    def test_REVIEW_HARDEN_AC08_ac_text_values_masked(self) -> None:
+        ac_text = f"### REVIEW-HARDEN-AC08: t\n\nGiven token: {TEST_TOKEN} the app logs in.\n"
+        text = self.request([], ac_text=ac_text)
+        self.assertFalse(TEST_TOKEN in text, "AC text secret reached a request")
+
+    def test_REVIEW_HARDEN_AC08_file_renamed_from_secret_name_left_out(self) -> None:
+        from specone_review.diff import parse_diff
+
+        diff_text = (
+            f"diff --git a/{ENV_PATH} b/app.cfg\n"
+            "similarity index 90%\n"
+            f"rename from {ENV_PATH}\n"
+            "rename to app.cfg\n"
+            f"--- a/{ENV_PATH}\n"
+            "+++ b/app.cfg\n"
+            "@@ -1,1 +1,1 @@\n"
+            f"-FEATURE_FLAG=old\n"
+            f"+FEATURE_FLAG={ENV_MARKER}\n"
+        )
+        hunks = [h for f in parse_diff(diff_text) for h in f.hunks]
+        self.assertTrue(hunks)
+        text = self.request(hunks)
+        self.assertFalse(ENV_MARKER in text, "renamed secret file content reached a request")
+        self.assertFalse('file "app.cfg"' in text, "renamed secret file hunk reached a request")
+
+
+class SameRulesTest(unittest.TestCase):
+    def action_secrets(self) -> ModuleType:
+        module: ModuleType | None = None
+        with contextlib.suppress(ImportError):
+            module = importlib.import_module("specone_review.secrets")
+        if module is None:
+            self.fail("review/src/specone_review/secrets.py missing")
+        return module
+
+    def test_REVIEW_HARDEN_AC08_denylist_equals_the_clis(self) -> None:
+        action = self.action_secrets()
+        cli = _load_cli_secrets()
+        self.assertEqual(tuple(action.DENYLIST), cli.DENYLIST)
+
+    def test_REVIEW_HARDEN_AC08_masking_equals_the_clis(self) -> None:
+        action = self.action_secrets()
+        cli = _load_cli_secrets()
+        for sample in SAMPLES:
+            with self.subTest(sample=sample):
+                self.assertEqual(action.mask_secret_values(sample), cli.mask_secret_values(sample))
+
+    def test_REVIEW_HARDEN_AC08_action_does_not_import_the_cli(self) -> None:
+        action = self.action_secrets()
+        source = Path(str(action.__file__)).read_text(encoding="utf-8")
+        self.assertNotRegex(source, r"(?m)^\s*(?:from|import)\s+specone\b")
+
+
+class ReadmeTest(unittest.TestCase):
+    def test_REVIEW_HARDEN_AC08_readme_says_what_a_request_holds(self) -> None:
+        text = " ".join((REVIEW_ROOT / "README.md").read_text(encoding="utf-8").split())
+        text = text.replace("`", "").replace("*", "").lower()
+        sentences = re.split(r"(?<=[.!?])\s+", text)
+        needed = (
+            ("request",),
+            ("one ac", "one acceptance criterion"),
+            ("hunk",),
+            ("test file",),
+            ("stack summary",),
+        )
+        found = [s for s in sentences if all(any(w in s for w in words) for words in needed)]
+        self.assertTrue(
+            found,
+            "review/README.md has no sentence saying a request holds one AC's text, "
+            "its spec's changed hunks, the linked test files and the stack summary",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

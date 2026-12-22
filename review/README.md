@@ -95,6 +95,13 @@ without re-approval), the summary says "LLM checks skipped: no API key",
 and the job fails only if those findings reach `fail-on`. The model
 variable is not needed either.
 
+## What the model sees
+
+A request to your LLM provider holds one AC's text, its spec's changed
+hunks, the linked test files and the stack summary; files whose name is on
+specone's secret denylist (such as `.env` or `*.pem`) are left out, and
+secret values such as keys, tokens and passwords become `***`.
+
 ## Cost
 
 You pay your LLM provider per run. `budget-usd` (default `1.00`) caps the

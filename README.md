@@ -41,14 +41,15 @@ files and tasks that cover every AC).
   an open blocker. Whether a test really checks its AC is judged by the
   review step and by you, not by the CLI.
 - **Your decisions stay yours:** you run the approval yourself (the agent
-  shows the command; in Claude Code type it with `!` in front). In Claude
+  shows the command; in Claude Code it is `/specone:approve`, which only a
+  person can start). In Claude
   Code a hook stops agents from approving, waiving, accepting or forcing
   on their own ([details](docs/troubleshooting.md#is-a-human-only-command-or-written-only-by-the-specone-cli)).
 - **Secrets stay out:** agents never open `.env`, keys or credentials
   files; in Claude Code a hook refuses every tool call that names one
   ([details](docs/install.md#secret-files), [what specone trusts](SECURITY.md)).
-- **Next step often one key away:** in Claude Code, `specone init` turns on
-  prompt suggestions, so the `Next:` step often shows as grey text you accept
+- **Next step often one key away:** setup turns on prompt suggestions in
+  Claude Code, so the `Next:` step often shows as grey text you accept
   with the right arrow or Tab. Claude Code makes these suggestions on a
   best-effort basis and skips them in some turns; the `Next:` line always has
   the command. Turn it off in `/config`.
@@ -88,14 +89,16 @@ specone: PWRESET has 3 ACs, full lane:
   PWRESET-AC01  Request a reset link by email
   PWRESET-AC02  A link works once, within 30 minutes
   PWRESET-AC03  An unknown email gets the same answer
-Approve them? Suggested: yes
-> yes
+Next: `/specone:approve PWRESET`
+> /specone:approve PWRESET
 
 plan done: state planned, next: implement
 implement done: red run (3 tests failed), green run (3 passed)
 review done: no blocker or major
 verify done: make check passed at commit 4f2a9c1
 done: PWRESET done; change note and PR text written
+specone: Push `feat/pwreset` and open a PR? Suggested: yes
+> yes
 ```
 
 Your part is the answer and the approval. The CLI records each run in the
@@ -117,9 +120,11 @@ spec's `state.json`, so the evidence stays in the repository.
   `specone new <ID> --title "<title>"` writes the spec template and
   `specone validate <ID>` checks it.
 - **Upgrading?** Install the new tag
-  ([how](docs/install.md#claude-code-plugin)), restart Claude Code, then run
-  `/specone:init` (or `specone init`) once in each project. `specone next`
-  tells you when it is needed.
+  ([how](docs/install.md#claude-code-plugin)), restart Claude Code, then
+  update with `/specone:init`, or `specone init` in a terminal, once in each
+  project. `specone next` tells you when it is needed, and also when a
+  newer release is out (turn that notice off with
+  `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false`).
 
 Older Claude Code, pipx, a team submodule, Windows, upgrade and uninstall:
 [docs/install.md](docs/install.md). New to spec-driven development? Read
@@ -221,6 +226,9 @@ terminal commands for you.
 | `$specone-help` | `/specone:help` | List the commands and say the one next step |
 | `$specone-security [folder]` | `/specone:security [folder]` | Review the code and audit the dependencies for security problems |
 | `$specone-init` | `/specone:init` | Set up again, or change settings |
+| `specone approve <ID>` (terminal) | `/specone:approve [<ID>...] [--pr <N>]` | Approve a spec's ACs (only you can start it) |
+| `specone findings waive <ID> <F> --reason "<text>"` (terminal) | `/specone:waive <ID> <finding> <reason>` | Waive a review finding with a reason (only you) |
+| `specone findings accept <ID> <F>` (terminal) | `/specone:accept <ID> <finding>` | Accept a review finding's risk (only you) |
 
 A stopped run (a question, your approval) goes on with the same command.
 
@@ -235,10 +243,12 @@ For example, `specone status` and `.specone/bin/specone status` both show projec
 | `specone status` | Show every spec and its next step |
 | `specone validate --require-tests --from-state implementing` | Check every spec, and fail when a spec in progress has an acceptance criterion without a test (use in CI) |
 | `specone audit` | Check dependency versions for known vulnerabilities (OSV; uses the network) |
+| `specone pr <ID>` | Push a done spec's branch and open its PR with `gh`, titled from `pr.md` (the skills run it only after your yes) |
 | `specone approve [<ID>]` | Approve a spec's ACs yourself (name from git `user.name`, or `--by "<name>"` for another name); `--pr <n>` records an approving GitHub review of the spec's pull request ([details](docs/guide.md#in-a-team-someone-else-approves-the-spec-engineers-build)) |
 
-`specone --help` lists every command. The ones you use most (`init`,
-`status`, `next`, `validate`, `audit`) come first; the skills use the rest.
+`specone --help` lists every command in three groups: **you use** (`init`,
+`status`, `next`, `validate`, `audit`), **you decide** (`approve`) and
+**used by the skills** (the rest).
 
 ## Supported AI tools
 
@@ -312,6 +322,16 @@ Full example: [docs/install.md](docs/install.md#ci).
 **Free spec-aware review:** the specone review Action reviews each pull
 request against your specs' acceptance criteria, with your own LLM API key.
 It is free, with no paid tier. Setup: [review/README.md](review/README.md).
+
+**Weekly dependency check:** `specone init --audit-schedule` (or yes when
+setup asks) adds a GitHub Actions workflow that runs `specone audit` every
+week and keeps one issue listing new advisories. GitHub pauses scheduled
+workflows in a public repository after 60 days without activity.
+[Details](docs/install.md#weekly-dependency-check).
+
+**Pull request check:** `specone init --pr-check` (or yes when setup asks)
+adds a GitHub Actions workflow that runs `specone validate --require-tests`
+on each pull request. [Details](docs/install.md#pull-request-check).
 
 ## Versions
 

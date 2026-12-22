@@ -102,3 +102,4 @@ while a blocker finding is still open.
 - 2026-12-13: Amended by FIX-BATCH: an unknown `--lens` is a usage error
   (exit 2, `unknown_lens`), checked before any finding is read.
 - 2026-12-21: Changed by HUMAN-COMMANDS-AC01 (D0056 item 1): `--by` of `findings waive` and `findings accept` is optional; missing or blank, it is the trimmed `git config user.name`, and with no usable git name the command exits 2. The hints the CLI prints have no `--by`. AC text unchanged.
+- 2026-12-22: Amended by FLOW-SHIP-AC04: AC02 a `fixed` finding is written to SARIF with `kind` `pass` and `level` `none`. AC text unchanged.

@@ -31,6 +31,12 @@ Then, in your project: `/specone:spec <idea>` with the Claude Code plugin
 (below), or `specone init --tools <name>` once for another AI tool (names
 below).
 
+**New releases:** `specone next` (and so `/specone:help`, `/specone:status`
+and the end of `/specone:spec`) says when a newer release is out, with the
+update command for your install. It asks GitHub at most once a day and sends
+no project data; turn it off with `SPECONE_NO_UPDATE_CHECK=1` or
+`[updates] check = false` in `.specone/config.toml` (it is off in CI).
+
 ## Claude Code plugin
 
 In Claude Code:
@@ -49,8 +55,8 @@ project up. `/specone:init` is only for setting up again or changing
 settings.
 
 Upgrade: `claude plugin marketplace remove specone`, then the install
-line with the new tag. Restart Claude Code, then run `/specone:init` (or
-`specone init`) once in each project.
+line with the new tag. Restart Claude Code, then update with
+`/specone:init`, or `specone init` in a terminal, once in each project.
 
 **Always the newest release:** add the marketplace from the `dist` branch,
 which moves only when a release is published, and turn on auto-update:
@@ -101,7 +107,9 @@ git commit -m "chore: add specone"
 **Update:** `git submodule update --remote tools/specone`, check with
 `tools/specone/specone --version`, then
 `git add tools/specone && git commit -m "chore: update specone"`.
-Teammates run `git submodule update --init` after they pull.
+Teammates run `git submodule update --init` after they pull. Then run
+`.specone/bin/specone init` once in the project, through the project
+launcher, to update the skills and files init writes.
 
 **specone in a local folder (no URL):** git blocks the `file` transport,
 so allow it for that command:
@@ -155,6 +163,11 @@ against the tool's own docs; a full run there is not recorded yet.
 
 When lost, ask for the skill `specone-help`.
 
+The owner's steps come as slash commands only with the Claude Code plugin:
+`/specone:approve`, `/specone:waive` and `/specone:accept`, which only a
+person can start. Everywhere else, run the CLI command the agent shows (such
+as `specone approve <ID>`) in a terminal.
+
 Good to know:
 
 - Running `init` again changes nothing that is already in place
@@ -204,10 +217,45 @@ warned `launcher_absolute`.
 
 Privacy: `specone approve` stores the approver's `git config user.name`
 and `user.email` in `<spec folder>/state.json`, because the file records
-who approved.
+who approved. Free text (`--note`, waiver reasons, questions, knowledge
+summaries) is stored and committed as typed; only secret values are
+masked.
 
 For a spec-aware review of each pull request, see the free
 [review Action](../review/README.md).
+
+### Weekly dependency check
+
+`specone init --audit-schedule` (or answering yes when setup asks) writes
+`.github/workflows/specone-audit.yml`. Every Monday, and from the "Run
+workflow" button, it runs `specone audit` and keeps one open issue with the
+label `specone-audit` that lists the advisories; with none, it closes that
+issue. It needs only the job's `GITHUB_TOKEN` (`contents: read`,
+`issues: write`). Setup asks once in a GitHub project; a no is saved as
+`[audit] schedule = false` (`specone init --no-audit-schedule`). It is free
+in public repositories and uses Actions minutes in private ones. GitHub
+pauses scheduled workflows in a public repository after 60 days without
+activity; re-enable it on the repository's Actions tab. To update the
+workflow after upgrading specone, delete the file and run
+`specone init --audit-schedule` again. A Go project with private modules
+must add `GOPRIVATE: <patterns>` to the `env` of the workflow's "Check
+dependencies" step; else the private module paths are sent to OSV.
+
+### Pull request check
+
+`specone init --pr-check` (or answering yes when setup asks, in the same
+batch as the weekly check) writes `.github/workflows/specone-check.yml`. On
+each pull request, and from the "Run workflow" button, it runs
+`specone validate --require-tests` and fails the job when that fails. It
+needs only `contents: read`. A no is saved as `[ci] pr_check = false`
+(`specone init --no-pr-check`). An existing file is never changed; to
+update it, delete it and run `specone init --pr-check` again.
+
+Setup prints the `git add ...` command for the files it wrote (its `commit`
+field); specone commits nothing itself. After a spec is done, the spec and
+fix skills ask "Push `<branch>` and open a PR?" and run `specone pr <ID>`
+only on your yes; it pushes the spec's branch and opens the PR with `gh`
+(without `gh` it prints the commands to run by hand).
 
 ## Spec Kit and Superpowers
 
@@ -244,8 +292,8 @@ open them, and in Claude Code this is enforced:
   `.claude/settings.json` when the project uses Claude Code (`--tools claude`
   or an existing `.claude/` folder). Your other settings are kept.
 
-`specone init` also sets `"promptSuggestionEnabled": true` in that file when the
-key is absent, so Claude Code can show your likely next prompt (such as the
+Setup turns on prompt suggestions in Claude Code: `specone init` sets
+`"promptSuggestionEnabled": true` in that file when the key is absent, so Claude Code can show your likely next prompt (such as the
 `Next:` step) as grey text, accepted with the right arrow or Tab. Suggestions
 are best-effort: Claude Code skips them in some turns (for example after an
 error, in plan mode or near a usage limit), so copy the command from the
@@ -270,8 +318,20 @@ rule there is the instruction in each skill.
 
 ## Network use
 
-Two commands use the network. `specone audit` sends package names and
+Four commands use the network. `specone audit` sends package names and
 versions to OSV (osv.dev) and nothing else; git URLs and local paths are
-never sent. For Go the name is the module path, also for a private module.
-`specone approve --pr` reads the spec pull request and its reviews from
-GitHub through `gh`, with your `gh` login.
+never sent. For Go the name is the module path, unless it matches
+`GOPRIVATE`; packages from a private registry are never sent
+([details](security.md#what-the-audit-checks)). `specone approve --pr`
+reads the spec pull request and its reviews from GitHub through `gh`,
+with your `gh` login. `specone next` asks
+GitHub's releases API
+(`https://api.github.com/repos/visieai/specone/releases/latest`) for the
+latest release at most once a day; it sends no project data (only the
+header `User-Agent: specone/<version>`) and shows nothing when the request
+fails. Turn it off with `SPECONE_NO_UPDATE_CHECK=1` or
+`[updates] check = false` in `.specone/config.toml`; it is off in CI.
+`specone pr`, only after your yes, pushes the spec branch with `git` and
+opens a pull request with the spec's `pr.md` through `gh`. The
+[weekly dependency check](#weekly-dependency-check) runs `specone audit`
+in GitHub Actions.

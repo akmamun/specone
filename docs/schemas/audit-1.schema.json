@@ -309,6 +309,17 @@
       ],
       "additionalProperties": false
     },
+    "next": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The text of the text output's last line after `next: `: the security skill and the fix command of the most severe advisory with a fixed version, named as `specone next` names skills; with advisories but none with a fixed version, `<security command> reviews them; no fixed version yet`; null only with no advisory (SECURITY-NEXT-AC02)"
+    },
+    "issue": {
+      "type": "string",
+      "description": "With --issue only: the Markdown for the audit issue (SCHEDULED-AUDIT-AC03)"
+    },
     "packages": {
       "type": "array",
       "description": "One row per package version with advisories (CLI-AUDIT-AC03); upgrade_to fixes all of them, or null",
@@ -382,7 +393,8 @@
     "not_checkable",
     "warnings",
     "errors",
-    "report"
+    "report",
+    "next"
   ],
   "additionalProperties": false
 }

@@ -42,7 +42,8 @@ SPEC = REPO / "specs" / "features" / "skill-spec-review" / "spec.md"
 NEW_SEEDS = ("export-csv-weak", "export-csv-spec", "export-csv-design", "broken-spec")
 LATE_STATES = ("approved", "planned", "implementing", "reviewing", "verifying")
 SPEC_FINDING_CALL = "`specone metrics add <ID> --spec-finding - --json` (stdin: <check>: <problem>)"
-APPROVE_CALL = "`! specone approve <ID>`"  # HUMAN-ONLY-AC05: the owner runs it
+# OWNER-COMMANDS-AC04: the owner runs it; the skill shows the `owner_command`.
+APPROVE_CALL = "`owner_command` from `specone next <ID> --json`"
 WHO_QUESTION = '"Approve it yourself, or send it to a developer?"'
 STATUS_PORTABLE_RULE = (
     "If this skill is named `specone-status`, write each `/specone:<name>` command as "
@@ -456,30 +457,39 @@ class SkillTextAC03Test(unittest.TestCase):
 
     def test_SKILL_SPEC_REVIEW_AC03_reopen_text(self) -> None:
         # SKILL-SPEC-REVIEW-AC03: state get first; unknown ID changes nothing and offers
-        # a new spec; the move table; move before any edit; then steps 6 to 8 and the
-        # review; blocked/cancelled make no move; every case ends at Finish.
+        # a new spec; edit, then `specone amend` (amended 2026-12-22); then steps 6 to 8
+        # and the review; blocked/cancelled make no move; every case ends at Finish.
         flat = normalize(section(read(SPEC_SKILL), "Reopen (`/specone:spec <ID>`)"))
         for needle in (
             "`specone state get <ID> --json`",
             "no spec with that ID exists",
             "change no file",
             "offer to start a new spec with that ID",
-            '`done`: `specone state set <ID> draft --by specone --note "reopened" --json`',
-            "`approved`, `planned`, `implementing`, `reviewing`, `verifying`: "
-            '`specone state set <ID> spec_review --by specone --note "reopened" --json`',
+            "`approved` to `verifying`, or `done`: edit the ACs, run "
+            "`specone validate <ID> --json`",
+            "then run `specone amend <ID> --note - --json`",
+            "Never show `specone amend` to the user",
+            "show its `error`",
             "`draft`, `spec_review`: leave it.",
-            "before any edit",
             "steps 6 to 8 of **New spec**",
             "`blocked`, `cancelled`",
             "its review is still to do",
             "go straight to **Review and approval**",
-            "`approval_stale`",
             "`allowed_next`",
             "go to **Finish**",
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, flat)
-        self.assertLess(flat.find("before any edit"), flat.find("Edit the spec"))
+        # SKILL-SPEC-REVIEW-AC03 as amended 2026-12-22 (SPEC-AMEND-AC02): the edit
+        # comes first, then `specone amend`; no hand move before the edit.
+        self.assertNotIn("before any edit", flat)
+        self.assertNotIn("`specone state set <ID> draft", flat)
+        self.assertLess(flat.find("edit the ACs"), flat.find("specone amend"))
+        # Review fix 2026-12-22: edit, then validate rounds, then amend.
+        edit = flat.find("edit the ACs")
+        validate = flat.find("`specone validate <ID> --json`", edit)
+        self.assertLess(edit, validate)
+        self.assertLess(validate, flat.find("specone amend", edit))
         example = re.search(r'for example "(No spec with the ID NOPE[^"]+)"', flat)
         self.assertIsNotNone(example)
         assert example is not None
@@ -541,20 +551,24 @@ class CliContractAC03Test(ReviewCase):
         self.assertTrue(self.run_json(proj, "approve", "TODO-IMPORTANT", "--by", "a")["approved"])
 
     def test_SKILL_SPEC_REVIEW_AC03_move_before_edit(self) -> None:
-        # SKILL-SPEC-REVIEW-AC03: the skill moves before it edits. Since 2026-12-01
-        # (step-1-4 item 11, CLI-APPROVE-AC02) done -> draft also works after an AC
-        # edit, so a reopen that edited first is no dead end.
+        # SKILL-SPEC-REVIEW-AC03 as amended 2026-12-22 (SPEC-AMEND-AC02): the skill
+        # edits the AC first, then `specone amend` moves a done spec through draft
+        # to spec_review and adds the History line. The name is kept from the old
+        # move-first meaning.
         proj = self.seeded("todo-important-spec")
         self.approved(proj, "TODO-IMPORTANT")
         self.put_state(proj, "TODO-IMPORTANT", "done")
         spec = proj / "specs" / "features" / "todo-important" / "spec.md"
         original = read(spec)
         spec.write_text(original.replace("marks it as important", "marks it"), encoding="utf-8")
-        moved = self.run_json(proj, "state", "set", "TODO-IMPORTANT", "draft", "--by", "specone")
-        self.assertTrue(moved["moved"])
+        amended = self.run_json(proj, "amend", "TODO-IMPORTANT", "--note", "reopened")
+        self.assertEqual(amended["from"], "done")
+        state = self.run_json(proj, "state", "get", "TODO-IMPORTANT")
+        self.assertEqual(state["state"], "spec_review")
+        self.assertIn("amended: reopened", read(spec))
         flat = normalize(section(read(SPEC_SKILL), "Reopen (`/specone:spec <ID>`)"))
-        self.assertIn("before any edit", flat)
-        self.assertNotIn("refuses `done` to `draft`", flat)
+        self.assertLess(flat.find("edit the ACs"), flat.find("specone amend"))
+        self.assertNotIn("before any edit", flat)
 
     def test_SKILL_SPEC_REVIEW_AC03_unknown_id_writes_nothing(self) -> None:
         # SKILL-SPEC-REVIEW-AC03: state get on an unknown ID exits 1 with specone.error/1
@@ -794,8 +808,9 @@ class ReviewFixesTest(unittest.TestCase):
         # SKILL-SPEC-REVIEW-AC02: when next says `developer review`, Finish shows the
         # command as the developer's and never offers to run it.
         finish = normalize(section(read(SPEC_SKILL), "Finish"))
-        self.assertIn("When its `action` is `developer review`", finish)
-        self.assertIn("never offer to run it yourself", finish)
+        # Since v0.31 one rule covers every human-only step, developer review included.
+        self.assertIn("A human-only step (developer review too)", finish)
+        self.assertIn("never offer to run it", finish)
 
     def test_SKILL_SPEC_REVIEW_AC02_suggested_approver_from_config(self) -> None:
         # SKILL-SPEC-REVIEW-AC02: the suggested approver comes from `[reviewers] spec`
@@ -812,8 +827,9 @@ class ReviewFixesTest(unittest.TestCase):
         self.assertIn("`developer`: take the developer route without asking", review)
         self.assertIn("Only when it is unset (or has another value), ask one question", review)
         self.assertLess(review.index("Only when it is unset"), review.index(WHO_QUESTION))
-        # The self route still needs the explicit yes on the AC list.
-        self.assertIn("show the AC list (ID and title), get an explicit yes", review)
+        # FLOW-TRIM-AC03: the self route shows the AC list and one `Next:` line with
+        # the approve step (no separate "Approve?" question).
+        self.assertIn("show the AC list (ID and title), then end with one `Next:` line", review)
         developer = scenarios()["04-route-developer"]["setup"]["commands"]
         self.assertTrue(
             any('spec = \\"developer\\"' in c or 'spec = "developer"' in c for c in developer),

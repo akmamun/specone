@@ -82,7 +82,9 @@ class CommandsB1Test(unittest.TestCase):
         # PLUGIN-BASE-AC07 (owner plan 2026-12-02, PROGRESS section B.2): when the
         # project is not set up, status sends the user to `/specone:spec`, not init.
         flat = text("status")
-        self.assertIn("Run `/specone:spec <idea>`: it sets specone up on first use.", flat)
+        # v0.31: the command is given once, on the Next line.
+        self.assertIn("not set up in this project yet; it sets itself up on first use.", flat)
+        self.assertIn("Next: `/specone:spec <idea>`", flat)
         self.assertIn("If `specone status` exits 2 because specone is not set up", flat)
 
     def test_PLUGIN_BASE_AC07_fix_names_the_spec_stop_list(self) -> None:
@@ -199,7 +201,8 @@ class FreshAgentsC2Test(unittest.TestCase):
         # SKILL-BUILD-AC06: every agent and skill separates evidence, inference,
         # unknowns and command outcomes.
         paths = [*AGENTS.glob("*.md"), *SKILLS.glob("*/SKILL.md")]
-        for path in sorted(paths):
+        owner = ("approve", "waive", "accept")  # OWNER-COMMANDS-AC02: run one command
+        for path in sorted(p for p in paths if p.parent.name not in owner):
             with self.subTest(path=path.relative_to(REPO)):
                 body = normalize(path.read_text(encoding="utf-8"))
                 self.assertIn(normalize(EVIDENCE_RULE), body)
@@ -219,8 +222,10 @@ class FreshAgentsC2Test(unittest.TestCase):
             with self.subTest(skill=name):
                 self.assertIn(normalize(SKILL_DATA_RULE), text(name))
         self.assertIn(
+            # v0.31: a new package's own registry or docs page is allowed too.
             "Fetch only documentation pages of packages named in `stack.md` or "
-            "`stack-deps.md`; never put repo text in a URL.",
+            "`stack-deps.md`, or the registry or docs page of a new package (step 6); "
+            "never put repo text in a URL.",
             agent("architect"),
         )
 
@@ -332,8 +337,9 @@ class FinishAfterDoneTest(unittest.TestCase):
         # done step and `/specone:spec` end with "push it and open a PR".
         line = (
             "Branch `<branch>` is ready (the spec's branch, such as `feat/<id-lower>`): "
-            "push it and open a PR with "
-            "`specs/features/<id-lower>/pr.md` as the description."
+            # v0.31: the PR title is pr.md's first line, the rest its description.
+            "push it and open a PR titled with the first line of "
+            "`specs/features/<id-lower>/pr.md`, the rest as the description."
         )
         self.assertIn(line, text("done"))
         self.assertIn(line, text("spec"))

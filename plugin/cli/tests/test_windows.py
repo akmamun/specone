@@ -191,7 +191,8 @@ class RepositoryTest(unittest.TestCase):
         self.assertIn('python-version: "3.11"', job)
         self.assertIn("python -m pip install --require-hashes -r requirements-dev.txt", job)
         # CI-FAST-AC01: both suites run through the parallel runner, not unittest discover.
-        self.assertIn("python scripts/par_tests.py plugin/cli review", job)
+        # CI-WINDOWS-FAST-AC02 adds a Windows-only `--jobs 8` before the folders.
+        self.assertRegex(job, r"python scripts/par_tests\.py (\$\{\{[^}]*\}\} )?plugin/cli review")
         self.assertNotIn("python -m unittest discover", job)
         self.assertNotIn("continue-on-error", job)
 

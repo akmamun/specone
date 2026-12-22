@@ -98,3 +98,4 @@ Every specone command shares the same basic behavior. It has a version flag. It 
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section C.3, recheck round 2): AC04 also reads `--po-finding` and `--title` from stdin, so agent text never goes on the command line.
 - 2026-12-04: AC02 unknown-command errors end with the top-level help command (accepted follow-up item 6).
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
+- 2026-12-22: Amended by COMMAND-CONSISTENCY-AC04: AC05's `--help` has three groups, "you use", "you decide" (`approve`) and "used by the skills"; the epilog names the Codex form `$specone-spec` and the findings owner actions. AC text unchanged.

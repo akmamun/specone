@@ -45,7 +45,7 @@ class NextOneStepTest(ContextCase):
         for name, text in skill_texts().items():
             flat = " ".join(text.split())
             self.assertIn("whole, on one line, in a code span", flat, name)
-            self.assertIn("`! ` (a space after `!`)", flat, name)
+            self.assertIn("its `owner_command` in Claude Code", flat, name)  # OWNER-COMMANDS-AC04
             self.assertIn("exactly one `Next:` line", flat, name)
 
 

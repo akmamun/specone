@@ -212,8 +212,9 @@ class DoneOpenMajorsAC04Test(unittest.TestCase):
                     "write nothing",
                     "ID",
                     "review step",
-                    "`findings accept`",
-                    "`findings waive`",
+                    # Full terminal commands (`specone findings accept`) since v0.31.
+                    "findings accept`",
+                    "findings waive`",
                     "`refused`",
                 ):
                     self.assertIn(needle, tail, f"the open-majors check lacks {needle!r}")

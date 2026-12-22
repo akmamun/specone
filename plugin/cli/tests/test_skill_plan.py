@@ -316,9 +316,11 @@ class SkillTextAC01Test(unittest.TestCase):
         for state in STATES:
             with self.subTest(state=state):
                 self.assertIn(f"`{state}`", step)
-        self.assertRegex(step, r"`draft`, `spec_review`: `/specone:spec <ID>`")
+        # v0.31: one bullet names `/specone:spec <ID>` for all six states.
         self.assertRegex(
-            step, r"`implementing`, `reviewing`, `verifying`, `blocked`: `/specone:spec <ID>`"
+            step,
+            r"`draft`, `spec_review`, `implementing`, `reviewing`, `verifying`, "
+            r"`blocked`: `/specone:spec <ID>`",
         )
         self.assertRegex(step, r"`done`, `cancelled`: .*`specone next <ID> --json`")
         self.assertIn("print the state", step)
@@ -618,7 +620,8 @@ class TextAC04Test(unittest.TestCase):
             "at any autonomy level",
             "approve it, choose the alternative, or avoid it",
             METRICS_CALL,
-            "| <ecosystem> | <package>@<version> | <AC> | not checked (Phase 2) | "
+            # v0.31: `<package>` already holds name@version (the architect's field).
+            "| <ecosystem> | <package> | <AC> | not checked (Phase 2) | "
             "approved by <name>, <date> |",
             "`avoided: <alternative>`",
             "Install nothing; never run a package manager.",

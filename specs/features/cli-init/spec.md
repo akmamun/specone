@@ -1,13 +1,13 @@
 ---
 id: CLI-INIT
 title: Initialize specone in a project
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/init.py, plugin/cli/src/specone/modules.py, plugin/cli/src/specone/templates/]
 tests: [plugin/cli/tests/test_init.py]
 depends_on: [CLI-STACK]
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-22
 ---
 
 # Initialize specone in a project
@@ -37,7 +37,7 @@ Files that already exist are left alone.
 
 - **Given** a project
 - **When** `specone init --json` runs
-- **Then** every folder at depth 2 or less from the root that contains `pyproject.toml`, `setup.py`, `requirements*.txt` or `package.json` is an app named after its folder (an app at the root takes the project folder's name), except that a `package.json` with a `name` gives that name as a slug (scope `@x/` dropped, lowercase, each run of other characters than letters and digits turned into `-`); a folder at the same depth with no manifest that holds a package folder with `__init__.py` and a `tests/` folder of `test_*.py` files is a Python app; git submodules, hidden folders, `node_modules` and `.venv` are skipped; `--app <name>=<path>` (repeatable) replaces detection, and a path that does not exist exits with code 2; when no app is found, init still writes the config without `[[apps]]` and warns
+- **Then** every folder at depth 2 or less from the root that contains `pyproject.toml`, `setup.py`, `requirements*.txt` or `package.json` is an app named after its folder (an app at the root always takes the project folder's name), except that in a sub-folder a `package.json` with a `name` gives that name as a slug (scope `@x/` dropped, lowercase, each run of other characters than letters and digits turned into `-`); a folder at the same depth with no manifest that holds a package folder with `__init__.py` and a `tests/` folder of `test_*.py` files is a Python app, unless a Python app holds it (AC08); git submodules, hidden folders, `node_modules` and `.venv` are skipped; `--app <name>=<path>` (repeatable) replaces detection, and a path that does not exist exits with code 2; when no app is found, init still writes the config without `[[apps]]` and warns
 
 ### CLI-INIT-AC02: Write config, knowledge files and AGENTS.md
 
@@ -74,6 +74,12 @@ Files that already exist are left alone.
 - **Given** spec `state.json` or `metrics.json` files written before specone 0.6 that use the old names `po_review` or `po_finding`
 - **When** `specone init --json` runs
 - **Then** those values become `spec_review` and `spec_finding`, the rewritten files are listed in `migrated` (with `--dry-run` listed but not written), free text such as notes is left as it is, and a second run migrates nothing
+
+### CLI-INIT-AC08: A package folder inside a Python app is part of that app
+
+- **Given** a folder with no manifest that holds a package folder with `__init__.py` and a `tests/` folder, inside a folder with `pyproject.toml`, `setup.py`, `Pipfile` or `requirements*.txt` (such as a Django app folder `orders/` under a root with `requirements.txt`)
+- **When** specone detects apps
+- **Then** that folder is part of the app that holds it and is not an app of its own
 
 ## Constraints and non-goals
 
@@ -125,3 +131,8 @@ Files that already exist are left alone.
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
 - 2026-12-15: Amended by INIT-NUDGE (INIT-NUDGE-AC01): CLI-INIT-AC03 ("Never overwrite"): the marked rule block (`<!-- specone:rule -->` to `<!-- /specone:rule -->`) in `CLAUDE.md` or `.claude/CLAUDE.md` is one more thing init may write in an existing file; `[init] rule = false` turns it off (INIT-NUDGE-AC03). No AC text changed.
 - 2026-12-20: Constraints (`.specone/.gitignore`) amended by FIX-DEPS-INIT-AC07: it also ignores `reports/` (owner approval of FIX-DEPS-INIT, D0034).
+- 2026-12-22: fix: AC08 added and AC01 points to it: a Django app folder inside a Python app was detected as an app of its own.
+- 2026-12-22: AC01 amended: the root app always takes the project folder's name, so a template default `name` in package.json (such as `my-app`) no longer names it; sub-folder apps keep their package.json name.
+- 2026-12-22: Amended by UPDATE-NOTICE and SCHEDULED-AUDIT (84c748df): when specs already exist, init's first next step is `specone next`. No AC text changed.
+- 2026-12-22: Amended by FLOW-SHIP-AC03: `specone init --no-pr-check` writes `[ci] pr_check = false` in `.specone/config.toml`. No AC text changed.
+- 2026-12-22: Done (full lane); change note changes/2026-12-22-cli-init.md.

@@ -8,7 +8,7 @@
   ],
   "apps": [
     {
-      "name": "dash-ui",
+      "name": "node-yarn",
       "path": ".",
       "language": "node",
       "kind": "frontend-web",

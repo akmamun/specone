@@ -83,8 +83,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      is a revision.
    - `state.state` is not `approved` or `planned` otherwise: write nothing,
      print the state and one command:
-     - `draft`, `spec_review`: `/specone:spec <ID>`
-     - `implementing`, `reviewing`, `verifying`, `blocked`: `/specone:spec <ID>`
+     - `draft`, `spec_review`, `implementing`, `reviewing`, `verifying`,
+       `blocked`: `/specone:spec <ID>`
      - `done`, `cancelled`: the step from `specone next <ID> --json`
      Return.
    - `planned` with no reason for change: there is nothing to plan. Return
@@ -122,7 +122,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    each question with `specone metrics add <ID> --question - --json` (stdin: <text>)
    right before the message that asks it. Write each answer as a row of New
    dependencies:
-   `| <ecosystem> | <package>@<version> | <AC> | not checked (Phase 2) | approved by <name>, <date> |`,
+   `| <ecosystem> | <package> | <AC> | not checked (Phase 2) | approved by <name>, <date> |`,
    or `avoided: <alternative>` when the user chose another way. On "avoid"
    or an alternative, start a fresh architect with that answer. Install
    nothing; never run a package manager.
@@ -193,4 +193,5 @@ When `/specone:spec` runs this step, return to it only:
 `{"step": "plan", "status": "ok" | "blocked" | "stopped", "summary": "...", "next": "implement"}`.
 
 When run alone, run `specone next --json`, end with exactly that one next
-step, and offer to run it.
+step, and offer to run it. A human-only step is only shown, as in the spec
+skill's **Tell the human the next step**.

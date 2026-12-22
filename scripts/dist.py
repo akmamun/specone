@@ -467,6 +467,19 @@ def commit_dist(repo: Path, commit: str, entries: Sequence[Entry]) -> DistResult
     return DistResult("updated" if tip else "created", new)
 
 
+def owner_only(path: Path) -> bool:
+    """Tells whether a skill only a person may start (`disable-model-invocation: true`).
+
+    Args:
+        path: A `SKILL.md` file.
+
+    Returns:
+        True when its front matter turns model invocation off.
+    """
+    head = path.read_text(encoding="utf-8").split("\n---\n", 1)[0]
+    return "\ndisable-model-invocation: true\n" in f"{head}\n"
+
+
 def portable_render(files: Mapping[str, bytes]) -> dict[str, bytes]:
     """Renders the portable skills tree from the plugin's skill files.
 
@@ -488,6 +501,8 @@ def portable_render(files: Mapping[str, bytes]) -> dict[str, bytes]:
             dest.write_bytes(data)
         skills = base / SKILLS_DIR
         for skill in sorted(p for p in skills.iterdir() if (p / "SKILL.md").is_file()):
+            if owner_only(skill / "SKILL.md"):
+                continue  # OWNER-COMMANDS-AC02: Claude Code only, no portable copy
             try:
                 rendered = render_portable(skill)
             except SpeconeError as exc:
