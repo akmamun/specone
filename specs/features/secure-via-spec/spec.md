@@ -39,7 +39,7 @@ last_reviewed: 2026-12-22
 
 - **Given** the same skill
 - **When** the code findings are done
-- **Then** the skill tells the agent to switch to the start branch, make `fix/secure-<YYYYMMDD>` and there fix each picked finding that no local test can reproduce and that changes no behavior (deploy, CI, server config, docs) directly, marked `Untested: <reason>`, then the picked dependency upgrades as before, then run the full test suite on that branch; and never to pick a choice that is the owner's: an unanswered choice leaves that item `Not fixed: waiting for your choice`; a test checks this text in both copies
+- **Then** the skill tells the agent to switch to the start branch, make `fix/secure-<YYYYMMDD>` (only when at least one picked item is an untested fix or an upgrade; the Finish names that branch only then) and there fix each picked finding that no local test can reproduce and that changes no behavior (deploy, CI, server config, docs) directly, marked `Untested: <reason>`, then the picked dependency upgrades as before, then run the full test suite on that branch; and never to pick a choice that is the owner's: an unanswered choice leaves that item `Not fixed: waiting for your choice`; a test checks this text in both copies
 
 ### SECURE-VIA-SPEC-AC03: The report names the proof
 

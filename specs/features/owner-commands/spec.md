@@ -39,13 +39,13 @@ In Claude Code every step is a slash command (`/specone:spec <ID>`) except the o
 
 - **Given** the Claude Code plugin
 - **When** its skills are read
-- **Then** `approve`, `waive` and `accept` exist with `disable-model-invocation: true`; each runs, when it loads, the project launcher `.specone/bin/specone` when it exists, else `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`, as `owner <action>` with `$ARGUMENTS` inside a heredoc quoted with the fixed end word `SPECONE_OWNER_WORDS_END`; `allowed-tools` names only those commands; the skill tells the agent to show the output and exit status as they are, run nothing else, and end with the `Next:` line the output names (on failure: the error and no other command); the portable copies for other tools have no such skills
+- **Then** `approve`, `waive` and `accept` exist with `disable-model-invocation: true`; each runs, when it loads, the project launcher `.specone/bin/specone` when it exists (on Windows the plugin CLI runs the step itself, as the launcher is a shell script), else `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`, as `owner <action>` with `$ARGUMENTS` inside a heredoc quoted with the fixed end word `SPECONE_OWNER_WORDS_END`; `allowed-tools` names only those commands; the skill tells the agent to show the output and exit status as they are, run nothing else, and end with the `Next:` line the output names (on failure: the error and no other command); the portable copies for other tools have no such skills
 
 ### OWNER-COMMANDS-AC03: next names the slash command for owner steps
 
 - **Given** a spec waiting for approval (alone and among others), a spec waiting for a developer review, a spec with an open blocker, and a stale approval
 - **When** `specone next --json` runs
-- **Then** `owner_command` is `/specone:approve` (with the ID unless the spec waits alone) for approval and developer review, `/specone:waive <ID> <finding> <reason>` for an open blocker, and null for every other step, a stale approval included (the agent reopens it with `/specone:spec <ID>`); the `reason` no longer names a CLI approve command; `cli_command` and the other fields are unchanged; docs/cli-json.md documents the field
+- **Then** `owner_command` is `/specone:approve` (with the ID unless the spec waits alone) for approval and developer review, `/specone:waive <ID> <finding> <reason>` for an open blocker, and null for every other step, a stale approval included, and null in a project with copied Claude Code skills (`.claude/skills/specone-spec`), which have no owner skills (the agent reopens it with `/specone:spec <ID>`); the `reason` no longer names a CLI approve command; `cli_command` and the other fields are unchanged; docs/cli-json.md documents the field
 
 ### OWNER-COMMANDS-AC04: One form in Claude Code
 

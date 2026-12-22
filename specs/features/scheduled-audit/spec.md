@@ -36,7 +36,7 @@ last_reviewed: 2026-12-22
 - **Given** a project
 - **When** `specone init --audit-schedule` runs
 - **Then** it writes the audit workflow (making `.github/workflows/` when missing), listed in its planned files; with `--dry-run` it writes nothing
-- **And** an existing file without specone's first line is left as it is, with the warning `audit_workflow_exists`; one written by an older specone version is left too, with the warning `audit_workflow_outdated` that says to delete it and run the command again
+- **And** an existing file without specone's first line is left as it is, with the warning `audit_workflow_exists`; one written by an older specone version is left too, with the warning `audit_workflow_outdated` that says to delete it and run the command again; one written by the same or a newer version is kept as it is, with no warning
 - **And** `specone init` without `--audit-schedule` never writes or changes that file
 
 ### SCHEDULED-AUDIT-AC02: The workflow is safe by default

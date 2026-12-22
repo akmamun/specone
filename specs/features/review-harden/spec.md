@@ -93,9 +93,11 @@ D0056 item 5 decides the cost and store items; the rest are bugs.
   thread, and the git blob, tree and commit POSTs are retried up to 3
   times, waiting 2, 4 and 8 seconds (injectable in tests), and succeed
   when a retry succeeds; a 200 reply that is not JSON is not retried
-- **And** creating a review, replying to a comment and uploading SARIF are
-  retried only after the Action re-reads the pull request and finds no
-  review or reply with this run's markers for the head commit; given
+- **And** creating a review and replying to a comment are retried only
+  after the Action re-reads the pull request and finds no review or reply
+  with this run's markers for the head commit; a SARIF upload is retried
+  without that check, as a new upload for the same commit and category
+  replaces the old analysis; given
   creating a review answers 502 after GitHub stored it, the pull request
   holds exactly one review of this run
 - **And** the server-error retries and the rate-limit retries each count to

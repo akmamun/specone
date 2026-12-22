@@ -35,7 +35,7 @@ A security review or a dependency audit lists problems but does not say how to f
 - **Given** `/specone:security` ends with open items
 - **When** it writes its summary
 - **Then** it lists each open item, most severe first, with one fix command: a code finding as `/specone:fix <summary> (<file>:<line>)`, an advisory with a fixed version as `/specone:fix upgrade <package> to <upgrade_to> (<advisory ID>)`, and an advisory with none as "no fixed version yet: watch <advisory ID>" with no command
-- **And** its last line is one `Next:` line with the fix command of the most severe open item; with no open item, the next step is as before (FLOW-SHIP's push and PR question when it made fixes, else `specone next`)
+- **And** its last line is one `Next:` line with the fix command of the most severe open item (with open items but no fix command, `<security command> reviews them; no fixed version yet`); with no open item, the next step is as before (FLOW-SHIP's push and PR question when it made fixes, else `specone next`)
 
 ### SECURITY-NEXT-AC02: `specone audit` names the fix command
 

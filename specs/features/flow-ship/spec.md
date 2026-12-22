@@ -43,7 +43,7 @@ After approval the user types the build command again, and after done they push 
 
 - **Given** `specone pr <ID>` (new command) for a spec in `done`
 - **When** it runs
-- **Then** it refuses (exit 1, nothing pushed) when the current branch is not the spec's branch from `specone branch <ID>` or is the main branch; else it runs `git push -u origin <branch>` and `gh pr create --base <main branch> --title <first line of pr.md> --body-file <the rest>` as argument lists (no shell), never with `--force`, and prints the PR link
+- **Then** it refuses (exit 1, nothing pushed) outside a git repository, when the spec's `pr.md` cannot be read, or when the current branch is not the spec's branch from `specone branch <ID>` or is the main branch; else it runs `git push -u origin <branch>` and `gh pr create --base <main branch> --title <first line of pr.md> --body-file <the rest>` as argument lists (no shell), never with `--force`, and prints the PR link
 - **And** when a PR for the branch exists it prints that link and creates none; without `gh`, without `origin`, or when a command fails, it prints the error as it is and the commands to run by hand, and exits 1
 - **And** the spec and fix skills, when a spec reached `done` in the run, ask "Push `<branch>` and open a PR? Suggested: yes" and run `specone pr <ID>` only on yes; no skill pushes or opens a PR without that yes in the same run
 

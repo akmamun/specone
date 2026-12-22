@@ -51,7 +51,7 @@ last_reviewed: 2026-11-30
 - **Given** a reproduced bug
 - **When** the fix continues
 - **Then** it uses the quick lane when the D0017 `[quick]` thresholds hold, and runs the remaining build steps through done with the build of `/specone:spec` (SKILL-BUILD), knowledge step included; the change note has the line `- Type: fix` and lists the fix AC
-- **And** the last message gives exactly one next step from `specone next --json` and offers to run it (D0023)
+- **And** the last message gives exactly one next step from `specone next --json` and offers to run it (D0023), except a human-only step (approve, developer review, waive), which is shown and never offered (HUMAN-ONLY)
 
 ## Constraints and non-goals
 

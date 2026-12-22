@@ -47,7 +47,7 @@ fix at any time. Writing the draft is in SKILL-SPEC.
 
 - **Given** a reviewed spec
 - **When** the user chooses who approves
-- **Then** when `reviewers.spec` in `.specone/config.toml` is `self` or `developer`, that route is taken without asking; the user is asked only when it is unset. "self" runs `specone approve <id>`. "developer" writes `review-request.md` next to `spec.md` and leaves the spec in `spec_review`, and `specone status` shows it as waiting for developer review. After "self", the build starts right away in the same run (SKILL-BUILD-AC01). After "developer", the last message is exactly one next step from `specone next --json`, shown as the command the developer runs, without an offer to run it (D0023).
+- **Then** when `reviewers.spec` in `.specone/config.toml` is `self` or `developer`, that route is taken without asking; the user is asked only when it is unset. "self" shows the owner's approve command (`owner_command`, else `cli_command`, from `specone next`) for the owner to run (HUMAN-ONLY). "developer" writes `review-request.md` next to `spec.md` and leaves the spec in `spec_review`, and `specone status` shows it as waiting for developer review. After "self", the build starts right away in the same run (SKILL-BUILD-AC01). After "developer", the last message is exactly one next step from `specone next --json`, shown as the command the developer runs, without an offer to run it (D0023).
 
 ### SKILL-SPEC-REVIEW-AC03: Reopen a spec
 

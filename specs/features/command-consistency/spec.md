@@ -51,7 +51,7 @@ An audit (2026-12-22) found commands shown to users in several forms for the sam
 - **When** `specone next` runs, and another command runs without a config
 - **Then** a stale approval of an active spec has `command` `<skill> <ID>` (the agent moves it to spec_review) and is no longer a human-only step, so the text says `run:`; a stale `done` spec keeps its CLI line, as its move to draft is the owner's
 - **And** the no-config error says to start with `<skill spec> <idea>`, or `specone init` in a terminal; the upgrade reason names `<skill init>`, or `specone init` in a terminal; `<skill>` is the `skill_ref` form
-- **And** the adopt step keeps `specone adopt` (owner decision: there is no adopt skill)
+- **And** the adopt step keeps `specone adopt` (owner decision: there is no adopt skill), and `specone adopt` itself ends with `next: specone validate --require-tests <IDs>`, with no launcher path
 
 ### COMMAND-CONSISTENCY-AC04: CLI help and docs agree
 
