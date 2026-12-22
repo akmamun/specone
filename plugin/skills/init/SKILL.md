@@ -91,6 +91,12 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    Suggested: <project folder name>, `.`", then run
    `specone init --app <name>=<path> --json`. It adds the app to the config
    and creates its knowledge files. Use that output from here on.
+   Only when the project has a `.github` folder or a GitHub `origin`
+   remote, no `.github/workflows/specone-audit.yml` and no
+   `[audit] schedule` key in `.specone/config.toml`, ask once "Add a weekly
+   dependency check in GitHub Actions? Suggested: yes" (with the step 3
+   batch). Yes: run `specone init --audit-schedule --json`; no: run
+   `specone init --no-audit-schedule --json` (it saves the answer).
 3. **Confirm the stack.** For each app, show one line
    `<app>: kind <kind>, <detected stack values>` from the init output. Ask in one batch (at most 4
    questions), each with `Suggested:` and an answer:
@@ -155,7 +161,8 @@ app as in step 3 (Confirm the stack).
 
 `/specone:spec`, `/specone:fix` and `/specone:security` load this skill with the argument `auto`
 on first use (the arguments: $ARGUMENTS). Then run the steps above with
-these changes, and ask at most one question in all:
+these changes, and ask at most one question in all (the step 2
+weekly-check question may join it):
 
 - Step 3: show the stack lines and ask one question that holds everything
   to confirm, for example "Stack: proj, kind backend-api, Python 3.12,

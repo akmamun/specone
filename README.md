@@ -318,6 +318,12 @@ Full example: [docs/install.md](docs/install.md#ci).
 request against your specs' acceptance criteria, with your own LLM API key.
 It is free, with no paid tier. Setup: [review/README.md](review/README.md).
 
+**Weekly dependency check:** `specone init --audit-schedule` (or yes when
+setup asks) adds a GitHub Actions workflow that runs `specone audit` every
+week and keeps one issue listing new advisories. GitHub pauses scheduled
+workflows in a public repository after 60 days without activity.
+[Details](docs/install.md#weekly-dependency-check).
+
 ## Versions
 
 The latest stable release is v0.31.0, and releases follow semantic

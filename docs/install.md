@@ -220,6 +220,21 @@ who approved.
 For a spec-aware review of each pull request, see the free
 [review Action](../review/README.md).
 
+### Weekly dependency check
+
+`specone init --audit-schedule` (or answering yes when setup asks) writes
+`.github/workflows/specone-audit.yml`. Every Monday, and from the "Run
+workflow" button, it runs `specone audit` and keeps one open issue with the
+label `specone-audit` that lists the advisories; with none, it closes that
+issue. It needs only the job's `GITHUB_TOKEN` (`contents: read`,
+`issues: write`). Setup asks once in a GitHub project; a no is saved as
+`[audit] schedule = false` (`specone init --no-audit-schedule`). It is free
+in public repositories and uses Actions minutes in private ones. GitHub
+pauses scheduled workflows in a public repository after 60 days without
+activity; re-enable it on the repository's Actions tab. To update the
+workflow after upgrading specone, delete the file and run
+`specone init --audit-schedule` again.
+
 ## Spec Kit and Superpowers
 
 specone can check the output of these tools without changing their files.

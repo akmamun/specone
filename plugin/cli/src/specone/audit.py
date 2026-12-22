@@ -1296,6 +1296,11 @@ def register(subparsers: Subparsers) -> None:
             "format with lens security"
         ),
     )
+    parser.add_argument(
+        "--issue",
+        action="store_true",
+        help="print the advisories as Markdown for a GitHub issue (with --json: the `issue` field)",
+    )
     parser.set_defaults(run=run)
 
 
@@ -1511,15 +1516,56 @@ def _text(data: dict[str, Any], direct_only: bool) -> str:
     return "\n".join(lines)
 
 
+ISSUE_LIMIT = 60_000
+
+
+def _cell(value: object) -> str:
+    """One table cell: `|` escaped and line breaks replaced by spaces (SCHEDULED-AUDIT-AC03)."""
+    return " ".join(str(value).replace("|", "\\|").splitlines())
+
+
+def issue_text(data: dict[str, Any]) -> str:
+    """Builds the Markdown for the audit issue (SCHEDULED-AUDIT-AC03).
+
+    Args:
+        data: The `specone.audit/1` payload.
+
+    Returns:
+        The counts line, then one table row per advisory (cut above
+        60,000 characters), or `No known advisories.`.
+    """
+    lines = [
+        f"Checked {data['checked']} package(s); {len(data['not_checkable'])} could not be checked."
+    ]
+    advisories = data["advisories"]
+    if not advisories:
+        return "\n".join([*lines, "", "No known advisories."])
+    lines += ["", "| Package | Version | Advisory | Fixed |", "| --- | --- | --- | --- |"]
+    size = len("\n".join(lines))
+    for shown, item in enumerate(advisories):
+        fixed = ", ".join(item["fixed"]) or "none"
+        row = (
+            f"| `{_cell(item['package'])}` | {_cell(item['version'])} | "
+            f"`{_cell(item['id'])}` | {_cell(fixed)} |"
+        )
+        if size + len(row) + 2 > ISSUE_LIMIT:  # the row, its line break and the cut line's
+            lines.append(f"... and {len(advisories) - shown} more; run specone audit locally")
+            break
+        lines.append(row)
+        size += 1 + len(row)
+    return "\n".join(lines)
+
+
 def run(args: argparse.Namespace, project: Project) -> Result:
     """Runs `specone audit`.
 
     Args:
-        args: The parsed arguments (`sarif`, `input`).
+        args: The parsed arguments (`sarif`, `input`, `issue`).
         project: The project.
 
     Returns:
-        The `specone.audit/1` result: exit 0 with or without advisories; exit 1
+        The `specone.audit/1` result (with `--issue`: the issue Markdown as
+        text and in `issue`): exit 0 with or without advisories; exit 1
         for invalid report input (nothing written).
 
     Raises:
@@ -1588,4 +1634,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         report_info,
         [*tree_warnings, *go_warnings],
     )
+    if args.issue:
+        data["issue"] = issue_text(data)
+        return Result(SCHEMA, data, 0, data["issue"])
     return Result(SCHEMA, data, 0, _text(data, _direct_only(detection, trees)))

@@ -418,6 +418,13 @@ contract) and each spec's design. The shared rules:
 - `init.py` (CLI-INIT): `plan_init` then `apply_plan`; templates live in
   `src/specone/templates/` (`AGENTS.md` must stay identical to
   `plugin/templates/AGENTS.md`, which a test checks).
+- `init --audit-schedule` (SCHEDULED-AUDIT): `_audit_workflow_file` renders
+  `templates/specone-audit.yml.tmpl` (`{{VERSION}}`) as a planned file; an
+  existing file is skipped with `audit_workflow_exists` or
+  `audit_workflow_outdated` (read from its first line).
+  `--no-audit-schedule` sets `[audit] schedule = false` through
+  `set_audit_schedule_off`. The workflow runs `specone audit --issue`
+  (`audit.issue_text`) and keeps one labelled issue with `gh`.
 - `init --tools` (INSTALL-ANY-TOOL): `tools.parse_tools` runs first, so a
   bad name exits 2 before anything is written. `tools.plan_tools` plans one
   `ToolItem` per tool and portable skill; `apply_tools` writes each path

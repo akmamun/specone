@@ -11,6 +11,7 @@ import json
 import re
 import tomllib
 import urllib.parse
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -409,7 +410,14 @@ class AuditIssueTests(audit_tests.AuditTestCase):
         def down(method: str, path: str, body: object | None) -> object:
             raise mod.OsvError("no route")
 
-        for name, fake in (("ok", FakeOsv), ("osv down", lambda: down)):
+        def down_osv() -> object:
+            return down
+
+        cases: tuple[tuple[str, Callable[[], object]], ...] = (
+            ("ok", FakeOsv),
+            ("osv down", down_osv),
+        )
+        for name, fake in cases:
             with self.subTest(case=name), audit_tests.temp_dir() as tmp:
                 root = audit_tests.write(tmp, audit_tests.PROJECT)
                 plain, _o, _e = self.cli(root, "--json", fake=fake())

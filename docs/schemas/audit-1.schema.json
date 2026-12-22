@@ -309,6 +309,10 @@
       ],
       "additionalProperties": false
     },
+    "issue": {
+      "type": "string",
+      "description": "With --issue only: the Markdown for the audit issue (SCHEDULED-AUDIT-AC03)"
+    },
     "packages": {
       "type": "array",
       "description": "One row per package version with advisories (CLI-AUDIT-AC03); upgrade_to fixes all of them, or null",
