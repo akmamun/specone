@@ -54,7 +54,7 @@ After approval the user types the build command again, and after done they push 
 - **Then** it writes the PR check workflow, listed in its planned files, also with `--dry-run` (which writes nothing)
 - **And** the workflow runs on `pull_request` and `workflow_dispatch` only, with `permissions` `contents: read` only, `concurrency` per ref, and a timeout; every `uses:` is pinned to a full commit SHA; checkout takes the PR head commit with full history (`fetch-depth: 0`) and `persist-credentials: false`; specone is installed from the `v<version>` tag as in SCHEDULED-AUDIT-AC02; no `${{ }}` is inside a `run:` script; one step runs `specone validate --require-tests` and the job fails when it fails
 - **And** an existing file is kept with the warnings `pr_check_workflow_exists` or `pr_check_workflow_outdated`, as in SCHEDULED-AUDIT-AC01; `--no-pr-check` writes `[ci] pr_check = false`; both flags together exit 2; `specone init` without them never writes or changes the file
-- **And** the init skill asks "Add a pull request check that runs specone validate in GitHub Actions? Suggested: yes" in the same batch as the weekly check question, under the same conditions with its own key and file; init's `commit` command lists the file when written
+- **And** the init skill asks "Add a pull request check that runs specone validate in GitHub Actions? Suggested: yes" in the same batch as the weekly check question, under the same conditions (so not in the automatic first-run setup) with its own key and file; init's `commit` command lists the file when written
 
 ### FLOW-SHIP-AC04: Fixed findings are not errors in SARIF
 
@@ -75,3 +75,4 @@ After approval the user types the build command again, and after done they push 
 - 2026-12-22: Created from the v0.31 flow audit (owner: all flow changes in v0.31).
 
 - 2026-12-22: Spec review applied: push and PR through `specone pr` with argument lists, branch checks and error cases; approve continues only for the approved ID without --pr; PR check history, concurrency and flags; explicit fixed status; amendments named.
+- 2026-12-22: AC03 amended with SCHEDULED-AUDIT-AC04: no CI question in the automatic first-run setup.

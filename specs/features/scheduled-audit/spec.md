@@ -57,7 +57,7 @@ last_reviewed: 2026-12-22
 ### SCHEDULED-AUDIT-AC04: Setup offers it once
 
 - **Given** the init skill in a project with a `.github` folder or a GitHub `origin` remote, no audit workflow and no `[audit] schedule` key in `.specone/config.toml`
-- **When** it sets the project up
+- **When** it sets the project up when the user runs it directly (not the automatic setup on a first `/specone:spec` or `/specone:fix`, which asks nothing about CI and ends with one line naming the init skill for the CI checks)
 - **Then** it asks once "Add a weekly dependency check in GitHub Actions? Suggested: yes"; on yes it runs `specone init --audit-schedule`; on no it runs `specone init --no-audit-schedule`, which writes `[audit] schedule = false`; later runs do not ask while that key or the workflow exists; other projects are not asked
 - **And** docs/install.md and README say how to turn it on and that GitHub pauses scheduled workflows in a public repository after 60 days without activity
 
@@ -75,3 +75,4 @@ last_reviewed: 2026-12-22
 - 2026-12-22: Created (owner: dependency check only, optional CI workflow offered by init, in v0.31).
 - 2026-12-22: Spec review applied: label and bot author, concurrency, no persisted token, escaped cells, failure cases, saved no answer, outdated warning.
 - 2026-12-22: AC02 amended (final check): the issue is closed only when something was checked, and the close comment holds the counts.
+- 2026-12-22: AC04 amended (final check): the automatic first-run setup asks no CI question and names the init skill for it, so a first feature has fewer questions.
