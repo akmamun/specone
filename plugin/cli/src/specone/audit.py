@@ -1563,11 +1563,14 @@ def next_step(project: Project, advisories: Sequence[dict[str, Any]]) -> str | N
 
     Names the security skill and the fix command of the most severe advisory
     with a fixed version (`advisories` come sorted by severity), the way
-    `specone next` names skills; None when no advisory has a fixed version.
+    `specone next` names skills; with advisories but none with a fixed
+    version, names only the security skill; None with no advisory.
     """
+    if not advisories:
+        return None
     first = next((text for item in advisories if (text := fix_text(item))), None)
     if first is None:
-        return None
+        return f"{skill_ref(project, 'security')} reviews them; no fixed version yet"
     return (
         f"{skill_ref(project, 'security')} fixes them with tests, "
         f"or {skill_ref(project, 'fix')} {first} for one"
