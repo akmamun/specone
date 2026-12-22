@@ -277,6 +277,16 @@ class InitWorkflowTests(init_tests.InitTestCase):
                     line = next(ln for ln in out.splitlines() if "commit: git add " in ln)
                     self.assertEqual(WORKFLOW in line.split(), listed, line)
 
+    def test_SCHEDULED_AUDIT_AC01_git_add_line_omits_a_kept_workflow(self) -> None:
+        # SCHEDULED-AUDIT-AC01: a file init kept (exists or outdated) is not in the commit command.
+        for kept in ("name: our own audit\non: push\n", "# written by specone 0.0.1\n"):
+            with self.subTest(kept=kept), init_tests.temp_dir() as tmp:
+                root = init_tests.write_files(tmp / "demo", {**PROJECT, WORKFLOW: kept})
+                code, out, _err = run_cli(["--root", str(root), "init", "--audit-schedule"])
+                self.assertEqual(code, 0, out)
+                line = next(ln for ln in out.splitlines() if "commit: git add " in ln)
+                self.assertNotIn(WORKFLOW, line.split(), line)
+
 
 class WorkflowSafetyTests(init_tests.InitTestCase):
     """SCHEDULED-AUDIT-AC02: the written workflow is safe by default."""

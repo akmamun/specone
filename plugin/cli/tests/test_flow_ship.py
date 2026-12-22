@@ -472,6 +472,16 @@ class PrCheckInitTests(init_tests.InitTestCase):
                     line = next(ln for ln in out.splitlines() if "commit: git add " in ln)
                     self.assertEqual(CHECK in line.split(), listed, line)
 
+    def test_FLOW_SHIP_AC03_git_add_line_omits_a_kept_workflow(self) -> None:
+        # FLOW-SHIP-AC03: a file init kept (exists or outdated) is not in the commit command.
+        for kept in ("name: our own check\non: push\n", "# written by specone 0.0.1\n"):
+            with self.subTest(kept=kept), init_tests.temp_dir() as tmp:
+                root = init_tests.write_files(tmp / "demo", {**PROJECT, CHECK: kept})
+                code, out, err = run_cli(["--root", str(root), "init", "--pr-check"])
+                self.assertEqual(code, 0, out + err)
+                line = next(ln for ln in out.splitlines() if "commit: git add " in ln)
+                self.assertNotIn(CHECK, line.split(), line)
+
     def test_FLOW_SHIP_AC03_init_skill_asks_the_pr_check_question(self) -> None:
         # FLOW-SHIP-AC03: the init skill asks the question with its own key and flags.
         text = skill("init")
