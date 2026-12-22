@@ -431,11 +431,11 @@
     "OWNER-COMMANDS-AC04": "337eb0653bdde1e28d0c4338a7984dfe4f6ef23c2785e701157e984a786bcb9c"
   },
   "knowledge": {
-    "at": "2026-12-22T11:03:42Z",
+    "at": "2026-12-22T12:27:56Z",
     "by": "specone",
-    "summary": "- `specone owner <approve|waive|accept>` hands the step to the project launcher `.specone/bin/specone` with `--json` passed on and the words on stdin.\n## Owner-only skills that run a CLI command when they load",
+    "summary": "patterns/owner-commands.md: owner steps hand off to the project launcher; /specone:approve takes several IDs (unchanged entry, still current)",
     "nothing_new": false,
     "reason": null,
-    "move_index": 16
+    "move_index": 22
   }
 }

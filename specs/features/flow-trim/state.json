@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FLOW-TRIM",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -245,6 +245,15 @@
       "at": "2026-12-22T08:48:49Z",
       "by": "specone",
       "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-22T12:27:39Z",
+      "by": "specone",
+      "note": "done",
       "rework": false,
       "forced": false
     }
