@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-DEDUP",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -24,7 +24,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a5a925d67cb066572b2d9527a56479d646c07453",
+      "dirty": false,
+      "duration_s": 386.954,
+      "started_at": "2026-12-22T00:41:06Z",
+      "output_tail": "/test_ci_dedup.py\", line 141, in test_CI_DEDUP_AC02_evals_changes_count_as_code\n    self.assertIs(mod.code_changed(paths), True, paths)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not True : ['docs/install.md', 'evals/seeds/x/README.md']\n\n======================================================================\nFAIL: test_CI_DEDUP_AC02_mass_needs_changes_and_runs_unless_cancelled (tests.test_ci_dedup.MassJobTest.test_CI_DEDUP_AC02_mass_needs_changes_and_runs_unless_cancelled)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_dedup.py\", line 119, in test_CI_DEDUP_AC02_mass_needs_changes_and_runs_unless_cancelled\n    self.assertIn(\"needs: changes\", keys, keys)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'needs: changes' not found in ['runs-on: ubuntu-latest', 'timeout-minutes: 30', 'steps:'] : ['runs-on: ubuntu-latest', 'timeout-minutes: 30', 'steps:']\n\n======================================================================\nFAIL: test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false (tests.test_ci_dedup.MassJobTest.test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false) (step='uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_dedup.py\", line 131, in test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false\n    self.assertEqual(step_if(step), STEP_IF)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != \"needs.changes.outputs.code != 'false'\"\n\n======================================================================\nFAIL: test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false (tests.test_ci_dedup.MassJobTest.test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false) (step='name: Fixture matrix, fuzz and eval tool tests')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_dedup.py\", line 131, in test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false\n    self.assertEqual(step_if(step), STEP_IF)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != \"needs.changes.outputs.code != 'false'\"\n\n======================================================================\nFAIL: test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false (tests.test_ci_dedup.MassJobTest.test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false) (step='name: Tool check (every supported AI tool, no model)')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_dedup.py\", line 131, in test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false\n    self.assertEqual(step_if(step), STEP_IF)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != \"needs.changes.outputs.code != 'false'\"\n\n======================================================================\nFAIL: test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false (tests.test_ci_dedup.MassJobTest.test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false) (step='name: Speed benchmark (warns only)')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_dedup.py\", line 131, in test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false\n    self.assertEqual(step_if(step), STEP_IF)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != \"needs.changes.outputs.code != 'false'\"\n\n----------------------------------------------------------------------\nRan 11 tests in 0.292s\n\nFAILED (failures=15)\nFAILED: 1 of 138 modules failed (138 modules, 3959 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -50,6 +67,24 @@
       "at": "2026-12-21T20:49:27Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T00:41:00Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T00:41:00Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
