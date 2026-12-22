@@ -1,17 +1,80 @@
 {
   "schema_version": 1,
   "id": "SKILL-FIX",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-22T07:21:27Z",
+    "hash": "f6e479676d8982558434ce8cc089b4d3da46049d6d984c3eb74afe38286e9e8a",
+    "ac_hashes": {
+      "SKILL-FIX-AC01": "c9222c2c2802e5be214656e3c57202f53aba175cb8e4f7487db4e4eec8af8cbe",
+      "SKILL-FIX-AC02": "779868424ee1539f6c0ecbbe946fc4ff6b7480e55fb008c90548353dd1211867",
+      "SKILL-FIX-AC03": "c815a857d23bbee2f992e92cfd20dfc864f687895897f54f098db45d585d5adb",
+      "SKILL-FIX-AC04": "45bcb1dd0e5818da5ac0c529fda3b246afe52923e3d040a7dccfef1d127cebed"
+    },
+    "test_hash": "01d2037ee1f1c5f74f5f093aa708ca1f9b8287da5b3a7f0ef8574f5af8e5da9a",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "81fbf8885871c68a32e66038d1de38dca2903c3cc7f5afa05d432bad80d09184"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b45e1546ffd195282a86d105bef9406c8e99e487",
+      "dirty": false,
+      "duration_s": 130.223,
+      "started_at": "2026-12-22T07:26:32Z",
+      "output_tail": "V; with --sarif, write the\\n               security report\\n\\nyou decide:\\n  approve      approve a spec's acceptance criteria\\n\\nused by the skills:\\n  adopt        give Spec Kit scenarios and Superpowers plan tasks specone AC\\n               IDs\\n  amend        record an approved AC's change and send the spec back for\\n               approval\\n  branch       switch to the spec's build branch\\n  context      everything a skill needs about one spec\\n  findings     record, waive or accept review findings\\n  guard        PreToolUse hook: refuse secret files, human-only commands and\\n               proof-file writes (reads hook JSON on stdin)\\n  handoff      write a handoff note for the next session\\n  knowledge    record that the knowledge step ran\\n  lane         put a spec in the quick or full lane\\n  map          map changed files to their specs and ACs\\n  metrics      add metrics entries or record the summary\\n  new          create a spec from the template\\n  owner        run an owner step with the words on stdin (the\\n               /specone:approve, /specone:waive and /specone:accept skills;\\n               human-only)\\n  pr           push a done spec's branch and open its pull request (after a\\n               yes)\\n  stack        detect the project's stack\\n  state        read or change a spec's pipeline state\\n  superpowers  Superpowers companion: adopt plans as they are written\\n  testrun      run the tests and record the result\\n  trace        show which tests cover each acceptance criterion\\n\\noptions:\\n  -h, --help   show this help message and exit\\n  --json       print machine-readable JSON\\n  --root PATH  project root (default: nearest folder with\\n               .specone/config.toml)\\n  --version    show program's version number and exit\\n\\ngetting started: run `/specone:spec <idea>` in Claude Code, `$specone-spec\\n<idea>` in Codex, or the skill `specone-spec <idea>` in other AI tools (it\\nsets specone up on first use); `specone next` shows the next step. You also\\ndecide on review findings: `specone findings waive` and `specone findings\\naccept` (`/specone:waive`, `/specone:accept` in Claude Code)\\n\"\n\n----------------------------------------------------------------------\nRan 21 tests in 12.095s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_spec_amend (exit 1) ====\n......FF\n======================================================================\nFAIL: test_SPEC_AMEND_AC02_skills_run_amend_and_never_show_it (tests.test_spec_amend.AmendAC02Test.test_SPEC_AMEND_AC02_skills_run_amend_and_never_show_it) (skill='spec/reopen.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_spec_amend.py\", line 239, in test_SPEC_AMEND_AC02_skills_run_amend_and_never_show_it\n    self.assertTrue(\"specone amend\" in text, f\"{rel} does not run `specone amend`\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : spec/reopen.md does not run `specone amend`\n\n======================================================================\nFAIL: test_SPEC_AMEND_AC02_skills_run_amend_and_never_show_it (tests.test_spec_amend.AmendAC02Test.test_SPEC_AMEND_AC02_skills_run_amend_and_never_show_it) (skill='fix/SKILL.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_spec_amend.py\", line 239, in test_SPEC_AMEND_AC02_skills_run_amend_and_never_show_it\n    self.assertTrue(\"specone amend\" in text, f\"{rel} does not run `specone amend`\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : fix/SKILL.md does not run `specone amend`\n\n----------------------------------------------------------------------\nRan 7 tests in 1.128s\n\nFAILED (failures=2)\nFAILED: 6 of 151 modules failed (151 modules, 4153 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 4,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": "draft",
       "to": "spec_review",
       "at": "2026-12-22T07:14:45Z",
+      "by": "specone",
+      "note": "AC amended for SPEC-AMEND",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-22T07:21:27Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T07:22:06Z",
+      "by": "specone",
+      "note": "AC amended for SPEC-AMEND",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T07:22:07Z",
       "by": "specone",
       "note": "AC amended for SPEC-AMEND",
       "rework": false,
