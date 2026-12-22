@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-SPEC-REVIEW",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -181,11 +181,30 @@
       "note": "AC amended to verified behavior",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T08:47:48Z",
+      "by": "specone",
+      "note": "AC amended to the verified behavior (verify spec sync), no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-22T08:48:50Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "c23772b8255c6721d38e779400639c98b3cd3e5a",
-    "at": "2026-12-22T07:55:41Z"
+    "commit": "43306e3314e79d959fd92cfb5dbc01d61c5c3be0",
+    "at": "2026-12-22T08:48:14Z"
   },
   "previous_ac_hashes": {
     "SKILL-SPEC-REVIEW-AC01": "852c19b9ad8398a9849537b4e4d4f936c40289028ad56f87943498363ad5d51d",
