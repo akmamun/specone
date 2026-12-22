@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "COMMAND-CONSISTENCY",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -26,7 +26,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5e1099ee3d3af01005a1248f48f61eded07cba5f",
+      "dirty": false,
+      "duration_s": 386.682,
+      "started_at": "2026-12-22T00:41:06Z",
+      "output_tail": " from `.specone/config.toml` (`[[apps]] test`; asked for in step 1 when missing). Still missing: say so and run nothing. Show pass or fail. A failure is reported, not hidden, and no fix is undone without asking. 8. **Report**, once, at the end. Build `{\"findings\": [...], \"waivers\": [...]}`: the findings in `F1`..`Fn` order with lens `security`, `cwe` and `fix`, built also when the run stops before every picked item is done. A code finding fixed through the fix flow has a `fix` that starts with `Fixed by <SPEC-ID>-ACnn`, an unfinished one `Not fixed: <reason>` (with its spec ID when it has one), an untested one `Untested: <reason>`. The waivers as `{\"id\": \"F2\" or \"<advisory ID>\", \"by\": \"<name>\", \"reason\": \"<the user\\'s words>\"}`. Pipe it on stdin to `specone audit --sarif .specone/reports/secure-<YYYYMMDD-HHMMSS>.sarif --input - --json` (UTC time from `date -u +%Y%m%d-%H%M%S`; on Windows `python -c \"import datetime; print(datetime.datetime.now(datetime.UTC).strftime(\\'%Y%m%d-%H%M%S\\'))\"`). Write no temp file. - Exit 1 with `errors[]`: correct only each field it names and run once more; rejected again: stop, show both error lists and ask the user. - An error that names a waived advisory ID the audit no longer lists: run `specone audit --json` again, show the change and ask again. - Exit 1 because OSV cannot be reached: the CLI wrote nothing; say \"The report needs the network; run `specone-security` again when online.\" Never write or edit a `.sarif` file yourself. 9. **Summary.** Counts of found (code findings and advisories), fixed and waived; the report path, or why there is none; each spec branch and the `fix/secure-<YYYYMMDD>` branch; the test result. ## Blocked and handoff - The reviewer returns `{\"status\": \"blocked\", \"question\": ...}`: ask the user, then run a fresh reviewer with the answer. - `{\"status\": \"handoff\", \"done\": [...], \"next\": \"...\", \"notes\": \"...\"}`: there is no spec, so nothing is handed off through the CLI. Start a fresh reviewer for the folders in `next`, with the notes. Keep only findings and short summaries. ## Tell the human the next step Codex progress updates have no `Next:` line. Show a resume command only when a stopped run needs resuming. Only for a command handoff, end every reply with exactly one `Next:` line as the last line: `Next: <text>`, the step `specone next` gives, using exactly what the user types: show its `command` (the skill `specone-<name>`, one `$` prefix in Codex) or, only for a human-only step, its `owner_command` in Claude Code (`command` for an open blocker) and elsewhere the exact `cli_command` from `specone next`, bare, never your own full CLI path. Show it whole, on one line, in a code span. No condition word (\"if\", \"first\", \"after\") and nothing else on the line. Put prerequisites above that line. Ask for at most one command per reply, in that `Next:` line; ask for the next one in a later reply. Batched questions (D0023) stay allowed. ## Without subagents or hooks Do the code scan yourself, inline, one app folder at a time, with the same rules: secret files never opened, Grep always with a `glob` or a narrow path, secrets masked, `.specone/knowledge/common/security.md` as the checklist (in Claude Code, also re-read `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-security.md`; in other tools, `references/reviewer-security.md` in this skill\\'s folder). Do the second pass yourself: re-read only the file and line of each finding and keep the ones you reproduce. ## Finish When step 6 made fixes, the one next step is \"Look over each spec branch, then commit the branch `fix/secure-<YYYYMMDD>`\" (their real names); do not run `specone next`. Otherwise: Run `specone next --json`. End with exactly one next step: its reason and its command. Offer to run it. Never make up a different step.'\n\n----------------------------------------------------------------------\nRan 15 tests in 0.155s\n\nFAILED (failures=50)\nFAILED: 2 of 139 modules failed (139 modules, 3978 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -52,6 +69,24 @@
       "at": "2026-12-21T20:49:09Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T00:40:59Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T00:41:00Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
