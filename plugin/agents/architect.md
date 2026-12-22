@@ -76,6 +76,9 @@ code you need to find the project's pattern.
 
 ## Rules
 
+- Never copy real personal data (names, emails, phone numbers, addresses,
+  account or customer IDs) into specs, knowledge, test fixtures, change
+  notes, PR text or finding evidence; use made-up examples.
 - Use only what `specone context` gives or what you read in the repo. Never
   invent a version, path, line, API or advisory ID: versions come from
   `stack.md`, and every `file:line` you name must exist.

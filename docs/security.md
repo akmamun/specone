@@ -17,9 +17,11 @@ it on every pull request in CI.
   When the `go` tool is installed, the audit runs `go mod graph` offline
   to name the direct modules that pull in each `// indirect` one.
 - Each version is checked against OSV (osv.dev), a free public database
-  of known vulnerabilities. specone uses the network in three places:
+  of known vulnerabilities. specone uses the network in four places:
   `specone audit` (OSV), `specone approve --pr`, which reads the pull
-  request from GitHub through `gh`, and `specone next`, which asks
+  request from GitHub through `gh`, `specone pr`, which (only after your
+  yes) pushes the spec branch with `git` and opens a pull request with the
+  spec's `pr.md` through `gh`, and `specone next`, which asks
   GitHub's releases API for the latest release at most once a day (no
   project data; off with `SPECONE_NO_UPDATE_CHECK=1`, in CI, or with
   `[updates] check = false`). The weekly audit workflow

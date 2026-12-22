@@ -4,6 +4,10 @@ Read by the done skill in step 2. Follow it as if it were written there.
 
 ## Fill the note
 
+Never copy real personal data (names, emails, phone numbers, addresses,
+account or customer IDs) into the change note or the PR text (`pr.md`);
+use made-up examples.
+
 For a ticket
 reference, read `ticket:` from the spec front matter and trim it. A
 single-line value that is not blank goes in as `- Ticket: <value>`

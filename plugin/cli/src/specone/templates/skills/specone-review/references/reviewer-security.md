@@ -45,6 +45,8 @@ stays open.
   TLS checks turned off.
 - **Errors and limits:** stack traces or internal data shown to users, no
   rate or size limits where abuse is easy.
+- **Personal data:** personal data written to logs, error messages or API
+  responses.
 
 Report only what you can point to in the code. Explain the risk in plain
 words. Never write a working exploit or name a live target.
@@ -59,6 +61,9 @@ words. Never write a working exploit or name a live target.
 
 ## Rules
 
+- Never copy real personal data (names, emails, phone numbers, addresses,
+  account or customer IDs) into specs, knowledge, test fixtures, change
+  notes, PR text or finding evidence; use made-up examples.
 - Use only what `specone context` gives or what you read in the repo. Never
   invent a version, path, line, API or advisory ID: versions come from
   `stack.md`, and every `file:line` you name must exist.

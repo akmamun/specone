@@ -25,16 +25,19 @@ specone is at 0.x, and every documented part is stable
 - **No runtime dependencies.** The CLI and the review Action use only the
   Python standard library. Development tools follow a 14-day release-age
   rule ([engineering standards](docs/decisions/0013-engineering-standards.md)).
-- **Three network uses.** `specone audit` sends package names and versions
+- **Four network uses.** `specone audit` sends package names and versions
   to OSV (osv.dev) and nothing else; for Go the name is the module path,
-  unless it matches `GOPRIVATE`. `specone approve --pr` reads the spec pull
+  unless it matches `GOPRIVATE`; packages from a private registry are
+  never sent ([details](docs/security.md#what-the-audit-checks)). `specone approve --pr` reads the spec pull
   request and its reviews from GitHub through `gh`, with your `gh` login.
   `specone next` asks GitHub's releases API
   (`https://api.github.com/repos/visieai/specone/releases/latest`) for the
   latest release at most once a day; it sends no project data (only the
   header `User-Agent: specone/<version>`) and stays silent on failure. Turn
   it off with `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false`; it
-  is off in CI. No other CLI command uses the network. The optional weekly
+  is off in CI. `specone pr`, only after your yes, pushes the spec branch
+  with `git` and opens a pull request with the spec's `pr.md` through `gh`.
+  No other CLI command uses the network. The optional weekly
   audit workflow runs `specone audit` in GitHub Actions.
 - **Never writes through a link.** specone's own files (state, metrics,
   stack notes) are written so a committed symlink cannot redirect them

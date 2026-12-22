@@ -217,7 +217,9 @@ warned `launcher_absolute`.
 
 Privacy: `specone approve` stores the approver's `git config user.name`
 and `user.email` in `<spec folder>/state.json`, because the file records
-who approved.
+who approved. Free text (`--note`, waiver reasons, questions, knowledge
+summaries) is stored and committed as typed; only secret values are
+masked.
 
 For a spec-aware review of each pull request, see the free
 [review Action](../review/README.md).
@@ -316,16 +318,20 @@ rule there is the instruction in each skill.
 
 ## Network use
 
-Three commands use the network. `specone audit` sends package names and
+Four commands use the network. `specone audit` sends package names and
 versions to OSV (osv.dev) and nothing else; git URLs and local paths are
 never sent. For Go the name is the module path, unless it matches
-`GOPRIVATE`. `specone approve --pr` reads the spec pull request and its
-reviews from GitHub through `gh`, with your `gh` login. `specone next` asks
+`GOPRIVATE`; packages from a private registry are never sent
+([details](security.md#what-the-audit-checks)). `specone approve --pr`
+reads the spec pull request and its reviews from GitHub through `gh`,
+with your `gh` login. `specone next` asks
 GitHub's releases API
 (`https://api.github.com/repos/visieai/specone/releases/latest`) for the
 latest release at most once a day; it sends no project data (only the
 header `User-Agent: specone/<version>`) and shows nothing when the request
 fails. Turn it off with `SPECONE_NO_UPDATE_CHECK=1` or
-`[updates] check = false` in `.specone/config.toml`; it is off in CI. The
+`[updates] check = false` in `.specone/config.toml`; it is off in CI.
+`specone pr`, only after your yes, pushes the spec branch with `git` and
+opens a pull request with the spec's `pr.md` through `gh`. The
 [weekly dependency check](#weekly-dependency-check) runs `specone audit`
 in GitHub Actions.
