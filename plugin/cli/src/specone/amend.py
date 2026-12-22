@@ -28,7 +28,7 @@ def register(subparsers: Subparsers) -> None:
         subparsers: The top-level subparsers object.
     """
     parser = add_command(
-        subparsers, "amend", "record an approved AC's change and send the spec back for approval"
+        subparsers, "amend", "record a changed AC and send the spec back for the owner to approve"
     )
     parser.add_argument("id", metavar="ID", help="spec ID or folder name")
     parser.add_argument("--note", required=True, help="why the ACs changed (`-` reads stdin)")
