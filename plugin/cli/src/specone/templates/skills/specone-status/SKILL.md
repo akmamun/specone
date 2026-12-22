@@ -11,7 +11,8 @@ metadata:
 Show the state of every spec. All facts come from the CLI. Do not guess.
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
-form); in this tool always write it as `specone-<name>`.
+form), `/specone-<name>` or the skill `specone-<name>`; in this tool
+always write it as `specone-<name>`.
 Codex chat (including Next): `$specone-<name>`. Never prefix CLI commands.
 
 ## Find the CLI
@@ -76,8 +77,7 @@ only when a stopped run needs resuming.
 Only for a command handoff, end every reply with exactly one `Next:` line
 as the last line: `Next: <text>`, the step `specone next` gives,
 using exactly what the user types: show its `command` (the skill
-`specone-<name>`; a copy writes each form (plugin, `/specone-`, skill `specone-`)
-as `/specone-<name>` in Claude Code, one `$` prefix in Codex) or, only for a human-only step,
+`specone-<name>`, one `$` prefix in Codex) or, only for a human-only step,
 its `owner_command` in Claude Code (`command` for an open blocker) and
 elsewhere the exact `cli_command` from `specone next`, bare, never your own
 full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after")

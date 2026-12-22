@@ -83,22 +83,29 @@ class HelpNextLineAC01Test(unittest.TestCase):
 
 
 class ToolFormAC02Test(unittest.TestCase):
-    FORM = (
-        "a copy writes each form (plugin, `/specone-`, skill `specone-`)"
-        " as `/specone-<name>` in Claude Code, one `$` prefix in Codex)"
+    """COMMAND-CONSISTENCY-AC02: one rule in each copy turns every form into its tool's form."""
+
+    RULE = (
+        "The CLI may name a command as `/specone:<name>` (the Claude Code plugin form),"
+        " `/specone-<name>` or the skill `specone-<name>`; in this tool always write it as"
+        " `specone-<name>`. Codex chat (including Next): `$specone-<name>`."
     )
 
     def test_COMMAND_CONSISTENCY_AC02_every_copy_rewrites_all_three_forms(self) -> None:
         texts = skill_texts()
         self.assertEqual(len(texts), 12)
         for name, text in texts.items():
+            if name.startswith("plugin/"):
+                continue
             with self.subTest(copy=name):
-                self.assertIn(self.FORM, flat(text))
+                self.assertIn(self.RULE, flat(text))
+                # No second, conflicting rule about the Claude Code form.
+                self.assertNotIn("a copy writes each form", flat(text))
 
     def test_COMMAND_CONSISTENCY_AC02_plugin_keeps_its_own_form(self) -> None:
         for name, text in skill_texts().items():
             with self.subTest(copy=name):
-                want = "`/specone:<name>`;" if name.startswith("plugin/") else "`specone-<name>`;"
+                want = "`/specone:<name>`," if name.startswith("plugin/") else "`specone-<name>`,"
                 self.assertIn(f"show its `command` (the skill {want}", flat(text))
 
 
