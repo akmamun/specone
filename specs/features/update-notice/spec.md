@@ -1,7 +1,7 @@
 ---
 id: UPDATE-NOTICE
 title: specone tells the user when a newer release is out
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: []
@@ -75,3 +75,4 @@ Users stay on an old specone because nothing tells them a new release exists. `s
 
 - 2026-12-22: Created (owner: check GitHub once a day, show in next and help, per-install command; in v0.31).
 - 2026-12-22: AC04 amended (final check): plugin found as init finds it, `#dist` installs update with `claude plugin update`, the submodule path comes from .gitmodules and init runs through the launcher.
+- 2026-12-22: Done (full lane); change note changes/2026-12-22-update-notice.md.
