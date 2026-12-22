@@ -291,6 +291,7 @@ with `--dry-run`), then warnings, then the AGENTS.md section when set.
 | `docs/schemas/init-1.schema.json` | new (written by the architect); `knowledge_mode`, `modules` | AC01 to AC06 |
 | `plugin/cli/src/specone/stack/apps.py` | `find_apps`: a stdlib package folder inside a Python manifest app is not an app | AC08 |
 | `plugin/cli/tests/test_init_django_apps.py` | new | AC08 |
+| `plugin/cli/tests/test_init_root_name.py` | new | AC01 |
 
 ## Stack check
 
@@ -340,6 +341,9 @@ Starts after CLI-STACK Phase 5 (init imports `specone.stack`).
 
 - [x] 5.1 Failing tests: Django layout under a root `requirements.txt` gives one app; a nested folder with its own manifest stays an app; a stdlib package with no holding Python app stays an app (covers: CLI-INIT-AC08). new pattern: a fix test file per AC
 - [x] 5.2 `find_apps` drops stdlib-only folders that a Python manifest folder holds (covers: CLI-INIT-AC08). reuse: plugin/cli/src/specone/stack/apps.py:150 (stdlib_packages)
+
+- [x] 5.3 Failing tests: a root package.json `name` does not name the root app; a sub-folder package.json `name` still does (covers: CLI-INIT-AC01). new pattern: a fix test file per AC
+- [ ] 5.4 `find_apps` names the root app after the project folder (covers: CLI-INIT-AC01). reuse: plugin/cli/src/specone/stack/apps.py:221 (package_name)
 
 ## Risks
 
