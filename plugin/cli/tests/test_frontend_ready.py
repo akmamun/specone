@@ -28,7 +28,9 @@ class RunnerAC01Test(unittest.TestCase):
     """FRONTEND-READY-AC01: a missing UI test runner is found early."""
 
     def detect(self, files: dict[str, str]) -> list[dict[str, Any]]:
-        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        # CLI-INIT-AC01: the root app takes the project folder name, so the folder is `web`.
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory())) / "web"
+        tmp.mkdir()
         root = make_project(tmp, {".specone/config.toml": "", **files})
         code, payload = json_out(["stack", "detect", "--root", str(root)])
         self.assertEqual(code, 0, payload)
@@ -44,7 +46,9 @@ class RunnerAC01Test(unittest.TestCase):
     def test_FRONTEND_READY_AC01_order_and_groups(self) -> None:
         # FRONTEND-READY-AC01: the warning follows no_test_command; a runner only
         # in optional or peer dependencies does not count.
-        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        # CLI-INIT-AC01: the root app takes the project folder name, so the folder is `web`.
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory())) / "web"
+        tmp.mkdir()
         files = {
             "package.json": package(
                 dependencies={"react": "18.3.1"},
@@ -172,7 +176,9 @@ class TestrunAC04Test(unittest.TestCase):
         from tests.support import PY, run_cli
         from tests.test_workflow import SPEC
 
-        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        # CLI-INIT-AC01: the root app takes the project folder name, so the folder is `web`.
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory())) / "web"
+        tmp.mkdir()
         root = make_project(
             tmp,
             {

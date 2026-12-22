@@ -249,8 +249,8 @@ def find_apps(root: Path, files: frozenset[str]) -> list[AppRef]:
 
     Returns:
         The apps, sorted by path with the root first. An app is named after
-        its package.json `name` (as a slug) or else its folder (the root
-        after the root folder); when names clash, every
+        its folder (the root after the project folder), or in a sub-folder
+        after its package.json `name` (as a slug); when names clash, every
         clashing app is named after its path with `/` turned into `-`.
     """
     submodules = submodule_paths(root, files)
@@ -275,7 +275,9 @@ def find_apps(root: Path, files: frozenset[str]) -> list[AppRef]:
             folders.add(folder)
     ordered = sorted(folders, key=lambda f: (f != ".", f))
     names = {
-        f: package_name(root, f, files) or (root.name if f == "." else PurePosixPath(f).name)
+        # CLI-INIT-AC01: the root app takes the project folder's name, never a
+        # root package.json `name` (often a template default such as `my-app`).
+        f: root.name if f == "." else (package_name(root, f, files) or PurePosixPath(f).name)
         for f in ordered
     }
     counts: dict[str, int] = {}

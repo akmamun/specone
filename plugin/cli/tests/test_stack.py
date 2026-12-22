@@ -920,7 +920,7 @@ class NodeTest(StackTestCase):
         # CLI-STACK-AC03: pnpm-lock.yaml (v9) and yarn.lock (v1) resolve
         # versions; the manager comes from packageManager or the lockfile.
         with temp_dir() as tmp:
-            pnpm = self.app(self.detect_ok(copy_fixture("node-pnpm", tmp)), "billing-api")
+            pnpm = self.app(self.detect_ok(copy_fixture("node-pnpm", tmp)), "node-pnpm")
             self.assertEqual(
                 pnpm["package_manager"],
                 {"name": "pnpm", "version": "10.12.1", "source": "package.json", "line": 5},
@@ -934,7 +934,7 @@ class NodeTest(StackTestCase):
                     ("vitest", "4.0.8", "pnpm-lock.yaml"),
                 ],
             )
-            yarn = self.app(self.detect_ok(copy_fixture("node-yarn", tmp)), "dash-ui")
+            yarn = self.app(self.detect_ok(copy_fixture("node-yarn", tmp)), "node-yarn")
             self.assertEqual(
                 yarn["package_manager"],
                 {"name": "yarn", "version": None, "source": "yarn.lock", "line": None},

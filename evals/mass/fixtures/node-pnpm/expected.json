@@ -8,7 +8,7 @@
   ],
   "apps": [
     {
-      "name": "billing-api",
+      "name": "node-pnpm",
       "path": ".",
       "language": "node",
       "kind": "backend-api",

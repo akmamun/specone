@@ -147,7 +147,8 @@ class DjangoAppsTests(unittest.TestCase):
         # CLI-INIT-AC08 / AC01: with no Python manifest above, the folder is an app.
         node_root = {"package.json": '{"name": "web"}\n', **stdlib_package_files("lib")}
         with project(node_root) as root:
-            self.assert_apps_everywhere(root, {".": "web", "lib": "lib"})
+            # CLI-INIT-AC01: the root takes the folder name.
+            self.assert_apps_everywhere(root, {".": "proj", "lib": "lib"})
         with project(stdlib_package_files("lib")) as root:
             self.assert_apps_everywhere(root, {"lib": "lib"})
 
