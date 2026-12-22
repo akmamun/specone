@@ -132,6 +132,20 @@ class OwnerExitZeroTest(ApproveCase):
         self.assertEqual(read_state(root, DEMO)["state"], "approved")
         self.assertNotIn("refused (exit", out + err)
 
+    def test_FLOW_TRIM_AC01_missing_config_exits_zero_with_refused_line_and_next(self) -> None:
+        # FLOW-TRIM-AC01: the no-config refusal is covered by --exit-zero too.
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        plain_code, plain_out, plain_err = owner(root, "approve", f"{DEMO}\n")
+        self.assertEqual(plain_code, 2, (plain_out, plain_err))
+        code, out, err = owner(root, "approve", f"{DEMO}\n", "--exit-zero")
+        self.assertEqual(code, 0, (out, err))
+        text = out + err
+        self.assertIn("config.toml found", text)
+        refused = "refused (exit 2)"
+        self.assertIn(refused, text)
+        after = text[text.index(refused) + len(refused) :]
+        self.assertIn(f"Next: {self.next_shown(root)}", after, text)
+
     def test_FLOW_TRIM_AC01_exit_zero_never_passed_to_launcher(self) -> None:
         if os.name == "nt":
             self.skipTest("the fake launcher is a POSIX shell script")
