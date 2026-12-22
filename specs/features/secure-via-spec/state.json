@@ -1,9 +1,27 @@
 {
   "schema_version": 1,
   "id": "SECURE-VIA-SPEC",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-22T08:14:40Z",
+    "hash": "5fe2919daa1e31b787159d76f5bf410d59214ef2a35bcc9156a957a247a9b42c",
+    "ac_hashes": {
+      "SECURE-VIA-SPEC-AC01": "6cd8f284c692ef6e0396dfe7f409d4ddbbefe1271050a409a2a9269bb74f2391",
+      "SECURE-VIA-SPEC-AC02": "c947656bc74299457c6dea1df4d8396b80aa64e13fb929875ba8fdc6617a3171",
+      "SECURE-VIA-SPEC-AC03": "4fafdc4a16d413daf816db0422b2f9c3f2c84cdb86989d1a8268e7239582ee87"
+    },
+    "test_hash": "dddf063a8d0dabf47599a166f6a0c28f166fe6fe3180382ba63780238709d504",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "8c72b29b2fe43433bf3a7fb613e6f013fc546a7a9c8ea8cea4b518e5120d958c"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -191,6 +209,33 @@
       "by": "specone",
       "note": "verify spec sync: the AC now names behavior the code already has (owner, v0.31)",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-22T08:14:40Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T08:14:49Z",
+      "by": "specone",
+      "note": "AC amended to verified behavior",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T08:14:50Z",
+      "by": "specone",
+      "note": "AC amended to verified behavior",
+      "rework": false,
       "forced": false
     }
   ],

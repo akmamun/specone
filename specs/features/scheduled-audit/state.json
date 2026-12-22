@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "SCHEDULED-AUDIT",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-22T08:14:41Z",
+    "hash": "7ee1e4ce25324d293ea4f04caab7fb10097fef82c7a5fdd383f1dd588293b10d",
+    "ac_hashes": {
+      "SCHEDULED-AUDIT-AC01": "8bbf5b130cca433ca27d3b6857571a53688ab87ae8bea15cd81b22095ac7d923",
+      "SCHEDULED-AUDIT-AC02": "5a18757cf3f8996f90b32605c1daf3dce5297a30743072155232cfbb290a9760",
+      "SCHEDULED-AUDIT-AC03": "8386cf38fa96ace938f33d0b2985bdc8043fd7931b727e226c75f0bdd9589169",
+      "SCHEDULED-AUDIT-AC04": "09277ae5a700249bbc573794e213eeddc107074f63f1f0ef17549c03dd7923dd"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -247,6 +266,33 @@
       "by": "specone",
       "note": "verify spec sync: the AC now names behavior the code already has (owner, v0.31)",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-22T08:14:41Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T08:14:50Z",
+      "by": "specone",
+      "note": "AC amended to verified behavior",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T08:14:50Z",
+      "by": "specone",
+      "note": "AC amended to verified behavior",
+      "rework": false,
       "forced": false
     }
   ],

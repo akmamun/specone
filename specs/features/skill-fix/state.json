@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "SKILL-FIX",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-22T08:14:41Z",
+    "hash": "00ff51b891c4b3fa15e186947b75ff2b3914bac7aa688984fb8ee506d9c3b95b",
+    "ac_hashes": {
+      "SKILL-FIX-AC01": "c9222c2c2802e5be214656e3c57202f53aba175cb8e4f7487db4e4eec8af8cbe",
+      "SKILL-FIX-AC02": "779868424ee1539f6c0ecbbe946fc4ff6b7480e55fb008c90548353dd1211867",
+      "SKILL-FIX-AC03": "c815a857d23bbee2f992e92cfd20dfc864f687895897f54f098db45d585d5adb",
+      "SKILL-FIX-AC04": "9f6e098c44c29ad5eaa1b4f721ed2a4f0ee76a45c036a71706ed27959af1fc89"
+    },
+    "test_hash": "01d2037ee1f1c5f74f5f093aa708ca1f9b8287da5b3a7f0ef8574f5af8e5da9a",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "81fbf8885871c68a32e66038d1de38dca2903c3cc7f5afa05d432bad80d09184"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -118,6 +137,33 @@
       "by": "specone",
       "note": "verify spec sync: the AC now names behavior the code already has (owner, v0.31)",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-22T08:14:41Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T08:14:51Z",
+      "by": "specone",
+      "note": "AC amended to verified behavior",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T08:14:51Z",
+      "by": "specone",
+      "note": "AC amended to verified behavior",
+      "rework": false,
       "forced": false
     }
   ],
