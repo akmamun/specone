@@ -80,10 +80,35 @@ class CheckAC01Test(UpdateCase):
         self.assertIsNone(self.next_json(opener)["update"])
 
     def test_UPDATE_NOTICE_AC01_unwritable_cache_shows_nothing_extra(self) -> None:
+        with mock.patch.dict(os.environ, {"SPECONE_NO_UPDATE_CHECK": "1"}):
+            plain = self.next_json(mock.Mock(side_effect=AssertionError))
         (self.cache / "specone").write_text("a file, not a folder")
+        opener = mock.Mock(side_effect=lambda *a, **k: response(NEWER))
+        with mock.patch("urllib.request.urlopen", opener):
+            code, out, err = run_cli(["next", "--root", str(self.root), "--json"])
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        self.assertEqual(json.loads(out), plain)
         opener = mock.Mock(side_effect=OSError("offline"))
-        code_payload = self.next_json(opener)
-        self.assertIsNone(code_payload["update"])
+        with mock.patch("urllib.request.urlopen", opener):
+            code, out, err = run_cli(["next", "--root", str(self.root), "--json"])
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual(json.loads(out), plain)
+
+    def test_UPDATE_NOTICE_AC01_no_home_folder_shows_nothing(self) -> None:
+        for name in ("XDG_CACHE_HOME", "LOCALAPPDATA"):
+            os.environ.pop(name, None)
+        home = mock.patch.object(Path, "home", side_effect=RuntimeError("no home"))
+        opener = mock.Mock(side_effect=lambda *a, **k: response(NEWER))
+        with home, mock.patch("urllib.request.urlopen", opener):
+            code, out, err = run_cli(["next", "--root", str(self.root), "--json"])
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertIsNone(json.loads(out)["update"])
+
+    def test_UPDATE_NOTICE_AC01_oversized_response_shows_nothing(self) -> None:
+        big = json.dumps({"tag_name": NEWER, "pad": "x" * (2 * 1024 * 1024)}).encode("utf-8")
+        opener = mock.Mock(side_effect=lambda *a, **k: io.BytesIO(big))
+        self.assertIsNone(self.next_json(opener)["update"])
 
 
 class OffAC02Test(UpdateCase):
@@ -192,6 +217,16 @@ class HowAC04Test(unittest.TestCase):
                 text = update.notice_text("99.0.0", "0.31.0", where, Path("/work/app"))
         self.assertIn("claude plugin update specone@specone", text)
         self.assertIn("#dist-v99.0.0", text)
+
+    def test_UPDATE_NOTICE_AC04_project_venv_install_is_not_a_submodule(self) -> None:
+        # A uv/pip install in a venv inside the project is not run through a submodule.
+        root = Path("/work/app")
+        where = root / ".venv" / "lib" / "python3.12" / "site-packages" / "specone"
+        env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE_")}
+        with mock.patch.dict(os.environ, env, clear=True):
+            text = update.notice_text("99.0.0", "0.31.0", where, root)
+        self.assertIn('`uv tool install --force "git+https://github.com/visieai/specone.git', text)
+        self.assertNotIn("git submodule", text)
 
     def test_UPDATE_NOTICE_AC04_submodule_path_from_gitmodules(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -21,6 +21,7 @@ from specone import __version__
 URL = "https://api.github.com/repos/visieai/specone/releases/latest"
 TIMEOUT_S = 2
 MAX_AGE_S = 24 * 3600
+MAX_RESPONSE_BYTES = 1024 * 1024
 _TAG_RE = re.compile(r"v?(\d+)\.(\d+)\.(\d+)")
 _REPO = "https://github.com/visieai/specone.git"
 
@@ -79,8 +80,8 @@ def _read_cache(path: Path, now: float) -> tuple[bool, str | None]:
     return True, latest if isinstance(latest, str) else None
 
 
-def _write_cache(path: Path, now: float, latest: str | None) -> None:
-    """Writes the cache atomically; any failure is ignored (UPDATE-NOTICE-AC01)."""
+def _write_cache(path: Path, now: float, latest: str | None) -> bool:
+    """Writes the cache atomically; False on any failure (UPDATE-NOTICE-AC01)."""
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         handle, tmp = tempfile.mkstemp(dir=path.parent, prefix=".latest-", suffix=".tmp")
@@ -88,7 +89,8 @@ def _write_cache(path: Path, now: float, latest: str | None) -> None:
             json.dump({"checked_at": now, "latest": latest}, out)
         os.replace(tmp, path)
     except OSError:
-        return
+        return False
+    return True
 
 
 def _fetch() -> str | None:
@@ -96,7 +98,10 @@ def _fetch() -> str | None:
     request = urllib.request.Request(URL, headers={"User-Agent": f"specone/{__version__}"})
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:  # noqa: S310 (fixed https URL)
-            data = json.loads(response.read().decode("utf-8"))
+            body = response.read(MAX_RESPONSE_BYTES + 1)
+        if len(body) > MAX_RESPONSE_BYTES:
+            return None
+        data = json.loads(body.decode("utf-8"))
     except Exception:  # UPDATE-NOTICE-AC01: any failure is silent
         return None
     tag = data.get("tag_name") if isinstance(data, dict) else None
@@ -104,15 +109,21 @@ def _fetch() -> str | None:
 
 
 def latest_release(now: float | None = None) -> str | None:
-    """The latest release tag, from a cache younger than a day or one request."""
+    """The latest release tag, from a cache younger than a day or one request.
+
+    None when there is no cache folder (no home folder) or the cache cannot be
+    written (UPDATE-NOTICE-AC01: any failure shows no notice).
+    """
     now = time.time() if now is None else now
-    path = cache_file()
+    try:
+        path = cache_file()
+    except (RuntimeError, OSError, KeyError):
+        return None
     fresh, latest = _read_cache(path, now)
     if fresh:
         return latest
     latest = _fetch()
-    _write_cache(path, now, latest)
-    return latest
+    return latest if _write_cache(path, now, latest) else None
 
 
 def in_plugin(cli: Path, env: Mapping[str, str]) -> bool:
@@ -147,6 +158,16 @@ def in_plugin(cli: Path, env: Mapping[str, str]) -> bool:
     except (OSError, ValueError):
         return False
     return isinstance(manifest, dict) and manifest.get("name") == "specone"
+
+
+def _in_checkout(where: Path, root: Path) -> bool:
+    """Tells whether specone runs from a copy in the project (UPDATE-NOTICE-AC04).
+
+    The copy keeps the repo layout `<folder>/plugin/cli/src/specone`, which
+    `.specone/bin/specone` runs; a venv install has `site-packages/specone`.
+    """
+    parts = where.parts
+    return where.is_relative_to(root) and parts[-4:] == ("plugin", "cli", "src", "specone")
 
 
 def _submodule_path(where: Path, root: Path) -> str:
@@ -187,7 +208,7 @@ def notice_text(latest: str, current: str, where: Path, root: Path) -> str:
             "restart, then `/specone:init` "
             "(added from `#dist`: `claude plugin update specone@specone` instead)"
         )
-    elif where.is_relative_to(root):
+    elif _in_checkout(where, root):
         how = (
             f"`git submodule update --remote {_submodule_path(where, root)}`, "
             "then `.specone/bin/specone init` (docs/install.md)"
