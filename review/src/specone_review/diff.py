@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Literal, cast
 
 _ESCAPES = {"a": 7, "b": 8, "t": 9, "n": 10, "v": 11, "f": 12, "r": 13, '"': 34, "\\": 92}
@@ -27,6 +27,9 @@ class Hunk:
     new_start: int
     new_len: int
     lines: tuple[str, ...]
+    old_path: str | None = field(default=None, compare=False)
+    """The file's name before a rename, so a renamed secret file stays out
+    (REVIEW-HARDEN-AC08); not compared, as the file diff holds it too."""
 
 
 @dataclass(frozen=True)
@@ -86,11 +89,11 @@ def file_from_json(data: Mapping[str, Any]) -> FileDiff:
         path,
         old_path,
         cast(Literal["A", "M", "D", "R"], status),
-        tuple(_hunk_from_json(path, h) for h in hunks),
+        tuple(_hunk_from_json(path, h, old_path) for h in hunks),
     )
 
 
-def _hunk_from_json(path: str, data: Any) -> Hunk:
+def _hunk_from_json(path: str, data: Any, old_path: str | None = None) -> Hunk:
     if not isinstance(data, Mapping):
         raise ValueError("file diff: a hunk is not an object")
     numbers: list[int] = []
@@ -103,7 +106,7 @@ def _hunk_from_json(path: str, data: Any) -> Hunk:
     if not isinstance(lines, list) or not all(isinstance(line, str) for line in lines):
         raise ValueError("file diff: bad hunk lines")
     old_start, old_len, new_start, new_len = numbers
-    return Hunk(path, old_start, old_len, new_start, new_len, tuple(lines))
+    return Hunk(path, old_start, old_len, new_start, new_len, tuple(lines), old_path)
 
 
 def parse_diff(text: str) -> list[FileDiff]:
@@ -187,7 +190,9 @@ def _parse_file(header: str, lines: list[str]) -> FileDiff:
     path = names.get("+++", new) or old_path
     if status == "M" and old_path != path:
         status = "R"
+    renamed_from = old_path if status == "R" else None
     hunks = tuple(
-        Hunk(path, *head, lines=tuple(body)) for head, body in zip(heads, bodies, strict=True)
+        Hunk(path, *head, lines=tuple(body), old_path=renamed_from)
+        for head, body in zip(heads, bodies, strict=True)
     )
-    return FileDiff(path, old_path if status == "R" else None, status, hunks)
+    return FileDiff(path, renamed_from, status, hunks)

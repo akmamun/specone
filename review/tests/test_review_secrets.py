@@ -210,6 +210,49 @@ class SecretValuesTest(SecretRunCase):
         self.assertIn('SERVICE_TOKEN = "***"', text)
 
 
+class PromptTextTest(unittest.TestCase):
+    """Prompt-level checks: spec and AC text are masked, renamed secret files left out."""
+
+    def request(self, hunks: Sequence[Any], spec_text: str = "", ac_text: str = "") -> str:
+        from specone_review import prompts
+        from specone_review.mapping import AcRef
+
+        ac = AcRef("APP-AC01", "t", ac_text or "### APP-AC01: t\n", None, None)
+        req = prompts.build(spec_text, ac, hunks, {}, "stack", 100)
+        return _sent_text([req])
+
+    def test_REVIEW_HARDEN_AC08_spec_text_values_masked(self) -> None:
+        spec = f'# APP\n\nUse API_KEY = "{OPENAI_VALUE}" in prod.\n'
+        text = self.request([], spec_text=spec)
+        self.assertFalse(OPENAI_VALUE in text, "spec text secret reached a request")
+        self.assertIn('API_KEY = "***"', text)
+
+    def test_REVIEW_HARDEN_AC08_ac_text_values_masked(self) -> None:
+        ac_text = f"### APP-AC01: t\n\nGiven token: {TEST_TOKEN} the app logs in.\n"
+        text = self.request([], ac_text=ac_text)
+        self.assertFalse(TEST_TOKEN in text, "AC text secret reached a request")
+
+    def test_REVIEW_HARDEN_AC08_file_renamed_from_secret_name_left_out(self) -> None:
+        from specone_review.diff import parse_diff
+
+        diff_text = (
+            f"diff --git a/{ENV_PATH} b/app.cfg\n"
+            "similarity index 90%\n"
+            f"rename from {ENV_PATH}\n"
+            "rename to app.cfg\n"
+            f"--- a/{ENV_PATH}\n"
+            "+++ b/app.cfg\n"
+            "@@ -1,1 +1,1 @@\n"
+            f"-FEATURE_FLAG=old\n"
+            f"+FEATURE_FLAG={ENV_MARKER}\n"
+        )
+        hunks = [h for f in parse_diff(diff_text) for h in f.hunks]
+        self.assertTrue(hunks)
+        text = self.request(hunks)
+        self.assertFalse(ENV_MARKER in text, "renamed secret file content reached a request")
+        self.assertFalse('file "app.cfg"' in text, "renamed secret file hunk reached a request")
+
+
 class SameRulesTest(unittest.TestCase):
     def action_secrets(self) -> ModuleType:
         module: ModuleType | None = None
