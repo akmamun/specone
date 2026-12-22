@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "UPDATE-NOTICE",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-22T05:15:33Z",
+    "hash": "d6c108d5fbe6fd1f115b0fe8c219a614cc3ee084da97e16f6ffd4520dbe1a980",
+    "ac_hashes": {
+      "UPDATE-NOTICE-AC01": "b99a540d16ffff5b885573c7e01b7ee66e07aae3280537d0e50490db420cd677",
+      "UPDATE-NOTICE-AC02": "a6118dda9a7f0fd2737faf4ec0a54e9e0b99b70917fb9ccbabf4e112cd4a0786",
+      "UPDATE-NOTICE-AC03": "025418ce8c4bd21412e40f10c85dbd2dc4092f10344373e4dd9b5fe213eb55fe",
+      "UPDATE-NOTICE-AC04": "12c97cc4225d5dd25351ceeca9e19a8efb323563ab24c133a837323bf6b00434"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +42,33 @@
       "at": "2026-12-22T05:15:07Z",
       "by": "specone",
       "note": "spec review findings applied",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-22T05:15:33Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T05:16:00Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T05:16:00Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
