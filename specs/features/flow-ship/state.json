@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "FLOW-SHIP",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-22T06:55:33Z",
+    "hash": "8f99622dc53ed9bec9e6e48fc14d15f64ef33902e11704a102ff52451f325193",
+    "ac_hashes": {
+      "FLOW-SHIP-AC01": "3c45cac6a3889e5e97a5c6c1012a799147e4da959ac04266d699fdb8670a703e",
+      "FLOW-SHIP-AC02": "482ad37362f447f544dee8eb0a9e9982f47f49468f1e8d5c2ef41600df4f8ff0",
+      "FLOW-SHIP-AC03": "7b881751923b6bde73fc17ba6ab747ee90acce1d93cb3bf3aad8eb56265686fa",
+      "FLOW-SHIP-AC04": "fa087d2191b62298c9bcf22b235ba3b68c9e95df56e709ef23c616c48acf949c"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -77,6 +96,33 @@
       "by": "specone",
       "note": "AC amended: no CI question in the first-run setup",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-22T06:55:33Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T06:55:49Z",
+      "by": "specone",
+      "note": "AC amended",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T06:55:50Z",
+      "by": "specone",
+      "note": "AC amended",
+      "rework": false,
       "forced": false
     }
   ],

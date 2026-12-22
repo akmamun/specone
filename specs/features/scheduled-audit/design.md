@@ -21,3 +21,4 @@ None.
 - [ ] 2. `specone audit --issue` (SCHEDULED-AUDIT-AC03). reuse: plugin/cli/src/specone/audit.py:1409 (_payload)
 - [ ] 3. Workflow template and init options (SCHEDULED-AUDIT-AC01, SCHEDULED-AUDIT-AC02). reuse: plugin/cli/src/specone/init.py:1062 (_launcher_file)
 - [ ] 4. Init skill question and docs (SCHEDULED-AUDIT-AC04). new pattern: a one-time setup question saved in the config
+- [ ] 5. Amended AC04: tests, then init skill text (no CI question in the automatic first-run setup; one line naming the init skill) (SCHEDULED-AUDIT-AC04). new pattern: skill wording only
