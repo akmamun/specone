@@ -252,6 +252,23 @@ class PrCommandTests(unittest.TestCase):
         pushes = [c for c in self.git_calls() if c and c[0] == "push"]
         self.assertEqual(pushes, [], "git push ran")
 
+    def test_FLOW_SHIP_AC02_fix_spec_pushes_its_fix_branch(self) -> None:
+        # FLOW-SHIP-AC02: a spec built by /specone:fix lives on fix/<id>; `specone pr`
+        # takes that as the spec's branch after the move to done.
+        history = [
+            {"from": "done", "to": "draft", "by": "a", "at": "4", "note": "fix: a bug"},
+            {"from": "draft", "to": "approved", "by": "a", "at": "5", "note": "ok"},
+            {"from": "verifying", "to": "done", "by": "a", "at": "6", "note": "done"},
+        ]
+        write_state(self.root, SPEC_ID, state="done", history=history)
+        fix_branch = f"fix/{SPEC_ID.lower()}"
+        git(self.root, "checkout", "-q", "-b", fix_branch)
+        commit_all(self.root, "fix done")
+        code, out = self.run_pr()
+        self.assertEqual(code, 0, out)
+        heads = git(self.remote, "for-each-ref", "--format=%(refname)", "refs/heads")
+        self.assertIn(f"refs/heads/{fix_branch}", heads.split(), out)
+
     def test_FLOW_SHIP_AC02_pushes_branch_and_creates_pr_with_title_and_body(self) -> None:
         # FLOW-SHIP-AC02: git push -u origin <branch>, then gh pr create --base main
         # --title <first line of pr.md> --body-file <the rest>; prints the link.
