@@ -1,13 +1,13 @@
 ---
 id: CLI-APPROVE
 title: Approval and state-aware guards
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/approve.py]
 tests: [plugin/cli/tests/test_approve.py]
 depends_on: [CLI-STATE, CLI-VALIDATE, CLI-TRACE]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-22
 ---
 
 # Approval and state-aware guards
@@ -104,3 +104,4 @@ A person must approve a spec's acceptance criteria (ACs) before any code is writ
 - 2026-12-07: Amended by NO-BEHAVIOR-CHANGE (D0051 item 4): a review or verify fix with no behavior change uses `--no-behavior-change`, not the forced override.
 - 2026-12-07: Changed by HUMAN-ONLY (owner-approved, D0051 item 5): the skills never use `--force`; in Claude Code the hook refuses `approve` and `--force` from agents; `specone validate` also warns `waived_blocker`.
 - 2026-12-22: AC06 added (owner, v0.31): approve several specs in one command.
+- 2026-12-22: Done (full lane); change note changes/2026-12-22-cli-approve.md.

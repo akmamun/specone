@@ -298,5 +298,13 @@
     "SECURE-VIA-SPEC-AC01": "6cd8f284c692ef6e0396dfe7f409d4ddbbefe1271050a409a2a9269bb74f2391",
     "SECURE-VIA-SPEC-AC02": "079823fed094169b3dca6a058e54155c0313c4b20805cc6110d8d7c8f2d61542",
     "SECURE-VIA-SPEC-AC03": "4fafdc4a16d413daf816db0422b2f9c3f2c84cdb86989d1a8268e7239582ee87"
+  },
+  "knowledge": {
+    "at": "2026-12-22T11:03:45Z",
+    "by": "specone",
+    "summary": "- `/specone:security` hands each picked code finding that a local test can reproduce (or that changes behavior) to the `specone:fix` flow on its own s",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 13
   }
 }

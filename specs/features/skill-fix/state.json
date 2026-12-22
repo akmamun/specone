@@ -227,5 +227,13 @@
     "SKILL-FIX-AC02": "779868424ee1539f6c0ecbbe946fc4ff6b7480e55fb008c90548353dd1211867",
     "SKILL-FIX-AC03": "c815a857d23bbee2f992e92cfd20dfc864f687895897f54f098db45d585d5adb",
     "SKILL-FIX-AC04": "45bcb1dd0e5818da5ac0c529fda3b246afe52923e3d040a7dccfef1d127cebed"
+  },
+  "knowledge": {
+    "at": "2026-12-22T11:03:44Z",
+    "by": "specone",
+    "summary": "## How a fix keeps its change type through specone amend",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 12
   }
 }

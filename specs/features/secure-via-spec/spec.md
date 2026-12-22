@@ -1,7 +1,7 @@
 ---
 id: SECURE-VIA-SPEC
 title: Security audit fixes go through the spec flow
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/skills/security/SKILL.md, plugin/cli/src/specone/templates/skills/specone-security/SKILL.md]
@@ -73,3 +73,4 @@ last_reviewed: 2026-12-22
 - 2026-12-21: Created.
 - 2026-12-22: Spec review: owner chose direct untested fixes for untestable findings, stop ends one finding, never pick an owner's choice.
 - 2026-12-22: SECURE-VIA-SPEC-AC02 amended: verify spec sync: the AC now names behavior the code already has (owner, v0.31)
+- 2026-12-22: Done (full lane); change note changes/2026-12-22-secure-via-spec.md.

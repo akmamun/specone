@@ -1,13 +1,13 @@
 ---
 id: SKILL-FIX
 title: /specone:fix: spec-driven bug fix
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/skills/fix/]
 tests: [evals/fix/]
 depends_on: [SKILL-BUILD]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-22
 ---
 
 # /specone:fix: spec-driven bug fix
@@ -79,3 +79,4 @@ last_reviewed: 2026-11-30
 - 2026-12-07: Changed by HUMAN-ONLY (owner-approved, D0051 item 5): AC02: the owner runs `specone approve`; the skill shows the command and never runs it.
 - 2026-12-22: SKILL-FIX-AC02 amended (owner, v0.31): the skill edits the AC first, then runs `specone amend` (SPEC-AMEND-AC02).
 - 2026-12-22: SKILL-FIX-AC04 amended: verify spec sync: the AC now names behavior the code already has (owner, v0.31)
+- 2026-12-22: Done (full lane); change note changes/2026-12-22-skill-fix.md.

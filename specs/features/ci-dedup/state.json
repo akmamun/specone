@@ -158,5 +158,13 @@
   "last_review": {
     "commit": "c23772b8255c6721d38e779400639c98b3cd3e5a",
     "at": "2026-12-22T07:56:01Z"
+  },
+  "knowledge": {
+    "at": "2026-12-22T11:03:36Z",
+    "by": "specone",
+    "summary": "## How a CI job skips its slow steps on a docs-only pull request and still fails closed\n## How a slow end-to-end test class shares one built fixture",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 7
   }
 }

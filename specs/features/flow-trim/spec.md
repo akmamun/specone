@@ -1,7 +1,7 @@
 ---
 id: FLOW-TRIM
 title: Fewer steps from setup to a shipped PR
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: []
@@ -91,3 +91,4 @@ A user goes from setup to a merged PR with as few actions as possible, and every
 - 2026-12-22: Created from the v0.31 flow audit (owner: fix refused owner output, show the commit line, approve once, all flow changes in v0.31).
 
 - 2026-12-22: Spec review applied: refusal defined, launcher hand-over, JSON exit_code, commit null cases, self route only, CLI skip-proven without check, end review base, done rerun and amend cases, amendments named.
+- 2026-12-22: Done (full lane); change note changes/2026-12-22-flow-trim.md.

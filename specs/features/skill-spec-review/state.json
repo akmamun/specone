@@ -227,5 +227,13 @@
     "SKILL-SPEC-REVIEW-AC02": "8c6717347599a84fc356c1fcaae78035d81ca882170ca39ec01f5b042d22d008",
     "SKILL-SPEC-REVIEW-AC03": "fe64394f1c2a87bc3be2687affd1eca8ff9b554735cf0ea9b5c8f9650386c00f",
     "SKILL-SPEC-REVIEW-AC04": "2f80561059bf4f6dc60f2888404d59f80f0bcfaaa4486a5b423edd2c770e4f91"
+  },
+  "knowledge": {
+    "at": "2026-12-22T11:03:43Z",
+    "by": "specone",
+    "summary": "Reopening an approved-to-verifying or done spec in /specone:spec edits the ACs and validates first, then runs `specone amend <ID> --note -` (reason on",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 12
   }
 }

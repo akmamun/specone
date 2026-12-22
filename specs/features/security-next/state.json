@@ -301,5 +301,13 @@
   "last_review": {
     "commit": "43306e3314e79d959fd92cfb5dbc01d61c5c3be0",
     "at": "2026-12-22T08:48:13Z"
+  },
+  "knowledge": {
+    "at": "2026-12-22T11:03:41Z",
+    "by": "specone",
+    "summary": "- `specone audit`'s `next` text (last text line and `--json` `next`) comes from `next_step`: it names the security and fix skills with `skill_ref`, as\n- The `audit --issue` \"How to fix\" section uses fixed skill names (`/specone:security`, or the skill `specone-security` in other tools) and not `skill",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 17
   }
 }

@@ -1,13 +1,13 @@
 ---
 id: SKILL-SPEC-REVIEW
 title: /specone:spec review: spec review, approval, reopen, and spec problems in /specone:status
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/agents/spec-reviewer.md, plugin/skills/status/]
 tests: [evals/spec-review/, plugin/cli/tests/test_skill_spec_review.py]
 depends_on: [SKILL-SPEC, CLI-APPROVE]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-22
 ---
 
 # /specone:spec review: spec review, approval, reopen, and spec problems in /specone:status
@@ -100,3 +100,4 @@ fix at any time. Writing the draft is in SKILL-SPEC.
 - 2026-12-22: Amended by FLOW-TRIM-AC03: AC02 self route shows the AC list and one `Next:` line with the approve step; no separate "Approve?" question. AC text unchanged.
 - 2026-12-22: SKILL-SPEC-REVIEW-AC03 amended (owner, v0.31): the skill edits the AC first, then runs `specone amend` (SPEC-AMEND-AC02).
 - 2026-12-22: SKILL-SPEC-REVIEW-AC02 amended: verify spec sync: the AC now names behavior the code already has (owner, v0.31)
+- 2026-12-22: Done (full lane); change note changes/2026-12-22-skill-spec-review.md.

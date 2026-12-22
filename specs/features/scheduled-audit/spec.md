@@ -1,7 +1,7 @@
 ---
 id: SCHEDULED-AUDIT
 title: A weekly dependency check in GitHub Actions
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: []
@@ -77,3 +77,4 @@ last_reviewed: 2026-12-22
 - 2026-12-22: AC02 amended (final check): the issue is closed only when something was checked, and the close comment holds the counts.
 - 2026-12-22: AC04 amended (final check): the automatic first-run setup asks no CI question and names the init skill for it, so a first feature has fewer questions.
 - 2026-12-22: SCHEDULED-AUDIT-AC01 amended: verify spec sync: the AC now names behavior the code already has (owner, v0.31)
+- 2026-12-22: Done (full lane); change note changes/2026-12-22-scheduled-audit.md.

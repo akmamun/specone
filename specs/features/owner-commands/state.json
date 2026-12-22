@@ -327,5 +327,13 @@
     "OWNER-COMMANDS-AC02": "3933a763fd6708255369af87fc08b8ecbc17a5bf5406bee9782d5e454725c965",
     "OWNER-COMMANDS-AC03": "cc47acfc8b21813f25e3068778a743c0d10ce470634869529ffc14343db0d805",
     "OWNER-COMMANDS-AC04": "337eb0653bdde1e28d0c4338a7984dfe4f6ef23c2785e701157e984a786bcb9c"
+  },
+  "knowledge": {
+    "at": "2026-12-22T11:03:42Z",
+    "by": "specone",
+    "summary": "- `specone owner <approve|waive|accept>` hands the step to the project launcher `.specone/bin/specone` with `--json` passed on and the words on stdin.\n## Owner-only skills that run a CLI command when they load",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 16
   }
 }

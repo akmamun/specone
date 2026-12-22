@@ -1,7 +1,7 @@
 ---
 id: CI-WINDOWS-FAST
 title: Faster Windows CI: one queue, biggest first, more workers
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [scripts/par_tests.py, .github/workflows/ci.yml]
@@ -59,3 +59,4 @@ The Windows test job takes about 10 minutes (test step 558 s with 4 workers) whi
 ## History
 
 - 2026-12-21: Created.
+- 2026-12-22: Done (full lane); change note changes/2026-12-22-ci-windows-fast.md.

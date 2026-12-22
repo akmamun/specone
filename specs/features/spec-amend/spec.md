@@ -1,7 +1,7 @@
 ---
 id: SPEC-AMEND
 title: Change an approved AC with one command
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: []
@@ -51,3 +51,4 @@ Changing an approved AC takes six hand steps today: edit, History line, a move b
 
 - 2026-12-22: Created (owner: v0.31 improvement, one command for an AC change).
 - 2026-12-22: Review fixes: amend checks every move and the spec's validation before any write; the reason is masked in History; the Constraints line on the build after approval now matches AC02.
+- 2026-12-22: Done (full lane); change note changes/2026-12-22-spec-amend.md.

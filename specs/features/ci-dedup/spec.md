@@ -1,7 +1,7 @@
 ---
 id: CI-DEDUP
 title: CI runs each check once; clone tests build their fixture once
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: []
@@ -59,3 +59,4 @@ The `check` job runs lint, typecheck and coverage one after another, and lint an
 ## History
 
 - 2026-12-21: Created.
+- 2026-12-22: Done (full lane); change note changes/2026-12-22-ci-dedup.md.

@@ -1,13 +1,13 @@
 ---
 id: CLI-INIT
 title: Initialize specone in a project
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/init.py, plugin/cli/src/specone/modules.py, plugin/cli/src/specone/templates/]
 tests: [plugin/cli/tests/test_init.py]
 depends_on: [CLI-STACK]
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-22
 ---
 
 # Initialize specone in a project
@@ -135,3 +135,4 @@ Files that already exist are left alone.
 - 2026-12-22: AC01 amended: the root app always takes the project folder's name, so a template default `name` in package.json (such as `my-app`) no longer names it; sub-folder apps keep their package.json name.
 - 2026-12-22: Amended by UPDATE-NOTICE and SCHEDULED-AUDIT (84c748df): when specs already exist, init's first next step is `specone next`. No AC text changed.
 - 2026-12-22: Amended by FLOW-SHIP-AC03: `specone init --no-pr-check` writes `[ci] pr_check = false` in `.specone/config.toml`. No AC text changed.
+- 2026-12-22: Done (full lane); change note changes/2026-12-22-cli-init.md.

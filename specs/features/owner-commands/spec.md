@@ -1,7 +1,7 @@
 ---
 id: OWNER-COMMANDS
 title: The owner's steps are slash commands too
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: []
@@ -81,3 +81,4 @@ In Claude Code every step is a slash command (`/specone:spec <ID>`) except the o
 - 2026-12-22: The owner skills run the plugin CLI, and `specone owner` itself hands the step to the project launcher when it exists (AC02's launcher-first choice), except on Windows, where the plugin CLI runs it. With an open blocker the `Next:` after an owner step is the build command (AC04). `owner_command` is null only with copied Claude Code skills; `.agents/skills` copies for other tools leave it set.
 - 2026-12-22: Amended by FLOW-TRIM-AC01 (the approve, waive and accept skills pass `--exit-zero` and show a refusal with one `Next:` line) and FLOW-SHIP-AC01 (a successful approve without `--pr` goes on with the build of that spec in the same reply). AC text unchanged.
 - 2026-12-22: OWNER-COMMANDS-AC02, OWNER-COMMANDS-AC03 amended: verify spec sync: the AC now names behavior the code already has (owner, v0.31)
+- 2026-12-22: Done (full lane); change note changes/2026-12-22-owner-commands.md.
