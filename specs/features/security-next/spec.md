@@ -42,7 +42,7 @@ A security review or a dependency audit lists problems but does not say how to f
 - **Given** `specone audit` (text output) with at least one advisory
 - **When** it prints its report
 - **Then** its last line is `next: <security command> fixes them with tests, or <fix command> for one`, where `<security command>` and `<fix command>` are named the way `specone next` names skills for this project (`/specone:security`, `/specone-security` or the skill `specone-security`), and `<fix command>` is the fix command of the most severe advisory with a fixed version
-- **And** with no advisory there is no such line; `--json` gains `next` with that text, or null
+- **And** with advisories but none with a fixed version, the last line is `next: <security command> reviews them; no fixed version yet`; with no advisory there is no such line; `--json` gains `next` with that text, or null
 
 ### SECURITY-NEXT-AC03: The weekly issue says how to fix
 
@@ -59,3 +59,4 @@ A security review or a dependency audit lists problems but does not say how to f
 ## History
 
 - 2026-12-22: Created (owner: after a security review or audit, say what next and how to fix it with specone).
+- 2026-12-22: AC02 amended (owner): with advisories but no fixed version, the next line still names the security command.

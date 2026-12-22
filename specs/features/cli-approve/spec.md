@@ -63,6 +63,13 @@ A person must approve a spec's acceptance criteria (ACs) before any code is writ
 - **When** `specone approve <id> --by <name>` succeeds
 - **Then** `review-request.md` is renamed to `review-request.done.md` (replacing an older one), so the reviewer's notes are kept and a later reopen does not show `developer_review` in `specone status`; a refused approve leaves the file in place
 
+### CLI-APPROVE-AC06: Several specs in one command
+
+- **Given** two or more spec IDs, such as `specone approve A B C`
+- **When** the command runs
+- **Then** each spec is approved or refused on its own, by exactly the rules of AC01 and the human-only guard, in the order given; the text prints one line per ID (`<ID>: approved by <name>`, or `<ID>: refused` with its reasons); it exits 0 when every ID was approved and 1 when any was refused, and a refused ID never stops the others
+- **And** `--json` prints one object with `results`, the single-ID result of each ID in order; a repeated ID is a usage error (exit 2) before anything is approved; `--pr` with more than one ID is a usage error (exit 2); one ID or none behaves as before
+
 ## Constraints and non-goals
 
 - The AC hash is SHA-256 of the AC heading lines and the Given/When/Then/And/But lines, with each run of whitespace collapsed to one space. Blank lines and comments do not change it. One AC's hash uses only that AC's lines.
@@ -96,3 +103,4 @@ A person must approve a spec's acceptance criteria (ACs) before any code is writ
 - 2026-12-07: Amended by PROOF-INPUTS (D0051 item 3): the approval also records `test_hash` and `test_field_hashes`; a changed `test` or `tests` makes it stale.
 - 2026-12-07: Amended by NO-BEHAVIOR-CHANGE (D0051 item 4): a review or verify fix with no behavior change uses `--no-behavior-change`, not the forced override.
 - 2026-12-07: Changed by HUMAN-ONLY (owner-approved, D0051 item 5): the skills never use `--force`; in Claude Code the hook refuses `approve` and `--force` from agents; `specone validate` also warns `waived_blocker`.
+- 2026-12-22: AC06 added (owner, v0.31): approve several specs in one command.
