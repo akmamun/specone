@@ -204,10 +204,11 @@ def notice_text(latest: str, current: str, where: Path, root: Path) -> str:
     cli = where.parent.parent / "bin" / "specone"
     if in_plugin(cli, os.environ):
         how = (
-            "`claude plugin marketplace remove specone`, then "
-            f"`/plugin install specone --marketplace visieai/specone#dist-v{latest}`, "
+            "`claude plugin marketplace update specone`, then "
+            "`claude plugin update specone@specone` (`--scope project` for a project install), "
             "restart, then `/specone:init` "
-            "(added from `#dist`: `claude plugin update specone@specone` instead)"
+            "(pinned `#dist-v...` install: `claude plugin marketplace remove specone`, "
+            "then `/plugin install specone --marketplace visieai/specone#dist`)"
         )
     elif _in_checkout(where, root) and (path := _submodule_path(where, root)):
         how = (
