@@ -106,3 +106,4 @@ Not every team uses Claude Code. A team using Codex, Cursor, Gemini or Copilot c
 - 2026-12-23: AC06 amended by WAIVER-HUMAN (owner): owner-only commands keep /specone:<name>.
 - 2026-12-23: INSTALL-ANY-TOOL-AC06 amended: WAIVE-ONE: the accept skill is removed
 - 2026-12-23: AC02 and AC03 updated to today's behavior before baseline approval: AC02 lists the methods `update` (SKILL-UPGRADE) and `remove` (SKILL-CLEANUP, INIT-CONFLICT-HELP); AC03 states the `--replace-skills` and retired-skill exceptions already recorded in History.
+- 2026-12-25: Cancelled by the owner: replaced by `specone init --tools` and INSTALL-DIST.
