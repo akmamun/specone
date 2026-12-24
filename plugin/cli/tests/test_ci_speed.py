@@ -21,7 +21,7 @@ from tests.support import rmtree_force
 from tests.test_ci_cache import matrix_entries, sub_block
 from tests.test_ci_docs_fast import evaluate
 from tests.test_ci_fast import ci_text, on_block, on_events, run_lines, suite_step, top_block
-from tests.test_ci_hygiene import job_keys, step_if
+from tests.test_ci_hygiene import OS_STEP_IF, job_keys, step_if
 from tests.test_ci_tool_check import job_block, steps
 from tests.test_ci_windows_fast import project
 from tests.test_test_fast import SCRIPTS, load
@@ -98,10 +98,11 @@ class FastPullRequestTest(unittest.TestCase):
         self.text = ci_text()
 
     def test_CI_SPEED_AC01_triggers_kept_and_check_has_no_event_condition(self) -> None:
-        # CI-SPEED-AC01 (amended): pull_request to main, merge_group and a manual
-        # workflow_dispatch (GUARD-WINDOWS-AC03).
+        # CI-SPEED-AC01 (amended): pull_request to main, merge_group, a manual
+        # workflow_dispatch (GUARD-WINDOWS-AC03) and push to main (CI-QUEUE-LINUX-AC01).
         self.assertEqual(
-            sorted(on_events(self.text)), ["merge_group", "pull_request", "workflow_dispatch"]
+            sorted(on_events(self.text)),
+            ["merge_group", "pull_request", "push", "workflow_dispatch"],
         )
         self.assertRegex(
             "\n".join(on_block(self.text)), r"pull_request:\s*\n\s+branches:\s*\[main\]"
@@ -119,7 +120,10 @@ class FastPullRequestTest(unittest.TestCase):
             with self.subTest(entry=entry):
                 runs_on = field(os_block, "runs-on")
                 self.assertEqual(render(runs_on, context("pull_request", entry)), "ubuntu-latest")
-                for event in ("merge_group", "push"):
+                # CI-QUEUE-LINUX-AC02: the macOS entry runs on Linux in the merge queue.
+                queue = "ubuntu-latest" if entry["os"] == "macos-latest" else entry["os"]
+                self.assertEqual(render(runs_on, context("merge_group", entry)), queue)
+                for event in ("push", "workflow_dispatch"):
                     self.assertEqual(render(runs_on, context(event, entry)), entry["os"])
         for event in ("pull_request", "merge_group"):
             self.assertEqual(render(field(mass, "runs-on"), context(event)), "ubuntu-latest")
@@ -129,6 +133,8 @@ class FastPullRequestTest(unittest.TestCase):
                 self.assertFalse(any(k.startswith(("needs:", "if:")) for k in keys), keys)
 
     def test_CI_SPEED_AC01_steps_after_checkout_skip_only_on_pull_request(self) -> None:
+        # mass keeps STEP_IF; os-tests has OS_STEP_IF, which also skips the macOS
+        # entry in the merge queue (CI-QUEUE-LINUX-AC02).
         for job in ("os-tests", "mass"):
             items = steps(job_block(self.text, job))
             self.assertTrue(items and items[0][0].startswith("uses: actions/checkout@"), job)
@@ -137,10 +143,18 @@ class FastPullRequestTest(unittest.TestCase):
             for step in items[1:]:
                 with self.subTest(job=job, step=step[0]):
                     cond = step_if(step)
-                    self.assertEqual(" ".join((cond or "").split()), STEP_IF)
-                    self.assertFalse(evaluate(cond or "", context("pull_request")))
-                    for event in ("merge_group", "push", "workflow_dispatch", ""):
-                        self.assertTrue(evaluate(cond or "", context(event)), event)
+                    want = OS_STEP_IF if job == "os-tests" else STEP_IF
+                    self.assertEqual(" ".join((cond or "").split()), want)
+                    for entry in OS_ENTRIES:
+                        self.assertFalse(evaluate(cond or "", context("pull_request", entry)))
+                        for event in ("merge_group", "push", "workflow_dispatch", ""):
+                            run = not (
+                                job == "os-tests"
+                                and event == "merge_group"
+                                and entry["os"] == "macos-latest"
+                            )
+                            got = bool(evaluate(cond or "", context(event, entry)))
+                            self.assertEqual(got, run, (event, entry))
 
     def test_CI_SPEED_AC01_no_changes_job_or_script(self) -> None:
         self.assertEqual(job_block(self.text, "changes"), [], "the changes job is still there")
@@ -183,7 +197,8 @@ class RequiredChecksTest(unittest.TestCase):
     def test_CI_SPEED_AC02_merge_queue_entries_run_on_their_os(self) -> None:
         runs_on = field(job_block(self.text, "os-tests"), "runs-on")
         got = [render(runs_on, context("merge_group", e)) for e in OS_ENTRIES]
-        self.assertEqual(got, ["macos-latest", "windows-latest", "windows-latest"])
+        # CI-SPEED-AC02's And, amended by CI-QUEUE-LINUX-AC02: macOS on Linux.
+        self.assertEqual(got, ["ubuntu-latest", "windows-latest", "windows-latest"])
 
 
 class ShardTest(unittest.TestCase):

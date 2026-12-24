@@ -13,9 +13,13 @@ from tests.test_ci_cache import matrix_entries
 from tests.test_ci_fast import ci_text
 from tests.test_ci_tool_check import job_block
 
-# CI-SPEED-AC01: every pull request runs os-tests on Linux with its steps
-# skipped; any other event (the merge queue) runs on the matrix OS.
-RUNS_ON = "${{ github.event_name == 'pull_request' && 'ubuntu-latest' || matrix.os }}"
+# CI-SPEED-AC01, amended by CI-QUEUE-LINUX-AC02: every pull request, and the
+# macOS entry in the merge queue, run os-tests on Linux with their steps
+# skipped; any other case runs on the matrix OS.
+RUNS_ON = (
+    "${{ (github.event_name == 'pull_request' || (github.event_name == 'merge_group'"
+    " && matrix.os == 'macos-latest')) && 'ubuntu-latest' || matrix.os }}"
+)
 
 
 def os_tests() -> list[str]:
@@ -32,7 +36,11 @@ def runs_on(block: list[str]) -> str:
 
 
 class QueueMacosAC01Test(TestCase):
-    """CI-QUEUE-MACOS-AC01: the merge queue runs macOS on macOS; a pull request on Linux."""
+    """CI-QUEUE-MACOS-AC01 (amended by CI-QUEUE-LINUX-AC02): the runner per event.
+
+    A pull request and the merge queue's macOS entry run on Linux; a push to
+    main and a manual run run macOS on macOS.
+    """
 
     def test_CI_QUEUE_MACOS_AC01_matrix_has_the_three_entries(self) -> None:
         entries = matrix_entries(os_tests())
@@ -47,7 +55,8 @@ class QueueMacosAC01Test(TestCase):
         self.assertNotIn("exclude:", "\n".join(os_tests()), "the matrix drops a job")
 
     def test_CI_QUEUE_MACOS_AC01_runner_by_event(self) -> None:
-        self.assertEqual(runs_on(os_tests()), RUNS_ON, "runs-on is not the CI-SPEED expression")
+        # CI-QUEUE-LINUX-AC02: the shared runs-on expression.
+        self.assertEqual(runs_on(os_tests()), RUNS_ON, "runs-on is not the shared expression")
 
     def test_CI_QUEUE_MACOS_AC01_comment_says_why(self) -> None:
         comments = " ".join(

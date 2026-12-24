@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from unittest import TestCase
 
-from tests.test_ci_hygiene import STEP_IF, job_keys, step_if
+from tests.test_ci_hygiene import OS_STEP_IF, job_keys, step_if
 from tests.test_ci_queue_macos import RUNS_ON, os_tests, runs_on
 from tests.test_ci_tool_check import steps
 
@@ -103,10 +103,11 @@ def ctx(os_name: str, event: str) -> dict[str, str]:
 
 
 # (case, matrix os, event, runner, steps run): CI-SPEED-AC01 amends AC01, so
-# the runner follows the event alone.
+# the runner follows the event; CI-QUEUE-LINUX-AC02 moves the macOS entry to
+# Linux, steps skipped, in the merge queue too.
 CASES = [
     ("macOS pull request", "macos-latest", "pull_request", "ubuntu-latest", False),
-    ("macOS merge queue", "macos-latest", "merge_group", "macos-latest", True),
+    ("macOS merge queue", "macos-latest", "merge_group", "ubuntu-latest", False),
     ("macOS other event", "macos-latest", "push", "macos-latest", True),
     ("Windows pull request", "windows-latest", "pull_request", "ubuntu-latest", False),
     ("Windows merge queue", "windows-latest", "merge_group", "windows-latest", True),
@@ -115,14 +116,14 @@ CASES = [
 
 
 class DocsFastAC01Test(TestCase):
-    """CI-DOCS-FAST-AC01 (amended by CI-SPEED-AC01): the OS runner follows the event."""
+    """CI-DOCS-FAST-AC01 (amended by CI-SPEED-AC01, CI-QUEUE-LINUX-AC02): runner per event."""
 
     def setUp(self) -> None:
         self.block = os_tests()
         self.assertTrue(self.block, "no os-tests job in ci.yml")
 
     def test_CI_DOCS_FAST_AC01_runs_on_is_the_expression(self) -> None:
-        self.assertEqual(runs_on(self.block), RUNS_ON, "runs-on is not the CI-SPEED expression")
+        self.assertEqual(runs_on(self.block), RUNS_ON, "runs-on is not the shared expression")
 
     def test_CI_DOCS_FAST_AC01_runner_and_steps_per_case(self) -> None:
         expr = runs_on(self.block)
@@ -134,7 +135,7 @@ class DocsFastAC01Test(TestCase):
                 self.assertEqual(evaluate(expr, context), runner, "wrong runner")
                 for cond in conditions:
                     self.assertEqual(bool(evaluate(cond or "", context)), run, "steps disagree")
-                self.assertEqual(runner == "ubuntu-latest", not evaluate(STEP_IF, context))
+                self.assertEqual(runner == "ubuntu-latest", not evaluate(OS_STEP_IF, context))
 
     def test_CI_DOCS_FAST_AC01_names_and_timeout_kept(self) -> None:
         keys = job_keys(self.block)

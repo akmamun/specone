@@ -23,7 +23,14 @@ CI = REPO / ".github" / "workflows" / "ci.yml"
 CLI_INIT = REPO / "plugin" / "cli" / "src" / "specone" / "__init__.py"
 EXAMPLES = REPO / "review" / "examples"
 # CLI-HARDENING-AC09 (amended by CI-SPEED-AC01): only a pull request skips the steps.
+# Still the condition of every mass step after checkout.
 STEP_IF = "github.event_name != 'pull_request'"
+# CI-QUEUE-LINUX-AC02: every os-tests step after checkout also skips the macOS
+# entry in the merge queue (it runs on Linux there).
+OS_STEP_IF = (
+    "github.event_name != 'pull_request' && (github.event_name != 'merge_group'"
+    " || matrix.os != 'macos-latest')"
+)
 
 
 def cli_version() -> str:
@@ -125,9 +132,9 @@ class CiWorkflowTest(TestCase):
         )
 
     def test_CLI_HARDENING_AC09_os_tests_steps_skip_only_on_pull_request(self) -> None:
-        # CLI-HARDENING-AC09 and CI-HYGIENE-AC02 (amended): every step after
-        # checkout has `if: github.event_name != 'pull_request'`; the job has
-        # no needs and no job-level if, so any other event runs the tests.
+        # CLI-HARDENING-AC09 and CI-HYGIENE-AC02 (amended by CI-QUEUE-LINUX-AC02):
+        # every step after checkout has the shared OS_STEP_IF; the job has no
+        # needs and no job-level if, so its check names always report.
         block = job_block(self.text, "os-tests")
         self.assertTrue(block, "no os-tests job in ci.yml")
         self.assertFalse(any(k.startswith(("needs:", "if:")) for k in job_keys(block)))
@@ -136,19 +143,25 @@ class CiWorkflowTest(TestCase):
         self.assertGreater(len(items), 1, "os-tests has no steps after checkout")
         for step in items[1:]:
             with self.subTest(step=step[0]):
-                self.assertEqual(step_if(step), STEP_IF, f"step {step[0]!r} lacks the if")
+                cond = " ".join((step_if(step) or "").split())
+                self.assertEqual(cond, OS_STEP_IF, f"step {step[0]!r} lacks the if")
 
     def test_CI_HYGIENE_AC03_other_events_run_every_step(self) -> None:
-        # CI-HYGIENE-AC03 (amended): any event but pull_request runs every
-        # os-tests and mass step.
+        # CI-HYGIENE-AC03 (amended by CI-QUEUE-LINUX-AC02): any event but
+        # pull_request runs every os-tests and mass step, except the macOS
+        # entry in the merge queue, which skips its os-tests steps.
         from tests.test_ci_docs_fast import evaluate
 
         for job in ("os-tests", "mass"):
             for step in steps(job_block(self.text, job))[1:]:
                 cond = step_if(step) or ""
-                for event in ("merge_group", "push", ""):
-                    with self.subTest(job=job, step=step[0], event=event):
-                        self.assertTrue(evaluate(cond, {"github.event_name": event}))
+                for os_name in ("macos-latest", "windows-latest"):
+                    for event in ("merge_group", "push", "workflow_dispatch", ""):
+                        skip = job == "os-tests" and os_name == "macos-latest"
+                        want = not (skip and event == "merge_group")
+                        ctx = {"github.event_name": event, "matrix.os": os_name}
+                        with self.subTest(job=job, step=step[0], os=os_name, event=event):
+                            self.assertEqual(bool(evaluate(cond, ctx)), want)
 
 
 class EvalsLintTest(TestCase):

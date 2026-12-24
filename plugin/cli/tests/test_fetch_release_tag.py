@@ -22,13 +22,16 @@ from typing import Any
 from unittest import mock
 
 from tests.git_support import REPO, commit_all, git, git_env
+from tests.test_ci_hygiene import OS_STEP_IF, step_if
 from tests.test_ci_tool_check import CI, job_block, steps
 
 SCRIPT = REPO / "scripts" / "fetch_release_tag.py"
 VERSION_FILE = "plugin/cli/src/specone/__init__.py"
 FETCH_RUN = "run: python scripts/fetch_release_tag.py"
-# CI-FETCH-TAGS-AC01 (amended by CI-SPEED-AC01): a pull request skips the step.
-CODE_IF = "if: github.event_name != 'pull_request'"
+# CI-FETCH-TAGS-AC01 (amended by CI-SPEED-AC01, CI-QUEUE-LINUX-AC02): the
+# fetch step takes the job's shared condition (a pull request, and the macOS
+# entry in the merge queue, skip it).
+CODE_IF = OS_STEP_IF
 
 
 def load_script() -> ModuleType:
@@ -117,7 +120,8 @@ class WorkflowTest(unittest.TestCase):
                 self.assertLess(index("actions/setup-python@"), fetch)
                 self.assertLess(fetch, index(test_run))
                 if job == "os-tests":
-                    self.assertIn(CODE_IF, items[fetch])
+                    cond = " ".join((step_if(items[fetch]) or "").split())
+                    self.assertEqual(cond, CODE_IF)
 
     def test_UPGRADE_TEST_AC04_every_workflow_job_running_tests_fetches_the_tag_first(
         self,

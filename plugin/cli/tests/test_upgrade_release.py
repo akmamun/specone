@@ -415,10 +415,15 @@ class FailClosedTest(unittest.TestCase):
         self.assertRegex(os_tests, r"scripts/par_tests\.py .*plugin/cli")
 
     def test_UPGRADE_TEST_AC04_os_tests_run_upgrade_tests_only_off_pull_requests(self) -> None:
-        # UPGRADE-TEST-AC04 (CI-SPEED): check runs them on a pull request; os-tests
-        # fetch the tag and run the suite on any other event (the merge queue).
+        # UPGRADE-TEST-AC04 (CI-SPEED, CI-QUEUE-LINUX-AC02): check runs them on a
+        # pull request; os-tests fetch the tag and run the suite with the
+        # shared step condition (macOS on a push to main, Windows in the queue).
+        from tests.test_ci_hygiene import OS_STEP_IF
+
         self.assertRegex(self.text, r"(?m)^  merge_group:")
-        skip = r"if: github\.event_name != 'pull_request'\n\s+run: python scripts/"
+        push = re.search(r"(?m)^  push:\n\s+branches:\s*\[main\]", self.text)
+        self.assertIsNotNone(push, "ci.yml has no push to main trigger")
+        skip = r"if: " + re.escape(OS_STEP_IF) + r"\n\s+run: python scripts/"
         os_tests = "\n".join(job_block(self.text, "os-tests"))
         self.assertRegex(os_tests, skip + r"fetch_release_tag\.py")
         self.assertRegex(os_tests, skip + r"par_tests\.py .*plugin/cli")

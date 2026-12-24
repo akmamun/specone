@@ -121,11 +121,13 @@ def field(lines: list[str], key: str) -> str | None:
     return None
 
 
-# A runner chosen by event (CI-SPEED-AC01): on a pull request every entry runs
-# on this other runner with its steps skipped, so it restores no cache; only
-# the matrix OS caches.
+# A runner chosen by event (CI-SPEED-AC01, CI-QUEUE-LINUX-AC02): on a pull
+# request, and for the macOS entry in the merge queue, the entry runs on this
+# other runner with its steps skipped, so it restores no cache; only the
+# matrix OS caches. The event check is one comparison or one parenthesized group.
 EVENT_RUNNER = re.compile(
-    r"\$\{\{\s*github\.event_name == 'pull_request' && '[\w.-]+' \|\| matrix\.os\s*\}\}"
+    r"\$\{\{\s*(?:github\.event_name == 'pull_request'|\(.*github\.event_name.*\))"
+    r"\s*&&\s*'[\w.-]+'\s*\|\|\s*matrix\.os\s*\}\}"
 )
 
 
@@ -281,11 +283,12 @@ class CiCacheWorkflowTest(TestCase):
         self.assertNotRegex(text, r"(?m)^\s*-?\s*run:.*(unittest|pytest|par_tests|make )")
 
     def test_CI_CACHE_AC01_ci_yml_triggers_unchanged(self) -> None:
-        # CI-CACHE-AC01: ci.yml keeps on: pull_request (to main) and merge_group, with no
-        # push; GUARD-WINDOWS-AC03 adds the manual workflow_dispatch.
+        # CI-CACHE-AC01 (amended by CI-QUEUE-LINUX-AC01): ci.yml keeps on:
+        # pull_request (to main) and merge_group; GUARD-WINDOWS-AC03 adds the
+        # manual workflow_dispatch and CI-QUEUE-LINUX-AC01 a push to main.
         text = CI.read_text(encoding="utf-8")
         self.assertEqual(
-            sorted(on_events(text)), ["merge_group", "pull_request", "workflow_dispatch"]
+            sorted(on_events(text)), ["merge_group", "pull_request", "push", "workflow_dispatch"]
         )
         self.assertRegex("\n".join(on_block(text)), r"pull_request:\s*\n\s+branches:\s*\[main\]")
 
