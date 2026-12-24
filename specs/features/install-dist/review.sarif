@@ -590,7 +590,8 @@
         },
         {
           "ruleId": "spec-compliance/slim-tag-ac02-prose-clause-too-wide",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The amended SLIM-TAG-AC02 says any plugin ref named in prose must be `#dist` outside the pin note, but the docs name `#dist-v...` in prose outside it as INSTALL-DIST-AC02 requires; narrow it to INSTALL-DIST-AC01's wording (prose that tells a person to install or upgrade from a tag)."
           },
@@ -619,11 +620,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T19:40:14Z",
             "seen_commit": "4f560283de3bca7ff61a22a16d6fd0c3207a5b77",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T19:41:02Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "acab03b35ad90dca82cb0f4fb9c498dcc8b534b9",
+              "at": "2026-12-24T19:41:02Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "9b9ef722cfa4a052d062625c91dc1b4f2b3d0d4b3997c09ddb7e2c7dbb51d2b4"
@@ -632,7 +638,8 @@
         },
         {
           "ruleId": "spec-compliance/slim-tag-ac04-history-no-decider",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The hand-written History line for the SLIM-TAG-AC04 text change does not say who decided it (docs/spec-format.md:83)."
           },
@@ -661,11 +668,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T19:40:14Z",
             "seen_commit": "4f560283de3bca7ff61a22a16d6fd0c3207a5b77",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T19:41:02Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "acab03b35ad90dca82cb0f4fb9c498dcc8b534b9",
+              "at": "2026-12-24T19:41:02Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "9b9ef722cfa4a052d062625c91dc1b4f2b3d0d4b3997c09ddb7e2c7dbb51d2b4"
@@ -674,7 +686,8 @@
         },
         {
           "ruleId": "spec-compliance/change-note-two-steps-lists-three",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The change note calls the upgrade 'two steps' but lists three actions."
           },
@@ -703,11 +716,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T19:40:14Z",
             "seen_commit": "4f560283de3bca7ff61a22a16d6fd0c3207a5b77",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T19:41:02Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "acab03b35ad90dca82cb0f4fb9c498dcc8b534b9",
+              "at": "2026-12-24T19:41:02Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "bc198a117aa98b44bebfe4502936e3235337af685c48afa270008441db49cec5"
@@ -718,13 +736,13 @@
       "properties": {
         "spec_id": "INSTALL-DIST",
         "last_review": {
-          "commit": "4f560283de3bca7ff61a22a16d6fd0c3207a5b77",
+          "commit": "acab03b35ad90dca82cb0f4fb9c498dcc8b534b9",
           "spec_sha256": "a900eb473078b5698519d6ffee58c1cb3497795e2849d79777d4764ec2d9f9f0",
           "ac_sha256": "cdeb9627e15a4ecdd950b461d875501d4ef1e7622c30b7acd33a89c8f2b7c1ed",
-          "at": "2026-12-24T19:40:14Z",
+          "at": "2026-12-24T19:41:02Z",
           "lenses": {
-            "security": "4f560283de3bca7ff61a22a16d6fd0c3207a5b77",
-            "spec-compliance": "4f560283de3bca7ff61a22a16d6fd0c3207a5b77"
+            "security": "acab03b35ad90dca82cb0f4fb9c498dcc8b534b9",
+            "spec-compliance": "acab03b35ad90dca82cb0f4fb9c498dcc8b534b9"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
