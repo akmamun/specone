@@ -5,9 +5,11 @@ thinks are needed (D0034). One file per proposal: what, why, evidence,
 impact. The owner accepts or rejects them in one batch at a checkpoint.
 Nothing here changes anything until accepted.
 
-## Open now (2026-12-23)
+## Open now (2026-12-24)
 
-None. On 2026-12-23 the owner moved every open proposal into v0.32:
+- [2026-12-24-v033-plan.md](2026-12-24-v033-plan.md): the v0.33 plan from the v0.32 release (P1-P9).
+
+On 2026-12-23 the owner moved every open proposal into v0.32:
 
 - [2026-12-22-harness-measure.md](2026-12-22-harness-measure.md): H1 became RELEASE-EVAL, H2 became METRICS-SINCE.
 - [2026-12-22-standards-followups.md](2026-12-22-standards-followups.md): S1 GO-VERSION-OVERRIDE, S2 WAIVER-STORE, S3 MORE-LOCKFILES, S4 METRICS-SINCE (the `map --fill` note), S5 SEVERITY-ONE, S6 BACKUP-LIGHT, S7 CI-FETCH-TAGS.
