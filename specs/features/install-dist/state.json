@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INSTALL-DIST",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -76,6 +76,22 @@
       "output_tail": "python3 scripts/test_spec.py \"INSTALL-DIST\"\n==== FAILED cli: tests.test_install_check (exit 1) ====\n.....F........\n======================================================================\nFAIL: test_INSTALL_DIST_AC06_refuses_a_temp_root_under_the_real_home (tests.test_install_check.InstallCheckTest.test_INSTALL_DIST_AC06_refuses_a_temp_root_under_the_real_home)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_install_check.py\", line 407, in test_INSTALL_DIST_AC06_refuses_a_temp_root_under_the_real_home\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        code, 1, f\"want exit 1 with a temporary folder under the real HOME:\\n{output}\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: 2 != 1 : want exit 1 with a temporary folder under the real HOME:\nrefusing to run: the temporary folder /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/ic-real-home-z6oo2c8p/tmp lies under the real home /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/ic-real-home-z6oo2c8p; set TMPDIR to a folder outside HOME\n\n\n----------------------------------------------------------------------\nRan 14 tests in 0.563s\n\nFAILED (failures=1)\nFAILED: 1 of 4 modules failed (4 modules, 68 tests, 5 workers (load 203.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=INSTALL-DIST",
+      "command_sha256": "de5318cf5f0800052eb4f90b181882ace4cca72fca1d5323bfff312a60347553",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1b334888f68970afcc03b6cc619f0e25dcd4b0fc",
+      "dirty": false,
+      "duration_s": 6.992,
+      "started_at": "2026-12-24T19:24:22Z",
+      "output_tail": "python3 scripts/test_spec.py \"INSTALL-DIST\"\nOK: 4 modules, 68 tests, 5 workers (load 206.9 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
@@ -140,6 +156,15 @@
       "by": "specone",
       "note": "review fixes F7 F8 F9 F10 F11; spec sync: install.md bare /plugin menu reference, install_check refusal exit code",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T19:24:29Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
       "forced": false
     }
   ],
