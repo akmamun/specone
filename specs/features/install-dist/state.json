@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INSTALL-DIST",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -166,11 +166,25 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-24T19:25:54Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "81846b2aa56478c35e750c953ddcb559a1e50c82",
   "last_review": {
-    "commit": "3cda5b08335981619ae3d3a6e2f8aa6104e1d198",
-    "at": "2026-12-24T19:20:40Z"
+    "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+    "at": "2026-12-24T19:25:49Z"
+  },
+  "last_sync": {
+    "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+    "ac_sha256": "cdeb9627e15a4ecdd950b461d875501d4ef1e7622c30b7acd33a89c8f2b7c1ed",
+    "at": "2026-12-24T19:25:39Z"
   }
 }

@@ -47,7 +47,8 @@
       "results": [
         {
           "ruleId": "task/child-env-keeps-home-pointing-vars",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Box.env drops only CLAUDE_* and XDG_* and check() never verifies the temporary root is outside the real HOME, so an inherited PIP_CACHE_DIR, GIT_CONFIG_GLOBAL, PYTHONUSERBASE or GIT_DIR, or a TMPDIR under HOME, can still make a child read or write inside the real HOME."
           },
@@ -76,11 +77,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T19:11:09Z",
             "seen_commit": "5634dd9473082793f0368e66667ab86eb9fdd9e3",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T19:25:48Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+              "at": "2026-12-24T19:25:48Z"
+            },
             "waiver": null,
             "task": "2.3",
             "baseline": {
@@ -90,7 +96,8 @@
         },
         {
           "ruleId": "task/unreleased-tag-paths-fail-before-tag",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "path_cli (@v<version>) and path_switch (#dist-v<version>) use this checkout's __version__, so after the release commit and before the tag both rows FAIL because the tag does not exist yet."
           },
@@ -119,11 +126,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T19:11:09Z",
             "seen_commit": "5634dd9473082793f0368e66667ab86eb9fdd9e3",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T19:25:48Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+              "at": "2026-12-24T19:25:48Z"
+            },
             "waiver": null,
             "task": "2.3",
             "baseline": {
@@ -133,7 +145,8 @@
         },
         {
           "ruleId": "task/path-init-duplicates-step",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "path_init repeats Box.step's run, check and raise logic inline because step() cannot take an extra env; reuse Box.step with an optional env."
           },
@@ -162,11 +175,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T19:11:09Z",
             "seen_commit": "5634dd9473082793f0368e66667ab86eb9fdd9e3",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T19:25:48Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+              "at": "2026-12-24T19:25:48Z"
+            },
             "waiver": null,
             "task": "2.3",
             "baseline": {
@@ -176,7 +194,8 @@
         },
         {
           "ruleId": "task/redundant-claude-config-dir-check",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "`and key != \"CLAUDE_CONFIG_DIR\"` is redundant with the CLAUDE_ prefix test."
           },
@@ -205,11 +224,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T19:11:09Z",
             "seen_commit": "5634dd9473082793f0368e66667ab86eb9fdd9e3",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T19:25:48Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+              "at": "2026-12-24T19:25:48Z"
+            },
             "waiver": null,
             "task": "2.3",
             "baseline": {
@@ -219,7 +243,8 @@
         },
         {
           "ruleId": "task/project-pin-fix-drops-settings-block",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The fix for a project settings file that names `#dist-v...` uses the single-line `install ... --scope project`, which leaves the committed `.claude/settings.json` without the `#dist` extraKnownMarketplaces block (confirmed by the builder on a temp HOME with Claude Code 2.1.352: after `marketplace remove`, the single line writes only enabledPlugins)."
           },
@@ -248,11 +273,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T19:16:15Z",
             "seen_commit": "39625013c1c7eb19318b8a832e0f1b06ff89fe50",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T19:25:47Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.2",
+              "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+              "at": "2026-12-24T19:25:47Z"
+            },
             "waiver": null,
             "task": "2.2",
             "baseline": {
@@ -262,7 +292,8 @@
         },
         {
           "ruleId": "task/retag-entry-uv-link",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The re-tagged-release entry says to run the `uv tool install` line again but links install.md#claude-code-plugin, which has no uv line."
           },
@@ -291,11 +322,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T19:16:15Z",
             "seen_commit": "39625013c1c7eb19318b8a832e0f1b06ff89fe50",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T19:25:47Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.2",
+              "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+              "at": "2026-12-24T19:25:47Z"
+            },
             "waiver": null,
             "task": "2.2",
             "baseline": {
@@ -305,7 +341,8 @@
         },
         {
           "ruleId": "spec-compliance/duplicate-script-loader",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "test_install_check.py defines its own `load()` (spec_from_file_location on scripts/install_check.py), a copy of the existing `load` helper; it should call `load(\"install_check\")` from tests.test_test_fast."
           },
@@ -334,11 +371,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T19:20:40Z",
             "seen_commit": "3cda5b08335981619ae3d3a6e2f8aa6104e1d198",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T19:25:50Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+              "at": "2026-12-24T19:25:50Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "db3d28cf97bd9cf21ce6879cf7504fbf1617f2ca96371b22a48f74dc7732c5c5"
@@ -347,7 +389,8 @@
         },
         {
           "ruleId": "spec-compliance/pin-note-cut-two-ways",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The amended SLIM-TAG-AC02 test cuts out and finds the `### Pin a version` section with its own regexes, while test_install_dist.py already has `without_pin_note` and `section` helpers that treat fences differently."
           },
@@ -376,11 +419,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T19:20:40Z",
             "seen_commit": "3cda5b08335981619ae3d3a6e2f8aa6104e1d198",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T19:25:50Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+              "at": "2026-12-24T19:25:50Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "88eeaacce08fcd26b331cd46dc4509a95c18a41ad9516106d13a0e81880fe612"
@@ -389,7 +437,8 @@
         },
         {
           "ruleId": "spec-compliance/lowest-version-test-unlinked",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The AC04 'And' test only checks that each version and each form appear somewhere in install.md, not that each version is named for its form."
           },
@@ -418,11 +467,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T19:20:40Z",
             "seen_commit": "3cda5b08335981619ae3d3a6e2f8aa6104e1d198",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T19:25:50Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+              "at": "2026-12-24T19:25:50Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "fb4056f0f46bb4e4d7fa25226e61526664388b954b9d440ca4dd78189bb31ebb"
@@ -431,7 +485,8 @@
         },
         {
           "ruleId": "spec-compliance/repeated-home-guard-in-check",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "`check()` re-checks `under_home(root)` per path though main() already refuses when tempfile.gettempdir() is under HOME; no AC requires it and no test exercises it."
           },
@@ -460,11 +515,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T19:20:40Z",
             "seen_commit": "3cda5b08335981619ae3d3a6e2f8aa6104e1d198",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T19:25:50Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+              "at": "2026-12-24T19:25:50Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "a96c505e8688b12d67b8711f970b764efefaf390f460897792c0345cdec06ba5"
@@ -473,7 +533,8 @@
         },
         {
           "ruleId": "spec-compliance/makefile-comment-wrong-spec-id",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The comment says 'INSTALL-CHECK:' as if it were a spec ID; the target belongs to INSTALL-DIST."
           },
@@ -502,11 +563,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T19:20:40Z",
             "seen_commit": "3cda5b08335981619ae3d3a6e2f8aa6104e1d198",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T19:25:50Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+              "at": "2026-12-24T19:25:50Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "5c078a854c216189999bc62f0e998bdba1b0ba690c0f78432b50501d72396a85"
@@ -517,20 +583,20 @@
       "properties": {
         "spec_id": "INSTALL-DIST",
         "last_review": {
-          "commit": "3cda5b08335981619ae3d3a6e2f8aa6104e1d198",
-          "spec_sha256": "015ae9175b6bd1a40f2e1281c81e078a770408d31b81a69fad610844abc645e7",
+          "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+          "spec_sha256": "cb67067d923199b001739f71c23a3d8df6c9fc8f64ecae7b3bdb2b8fe189020f",
           "ac_sha256": "cdeb9627e15a4ecdd950b461d875501d4ef1e7622c30b7acd33a89c8f2b7c1ed",
-          "at": "2026-12-24T19:20:40Z",
+          "at": "2026-12-24T19:25:49Z",
           "lenses": {
-            "security": "3cda5b08335981619ae3d3a6e2f8aa6104e1d198",
-            "spec-compliance": "3cda5b08335981619ae3d3a6e2f8aa6104e1d198"
+            "security": "8484e709d241251a0e05a882ee9394955efd03be",
+            "spec-compliance": "8484e709d241251a0e05a882ee9394955efd03be"
           },
-          "base_from": "branch_base",
+          "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
             "2.1": "6a348070367e6b131d23965386e7efb9e051a525",
-            "2.3": "5634dd9473082793f0368e66667ab86eb9fdd9e3",
-            "2.2": "39625013c1c7eb19318b8a832e0f1b06ff89fe50"
+            "2.3": "8484e709d241251a0e05a882ee9394955efd03be",
+            "2.2": "8484e709d241251a0e05a882ee9394955efd03be"
           },
           "task_rounds": {
             "2.1": [
@@ -543,12 +609,20 @@
               {
                 "commit": "5634dd9473082793f0368e66667ab86eb9fdd9e3",
                 "at": "2026-12-24T19:11:09Z"
+              },
+              {
+                "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+                "at": "2026-12-24T19:25:48Z"
               }
             ],
             "2.2": [
               {
                 "commit": "39625013c1c7eb19318b8a832e0f1b06ff89fe50",
                 "at": "2026-12-24T19:16:15Z"
+              },
+              {
+                "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+                "at": "2026-12-24T19:25:47Z"
               }
             ]
           }
