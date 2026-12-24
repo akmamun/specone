@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-WINDOWS-PR",
-  "state": "approved",
+  "state": "planned",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -52,6 +52,16 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-24T20:16:31Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "branch_base": "52973bd83a2df70786474ebaf31f32fcd92958f6"
 }
