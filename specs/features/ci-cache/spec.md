@@ -63,3 +63,4 @@ CI-FAST turned on the pip cache, but CI no longer runs on `main`, so every cache
 - 2026-12-21: The AC02 test reads the CI-QUEUE-MACOS `runs-on` as both runners it uses (the macOS entry runs on `ubuntu-latest` in the merge queue, a setup `check` already caches). AC text unchanged.
 - 2026-12-22: The AC02 test reads the CI-DOCS-FAST `runs-on` as both runners the macOS entry uses (`macos-latest` and `ubuntu-latest`) and rejects any other `runs-on` with `github.` or `needs.`. AC text unchanged.
 - 2026-12-24: GUARD-WINDOWS-AC03 adds a manual `workflow_dispatch` trigger to `ci.yml`; the AC01 test that pins `ci.yml`'s triggers accepts it. AC text unchanged.
+- 2026-12-25: The AC02 test reads the CI-QUEUE-LINUX `runs-on` (the macOS entry runs on `ubuntu-latest` on a pull request and in the merge queue) and still counts only `matrix.os` as the cached runner. AC text unchanged.

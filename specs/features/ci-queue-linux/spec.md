@@ -1,14 +1,14 @@
 ---
 id: CI-QUEUE-LINUX
 title: The merge queue runs the macOS check on Linux; real macOS runs on main
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [.github/workflows/ci.yml, CONTRIBUTING.md]
+code: [.github/workflows/ci.yml, CONTRIBUTING.md, specs/features/ci-cache/spec.md, specs/features/ci-fast/spec.md]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=CI-QUEUE-LINUX
 depends_on: [CI-SPEED, CI-QUEUE-MACOS, CI-DOCS-FAST, GUARD-WINDOWS]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 ---
 
 # The merge queue runs the macOS check on Linux; real macOS runs on main
@@ -100,3 +100,5 @@ How measured: the workflow tests for AC01 to AC03; after merge, `gh run list --w
 - 2026-12-24: Created (v0.33 plan P3, docs/proposals/2026-12-24-v033-plan.md).
 - 2026-12-24: Spec review applied: CI-CACHE-AC01 and GUARD-WINDOWS-AC03 listed as amended; CI-CACHE-AC02 test helper update named; AC03 covers the `mass` and manual-run comments and the release wait; combined build order with CI-WINDOWS-PR; cancelled push run re-run; open questions on the release wait and `cache-warm.yml`.
 - 2026-12-25: Owner answered the open questions: wait for macOS on the push run before tagging; keep cache-warm.yml; a push runs the whole workflow.
+- 2026-12-25: Correction: 5 merge-queue runs had `os-tests (macos-latest)` cancelled with no runner on 2026-12-24, not 3: also 51635702723 and 51635634287. `review-smoke (macos-latest)` was cancelled the same way on pull request runs 51627587498 and 51637338050; this spec does not change `review-smoke` (owner follow-up; the owner set `SPECONE_REVIEW_SMOKE=false` on 2026-12-25).
+- 2026-12-25: Done (full lane); change note changes/2026-12-25-ci-queue-linux.md.

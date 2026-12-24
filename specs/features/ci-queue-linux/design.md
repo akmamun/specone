@@ -63,4 +63,4 @@ None.
 - [x] 2.1 ci.yml: the push trigger, the new runs-on and the shared step if on every os-tests step after checkout; the os-tests, mass and workflow_dispatch comments; CONTRIBUTING "Where CI runs each check" item and the release wait (covers: CI-QUEUE-LINUX-AC01, CI-QUEUE-LINUX-AC02, CI-QUEUE-LINUX-AC03; reuse: CI-DOCS-FAST pattern (.github/workflows/ci.yml:82))
 
 ### Phase 3: amends (after verify, no code)
-- [ ] 3.1 Edit the ACs named in Constraints and run `specone amend <ID> --source CI-QUEUE-LINUX`; CI-CACHE-AC02 History line only (covers: CI-QUEUE-LINUX-AC02; reuse: specone amend (plugin/cli/src/specone/amend.py:1))
+- [ ] 3.1 Edit the ACs named in Constraints and run `specone amend <ID>`, once per spec with the combined CI-QUEUE-LINUX and CI-WINDOWS-PR wording, in CI-WINDOWS-PR's build (fewer owner re-approvals); CI-CACHE-AC02 and CI-FAST-AC01 get History lines only (done here) (covers: CI-QUEUE-LINUX-AC02; reuse: specone amend (plugin/cli/src/specone/amend.py:1))
