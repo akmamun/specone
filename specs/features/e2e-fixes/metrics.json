@@ -1,0 +1,68 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "E2E-FIXES",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC08 drops SPEC STATUS column but CLI-WORKFLOW-AC06 not in amend list",
+      "step": null,
+      "at": "2026-12-24T19:08:09Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC01 heredoc piped into xargs or another program not counted",
+      "step": null,
+      "at": "2026-12-24T19:08:09Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 path rule omitted backtick that secret_named counts",
+      "step": null,
+      "at": "2026-12-24T19:08:09Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 merge-driver hint names launcher a clone may not have",
+      "step": null,
+      "at": "2026-12-24T19:08:09Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC05 refusal undefined when next step has no cli_command or spec is done",
+      "step": null,
+      "at": "2026-12-24T19:08:10Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC06 per-spec next still returns /speckit.specone.verify without host folder",
+      "step": null,
+      "at": "2026-12-24T19:08:10Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC08 help with unknown command undefined",
+      "step": null,
+      "at": "2026-12-24T19:08:10Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC07 mixed template text changes with refusals",
+      "step": null,
+      "at": "2026-12-24T19:08:10Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: skill-form Requirement claimed per-tool naming the folder cannot tell",
+      "step": null,
+      "at": "2026-12-24T19:08:10Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: launcher, host folder, adopted spec, prove, lane not in Glossary",
+      "step": null,
+      "at": "2026-12-24T19:08:10Z"
+    }
+  ],
+  "summary": null
+}

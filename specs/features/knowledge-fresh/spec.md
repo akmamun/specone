@@ -4,7 +4,7 @@ title: Knowledge stays true after a feature is done
 status: draft
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/knowledge.py, plugin/agents/knowledge-curator.md, plugin/skills/done/SKILL.md, plugin/skills/done/knowledge.md, docs/cli-json.md, docs/guide.md, docs/schemas/knowledge-merge-1.schema.json, .specone/knowledge/]
+code: [plugin/cli/src/specone/knowledge.py, plugin/cli/src/specone/context.py, plugin/agents/knowledge-curator.md, plugin/skills/done/SKILL.md, plugin/skills/done/knowledge.md, docs/cli-json.md, docs/guide.md, docs/schemas/knowledge-merge-1.schema.json, .specone/knowledge/]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=KNOWLEDGE-FRESH
 depends_on: [CLI-KNOWLEDGE, PATTERNS-PER-SPEC, SKILL-DONE]
@@ -26,9 +26,11 @@ reports none. The done step's knowledge-curator only adds items: it never
 looks again at an entry that cites a file the spec changed. Pattern entries
 from finished specs go to one file per spec (PATTERNS-PER-SPEC), and nothing
 ever merges them: the cli app has 60 such files, 116 entries in all, about
-17,700 tokens. No budget covers pattern files (the budget loop in
-`context.py:364-378` reads only `knowledge` files, and pattern files are
-removed from that list). Nine pattern headings are cut mid-sentence or too
+17,700 tokens. Each pattern file gets only the per-file
+`file_token_budget` check (`context.py:370-378`). No budget covers all of
+an app's pattern files together, so 60 small per-spec files add up with no
+warning, while one merged `patterns.md` would be warned on every
+`specone context` run. Nine pattern headings are cut mid-sentence or too
 long.
 
 This change makes `validate` warn when a cited line no longer shows its
@@ -103,7 +105,10 @@ least 3 characters, cited line plus or minus 3).
   entry is the `## ` block in a pattern file, else the citing line, plus the
   line above when the citing line holds only a source comment; its terms
   are its backticked spans of at least 3 characters that are not a
-  `path:line` citation
+  `path:line` citation, a path (it has a `/`) or a glob (it has `*`); a
+  term matches a line when it is an exact, case-sensitive substring of it;
+  the cited file is resolved as in CLI-KNOWLEDGE-AC01, from the first base
+  where it exists
 - **When** `specone validate --json` runs with no spec IDs
 - **Then** when the cited file exists, the line is inside it, the entry has
   terms and none of them is on the lines from `<line>` minus 3 to `<line>`
@@ -129,7 +134,11 @@ least 3 characters, cited line plus or minus 3).
   no longer shows, return an item with `"action": "replace"` (the old entry
   text in `"old"`, the new entry with a real source in `"text"`) or
   `"action": "drop"` (the old entry in `"old"`); a new item has
-  `"action": "add"`, the default when it is missing; a pattern heading is a
+  `"action": "add"`, the default when it is missing; for `replace` and
+  `drop`, `"file"` is the entry's file relative to the app's knowledge
+  folder (for example `patterns.md` or `patterns/pattern-paths.md`); for
+  `add`, `patterns.md` still means the spec's own
+  `patterns/<spec-id-lower>.md`; a pattern heading is a
   short "how we do X here" title of at most 80 characters with balanced
   backticks
 - **And** the done skill text says: apply `replace` and `drop` items by
@@ -174,7 +183,12 @@ least 3 characters, cited line plus or minus 3).
   per-spec files exist, and to shorten or drop entries
 - **And** each pattern heading with an odd number of backticks, or longer
   than 80 characters after `## `, is one warning `pattern_heading_bad` with
-  the file and line; docs/guide.md names `patterns_token_budget` next to
+  the file and line; the common folder's `patterns.md` gets the
+  `pattern_heading_bad` check but no `patterns_over_budget` check;
+  `patterns.md` and `patterns/*.md` get no `file_over_budget` warning
+  from `specone context` (`[knowledge] file_token_budget`), as they are
+  bounded only by `patterns_token_budget`, so a 3,000-token `patterns.md`
+  gives none; docs/guide.md names `patterns_token_budget` next to
   `file_token_budget`, and the `specone.validate/1` row of docs/cli-json.md
   names `knowledge_source_moved`, `patterns_over_budget` and
   `pattern_heading_bad`
@@ -191,6 +205,18 @@ least 3 characters, cited line plus or minus 3).
   `patterns.md`, but may replace or drop one that cites a file the spec
   changed; its test phrase "never edit the app's `patterns.md`" changes to
   "never add to the app's `patterns.md`").
+- Narrows SKILL-DONE's Constraints line "Token budgets per knowledge file
+  apply (default 1,500)": pattern files are bounded by
+  `patterns_token_budget` instead (AC04). Its test
+  (`test_SKILL_DONE_AC02_context_gives_knowledge_paths_and_budget_warning`,
+  a `lessons.md` file) and STEP-KNOWLEDGE-AC02's budget-warning test
+  (`domain.md`) stay valid. Recorded in SKILL-DONE History when this spec
+  is approved.
+- Narrows CLI-KNOWLEDGE's non-goal "checking that a cited line says what
+  the knowledge line claims": the CLI now checks that a cited line, plus
+  or minus 3 lines, holds one of the entry's backticked terms. It still
+  does not check that the fact is true. Recorded in CLI-KNOWLEDGE History
+  when this spec is approved.
 - CLI-KNOWLEDGE-AC01 to AC05 stay as approved: a missing path or line is
   still the error `knowledge_source_missing`; the new codes are warnings.
 - The build fixes this repository's knowledge in every app: each moved
@@ -209,7 +235,8 @@ least 3 characters, cited line plus or minus 3).
 - **Citation:** a `<!-- source: <path>:<line>, ... -->` comment or a
   backticked `` `<path>:<line>` `` in a knowledge file.
 - **Term:** a backticked span of at least 3 characters in an entry, other
-  than a `path:line` citation, such as `app_check` or `maxTurns: 80`.
+  than a `path:line` citation, a path (has `/`) or a glob (has `*`),
+  matched as an exact, case-sensitive substring, such as `app_check` or `maxTurns: 80`.
 - **Per-spec pattern file:** `patterns/<spec-id-lower>.md` in an app's
   knowledge folder, written by the done step (PATTERNS-PER-SPEC).
 - **Pattern tokens:** characters / 4 of all of an app's pattern files, the
@@ -224,8 +251,17 @@ least 3 characters, cited line plus or minus 3).
   cites a file the spec changed (amending PATTERNS-PER-SPEC-AC02)?
   Recommended: yes, never add there; after a merge most entries live in
   `patterns.md`, and a conflict can only touch that one entry.
+- [ ] Build order: REMOVE-UNUSED edits `plugin/cli/src/specone/workflow.py`
+  and moves cited lines again. Build KNOWLEDGE-FRESH after it, so "0 left
+  after the build" still holds at release? Recommended: yes, build it last
+  in the batch.
 
 ## History
 
 - 2026-12-25: Drafted from the v0.33 plan row KNOWLEDGE-FRESH; counts taken
   from this repository's knowledge with the AC01 rule.
+- 2026-12-25: Spec review applied: pattern files left out of
+  `file_over_budget` (AC04, SKILL-DONE Constraints narrowed); Purpose
+  budget claim corrected; CLI-KNOWLEDGE non-goal narrowing named; AC01
+  match rule, path base and path/glob spans defined; AC02 `file` meaning
+  for replace/drop; common `patterns.md` scope; build-order question.

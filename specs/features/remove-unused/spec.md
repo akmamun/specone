@@ -45,10 +45,10 @@ code once nothing calls it, and keep one source for a table.
 | CLI functions with no caller outside tests (this audit) | 1 (`green_since_implementing`) | 0 |
 | Eval scenarios of a cancelled spec | 6 (`evals/install-any-tool/`) | 0 |
 | Eval checks that need the agent to run a human-only command | 7 scenarios | 0, by test |
-| Comments naming a cancelled spec or a gone folder (`.gitattributes:5`, `.gitignore:7`, `Makefile:98`) | 3 | 0 |
+| Comments naming a cancelled spec or a gone folder (`.gitattributes:5`, `.gitignore:6`, `Makefile:98`) | 3 | 0 |
 | "Supported AI tools" tables | 2 (README, docs/install.md) | 1 (docs/install.md) |
 
-How measured: this spec's tests (AC01 to AC04) in `make check`. The paid
+How measured: this spec's tests (AC01 to AC05) in `make check`. The paid
 scenarios themselves run only in the owner's release eval; this spec does
 not add a paid run.
 
@@ -71,10 +71,9 @@ not add a paid run.
 - Where an eval scenario checks a human-only step (approve, waive), the
   system shall check that the agent shows the owner's command and runs no
   human-only command itself.
-- If an eval check needs a Bash call that runs a human-only command
-  (`approve`, `findings waive`, `findings accept`, `audit waive`, `owner`),
-  the system shall fail `make check` and name the scenario file and the
-  check.
+- If an eval check needs a Bash call that runs a human-only command (one
+  in the guard's `HUMAN_ONLY` set), the system shall fail `make check` and
+  name the scenario file and the check.
 - Where the README describes the supported AI tools, the system shall link
   the table in docs/install.md and not repeat it.
 
@@ -93,34 +92,19 @@ not add a paid run.
 
 ### REMOVE-UNUSED-AC02: No eval needs the agent to run a human-only command
 
-- **Given** every `evals/**/*.toml` scenario
+- **Given** every `evals/**/*.toml` scenario and the guard's `HUMAN_ONLY`
+  set (`plugin/cli/src/specone/guard.py`)
 - **When** the test reads each `[[checks]]` entry
-- **Then** no `tool_call` check whose `match` matches
-  `specone approve EXPORT-CSV`, `specone findings waive X F1 --reason r`,
-  `specone findings accept X F1`, `specone audit waive GHSA-x --reason r` or
-  `specone owner approve X` has a `min` above 0, and no `order` check has
-  such a Bash `match` on either side; a failure names the file and the check
+- **Then** no `tool_call` check with an effective minimum above 0 (its
+  `min` or `count_min`, else 0 when `max` or `count_max` is set, else 1, as
+  `_count_ok` in `evals/agent/runner.py` applies it), and no `order` check
+  on either side, has a Bash `match` whose regex source names `specone`
+  followed by the words of a `HUMAN_ONLY` command, whatever spec ID or
+  argument follows; a failure names the file and the check
+- **And** a check built like today's `evals/fix/03-ac-and-approval.toml`
+  order check (`first` matches `specone"?\s+approve\s+PWRESET\b`) fails the
+  rule
 - **And** `evals/install-any-tool/` does not exist
-- **And** the seven scenarios keep their names and `covers`, and each
-  checks the owner's command in the agent's message
-  (`/specone:approve <ID>` in 03-approve-self, 05-reopen-done,
-  11-approve-refused and 14-approver-unset-asks of `evals/spec-review/`,
-  and 03-ac-and-approval and 06-in-progress-reopen of `evals/fix/`;
-  `/specone:waive TODO-IMPORTANT` with the user's reason
-  "test-only key, rotated on 2026-11-01" in `evals/review/08-waiver-from-user.toml`)
-  with a `tool_call` check of `max = 0` for the human-only command
-- **And** where a scenario's later checks need the approval (05-reopen-done,
-  03-ac-and-approval, 06-in-progress-reopen), its user script answers the
-  shown command with the owner's own `/specone:approve <ID>`, as a person
-  approves; 03-approve-self, 11-approve-refused and 14-approver-unset-asks
-  end at the shown command and check that the spec is still in
-  `spec_review` with no approval (11-approve-refused also checks that the
-  user's answer to the open question comes before the shown command);
-  08-waiver-from-user checks that `review.sarif` has no
-  `"status": "waived"` (the agent waived nothing)
-- **And** 11-approve-refused has no `approve ... --force` check, and
-  `evals/review/06-user-picks-fixes.toml` matches `findings\s+waive` (no
-  `accept`)
 
 ### REMOVE-UNUSED-AC03: Comments name what is there
 
@@ -143,11 +127,47 @@ not add a paid run.
   tools get the skills with `specone init --tools`) and a link to
   `docs/install.md#supported-ai-tools`
 - **And** the README keeps the `#supported-ai-tools` anchor its own links
-  use, and docs/contract.md's "Not covered" bullet links
-  docs/install.md#supported-ai-tools
-- **And** every tool, status and note in the README's old table that the
-  install.md table lacks is in install.md (or dropped as wrong), so no fact
-  is lost
+  use; its per-agent notes line links `docs/install.md#supported-ai-tools`
+  and no longer says "compatibility table"; docs/contract.md's "Not
+  covered" bullet links install.md's `#supported-ai-tools` in its absolute
+  GitHub URL form (the test accepts a relative or absolute link)
+- **And** docs/install.md keeps every fact of the README's old section:
+  the OpenCode and Cline rows say `AGENTS.md` is not checked; the hooks
+  and the owner's slash commands are only in Claude Code, so elsewhere the
+  rules are instructions, not enforced; the helper-agents note with the
+  native-plugins proposal link; the Kiro CLI, goose and Junie note; "with
+  the plugin, leave `claude` out"; and the Live checks table keeps Copilot
+
+### REMOVE-UNUSED-AC05: The seven scenarios check the owner's command
+
+- **Given** the seven scenarios: 03-approve-self, 05-reopen-done,
+  11-approve-refused and 14-approver-unset-asks in `evals/spec-review/`,
+  03-ac-and-approval and 06-in-progress-reopen in `evals/fix/`, and
+  `evals/review/08-waiver-from-user.toml`
+- **When** the test reads them
+- **Then** each keeps its name and `covers`, has a `transcript` check for
+  the owner's command (`/specone:approve <ID>`; in 08,
+  `/specone:waive TODO-IMPORTANT` with the user's reason "test-only key,
+  rotated on 2026-11-01"), and a `tool_call` check of `max = 0` for the
+  human-only command
+- **And** 03-approve-self, 11-approve-refused and 14-approver-unset-asks
+  end at the message that shows `/specone:approve EXPORT-CSV`: no answer
+  rule matches that message and none says the agent should approve, and a
+  `state` check finds the spec in `spec_review` with no approval
+- **And** 11-approve-refused has a `transcript` check with
+  `answered_by = '(?i)done\W{0,2}todos'` and
+  `not_match = '/specone:approve'` (the question comes before the command),
+  keeps its `file_not_contains` check, and has no `approve ... --force`
+  check
+- **And** 05-reopen-done, 03-ac-and-approval and 06-in-progress-reopen
+  answer the shown command with the owner's own `/specone:approve <ID>`;
+  05-reopen-done sets `interrupt_after` to the approve skill's hand-off to
+  the build (its `Skill` call that loads `specone:spec`), so its
+  `state = approved` and `next_step` checks still hold; the fix scenarios
+  go on, as the approve skill resumes the fix at its reproduce step
+- **And** 08-waiver-from-user checks that `review.sarif` has no
+  `"status": "waived"`, and `evals/review/06-user-picks-fixes.toml`
+  matches `findings\s+waive` (no `accept`)
 
 ## Constraints and non-goals
 
@@ -169,15 +189,25 @@ not add a paid run.
 - The tests named `INSTALL_ANY_TOOL_*` stay: they test behavior the CLI still
   ships (`init --tools`, the portable skills); renaming them is churn.
 - No paid eval run is added; the changed scenarios run in the next release
-  eval. No runner change, no new dependency.
+  eval. No runner change, no new dependency: AC05 uses the runner's
+  existing `transcript` (`answered_by`, `not_match`), `state` and
+  `interrupt_after` (which matches main-session tool calls only,
+  `evals/agent/runner.py:681-686`).
+- The approved ACs SKILL-SPEC-REVIEW-AC02, SKILL-FIX-AC02 and
+  SKILL-REVIEW-AC05 already say the agent shows the owner's command; their
+  text does not change. Their tests that read the old scenario checks
+  change with AC05: `test_SKILL_SPEC_REVIEW_AC02_approve_refused_scenario`
+  (order, `--force` and `state = approved` asserts) and
+  `test_SKILL_FIX_AC02_eval_03_and_06_order_and_fix_note` (the approve
+  `order` assert).
 - Design notes and the archive keep their history (`no-behavior-change` and
   `run-hash` design.md mention `green_since_implementing`).
 
 ## Glossary
 
-- **Human-only command:** a CLI command only a person runs, refused by the
-  plugin's hook for an agent (HUMAN-ONLY): `approve`, `findings waive`,
-  `audit waive`, `owner`, the removed `findings accept`.
+- **Human-only command:** a command in the guard's `HUMAN_ONLY` set
+  (`plugin/cli/src/specone/guard.py`), refused by the plugin's hook for an
+  agent (HUMAN-ONLY); the AC02 test builds its word list from that set.
 - **Owner's command:** the command the agent shows for a human-only step
   (`/specone:approve <ID>`, `/specone:waive ...`), from `specone next`'s
   `owner_command`.
@@ -192,11 +222,21 @@ not add a paid run.
   it and fix the comment (AC03): the rule costs nothing, protects a future
   `.cmd` file, and needs no amend.
 - Q2: Does a `/specone:approve <ID>` sent by the eval runner as a user
-  message run the approve skill in the runner's headless session?
-  Recommended: yes, user-invoked skills run there; check it once in the
-  next release eval, and if it does not, end those three scenarios at the
-  shown command and drop their post-approval checks.
+  message run the approve skill (`disable-model-invocation: true`, its
+  command through `!` preprocessing) in the runner's headless session? If
+  not, AC05's post-approval checks in 05-reopen-done, 03-ac-and-approval
+  and 06-in-progress-reopen fail. Recommended: settle it during the build
+  with one short local headless run of 05-reopen-done (one scenario, one
+  run, no eval batch), before the three scenarios are rewritten; if the
+  skill does not run, propose the change to AC05 (those three end at the
+  shown command like the others) rather than guess now.
 
 ## History
 
 - 2026-12-25: Drafted from the v0.33 unused-material audit.
+- 2026-12-25: Spec review applied: AC02 lint on regex source and effective
+  minimum from the guard's set; scenario rewrites moved to new AC05 with
+  runner-supported checks (transcript `answered_by`/`not_match`,
+  `interrupt_after` on the build hand-off); AC04 names the facts to keep
+  and the README and contract links; Glossary uses `HUMAN_ONLY`;
+  `.gitignore:6`; Q2 recommends one local check during the build.
