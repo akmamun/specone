@@ -136,3 +136,4 @@ last_reviewed: 2026-12-24
 - 2026-12-23: Amended by AUDIT-SAFE-INSTALL-AC04: AC04's "the install commands per manager do not change" no longer holds for Node; npm, pnpm and yarn installs add `--ignore-scripts` (yarn 2 or later `--mode=skip-build`). AC text unchanged.
 - 2026-12-23: SECURITY-CLARITY-AC02 amended: SEVERITY-ONE: step 5 states the one severity mapping line and step 9 shows it after the report path; item lines keep the standard word alone
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-security-clarity.md.
+- 2026-12-25: Amended by SECURITY-HARDEN-AC07: SECURITY-CLARITY-AC01: `Top fix:` comes last on the summary line, after the not-checked suffix or after the CLI's error. AC text unchanged.
