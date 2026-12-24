@@ -9,6 +9,9 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "spec-compliance/amend-deferral-not-in-spec-constraints"
+            },
+            {
               "id": "spec-compliance/ci-fast-ac01-test-changed-not-listed"
             },
             {
@@ -69,7 +72,8 @@
         },
         {
           "ruleId": "spec-compliance/ci-fast-ac01-test-changed-not-listed",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The test for CI-FAST-AC01 now pins the new os-tests step condition and runs-on expression, but CI-FAST-AC01 is not in the spec's amended list and gets no History line, unlike CI-CACHE-AC02."
           },
@@ -98,14 +102,68 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T19:15:49Z",
             "seen_commit": "b47223117be1e81b89b0e23474de82bd8efafae1",
+            "fixed_at": "2026-12-24T20:16:07Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "ba42f05729d5d1a756c6d9d8af7fcd59013a54e1",
+              "at": "2026-12-24T20:16:07Z",
+              "claim": true
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1b48587168b28c930e9b7363fea0cf7fcd6af85b728d3abbd1585d42ff2c3054"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "ba42f05729d5d1a756c6d9d8af7fcd59013a54e1",
+              "evidence": "specs/features/ci-fast/spec.md History now has the 2026-12-25 line on the CI-FAST-AC01 tests reading RUNS_ON and OS_STEP_IF (test_ci_fast.py:13, 114, 129-131).",
+              "at": "2026-12-24T20:16:06Z"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/amend-deferral-not-in-spec-constraints",
+          "level": "warning",
+          "message": {
+            "text": "Design task 3.1 and the change note move the approved-AC amends to CI-WINDOWS-PR's build (once per spec, combined wording) and add a CI-FAST-AC01 History line; the spec's Constraints still say each amend runs with --source CI-QUEUE-LINUX after approval and name only CI-CACHE-AC02 for a History line."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-queue-linux/spec.md"
+                },
+                "region": {
+                  "startLine": 79
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "amend-deferral-not-in-spec-constraints",
+            "file": "specs/features/ci-queue-linux/spec.md",
+            "line": 79,
+            "ac": "CI-QUEUE-LINUX-AC02",
+            "summary": "Design task 3.1 and the change note move the approved-AC amends to CI-WINDOWS-PR's build (once per spec, combined wording) and add a CI-FAST-AC01 History line; the spec's Constraints still say each amend runs with --source CI-QUEUE-LINUX after approval and name only CI-CACHE-AC02 for a History line.",
+            "evidence": "spec.md Constraints amend line vs design.md task 3.1 and changes/2026-12-25-ci-queue-linux.md Decisions.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T20:16:06Z",
+            "seen_commit": "ba42f05729d5d1a756c6d9d8af7fcd59013a54e1",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "1b48587168b28c930e9b7363fea0cf7fcd6af85b728d3abbd1585d42ff2c3054"
+              "file_sha256": "4a505a4dd09dd3d9a24c521e0e7a1a5319732f1e346d63295648d2c63b6326f0"
             }
           }
         }
@@ -113,15 +171,15 @@
       "properties": {
         "spec_id": "CI-QUEUE-LINUX",
         "last_review": {
-          "commit": "b47223117be1e81b89b0e23474de82bd8efafae1",
-          "spec_sha256": "a28896bb45d3529e5cc38c75cc176c2372152504aae57578e1e3cc8377ff3e16",
+          "commit": "ba42f05729d5d1a756c6d9d8af7fcd59013a54e1",
+          "spec_sha256": "4a505a4dd09dd3d9a24c521e0e7a1a5319732f1e346d63295648d2c63b6326f0",
           "ac_sha256": "45270b8e35027ebdc541d7937cdce1d8879e0e9e5b7d3b1f9db64ae5ff5f2402",
-          "at": "2026-12-24T19:15:49Z",
+          "at": "2026-12-24T20:16:07Z",
           "lenses": {
-            "security": "b47223117be1e81b89b0e23474de82bd8efafae1",
-            "spec-compliance": "b47223117be1e81b89b0e23474de82bd8efafae1"
+            "security": "ba42f05729d5d1a756c6d9d8af7fcd59013a54e1",
+            "spec-compliance": "ba42f05729d5d1a756c6d9d8af7fcd59013a54e1"
           },
-          "base_from": "branch_base",
+          "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
             "1.4": "b47223117be1e81b89b0e23474de82bd8efafae1"
