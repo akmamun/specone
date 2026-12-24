@@ -1,0 +1,74 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "DOCS-SITE-MORE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: $specone-<name> forms named for approve and waive, which have no Codex skill",
+      "step": null,
+      "at": "2026-12-24T18:43:39Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "missing dependency: FAQ upgrade and remove links need INSTALL-DIST sections; not in depends_on",
+      "step": null,
+      "at": "2026-12-24T18:43:39Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: separate workflows.md page duplicates USE_CASES.md (lean rule)",
+      "step": null,
+      "at": "2026-12-24T18:43:40Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "duplication: AC05 copied the README \"Where you type what\" table; nonexistent-name check duplicated AC07",
+      "step": null,
+      "at": "2026-12-24T18:43:40Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "clarity: CLI group titles and source of commands per group not tied to cli.py labels and help_groups",
+      "step": null,
+      "at": "2026-12-24T18:43:40Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testability: Quick start steps mixed commands; example output not tied to a recorded file in the repo",
+      "step": null,
+      "at": "2026-12-24T18:43:40Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "gap: index still sends new users to the README for quick start and commands",
+      "step": null,
+      "at": "2026-12-24T18:43:40Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "process: DOCS-SITE-AC02 amend path (specone amend, D0034) and NAV test move not stated",
+      "step": null,
+      "at": "2026-12-24T18:43:41Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "consistency: README link to comparison should be relative like other README doc links; README.md missing from code",
+      "step": null,
+      "at": "2026-12-24T18:43:41Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testability: Concepts 12-line limit unclear for sections that list states, lanes, severities",
+      "step": null,
+      "at": "2026-12-24T18:43:41Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "glossary: State, Lane, AC, Finding undefined; outcome row scope wording wrong",
+      "step": null,
+      "at": "2026-12-24T18:43:41Z"
+    }
+  ],
+  "summary": null
+}

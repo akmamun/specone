@@ -122,6 +122,12 @@ hand.
   install runs the update with `--scope project` inside that project
 - **And** it says a pinned install (`#dist-v...`) moves to `#dist` once:
   `claude plugin marketplace remove specone`, then the install line
+- **And** docs/install.md has a `## Upgrade` section (these steps, and the uv,
+  pipx and submodule upgrades) and a `## Remove` section
+  (`claude plugin uninstall specone@specone`, then
+  `claude plugin marketplace remove specone`; `uv tool uninstall specone` or
+  `pipx uninstall specone`), so other pages can link `install.md#upgrade` and
+  `install.md#remove`
 - **And** docs/troubleshooting.md has one entry for the "source doesn't match
   its extraKnownMarketplaces entry" refusal (cause: the marketplace is already
   known from another source; fix: install from that source, or remove the
@@ -150,6 +156,9 @@ hand.
 - **When** the test reads them
 - **Then** each uses a subcommand from `install`, `uninstall`, `update`,
   `marketplace add`, `marketplace update`, `marketplace remove` and `list`;
+  every plugin source is the short GitHub form `visieai/specone#<ref>`, never
+  a `https://github.com/visieai/specone.git` address (Claude Code stores that
+  as another source type and refuses it next to a `visieai/specone` entry);
   `--marketplace` only follows a bare plugin name (`specone`), a
   `plugin@marketplace` name never has `--marketplace`, and `--scope` is only
   `user`, `project` or `local`
@@ -232,3 +241,8 @@ None.
 - 2026-12-25: Added AC05 and AC06 from a fresh-install test run: a project
   install leaves teammates with "Plugin not found", and the paths need a
   repeatable check.
+- 2026-12-25: AC02 names the `## Upgrade` and `## Remove` sections that
+  DOCS-SITE-MORE links to.
+- 2026-12-25: AC04 forbids the https address form: the owner's
+  `/plugin marketplace add https://github.com/visieai/specone.git#dist-v0.32.0`
+  was refused next to a `visieai/specone` entry for the same tag.
