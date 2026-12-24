@@ -34,7 +34,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -51,7 +51,14 @@ DIST_PLUGIN = "build/dist/plugin"
 KEEP_DIR = "build/release-eval"
 JOBS = "3"
 MODEL = "main"
-COLUMNS = ["Scenario", "Result", "Agent calls", "Previous result", "Previous calls"]
+COLUMNS = [
+    "Scenario",
+    "Result",
+    "Agent calls",
+    "Previous result",
+    "Previous calls",
+    "Failed checks",
+]
 GIT = "git"
 STOP_SECONDS = 10
 VERSION_HEADING = re.compile(r"^## \[(?P<version>[^\]]+)\]")
@@ -239,7 +246,14 @@ def parse_report(out: str) -> list[dict[str, Any]]:
             isinstance(row.get(key), int) for key in ("runs", "passed", "agent_calls")
         ):
             raise EvalError("the runner's output is not the expected JSON")
+        if not isinstance(row.get("failed_checks"), dict):
+            raise EvalError("the runner's output is not the expected JSON")
     return rows
+
+
+def failed_cell(labels: Iterable[str]) -> str:
+    """The `Failed checks` cell: labels sorted, a pipe escaped, joined by `, `; `-` when none."""
+    return ", ".join(name.replace("|", "\\|") for name in sorted(labels)) or "-"
 
 
 def build_table(
@@ -267,7 +281,11 @@ def build_table(
         elif not passed and prev_result == "pass":
             result = "FAIL (regression)"
             regressed = True
-        lines.append(f"| {name} | {result} | {row['agent_calls']} | {prev_result} | {prev_calls} |")
+        checks = "-" if result in ("pass", "skipped") else failed_cell(row["failed_checks"])
+        lines.append(
+            f"| {name} | {result} | {row['agent_calls']} | {prev_result} | {prev_calls} "
+            f"| {checks} |"
+        )
     return lines, regressed
 
 
