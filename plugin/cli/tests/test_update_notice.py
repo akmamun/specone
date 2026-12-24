@@ -199,10 +199,12 @@ class HowAC04Test(unittest.TestCase):
         root = Path("/work/app")
         cases = {
             Path("/home/u/.claude/plugins/cache/specone/specone/0.31.0/cli/src/specone"): (
+                # UPDATE-NOTICE-AC04 amended by INSTALL-DIST (INSTALL-DIST-AC03).
+                "`claude plugin marketplace update specone`, then "
+                "`claude plugin update specone@specone` (`--scope project` for a project "
+                "install), restart, then `/specone:init` (pinned `#dist-v...` install: "
                 "`claude plugin marketplace remove specone`, then "
-                "`/plugin install specone --marketplace visieai/specone#dist-v99.0.0`, "
-                "restart, then `/specone:init` "
-                "(added from `#dist`: `claude plugin update specone@specone` instead)"
+                "`/plugin install specone --marketplace visieai/specone#dist`)"
             ),
             root / "tools" / "specone" / "plugin" / "cli" / "src" / "specone": (
                 "`git submodule update --remote tools/specone`, then "
@@ -229,8 +231,10 @@ class HowAC04Test(unittest.TestCase):
             env["CLAUDE_CODE_PLUGIN_CACHE_DIR"] = str(cache)
             with mock.patch.dict(os.environ, env, clear=True):
                 text = update.notice_text("99.0.0", "0.31.0", where, Path("/work/app"))
+        # INSTALL-DIST-AC03: the plugin text names `#dist`, never a pinned tag.
         self.assertIn("claude plugin update specone@specone", text)
-        self.assertIn("#dist-v99.0.0", text)
+        self.assertIn("visieai/specone#dist`", text)
+        self.assertNotIn("#dist-v99.0.0", text)
 
     def test_UPDATE_NOTICE_AC04_project_venv_install_is_not_a_submodule(self) -> None:
         # A uv/pip install in a venv inside the project is not run through a submodule.
