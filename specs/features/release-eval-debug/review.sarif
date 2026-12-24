@@ -25,7 +25,7 @@
           "ruleId": "security/table-label-newline-not-escaped",
           "level": "note",
           "message": {
-            "text": "failed_cell escapes only the pipe. A check label with a newline (which comes from a scenario file's check kind) would end the Markdown row early and could add made-up lines to CHANGELOG.md's Evals table, which release-check then reads."
+            "text": "failed_cell escapes only the pipe; a newline in a label would end the Markdown row early and could break or inject lines into the CHANGELOG Evals table."
           },
           "locations": [
             {
@@ -46,26 +46,27 @@
             "slug": "table-label-newline-not-escaped",
             "file": "scripts/release_eval.py",
             "line": 258,
-            "ac": "RELEASE-EVAL-DEBUG-AC02",
-            "summary": "failed_cell escapes only the pipe. A check label with a newline (which comes from a scenario file's check kind) would end the Markdown row early and could add made-up lines to CHANGELOG.md's Evals table, which release-check then reads.",
+            "ac": null,
+            "summary": "failed_cell escapes only the pipe; a newline in a label would end the Markdown row early and could break or inject lines into the CHANGELOG Evals table.",
             "evidence": "return \", \".join(name.replace(\"|\", \"\\\\|\") for name in sorted(labels)) or \"-\"",
             "verified": false,
             "cwe": "CWE-116",
-            "fix": "Replace \\r and \\n (and other control characters) with a space in each label, or raise EvalError on such a label, before joining.",
+            "fix": "Also replace \\r and \\n with a space in each label before escaping the pipe.",
             "status": "open",
             "first_seen": "2026-12-24T19:11:11Z",
-            "seen_commit": "a6cfab084156ecc8697adeee685607610e55ca1e",
+            "seen_commit": "fd06a767b1f9c53de662bc7945bb680c73c3eb26",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "3114d06f0cec6d9a3eb16a442532abcd05b8d56150d94c173e0ce813c72eb334"
+              "file_sha256": "e1c9e7000e95903e6e0e61cb77371eecece522c81310d126a7c31fd233a3432a"
             }
           }
         },
         {
           "ruleId": "spec-compliance/duplicated-cells-helper-in-tests",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The new test helper `cells_of` and its `CELL_SPLIT` regex are a line-for-line copy of `cells` and `CELL_SPLIT` in scripts/release_eval.py. Reuse the script's `cells` from the module the tests already load, not a second copy."
           },
@@ -94,11 +95,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T19:11:58Z",
             "seen_commit": "a6cfab084156ecc8697adeee685607610e55ca1e",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T19:22:53Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "fd06a767b1f9c53de662bc7945bb680c73c3eb26",
+              "at": "2026-12-24T19:22:53Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "fb9f02337be5562ac216a2869c6012b53b51306990c4b11e6564c9293d963d89"
@@ -107,7 +113,8 @@
         },
         {
           "ruleId": "spec-compliance/has-transcript-recomputes-pass",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "`has_transcript` works out pass or fail again (`runs > 0 and passed != runs`) instead of sharing the pass test in `build_table`, and it guards `failed_checks` with `or {}` although `parse_report` already requires a dict, so the two can drift apart."
           },
@@ -136,11 +143,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T19:11:58Z",
             "seen_commit": "a6cfab084156ecc8697adeee685607610e55ca1e",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T19:22:53Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "fd06a767b1f9c53de662bc7945bb680c73c3eb26",
+              "at": "2026-12-24T19:22:53Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "3114d06f0cec6d9a3eb16a442532abcd05b8d56150d94c173e0ce813c72eb334"
@@ -151,15 +163,15 @@
       "properties": {
         "spec_id": "RELEASE-EVAL-DEBUG",
         "last_review": {
-          "commit": "a6cfab084156ecc8697adeee685607610e55ca1e",
+          "commit": "fd06a767b1f9c53de662bc7945bb680c73c3eb26",
           "spec_sha256": "93be4130c67fec42ad1f7709a8024880b78b4917c28c7ae82133c472c7d97290",
           "ac_sha256": "25d559c6e0cc313ea7016efb5a7258d610e1d383c113fb8c6abdfb7eff9ee1fb",
-          "at": "2026-12-24T19:11:57Z",
+          "at": "2026-12-24T19:22:53Z",
           "lenses": {
-            "security": "a6cfab084156ecc8697adeee685607610e55ca1e",
-            "spec-compliance": "a6cfab084156ecc8697adeee685607610e55ca1e"
+            "security": "fd06a767b1f9c53de662bc7945bb680c73c3eb26",
+            "spec-compliance": "fd06a767b1f9c53de662bc7945bb680c73c3eb26"
           },
-          "base_from": "branch_base",
+          "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
             "2.1": "8f32d5853f7025f57d2a3dde18686e11bb4f0659",

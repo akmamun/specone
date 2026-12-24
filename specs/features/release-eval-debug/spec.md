@@ -1,14 +1,14 @@
 ---
 id: RELEASE-EVAL-DEBUG
 title: release-eval keeps failed transcripts, names failed checks and runs scenarios in parallel
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [scripts/release_eval.py, CONTRIBUTING.md]
 test: make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG
 tests: [plugin/cli/tests/]
 depends_on: [RELEASE-EVAL, QA-MASS]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 ---
 
 # release-eval keeps failed transcripts, names failed checks and runs scenarios in parallel
@@ -81,3 +81,4 @@ last_reviewed: 2026-12-24
 - 2026-12-24: Spec review applied: `runner_error` runs keep no transcript (AC01 message, Purpose, Constraint); wall-time target 15 minutes; Glossary lists all failed-check label forms.
 - 2026-12-24: Amended by EVAL-FLAKY: RELEASE-EVAL-DEBUG-AC01, RELEASE-EVAL-DEBUG-AC02: the printed wall time sums both runner calls, the transcript message also names `build/release-eval/rerun`, and a `flaky` row lists its first run's failed checks. Applies only through `specone amend` after the owner approves EVAL-FLAKY. AC text unchanged.
 - 2026-12-25: Ships in v0.33.0 with the batch (v0.33 scope); the Constraint "Maintenance on `main` ... no version bump" no longer holds. No AC changed.
+- 2026-12-25: Done (full lane); change note changes/2026-12-25-release-eval-debug.md.

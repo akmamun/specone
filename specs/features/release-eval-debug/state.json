@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "RELEASE-EVAL-DEBUG",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -56,6 +56,23 @@
       "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL-DEBUG\"\nOK: 1 modules, 37 tests, 5 workers (load 55.9 on 10 CPUs)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "fd06a767b1f9c53de662bc7945bb680c73c3eb26",
+      "dirty": false,
+      "duration_s": 345.115,
+      "started_at": "2026-12-24T19:13:20Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 217 modules, 5381 tests, 5 workers (load 53.4 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -121,16 +138,43 @@
       "note": "review fixes F2 F3",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T19:19:06Z",
+      "by": "specone",
+      "note": "review fix F2 F3, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-24T19:22:54Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "81846b2aa56478c35e750c953ddcb559a1e50c82",
   "last_sync": {
-    "commit": "a6cfab084156ecc8697adeee685607610e55ca1e",
+    "commit": "fd06a767b1f9c53de662bc7945bb680c73c3eb26",
     "ac_sha256": "25d559c6e0cc313ea7016efb5a7258d610e1d383c113fb8c6abdfb7eff9ee1fb",
-    "at": "2026-12-24T19:11:00Z"
+    "at": "2026-12-24T19:22:53Z"
   },
   "last_review": {
-    "commit": "a6cfab084156ecc8697adeee685607610e55ca1e",
-    "at": "2026-12-24T19:11:57Z"
+    "commit": "fd06a767b1f9c53de662bc7945bb680c73c3eb26",
+    "at": "2026-12-24T19:22:53Z"
+  },
+  "knowledge": {
+    "at": "2026-12-24T19:24:50Z",
+    "by": "specone",
+    "summary": "integrations.md: make release-eval runs the runner with --jobs 3 --keep-failed build/release-eval after removing the folder; the Evals table is read by header (scripts/release_eval.py:342)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 9
   }
 }
