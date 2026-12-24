@@ -19,11 +19,32 @@ uv puts tools in a folder that may not be on your `PATH` yet. Run
 ## The Claude Code commands are missing or old after an update
 
 Claude Code loads a plugin when it starts, so restart Claude Code after any
-update. A tag install (such as `#dist-v0.32.0`) does not move on `claude plugin
-update`: reinstall with the new tag
-([install.md](install.md#claude-code-plugin)), then restart. The commands
+update. Update with `claude plugin marketplace update specone`, then
+`claude plugin update specone@specone`, then restart
+([install.md](install.md#upgrade)). A pinned install (`#dist-v...`) gets no
+updates; move it to `#dist` as install.md says. The commands
 are named `/specone:<name>` (with a colon); see "`/specone:fix`,
 `specone-fix` or `specone fix`?" below.
+
+## "source doesn't match its extraKnownMarketplaces entry"
+
+Claude Code refuses an install when the `specone` marketplace is already
+known from another source, such as a `#dist-v...` tag or a
+`https://github.com/...` address. Install from the source it already has,
+or remove the marketplace first with
+`claude plugin marketplace remove specone`, then run the install line
+again ([install.md](install.md#quick-install)).
+
+## A project install stays on an older release
+
+A project install (`--scope project`) is updated only from inside that
+project: run `claude plugin marketplace update specone`, then
+`claude plugin update specone@specone --scope project` there, then restart.
+If the project's `.claude/settings.json` names a `#dist-v...` source, it
+gets no updates. In that project, run
+`claude plugin marketplace remove specone`, then
+`claude plugin install specone --marketplace visieai/specone#dist --scope project`,
+and commit `.claude/settings.json`.
 
 ## `specone next` says "specone was upgraded"
 
@@ -161,8 +182,8 @@ stored and committed as typed; only secret values are masked.
 ### Remove specone from a project
 
 First uninstall the plugin or the CLI
-([install.md](install.md#claude-code-plugin), uninstall lines under
-"Claude Code plugin" and "One person: uv or pipx"). Then, in the project:
+([install.md](install.md#remove); for a project install, run the plugin
+uninstall with `--scope project` inside the project). Then, in the project:
 
 - delete `.specone/` (config, knowledge, launcher, local state and reports);
 - delete the skill folders `.claude/skills/specone-*/` and
@@ -210,8 +231,8 @@ handoff notes in `.specone/state/` are local and do not travel.
 A release tag moved to a new commit is not picked up by an update.
 Uninstall and install the plugin again, and for the CLI run
 `uv tool uninstall specone`, then the `uv tool install` line again (steps:
-[install.md](install.md#claude-code-plugin) and
-[install.md](install.md#one-person-uv-or-pipx)). Then restart Claude Code.
+[install.md](install.md#remove) and
+[install.md](install.md#claude-code-plugin)). Then restart Claude Code.
 
 ## `specone audit` lists every package as `private registry` or warns `registry_unrecorded`
 

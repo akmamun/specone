@@ -184,6 +184,11 @@ The full index of docs is [docs/README.md](docs/README.md).
   premium requests), so only the owner starts
   it, after signing in to the tools; then commit the updated
   `docs/install.md`. It is not a release gate: a FAIL is information.
+- Before each release, the owner also runs `make install-check`
+  (INSTALL-DIST, free, needs `claude` and the network): every documented
+  install, upgrade, team, source-switch and remove path, each with an
+  empty `HOME` in a temporary folder, one row per path. It exits 1 when a
+  path fails; fix the docs or the install before the tag.
 - Once per release, after the release commit, the owner runs `make
   security-bench` (SECURITY-BENCH): it runs `/specone:security` once on the
   seeded benchmark app, scores the report and writes recall and precision
@@ -222,8 +227,9 @@ The full index of docs is [docs/README.md](docs/README.md).
 - `make release` moves the `## [Unreleased]` section of `CHANGELOG.md` to
   `## [X.Y.Z] - YYYY-MM-DD` in the release commit; the release workflow
   uses that section as the release notes.
-- Docs and examples name a release tag (`@v0.32.0`; plugin installs
-  `#dist-v0.32.0`) or the release-only `dist` branch, never `main`.
+- Docs and examples name a release tag (`@v0.32.0`) or the release-only
+  `dist` branch, never `main`. Plugin installs use `#dist`; only the pin
+  note of `docs/install.md` ("Pin a version") shows `#dist-v0.32.0`.
 - `make release` updates the latest stable release named in
   `README.md` (Status and Versions) and the release tags in `README.md`,
   `docs/install.md` and the other docs and examples.
@@ -244,8 +250,9 @@ The full index of docs is [docs/README.md](docs/README.md).
 - A `v*` tag runs `.github/workflows/release.yml`: checks, the `dist`
   branch and a GitHub Release with that version's CHANGELOG section. It
   also tags the `dist` commit `dist-vX.Y.Z` (`scripts/slim_tag.sh`) and
-  pushes `dist` and that tag in one atomic push; plugin installs in the
-  docs pin `#dist-vX.Y.Z`, so a pinned install holds no tests or docs. A
+  pushes `dist` and that tag in one atomic push. The docs install the
+  plugin from `#dist`, and the pin note shows `dist-vX.Y.Z`; either way the
+  install holds no tests or docs. A
   re-run of the same build pushes nothing; a `dist-vX.Y.Z` of another
   build fails the release.
 - `main` merges only through the merge queue: enqueue a green pull

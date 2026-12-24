@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "task/child-env-keeps-home-pointing-vars"
+            },
+            {
+              "id": "task/path-init-duplicates-step"
+            },
+            {
+              "id": "task/redundant-claude-config-dir-check"
+            },
+            {
+              "id": "task/unreleased-tag-paths-fail-before-tag"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/child-env-keeps-home-pointing-vars",
+          "level": "warning",
+          "message": {
+            "text": "Box.env drops only CLAUDE_* and XDG_* and check() never verifies the temporary root is outside the real HOME, so an inherited PIP_CACHE_DIR, GIT_CONFIG_GLOBAL, PYTHONUSERBASE or GIT_DIR, or a TMPDIR under HOME, can still make a child read or write inside the real HOME."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/install_check.py"
+                },
+                "region": {
+                  "startLine": 142
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "child-env-keeps-home-pointing-vars",
+            "file": "scripts/install_check.py",
+            "line": 142,
+            "ac": "INSTALL-DIST-AC06",
+            "summary": "Box.env drops only CLAUDE_* and XDG_* and check() never verifies the temporary root is outside the real HOME, so an inherited PIP_CACHE_DIR, GIT_CONFIG_GLOBAL, PYTHONUSERBASE or GIT_DIR, or a TMPDIR under HOME, can still make a child read or write inside the real HOME.",
+            "evidence": "install_check.py:142-147 keeps every other os.environ key; :262 TemporaryDirectory with inherited TMPDIR.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T19:11:09Z",
+            "seen_commit": "5634dd9473082793f0368e66667ab86eb9fdd9e3",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "304d49377b1000dbd69ef151499c366268863a54768842800add690c4c69fc16"
+            }
+          }
+        },
+        {
+          "ruleId": "task/unreleased-tag-paths-fail-before-tag",
+          "level": "warning",
+          "message": {
+            "text": "path_cli (@v<version>) and path_switch (#dist-v<version>) use this checkout's __version__, so after the release commit and before the tag both rows FAIL because the tag does not exist yet."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/install_check.py"
+                },
+                "region": {
+                  "startLine": 193
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "unreleased-tag-paths-fail-before-tag",
+            "file": "scripts/install_check.py",
+            "line": 193,
+            "ac": "INSTALL-DIST-AC06",
+            "summary": "path_cli (@v<version>) and path_switch (#dist-v<version>) use this checkout's __version__, so after the release commit and before the tag both rows FAIL because the tag does not exist yet.",
+            "evidence": "install_check.py:193 and :212 use version(); CONTRIBUTING places the run among after-release-commit steps.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T19:11:09Z",
+            "seen_commit": "5634dd9473082793f0368e66667ab86eb9fdd9e3",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "304d49377b1000dbd69ef151499c366268863a54768842800add690c4c69fc16"
+            }
+          }
+        },
+        {
+          "ruleId": "task/path-init-duplicates-step",
+          "level": "warning",
+          "message": {
+            "text": "path_init repeats Box.step's run, check and raise logic inline because step() cannot take an extra env; reuse Box.step with an optional env."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/install_check.py"
+                },
+                "region": {
+                  "startLine": 204
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "path-init-duplicates-step",
+            "file": "scripts/install_check.py",
+            "line": 204,
+            "ac": "INSTALL-DIST-AC06",
+            "summary": "path_init repeats Box.step's run, check and raise logic inline because step() cannot take an extra env; reuse Box.step with an optional env.",
+            "evidence": "install_check.py:204-206 duplicates Box.step at :151-156.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T19:11:09Z",
+            "seen_commit": "5634dd9473082793f0368e66667ab86eb9fdd9e3",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "304d49377b1000dbd69ef151499c366268863a54768842800add690c4c69fc16"
+            }
+          }
+        },
+        {
+          "ruleId": "task/redundant-claude-config-dir-check",
+          "level": "note",
+          "message": {
+            "text": "`and key != \"CLAUDE_CONFIG_DIR\"` is redundant with the CLAUDE_ prefix test."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/install_check.py"
+                },
+                "region": {
+                  "startLine": 145
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "redundant-claude-config-dir-check",
+            "file": "scripts/install_check.py",
+            "line": 145,
+            "ac": null,
+            "summary": "`and key != \"CLAUDE_CONFIG_DIR\"` is redundant with the CLAUDE_ prefix test.",
+            "evidence": "install_check.py:145",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T19:11:09Z",
+            "seen_commit": "5634dd9473082793f0368e66667ab86eb9fdd9e3",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "304d49377b1000dbd69ef151499c366268863a54768842800add690c4c69fc16"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "INSTALL-DIST",
+        "last_review": {
+          "task_reviews": {
+            "2.1": "6a348070367e6b131d23965386e7efb9e051a525",
+            "2.3": "5634dd9473082793f0368e66667ab86eb9fdd9e3"
+          },
+          "task_rounds": {
+            "2.1": [
+              {
+                "commit": "6a348070367e6b131d23965386e7efb9e051a525",
+                "at": "2026-12-24T19:08:57Z"
+              }
+            ],
+            "2.3": [
+              {
+                "commit": "5634dd9473082793f0368e66667ab86eb9fdd9e3",
+                "at": "2026-12-24T19:11:09Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

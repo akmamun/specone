@@ -11,7 +11,7 @@ itself off.
 **Claude Code** (2.1.275 or later), in Claude Code:
 
 ```text
-/plugin install specone --marketplace visieai/specone#dist-v0.32.0
+/plugin install specone --marketplace visieai/specone#dist
 ```
 
 **Any other AI tool, or a terminal:** install the CLI with uv (or pipx):
@@ -37,21 +37,14 @@ Then start with `/specone:spec <idea>`; the first run sets the project up.
 
 ## Claude Code plugin
 
-- Older Claude Code: `/plugin marketplace add visieai/specone#dist-v0.32.0`,
-  then `/plugin install specone@specone`. From a shell (2.1.292 or later):
-  `claude plugin install specone --marketplace visieai/specone#dist-v0.32.0`.
+- Older Claude Code: `/plugin marketplace add visieai/specone#dist`, then
+  `/plugin install specone@specone`. From a shell (2.1.292 or later):
+  `claude plugin install specone --marketplace visieai/specone#dist`.
 - `/specone:init` is only for setting up again or changing settings.
-- **Upgrade:** `claude plugin marketplace remove specone`, then the install
-  line with the new tag. Restart Claude Code, then update with
-  `/specone:init`, or `specone init` in a terminal, once in each project.
-- **Always the newest release:** `/plugin marketplace add visieai/specone#dist`,
-  then `/plugin install specone@specone`; the `dist` branch moves only when a
-  release is published. Turn on auto-update in `/plugin`, **Marketplaces**,
-  `specone` (Claude Code keeps it off for non-official marketplaces), or run
-  `claude plugin update specone@specone`. A tag such as `#dist-v0.32.0`
-  stays on that release, even after `claude plugin update`.
-- **Uninstall:** `claude plugin marketplace remove specone` (it also removes
-  the plugin).
+- The `dist` branch moves only when a release is published, never with
+  unreleased work. Turn on auto-update in `/plugin`, **Marketplaces**,
+  `specone` (Claude Code keeps it off for non-official marketplaces), or
+  follow [Upgrade](#upgrade). To uninstall: [Remove](#remove).
 - The plugin brings its own CLI (`${CLAUDE_PLUGIN_ROOT}/cli/bin/specone`,
   run with the newest `python3.11` or later on PATH, then `python` or
   `py -3` when it is 3.11 or newer, else a `specone` on PATH; stock macOS
@@ -62,18 +55,61 @@ Then start with `/specone:spec <idea>`; the first run sets the project up.
   `/config`), so the `Next:` step can show as grey text
   ([guide](guide.md)).
 
+### Share the plugin with a team
+
+`--scope project` records only `enabledPlugins` in the repository's
+`.claude/settings.json`; the marketplace goes to the installer's user
+settings. So each teammate also runs the same install line, inside the
+repository:
+
+```sh
+claude plugin install specone --marketplace visieai/specone#dist --scope project
+```
+
+In Claude Code, use the same line as `/plugin install`.
+
+So that Claude Code offers the plugin when a teammate trusts the folder,
+commit this block in `.claude/settings.json`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "specone": {
+      "source": {"source": "github", "repo": "visieai/specone", "ref": "dist"}
+    }
+  },
+  "enabledPlugins": {"specone@specone": true}
+}
+```
+
+These two commands, run inside the repository, write it for you:
+
+```sh
+claude plugin marketplace add visieai/specone#dist --scope project
+claude plugin install specone@specone --scope project
+```
+
+### Pin a version
+
+To stay on one release, install from its tag:
+
+```text
+/plugin install specone --marketplace visieai/specone#dist-v0.32.0
+```
+
+A pinned install gets no updates, even after `claude plugin update`.
+Claude Code knows a marketplace by one source, so remove it first
+(`claude plugin marketplace remove specone`) before you add it from another
+source, such as `#dist` again.
+
 ## One person: uv or pipx
 
 - Instead of uv: `pipx install "git+https://github.com/visieai/specone.git@v0.32.0#subdirectory=plugin/cli"`.
 - `@v0.32.0` pins the version: you stay on it until you upgrade.
-- **Upgrade:** run the install line again with the new tag and `--force`,
-  then `specone init` once in each project (`specone next` tells you when;
-  an edited skill: `specone init --replace-skills`,
-  [troubleshooting](troubleshooting.md)).
 - **Always the newest release:** install `@dist` instead of a tag; then
   `uv tool upgrade specone` (or `pipx upgrade specone`) brings the newest
   release, never unreleased work.
-- **Uninstall:** `uv tool uninstall specone` (or `pipx uninstall specone`).
+- Upgrade and uninstall: [Upgrade](#upgrade), [Remove](#remove).
 - **New releases:** `specone next` (and `/specone:status`)
   names a newer release and its update command. Turn it off with
   `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false` (off in CI).
@@ -103,6 +139,36 @@ git commit -m "chore: add specone"
 - **specone in a local folder:** git blocks the `file` transport, so use
   `git -c protocol.file.allow=always submodule add -b dist /path/to/specone tools/specone`.
   Teammates need the same path and `-c` option when they clone.
+
+## Upgrade
+
+- **Claude Code plugin:** `claude plugin marketplace update specone`, then
+  `claude plugin update specone@specone`. Restart Claude Code, then update
+  with `/specone:init`, or `specone init` in a terminal, once in each
+  project (`specone next` tells you when). For a project install, run the
+  update with `--scope project` inside that project:
+  `claude plugin update specone@specone --scope project`.
+- **A pinned install (`#dist-v...`)** moves to `#dist` once:
+  `claude plugin marketplace remove specone`, then the install line,
+  `/plugin install specone --marketplace visieai/specone#dist`.
+- **uv or pipx:** run the `uv tool install` (or `pipx install`) line again
+  with the new tag and `--force`; with `@dist`, run `uv tool upgrade specone`
+  (or `pipx upgrade specone`). Then `specone init` once in each project.
+- **Submodule:** `git submodule update --remote tools/specone`, then commit
+  and run `.specone/bin/specone init` once
+  ([Team: git submodule](#team-git-submodule)).
+- An edited skill copy: `specone init --replace-skills` backs it up and
+  places the new one ([troubleshooting](troubleshooting.md)).
+
+## Remove
+
+- **Claude Code plugin:** `claude plugin uninstall specone@specone`, then
+  `claude plugin marketplace remove specone`. For a project install, run
+  the uninstall inside that project with `--scope project`:
+  `claude plugin uninstall specone@specone --scope project`.
+- **CLI:** `uv tool uninstall specone` (or `pipx uninstall specone`).
+- To take specone's files out of a project too:
+  [troubleshooting](troubleshooting.md#remove-specone-from-a-project).
 
 ## Windows
 

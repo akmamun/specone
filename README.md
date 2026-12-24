@@ -46,7 +46,7 @@ Install the plugin once (Claude Code 2.1.275 or later), from specone's own
 GitHub marketplace:
 
 ```text
-/plugin install specone --marketplace visieai/specone#dist-v0.32.0
+/plugin install specone --marketplace visieai/specone#dist
 ```
 
 Then, in your project:
@@ -112,13 +112,13 @@ words.
 
 - **A team?** A git submodule pins one specone version for everyone:
   [docs/install.md](docs/install.md#team-git-submodule).
-- **Always the newest release:** use `#dist` (or `@dist`) instead of the
-  tag, and turn on plugin auto-update.
+- **Stay on one release?** Pin a tag
+  ([docs/install.md](docs/install.md#pin-a-version)).
 - **No AI tool?** Run `specone init` once in the project; then
   `specone new <ID> --title "<title>"` writes the spec template and
   `specone validate <ID>` checks it.
-- **Upgrading?** Install the new tag
-  ([how](docs/install.md#claude-code-plugin)), restart Claude Code, then
+- **Upgrading?** Update the plugin
+  ([how](docs/install.md#upgrade)), restart Claude Code, then
   update with `/specone:init`, or `specone init` in a terminal, once in each
   project; `specone next` tells you when. If you edited a skill copy,
   `specone init --replace-skills` backs it up and places the new one.
