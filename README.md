@@ -429,7 +429,8 @@ Its project layout follows theirs: specs live in `specs/features/<id-lower>/`
 (each spec's `state.json` sits next to its `spec.md`), and project
 settings and knowledge live in `.specone/`. Its spec format is open and
 versioned, but specone-defined, not an industry standard:
-[docs/spec-format.md](docs/spec-format.md).
+[docs/spec-format.md](docs/spec-format.md). A detailed comparison:
+[docs/comparison.md](docs/comparison.md).
 
 ## In a team
 
