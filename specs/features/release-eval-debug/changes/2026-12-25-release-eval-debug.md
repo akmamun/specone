@@ -4,7 +4,7 @@
 - Date: 2026-12-25
 - Spec: `specs/features/release-eval-debug/spec.md`
 - Commit range: 81846b2a..HEAD
-- Review: 3 findings; by severity: blocker 0, major 1, minor 1, nit 1; by lens: security 1, spec-compliance 2; open 1, fixed 2, waived 0.
+- Review: 4 findings; by severity: blocker 0, major 1, minor 1, nit 2; by lens: security 1, spec-compliance 3; open 1, fixed 3, waived 0.
 
 ## What changed
 
@@ -23,6 +23,7 @@
 ## Decisions made during the work
 
 - RELEASE-EVAL-AC01 and AC02 change as this spec's Constraints say. Their `specone amend` waits for EVAL-FLAKY, which changes the same ACs again in this batch, so RELEASE-EVAL is amended once, with both changes (`specone amend` refuses a spec that is already in `spec_review`).
+- Verify found a mypy `no-any-return` in the `passed(row)` helper added by review fix F3; fixed with typed locals (no behavior change).
 - No waivers and no forced moves.
 
 ## Follow-ups

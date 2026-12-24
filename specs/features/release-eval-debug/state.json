@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "RELEASE-EVAL-DEBUG",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -141,6 +141,40 @@
       "move_index": 9,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "a0e4d4723210cd6eb85dc0deccbe27cb5cbc3f32",
+      "dirty": false,
+      "duration_s": 520.629,
+      "started_at": "2026-12-24T20:04:22Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_trace (exit 1) ====\n.......................................F..........................\n======================================================================\nFAIL: test_CLI_TRACE_AC02_long_line_linear_time (tests.test_trace.TraceRobustnessTest.test_CLI_TRACE_AC02_long_line_linear_time)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 794, in test_CLI_TRACE_AC02_long_line_linear_time\n    self.assertEqual(timing.quadratic_shapes(attempts), [], f\"ratios per attempt: {attempts}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [0] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n0\n\n- [0]\n?  -\n\n+ [] : ratios per attempt: [[10.378529284613467, 3.8967657724938256], [12.39965270313838, 1.7383212849949905]]\n\n----------------------------------------------------------------------\nRan 66 tests in 18.517s\n\nFAILED (failures=1)\nFAILED: 1 of 217 modules failed (217 modules, 5381 tests, 5 workers (load 255.7 on 10 CPUs))\nmake: *** [test] Error 1\n",
+      "move_index": 10,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a0e4d4723210cd6eb85dc0deccbe27cb5cbc3f32",
+      "dirty": false,
+      "duration_s": 463.947,
+      "started_at": "2026-12-24T20:13:31Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 217 modules, 5381 tests, 5 workers (load 347.8 on 10 CPUs)\n",
+      "move_index": 10,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -234,17 +268,36 @@
       "note": "verify fix: mypy no-any-return in passed(row)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T20:21:28Z",
+      "by": "specone",
+      "note": "verify fix typecheck, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-24T20:21:30Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "81846b2aa56478c35e750c953ddcb559a1e50c82",
   "last_sync": {
-    "commit": "fd06a767b1f9c53de662bc7945bb680c73c3eb26",
+    "commit": "a0e4d4723210cd6eb85dc0deccbe27cb5cbc3f32",
     "ac_sha256": "25d559c6e0cc313ea7016efb5a7258d610e1d383c113fb8c6abdfb7eff9ee1fb",
-    "at": "2026-12-24T19:22:53Z"
+    "at": "2026-12-24T20:14:47Z"
   },
   "last_review": {
-    "commit": "e0964cfc3f17366e3d48a6da5551a469fe6261c4",
-    "at": "2026-12-24T19:53:20Z"
+    "commit": "a0e4d4723210cd6eb85dc0deccbe27cb5cbc3f32",
+    "at": "2026-12-24T20:13:17Z"
   },
   "knowledge": {
     "at": "2026-12-24T19:24:50Z",

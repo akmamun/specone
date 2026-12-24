@@ -28,7 +28,7 @@
           "ruleId": "security/table-label-newline-not-escaped",
           "level": "note",
           "message": {
-            "text": "failed_cell escapes only the pipe; a newline in a label would end the Markdown row early and could corrupt the Evals table that release-check parses."
+            "text": "failed_cell escapes only the pipe; a newline in a label would end the Markdown row early and could break or inject rows into the release Evals table."
           },
           "locations": [
             {
@@ -50,19 +50,19 @@
             "file": "scripts/release_eval.py",
             "line": 258,
             "ac": null,
-            "summary": "failed_cell escapes only the pipe; a newline in a label would end the Markdown row early and could corrupt the Evals table that release-check parses.",
+            "summary": "failed_cell escapes only the pipe; a newline in a label would end the Markdown row early and could break or inject rows into the release Evals table.",
             "evidence": "return \", \".join(name.replace(\"|\", \"\\\\|\") for name in sorted(labels)) or \"-\"",
             "verified": false,
             "cwe": "CWE-116",
-            "fix": "Also replace \\r and \\n before escaping the pipe, or refuse such a label.",
+            "fix": "Also replace CR/LF in each label before joining, or reject labels that contain control characters.",
             "status": "open",
             "first_seen": "2026-12-24T19:11:11Z",
-            "seen_commit": "e0964cfc3f17366e3d48a6da5551a469fe6261c4",
+            "seen_commit": "a0e4d4723210cd6eb85dc0deccbe27cb5cbc3f32",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "e1c9e7000e95903e6e0e61cb77371eecece522c81310d126a7c31fd233a3432a"
+              "file_sha256": "d09fe03fb144a10bf25f00f1ffef49d8f91062c75d90d4963b90dff57d74b7a0"
             }
           }
         },
@@ -164,7 +164,8 @@
         },
         {
           "ruleId": "spec-compliance/pr-md-folder-emptied-wording",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "pr.md says build/release-eval is 'emptied at the start of each run', but the code and AC01 remove it after the dist build, just before the runner starts, as the change note says."
           },
@@ -193,11 +194,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T19:53:20Z",
             "seen_commit": "e0964cfc3f17366e3d48a6da5551a469fe6261c4",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T20:13:16Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a0e4d4723210cd6eb85dc0deccbe27cb5cbc3f32",
+              "at": "2026-12-24T20:13:16Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f6cfd5cee4c74484361c3b07f8c130b8229e041426347d7b557169197ac677ee"
@@ -208,13 +214,13 @@
       "properties": {
         "spec_id": "RELEASE-EVAL-DEBUG",
         "last_review": {
-          "commit": "e0964cfc3f17366e3d48a6da5551a469fe6261c4",
+          "commit": "a0e4d4723210cd6eb85dc0deccbe27cb5cbc3f32",
           "spec_sha256": "490d56d0ae6600700afe2b74939d599b2d8e20a5dbd7436ccae4792e1200066b",
           "ac_sha256": "25d559c6e0cc313ea7016efb5a7258d610e1d383c113fb8c6abdfb7eff9ee1fb",
-          "at": "2026-12-24T19:53:20Z",
+          "at": "2026-12-24T20:13:17Z",
           "lenses": {
-            "security": "e0964cfc3f17366e3d48a6da5551a469fe6261c4",
-            "spec-compliance": "e0964cfc3f17366e3d48a6da5551a469fe6261c4"
+            "security": "a0e4d4723210cd6eb85dc0deccbe27cb5cbc3f32",
+            "spec-compliance": "a0e4d4723210cd6eb85dc0deccbe27cb5cbc3f32"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
