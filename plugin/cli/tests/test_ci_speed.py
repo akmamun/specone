@@ -30,6 +30,7 @@ REPO = Path(__file__).resolve().parents[3]
 CONTRIBUTING = REPO / "CONTRIBUTING.md"
 TESTS = Path(__file__).resolve().parent
 STEP_IF = "github.event_name != 'pull_request'"
+EVENTS = ("pull_request", "merge_group", "push", "workflow_dispatch", "")
 OS_ENTRIES = [
     {"os": "macos-latest"},
     {"os": "windows-latest", "shard": "1"},
@@ -119,10 +120,11 @@ class FastPullRequestTest(unittest.TestCase):
         for entry in OS_ENTRIES:
             with self.subTest(entry=entry):
                 runs_on = field(os_block, "runs-on")
-                self.assertEqual(render(runs_on, context("pull_request", entry)), "ubuntu-latest")
-                # CI-QUEUE-LINUX-AC02: the macOS entry runs on Linux in the merge queue.
-                queue = "ubuntu-latest" if entry["os"] == "macos-latest" else entry["os"]
-                self.assertEqual(render(runs_on, context("merge_group", entry)), queue)
+                # CI-QUEUE-LINUX-AC02 and CI-WINDOWS-PR-AC01: the macOS entry runs
+                # on Linux on a pull request and in the merge queue; Windows on Windows.
+                fast = "ubuntu-latest" if entry["os"] == "macos-latest" else entry["os"]
+                for event in ("pull_request", "merge_group"):
+                    self.assertEqual(render(runs_on, context(event, entry)), fast, event)
                 for event in ("push", "workflow_dispatch"):
                     self.assertEqual(render(runs_on, context(event, entry)), entry["os"])
         for event in ("pull_request", "merge_group"):
@@ -133,8 +135,9 @@ class FastPullRequestTest(unittest.TestCase):
                 self.assertFalse(any(k.startswith(("needs:", "if:")) for k in keys), keys)
 
     def test_CI_SPEED_AC01_steps_after_checkout_skip_only_on_pull_request(self) -> None:
-        # mass keeps STEP_IF; os-tests has OS_STEP_IF, which also skips the macOS
-        # entry in the merge queue (CI-QUEUE-LINUX-AC02).
+        # mass keeps STEP_IF; os-tests has OS_STEP_IF, which skips only the macOS
+        # entry, on a pull request and in the merge queue (CI-QUEUE-LINUX-AC02,
+        # CI-WINDOWS-PR-AC01).
         for job in ("os-tests", "mass"):
             items = steps(job_block(self.text, job))
             self.assertTrue(items and items[0][0].startswith("uses: actions/checkout@"), job)
@@ -146,13 +149,14 @@ class FastPullRequestTest(unittest.TestCase):
                     want = OS_STEP_IF if job == "os-tests" else STEP_IF
                     self.assertEqual(" ".join((cond or "").split()), want)
                     for entry in OS_ENTRIES:
-                        self.assertFalse(evaluate(cond or "", context("pull_request", entry)))
-                        for event in ("merge_group", "push", "workflow_dispatch", ""):
-                            run = not (
-                                job == "os-tests"
-                                and event == "merge_group"
-                                and entry["os"] == "macos-latest"
-                            )
+                        for event in EVENTS:
+                            if job == "mass":
+                                run = event != "pull_request"
+                            else:
+                                run = not (
+                                    event in ("pull_request", "merge_group")
+                                    and entry["os"] == "macos-latest"
+                                )
                             got = bool(evaluate(cond or "", context(event, entry)))
                             self.assertEqual(got, run, (event, entry))
 

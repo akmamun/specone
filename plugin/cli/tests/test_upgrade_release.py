@@ -417,7 +417,7 @@ class FailClosedTest(unittest.TestCase):
     def test_UPGRADE_TEST_AC04_os_tests_run_upgrade_tests_only_off_pull_requests(self) -> None:
         # UPGRADE-TEST-AC04 (CI-SPEED, CI-QUEUE-LINUX-AC02): check runs them on a
         # pull request; os-tests fetch the tag and run the suite with the
-        # shared step condition (macOS on a push to main, Windows in the queue).
+        # shared step condition (macOS on a push to main, Windows on every event).
         from tests.test_ci_hygiene import OS_STEP_IF
 
         self.assertRegex(self.text, r"(?m)^  merge_group:")

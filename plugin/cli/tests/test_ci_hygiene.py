@@ -25,11 +25,12 @@ EXAMPLES = REPO / "review" / "examples"
 # CLI-HARDENING-AC09 (amended by CI-SPEED-AC01): only a pull request skips the steps.
 # Still the condition of every mass step after checkout.
 STEP_IF = "github.event_name != 'pull_request'"
-# CI-QUEUE-LINUX-AC02: every os-tests step after checkout also skips the macOS
-# entry in the merge queue (it runs on Linux there).
+# CI-QUEUE-LINUX-AC02, amended by CI-WINDOWS-PR-AC01: every os-tests step after
+# checkout skips only the macOS entry on a pull request and in the merge queue
+# (it runs on Linux there); the Windows entries run every step.
 OS_STEP_IF = (
-    "github.event_name != 'pull_request' && (github.event_name != 'merge_group'"
-    " || matrix.os != 'macos-latest')"
+    "matrix.os != 'macos-latest' || (github.event_name != 'pull_request'"
+    " && github.event_name != 'merge_group')"
 )
 
 

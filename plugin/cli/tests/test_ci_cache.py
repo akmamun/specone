@@ -121,12 +121,14 @@ def field(lines: list[str], key: str) -> str | None:
     return None
 
 
-# A runner chosen by event (CI-SPEED-AC01, CI-QUEUE-LINUX-AC02): on a pull
-# request, and for the macOS entry in the merge queue, the entry runs on this
-# other runner with its steps skipped, so it restores no cache; only the
-# matrix OS caches. The event check is one comparison or one parenthesized group.
+# A runner chosen by event (CI-SPEED-AC01, CI-QUEUE-LINUX-AC02,
+# CI-WINDOWS-PR-AC01): for the macOS entry on a pull request and in the merge
+# queue, the entry runs on this other runner with its steps skipped, so it
+# restores no cache; only the matrix OS caches. The event check is one
+# comparison or one parenthesized group, optionally after one matrix.os test.
 EVENT_RUNNER = re.compile(
-    r"\$\{\{\s*(?:github\.event_name == 'pull_request'|\(.*github\.event_name.*\))"
+    r"\$\{\{\s*(?:matrix\.os == '[\w.-]+'\s*&&\s*)?"
+    r"(?:github\.event_name == 'pull_request'|\(.*github\.event_name.*\))"
     r"\s*&&\s*'[\w.-]+'\s*\|\|\s*matrix\.os\s*\}\}"
 )
 

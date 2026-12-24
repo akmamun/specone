@@ -104,19 +104,23 @@ def ctx(os_name: str, event: str) -> dict[str, str]:
 
 # (case, matrix os, event, runner, steps run): CI-SPEED-AC01 amends AC01, so
 # the runner follows the event; CI-QUEUE-LINUX-AC02 moves the macOS entry to
-# Linux, steps skipped, in the merge queue too.
+# Linux, steps skipped, in the merge queue too; CI-WINDOWS-PR-AC01 runs the
+# Windows entries on Windows on a pull request.
 CASES = [
     ("macOS pull request", "macos-latest", "pull_request", "ubuntu-latest", False),
     ("macOS merge queue", "macos-latest", "merge_group", "ubuntu-latest", False),
     ("macOS other event", "macos-latest", "push", "macos-latest", True),
-    ("Windows pull request", "windows-latest", "pull_request", "ubuntu-latest", False),
+    ("Windows pull request", "windows-latest", "pull_request", "windows-latest", True),
     ("Windows merge queue", "windows-latest", "merge_group", "windows-latest", True),
     ("Windows other event", "windows-latest", "push", "windows-latest", True),
 ]
 
 
 class DocsFastAC01Test(TestCase):
-    """CI-DOCS-FAST-AC01 (amended by CI-SPEED-AC01, CI-QUEUE-LINUX-AC02): runner per event."""
+    """CI-DOCS-FAST-AC01 (amended by CI-SPEED-AC01, CI-QUEUE-LINUX-AC02, CI-WINDOWS-PR-AC01).
+
+    The runner per event.
+    """
 
     def setUp(self) -> None:
         self.block = os_tests()

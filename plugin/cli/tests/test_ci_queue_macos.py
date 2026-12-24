@@ -13,12 +13,12 @@ from tests.test_ci_cache import matrix_entries
 from tests.test_ci_fast import ci_text
 from tests.test_ci_tool_check import job_block
 
-# CI-SPEED-AC01, amended by CI-QUEUE-LINUX-AC02: every pull request, and the
-# macOS entry in the merge queue, run os-tests on Linux with their steps
-# skipped; any other case runs on the matrix OS.
+# CI-SPEED-AC01, amended by CI-QUEUE-LINUX-AC02 and CI-WINDOWS-PR-AC01: the
+# macOS entry runs os-tests on Linux with its steps skipped on a pull request
+# and in the merge queue; any other case (Windows always) runs on the matrix OS.
 RUNS_ON = (
-    "${{ (github.event_name == 'pull_request' || (github.event_name == 'merge_group'"
-    " && matrix.os == 'macos-latest')) && 'ubuntu-latest' || matrix.os }}"
+    "${{ matrix.os == 'macos-latest' && (github.event_name == 'pull_request'"
+    " || github.event_name == 'merge_group') && 'ubuntu-latest' || matrix.os }}"
 )
 
 
@@ -36,10 +36,10 @@ def runs_on(block: list[str]) -> str:
 
 
 class QueueMacosAC01Test(TestCase):
-    """CI-QUEUE-MACOS-AC01 (amended by CI-QUEUE-LINUX-AC02): the runner per event.
+    """CI-QUEUE-MACOS-AC01 (amended by CI-QUEUE-LINUX-AC02, CI-WINDOWS-PR-AC01): runner per event.
 
-    A pull request and the merge queue's macOS entry run on Linux; a push to
-    main and a manual run run macOS on macOS.
+    The macOS entry runs on Linux on a pull request and in the merge queue; a
+    push to main and a manual run run macOS on macOS.
     """
 
     def test_CI_QUEUE_MACOS_AC01_matrix_has_the_three_entries(self) -> None:
