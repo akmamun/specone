@@ -96,9 +96,11 @@ docs workflow's deploy job reports the URL `https://visieai.github.io/specone/`;
 - **Given** `mkdocs.yml`
 - **When** a test reads its `nav:`
 - **Then** the menu is, in this order: Home (`index.md`), Install
-  (`install.md`), Guide (`guide.md`, `USE_CASES.md`, `spec-format.md`),
-  Reference (`cli-json.md`, `contract.md`), Security (`security.md`),
-  Troubleshooting (`troubleshooting.md`) and Changelog (the absolute URL
+  (`install.md`), Get started (`quickstart.md`, `concepts.md`,
+  `USE_CASES.md`), Guide (`guide.md`, `spec-format.md`), Reference
+  (`commands.md`, `cli-json.md`, `contract.md`), Security (`security.md`),
+  Troubleshooting (`troubleshooting.md`), FAQ (`faq.md`), Comparison
+  (`comparison.md`) and Changelog (the absolute URL
   `https://github.com/visieai/specone/blob/main/CHANGELOG.md`)
 - **And** every relative `nav` path names a file that exists under `docs/`
 - **And** `exclude_docs:` names, each anchored with a leading `/` so only the
