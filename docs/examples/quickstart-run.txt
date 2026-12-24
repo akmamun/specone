@@ -3,7 +3,9 @@
 # unittest test, using the CLI from a specone checkout on PATH.
 # Between `specone new` and `specone validate` the spec was filled in (one
 # AC, GREET-AC01) and the test was renamed to name that AC, as the spec
-# and build steps do. Nobody ran `specone approve`; only a person does.
+# and build steps do. `specone state set GREET spec_review` was run by
+# hand; in a real session the spec review step makes that move.
+# Nobody ran `specone approve`; only a person does.
 # The only edit: a plain find-and-replace of the checkout path with
 # ~/specone. Every other line is the real terminal output.
 

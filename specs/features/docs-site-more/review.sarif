@@ -9,6 +9,12 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "spec-compliance/quickstart-step3-hand-state-set"
+            },
+            {
+              "id": "spec-compliance/quickstart-step4-shows-command"
+            },
+            {
               "id": "task/commands-validate-wording"
             },
             {
@@ -32,7 +38,8 @@
       "results": [
         {
           "ruleId": "task/faq-never-sends-code-overclaims",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The FAQ says specone 'never sends your code', but `specone pr` pushes the spec branch to GitHub after your yes."
           },
@@ -61,11 +68,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T20:05:28Z",
             "seen_commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T20:10:05Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
+              "at": "2026-12-24T20:10:05Z"
+            },
             "waiver": null,
             "task": "2.3",
             "baseline": {
@@ -75,7 +87,8 @@
         },
         {
           "ruleId": "task/faq-same-skills-misleads",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The FAQ says other AI tools get 'the same skills', but approve and waive are Claude Code only."
           },
@@ -104,11 +117,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T20:05:28Z",
             "seen_commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T20:10:05Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
+              "at": "2026-12-24T20:10:05Z"
+            },
             "waiver": null,
             "task": "2.3",
             "baseline": {
@@ -118,7 +136,8 @@
         },
         {
           "ruleId": "task/comparison-kiro-correctness-omitted",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The Kiro cell for test per criterion could mention its separate property-based Correctness feature, for fairness."
           },
@@ -147,11 +166,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T20:05:28Z",
             "seen_commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T20:10:05Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
+              "at": "2026-12-24T20:10:05Z"
+            },
             "waiver": null,
             "task": "2.3",
             "baseline": {
@@ -161,7 +185,8 @@
         },
         {
           "ruleId": "task/usecase8-more-link-label",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Use case 8 labels its More link 'states and next steps', but guide.md#what-you-do does not list states."
           },
@@ -190,11 +215,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T20:05:28Z",
             "seen_commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T20:10:05Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
+              "at": "2026-12-24T20:10:05Z"
+            },
             "waiver": null,
             "task": "2.3",
             "baseline": {
@@ -204,7 +234,8 @@
         },
         {
           "ruleId": "task/commands-validate-wording",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The validate line reads awkwardly."
           },
@@ -233,11 +264,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T20:05:28Z",
             "seen_commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T20:10:05Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
+              "at": "2026-12-24T20:10:05Z"
+            },
             "waiver": null,
             "task": "2.3",
             "baseline": {
@@ -247,7 +283,8 @@
         },
         {
           "ruleId": "task/quickstart-new-output-not-what-agent-runs",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Step 2 implies the user sees the human output of `specone new`; the skill runs it with --json. Say it is the same step run by hand."
           },
@@ -276,15 +313,104 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T20:06:08Z",
             "seen_commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T20:10:05Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.2",
+              "commit": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
+              "at": "2026-12-24T20:10:05Z"
+            },
             "waiver": null,
             "task": "2.2",
             "baseline": {
               "file_sha256": "1d1c08d4766fe9c19c1680a85c42f2a94ed2c87338b71ba805b320fabad5b4db"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/quickstart-step3-hand-state-set",
+          "level": "warning",
+          "message": {
+            "text": "Step 3's recorded output follows a hand-run `specone state set GREET spec_review`, and the page does not say so"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/quickstart.md"
+                },
+                "region": {
+                  "startLine": 49
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "quickstart-step3-hand-state-set",
+            "file": "docs/quickstart.md",
+            "line": 49,
+            "ac": "DOCS-SITE-MORE-AC02",
+            "summary": "Step 3's recorded output follows a hand-run `specone state set GREET spec_review`, and the page does not say so",
+            "evidence": "docs/examples/quickstart-run.txt runs state set before `specone next`; quickstart.md step 3 has no note",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T20:10:41Z",
+            "seen_commit": "49f6f1a442496b936f28eebca691685c4bcca412",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c5d163d6585426c71c2df098c5784a7e090534e71a4ebe7b27a50c10d62e4c92"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/quickstart-step4-shows-command",
+          "level": "warning",
+          "message": {
+            "text": "Step 4 'Let it build' must show no command, but its block starts with `$ specone trace GREET`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/quickstart.md"
+                },
+                "region": {
+                  "startLine": 67
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "quickstart-step4-shows-command",
+            "file": "docs/quickstart.md",
+            "line": 67,
+            "ac": "DOCS-SITE-MORE-AC02",
+            "summary": "Step 4 'Let it build' must show no command, but its block starts with `$ specone trace GREET`",
+            "evidence": "AC02: step 4 shows no command (output only); the AC02 test checked only inline code",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T20:10:41Z",
+            "seen_commit": "49f6f1a442496b936f28eebca691685c4bcca412",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c5d163d6585426c71c2df098c5784a7e090534e71a4ebe7b27a50c10d62e4c92"
             }
           }
         }
@@ -292,10 +418,22 @@
       "properties": {
         "spec_id": "DOCS-SITE-MORE",
         "last_review": {
+          "commit": "49f6f1a442496b936f28eebca691685c4bcca412",
+          "spec_sha256": "030dd9a8ac49da68f032f961cfe013666a2ee2fc1eb2444894c15efbf36728c9",
+          "ac_sha256": "727b1403aa8eafaed784b00cc4451eec06c6480b61798b97bd13bd5ff2b7bbf2",
+          "at": "2026-12-24T20:10:40Z",
+          "lenses": {
+            "security": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
+            "spec-compliance": "49f6f1a442496b936f28eebca691685c4bcca412"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "spec-compliance"
+          ],
           "task_reviews": {
             "2.1": "f0955ef8eabcea836a129687339603b2ad589e7c",
-            "2.3": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
-            "2.2": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f"
+            "2.3": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
+            "2.2": "8310628b0afe7b5a1aaf8856d56f8d76348b8144"
           },
           "task_rounds": {
             "2.1": [
@@ -308,12 +446,20 @@
               {
                 "commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
                 "at": "2026-12-24T20:05:27Z"
+              },
+              {
+                "commit": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
+                "at": "2026-12-24T20:10:05Z"
               }
             ],
             "2.2": [
               {
                 "commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
                 "at": "2026-12-24T20:06:08Z"
+              },
+              {
+                "commit": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
+                "at": "2026-12-24T20:10:04Z"
               }
             ]
           }

@@ -46,7 +46,9 @@ they are right, approve them:
 - Other AI tools: run `specone approve GREET` in a terminal
 
 Only a person runs it; the agent cannot approve for you. The CLI names
-this step when the spec waits for you. CLI output:
+this step when the spec waits for you. In the recorded run, the spec was
+moved to review by hand with `specone state set GREET spec_review`; in a
+real session the agent's spec review does this. CLI output:
 
 ```text
 // CLI output, from docs/examples/quickstart-run.txt
@@ -64,7 +66,6 @@ its AC, such as `GREET-AC01`, so the CLI can trace it. CLI output:
 
 ```text
 // CLI output, from docs/examples/quickstart-run.txt
-$ specone trace GREET
 GREET: 1/1 tested (specs/features/greet/spec.md)
   GREET-AC01 Greet by name: tests/test_app.py:7
 1/1 acceptance criteria tested
