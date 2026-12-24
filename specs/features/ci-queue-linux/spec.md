@@ -92,11 +92,11 @@ How measured: the workflow tests for AC01 to AC03; after merge, `gh run list --w
 
 ## Open questions
 
-- [ ] Before tagging a release, does the maintainer wait for the push run on `main` to pass `os-tests (macos-latest)`? Recommended: yes (one line in CONTRIBUTING's release steps; `release.yml` tests only on Linux, so this is the only macOS gate a release has).
-- [ ] Now that `ci.yml` runs on every push to `main` and saves the pip cache there, is `cache-warm.yml` still needed? Recommended: keep it unchanged in this spec (CI-CACHE stays as approved, no extra scope); drop it later in its own maintenance spec once a push run's cache save is seen working.
-- [ ] Does a push to `main` run the whole `ci` workflow, or only the macOS entry's steps? Recommended: the whole workflow (no extra condition; same as a manual run; the minutes are free on a public repository and block no merge).
-
+- [x] Before tagging a release, does the maintainer wait for the push run on `main` to pass `os-tests (macos-latest)`? Recommended: yes (one line in CONTRIBUTING's release steps; `release.yml` tests only on Linux, so this is the only macOS gate a release has). **Answer (owner, 2026-12-25):** yes; CONTRIBUTING's release steps say to wait for the push run on `main` to pass `os-tests (macos-latest)` before tagging.
+- [x] Now that `ci.yml` runs on every push to `main` and saves the pip cache there, is `cache-warm.yml` still needed? Recommended: keep it unchanged in this spec (CI-CACHE stays as approved, no extra scope); drop it later in its own maintenance spec once a push run's cache save is seen working. **Answer (owner, 2026-12-25):** keep `cache-warm.yml` unchanged in this spec.
+- [x] Does a push to `main` run the whole `ci` workflow, or only the macOS entry's steps? Recommended: the whole workflow (no extra condition; same as a manual run; the minutes are free on a public repository and block no merge). **Answer (owner, 2026-12-25):** the whole `ci` workflow runs on a push to `main`.
 ## History
 
 - 2026-12-24: Created (v0.33 plan P3, docs/proposals/2026-12-24-v033-plan.md).
 - 2026-12-24: Spec review applied: CI-CACHE-AC01 and GUARD-WINDOWS-AC03 listed as amended; CI-CACHE-AC02 test helper update named; AC03 covers the `mass` and manual-run comments and the release wait; combined build order with CI-WINDOWS-PR; cancelled push run re-run; open questions on the release wait and `cache-warm.yml`.
+- 2026-12-25: Owner answered the open questions: wait for macOS on the push run before tagging; keep cache-warm.yml; a push runs the whole workflow.
