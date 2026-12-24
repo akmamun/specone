@@ -69,8 +69,8 @@ install is as small as a `#dist` install.
 - **Given** README.md, docs/install.md, docs/contract.md and
   docs/troubleshooting.md
 - **When** a line holds a `/plugin install`, `/plugin marketplace add` or
-  `claude plugin` command with a `visieai/specone#` ref, or names a plugin
-  ref in prose
+  `claude plugin` command with a `visieai/specone#` ref, or tells a person
+  in prose to install or upgrade the plugin from a ref
 - **Then** that ref is `#dist`, except inside the section `### Pin a version`
   of docs/install.md, which shows `#dist-v<version>` of the CLI's
   `__version__`; no such line holds `#v<version>`, and docs/contract.md says
@@ -125,4 +125,4 @@ install is as small as a `#dist` install.
 - 2026-12-21: AC01 re-run rule made stricter after review F5/F7 (owner re-approval).
 - 2026-12-21: Done (full lane); change note changes/2026-12-21-slim-tag.md.
 - 2026-12-25: Amended by INSTALL-DIST: SLIM-TAG-AC02 amended: INSTALL-DIST makes `#dist` the one plugin source in the docs; the `dist-vX.Y.Z` tag stays only in the pin note of docs/install.md, and CONTRIBUTING says so (INSTALL-DIST Constraints, approved by the owner)
-- 2026-12-25: Amended by INSTALL-DIST: SLIM-TAG-AC04: CONTRIBUTING says the docs install the plugin from `#dist` and show the `dist-vX.Y.Z` tag in the pin note (the version 1 approval hash covers only the first line of a clause, so `specone amend` did not list it). AC text changed with SLIM-TAG-AC02.
+- 2026-12-25: Amended by INSTALL-DIST: SLIM-TAG-AC04: CONTRIBUTING says the docs install the plugin from `#dist` and show the `dist-vX.Y.Z` tag in the pin note (the version 1 approval hash covers only the first line of a clause, so `specone amend` did not list it). AC text changed with SLIM-TAG-AC02; decided by the owner (akmamun) in the approved INSTALL-DIST Constraints.

@@ -9,6 +9,9 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "spec-compliance/change-note-two-steps-lists-three"
+            },
+            {
               "id": "spec-compliance/duplicate-script-loader"
             },
             {
@@ -22,6 +25,12 @@
             },
             {
               "id": "spec-compliance/repeated-home-guard-in-check"
+            },
+            {
+              "id": "spec-compliance/slim-tag-ac02-prose-clause-too-wide"
+            },
+            {
+              "id": "spec-compliance/slim-tag-ac04-history-no-decider"
             },
             {
               "id": "task/child-env-keeps-home-pointing-vars"
@@ -578,18 +587,144 @@
               "file_sha256": "5c078a854c216189999bc62f0e998bdba1b0ba690c0f78432b50501d72396a85"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/slim-tag-ac02-prose-clause-too-wide",
+          "level": "warning",
+          "message": {
+            "text": "The amended SLIM-TAG-AC02 says any plugin ref named in prose must be `#dist` outside the pin note, but the docs name `#dist-v...` in prose outside it as INSTALL-DIST-AC02 requires; narrow it to INSTALL-DIST-AC01's wording (prose that tells a person to install or upgrade from a tag)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/slim-tag/spec.md"
+                },
+                "region": {
+                  "startLine": 72
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "slim-tag-ac02-prose-clause-too-wide",
+            "file": "specs/features/slim-tag/spec.md",
+            "line": 72,
+            "ac": "INSTALL-DIST-AC01",
+            "summary": "The amended SLIM-TAG-AC02 says any plugin ref named in prose must be `#dist` outside the pin note, but the docs name `#dist-v...` in prose outside it as INSTALL-DIST-AC02 requires; narrow it to INSTALL-DIST-AC01's wording (prose that tells a person to install or upgrade from a tag).",
+            "evidence": "slim-tag/spec.md:71-75 vs docs/install.md:151, docs/troubleshooting.md:24,32,43.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T19:40:14Z",
+            "seen_commit": "4f560283de3bca7ff61a22a16d6fd0c3207a5b77",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "9b9ef722cfa4a052d062625c91dc1b4f2b3d0d4b3997c09ddb7e2c7dbb51d2b4"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/slim-tag-ac04-history-no-decider",
+          "level": "warning",
+          "message": {
+            "text": "The hand-written History line for the SLIM-TAG-AC04 text change does not say who decided it (docs/spec-format.md:83)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/slim-tag/spec.md"
+                },
+                "region": {
+                  "startLine": 128
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "slim-tag-ac04-history-no-decider",
+            "file": "specs/features/slim-tag/spec.md",
+            "line": 128,
+            "ac": "INSTALL-DIST-AC01",
+            "summary": "The hand-written History line for the SLIM-TAG-AC04 text change does not say who decided it (docs/spec-format.md:83).",
+            "evidence": "slim-tag/spec.md:128",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T19:40:14Z",
+            "seen_commit": "4f560283de3bca7ff61a22a16d6fd0c3207a5b77",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "9b9ef722cfa4a052d062625c91dc1b4f2b3d0d4b3997c09ddb7e2c7dbb51d2b4"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/change-note-two-steps-lists-three",
+          "level": "note",
+          "message": {
+            "text": "The change note calls the upgrade 'two steps' but lists three actions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/install-dist/changes/2026-12-25-install-dist.md"
+                },
+                "region": {
+                  "startLine": 35
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "change-note-two-steps-lists-three",
+            "file": "specs/features/install-dist/changes/2026-12-25-install-dist.md",
+            "line": 35,
+            "ac": "INSTALL-DIST-AC02",
+            "summary": "The change note calls the upgrade 'two steps' but lists three actions.",
+            "evidence": "change note lines 35-38",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T19:40:14Z",
+            "seen_commit": "4f560283de3bca7ff61a22a16d6fd0c3207a5b77",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "bc198a117aa98b44bebfe4502936e3235337af685c48afa270008441db49cec5"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "INSTALL-DIST",
         "last_review": {
-          "commit": "8484e709d241251a0e05a882ee9394955efd03be",
-          "spec_sha256": "cb67067d923199b001739f71c23a3d8df6c9fc8f64ecae7b3bdb2b8fe189020f",
+          "commit": "4f560283de3bca7ff61a22a16d6fd0c3207a5b77",
+          "spec_sha256": "a900eb473078b5698519d6ffee58c1cb3497795e2849d79777d4764ec2d9f9f0",
           "ac_sha256": "cdeb9627e15a4ecdd950b461d875501d4ef1e7622c30b7acd33a89c8f2b7c1ed",
-          "at": "2026-12-24T19:25:49Z",
+          "at": "2026-12-24T19:40:14Z",
           "lenses": {
-            "security": "8484e709d241251a0e05a882ee9394955efd03be",
-            "spec-compliance": "8484e709d241251a0e05a882ee9394955efd03be"
+            "security": "4f560283de3bca7ff61a22a16d6fd0c3207a5b77",
+            "spec-compliance": "4f560283de3bca7ff61a22a16d6fd0c3207a5b77"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

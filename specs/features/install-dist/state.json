@@ -109,6 +109,23 @@
       "move_index": 9,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=INSTALL-DIST",
+      "command_sha256": "de5318cf5f0800052eb4f90b181882ace4cca72fca1d5323bfff312a60347553",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4f560283de3bca7ff61a22a16d6fd0c3207a5b77",
+      "dirty": false,
+      "duration_s": 8.733,
+      "started_at": "2026-12-24T19:39:03Z",
+      "output_tail": "python3 scripts/test_spec.py \"INSTALL-DIST\"\nOK: 4 modules, 68 tests, 5 workers (load 239.4 on 10 CPUs)\n",
+      "move_index": 9,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -196,13 +213,13 @@
   ],
   "branch_base": "81846b2aa56478c35e750c953ddcb559a1e50c82",
   "last_review": {
-    "commit": "8484e709d241251a0e05a882ee9394955efd03be",
-    "at": "2026-12-24T19:25:49Z"
+    "commit": "4f560283de3bca7ff61a22a16d6fd0c3207a5b77",
+    "at": "2026-12-24T19:40:14Z"
   },
   "last_sync": {
-    "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+    "commit": "4f560283de3bca7ff61a22a16d6fd0c3207a5b77",
     "ac_sha256": "cdeb9627e15a4ecdd950b461d875501d4ef1e7622c30b7acd33a89c8f2b7c1ed",
-    "at": "2026-12-24T19:25:39Z"
+    "at": "2026-12-24T19:39:12Z"
   },
   "knowledge": {
     "at": "2026-12-24T19:38:04Z",

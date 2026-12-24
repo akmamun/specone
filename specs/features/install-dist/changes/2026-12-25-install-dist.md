@@ -15,7 +15,7 @@
   "Pin a version" note in `docs/install.md`. It says a pinned install gets no
   updates and how to switch back to `#dist`.
 - `docs/install.md` has new **Upgrade** and **Remove** sections. Upgrading
-  the plugin is now two steps: `claude plugin marketplace update specone`,
+  the plugin is now two commands and a restart: `claude plugin marketplace update specone`,
   then `claude plugin update specone@specone` (with `--scope project` for a
   project install), then a restart.
 - A new "Share the plugin with a team" section explains that a teammate runs
