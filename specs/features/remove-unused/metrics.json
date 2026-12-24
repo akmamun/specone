@@ -1,0 +1,68 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "REMOVE-UNUSED",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC02 test used fixed sample commands that miss ID-specific regexes (fix/03, fix/06, 05-reopen-done, review/08)",
+      "step": null,
+      "at": "2026-12-24T19:04:11Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC02 min above 0 missed checks with no min (runner default minimum 1)",
+      "step": null,
+      "at": "2026-12-24T19:04:12Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC02 order check on shown command impossible; order sides are tool or answer only",
+      "step": null,
+      "at": "2026-12-24T19:04:12Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: 05-reopen-done build after approval breaks state checks; end-at-command scenarios had no stop rule",
+      "step": null,
+      "at": "2026-12-24T19:04:12Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: README per-agent notes link and contract.md link form not specified",
+      "step": null,
+      "at": "2026-12-24T19:04:13Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: AC04 dropped non-table facts of the README tools section",
+      "step": null,
+      "at": "2026-12-24T19:04:13Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC04 no-fact-lost clause had no list of facts",
+      "step": null,
+      "at": "2026-12-24T19:04:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Expected outcome cited .gitignore:7, comment is on line 6",
+      "step": null,
+      "at": "2026-12-24T19:04:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: hand-written human-only list drifts from guard HUMAN_ONLY (state merge)",
+      "step": null,
+      "at": "2026-12-24T19:04:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: AC02 bundled four behaviors; split into AC02 and AC05",
+      "step": null,
+      "at": "2026-12-24T19:04:15Z"
+    }
+  ],
+  "summary": null
+}
