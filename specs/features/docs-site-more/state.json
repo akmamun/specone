@@ -142,6 +142,23 @@
       "move_index": 6,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": null,
+      "timed_out": true,
+      "matched": false,
+      "commit": "2928a6cb4801d11040c5af40dcc49daeec9ab3d3",
+      "dirty": false,
+      "duration_s": 900.019,
+      "started_at": "2026-12-24T20:20:50Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n",
+      "move_index": 6,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -204,5 +221,13 @@
   "last_review": {
     "commit": "b4b031df58e8f76152f6987305acd7a338184598",
     "at": "2026-12-24T20:14:32Z"
+  },
+  "knowledge": {
+    "at": "2026-12-24T23:18:54Z",
+    "by": "specone",
+    "summary": "patterns/docs-site-more.md: doc example output quoted from a recorded run under docs/examples/, links checked with link_problems",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 6
   }
 }
