@@ -125,6 +125,23 @@
       "output_tail": "python3 scripts/test_spec.py \"DOCS-SITE-MORE\"\nOK: 2 modules, 52 tests, 5 workers (load 339.7 on 10 CPUs)\n",
       "move_index": 6,
       "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
+      "dirty": false,
+      "duration_s": 502.221,
+      "started_at": "2026-12-24T20:08:25Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_trace (exit 1) ====\n.......................................F..........................\n======================================================================\nFAIL: test_CLI_TRACE_AC02_long_line_linear_time (tests.test_trace.TraceRobustnessTest.test_CLI_TRACE_AC02_long_line_linear_time)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 794, in test_CLI_TRACE_AC02_long_line_linear_time\n    self.assertEqual(timing.quadratic_shapes(attempts), [], f\"ratios per attempt: {attempts}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [1] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n1\n\n- [1]\n?  -\n\n+ [] : ratios per attempt: [[6.324548173204669, 8.968604984392885], [2.219751252711539, 16.63281088003]]\n\n----------------------------------------------------------------------\nRan 66 tests in 18.433s\n\nFAILED (failures=1)\nFAILED: 1 of 220 modules failed (220 modules, 5440 tests, 5 workers (load 330.8 on 10 CPUs))\nmake: *** [test] Error 1\n",
+      "move_index": 6,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -185,7 +202,7 @@
   ],
   "branch_base": "27027386347f71d3a76c1efc205b17ebf3047e20",
   "last_review": {
-    "commit": "deb9d883f379faa0220e2e1f94bc9e6dca77cd85",
-    "at": "2026-12-24T20:12:38Z"
+    "commit": "b4b031df58e8f76152f6987305acd7a338184598",
+    "at": "2026-12-24T20:14:32Z"
   }
 }

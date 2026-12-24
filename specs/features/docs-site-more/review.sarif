@@ -335,7 +335,8 @@
         },
         {
           "ruleId": "spec-compliance/quickstart-step3-hand-state-set",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Step 3's recorded output follows a hand-run `specone state set GREET spec_review`, and the page does not say so"
           },
@@ -364,26 +365,26 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T20:10:41Z",
             "seen_commit": "49f6f1a442496b936f28eebca691685c4bcca412",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T20:14:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b4b031df58e8f76152f6987305acd7a338184598",
+              "at": "2026-12-24T20:14:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "c5d163d6585426c71c2df098c5784a7e090534e71a4ebe7b27a50c10d62e4c92"
-            },
-            "fix_claim": {
-              "lens": "spec-compliance",
-              "commit": "deb9d883f379faa0220e2e1f94bc9e6dca77cd85",
-              "evidence": "docs/quickstart.md:49-51 notes the hand-run move to review; quickstart-run.txt header says the same",
-              "at": "2026-12-24T20:12:38Z"
             }
           }
         },
         {
           "ruleId": "spec-compliance/quickstart-step4-shows-command",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Step 4 'Let it build' must show no command, but its block starts with `$ specone trace GREET`"
           },
@@ -412,26 +413,26 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T20:10:41Z",
             "seen_commit": "49f6f1a442496b936f28eebca691685c4bcca412",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T20:14:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b4b031df58e8f76152f6987305acd7a338184598",
+              "at": "2026-12-24T20:14:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "c5d163d6585426c71c2df098c5784a7e090534e71a4ebe7b27a50c10d62e4c92"
-            },
-            "fix_claim": {
-              "lens": "spec-compliance",
-              "commit": "deb9d883f379faa0220e2e1f94bc9e6dca77cd85",
-              "evidence": "step 4 block has no `$ specone trace GREET` line; AC02 test now fails on a fenced line starting with $",
-              "at": "2026-12-24T20:12:38Z"
             }
           }
         },
         {
           "ruleId": "spec-compliance/quickstart-step3-extra-command",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Step 3 shows extra commands (inline `specone state set`, `$ specone next` in the block); AC02 asks for one command per step"
           },
@@ -460,11 +461,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T20:12:38Z",
             "seen_commit": "deb9d883f379faa0220e2e1f94bc9e6dca77cd85",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T20:14:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b4b031df58e8f76152f6987305acd7a338184598",
+              "at": "2026-12-24T20:14:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "c5d163d6585426c71c2df098c5784a7e090534e71a4ebe7b27a50c10d62e4c92"
@@ -475,13 +481,13 @@
       "properties": {
         "spec_id": "DOCS-SITE-MORE",
         "last_review": {
-          "commit": "deb9d883f379faa0220e2e1f94bc9e6dca77cd85",
+          "commit": "b4b031df58e8f76152f6987305acd7a338184598",
           "spec_sha256": "030dd9a8ac49da68f032f961cfe013666a2ee2fc1eb2444894c15efbf36728c9",
           "ac_sha256": "727b1403aa8eafaed784b00cc4451eec06c6480b61798b97bd13bd5ff2b7bbf2",
-          "at": "2026-12-24T20:12:38Z",
+          "at": "2026-12-24T20:14:32Z",
           "lenses": {
-            "security": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
-            "spec-compliance": "deb9d883f379faa0220e2e1f94bc9e6dca77cd85"
+            "security": "b4b031df58e8f76152f6987305acd7a338184598",
+            "spec-compliance": "b4b031df58e8f76152f6987305acd7a338184598"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
