@@ -1,6 +1,6 @@
 """Tests for INSTALL-DIST: one plugin source (`#dist`), every install command correct.
 
-AC01-AC05 read the docs as text, normalized (whitespace, line breaks), and
+The AC01 to AC05 tests read the docs as text, normalized (whitespace, line breaks), and
 find sections by heading, so the tests check meaning, not layout. AC03 and
 AC04 also build the update notice with `update.notice_text`.
 AC06 (the fresh-install check) is tested in test_install_check.py.
