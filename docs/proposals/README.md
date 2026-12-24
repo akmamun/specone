@@ -7,7 +7,7 @@ Nothing here changes anything until accepted.
 
 ## Open now (2026-12-24)
 
-- [2026-12-24-v033-plan.md](2026-12-24-v033-plan.md): the v0.33 plan from the v0.32 release (P1-P9).
+- [2026-12-24-v033-plan.md](2026-12-24-v033-plan.md): the v0.33 plan from the v0.32 release (P1-P4, P6-P8, P12, P13; audited).
 
 On 2026-12-23 the owner moved every open proposal into v0.32:
 
