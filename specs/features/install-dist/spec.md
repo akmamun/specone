@@ -1,10 +1,10 @@
 ---
 id: INSTALL-DIST
 title: One install source for the plugin, every install command correct
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [scripts/install_check.py, Makefile, README.md, docs/install.md, docs/contract.md, docs/troubleshooting.md, CONTRIBUTING.md, plugin/cli/src/specone/update.py]
+code: [scripts/install_check.py, Makefile, README.md, docs/install.md, docs/contract.md, docs/troubleshooting.md, CONTRIBUTING.md, plugin/cli/src/specone/update.py, specs/features/slim-tag/spec.md, specs/features/update-notice/spec.md]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=INSTALL-DIST
 depends_on: [SLIM-TAG, UPDATE-NOTICE, DOCS-SITE]
@@ -259,3 +259,4 @@ None.
   pipx are not covered; each command has a 10-minute limit (a
   timeout is a `FAIL` row), and the check refuses to start (exit 1) when the
   temporary folder lies under the real `HOME`.
+- 2026-12-25: Done (full lane); change note changes/2026-12-25-install-dist.md.

@@ -92,6 +92,23 @@
       "output_tail": "python3 scripts/test_spec.py \"INSTALL-DIST\"\nOK: 4 modules, 68 tests, 5 workers (load 206.9 on 10 CPUs)\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "849bdf3a2cbf64e888b0ce3bf2e6b046b160b3ca",
+      "dirty": false,
+      "duration_s": 580.059,
+      "started_at": "2026-12-24T19:27:18Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 219 modules, 5408 tests, 5 workers (load 208.0 on 10 CPUs)\n",
+      "move_index": 9,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -186,5 +203,13 @@
     "commit": "8484e709d241251a0e05a882ee9394955efd03be",
     "ac_sha256": "cdeb9627e15a4ecdd950b461d875501d4ef1e7622c30b7acd33a89c8f2b7c1ed",
     "at": "2026-12-24T19:25:39Z"
+  },
+  "knowledge": {
+    "at": "2026-12-24T19:38:04Z",
+    "by": "specone",
+    "summary": "patterns/install-dist.md: a maintainer check that runs external tools with isolated temp HOMEs and an env allowlist\nintegrations.md: Claude Code plugin marketplace sources, scopes and upgrade commands (2.1.352)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 9
   }
 }
