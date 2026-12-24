@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INSTALL-DIST",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -105,6 +105,15 @@
       "at": "2026-12-24T19:01:50Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T19:16:45Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
