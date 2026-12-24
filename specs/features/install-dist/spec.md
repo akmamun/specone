@@ -246,3 +246,14 @@ None.
 - 2026-12-25: AC04 forbids the https address form: the owner's
   `/plugin marketplace add https://github.com/visieai/specone.git#dist-v0.32.0`
   was refused next to a `visieai/specone` entry for the same tag.
+- 2026-12-25: Build notes (final audit, inside the approved ACs): README.md
+  and docs/install.md keep COMMAND-CONSISTENCY-AC04's sentence "update with
+  `/specone:init`, or `specone init` in a terminal" word for word; `## Remove`
+  gives `--scope project` for a project install (checked: the uninstall
+  without it is refused) and links the troubleshooting entry for removing
+  specone from a project; the team section also shows the two-command form
+  (`marketplace add ... --scope project`, then `install specone@specone
+  --scope project`), checked to write the same settings block;
+  `make install-check` adds rows for the source switch from `#dist-v`, the
+  Remove commands and the team two-command form, and says Windows and uv or
+  pipx are not covered.

@@ -57,7 +57,7 @@ Users stay on an old specone because nothing tells them a new release exists. `s
 - **Given** a newer release `<new>`
 - **When** the notice is built
 - **Then** `text` is `specone <new> is out (you have <current>). Update: <how>`, with `<how>` as docs/install.md gives it for the install type:
-  - plugin (the running CLI is a Claude Code plugin install, found the way `specone init` finds it): `` `claude plugin marketplace remove specone`, then `/plugin install specone --marketplace visieai/specone#dist-v<new>`, restart, then `/specone:init` (added from `#dist`: `claude plugin update specone@specone` instead) ``;
+  - plugin (the running CLI is a Claude Code plugin install, found the way `specone init` finds it): `` `claude plugin marketplace update specone`, then `claude plugin update specone@specone` (`--scope project` for a project install), restart, then `/specone:init` (pinned `#dist-v...` install: `claude plugin marketplace remove specone`, then `/plugin install specone --marketplace visieai/specone#dist`) ``; the notice prints both paths and does not read Claude Code's settings;
   - project copy (run through `.specone/bin/specone`): `` `git submodule update --remote <submodule path from .gitmodules>`, then `.specone/bin/specone init` (docs/install.md) ``;
   - else (uv or pipx): `` `uv tool install --force "git+https://github.com/visieai/specone.git@v<new>#subdirectory=plugin/cli"`, then `specone init` (pipx and `@dist`: docs/install.md) ``
 
