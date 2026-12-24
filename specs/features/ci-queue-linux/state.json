@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-QUEUE-LINUX",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -57,6 +57,40 @@
       "output_tail": "python3 scripts/test_spec.py \"CI-QUEUE-LINUX\"\nOK: 9 modules, 85 tests, 5 workers (load 85.7 on 10 CPUs)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=CI-QUEUE-LINUX",
+      "command_sha256": "7b6989c750463bece947abbb381ff7b2fb64a6425ca681c7c4a0255a88cedef3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b47223117be1e81b89b0e23474de82bd8efafae1",
+      "dirty": false,
+      "duration_s": 16.665,
+      "started_at": "2026-12-24T19:15:59Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-QUEUE-LINUX\"\nOK: 9 modules, 85 tests, 5 workers (load 169.5 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "b47223117be1e81b89b0e23474de82bd8efafae1",
+      "dirty": false,
+      "duration_s": 660.601,
+      "started_at": "2026-12-24T19:15:59Z",
+      "output_tail": "ST-AC05.\nspecs/features/install-dist/spec.md:183: warning untested_ac: INSTALL-DIST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains INSTALL-DIST-AC06.\nspecs/features/knowledge-fresh/spec.md:31: error placeholder_text: Requirements still has the template line: - When ..., the system shall ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/knowledge-fresh/spec.md:40: error placeholder_text: KNOWLEDGE-FRESH-AC01 still has the title `<short title>`\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/knowledge-fresh/spec.md:40: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:42: error placeholder_text: KNOWLEDGE-FRESH-AC01 has a template line: - **Given** ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/knowledge-fresh/spec.md:43: error placeholder_text: KNOWLEDGE-FRESH-AC01 has a template line: - **When** ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/knowledge-fresh/spec.md:44: error placeholder_text: KNOWLEDGE-FRESH-AC01 has a template line: - **Then** ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/release-eval-debug/spec.md:35: warning untested_ac: RELEASE-EVAL-DEBUG-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC01.\nspecs/features/release-eval-debug/spec.md:43: warning untested_ac: RELEASE-EVAL-DEBUG-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC02.\nspecs/features/remove-unused/spec.md:31: error placeholder_text: Requirements still has the template line: - When ..., the system shall ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/remove-unused/spec.md:40: error placeholder_text: REMOVE-UNUSED-AC01 still has the title `<short title>`\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/remove-unused/spec.md:40: warning untested_ac: REMOVE-UNUSED-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC01.\nspecs/features/remove-unused/spec.md:42: error placeholder_text: REMOVE-UNUSED-AC01 has a template line: - **Given** ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/remove-unused/spec.md:43: error placeholder_text: REMOVE-UNUSED-AC01 has a template line: - **When** ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/remove-unused/spec.md:44: error placeholder_text: REMOVE-UNUSED-AC01 has a template line: - **Then** ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n10 error(s), 29 warning(s) in 222 spec(s)\nmake[1]: *** [validate-specs] Error 1\nmake: *** [check] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -104,7 +138,34 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T19:14:10Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-24T19:15:43Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
-  "branch_base": "81846b2aa56478c35e750c953ddcb559a1e50c82"
+  "branch_base": "81846b2aa56478c35e750c953ddcb559a1e50c82",
+  "last_review": {
+    "commit": "b47223117be1e81b89b0e23474de82bd8efafae1",
+    "at": "2026-12-24T19:15:49Z"
+  },
+  "last_sync": {
+    "commit": "b47223117be1e81b89b0e23474de82bd8efafae1",
+    "ac_sha256": "45270b8e35027ebdc541d7937cdce1d8879e0e9e5b7d3b1f9db64ae5ff5f2402",
+    "at": "2026-12-24T19:14:29Z"
+  }
 }
