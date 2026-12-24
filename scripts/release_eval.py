@@ -29,9 +29,11 @@ import contextlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -46,6 +48,8 @@ SCENARIOS = [
 ]
 VERSION_FILE = "plugin/cli/src/specone/__init__.py"
 DIST_PLUGIN = "build/dist/plugin"
+KEEP_DIR = "build/release-eval"
+JOBS = "3"
 MODEL = "main"
 COLUMNS = ["Scenario", "Result", "Agent calls", "Previous result", "Previous calls"]
 GIT = "git"
@@ -55,6 +59,7 @@ EVALS_HEADING = "### Evals"
 BUILT = re.compile(r"Built dist from (?P<commit>[0-9a-f]{7,40})\b")
 ACCEPTED = re.compile(r"FAIL \(accepted: (?P<reason>.*)\)")
 CELL_SPLIT = re.compile(r"(?<!\\)\|")
+CLOCK = time.monotonic  # stubbed by the tests
 
 
 class EvalError(Exception):
@@ -266,6 +271,12 @@ def build_table(
     return lines, regressed
 
 
+def has_transcript(row: dict[str, Any]) -> bool:
+    """A failed row with a check other than `runner_error` (that one keeps no transcript)."""
+    failed = row["runs"] > 0 and row["passed"] != row["runs"]
+    return failed and any(check != "runner_error" for check in row.get("failed_checks") or {})
+
+
 def write_atomic(path: Path, text: str) -> None:
     """Replaces a file in one step, so a stop never leaves it half written."""
     fd, tmp = tempfile.mkstemp(prefix=".changelog-", dir=path.parent)
@@ -302,6 +313,12 @@ def run_eval(root: Path, py: str) -> int:
         raise EvalError(f"the dist build cannot start: {exc}") from exc
     if code != 0:
         raise EvalError(f"the dist build failed (exit {code})")
+    try:
+        shutil.rmtree(root / KEEP_DIR)
+    except FileNotFoundError:
+        pass
+    except OSError as exc:
+        raise EvalError(f"cannot remove {KEEP_DIR}: {exc.strerror or exc}") from exc
     argv = [
         py,
         "evals/agent/runner.py",
@@ -311,18 +328,28 @@ def run_eval(root: Path, py: str) -> int:
         "--json",
         "--plugin-dir",
         DIST_PLUGIN,
+        "--jobs",
+        JOBS,
+        "--keep-failed",
+        KEEP_DIR,
         *SCENARIOS,
     ]
+    started = CLOCK()
     try:
         code, out = run(argv, capture=True)
     except OSError as exc:
         raise EvalError(f"the eval runner cannot start: {exc}") from exc
+    elapsed = CLOCK() - started
     if code not in (0, 1):
         raise EvalError(
             f"the eval runner exited {code} (for example claude is not installed); "
             "see its message above"
         )
+    minutes, seconds = divmod(round(elapsed), 60)
+    print(f"release-eval: the runner took {minutes} min {seconds} s")
     rows = parse_report(out)
+    if any(has_transcript(row) for row in rows):
+        print(f"release-eval: transcripts of the failed runs are in {KEEP_DIR}")
     # Read again: the CHANGELOG is only replaced from its state after the run.
     try:
         text = path.read_text(encoding="utf-8")
