@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-SITE-MORE",
-  "state": "approved",
+  "state": "planned",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -57,6 +57,16 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-24T19:56:21Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "branch_base": "27027386347f71d3a76c1efc205b17ebf3047e20"
 }
