@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-SITE-MORE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -61,6 +61,22 @@
       "output_tail": "python3 scripts/test_spec.py \"DOCS-SITE-MORE\"\nOK: 2 modules, 52 tests, 5 workers (load 255.7 on 10 CPUs)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DOCS-SITE-MORE",
+      "command_sha256": "77e5db3d5d797556ea699479021f4a34ae718d0428511be29cf9298d49a5804d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f5192548730abee283fe89312fc29580b45f5e92",
+      "dirty": false,
+      "duration_s": 3.972,
+      "started_at": "2026-12-24T20:07:02Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-SITE-MORE\"\nOK: 2 modules, 52 tests, 5 workers (load 311.1 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
@@ -106,6 +122,15 @@
       "at": "2026-12-24T19:56:27Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T20:07:07Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
