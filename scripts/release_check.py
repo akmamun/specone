@@ -2,11 +2,13 @@
 
 `release_check.py --bin BIN --py PY` (run by `make release-check`) first notes
 the dirty paths of the working tree (`git status --porcelain`, once), then
-runs seven parts one after another, each with its output in its own log file
+runs eight parts one after another, each with its output in its own log file
 in one new temp folder: `make check`, `make mass`, `make tool-check`, the
-portable-skill and skill-release stale checks of `scripts/dist.py`, the
-changelog check (`release_check.py --changelog`: every spec added since the
-previous release tag and past implementing is named in `CHANGELOG.md`'s
+portable-skill and skill-release stale checks of `scripts/dist.py`, the dist
+size budget (`scripts/dist.py size`: files and KB, and the change since the
+previous `dist-v` tag), the changelog check (`release_check.py --changelog`:
+every spec added since the previous release tag and past implementing is
+named in `CHANGELOG.md`'s
 `[Unreleased]` section or the section of `__version__`), and
 `scripts/release_eval.py --check`, which reads the release's eval table
 (RELEASE-EVAL-AC05; it starts no agent). Every part
@@ -43,7 +45,7 @@ Part = tuple[str, list[str], "dict[str, str] | None"]
 
 
 def parts(bin_dir: str, py: str) -> list[Part]:
-    """Returns the seven parts in run order: (name, argv, extra environment or None).
+    """Returns the eight parts in run order: (name, argv, extra environment or None).
 
     Args:
         bin_dir: The dev tools folder `make check` gets as `BIN=`.
@@ -55,6 +57,7 @@ def parts(bin_dir: str, py: str) -> list[Part]:
         ("tool-check", ["make", "tool-check", f"PY={py}"], None),
         ("skills-stale", [py, "scripts/dist.py", "skills", "--check", "--repo", "."], DIST_ENV),
         ("releases-stale", [py, "scripts/dist.py", "releases", "--check", "--repo", "."], DIST_ENV),
+        ("dist-size", [py, "scripts/dist.py", "size", "--repo", "."], DIST_ENV),
         ("changelog", [py, "scripts/release_check.py", "--changelog"], None),
         ("release-eval", [py, "scripts/release_eval.py", "--check"], None),
     ]
