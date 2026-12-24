@@ -310,8 +310,10 @@ class QuickstartTest(unittest.TestCase):
 
     def test_DOCS_SITE_MORE_AC02_build_shows_no_command_and_check_shows_status(self) -> None:
         # DOCS-SITE-MORE-AC02: step 4 output only; step 5 shows both status forms.
-        build = inline_code(self.part("4. Let it build"))
-        self.assertEqual([c for c in build if "specone" in c], [])
+        build = self.part("4. Let it build")
+        self.assertEqual([c for c in inline_code(build) if "specone" in c], [])
+        typed = [ln for b in fenced_blocks(build) for ln in b if ln.lstrip().startswith("$")]
+        self.assertEqual(typed, [], "step 4 shows output only, no typed command")
         code = " ".join(inline_code(self.part("5. Check the result")))
         self.assertIn("/specone:status", code)
         self.assertRegex(code, r"(?<![/:\w-])specone status\b")
