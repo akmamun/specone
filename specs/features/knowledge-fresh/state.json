@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "KNOWLEDGE-FRESH",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-24T19:51:47Z",
+    "hash": "5784892ad876f23d0715989f733d3024d7451c7a36b32ecc36e4bc6e4898aaf4",
+    "ac_hashes": {
+      "KNOWLEDGE-FRESH-AC01": "868fdba21a6b99cb6a241fa3f28b794e3da63308943f697695220569b802ca89",
+      "KNOWLEDGE-FRESH-AC02": "3ce023ad871905f39c980329fef5dcd756e6815fbefe686765209c0fca539231",
+      "KNOWLEDGE-FRESH-AC03": "892feba90356d2899928e88944ab8abe07e7f3ba4adecf7d8ddd0a55b155402b",
+      "KNOWLEDGE-FRESH-AC04": "498a4de78becc2b34834c34631178342f37c5f3a248cec8f76eb44a12c3f3d66"
+    },
+    "hash_version": 2,
+    "test_hash": "4575448db52edccb50e7e0f40018364d0ac2072095881db915cbbb70d5b7dac0",
+    "test_field_hashes": {
+      "test": "c311d42b7584d4086eb1aa2622c9bc7c50bfef36439668fd6b077089ce84eb38",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +43,15 @@
       "at": "2026-12-24T19:01:20Z",
       "by": "specone",
       "note": "ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-24T19:51:48Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
