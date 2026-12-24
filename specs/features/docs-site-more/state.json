@@ -109,6 +109,22 @@
       "output_tail": "python3 scripts/test_spec.py \"DOCS-SITE-MORE\"\nOK: 2 modules, 52 tests, 5 workers (load 351.7 on 10 CPUs)\n",
       "move_index": 6,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DOCS-SITE-MORE",
+      "command_sha256": "77e5db3d5d797556ea699479021f4a34ae718d0428511be29cf9298d49a5804d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2987e9042223582d6c1e38602a7a07f921f00812",
+      "dirty": false,
+      "duration_s": 3.852,
+      "started_at": "2026-12-24T20:12:54Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-SITE-MORE\"\nOK: 2 modules, 52 tests, 5 workers (load 339.7 on 10 CPUs)\n",
+      "move_index": 6,
+      "collection_error": false
     }
   ],
   "history": [
