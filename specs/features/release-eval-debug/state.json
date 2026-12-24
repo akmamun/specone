@@ -40,6 +40,22 @@
       "output_tail": "he_runner_wall_time)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_eval.py\", line 566, in test_RELEASE_EVAL_DEBUG_AC01_prints_the_runner_wall_time\n    self.assertIn(\"release-eval: the runner took 2 min 5 s\", out + err)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'release-eval: the runner took 2 min 5 s' not found in 'release-eval: wrote the Evals table of 0.3.0 to CHANGELOG.md\\n'\n\n======================================================================\nFAIL: test_RELEASE_EVAL_DEBUG_AC01_transcript_line_unless_only_runner_error (tests.test_release_eval.KeepFailedDebugAC01.test_RELEASE_EVAL_DEBUG_AC01_transcript_line_unless_only_runner_error)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_eval.py\", line 577, in test_RELEASE_EVAL_DEBUG_AC01_transcript_line_unless_only_runner_error\n    self.assertIn(TRANSCRIPT_LINE, out + err)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'release-eval: transcripts of the failed runs are in build/release-eval' not found in 'release-eval: wrote the Evals table of 0.3.0 to CHANGELOG.md\\n'\n\n======================================================================\nFAIL: test_RELEASE_EVAL_AC01_builds_then_runs_six_scenarios_in_order (tests.test_release_eval.OneTargetAC01.test_RELEASE_EVAL_AC01_builds_then_runs_six_scenarios_in_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_eval.py\", line 236, in test_RELEASE_EVAL_AC01_builds_then_runs_six_scenarios_in_order\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        run.calls[1],\n        ^^^^^^^^^^^^^\n    ...<14 lines>...\n        ],\n        ^^\n    )\n    ^\nAssertionError: Lists differ: ['P',[100 chars]n', 'evals/init/01-confirm-stack.toml', 'evals[174 chars]oml'] != ['P',[100 chars]n', '--jobs', '3', '--keep-failed', 'build/rel[228 chars]oml']\n\nFirst differing element 8:\n'evals/init/01-confirm-stack.toml'\n'--jobs'\n\nSecond list contains 4 additional elements.\nFirst extra element 14:\n'evals/spec-review/01-po-review.toml'\n\n  ['P',\n   'evals/agent/runner.py',\n   '--runs',\n   '1',\n   '--model-main',\n   '--json',\n   '--plugin-dir',\n   'build/dist/plugin',\n+  '--jobs',\n+  '3',\n+  '--keep-failed',\n+  'build/release-eval',\n   'evals/init/01-confirm-stack.toml',\n   'evals/spec/05-valid-draft.toml',\n   'evals/spec-review/01-po-review.toml',\n   'evals/fix/01-new-owning-spec.toml',\n   'evals/secure/01-no-spec-needed.toml',\n   'evals/build/13-go-quick-lane.toml']\n\n======================================================================\nFAIL: test_RELEASE_EVAL_AC02_section_ends_with_evals_line_and_table (tests.test_release_eval.TableAC02.test_RELEASE_EVAL_AC02_section_ends_with_evals_line_and_table)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_eval.py\", line 381, in test_RELEASE_EVAL_AC02_section_ends_with_evals_line_and_table\n    self.assertEqual(re.sub(r\"\\s+\", \" \", lines[start + 2]), HEADER)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '| Sc[20 chars]ent calls | Previous result | Previous calls |' != '| Sc[20 chars]ent calls | Previous result | Previous calls | Failed checks |'\n- | Scenario | Result | Agent calls | Previous result | Previous calls |\n+ | Scenario | Result | Agent calls | Previous result | Previous calls | Failed checks |\n?                                                                      ++++++++++++++++\n\n\n----------------------------------------------------------------------\nRan 37 tests in 3.472s\n\nFAILED (failures=11)\nFAILED: 1 of 1 modules failed (1 modules, 37 tests, 5 workers (load 102.7 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG",
+      "command_sha256": "276bc81df53af0b599d09585b171758b29b58af204ac8261031dfca4070bc0b8",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a6cfab084156ecc8697adeee685607610e55ca1e",
+      "dirty": false,
+      "duration_s": 4.14,
+      "started_at": "2026-12-24T19:09:51Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL-DEBUG\"\nOK: 1 modules, 37 tests, 5 workers (load 55.9 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
@@ -87,7 +103,34 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T19:10:01Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-24T19:12:09Z",
+      "by": "specone",
+      "note": "review fixes F2 F3",
+      "rework": true,
+      "forced": false
     }
   ],
-  "branch_base": "81846b2aa56478c35e750c953ddcb559a1e50c82"
+  "branch_base": "81846b2aa56478c35e750c953ddcb559a1e50c82",
+  "last_sync": {
+    "commit": "a6cfab084156ecc8697adeee685607610e55ca1e",
+    "ac_sha256": "25d559c6e0cc313ea7016efb5a7258d610e1d383c113fb8c6abdfb7eff9ee1fb",
+    "at": "2026-12-24T19:11:00Z"
+  },
+  "last_review": {
+    "commit": "a6cfab084156ecc8697adeee685607610e55ca1e",
+    "at": "2026-12-24T19:11:57Z"
+  }
 }

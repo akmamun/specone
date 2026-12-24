@@ -16,6 +16,7 @@ runner's own options are tested with a fake agent.
 from __future__ import annotations
 
 import contextlib
+import functools
 import importlib.util
 import io
 import json
@@ -63,7 +64,6 @@ COMMIT = "0123456789abcdef0123456789abcdef01234567"
 HEADER = "| Scenario | Result | Agent calls | Previous result | Previous calls | Failed checks |"
 # The table of releases before RELEASE-EVAL-DEBUG; still read as a previous table.
 OLD_HEADER = "| Scenario | Result | Agent calls | Previous result | Previous calls |"
-CELL_SPLIT = re.compile(r"(?<!\\)\|")
 
 
 def load(path: Path, name: str) -> Any:
@@ -105,12 +105,16 @@ def table(
     return "\n".join(body) + "\n"
 
 
+@functools.cache
+def table_script() -> Any:
+    """The release-eval script, loaded once for its table helpers (unpatched copy)."""
+    return load(SCRIPT, "release_eval_table_helpers")
+
+
 def cells_of(line: str) -> list[str]:
-    """The cells of one Markdown table line; an escaped pipe stays inside its cell."""
-    inner = line.strip()
-    inner = inner[1:] if inner.startswith("|") else inner
-    inner = inner[:-1] if inner.endswith("|") and not inner.endswith("\\|") else inner
-    return [cell.strip() for cell in CELL_SPLIT.split(inner)]
+    """The cells of one Markdown table line, split by the script's own `cells`."""
+    cells: list[str] = table_script().cells(line)
+    return cells
 
 
 def changelog(current: str = "", older: str = "", older2: str = "") -> str:

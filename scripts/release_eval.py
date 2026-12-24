@@ -258,6 +258,11 @@ def failed_cell(labels: Iterable[str]) -> str:
     return ", ".join(name.replace("|", "\\|") for name in sorted(labels)) or "-"
 
 
+def passed(row: dict[str, Any]) -> bool:
+    """A row ran and every run passed."""
+    return row["runs"] > 0 and row["passed"] == row["runs"]
+
+
 def build_table(
     commit: str, rows: list[dict[str, Any]], previous: dict[str, dict[str, str]]
 ) -> tuple[list[str], bool]:
@@ -273,14 +278,14 @@ def build_table(
     regressed = False
     for path, row in zip(SCENARIOS, rows, strict=True):
         name = label(path)
-        passed = row["runs"] > 0 and row["passed"] == row["runs"]
+        ok = passed(row)
         before = previous.get(name, {})
         prev_result = before.get("Result") or "-"
         prev_calls = before.get("Agent calls") or "-"
-        result = "pass" if passed else "FAIL"
+        result = "pass" if ok else "FAIL"
         if row["runs"] == 0:  # skipped by the runner: no pass, no regression (GO-FIXTURE-AC05)
             result = "skipped"
-        elif not passed and prev_result == "pass":
+        elif not ok and prev_result == "pass":
             result = "FAIL (regression)"
             regressed = True
         checks = "-" if result in ("pass", "skipped") else failed_cell(row["failed_checks"])
@@ -293,8 +298,8 @@ def build_table(
 
 def has_transcript(row: dict[str, Any]) -> bool:
     """A failed row with a check other than `runner_error` (that one keeps no transcript)."""
-    failed = row["runs"] > 0 and row["passed"] != row["runs"]
-    return failed and any(check != "runner_error" for check in row.get("failed_checks") or {})
+    failed = row["runs"] > 0 and not passed(row)
+    return failed and any(check != "runner_error" for check in row["failed_checks"])
 
 
 def write_atomic(path: Path, text: str) -> None:
