@@ -43,6 +43,8 @@ from specone.command import Result, Subparsers, add_command
 from specone.owner import ADVISORY_USAGE, SLASH, USAGES
 from specone.secrets import DENYLIST, SecretRules
 
+# SECURITY-HARDEN-AC01: tools whose `command` runs the Bash checks.
+COMMAND_TOOLS = ("Bash", "Monitor", "PowerShell")
 # Tool name -> the tool_input keys that hold a path, a glob or a file pattern.
 PATH_KEYS: dict[str, tuple[str, ...]] = {
     "Read": ("file_path",),
@@ -484,7 +486,7 @@ def named_secret(
     """
     rules = _rules(rules)
     values: Iterable[tuple[Any, bool, bool]]
-    if tool == "Bash":
+    if tool in COMMAND_TOOLS:
         command = tool_input.get("command")
         words = _bash_secret_words(command, rules) if isinstance(command, str) else []
         words = list(dict.fromkeys(words))  # nested substitutions repeat words
@@ -1875,6 +1877,54 @@ def _bash_writes(
     return None
 
 
+# SECURITY-HARDEN-AC02: PowerShell cmdlets and aliases that write a file, in lower case.
+PS_COPIES = frozenset({"copy-item", "move-item", "cpi", "copy", "cp", "mi", "move", "mv"})
+PS_WRITES = frozenset(
+    {
+        "set-content",
+        "add-content",
+        "out-file",
+        "tee-object",
+        "rename-item",
+        "new-item",
+        "remove-item",
+        "sc",
+        "ac",
+        "ni",
+        "ri",
+        "del",
+        "rm",
+    }
+)
+DESTINATION = "-destination"
+
+
+def _powershell_targets(words: list[str]) -> list[str]:
+    """The files one PowerShell command writes by a cmdlet or alias (SECURITY-HARDEN-AC02).
+
+    A copy or move writes only its `-Destination` value (any letter case, or a
+    prefix PowerShell accepts, `-Dest`), else its last argument, as Bash counts
+    only the `cp` target; the other write words count every non-flag argument.
+    """
+    tool = words[0].lower() if words else ""
+    args = words[1:]
+    if tool in PS_WRITES:
+        return [word for word in args if not word.startswith("-")]
+    if tool not in PS_COPIES:
+        return []
+    for index, word in enumerate(args):
+        name, _, value = word.partition(":")
+        if len(name) > 3 and DESTINATION.startswith(name.lower()):
+            return [value] if value else args[index + 1 : index + 2]
+    files = [word for word in args if not word.startswith("-")]
+    return files[-1:]
+
+
+def _powershell_changes(words: list[str]) -> list[str]:
+    """The config arguments a PowerShell command changes (SECURITY-HARDEN-AC02)."""
+    return [*_config_changes(words), *_powershell_targets(words)]
+
+
 def _cd_folder(words: list[str]) -> str:
     """The folder a `cd` or `pushd` goes to, past `-P`, `-L` and `--` ("" when none)."""
     for index, word in enumerate(words[1:], 1):
@@ -1937,7 +1987,7 @@ def setting_write(
     way, review F15); and any Bash command that writes one.
     """
     rules = _rules(rules)
-    if tool == "Bash":
+    if tool in COMMAND_TOOLS:
         command = tool_input.get("command")
         if not isinstance(command, str):
             return None
@@ -1952,7 +2002,8 @@ def setting_write(
                 return value
             return value if holds and _holds_config(plain, where, rules) else None
 
-        return _bash_writes(command, cwd, config, (secrets.CONFIG_FILE,), _config_changes)
+        more = _powershell_changes if tool == "PowerShell" else _config_changes
+        return _bash_writes(command, cwd, config, (secrets.CONFIG_FILE,), more)
     if tool not in ("Edit", "Write", "MultiEdit"):
         return None
     value = tool_input.get("file_path")
@@ -2066,9 +2117,10 @@ def _after_write(tool: str, tool_input: dict[str, Any], text: str) -> tuple[str,
 
 def proof_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str | None:
     """Returns the proof file a tool call writes, or None (HUMAN-ONLY-AC06)."""
-    if tool == "Bash":
+    if tool in COMMAND_TOOLS:
         command = tool_input.get("command")
-        return _bash_writes(command, cwd) if isinstance(command, str) else None
+        more = _powershell_targets if tool == "PowerShell" else None
+        return _bash_writes(command, cwd, more=more) if isinstance(command, str) else None
     if tool not in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
         return None
     for key in PATH_KEYS[tool]:
@@ -2181,7 +2233,7 @@ def hook_main(stdin: IO[str], stdout: IO[str]) -> int:
             lambda: _maybe(proof_file_write(tool, tool_input, where), _proof_file_deny),
             lambda: _maybe(setting_write(tool, tool_input, where, rules), _setting_deny),
         ]
-        if tool == "Bash" and isinstance(command, str):
+        if tool in COMMAND_TOOLS and isinstance(command, str):
             checks.append(lambda: _maybe(human_only(command), _human_only_deny(command)))
         with secrets.active(rules):
             for check in checks:
