@@ -3,7 +3,7 @@ feat(RELEASE-EVAL-DEBUG): release-eval keeps failed transcripts, names failed ch
 ## What changed
 
 - `make release-eval` runs three release scenarios at once (`--jobs 3`); the paid calls are the same.
-- Failed runs keep their transcripts in `build/release-eval`, emptied at the start of each run; the run says where they are and prints the runner's wall time.
+- Failed runs keep their transcripts in `build/release-eval`, which is removed after the dist build so it holds only this run's failures; the run says where they are and prints the runner's wall time.
 - The `### Evals` table gains a last column, `Failed checks`, listing each failed scenario's failed checks (`-` for pass or skipped). Old tables still read; `make release-check` is unchanged.
 
 ## Acceptance criteria

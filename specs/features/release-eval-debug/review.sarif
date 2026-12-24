@@ -16,6 +16,9 @@
             },
             {
               "id": "spec-compliance/has-transcript-recomputes-pass"
+            },
+            {
+              "id": "spec-compliance/pr-md-folder-emptied-wording"
             }
           ]
         }
@@ -25,7 +28,7 @@
           "ruleId": "security/table-label-newline-not-escaped",
           "level": "note",
           "message": {
-            "text": "failed_cell escapes only the pipe; a newline in a label would end the Markdown row early and could break or inject lines into the CHANGELOG Evals table."
+            "text": "failed_cell escapes only the pipe; a newline in a label would end the Markdown row early and could corrupt the Evals table that release-check parses."
           },
           "locations": [
             {
@@ -47,14 +50,14 @@
             "file": "scripts/release_eval.py",
             "line": 258,
             "ac": null,
-            "summary": "failed_cell escapes only the pipe; a newline in a label would end the Markdown row early and could break or inject lines into the CHANGELOG Evals table.",
+            "summary": "failed_cell escapes only the pipe; a newline in a label would end the Markdown row early and could corrupt the Evals table that release-check parses.",
             "evidence": "return \", \".join(name.replace(\"|\", \"\\\\|\") for name in sorted(labels)) or \"-\"",
             "verified": false,
             "cwe": "CWE-116",
-            "fix": "Also replace \\r and \\n with a space in each label before escaping the pipe.",
+            "fix": "Also replace \\r and \\n before escaping the pipe, or refuse such a label.",
             "status": "open",
             "first_seen": "2026-12-24T19:11:11Z",
-            "seen_commit": "fd06a767b1f9c53de662bc7945bb680c73c3eb26",
+            "seen_commit": "e0964cfc3f17366e3d48a6da5551a469fe6261c4",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -158,18 +161,60 @@
               "file_sha256": "3114d06f0cec6d9a3eb16a442532abcd05b8d56150d94c173e0ce813c72eb334"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/pr-md-folder-emptied-wording",
+          "level": "note",
+          "message": {
+            "text": "pr.md says build/release-eval is 'emptied at the start of each run', but the code and AC01 remove it after the dist build, just before the runner starts, as the change note says."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/release-eval-debug/pr.md"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "pr-md-folder-emptied-wording",
+            "file": "specs/features/release-eval-debug/pr.md",
+            "line": 6,
+            "ac": "RELEASE-EVAL-DEBUG-AC01",
+            "summary": "pr.md says build/release-eval is 'emptied at the start of each run', but the code and AC01 remove it after the dist build, just before the runner starts, as the change note says.",
+            "evidence": "pr.md:6; scripts/release_eval.py:336-346 builds first, then shutil.rmtree(root / KEEP_DIR).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T19:53:20Z",
+            "seen_commit": "e0964cfc3f17366e3d48a6da5551a469fe6261c4",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f6cfd5cee4c74484361c3b07f8c130b8229e041426347d7b557169197ac677ee"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "RELEASE-EVAL-DEBUG",
         "last_review": {
-          "commit": "fd06a767b1f9c53de662bc7945bb680c73c3eb26",
-          "spec_sha256": "93be4130c67fec42ad1f7709a8024880b78b4917c28c7ae82133c472c7d97290",
+          "commit": "e0964cfc3f17366e3d48a6da5551a469fe6261c4",
+          "spec_sha256": "490d56d0ae6600700afe2b74939d599b2d8e20a5dbd7436ccae4792e1200066b",
           "ac_sha256": "25d559c6e0cc313ea7016efb5a7258d610e1d383c113fb8c6abdfb7eff9ee1fb",
-          "at": "2026-12-24T19:22:53Z",
+          "at": "2026-12-24T19:53:20Z",
           "lenses": {
-            "security": "fd06a767b1f9c53de662bc7945bb680c73c3eb26",
-            "spec-compliance": "fd06a767b1f9c53de662bc7945bb680c73c3eb26"
+            "security": "e0964cfc3f17366e3d48a6da5551a469fe6261c4",
+            "spec-compliance": "e0964cfc3f17366e3d48a6da5551a469fe6261c4"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

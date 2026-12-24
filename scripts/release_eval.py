@@ -260,7 +260,9 @@ def failed_cell(labels: Iterable[str]) -> str:
 
 def passed(row: dict[str, Any]) -> bool:
     """A row ran and every run passed."""
-    return row["runs"] > 0 and row["passed"] == row["runs"]
+    runs: int = row["runs"]
+    ok: int = row["passed"]
+    return runs > 0 and ok == runs
 
 
 def build_table(

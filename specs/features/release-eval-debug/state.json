@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "RELEASE-EVAL-DEBUG",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -71,6 +71,74 @@
       "started_at": "2026-12-24T19:13:20Z",
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 217 modules, 5381 tests, 5 workers (load 53.4 on 10 CPUs)\n",
       "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG",
+      "command_sha256": "276bc81df53af0b599d09585b171758b29b58af204ac8261031dfca4070bc0b8",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "63757e5e1273bddb9a9d06035dad963e61a0e2a2",
+      "dirty": false,
+      "duration_s": 4.736,
+      "started_at": "2026-12-24T19:25:08Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL-DEBUG\"\nOK: 1 modules, 37 tests, 5 workers (load 181.3 on 10 CPUs)\n",
+      "move_index": 9,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "63757e5e1273bddb9a9d06035dad963e61a0e2a2",
+      "dirty": false,
+      "duration_s": 747.959,
+      "started_at": "2026-12-24T19:25:15Z",
+      "output_tail": "ame or comment contains INSTALL-DIST-AC03.\nspecs/features/install-dist/spec.md:152: warning untested_ac: INSTALL-DIST-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains INSTALL-DIST-AC04.\nspecs/features/install-dist/spec.md:169: warning untested_ac: INSTALL-DIST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains INSTALL-DIST-AC05.\nspecs/features/install-dist/spec.md:183: warning untested_ac: INSTALL-DIST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains INSTALL-DIST-AC06.\nspecs/features/knowledge-fresh/spec.md:31: error placeholder_text: Requirements still has the template line: - When ..., the system shall ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/knowledge-fresh/spec.md:40: error placeholder_text: KNOWLEDGE-FRESH-AC01 still has the title `<short title>`\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/knowledge-fresh/spec.md:40: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:42: error placeholder_text: KNOWLEDGE-FRESH-AC01 has a template line: - **Given** ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/knowledge-fresh/spec.md:43: error placeholder_text: KNOWLEDGE-FRESH-AC01 has a template line: - **When** ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/knowledge-fresh/spec.md:44: error placeholder_text: KNOWLEDGE-FRESH-AC01 has a template line: - **Then** ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/remove-unused/spec.md:31: error placeholder_text: Requirements still has the template line: - When ..., the system shall ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/remove-unused/spec.md:40: error placeholder_text: REMOVE-UNUSED-AC01 still has the title `<short title>`\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/remove-unused/spec.md:40: warning untested_ac: REMOVE-UNUSED-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC01.\nspecs/features/remove-unused/spec.md:42: error placeholder_text: REMOVE-UNUSED-AC01 has a template line: - **Given** ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/remove-unused/spec.md:43: error placeholder_text: REMOVE-UNUSED-AC01 has a template line: - **When** ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/remove-unused/spec.md:44: error placeholder_text: REMOVE-UNUSED-AC01 has a template line: - **Then** ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n10 error(s), 30 warning(s) in 222 spec(s)\nmake[1]: *** [validate-specs] Error 1\nmake: *** [check] Error 1\n",
+      "move_index": 9,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG",
+      "command_sha256": "276bc81df53af0b599d09585b171758b29b58af204ac8261031dfca4070bc0b8",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e0964cfc3f17366e3d48a6da5551a469fe6261c4",
+      "dirty": false,
+      "duration_s": 6.111,
+      "started_at": "2026-12-24T19:38:04Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL-DEBUG\"\nOK: 1 modules, 37 tests, 5 workers (load 266.6 on 10 CPUs)\n",
+      "move_index": 9,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "e0964cfc3f17366e3d48a6da5551a469fe6261c4",
+      "dirty": false,
+      "duration_s": 854.625,
+      "started_at": "2026-12-24T19:38:13Z",
+      "output_tail": " hint: Add a test whose name or comment contains INSTALL-DIST-AC02.\nspecs/features/install-dist/spec.md:140: warning untested_ac: INSTALL-DIST-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains INSTALL-DIST-AC03.\nspecs/features/install-dist/spec.md:152: warning untested_ac: INSTALL-DIST-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains INSTALL-DIST-AC04.\nspecs/features/install-dist/spec.md:169: warning untested_ac: INSTALL-DIST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains INSTALL-DIST-AC05.\nspecs/features/install-dist/spec.md:183: warning untested_ac: INSTALL-DIST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains INSTALL-DIST-AC06.\nspecs/features/knowledge-fresh/spec.md:101: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:126: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:152: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:173: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/knowledge-fresh/spec.md:247: warning open_question: open question: - [ ] Default `[knowledge] patterns_token_budget`? Recommended: 8,000 tokens\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/knowledge-fresh/spec.md:250: warning open_question: open question: - [ ] May the done step replace or drop an existing `patterns.md` entry that\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/knowledge-fresh/spec.md:254: warning open_question: open question: - [ ] Build order: REMOVE-UNUSED edits `plugin/cli/src/specone/workflow.py`\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/remove-unused/spec.md:82: warning untested_ac: REMOVE-UNUSED-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC01.\nspecs/features/remove-unused/spec.md:93: warning untested_ac: REMOVE-UNUSED-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC02.\nspecs/features/remove-unused/spec.md:109: warning untested_ac: REMOVE-UNUSED-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC03.\nspecs/features/remove-unused/spec.md:119: warning untested_ac: REMOVE-UNUSED-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC04.\nspecs/features/remove-unused/spec.md:141: warning untested_ac: REMOVE-UNUSED-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC05.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 40 warning(s) in 222 spec(s)\nmake: *** [check] Error 1\n",
+      "move_index": 9,
       "collection_error": false,
       "checkout": "clean"
     }
@@ -157,6 +225,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-24T19:53:20Z",
+      "by": "specone",
+      "note": "verify fix: mypy no-any-return in passed(row)",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "81846b2aa56478c35e750c953ddcb559a1e50c82",
@@ -166,8 +243,8 @@
     "at": "2026-12-24T19:22:53Z"
   },
   "last_review": {
-    "commit": "fd06a767b1f9c53de662bc7945bb680c73c3eb26",
-    "at": "2026-12-24T19:22:53Z"
+    "commit": "e0964cfc3f17366e3d48a6da5551a469fe6261c4",
+    "at": "2026-12-24T19:53:20Z"
   },
   "knowledge": {
     "at": "2026-12-24T19:24:50Z",
