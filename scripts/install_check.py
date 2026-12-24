@@ -33,13 +33,17 @@ A row holds `pass`, `FAIL <last output line>` or `skipped (<reason>)` when
 `claude` or the network is missing. Not covered: Windows, and the uv and pipx
 installs (pip from the same git URL stands in for them).
 
-The child environment drops `CLAUDE_*` and `XDG_*` variables, so the real
-`~/.claude` is never read or written. Each command has a time limit.
+The child environment is built from an allowlist (PATH, locale, terminal,
+temporary folder, certificate and proxy variables) plus HOME, so no inherited
+`CLAUDE_*`, `XDG_*`, `PIP_*`, `GIT_*` or `PYTHON*` variable points a command
+into the real `~/.claude` or HOME. The check refuses to run when the temporary
+folder lies under the real HOME. Each command has a time limit.
 
 Usage:
     python3 scripts/install_check.py
 
-Exit codes: 0 no path failed (skipped paths do not fail), 1 a path failed.
+Exit codes: 0 no path failed (skipped paths do not fail), 1 a path failed,
+2 the temporary folder lies under the real HOME (nothing ran).
 Standard library only.
 """
 
@@ -66,6 +70,25 @@ TIME_LIMIT = 10 * 60
 NETWORK_HOST = "github.com"
 NETWORK_TIMEOUT = 5.0
 NOT_COVERED = "Not covered: Windows, uv and pipx (pip from the git URL stands in)."
+# Inherited variables a child keeps; everything else (CLAUDE_*, XDG_*, PIP_*,
+# GIT_*, PYTHON*, ...) is dropped so nothing points into the real HOME.
+KEEP_ENV = frozenset(
+    {
+        "PATH",
+        "LANG",
+        "TERM",
+        "TMPDIR",
+        "SYSTEMROOT",
+        "COMSPEC",
+        "SSL_CERT_FILE",
+        "HTTP_PROXY",
+        "HTTPS_PROXY",
+        "NO_PROXY",
+        "http_proxy",
+        "https_proxy",
+        "no_proxy",
+    }
+)
 
 
 class PathError(Exception):
@@ -116,6 +139,13 @@ def have_network() -> bool:
         return False
 
 
+def under_home(path: str | Path) -> bool:
+    """True when `path` is the real HOME or lies under it."""
+    home = Path.home().resolve()
+    target = Path(path).resolve()
+    return target == home or home in target.parents
+
+
 def last_line(output: str) -> str:
     """The last non-empty output line, or a placeholder."""
     lines = [line.strip() for line in output.splitlines() if line.strip()]
@@ -138,19 +168,21 @@ class Box:
         return path
 
     def env(self, home: Path) -> dict[str, str]:
-        """This process's environment with HOME set to `home` and no Claude settings."""
+        """The allowlisted part of this process's environment with HOME set to `home`."""
         env = {
             key: value
             for key, value in os.environ.items()
-            if not key.startswith(("CLAUDE_", "XDG_")) and key != "CLAUDE_CONFIG_DIR"
+            if key in KEEP_ENV or key.startswith("LC_")
         }
         env["HOME"] = str(home)
         env["SPECONE_NO_UPDATE_CHECK"] = "1"
         return env
 
-    def step(self, argv: list[str], home: Path, cwd: Path) -> str:
+    def step(
+        self, argv: list[str], home: Path, cwd: Path, extra: dict[str, str] | None = None
+    ) -> str:
         """Runs one command; raises PathError with its last output line when it exits non-zero."""
-        code, output = run(argv, self.env(home), cwd)
+        code, output = run(argv, {**self.env(home), **(extra or {})}, cwd)
         if code != 0:
             raise PathError(last_line(output))
         return output
@@ -198,12 +230,8 @@ def path_init(box: Box) -> None:
     """`specone init` (this checkout's CLI) in a fresh git repository."""
     home = box.folder("home")
     repo = box.repo(home)
-    env = box.env(home)
-    env["PYTHONPATH"] = str(CLI_SRC)
     argv = [sys.executable, "-m", "specone", "init", "--no-audit-schedule", "--no-pr-check"]
-    code, output = run(argv, env, repo)
-    if code != 0:
-        raise PathError(last_line(output))
+    box.step(argv, home, repo, {"PYTHONPATH": str(CLI_SRC)})
 
 
 def path_switch(box: Box) -> None:
@@ -260,6 +288,8 @@ PATHS: list[tuple[str, Callable[[Box], None], bool, bool]] = [
 def check(func: Callable[[Box], None]) -> str:
     """Runs one path in its own temporary folder; returns its result cell."""
     with tempfile.TemporaryDirectory(prefix="specone-install-check-") as root:
+        if under_home(root):
+            return f"FAIL temporary folder {root} lies under the real HOME"
         try:
             func(Box(Path(root)))
         except PathError as failure:
@@ -270,6 +300,14 @@ def check(func: Callable[[Box], None]) -> str:
 def main(argv: Sequence[str] | None = None) -> int:
     """Runs every path and prints one row each; 1 when a path failed."""
     del argv  # no options
+    temp = tempfile.gettempdir()
+    if under_home(temp):
+        print(
+            f"refusing to run: the temporary folder {temp} lies under the real home "
+            f"{Path.home()}; set TMPDIR to a folder outside HOME",
+            file=sys.stderr,
+        )
+        return 2
     claude = have_claude()
     network = have_network()
     failed = False

@@ -184,11 +184,14 @@ The full index of docs is [docs/README.md](docs/README.md).
   premium requests), so only the owner starts
   it, after signing in to the tools; then commit the updated
   `docs/install.md`. It is not a release gate: a FAIL is information.
-- Before each release, the owner also runs `make install-check`
-  (INSTALL-DIST, free, needs `claude` and the network): every documented
-  install, upgrade, team, source-switch and remove path, each with an
-  empty `HOME` in a temporary folder, one row per path. It exits 1 when a
-  path fails; fix the docs or the install before the tag.
+- The owner also runs `make install-check` before running `make release`
+  (INSTALL-DIST, free, needs `claude` and the network): it checks the
+  published release the docs name (the `@v<version>` and `#dist-v<version>`
+  rows need that tag, and `make release` bumps the version to an untagged
+  one). It runs every documented install, upgrade, team, source-switch and
+  remove path, each with an empty `HOME` in a temporary folder, one row per
+  path. It exits 1 when a path fails; fix the docs or the install before
+  the tag.
 - Once per release, after the release commit, the owner runs `make
   security-bench` (SECURITY-BENCH): it runs `/specone:security` once on the
   seeded benchmark app, scores the report and writes recall and precision
