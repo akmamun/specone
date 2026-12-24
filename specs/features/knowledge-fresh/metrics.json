@@ -1,0 +1,50 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "KNOWLEDGE-FRESH",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: pattern files already get file_over_budget (1500); merged patterns.md would warn every context run",
+      "step": null,
+      "at": "2026-12-24T19:01:19Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: Purpose said no budget covers pattern files; per-file check exists, total budget missing",
+      "step": null,
+      "at": "2026-12-24T19:01:19Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC01 narrows CLI-KNOWLEDGE non-goal without naming it",
+      "step": null,
+      "at": "2026-12-24T19:01:19Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 match rule (case, substring) and cited path base undefined",
+      "step": null,
+      "at": "2026-12-24T19:01:19Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC01 terms include bare paths and globs from Helper/Paths lines",
+      "step": null,
+      "at": "2026-12-24T19:01:19Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC02 item file meaning for replace/drop vs add undefined",
+      "step": null,
+      "at": "2026-12-24T19:01:19Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: common folder patterns.md budget and heading check unclear",
+      "step": null,
+      "at": "2026-12-24T19:01:20Z"
+    }
+  ],
+  "summary": null
+}

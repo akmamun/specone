@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REMOVE-UNUSED",
-  "state": "draft",
+  "state": "spec_review",
   "lane": "full",
   "approval": null,
   "blocked_from": null,
@@ -14,6 +14,15 @@
       "at": "2026-12-24T18:57:25Z",
       "by": "akmamun",
       "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-24T19:04:17Z",
+      "by": "specone",
+      "note": "ready for approval",
       "rework": false,
       "forced": false
     }
