@@ -284,13 +284,13 @@ as before. The reviews of AC05 check that by reading.
 
 ## Open questions
 
-- [ ] README target size: 2,500 words or fewer (recommended: the README
+- [x] README target size: 2,500 words or fewer (recommended: the README
   stays a GitHub overview, the site holds detail; Spec Kit's and OpenSpec's
   READMEs are in that range). Another number?
-- [ ] Writing guide home: a `## Writing docs` section in CONTRIBUTING.md
+- [x] Writing guide home: a `## Writing docs` section in CONTRIBUTING.md
   (recommended: contributors already read it, next to Code style), or its
   own `docs/style.md`?
-- [ ] Record the writing rules as a decision (D0061) at done (recommended:
+- [x] Record the writing rules as a decision (D0061) at done (recommended:
   yes, like D0013 for code), or keep them only in CONTRIBUTING?
 
 ## History
@@ -311,3 +311,4 @@ as before. The reviews of AC05 check that by reading.
   KNOWLEDGE-FRESH (depends_on widened); pinned list adds REMOVE-UNUSED-AC04,
   SECURITY-HARDEN-AC04/AC05/AC08/AC09 and every earlier v0.33 spec's text
   pins; SLIM-TAG-AC02/AC04 pinned as amended by INSTALL-DIST.
+- 2026-12-25: Owner answered the open questions: README 2,500 words or fewer; guide in CONTRIBUTING; decision D0061 at done.

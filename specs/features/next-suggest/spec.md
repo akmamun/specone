@@ -292,10 +292,10 @@ count of replies whose suggestion equals that command.
 
 ## Open questions
 
-- [ ] AC02's commit command uses `git add -A`, which also takes new files (the
+- [x] AC02's commit command uses `git add -A`, which also takes new files (the
   regression tests). The skill's clean-tree check runs before any fix, so
   only the fixes are taken. Recommended: keep it.
-- [ ] Should the mod also act in the Desktop app's Code tab? Recommended: no for
+- [x] Should the mod also act in the Desktop app's Code tab? Recommended: no for
   v0.33 (terminal only, as the live check covers); revisit after a Desktop
   live check.
 
@@ -316,3 +316,4 @@ count of replies whose suggestion equals that command.
   the shape test in code:, the SKILL-TRIM limit constraint and build after
   SECURITY-HARDEN, AC02 only for the no-open-item case, the mods docs
   check.
+- 2026-12-25: Owner answered the open questions: keep git add -A; mod in the terminal only for v0.33.
