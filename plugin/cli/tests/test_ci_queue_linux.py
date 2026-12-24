@@ -18,14 +18,15 @@ from tests.test_ci_cache import matrix_entries, sub_block
 from tests.test_ci_docs_fast import evaluate
 from tests.test_ci_fast import ci_text, on_block, on_events, top_block
 from tests.test_ci_hygiene import job_keys, step_if
-from tests.test_ci_speed import REQUIRED, comments, context, field, render
-from tests.test_ci_tool_check import job_block, steps
+from tests.test_ci_queue_macos import os_tests
+from tests.test_ci_speed import OS_ENTRIES, REQUIRED, comments, context, field, render
+from tests.test_ci_tool_check import steps
 
 REPO = Path(__file__).resolve().parents[3]
 CONTRIBUTING = REPO / "CONTRIBUTING.md"
-MACOS = {"os": "macos-latest"}
-WINDOWS = [{"os": "windows-latest", "shard": "1"}, {"os": "windows-latest", "shard": "2"}]
-ENTRIES = [MACOS, *WINDOWS]
+MACOS = OS_ENTRIES[0]
+WINDOWS = OS_ENTRIES[1:]
+ENTRIES = OS_ENTRIES
 EVENTS = ("pull_request", "merge_group", "push", "workflow_dispatch", "schedule")
 # CI-SPEED-AC04: the workflow-level concurrency this spec keeps unchanged.
 GROUP = (
@@ -41,7 +42,7 @@ def norm(text: str) -> str:
 
 
 def os_block() -> list[str]:
-    block = job_block(ci_text(), "os-tests")
+    block = os_tests()
     if not block:
         raise AssertionError("no os-tests job in ci.yml")
     return block
@@ -62,7 +63,10 @@ def after_checkout() -> list[list[str]]:
 
 def steps_run(entry: dict[str, str], event: str) -> list[bool]:
     ctx = context(event, entry)
-    return [bool(evaluate(step_if(step) or "true", ctx)) for step in after_checkout()]
+    conditions = [step_if(step) for step in after_checkout()]
+    if not all(conditions):
+        raise AssertionError("a step after checkout has no if:")
+    return [bool(evaluate(str(condition), ctx)) for condition in conditions]
 
 
 def all_comments() -> str:
