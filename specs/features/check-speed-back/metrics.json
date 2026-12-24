@@ -1,0 +1,38 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "CHECK-SPEED-BACK",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC01 did not say whether DIR may be relative (workers run with cwd=project) or who creates DIR/<project>/",
+      "step": null,
+      "at": "2026-12-24T18:29:05Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC02 left out coverage erase, which PARALLEL-CHECK-AC01 (not amended) requires for every part",
+      "step": null,
+      "at": "2026-12-24T18:29:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: the TEST-WORKERS scenario line 'CI on GitHub runners keeps one worker per CPU' also stops holding, but only the Constraint was named",
+      "step": null,
+      "at": "2026-12-24T18:29:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: on 3.11 make check runs lint, typecheck and validate-specs beside 8 coverage workers; open question 1 measured only check (3.15)",
+      "step": null,
+      "at": "2026-12-24T18:29:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: the Purpose was one ~300-word paragraph with 6 run IDs; the Glossary lacked merge queue, worker, coverage floor and child process measurement",
+      "step": null,
+      "at": "2026-12-24T18:29:06Z"
+    }
+  ],
+  "summary": null
+}

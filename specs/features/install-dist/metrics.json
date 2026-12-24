@@ -1,0 +1,50 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "INSTALL-DIST",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: [major] pinned #dist-v0.32.0 installs do not move on claude plugin update; AC02/AC03 named no way off the pin",
+      "step": null,
+      "at": "2026-12-24T18:35:16Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: [major] a project install whose settings name a #dist-v source is not moved by --scope project; troubleshooting fix incomplete",
+      "step": null,
+      "at": "2026-12-24T18:35:16Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: [major] AC01 checked only command lines; prose pins in contract.md, troubleshooting, CONTRIBUTING, install.md and README stayed stale",
+      "step": null,
+      "at": "2026-12-24T18:35:17Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: [minor] AC02 upgrade dropped /specone:init that AC03's notice keeps; UPDATE-NOTICE-AC04 needs them to match",
+      "step": null,
+      "at": "2026-12-24T18:35:17Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: [minor] SLIM-TAG-AC02 amend did not say whether the contract.md slim-tag clause stays",
+      "step": null,
+      "at": "2026-12-24T18:35:17Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: [minor] requirement named claude plugin help but AC04 checks a fixed subset and /plugin lines",
+      "step": null,
+      "at": "2026-12-24T18:35:17Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: [minor] long Purpose sentences, duplicate expected outcome, glossary missing terms",
+      "step": null,
+      "at": "2026-12-24T18:35:17Z"
+    }
+  ],
+  "summary": null
+}

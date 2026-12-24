@@ -1,0 +1,26 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "RELEASE-EVAL-DEBUG",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: a runner_error run keeps no transcript (save_failed runs only after the checks), yet AC01 printed the transcript message for every FAIL row and the Purpose promised every FAIL row can be read",
+      "step": null,
+      "at": "2026-12-24T18:29:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: the wall-time outcome 'well under 20 to 30 minutes' had no number",
+      "step": null,
+      "at": "2026-12-24T18:29:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: the Glossary gave only <n>:<kind> labels; the runner also writes runner_error and '<n>:<kind> (<ErrorType>)'",
+      "step": null,
+      "at": "2026-12-24T18:29:06Z"
+    }
+  ],
+  "summary": null
+}

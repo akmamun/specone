@@ -1,0 +1,38 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "EVAL-FLAKY",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC02 gives a flaky row failed-check labels, but RELEASE-EVAL-DEBUG-AC02 says only FAIL rows list labels; it was not marked amended",
+      "step": null,
+      "at": "2026-12-24T18:29:07Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: with two runner calls, AC01 did not say whether the printed wall time covers both or whether the transcript message names build/release-eval/rerun or prints for a flaky row",
+      "step": null,
+      "at": "2026-12-24T18:29:07Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: 'reports a different number of scenarios' was unclear; parse_report compares with all six scenarios, so every re-run would fail",
+      "step": null,
+      "at": "2026-12-24T18:29:07Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: the amended AC02 Then listed pass, flaky and FAIL and dropped skipped",
+      "step": null,
+      "at": "2026-12-24T18:29:07Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: RELEASE-EVAL's Glossary entry Regression (previous pass, now FAIL) was not marked as changed",
+      "step": null,
+      "at": "2026-12-24T18:29:07Z"
+    }
+  ],
+  "summary": null
+}

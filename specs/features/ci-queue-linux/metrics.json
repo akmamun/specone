@@ -1,0 +1,50 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "CI-QUEUE-LINUX",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: CI-CACHE-AC01 and its owner-decision constraint say ci.yml keeps only pull_request and merge_group; the draft adds push but said CI-CACHE-AC01 is not amended",
+      "step": null,
+      "at": "2026-12-24T18:29:04Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: the new os-tests runs-on breaks the CI-CACHE-AC02 test helper (test_ci_cache.py EVENT_RUNNER accepts only the pull_request expression); the draft did not name it",
+      "step": null,
+      "at": "2026-12-24T18:29:04Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC03 left the mass job comment ('the merge queue also runs macOS') and the workflow_dispatch comment ('as in the merge queue') wrong",
+      "step": null,
+      "at": "2026-12-24T18:29:04Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: GUARD-WINDOWS-AC03's Then says the manual run works 'as in the merge queue', which becomes false; it was listed as not amended",
+      "step": null,
+      "at": "2026-12-24T18:29:04Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: overlaps the sibling draft CI-WINDOWS-PR (same runs-on, step if:, comments, CONTRIBUTING item and amended ACs) with no build order",
+      "step": null,
+      "at": "2026-12-24T18:29:04Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: a macOS job on a push to main can also be cancelled with no runner; the draft did not say what happens and the outcome assumed it never does",
+      "step": null,
+      "at": "2026-12-24T18:29:04Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: release.yml runs only on ubuntu-latest, so a release could be tagged before or despite a red macOS result on main",
+      "step": null,
+      "at": "2026-12-24T18:29:04Z"
+    }
+  ],
+  "summary": null
+}

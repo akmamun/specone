@@ -1,0 +1,44 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "CI-WINDOWS-PR",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: the amend list left out CI-QUEUE-MACOS-AC01, whose runs-on rule (ubuntu-latest on every pull request entry) this spec breaks; test_ci_queue_macos.py pins the old expression",
+      "step": null,
+      "at": "2026-12-24T18:29:05Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: CI-DOCS-FAST-AC01 (exact runs-on text, shared step condition) and CI-SPEED-AC01 (second and third And) were named too narrowly as amended",
+      "step": null,
+      "at": "2026-12-24T18:29:05Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: CI-QUEUE-LINUX edits the same os-tests runs-on, step if:, comment and CONTRIBUTING item; not in depends_on and no combination stated",
+      "step": null,
+      "at": "2026-12-24T18:29:05Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC01 checked only pull_request; no AC tested that merge_group, workflow_dispatch and other events keep their runner and step result (fail closed)",
+      "step": null,
+      "at": "2026-12-24T18:29:05Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: Requirements 1 and 3 described the same behavior",
+      "step": null,
+      "at": "2026-12-24T18:29:05Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: reverses the GUARD-WINDOWS open-question decision (manual run instead of Windows on every pull request) without saying so",
+      "step": null,
+      "at": "2026-12-24T18:29:05Z"
+    }
+  ],
+  "summary": null
+}
