@@ -186,8 +186,9 @@ least 3 characters, cited line plus or minus 3).
 
 ## Constraints and non-goals
 
-- Amends approved ACs, each through `specone amend <ID> --source KNOWLEDGE-FRESH`
-  after this spec is approved (D0034, AMEND-PROOF): SKILL-DONE-AC02 (the
+- Changes approved ACs of other specs by an `Amended by KNOWLEDGE-FRESH` History line
+  in each spec (docs/spec-format.md; owner decision 2026-12-25), written by
+  the build, with no AC rewrite and no re-approval: SKILL-DONE-AC02 (the
   curator also returns `replace` and `drop` items for entries citing a
   changed file, the done step applies them and fixes the
   `knowledge_source_moved` warnings for the files the spec changed; new
@@ -221,7 +222,8 @@ least 3 characters, cited line plus or minus 3).
   added only if per-spec files pile up again, in a later spec.
 - Build order: KNOWLEDGE-FRESH is built last in the v0.33 batch, after
   REMOVE-UNUSED and every other spec that moves cited lines, so "0 left
-  after the build" still holds at release.
+  after the build" still holds at release. It adds its three codes to the
+  `specone.validate/1` row after AGENT-LOOP's `spec_test_same_as_app`.
 - No automatic rewrite of citations: the CLI suggests, the agent or owner
   decides. No semantic check of a fact beyond its terms.
 - The portable skill copies are regenerated with `make skills`.
@@ -271,3 +273,6 @@ least 3 characters, cited line plus or minus 3).
   rewritten, AC04 hint, Purpose, outcome, scenario, requirement); budget
   8,000 tokens per app; done may replace or drop a `patterns.md` entry,
   never add (PATTERNS-PER-SPEC-AC02 amend); build last in the batch.
+- 2026-12-25: Consistency review applied: the specone amend sentence
+  replaced by Amended by lines (owner decision); the validate/1 row builds
+  on AGENT-LOOP's code.

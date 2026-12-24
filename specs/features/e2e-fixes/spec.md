@@ -4,7 +4,7 @@ title: Fixes from the end-to-end sweep of the v0.32.0 CLI
 status: draft
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/guard.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/tools.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/project.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/audit.py, plugin/cli/src/specone/adopt.py, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/status.py, plugin/cli/src/specone/cli.py, plugin/cli/src/specone/stack/stackmd.py, plugin/cli/src/specone/stack/cmd.py, docs/cli-json.md, docs/schemas/next-1.schema.json]
+code: [plugin/cli/src/specone/guard.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/tools.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/project.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/audit.py, plugin/cli/src/specone/adopt.py, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/status.py, plugin/cli/src/specone/cli.py, plugin/cli/src/specone/stack/stackmd.py, plugin/cli/src/specone/stack/cmd.py, docs/cli-json.md, docs/schemas/next-1.schema.json, docs/examples/, docs/quickstart.md]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=E2E-FIXES
 depends_on: []
@@ -176,9 +176,9 @@ the run; `new DEMO-ONE --app nosuchapp` exited 0 and wrote `app: nosuchapp`.
   `specone audit` text report with advisories
 - **When** each prints its next line
 - **Then** the refusal names the step `specone next <ID>` gives:
-  `you run: <cli_command>` for a human-only step (so a spec in
-  `spec_review` gets `.specone/bin/specone approve`), else
-  `next: <cli_command>`; when that step has no `cli_command` the refusal
+  `you run: <owner_command>` for a human-only step when `owner_command` is
+  set (so a spec in `spec_review` gets `/specone:approve <ID>` with the
+  plugin), else `you run: <cli_command>`; else `next: <cli_command>`; when that step has no `cli_command` the refusal
   prints `next: <command>` (the skill form), and for a done spec (no next
   move) it prints no next line; a cancelled spec keeps its line
 - **And** the audit `next:` fix command uses the package row's
@@ -235,8 +235,9 @@ the run; `new DEMO-ONE --app nosuchapp` exited 0 and wrote `app: nosuchapp`.
 
 ## Constraints and non-goals
 
-- Amends approved ACs, each through `specone amend <ID> --source E2E-FIXES`
-  after this spec is approved (D0034, AMEND-PROOF):
+- Changes approved ACs of other specs by an `Amended by E2E-FIXES` History line
+  in each spec (docs/spec-format.md; owner decision 2026-12-25), written by
+  the build, with no AC rewrite and no re-approval:
   CLI-PROMPT-SUGGESTIONS-AC01 and CLI-SHELL-COMPLETION-AC01 (the text
   guidance only on the run that places the tool's skills; JSON unchanged),
   FLOW-TRIM-AC02 (`commit` also null when nothing is left to commit),
@@ -259,6 +260,9 @@ the run; `new DEMO-ONE --app nosuchapp` exited 0 and wrote `app: nosuchapp`.
   new dependency, no change to the JSON fields except the one new warning
   code.
 - Tests: 1-2 per Then/And clause; no layout checks.
+- Re-record the DOCS-SITE-MORE-AC02 example runs under docs/examples/ whose
+  output this spec changes (AC03, AC04, AC08), and update the matching
+  docs/quickstart.md blocks (no AC change).
 
 ## Glossary
 
@@ -319,3 +323,7 @@ the run; `new DEMO-ONE --app nosuchapp` exited 0 and wrote `app: nosuchapp`.
 - 2026-12-25: Owner answers applied: terminal-only command line (AC04),
   `SPEC STATUS` column removed, amending CLI-WORKFLOW-AC06 (AC08), `new
   --app` refuses every value with no `[[apps]]` (AC07).
+- 2026-12-25: Consistency review applied: the specone amend sentence
+  replaced by Amended by lines (owner decision); AC05 shows `owner_command`
+  for a human-only step when set; re-record DOCS-SITE-MORE's examples and
+  Quick start blocks.

@@ -127,14 +127,16 @@ repository; and this spec's tests.
 
 ## Constraints and non-goals
 
-- Amends approved ACs, each through `specone amend <ID> --source DIST-SIZE`
-  after this spec is approved (D0034, AMEND-PROOF): RELEASE-CHECK-AC01 and
+- Changes approved ACs of other specs by an `Amended by DIST-SIZE` History line
+  in each spec (docs/spec-format.md; owner decision 2026-12-25), written by
+  the build, with no AC rewrite and no re-approval: RELEASE-CHECK-AC01 and
   RELEASE-CHECK-AC02 (the part `dist-size` between `releases-stale` and
   `changelog`, in the run order and the summary order).
 - AC IDs are stable: AC02 and AC04 were dropped by the owner and are not
   reused.
 - The test `test_INSTALL_ANY_TOOL_AC04_dist_readme_has_no_dead_links`
-  (INSTALL-ANY-TOOL is cancelled) drops its `plugin/README.md` part; its
+  (INSTALL-ANY-TOOL, draft; an `Amended by DIST-SIZE` History line
+  records it) drops its `plugin/README.md` part; its
   root README part is unchanged.
 - INSTALL-DIST owns every plugin install, upgrade and remove command in the
   docs and `make install-check`; this spec owns only the submodule lines of
@@ -210,3 +212,6 @@ repository; and this spec's tests.
   size line uses local tags plus the fetch hint, no network. SKILL-UPGRADE
   amend and constraint change removed; outcome table remeasured (167 files,
   about 2,065 KB).
+- 2026-12-25: Consistency review applied: the specone amend sentence
+  replaced by Amended by lines (owner decision); INSTALL-ANY-TOOL is a
+  draft again, not cancelled.

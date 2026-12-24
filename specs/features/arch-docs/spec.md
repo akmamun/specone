@@ -40,7 +40,8 @@ What is wrong today:
 - The mermaid module map puts `tools` among the commands (it has no
   `register`) and leaves out `guard`, `amend`, `owner`, `pr` and
   `superpowers`.
-- The denylist is "27 patterns" (the code has 34). "Commands without a
+- The denylist is "27 patterns" (the code has 34; 45 after
+  SECURITY-HARDEN). "Commands without a
   config" misses `owner` and `state merge`. The `.specone/.gitignore` lines
   are stale (the code writes `*.lock`, `state/`, `*.handoff.md`, `reports/`,
   `backup/`). `audit waive` and the `state` subcommands are not named.
@@ -256,7 +257,10 @@ browser's network view.
   DOCS-SITE-MORE; this spec adds only the `custom_fences` entry and
   `extra_javascript`, after it is done. `docs/cli-json.md` is also changed
   by KNOWLEDGE-FRESH; this spec touches only its Refusals section, and is
-  built after KNOWLEDGE-FRESH (or rebases on it).
+  built before KNOWLEDGE-FRESH, which is last in the batch and adds only
+  its `specone.validate/1` row.
+- This spec owns the `DENYLIST` line of `plugin/cli/ARCHITECTURE.md`;
+  SECURITY-HARDEN does not edit it.
 - The guide's four-stage overview flowchart stays as a picture of the
   stages; it names no code, so no test checks it. It is the diagram the
   site draws with the vendored script.
@@ -339,3 +343,6 @@ browser's network view.
   hand-written review flow, all in the ARCHITECTURE.md files; done-gate,
   build-steps and install-paths diagrams dropped (AC05 and AC06 trimmed);
   PROJECT_BRIEF section 6 links `docs/commands.md`.
+- 2026-12-25: Consistency review applied: built before KNOWLEDGE-FRESH
+  (last in the batch); owns the ARCHITECTURE.md `DENYLIST` line (45 after
+  SECURITY-HARDEN).

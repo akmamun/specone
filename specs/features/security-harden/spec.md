@@ -4,7 +4,7 @@ title: Close the guard's shell gaps, widen the secret list and make the security
 status: draft
 owner: akmamun
 app: cli
-code: [plugin/hooks/hooks.json, plugin/cli/src/specone/guard.py, plugin/cli/src/specone/secrets.py, review/src/specone_review/secrets.py, plugin/skills/, plugin/agents/, plugin/cli/src/specone/templates/skills/, docs/security.md, SECURITY.md, docs/install.md, plugin/cli/ARCHITECTURE.md, .github/dependabot.yml, .github/workflows/release.yml, scripts/security_bench.py, evals/security-bench/, evals/seeds/security-bench-more/, Makefile]
+code: [plugin/hooks/hooks.json, plugin/cli/src/specone/guard.py, plugin/cli/src/specone/secrets.py, review/src/specone_review/secrets.py, plugin/skills/, plugin/agents/, plugin/cli/src/specone/templates/skills/, docs/security.md, SECURITY.md, docs/install.md, .github/dependabot.yml, .github/workflows/release.yml, scripts/security_bench.py, evals/security-bench/, evals/seeds/security-bench-more/, Makefile]
 tests: [plugin/cli/tests/, review/tests/]
 test: make -C ../.. test-spec SPEC=SECURITY-HARDEN
 depends_on: [SECRET-GUARD, SECRET-LIST, SECRET-LIST-MORE, HUMAN-ONLY, SECURITY-CLARITY, SECURITY-BENCH, DEPENDABOT-PIP, SLIM-TAG]
@@ -46,7 +46,7 @@ adds no new kind of check.
 | Key-type patterns a `!` entry can never open | 8, plus `.ssh/` | 12, plus `.ssh/` and `.gnupg/` |
 | Lines in the docs that call git identity the real control, or the sandbox a hard boundary | 3 | 0 |
 | pip manifests Dependabot watches | 2 of 3 | 3 of 3 |
-| Releases with a build-provenance attestation that `gh attestation verify` accepts (only if the owner says yes to Open question 1) | 0 | 1 per release |
+| Releases with a build-provenance attestation that `gh attestation verify` accepts | 0 | 1 per release |
 | Checks the security reviewer is missing (AC07: SSRF, XXE, CSRF, mass assignment, open CORS, JWT misuse and four CI risks) | 0 of 10 named | 10 of 10 named |
 | Recall on the new seeded app (11 planted issues, 3 decoys) | not measured | at least 9 of 11 found, 0 decoys flagged |
 | Lines a user reads before the first fix command in `/specone:security` | the whole list | 1 (the summary line) |
@@ -275,8 +275,6 @@ security updates, and CodeQL default setup.
 
 ### SECURITY-HARDEN-AC09: Each release has a build-provenance attestation
 
-Only if the owner says yes to Open question 1.
-
 - **Given** `.github/workflows/release.yml`
 - **When** the `publish` job runs for a tag
 - **Then** after the smoke test it writes `specone-dist-<tag>.tar.gz` with
@@ -291,8 +289,9 @@ Only if the owner says yes to Open question 1.
 
 ## Constraints and non-goals
 
-- Amends approved ACs, each through `specone amend <ID> --source
-  SECURITY-HARDEN` after this spec is approved (D0034, AMEND-PROOF):
+- Changes approved ACs of other specs by an `Amended by SECURITY-HARDEN` History line
+  in each spec (docs/spec-format.md; owner decision 2026-12-25), written by
+  the build, with no AC rewrite and no re-approval:
   SECRET-GUARD-AC05 (the matcher adds Monitor and PowerShell);
   SECRET-LIST-AC01, SECRET-LIST-AC07, SECRET-LIST-AC09,
   SECRET-LIST-MORE-AC01 and CLI-PROJECT-AC03 (34 patterns become 45);
@@ -327,9 +326,6 @@ Only if the owner says yes to Open question 1.
 - Guard timing: the median of the guard test payloads, before and after, on
   one machine, measured on this spec's commits only (E2E-FIXES also changes
   `guard.py`). It is recorded in the done files, not tested.
-- `plugin/cli/ARCHITECTURE.md`'s `DENYLIST` line (today "27", stale) says
-  45. After ARCH-DOCS, that count follows `len(DENYLIST)`; whichever spec
-  lands second keeps both tests passing.
 - New key patterns are key-type (no `!`), following the SECRET-LIST owner
   decision of 2026-12-23 for `id_rsa*` and `*.pem` (recommended; the owner
   confirms at AC approval). `.envrc` is a token file, not key-type, because
@@ -389,14 +385,15 @@ Only if the owner says yes to Open question 1.
 
 ## Open questions
 
-1. AC09 adds the third-party action `actions/attest-build-provenance` (by
-   GitHub) to the release workflow, with `id-token: write` and
-   `attestations: write` on the publish job only. Plugin installs come from
-   the `dist` branch, not from the archive, so the attestation proves where
-   a release came from but is not checked on install. Add it?
-   Recommended: yes. It is GitHub's standard supply-chain record, costs one
-   step, and lets anyone check a release with `gh attestation verify`. If
-   no, AC09 is removed before approval.
+- [x] AC09 adds the third-party action `actions/attest-build-provenance` (by
+  GitHub) to the release workflow, with `id-token: write` and
+  `attestations: write` on the publish job only. Plugin installs come from
+  the `dist` branch, not from the archive, so the attestation proves where
+  a release came from but is not checked on install. Add it?
+  Recommended: yes. It is GitHub's standard supply-chain record, costs one
+  step, and lets anyone check a release with `gh attestation verify`. If
+  no, AC09 is removed before approval.
+  **Answer (owner, 2026-12-25):** yes.
 
 ## History
 
@@ -422,3 +419,8 @@ Only if the owner says yes to Open question 1.
   `plugin/cli/ARCHITECTURE.md` added to `code:`; Purpose split and
   Glossary widened. Not applied: `docs/guide.md` and `README.md` state no
   pattern count or tool list that changes.
+- 2026-12-25: Consistency review applied: the specone amend sentence
+  replaced by Amended by lines (owner decision); owner said yes to the
+  attestation (Open question 1), so AC09 and its outcome row are no longer
+  conditional; plugin/cli/ARCHITECTURE.md left to ARCH-DOCS (its DENYLIST
+  line follows `len(DENYLIST)`).

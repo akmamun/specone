@@ -26,9 +26,9 @@ HUMAN-ONLY, and which the approved skill ACs (SKILL-SPEC-REVIEW-AC02,
 SKILL-FIX-AC02, SKILL-REVIEW-AC05) forbid: those scenarios cannot pass as
 written. Two eval checks are stale: one forbids `approve --force` (it can
 never fail once the agent runs no approve at all), one names the removed
-`findings accept`. Three comments cite a draft spec instead of the
-approved AC or decision that owns the rule, or name a folder that is
-gone. And the README and docs/install.md each keep a "Supported AI
+`findings accept`. Two comments cite a draft spec instead of the
+approved AC that owns the rule, or name a folder that is gone, and the
+Makefile `skills:` comment names no AC. And the README and docs/install.md each keep a "Supported AI
 tools" table that have drifted apart (for example OpenCode's `AGENTS.md`
 is "not checked" in one and absent in the other; the README's live-check
 list leaves out Copilot).
@@ -47,7 +47,7 @@ code once nothing calls it, and keep one source for a table.
 | CLI functions with no caller outside tests (this audit) | 1 (`green_since_implementing`) | 0 |
 | Never-run eval scenarios | 6 (`evals/install-any-tool/`) | 0 |
 | Eval checks that need the agent to run a human-only command | 7 scenarios | 0, by test |
-| Comments citing a draft spec or a gone folder (`.gitattributes:5`, `.gitignore:6`, `Makefile:98`) | 3 | 0 |
+| Comments citing a draft spec or a gone folder (`.gitattributes:5`, `.gitignore:6`) | 2 | 0 |
 | "Supported AI tools" tables | 2 (README, docs/install.md) | 1 (docs/install.md) |
 
 How measured: this spec's tests (AC01 to AC05) in `make check`. The paid
@@ -112,9 +112,11 @@ no paid eval batch, only the one local headless check in Constraints.
 
 - **Given** `.gitattributes`, `.gitignore` and the Makefile
 - **When** the test reads them
-- **Then** none names `INSTALL-ANY-TOOL` or `plugin/skills/build`: the
-  `*.cmd text eol=crlf` comment cites CLI-WINDOWS-AC02, the `/build/` comment
-  says the anchor keeps `evals/build/`, and the `skills:` target cites D0028
+- **Then** none names `plugin/skills/build`, and only the Makefile
+  `skills:` comment names INSTALL-ANY-TOOL: the `*.cmd text eol=crlf`
+  comment cites CLI-WINDOWS-AC02, the `/build/` comment says the anchor
+  keeps `evals/build/`, and the `skills:` target cites `INSTALL-ANY-TOOL-AC06,
+  D0028` (the live `make skills` behavior)
 - **And** the `*.cmd text eol=crlf` line stays after `* text=auto eol=lf`
   (CLI-WINDOWS-AC02 is unchanged)
 
@@ -173,8 +175,9 @@ no paid eval batch, only the one local headless check in Constraints.
 
 ## Constraints and non-goals
 
-- Amends one approved AC, through `specone amend STATE-SIZE-AC05 --source
-  REMOVE-UNUSED` after this spec is approved (D0034, AMEND-PROOF):
+- Changes approved ACs of other specs by an `Amended by REMOVE-UNUSED` History line
+  in each spec (docs/spec-format.md; owner decision 2026-12-25), written by
+  the build, with no AC rewrite and no re-approval:
   STATE-SIZE-AC05 names `green_missing_note` instead of
   `green_since_implementing` in its list of guard checks.
 - The removed `findings accept` and `owner accept` stubs stay: WAIVE-ONE-AC03
@@ -261,3 +264,6 @@ no paid eval batch, only the one local headless check in Constraints.
   comment (Q1); settle approve-in-eval with one local headless run, else
   propose an AC05 amend (Q2); INSTALL-ANY-TOOL un-cancelled, only its six
   never-run scenarios are deleted.
+- 2026-12-25: Consistency review applied: the specone amend sentence
+  replaced by an Amended by line (owner decision); the Makefile `skills:`
+  comment cites INSTALL-ANY-TOOL-AC06 and D0028, so 2 comments change.

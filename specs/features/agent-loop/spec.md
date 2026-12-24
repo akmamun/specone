@@ -68,9 +68,9 @@ practice and the standard library only.
 | Identical clean runs at once in one worktree (same commit, command, folder) | 74 runs, 6.3 h | 0: the second caller waits and reuses the result |
 | Failures of the long-line linear-time test | 17 in 12 specs | 0 for the counted test; the regex timing check shows in `flaky_runs` if it ever fails |
 | Flaky runs visible in one place | no | `specone metrics summary` lists them |
-| Failed verify runs whose `output_tail` has a ruff message | 5 or more | fewer (hook on after `make setup`) |
-| Major or blocker review findings that name a copied helper | up to 9 of 46 | fewer |
-| Extra full test runs at verify for a spec `test` equal to the app `test` | 1 per such spec (58 specs) | 0 |
+| Failed verify runs whose `output_tail` has a ruff message | 5 or more | 0 for specs built with the hook on (after `make setup`) |
+| Major or blocker review findings that name a copied helper | up to 9 of 46 | measured over the v0.33 batch, no target |
+| Extra full test runs at verify for a spec `test` equal to the app `test` | 1 per such spec (58 done specs, historical; no open spec has one) | 0 |
 | Specs whose failed verify rounds count in `verify_rounds` | 6 of 60 | every one |
 | Approvals caused by another spec's change to an approved AC | each one (a reopen and an approval) | 0: an `Amended by` line, no reopen |
 
@@ -252,10 +252,8 @@ messages in the `output_tail` of failed verify runs.
 - **And** `specone validate` gives the warning `spec_test_same_as_app` for
   such a spec in `draft`, `spec_review` or `approved` ("the front matter
   `test` equals the app's test, which `check` already runs; remove it or
-  narrow it"), never an error
-- **And** the build removes the redundant `test:` line from this
-  repository's open specs (see Glossary; front matter, not AC text), so
-  `make check` shows no such warning
+  narrow it"), never an error, and the `specone.validate/1` row of
+  docs/cli-json.md names `spec_test_same_as_app`
 
 ### AGENT-LOOP-AC06: Every failed verify round counts
 
@@ -339,7 +337,8 @@ messages in the `output_tail` of failed verify runs.
   other worktree's state files), commits or commands.
 - The duplicate check is a warning, not a gate: copies are sometimes
   intended (tests, small adapters, two separate packages). The pre-commit
-  hook is opt-in through `make setup`; CI stays the gate.
+  hook is on after `make setup` (owner decision); `git commit --no-verify`
+  skips it once; CI stays the gate.
 - No new dependency; standard library and the approved ruff, mypy and
   coverage only. Not chosen: the `pre-commit` framework (a new dependency),
   pytest-xdist style run sharing, a retry for flaky tests.
@@ -387,3 +386,8 @@ None.
   outcome and baseline; hook keeps an existing hooksPath and checks staged
   content; `scripts/check_jobs.py` as the check seam; measures from state
   files; glossary terms.
+- 2026-12-25: Consistency review applied: AC05's no-op removal of `test:`
+  lines dropped (all 58 such specs are done or cancelled); AC05 names
+  `spec_test_same_as_app` in the cli-json validate/1 row; the hook
+  Constraint matches AC04 (on after `make setup`); targets for the ruff and
+  copied-helper rows.

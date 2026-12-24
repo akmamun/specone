@@ -7,7 +7,7 @@ app: cli
 code: [CONTRIBUTING.md, README.md, SECURITY.md, review/README.md, CHANGELOG.md, docs/README.md, docs/index.md, docs/install.md, docs/guide.md, docs/USE_CASES.md, docs/spec-format.md, docs/contract.md, docs/security.md, docs/troubleshooting.md, docs/quickstart.md, docs/concepts.md, docs/commands.md, docs/faq.md, docs/comparison.md]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=DOCS-PLAIN
-depends_on: [INSTALL-DIST, DOCS-SITE-MORE, ARCH-DOCS, SECURITY-HARDEN]
+depends_on: [INSTALL-DIST, DOCS-SITE-MORE, REMOVE-UNUSED, E2E-FIXES, DIST-SIZE, SECURITY-HARDEN, AGENT-LOOP, NEXT-SUGGEST, ARCH-DOCS]
 last_reviewed: 2026-12-25
 ---
 
@@ -139,7 +139,7 @@ as before. The reviews of AC05 check that by reading.
   | CLI install (`uv tool install`, `pipx install`) | README 1, install.md 1, troubleshooting 2 | install.md (the troubleshooting heading that names `uv tool install` stays) |
   | Python 3.11 or newer, and git | README 3 (badge, Quick start, Requirements), install.md 3, troubleshooting 2, CONTRIBUTING 2, review/README 1 | install.md opening lines; named copies: the README badge, the README Requirements line, the CONTRIBUTING setup line (line 25 folds into it), the quickstart.md "Before you start" line (DOCS-SITE-MORE-AC02), the troubleshooting heading that quotes the launcher message, and review/README.md's own run-time line for the Action |
   | Lowest Claude Code version (2.1.275, 2.1.292) | README 2, install.md 2 | install.md |
-  | Supported AI tools table | README intro line, README Quick start line, README table, CONTRIBUTING 1, install.md table | install.md `## Supported AI tools` (TOOL-LIVE-AC05, CODEX-SPEC-WORKFLOW-AC02 pin it); the README keeps one line naming the tools and links the table |
+  | Supported AI tools table | README intro line, README Quick start line, README table, CONTRIBUTING 1, install.md table | install.md `## Supported AI tools` (moved by REMOVE-UNUSED-AC04; TOOL-LIVE-AC05 and CODEX-SPEC-WORKFLOW-AC02 pin it); the README section keeps REMOVE-UNUSED-AC04's text |
   | Spec states and their order | guide.md 1, cli-json.md 1 (concepts.md adds one) | concepts.md (DOCS-SITE-MORE-AC03); guide.md keeps the list DOCS-GAPS-AC01 pins as a checked copy |
   | Command list | README "Commands" (commands.md adds one) | commands.md (DOCS-SITE-MORE-AC05); the README keeps the "Where you type what" table and the lines COMMAND-CONSISTENCY-AC04 and FINISH-TOUCHES-AC03 pin, and links commands.md |
 
@@ -148,13 +148,13 @@ as before. The reviews of AC05 check that by reading.
   link the home with a relative link, except the copies named in the Home
   column
 - **And** a link to a README anchor stays valid: the README keeps the
-  `## Supported AI tools` heading over its one tools line, so the links at
+  `## Supported AI tools` heading over REMOVE-UNUSED-AC04's text, so the
+  links at
   README.md lines 21, 30 and 106 and docs/contract.md line 48 still work
 - **And** a test keeps each named copy equal to its source: the Python
   version in the README badge, the README, CONTRIBUTING and quickstart.md
   to `requires-python` in `plugin/cli/pyproject.toml`; the lowest Claude Code
-  version in the README to install.md; the tools named in the README to the
-  rows of the install.md table; the states in guide.md to
+  version in the README to install.md; the states in guide.md to
   `specone.state.STATES`
 - **And** the test fails when a page outside the home writes the fact out
   again: a plugin install line (a code span or fenced line with
@@ -175,7 +175,9 @@ as before. The reviews of AC05 check that by reading.
   before, counting the pages a fact moved to
 - **And** a test compares the `#` headings and link targets of each
   rewritten page with the commit before the rewrite (recorded in History)
-  and allows only additions and the listed moves
+  and allows only additions and the listed moves; a heading that matches
+  `What's new in v<version>` may follow the version, as
+  `scripts/release.py` rewrites version strings
 - **And** a test fails on a prose sentence over 40 words in a rewritten
   page, except the pinned text listed in Constraints; prose is the AC02
   prose without table rows, headings and HTML comments; a code span counts
@@ -183,9 +185,8 @@ as before. The reviews of AC05 check that by reading.
   end of the paragraph, and a list item is a paragraph
 - **And** the README is 2,500 words or fewer. Every README heading stays,
   so its anchors keep working; these sections shrink to a short summary and
-  a link: "What's new in v0.32" (to CHANGELOG.md), "Optional settings" (to
-  guide.md's config table), "Supported AI tools" (to install.md), "Check
-  every pull request" (to review/README.md), "Security and performance" and
+  a link: "Optional settings" (to guide.md's config table), "Check every
+  pull request" (to review/README.md), "Security and performance" and
   "Privacy" (to security.md), "Commands" (to commands.md, keeping the lines
   COMMAND-CONSISTENCY-AC04 and FINISH-TOUCHES-AC03 pin). Text an approved
   AC pins in those sections stays.
@@ -209,9 +210,10 @@ as before. The reviews of AC05 check that by reading.
 
 ## Constraints and non-goals
 
-- Order: built after INSTALL-DIST, DOCS-SITE-MORE, ARCH-DOCS and
-  SECURITY-HARDEN, which change the same files, and before the final
-  end-to-end sweep of v0.33.
+- Order: built after every other v0.33 spec but KNOWLEDGE-FRESH (several
+  change the same files), and before the final end-to-end sweep of v0.33.
+  The "What's new" section is written at release (at most 5 bullets and a
+  CHANGELOG link), so this spec does not shrink the v0.32 one.
 - Pinned text stays verbatim. 45 test files pin README, CONTRIBUTING,
   CHANGELOG and docs text; the rewrite keeps every pinned phrase, heading,
   table header, section order and length limit, and changes no approved
@@ -231,12 +233,16 @@ as before. The reviews of AC05 check that by reading.
   (the install.md tables), SECURITY-BENCH-AC06, SEVERITY-ONE-AC01,
   AUDIT-MAJOR-AC03 and AC04, MORE-LOCKFILES-AC05 and AUDIT-PRIVATE-AC04
   (security.md), RELEASE-GUARD-AC03, SLOW-TESTS-AC04, RELEASE-CHECK-AC04,
-  RELEASE-EVAL-AC06, SLIM-TAG-AC02 and AC04, CI-SPEED-AC05 (CONTRIBUTING
+  RELEASE-EVAL-AC06, SLIM-TAG-AC02 and AC04 as amended by INSTALL-DIST,
+  CI-SPEED-AC05 (CONTRIBUTING
   and contract.md), CLI-VALIDATE-AC06 (spec-format.md),
   APPROVE-BY-DEFAULT-AC01 (`--by` and "another name" in README, guide.md,
   troubleshooting.md), WAIVE-ONE-AC05 ("removed" on any `findings accept`
-  line), DOCS-SITE-AC03 (guide.md links `README.md#quick-start`), and every
-  AC of INSTALL-DIST, DOCS-SITE-MORE and ARCH-DOCS that pins page text.
+  line), DOCS-SITE-AC03 (guide.md links `README.md#quick-start`),
+  REMOVE-UNUSED-AC04 (the README tools section and install.md table),
+  SECURITY-HARDEN-AC04, AC05, AC08 and AC09 (install.md "Secret files",
+  security.md, SECURITY.md), and every AC of the v0.33 specs built before
+  it that pins page text.
   Before the rewrite, the builder greps the tests for each rewritten file
   name and adds each pinned phrase to the AC04 skip list with its AC ID. `scripts/release.py`
   rewrites the README's `version X.Y.Z,` and the `vX.Y.Z` tags, and needs
@@ -299,3 +305,9 @@ as before. The reviews of AC05 check that by reading.
   anchors kept; heading and link test with the listed README section
   moves; APPROVE-BY-DEFAULT-AC01, WAIVE-ONE-AC05, DOCS-SITE-AC03 and the
   dependency specs' pins added; cli-json word fixes allowed.
+- 2026-12-25: Consistency review applied: the tools fact follows
+  REMOVE-UNUSED-AC04; the "What's new" heading may follow the version and
+  the v0.32 shrink is dropped; built after every other v0.33 spec but
+  KNOWLEDGE-FRESH (depends_on widened); pinned list adds REMOVE-UNUSED-AC04,
+  SECURITY-HARDEN-AC04/AC05/AC08/AC09 and every earlier v0.33 spec's text
+  pins; SLIM-TAG-AC02/AC04 pinned as amended by INSTALL-DIST.
