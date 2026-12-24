@@ -1,0 +1,49 @@
+# Design: A small install that stays small (DIST-SIZE)
+
+## Host plan
+
+None.
+
+## Approach
+
+- `dist.py size`: split `build()` (scripts/dist.py:738) into `dist_entries(repo, commit)` (source_entries + stale check + README overrides + `_with_blobs`). `build` and `size` both use it, so the measured tree is exactly what `make dist` builds. `size` runs `make_tree` and then a new `tree_size(repo, treeish)` (`git ls-tree -r -l -z --full-tree`) to get files and bytes, with K = ceil(B/1024). It compares against `dist-v<pick>` only when `refs/tags/dist-v<prev>` resolves locally. No fetch. No commit, or stale skills: exit 1 with make dist's message.
+- Budget: `DIST_MAX_FILES = 185`, `DIST_MAX_KB = 2250` in dist.py.
+- AC03: `plugin/README.md` goes into DROP_FILES (dist.py:77); DIST_MARKDOWN (dist.py:88) becomes `{"README.md"}`.
+- Rejected: measuring `build/dist/` on disk (writes files and moves the branch); a separate script (would duplicate the entry logic); fetching the tag (owner: no network).
+
+## Files to change
+
+| File | Change | ACs |
+|---|---|---|
+| scripts/dist.py | `size` action, constants, `dist_entries`, `tree_size`; drop plugin/README.md | DIST-SIZE-AC01, DIST-SIZE-AC03 |
+| scripts/release_check.py | part `dist-size` after releases-stale; "seven" becomes "eight" | DIST-SIZE-AC01 |
+| Makefile | release-check help text names the size part | DIST-SIZE-AC01 |
+| CONTRIBUTING.md | release-check paragraph names `dist-size` | DIST-SIZE-AC01 |
+| docs/install.md | submodule add `--depth 1` + shallow config line; local-folder line uses `file:///` | DIST-SIZE-AC05 |
+| plugin/cli/tests/test_dist_size.py | New: tests for all ACs | DIST-SIZE-AC01, DIST-SIZE-AC03, DIST-SIZE-AC05 |
+| plugin/cli/tests/test_release_check.py | part list gains `dist-size` | DIST-SIZE-AC01 |
+| plugin/cli/tests/test_dist.py | drop the plugin/README.md part of the INSTALL-ANY-TOOL-AC04 test | DIST-SIZE-AC03 |
+| specs/features/release-check/spec.md | History: Amended by DIST-SIZE (AC01, AC02) | DIST-SIZE-AC01 |
+| specs/features/install-any-tool/spec.md | History: Amended by DIST-SIZE (AC04 test) | DIST-SIZE-AC03 |
+
+## Stack check
+
+| Library or API | Version in use | How it was verified |
+|---|---|---|
+| Python stdlib (math.ceil, subprocess, importlib, pathlib.Path.as_uri) | >=3.11 | stack.md |
+| unittest | >=3.11 | stack.md |
+| git ls-tree -r -l -z, rev-parse --verify | system git (not pinned) | already used in scripts/dist.py |
+| git submodule add --depth, submodule.<name>.shallow | system git (not pinned) | proven by the AC05 test |
+
+## New dependencies
+
+None.
+
+## Tasks
+
+- [ ] 1.1 Write failing tests for all ACs in test_dist_size.py, and update the part list in test_release_check.py and the INSTALL-ANY-TOOL-AC04 test in test_dist.py (covers: DIST-SIZE-AC01, DIST-SIZE-AC03, DIST-SIZE-AC05; reuse: specone_repo and run_dist helpers (plugin/cli/tests/test_dist.py:810))
+- [ ] 2.1 Leave plugin/README.md off dist (covers: DIST-SIZE-AC03; reuse: DROP_FILES / in_dist (scripts/dist.py:77, scripts/dist.py:141))
+- [ ] 2.2 `dist.py size`: dist_entries, tree_size, budget, delta, missing-tag and no-release text, exits 2/1 (covers: DIST-SIZE-AC01; reuse: build (scripts/dist.py:738), make_tree (scripts/dist.py:314), pick (scripts/fetch_release_tag.py:49) loaded as in _tag_rule (scripts/release_check.py:88))
+- [ ] 2.3 Add part `dist-size` to parts(), plus docstrings, Makefile help and CONTRIBUTING (covers: DIST-SIZE-AC01; reuse: parts (scripts/release_check.py:45))
+- [ ] 2.4 Change the submodule lines in docs/install.md (covers: DIST-SIZE-AC05; reuse: docs/install.md:87)
+- [ ] 2.5 Add the Amended by DIST-SIZE History lines to the release-check and install-any-tool specs (covers: DIST-SIZE-AC01, DIST-SIZE-AC03; reuse: the amend line form (docs/spec-format.md:89))
