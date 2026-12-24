@@ -175,7 +175,9 @@ The full index of docs is [docs/README.md](docs/README.md).
   is run again, or the owner accepts it. Only the owner accepts a regression,
   by changing its result to `FAIL (accepted: <reason>)`; an agent never
   writes that change, and `scripts/release_eval.py` has no option that
-  writes it.
+  writes it. It runs three scenarios at once (`--jobs 3`); the table's
+  `Failed checks` column names the checks a failed scenario missed, and the
+  transcripts of the failed runs are kept in `build/release-eval`.
 - The owner may also run `make tool-live` (TOOL-LIVE) once per release: one
   headless spec scenario in Gemini CLI, OpenCode, Codex, Antigravity
   (TOOL-LIVE-AGY) and Copilot CLI (TOOL-LIVE-MORE), scored from the files;

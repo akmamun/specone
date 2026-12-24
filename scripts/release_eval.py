@@ -4,8 +4,10 @@
 money) reads `__version__`, finds that version's `## [X.Y.Z]` section of
 `CHANGELOG.md`, builds the dist from `HEAD` (`scripts/dist.py build`), runs
 the six release scenarios once each with the main model on
-`build/dist/plugin`, and writes a `### Evals` table at the end of that
-section, with the previous release's table beside it. A scenario that passed
+`build/dist/plugin`, three at once (`--jobs 3`), and writes a `### Evals`
+table at the end of that section, with the previous release's table beside
+it. Its `Failed checks` column names the checks a failed scenario missed;
+the transcripts of the failed runs are kept in `build/release-eval`. A scenario that passed
 in the previous table and fails now is a regression: the table is written
 and the exit code is 1. A scenario the runner skipped (0 runs, for example
 the Go scenario without `go` on PATH) reads `skipped`: neither a pass nor a
