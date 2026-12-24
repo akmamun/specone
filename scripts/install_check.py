@@ -42,8 +42,8 @@ folder lies under the real HOME. Each command has a time limit.
 Usage:
     python3 scripts/install_check.py
 
-Exit codes: 0 no path failed (skipped paths do not fail), 1 a path failed,
-2 the temporary folder lies under the real HOME (nothing ran).
+Exit codes: 0 no path failed (skipped paths do not fail), 1 a path failed
+or the temporary folder lies under the real HOME (nothing ran).
 Standard library only.
 """
 
@@ -288,8 +288,6 @@ PATHS: list[tuple[str, Callable[[Box], None], bool, bool]] = [
 def check(func: Callable[[Box], None]) -> str:
     """Runs one path in its own temporary folder; returns its result cell."""
     with tempfile.TemporaryDirectory(prefix="specone-install-check-") as root:
-        if under_home(root):
-            return f"FAIL temporary folder {root} lies under the real HOME"
         try:
             func(Box(Path(root)))
         except PathError as failure:
@@ -298,7 +296,7 @@ def check(func: Callable[[Box], None]) -> str:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Runs every path and prints one row each; 1 when a path failed."""
+    """Runs every path and prints one row each; 1 when a path failed or it refused to run."""
     del argv  # no options
     temp = tempfile.gettempdir()
     if under_home(temp):
@@ -307,7 +305,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"{Path.home()}; set TMPDIR to a folder outside HOME",
             file=sys.stderr,
         )
-        return 2
+        return 1
     claude = have_claude()
     network = have_network()
     failed = False

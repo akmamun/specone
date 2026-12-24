@@ -42,9 +42,9 @@ Then start with `/specone:spec <idea>`; the first run sets the project up.
   `claude plugin install specone --marketplace visieai/specone#dist`.
 - `/specone:init` is only for setting up again or changing settings.
 - The `dist` branch moves only when a release is published, never with
-  unreleased work. Turn on auto-update in `/plugin`, **Marketplaces**,
-  `specone` (Claude Code keeps it off for non-official marketplaces), or
-  follow [Upgrade](#upgrade). To uninstall: [Remove](#remove).
+  unreleased work. Turn on auto-update in Claude Code's plugin manager
+  (**Marketplaces**, **specone**; Claude Code keeps it off for non-official
+  marketplaces), or follow [Upgrade](#upgrade). To uninstall: [Remove](#remove).
 - The plugin brings its own CLI (`${CLAUDE_PLUGIN_ROOT}/cli/bin/specone`,
   run with the newest `python3.11` or later on PATH, then `python` or
   `py -3` when it is 3.11 or newer, else a `specone` on PATH; stock macOS

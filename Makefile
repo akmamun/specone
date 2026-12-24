@@ -137,7 +137,7 @@ release-eval:     ## Six eval scenarios once on the built dist; table into CHANG
 tool-live:        ## Live scenario in Gemini CLI, OpenCode, Codex, Antigravity and Copilot CLI; table into docs/install.md (owner)
 	PYTHONDONTWRITEBYTECODE=1 $(PY) scripts/tool_live.py
 
-# INSTALL-CHECK: maintainer, before each release (uses `claude` and the network; no CI
+# INSTALL-DIST: maintainer, before each release (uses `claude` and the network; no CI
 # job runs it). Each documented install path runs with an empty temporary HOME only.
 install-check:    ## Every documented install path on fresh temporary HOMEs; one row each (maintainer)
 	PYTHONDONTWRITEBYTECODE=1 $(PY) scripts/install_check.py
