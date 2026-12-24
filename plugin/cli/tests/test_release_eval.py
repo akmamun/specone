@@ -7,6 +7,7 @@ AC03: a scenario that passed before and fails now is a regression (exit 1).
 AC04: a run that cannot finish leaves CHANGELOG.md unchanged (exit 2, or 130).
 AC05: `make release-check` reads the table as a sixth part.
 AC06: the release rules in CONTRIBUTING.md name the eval run.
+RELEASE-EVAL-DEBUG-AC02 amends AC02: the table gains a sixth column, `Failed checks`.
 
 No test starts a model: the dist build and the runner are stubbed, and the
 runner's own options are tested with a fake agent.
@@ -58,7 +59,11 @@ LABELS = [
 ]
 GO_LABEL = "build/13-go-quick-lane"
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
-HEADER = "| Scenario | Result | Agent calls | Previous result | Previous calls |"
+# The table as written since RELEASE-EVAL-DEBUG-AC02 (amends RELEASE-EVAL-AC02).
+HEADER = "| Scenario | Result | Agent calls | Previous result | Previous calls | Failed checks |"
+# The table of releases before RELEASE-EVAL-DEBUG; still read as a previous table.
+OLD_HEADER = "| Scenario | Result | Agent calls | Previous result | Previous calls |"
+CELL_SPLIT = re.compile(r"(?<!\\)\|")
 
 
 def load(path: Path, name: str) -> Any:
@@ -76,18 +81,36 @@ def load(path: Path, name: str) -> Any:
     return module
 
 
-def table(rows: Sequence[tuple[str, ...]], commit: str = "aaaaaaaaaaaa") -> str:
-    """An `### Evals` subsection with the given (scenario, result, calls) rows."""
+def table(
+    rows: Sequence[tuple[str, ...]], commit: str = "aaaaaaaaaaaa", failed: bool = False
+) -> str:
+    """An `### Evals` subsection with the given (scenario, result, calls) rows.
+
+    The old 5-column form by default; `failed=True` gives the 6-column form, with
+    each row's fourth item (else `-`) as its `Failed checks` cell.
+    """
+    header = HEADER if failed else OLD_HEADER
+    width = len(cells_of(header))
     body = [
         "### Evals",
         "",
         f"Built dist from {commit}, 1 run per scenario, model main.",
         "",
-        HEADER,
-        "|---|---|---|---|---|",
+        header,
+        "|" + "---|" * width,
     ]
-    body += [f"| {row[0]} | {row[1]} | {row[2]} | - | - |" for row in rows]
+    for row in rows:
+        extra = f" {row[3] if len(row) > 3 else '-'} |" if failed else ""
+        body.append(f"| {row[0]} | {row[1]} | {row[2]} | - | - |{extra}")
     return "\n".join(body) + "\n"
+
+
+def cells_of(line: str) -> list[str]:
+    """The cells of one Markdown table line; an escaped pipe stays inside its cell."""
+    inner = line.strip()
+    inner = inner[1:] if inner.startswith("|") else inner
+    inner = inner[:-1] if inner.endswith("|") and not inner.endswith("\\|") else inner
+    return [cell.strip() for cell in CELL_SPLIT.split(inner)]
 
 
 def changelog(current: str = "", older: str = "", older2: str = "") -> str:
@@ -112,7 +135,7 @@ def rows(text: str, version: str) -> dict[str, list[str]]:
     """The Evals table rows of a section: scenario -> its cells."""
     found: dict[str, list[str]] = {}
     for line in section(text, version):
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        cells = cells_of(line)
         if line.startswith("|") and cells[0] not in ("Scenario",) and not cells[0].startswith("-"):
             found[cells[0]] = cells
     return found
@@ -166,13 +189,19 @@ class Eval:
         runner: int | None = None,
         stop: bool = False,
         argv: list[str] | None = None,
+        on_build: Any = None,
+        on_runner: Any = None,
     ) -> tuple[int, str, str]:
         results = results if results is not None else [outcome(True) for _ in SCENARIOS]
 
         def fake_run(command: list[str], env: Any = None, capture: bool = False) -> Any:
             self.calls.append(list(command))
             if "scripts/dist.py" in command:
+                if on_build is not None:
+                    on_build()
                 return build, ""
+            if on_runner is not None:
+                on_runner()
             if stop:
                 raise KeyboardInterrupt
             report = {"scenarios": results, "rejected": []}
@@ -198,6 +227,7 @@ class OneTargetAC01(unittest.TestCase):
     """RELEASE-EVAL-AC01: one target runs the release scenarios on the built dist."""
 
     def test_RELEASE_EVAL_AC01_builds_then_runs_six_scenarios_in_order(self) -> None:
+        # RELEASE-EVAL-DEBUG-AC01 amends the command: --jobs 3 --keep-failed before the scenarios.
         run = Eval(self)
         project = Project(self, changelog())
         code, _out, err = run.main(project)
@@ -214,6 +244,10 @@ class OneTargetAC01(unittest.TestCase):
                 "--json",
                 "--plugin-dir",
                 "build/dist/plugin",
+                "--jobs",
+                "3",
+                "--keep-failed",
+                "build/release-eval",
                 *SCENARIOS,
             ],
         )
@@ -332,6 +366,7 @@ class TableAC02(unittest.TestCase):
     """RELEASE-EVAL-AC02: the result table goes into the release notes."""
 
     def test_RELEASE_EVAL_AC02_section_ends_with_evals_line_and_table(self) -> None:
+        # RELEASE-EVAL-DEBUG-AC02 amends the header: a sixth column, Failed checks.
         run = Eval(self)
         project = Project(self, changelog())
         results = [outcome(True, calls=i + 2) for i in range(len(SCENARIOS))]
@@ -435,7 +470,7 @@ class RegressionAC03(unittest.TestCase):
             {tuple(r[3:5]) for r in rows(project.text(), "0.3.0").values()}, {("-", "-")}
         )
         empty = Project(
-            self, changelog(older="### Evals\n\n" + HEADER + "\n|---|---|---|---|---|\n")
+            self, changelog(older="### Evals\n\n" + OLD_HEADER + "\n|---|---|---|---|---|\n")
         )
         code, out, err = run.main(empty, results)
         self.assertRegex(out + err, r"(?i)warning.*0\.2\.0")
@@ -469,6 +504,154 @@ class NothingWrittenAC04(unittest.TestCase):
         code, _out, _err = run.main(project, stop=True)
         self.assertEqual(code, 130)
         self.assertEqual(project.changelog.read_bytes(), before)
+
+
+KEEP_DIR = "build/release-eval"
+TRANSCRIPT_LINE = "release-eval: transcripts of the failed runs are in build/release-eval"
+
+
+def clock(*values: float) -> Any:
+    """A stub CLOCK that returns the given values in order, then the last one again."""
+    queue = list(values)
+
+    def now() -> float:
+        return queue.pop(0) if len(queue) > 1 else queue[0]
+
+    return now
+
+
+class KeepFailedDebugAC01(unittest.TestCase):
+    """RELEASE-EVAL-DEBUG-AC01: failed transcripts kept, old ones removed, wall time printed."""
+
+    def test_RELEASE_EVAL_DEBUG_AC01_old_transcripts_removed_after_build_before_runner(
+        self,
+    ) -> None:
+        run = Eval(self)
+        project = Project(self, changelog())
+        old = project.root / KEEP_DIR / "init-01-confirm-stack-1.json"
+        old.parent.mkdir(parents=True)
+        old.write_text("{}", encoding="utf-8")
+        seen: dict[str, bool] = {}
+        code, _out, err = run.main(
+            project,
+            on_build=lambda: seen.update(at_build=old.exists()),
+            on_runner=lambda: seen.update(at_runner=old.exists()),
+        )
+        self.assertEqual(code, 0, err)
+        self.assertTrue(seen.get("at_build"), "the old transcript was removed before the build")
+        self.assertIn("at_runner", seen, "the runner was not called")
+        self.assertFalse(seen["at_runner"], "an old transcript is still there at the runner")
+
+    def test_RELEASE_EVAL_DEBUG_AC01_folder_that_cannot_be_removed_exits_2_unchanged(
+        self,
+    ) -> None:
+        run = Eval(self)
+        project = Project(self, changelog())
+        blocker = project.root / KEEP_DIR
+        blocker.parent.mkdir(parents=True)
+        blocker.write_text("not a folder", encoding="utf-8")
+        before = project.changelog.read_bytes()
+        code, out, err = run.main(project)
+        self.assertEqual(code, 2, "a build/release-eval that cannot be removed must stop the run")
+        self.assertIn(KEEP_DIR, out + err)
+        self.assertEqual(project.changelog.read_bytes(), before)
+        self.assertEqual(len(run.calls), 1, "the runner must not start")
+
+    def test_RELEASE_EVAL_DEBUG_AC01_prints_the_runner_wall_time(self) -> None:
+        run = Eval(self)
+        run.module.CLOCK = clock(100.0, 225.0)
+        project = Project(self, changelog())
+        code, out, err = run.main(project)
+        self.assertEqual(code, 0, err)
+        self.assertIn("release-eval: the runner took 2 min 5 s", out + err)
+
+    def test_RELEASE_EVAL_DEBUG_AC01_transcript_line_unless_only_runner_error(self) -> None:
+        run = Eval(self)
+        run.module.CLOCK = clock(0.0, 61.0)
+        project = Project(self, changelog())
+        results = [outcome(True) for _ in SCENARIOS]
+        results[0] = outcome(False)
+        results[0]["failed_checks"] = {"3:questions": 1}
+        code, out, err = run.main(project, results)
+        self.assertEqual(code, 0, err)
+        self.assertIn(TRANSCRIPT_LINE, out + err)
+        self.assertIn("release-eval: the runner took 1 min 1 s", out + err)
+        run = Eval(self)
+        run.module.CLOCK = clock(0.0, 61.0)
+        project = Project(self, changelog())
+        results[0]["failed_checks"] = {"runner_error": 1}
+        code, out, err = run.main(project, results)
+        self.assertNotIn("transcripts of the failed runs", out + err)
+        self.assertIn("release-eval: the runner took 1 min 1 s", out + err)
+
+
+class FailedChecksDebugAC02(unittest.TestCase):
+    """RELEASE-EVAL-DEBUG-AC02: the table names the failed checks."""
+
+    def test_RELEASE_EVAL_DEBUG_AC02_sixth_column_sorted_labels_dash_for_pass_and_skipped(
+        self,
+    ) -> None:
+        run = Eval(self)
+        project = Project(self, changelog(older=table([(LABELS[1], "pass", "4")])))
+        results = [outcome(True) for _ in SCENARIOS]
+        results[0] = outcome(False)
+        results[0]["failed_checks"] = {"3:questions": 1, "1:transcript": 2}
+        results[1] = outcome(False)
+        results[1]["failed_checks"] = {"runner_error": 1}
+        results[-1] = outcome(False, calls=0, runs=0, skipped=["needs go"])
+        results[-1]["accepted"] = True
+        _code, _out, err = run.main(project, results)
+        lines = section(project.text(), "0.3.0")
+        header = next((line for line in lines if line.startswith("| Scenario")), "")
+        self.assertEqual(cells_of(header), cells_of(HEADER), err)
+        got = rows(project.text(), "0.3.0")
+        self.assertEqual(got[LABELS[0]][1:], ["FAIL", "3", "-", "-", "1:transcript, 3:questions"])
+        self.assertEqual(got[LABELS[1]][1], "FAIL (regression)")
+        self.assertEqual(got[LABELS[1]][5:], ["runner_error"])
+        self.assertEqual(got[LABELS[2]][1:], ["pass", "3", "-", "-", "-"])
+        self.assertEqual(got[GO_LABEL][1:], ["skipped", "0", "-", "-", "-"])
+
+    def test_RELEASE_EVAL_DEBUG_AC02_pipe_in_a_label_is_escaped(self) -> None:
+        run = Eval(self)
+        project = Project(self, changelog())
+        results = [outcome(True) for _ in SCENARIOS]
+        results[3] = outcome(False)
+        results[3]["failed_checks"] = {"2:command (a|b)": 1}
+        _code, _out, err = run.main(project, results)
+        row = rows(project.text(), "0.3.0").get(LABELS[3], [])
+        self.assertEqual(len(row), 6, err)
+        self.assertEqual(row[5], "2:command (a\\|b)")
+
+    def test_RELEASE_EVAL_DEBUG_AC02_old_five_column_previous_table_still_read(self) -> None:
+        run = Eval(self)
+        older = table(every(*["pass"] * len(LABELS)))
+        self.assertIn(OLD_HEADER, older)
+        project = Project(self, changelog(older=older))
+        results = [outcome(True) for _ in SCENARIOS]
+        results[0] = outcome(False)
+        results[0]["failed_checks"] = {"3:questions": 1}
+        code, _out, err = run.main(project, results)
+        self.assertEqual(code, 1, err)
+        got = rows(project.text(), "0.3.0")
+        self.assertEqual(got[LABELS[0]][1:], ["FAIL (regression)", "3", "pass", "4", "3:questions"])
+        self.assertEqual(got[LABELS[2]][1:], ["pass", "3", "pass", "4", "-"])
+
+    def test_RELEASE_EVAL_DEBUG_AC02_row_without_failed_checks_exits_2_unchanged(self) -> None:
+        for name, value in (("missing", None), ("not an object", ["3:questions"])):
+            with self.subTest(case=name):
+                run = Eval(self)
+                project = Project(self, changelog())
+                before = project.changelog.read_bytes()
+                results = [outcome(True) for _ in SCENARIOS]
+                results[2] = outcome(False)
+                if value is None:
+                    del results[2]["failed_checks"]
+                else:
+                    results[2]["failed_checks"] = value
+                code, out, err = run.main(project, results)
+                self.assertEqual(code, 2, "a row with no failed_checks object must stop the run")
+                self.assertRegex(out + err, r"(?i)not the expected JSON")
+                self.assertEqual(project.changelog.read_bytes(), before)
 
 
 @unittest.skipUnless(shutil.which("git"), "git not installed")
@@ -579,6 +762,29 @@ class ReleaseCheckPartAC05(unittest.TestCase):
         empty = self.good("pass", "FAIL (accepted: )", "pass", "pass", "pass", "pass")
         project, _head = self.repo(empty)
         self.assertEqual(self.check(project)[0], 1)
+
+    def test_RELEASE_EVAL_DEBUG_AC02_release_check_reads_the_six_column_table(self) -> None:
+        fresh = table(
+            [
+                (LABELS[0], "FAIL (accepted: flaky model)", "4", "3:questions"),
+                (LABELS[1], "FAIL", "4", "2:command (a\\|b), runner_error"),
+                *[(label, "pass", "4", "-") for label in LABELS[2:]],
+            ],
+            commit="{c}",
+            failed=True,
+        )
+        project, _head = self.repo(fresh)
+        code, out = self.check(project)
+        self.assertEqual(code, 0, out)
+        regressed = table(
+            [(LABELS[0], "FAIL (regression)", "4", "3:questions")],
+            commit="{c}",
+            failed=True,
+        )
+        project, _head = self.repo(regressed)
+        code, out = self.check(project)
+        self.assertEqual(code, 1, out)
+        self.assertIn(f"unaccepted regression: {LABELS[0]}", out)
 
     def test_GO_FIXTURE_AC05_release_check_passes_with_a_skipped_row(self) -> None:
         results = ["pass"] * (len(LABELS) - 1) + ["skipped"]

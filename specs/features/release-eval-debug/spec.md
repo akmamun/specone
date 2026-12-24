@@ -80,3 +80,4 @@ last_reviewed: 2026-12-24
 - 2026-12-24: Created from plan item P2 (docs/proposals/2026-12-24-v033-plan.md; P10 merged into it).
 - 2026-12-24: Spec review applied: `runner_error` runs keep no transcript (AC01 message, Purpose, Constraint); wall-time target 15 minutes; Glossary lists all failed-check label forms.
 - 2026-12-24: Amended by EVAL-FLAKY: RELEASE-EVAL-DEBUG-AC01, RELEASE-EVAL-DEBUG-AC02: the printed wall time sums both runner calls, the transcript message also names `build/release-eval/rerun`, and a `flaky` row lists its first run's failed checks. Applies only through `specone amend` after the owner approves EVAL-FLAKY. AC text unchanged.
+- 2026-12-25: Ships in v0.33.0 with the batch (v0.33 scope); the Constraint "Maintenance on `main` ... no version bump" no longer holds. No AC changed.
