@@ -374,6 +374,63 @@ class InstallCheckTest(unittest.TestCase):
         )
         self.assertEqual(os.listdir(self.real_home), [], "the real HOME was touched")
 
+    def test_INSTALL_DIST_AC06_child_env_drops_vars_that_point_into_the_real_home(self) -> None:
+        # INSTALL-DIST-AC06 And: never touches the real HOME; inherited variables that
+        # point pip, git or Python user files into the real HOME are not passed on.
+        home_vars = {
+            "PIP_CACHE_DIR": os.path.join(self.real_home, ".cache", "pip"),
+            "GIT_CONFIG_GLOBAL": os.path.join(self.real_home, ".gitconfig"),
+            "GIT_DIR": os.path.join(self.real_home, "repo", ".git"),
+            "PYTHONUSERBASE": os.path.join(self.real_home, ".local"),
+        }
+        fake = FakeRun()
+        with mock.patch.dict(os.environ, home_vars):
+            self.check(fake)
+        self.assertTrue(fake.calls, "run was never called")
+        for argv, env, _ in fake.calls:
+            kept = sorted(key for key in home_vars if key in env)
+            self.assertEqual(kept, [], f"env for {words(argv)} keeps {kept}")
+
+    def test_INSTALL_DIST_AC06_refuses_a_temp_root_under_the_real_home(self) -> None:
+        # INSTALL-DIST-AC06 And: never touches the real HOME; when the temporary folder
+        # lies under the real HOME, no command runs and the check exits non-zero.
+        fake_home = Path(self.real_home).resolve()
+        temp_under_home = fake_home / "tmp"
+        temp_under_home.mkdir()
+        fake = FakeRun()
+        out = io.StringIO()
+        with (
+            mock.patch.dict(os.environ, {"HOME": str(fake_home), "TMPDIR": str(temp_under_home)}),
+            mock.patch.object(tempfile, "tempdir", str(temp_under_home)),
+            mock.patch.object(tempfile, "gettempdir", lambda: str(temp_under_home)),
+            mock.patch.object(Path, "home", classmethod(lambda cls: fake_home)),
+            mock.patch.object(self.module, "run", fake),
+            mock.patch.object(self.module, "have_claude", lambda: True),
+            mock.patch.object(self.module, "have_network", lambda: True),
+            contextlib.redirect_stdout(out),
+            contextlib.redirect_stderr(out),
+        ):
+            try:
+                code = self.module.main([])
+            except SystemExit as stop:
+                code = stop.code if isinstance(stop.code, int) else 1
+                if stop.code and not isinstance(stop.code, int):
+                    out.write(str(stop.code))
+        output = out.getvalue()
+        ran = [words(argv) for argv, _, _ in fake.calls]
+        self.assertEqual(ran, [], "commands ran with a temporary folder under the real HOME")
+        self.assertNotEqual(
+            code, 0, f"exit 0 with a temporary folder under the real HOME:\n{output}"
+        )
+        said = " ".join(output.lower().split())
+        self.assertIn(
+            "home", said, f"no message says the temporary folder is under HOME:\n{output}"
+        )
+        self.assertTrue(
+            any(word in said for word in ("temp", "tmp")),
+            f"the message does not name the temporary folder:\n{output}",
+        )
+
 
 class InstallCheckWiringTest(unittest.TestCase):
     """INSTALL-DIST-AC06 Given/And: the Makefile target and the release step."""
@@ -402,6 +459,19 @@ class InstallCheckWiringTest(unittest.TestCase):
         self.assertTrue(
             any("make install-check" in b for b in near),
             "`make install-check` not listed next to `make tool-live`",
+        )
+
+    def test_INSTALL_DIST_AC06_contributing_runs_install_check_before_make_release(self) -> None:
+        # INSTALL-DIST-AC06 And: run before a release; the `@v<version>` and
+        # `#dist-v<version>` rows need the published tag, so the step comes before
+        # `make release` (which bumps __version__ to a not-yet-tagged one).
+        text = CONTRIBUTING.read_text(encoding="utf-8")
+        bullets = [" ".join(b.replace("`", "").split()) for b in re.split(r"\n\s*- ", text)]
+        named = [b for b in bullets if "make install-check" in b]
+        self.assertTrue(named, "no CONTRIBUTING.md bullet names `make install-check`")
+        self.assertTrue(
+            any(re.search(r"\bbefore (you run |running )?make release\b", b) for b in named),
+            "the `make install-check` bullet does not say it runs before `make release`",
         )
 
 
