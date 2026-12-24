@@ -93,6 +93,22 @@
       "output_tail": "python3 scripts/test_spec.py \"DOCS-SITE-MORE\"\n==== FAILED cli: tests.test_docs_site_more (exit 1) ====\n......................F.........\n======================================================================\nFAIL: test_DOCS_SITE_MORE_AC02_build_shows_no_command_and_check_shows_status (tests.test_docs_site_more.QuickstartTest.test_DOCS_SITE_MORE_AC02_build_shows_no_command_and_check_shows_status)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_site_more.py\", line 316, in test_DOCS_SITE_MORE_AC02_build_shows_no_command_and_check_shows_status\n    self.assertEqual(typed, [], \"step 4 shows output only, no typed command\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['$ specone trace GREET'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'$ specone trace GREET'\n\n- ['$ specone trace GREET']\n+ [] : step 4 shows output only, no typed command\n\n----------------------------------------------------------------------\nRan 32 tests in 1.059s\n\nFAILED (failures=1)\nFAILED: 1 of 2 modules failed (2 modules, 52 tests, 5 workers (load 358.0 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
       "move_index": 6,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DOCS-SITE-MORE",
+      "command_sha256": "77e5db3d5d797556ea699479021f4a34ae718d0428511be29cf9298d49a5804d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "21f41ba3717aaee6171a5fe3cb8abeb99eeeab29",
+      "dirty": false,
+      "duration_s": 2.862,
+      "started_at": "2026-12-24T20:10:42Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-SITE-MORE\"\nOK: 2 modules, 52 tests, 5 workers (load 351.7 on 10 CPUs)\n",
+      "move_index": 6,
+      "collection_error": false
     }
   ],
   "history": [
