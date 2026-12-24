@@ -7,7 +7,7 @@ REVIEW := review
 # Where the dev tools live. CI installs them on PATH and runs `make ... BIN=`.
 BIN ?= $(CURDIR)/$(VENV)/bin/
 
-.PHONY: help setup test test-spec lint format typecheck coverage check validate-specs dist skills skill-releases release plugin-check mass bench tool-check release-check release-eval tool-live security-bench security-bench-audit
+.PHONY: help setup test test-spec lint format typecheck coverage check validate-specs dist skills skill-releases release plugin-check mass bench tool-check release-check release-eval tool-live install-check security-bench security-bench-audit
 
 help:             ## List the make targets with one line each
 	@grep -E '^[a-z][a-z-]*:.*## ' $(firstword $(MAKEFILE_LIST)) | sed 's/:[^#]*## /\t/' | expand -t 22
@@ -136,6 +136,11 @@ release-eval:     ## Six eval scenarios once on the built dist; table into CHANG
 # target, release check or skill runs it). Result rows go into docs/install.md.
 tool-live:        ## Live scenario in Gemini CLI, OpenCode, Codex, Antigravity and Copilot CLI; table into docs/install.md (owner)
 	PYTHONDONTWRITEBYTECODE=1 $(PY) scripts/tool_live.py
+
+# INSTALL-CHECK: maintainer, before each release (uses `claude` and the network; no CI
+# job runs it). Each documented install path runs with an empty temporary HOME only.
+install-check:    ## Every documented install path on fresh temporary HOMEs; one row each (maintainer)
+	PYTHONDONTWRITEBYTECODE=1 $(PY) scripts/install_check.py
 
 # SECURITY-BENCH: owner only (a live run costs money; no CI job, other target or skill
 # runs it) and uses the main model. DRY=1 prints the plan and the cost; MODEL=<name>
