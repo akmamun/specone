@@ -9,7 +9,7 @@ Nothing here changes anything until accepted.
 
 None.
 
-Accepted for v0.33 (owner, 2026-12-24): [2026-12-24-v033-plan.md](2026-12-24-v033-plan.md), P3, P4, P6, P2, P1 and P13 (audited and validated).
+Accepted (owner, 2026-12-24): [2026-12-24-v033-plan.md](2026-12-24-v033-plan.md). v0.33: P1 only (if its cause is in a skill or the CLI). Maintenance on `main`, no release: P3, P4, P6, P2, P13.
 
 On 2026-12-23 the owner moved every open proposal into v0.32:
 
