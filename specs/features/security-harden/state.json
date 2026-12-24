@@ -31,7 +31,40 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-HARDEN",
+      "command_sha256": "8d37e659ee1a09b7671ba62142f91f7f2a7e9258e715373a796424aa1b6a461c",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a5414a4fa5825c2c3a478843b44604179bae0489",
+      "dirty": false,
+      "duration_s": 47.321,
+      "started_at": "2026-12-24T20:01:54Z",
+      "output_tail": ", f\"`{command}` was not refused\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : `move a.json .specone/config.toml` was not refused\n\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC02_every_write_word_refused (tests.test_security_harden_guard.PowerShellWritesAC02Test.test_SECURITY_HARDEN_AC02_every_write_word_refused) (command='mv a.json .specone/config.toml')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_guard.py\", line 142, in test_SECURITY_HARDEN_AC02_every_write_word_refused\n    self.assertTrue(refused, f\"`{command}` was not refused\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : `mv a.json .specone/config.toml` was not refused\n\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC02_every_write_word_refused (tests.test_security_harden_guard.PowerShellWritesAC02Test.test_SECURITY_HARDEN_AC02_every_write_word_refused) (command='ni .specone/config.toml')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_guard.py\", line 142, in test_SECURITY_HARDEN_AC02_every_write_word_refused\n    self.assertTrue(refused, f\"`{command}` was not refused\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : `ni .specone/config.toml` was not refused\n\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC02_every_write_word_refused (tests.test_security_harden_guard.PowerShellWritesAC02Test.test_SECURITY_HARDEN_AC02_every_write_word_refused) (command='ri .specone/config.toml')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_guard.py\", line 142, in test_SECURITY_HARDEN_AC02_every_write_word_refused\n    self.assertTrue(refused, f\"`{command}` was not refused\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : `ri .specone/config.toml` was not refused\n\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC02_every_write_word_refused (tests.test_security_harden_guard.PowerShellWritesAC02Test.test_SECURITY_HARDEN_AC02_every_write_word_refused) (command='del .specone/config.toml')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_guard.py\", line 142, in test_SECURITY_HARDEN_AC02_every_write_word_refused\n    self.assertTrue(refused, f\"`{command}` was not refused\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : `del .specone/config.toml` was not refused\n\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC02_every_write_word_refused (tests.test_security_harden_guard.PowerShellWritesAC02Test.test_SECURITY_HARDEN_AC02_every_write_word_refused) (command='rm .specone/config.toml')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_guard.py\", line 142, in test_SECURITY_HARDEN_AC02_every_write_word_refused\n    self.assertTrue(refused, f\"`{command}` was not refused\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : `rm .specone/config.toml` was not refused\n\n----------------------------------------------------------------------\nRan 14 tests in 12.970s\n\nFAILED (failures=115)\nFAILED: 5 of 9 modules failed (9 modules, 287 tests, 5 workers (load 261.7 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-HARDEN",
+      "command_sha256": "8d37e659ee1a09b7671ba62142f91f7f2a7e9258e715373a796424aa1b6a461c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e891e548277ebeb310e04af5359fb694bf0f09e7",
+      "dirty": false,
+      "duration_s": 283.133,
+      "started_at": "2026-12-24T22:11:26Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-HARDEN\"\nOK: 9 modules, 287 tests, 5 workers (load 386.2 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
