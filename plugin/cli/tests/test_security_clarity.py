@@ -134,7 +134,8 @@ class SummaryFirstAC01(ClarityCase):
         self.each(
             "One list, user picks.",
             r"`not_checkable\[\]` or `warnings` is not empty",
-            re.escape('"; <k> dependencies not checked, <w> warnings (listed below)"'),
+            # SECURITY-HARDEN-AC07 (amends this AC): `Top fix:` may follow, so no closing quote.
+            re.escape('"; <k> dependencies not checked, <w> warnings (listed below)'),
             r"also when nothing (was|is) found",
         )
 
@@ -150,8 +151,8 @@ class SummaryFirstAC01(ClarityCase):
             r"unexpected OSV answer",
             re.escape(
                 '"<n> code issues (<counts>); '
-                "the dependency check could not run: <the CLI's error>\""
-            ),
+                "the dependency check could not run: <the CLI's error>"
+            ),  # SECURITY-HARDEN-AC07: `. Top fix: <command>` may follow the error.
             re.escape('"No code issues; the dependency check could not run: <the CLI\'s error>"'),
             r"never says \"no vulnerable packages\"",
             r"asks? no \"Which should I fix\?\" question",
