@@ -5,7 +5,7 @@
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-24T19:51:47Z",
+    "at": "2026-12-24T20:15:08Z",
     "hash": "5784892ad876f23d0715989f733d3024d7451c7a36b32ecc36e4bc6e4898aaf4",
     "ac_hashes": {
       "KNOWLEDGE-FRESH-AC01": "868fdba21a6b99cb6a241fa3f28b794e3da63308943f697695220569b802ca89",
@@ -54,6 +54,31 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "spec_review",
+      "at": "2026-12-24T20:08:54Z",
+      "by": "specone",
+      "note": "owner 2026-12-25: add AC05, skip unedited common template files from context",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-24T20:15:08Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "previous_ac_hashes": {
+    "KNOWLEDGE-FRESH-AC01": "868fdba21a6b99cb6a241fa3f28b794e3da63308943f697695220569b802ca89",
+    "KNOWLEDGE-FRESH-AC02": "3ce023ad871905f39c980329fef5dcd756e6815fbefe686765209c0fca539231",
+    "KNOWLEDGE-FRESH-AC03": "892feba90356d2899928e88944ab8abe07e7f3ba4adecf7d8ddd0a55b155402b",
+    "KNOWLEDGE-FRESH-AC04": "498a4de78becc2b34834c34631178342f37c5f3a248cec8f76eb44a12c3f3d66"
+  },
+  "previous_hash_version": 2
 }
