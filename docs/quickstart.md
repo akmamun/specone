@@ -28,12 +28,11 @@ The first `/specone:spec` run sets the project up, so there is no separate
 setup step. The agent asks only what the code cannot answer, each question
 with a recommended answer, and writes the spec with its acceptance
 criteria (ACs). Under the hood it creates the spec with the CLI. The agent
-runs it for you, with JSON output; the lines below show the same step run by
-hand in the recorded run:
+runs it for you, with JSON output. When the same step was run by hand in
+the recorded run, the CLI printed:
 
 ```text
 // CLI output, from docs/examples/quickstart-run.txt
-$ specone new GREET --title "Greet a user by name" --owner demo
 created specs/features/greet/spec.md (draft, full lane)
 ```
 
@@ -47,12 +46,11 @@ they are right, approve them:
 
 Only a person runs it; the agent cannot approve for you. The CLI names
 this step when the spec waits for you. In the recorded run, the spec was
-moved to review by hand with `specone state set GREET spec_review`; in a
-real session the agent's spec review does this. CLI output:
+moved to review by hand; in a real session the agent's spec review does
+this. CLI output:
 
 ```text
 // CLI output, from docs/examples/quickstart-run.txt
-$ specone next
 approve: the spec waits for review and approval
   you run: .specone/bin/specone approve
 ```

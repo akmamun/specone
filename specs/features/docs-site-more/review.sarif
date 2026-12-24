@@ -9,6 +9,9 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "spec-compliance/quickstart-step3-extra-command"
+            },
+            {
               "id": "spec-compliance/quickstart-step3-hand-state-set"
             },
             {
@@ -369,6 +372,12 @@
             "waiver": null,
             "baseline": {
               "file_sha256": "c5d163d6585426c71c2df098c5784a7e090534e71a4ebe7b27a50c10d62e4c92"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "deb9d883f379faa0220e2e1f94bc9e6dca77cd85",
+              "evidence": "docs/quickstart.md:49-51 notes the hand-run move to review; quickstart-run.txt header says the same",
+              "at": "2026-12-24T20:12:38Z"
             }
           }
         },
@@ -411,6 +420,54 @@
             "waiver": null,
             "baseline": {
               "file_sha256": "c5d163d6585426c71c2df098c5784a7e090534e71a4ebe7b27a50c10d62e4c92"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "deb9d883f379faa0220e2e1f94bc9e6dca77cd85",
+              "evidence": "step 4 block has no `$ specone trace GREET` line; AC02 test now fails on a fenced line starting with $",
+              "at": "2026-12-24T20:12:38Z"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/quickstart-step3-extra-command",
+          "level": "note",
+          "message": {
+            "text": "Step 3 shows extra commands (inline `specone state set`, `$ specone next` in the block); AC02 asks for one command per step"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/quickstart.md"
+                },
+                "region": {
+                  "startLine": 50
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "quickstart-step3-extra-command",
+            "file": "docs/quickstart.md",
+            "line": 50,
+            "ac": "DOCS-SITE-MORE-AC02",
+            "summary": "Step 3 shows extra commands (inline `specone state set`, `$ specone next` in the block); AC02 asks for one command per step",
+            "evidence": "AC02 requirement: 'in ordered steps, with one command per step'; spec sync flagged the same for steps 2 and 3",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T20:12:38Z",
+            "seen_commit": "deb9d883f379faa0220e2e1f94bc9e6dca77cd85",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c5d163d6585426c71c2df098c5784a7e090534e71a4ebe7b27a50c10d62e4c92"
             }
           }
         }
@@ -418,18 +475,16 @@
       "properties": {
         "spec_id": "DOCS-SITE-MORE",
         "last_review": {
-          "commit": "49f6f1a442496b936f28eebca691685c4bcca412",
+          "commit": "deb9d883f379faa0220e2e1f94bc9e6dca77cd85",
           "spec_sha256": "030dd9a8ac49da68f032f961cfe013666a2ee2fc1eb2444894c15efbf36728c9",
           "ac_sha256": "727b1403aa8eafaed784b00cc4451eec06c6480b61798b97bd13bd5ff2b7bbf2",
-          "at": "2026-12-24T20:10:40Z",
+          "at": "2026-12-24T20:12:38Z",
           "lenses": {
             "security": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
-            "spec-compliance": "49f6f1a442496b936f28eebca691685c4bcca412"
+            "spec-compliance": "deb9d883f379faa0220e2e1f94bc9e6dca77cd85"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "2.1": "f0955ef8eabcea836a129687339603b2ad589e7c",
             "2.3": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
