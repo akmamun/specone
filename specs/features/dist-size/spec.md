@@ -4,10 +4,10 @@ title: A small install that stays small: a size budget, fewer shipped bytes, a s
 status: draft
 owner: akmamun
 app: cli
-code: [scripts/dist.py, scripts/release_check.py, Makefile, plugin/cli/src/specone/templates/skill-releases.json, review/pyproject.toml, .github/workflows/ci.yml, docs/install.md, CONTRIBUTING.md]
+code: [scripts/dist.py, scripts/release_check.py, Makefile, docs/install.md, CONTRIBUTING.md]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=DIST-SIZE
-depends_on: [RELEASE-CHECK, SKILL-UPGRADE, SKILL-CLEANUP, INSTALL-DIST]
+depends_on: [RELEASE-CHECK, INSTALL-DIST]
 last_reviewed: 2026-12-25
 ---
 
@@ -17,23 +17,18 @@ last_reviewed: 2026-12-25
 
 Every plugin install and every team submodule downloads the `dist` branch.
 It grew from 1,540 KB at v0.31.0 to 2,069 KB (168 files) at v0.32.0, and
-nothing notices growth: no check, no number in the release output. Some
-shipped bytes are not needed. `skill-releases.json` (49 KB, 176 hash maps)
-keeps every earlier release since v0.1.0, though a project that upgrades
-comes from a recent one. `plugin/README.md` is a developer layout note that
-an install never reads. The review Action pip-installs its own package on
-every run, including `specone_review/evalsuite/`, a maintainer-only
-evaluation runner the Action never imports. The documented team submodule
-clones the whole repository history, though it only needs one commit of
-`dist`.
+nothing notices growth: no check, no number in the release output.
+`plugin/README.md` is a developer layout note that an install never reads,
+yet it ships on `dist`. The documented team submodule clones the whole
+repository history, though it only needs one commit of `dist`.
 
 This change adds a size budget that `make release-check` enforces and that
-prints the size change at each release, and removes those bytes. It follows
-common practice: a size budget checked before a release (as bundle-size
-checks do for web packages), dev-only code left out of the built package
-(setuptools `packages.find` `exclude`), and a shallow submodule (git
-`--depth 1` and `submodule.<name>.shallow`). One bigger idea was checked
-and left out; see Constraints and non-goals.
+prints the size change at each release, stops shipping the developer
+README, and makes the submodule shallow. It follows common practice: a size
+budget checked before a release (as bundle-size checks do for web
+packages) and a shallow submodule (git `--depth 1` and
+`submodule.<name>.shallow`). Ideas checked and left out are listed under
+Constraints and non-goals.
 
 ## Expected outcome
 
@@ -41,38 +36,25 @@ and left out; see Constraints and non-goals.
 |---|---|---|
 | `dist` size checked before a release | no | yes: `make release-check` fails over the budget (AC01) |
 | Size change shown at a release | no | files and KB, and the change since the previous `dist-v` tag (AC01) |
-| `skill-releases.json` | 49 KB, 176 maps, 34 releases | about 19 KB, about 61 maps, the last 10 releases (AC02) |
 | `plugin/README.md` on `dist` | shipped (4.3 KB) | not shipped (AC03) |
-| `specone_review/evalsuite/` installed by the Action | 11 files, 93 KB of source, plus bytecode | 0 files (AC04) |
 | Team submodule download | full repository history (a local bare clone is 14.8 MB) | one commit of `dist` (0.7 MB of `.git`) (AC05) |
-| `dist` total | 168 files, 2,069 KB | about 167 files, about 2,035 KB |
+| `dist` total | 168 files, 2,069 KB | 167 files, about 2,065 KB |
 
-How measured: `git ls-tree -r --long dist` (files and bytes) at v0.32.0;
-`scripts/dist.py` `release_hashes` limited to the last 10 tags (18.8 KB,
-61 maps on 2026-12-25; no skill name is retired yet, so the kept retired
-maps add 0 KB today); `git ls-tree -r --long HEAD
-review/src/specone_review/evalsuite` (93 KB; the 308 KB from `du` counts
-local `__pycache__` files); `git clone --depth 1 -b dist` against
-`git clone --bare` of the repository; and this spec's tests.
+How measured: `git ls-tree -r --long dist` (files and bytes) at v0.32.0
+(168 files, 2,119,053 bytes; `plugin/README.md` is 4,339 bytes);
+`git clone --depth 1 -b dist` against `git clone --bare` of the
+repository; and this spec's tests.
 
 ## Users and scenarios
 
 - A maintainer runs `make release-check` before a release and reads one
-  line: `dist: 167 files, 2035 KB (budget 185 files, 2250 KB); since
-  dist-v0.32.0: -1 files, -34 KB`. A release that grows past the budget
+  line: `dist: 167 files, 2066 KB (budget 185 files, 2250 KB); since
+  dist-v0.32.0: -1 files, -4 KB`. A release that grows past the budget
   fails the check until the growth is removed or the budget is raised in a
   reviewed change.
-- A user who upgrades from a release of the last 10 runs `specone init`; the
-  untouched skill copies update as before.
-- A user who skipped more than 10 releases runs `specone init`; the old
-  untouched copies of skills specone still ships are reported as conflicts,
-  and `--replace-skills` backs them up and replaces them
-  (INIT-CONFLICT-HELP), as for an edited copy. This holds for every install
-  (plugin, uv, pipx, submodule): they all read the same list. An untouched
-  copy of a retired skill is still removed (SKILL-CLEANUP).
-- A pull request runs the review Action; pip installs `specone_review`
-  without `evalsuite`. A maintainer still runs `python -m
-  specone_review.evalsuite` from the checkout.
+- A maintainer whose clone lacks the previous `dist-v` tag still gets the
+  budget check, plus the `git fetch` line that gets the tag; the check
+  never uses the network.
 - A team adds specone as a submodule with the documented lines; the
   submodule and every teammate's `git clone --recursive` fetch one commit of
   `dist`.
@@ -85,14 +67,8 @@ local `__pycache__` files); `git clone --depth 1 -b dist` against
   the files or the KB are over the budget.
 - If the previous release's `dist-v` tag is not local, the system shall
   print the `git fetch` line that gets it and still check the budget.
-- When `make skill-releases` writes `skill-releases.json`, the system shall
-  keep, for each skill `HEAD` ships, the hash maps of the last 10 earlier
-  release tags, and for each skill name `HEAD` no longer ships, every map
-  from every earlier release tag.
 - When `make dist` builds the `dist` branch, the system shall leave out
   `plugin/README.md`.
-- When the review Action installs its package, the system shall not install
-  `specone_review.evalsuite`.
 - Where docs/install.md shows the team submodule, the system shall add it
   with `--depth 1` and record `shallow = true` in `.gitmodules`.
 
@@ -115,32 +91,13 @@ local `__pycache__` files); `git clone --depth 1 -b dist` against
 - **And** when `dist-v<prev>` is not a local tag, the part after `;` reads
   `no local dist-v<prev> tag; run git fetch origin tag dist-v<prev>`, and
   with no previous release it reads `no previous release`; the budget
-  check and exit code are the same
+  check and exit code are the same, and it makes no network call
 - **And** outside a git repository or with git missing it exits 2; with no
   commit, or when `make dist` would refuse (stale portable skills), it
   exits 1 with `make dist`'s own message and prints no size line
 - **And** `make release-check` runs it as the part `dist-size`, after
   `releases-stale` and before `changelog`, with the same log and summary
   rules as every other part (RELEASE-CHECK-AC02)
-
-### DIST-SIZE-AC02: The release hash list keeps only the releases an upgrade needs
-
-- **Given** a repository with more than 10 earlier release tags (as listed
-  by `release_tags`: `v*` merged into `HEAD`, not at `HEAD`, in version
-  order)
-- **When** `make skill-releases` (`scripts/dist.py releases`) runs
-- **Then** each skill `HEAD` ships holds only the distinct hash maps of the
-  10 highest of those tags, in tag order
-- **And** each skill name `HEAD` no longer ships keeps every distinct map
-  from every earlier tag, so an untouched retired copy of any age is still
-  removed (SKILL-CLEANUP-AC01) and the conflict text of SKILL-CLEANUP-AC02
-  stays true
-- **And** with 10 or fewer earlier release tags, every tag is kept, as
-  before
-- **And** `releases --check` compares against the same rule, so a list
-  built from all tags is reported stale
-- **And** an untouched copy from one of the last 10 releases is still
-  `update` on `specone init` (SKILL-UPGRADE-AC01)
 
 ### DIST-SIZE-AC03: The plugin's developer README is not on dist
 
@@ -150,24 +107,6 @@ local `__pycache__` files); `git clone --depth 1 -b dist` against
   stays in the repository
 - **And** the root `README.md` is still on `dist` with its dead links and
   `dist:skip` blocks removed, as before
-
-### DIST-SIZE-AC04: The review Action does not install the eval suite
-
-- **Given** `review/pyproject.toml`
-- **When** the review package is built (as the Action's
-  `pip install "$GITHUB_ACTION_PATH"` does)
-- **Then** `review/pyproject.toml`, read with `tomllib`, has
-  `[tool.setuptools.packages.find]` with `where = ["src"]` and
-  `exclude = ["specone_review.evalsuite*"]`
-- **And** no module under `review/src/specone_review` outside `evalsuite/`
-  imports `specone_review.evalsuite` (checked with `ast`); these two checks
-  need no setuptools and run in `make check`
-- **And** the `review-smoke` job in .github/workflows/ci.yml, after the
-  Action step, runs
-  `python -c "import importlib.util,sys; sys.exit(importlib.util.find_spec('specone_review.evalsuite') is not None)"`
-  with the Action's Python, so the installed package is checked where it is
-  really built
-- **And** the Action's install lines in `review/action.yml` are unchanged
 
 ### DIST-SIZE-AC05: The team submodule is shallow
 
@@ -191,13 +130,9 @@ local `__pycache__` files); `git clone --depth 1 -b dist` against
 - Amends approved ACs, each through `specone amend <ID> --source DIST-SIZE`
   after this spec is approved (D0034, AMEND-PROOF): RELEASE-CHECK-AC01 and
   RELEASE-CHECK-AC02 (the part `dist-size` between `releases-stale` and
-  `changelog`, in the run order and the summary order), SKILL-UPGRADE-AC01
-  (an earlier release is one of the last 10 earlier release tags).
-- Changes, with a History line after approval: the SKILL-UPGRADE constraint
-  that the list is built "at every earlier release tag". SKILL-CLEANUP-AC01
-  and AC02 and its constraint that the list "keeps every name from every
-  earlier release tag" stay true and are not amended: retired names keep
-  every map.
+  `changelog`, in the run order and the summary order).
+- AC IDs are stable: AC02 and AC04 were dropped by the owner and are not
+  reused.
 - The test `test_INSTALL_ANY_TOOL_AC04_dist_readme_has_no_dead_links`
   (INSTALL-ANY-TOOL is cancelled) drops its `plugin/README.md` part; its
   root README part is unchanged.
@@ -206,9 +141,10 @@ local `__pycache__` files); `git clone --depth 1 -b dist` against
   docs/install.md. The submodule update line
   (`git submodule update --remote tools/specone`) is unchanged.
 - No change to how `specone init` decides or writes, to the shipped
-  other-tool skill copies, or to the CLI package contents other than a
-  shorter `skill-releases.json` (AC02). The shorter list affects plugin,
-  uv, pipx and submodule installs alike.
+  other-tool skill copies, or to the CLI package contents.
+- Not done (owner, 2026-12-25): trim `skill-releases.json` to a window of
+  recent releases, and leave `specone_review/evalsuite/` out of the review
+  Action's install. Both stay as they are.
 - Not done: render the other-tool skill copies
   (`plugin/cli/src/specone/templates/skills/`, 311 KB) at `specone init`
   instead of shipping them. Why: uv and pipx installs get only the
@@ -221,20 +157,14 @@ local `__pycache__` files); `git clone --depth 1 -b dist` against
   check).
 - The budget is changed only by editing the two constants in a reviewed
   change. CI does not run the size check; `make release-check` does.
-- No new dependency. `tomllib` and `ast` are standard library.
+- No new dependency.
 
 ## Glossary
 
 - **`dist`:** the release-only branch that plugin installs and submodules
   download (D0029).
 - **Size budget:** the most files and KB the `dist` tree may have.
-- **Release hash list:** `plugin/cli/src/specone/templates/skill-releases.json`,
-  per-release file hashes of each portable skill, used by `specone init` to
-  tell an untouched copy from an edited one (SKILL-UPGRADE).
-- **Eval suite:** `review/src/specone_review/evalsuite/`, the maintainer's
-  quality runner for the review Action (EVAL-SUITE).
 - **Shallow submodule:** a submodule cloned with one commit of history.
-- **Hash map:** one release's {file path: SHA-256} for one skill.
 - **`dist-v<version>` tag:** the tag the release workflow puts on that
   release's `dist` commit (CONTRIBUTING.md, `scripts/slim_tag.sh`).
 - **README rewrite:** `make dist` dropping dead links and `dist:skip`
@@ -242,19 +172,25 @@ local `__pycache__` files); `git clone --depth 1 -b dist` against
 
 ## Open questions
 
-- [ ] Is the budget 185 files and 2,250 KB (about 10% over 168 files and
+- [x] Is the budget 185 files and 2,250 KB (about 10% over 168 files and
   2,069 KB)? Recommended: yes; growth past it is a reviewed decision.
-- [ ] Is the release window 10 releases (about one week at the current pace,
+  **Answer (owner, 2026-12-25):** Yes, 185 files and 2,250 KB.
+- [x] Is the release window 10 releases (about one week at the current pace,
   18.8 KB)? Recommended: yes; an older copy becomes a conflict that
   `--replace-skills` backs up and replaces, so nothing is lost.
-- [ ] Retired skills: keep every map of a retired name, or only the newest?
+  **Answer (owner, 2026-12-25):** No; drop AC02. `skill-releases.json`
+  keeps every release.
+- [x] Retired skills: keep every map of a retired name, or only the newest?
   Recommended: every map; untouched old retired copies are still removed,
   SKILL-CLEANUP needs no amend, and it costs 0 KB today (no name is
   retired).
-- [ ] Should `dist.py size` fetch the previous `dist-v` tag, or use local
+  **Answer (owner, 2026-12-25):** Moot after dropping AC02; nothing changes.
+- [x] Should `dist.py size` fetch the previous `dist-v` tag, or use local
   tags and print the fetch line? Recommended: local tags and the fetch
   line; the size line is information, the budget check needs no tag, and
   a local check should not need the network.
+  **Answer (owner, 2026-12-25):** Local tags plus the fetch hint, no
+  network.
 
 ## History
 
@@ -268,3 +204,9 @@ local `__pycache__` files); `git clone --depth 1 -b dist` against
   AC04 checks run without setuptools, installed check in `review-smoke`;
   AC05 gives the exact local-folder line and a cross-OS URL; rejected idea
   moved to non-goals; glossary entries added.
+- 2026-12-25: Owner answers applied: budget 185 files / 2,250 KB kept;
+  AC02 (release window for `skill-releases.json`) and AC04 (Action skips
+  the eval suite) dropped, IDs not reused; retired-skill question moot;
+  size line uses local tags plus the fetch hint, no network. SKILL-UPGRADE
+  amend and constraint change removed; outcome table remeasured (167 files,
+  about 2,065 KB).

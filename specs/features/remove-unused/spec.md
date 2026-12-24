@@ -18,15 +18,17 @@ last_reviewed: 2026-12-25
 An audit of v0.32.0 found material that no longer does anything or says
 something false. `workflow.green_since_implementing` has no caller in the
 CLI; only one test calls it. The six scenarios in `evals/install-any-tool/`
-were drafts that never ran, and their spec (INSTALL-ANY-TOOL) is cancelled.
+were drafts that never ran (INSTALL-ANY-TOOL, back to draft, will write
+its own when it is built).
 Seven paid eval scenarios still expect the agent to run `specone approve`
 or `specone findings waive` itself, which the plugin's hook refuses since
 HUMAN-ONLY, and which the approved skill ACs (SKILL-SPEC-REVIEW-AC02,
 SKILL-FIX-AC02, SKILL-REVIEW-AC05) forbid: those scenarios cannot pass as
 written. Two eval checks are stale: one forbids `approve --force` (it can
 never fail once the agent runs no approve at all), one names the removed
-`findings accept`. Three comments name a cancelled spec or a folder that
-is gone. And the README and docs/install.md each keep a "Supported AI
+`findings accept`. Three comments cite a draft spec instead of the
+approved AC or decision that owns the rule, or name a folder that is
+gone. And the README and docs/install.md each keep a "Supported AI
 tools" table that have drifted apart (for example OpenCode's `AGENTS.md`
 is "not checked" in one and absent in the other; the README's live-check
 list leaves out Copilot).
@@ -43,14 +45,14 @@ code once nothing calls it, and keep one source for a table.
 | Measure | Before (v0.32.0) | After |
 |---|---|---|
 | CLI functions with no caller outside tests (this audit) | 1 (`green_since_implementing`) | 0 |
-| Eval scenarios of a cancelled spec | 6 (`evals/install-any-tool/`) | 0 |
+| Never-run eval scenarios | 6 (`evals/install-any-tool/`) | 0 |
 | Eval checks that need the agent to run a human-only command | 7 scenarios | 0, by test |
-| Comments naming a cancelled spec or a gone folder (`.gitattributes:5`, `.gitignore:6`, `Makefile:98`) | 3 | 0 |
+| Comments citing a draft spec or a gone folder (`.gitattributes:5`, `.gitignore:6`, `Makefile:98`) | 3 | 0 |
 | "Supported AI tools" tables | 2 (README, docs/install.md) | 1 (docs/install.md) |
 
 How measured: this spec's tests (AC01 to AC05) in `make check`. The paid
-scenarios themselves run only in the owner's release eval; this spec does
-not add a paid run.
+scenarios themselves run only in the owner's release eval; this spec adds
+no paid eval batch, only the one local headless check in Constraints.
 
 ## Users and scenarios
 
@@ -180,9 +182,20 @@ not add a paid run.
   announced" says the removed commands exit 2 and name the waive command; it
   sets no date to drop them. Old skill copies in projects may still call
   them. `guard.py:535` stays for the same reason.
-- The `*.cmd` rule in `.gitattributes` stays: CLI-WINDOWS-AC02 (approved,
-  tested in `test_windows.py`) names it, and a `.cmd` file added later needs
-  it. Only its comment changes (AC03).
+- The `*.cmd` rule in `.gitattributes` stays (owner, 2026-12-25):
+  CLI-WINDOWS-AC02 (approved, tested in `test_windows.py`) names it, and a
+  `.cmd` file added later needs it. Only its comment changes (AC03).
+- INSTALL-ANY-TOOL is un-cancelled (back to draft, owner 2026-12-25). This
+  spec deletes only its six never-run eval scenarios in
+  `evals/install-any-tool/`; it does not touch that spec, its code or its
+  tests, and that spec writes new scenarios when it is built.
+- Approve in the eval (owner, 2026-12-25): before the three scenarios that
+  go on after `/specone:approve <ID>` (05-reopen-done, 03-ac-and-approval,
+  06-in-progress-reopen) are rewritten, the build runs one short local
+  headless run of 05-reopen-done (one scenario, one run, no eval batch). If
+  the approve skill does not run there, the build stops and proposes an
+  amend of AC05 so those three also end at the shown command, like the
+  other four; it does not guess.
 - INSTALL-DIST owns the install commands in docs/install.md and
   docs/contract.md's "A tag" bullet; this spec changes only the tools table,
   the README's tools section and contract.md's "Not covered" link.
@@ -216,12 +229,13 @@ not add a paid run.
 
 ## Open questions
 
-- Q1: The plan row says remove the `*.cmd` rule in `.gitattributes`, but
+- [x] Q1: The plan row says remove the `*.cmd` rule in `.gitattributes`, but
   CLI-WINDOWS-AC02 (approved) names it. Remove the rule and amend
   CLI-WINDOWS-AC02, or keep it and fix only its comment? Recommended: keep
   it and fix the comment (AC03): the rule costs nothing, protects a future
-  `.cmd` file, and needs no amend.
-- Q2: Does a `/specone:approve <ID>` sent by the eval runner as a user
+  `.cmd` file, and needs no amend. **Answer (owner, 2026-12-25):** Yes, keep
+  the rule and fix only its comment (AC03, Constraints).
+- [x] Q2: Does a `/specone:approve <ID>` sent by the eval runner as a user
   message run the approve skill (`disable-model-invocation: true`, its
   command through `!` preprocessing) in the runner's headless session? If
   not, AC05's post-approval checks in 05-reopen-done, 03-ac-and-approval
@@ -229,7 +243,10 @@ not add a paid run.
   with one short local headless run of 05-reopen-done (one scenario, one
   run, no eval batch), before the three scenarios are rewritten; if the
   skill does not run, propose the change to AC05 (those three end at the
-  shown command like the others) rather than guess now.
+  shown command like the others) rather than guess now. **Answer (owner,
+  2026-12-25):** Yes, settle it in the build with one short local headless
+  run of one scenario; if the approve skill does not run there, propose
+  changing AC05 so those three also end at the shown command (Constraints).
 
 ## History
 
@@ -240,3 +257,7 @@ not add a paid run.
   `interrupt_after` on the build hand-off); AC04 names the facts to keep
   and the README and contract links; Glossary uses `HUMAN_ONLY`;
   `.gitignore:6`; Q2 recommends one local check during the build.
+- 2026-12-25: Owner answers applied: keep the `*.cmd` rule, fix only its
+  comment (Q1); settle approve-in-eval with one local headless run, else
+  propose an AC05 amend (Q2); INSTALL-ANY-TOOL un-cancelled, only its six
+  never-run scenarios are deleted.

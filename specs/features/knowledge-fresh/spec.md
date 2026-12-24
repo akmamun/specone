@@ -4,7 +4,7 @@ title: Knowledge stays true after a feature is done
 status: draft
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/knowledge.py, plugin/cli/src/specone/context.py, plugin/agents/knowledge-curator.md, plugin/skills/done/SKILL.md, plugin/skills/done/knowledge.md, docs/cli-json.md, docs/guide.md, docs/schemas/knowledge-merge-1.schema.json, .specone/knowledge/]
+code: [plugin/cli/src/specone/knowledge.py, plugin/cli/src/specone/context.py, plugin/agents/knowledge-curator.md, plugin/skills/done/SKILL.md, plugin/skills/done/knowledge.md, docs/cli-json.md, docs/guide.md, .specone/knowledge/]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=KNOWLEDGE-FRESH
 depends_on: [CLI-KNOWLEDGE, PATTERNS-PER-SPEC, SKILL-DONE]
@@ -35,9 +35,9 @@ long.
 
 This change makes `validate` warn when a cited line no longer shows its
 entry's backticked term, and suggest the line that does. The done step also
-updates or drops the entries that cite a file the spec changed. A command
-the owner runs merges the per-spec pattern files into `patterns.md`.
-`validate` warns about pattern files over a budget and about bad pattern
+updates or drops the entries that cite a file the spec changed. The build
+merges the per-spec pattern files into `patterns.md` once, and the owner
+reviews the result; there is no merge command. `validate` warns about pattern files over a budget and about bad pattern
 headings. The build fixes the knowledge this repository has now. Other tools
 do the same: `patch` looks up to 3 lines around a moved hunk, and linters
 warn about a stale reference and suggest a fix but never rewrite on their
@@ -49,7 +49,7 @@ own.
 |---|---|---|
 | Cited lines that no longer show the entry's term (AC01 rule), cli app | 0 reported; 156 by the rule (architecture.md 14 of 26, patterns.md 11 of 11, `patterns/*.md` 131 of 188) | each one is a `knowledge_source_moved` warning; 0 left after the build, in every app |
 | Done-step items for entries that cite a changed file | add only, never revisited | `replace` or `drop` items, applied by the done step |
-| Per-spec pattern files in the cli app | 60 files, never merged | 0 after `specone knowledge merge-patterns --app cli` |
+| Per-spec pattern files in the cli app | 60 files, never merged | 0 after the one-off merge in this build, reviewed by the owner |
 | Pattern tokens per app, cli | about 17,744, no budget | at most `[knowledge] patterns_token_budget` (default 8,000), warned when over |
 | Pattern headings with an odd number of backticks or over 80 characters | 9 (7 cut with an odd backtick, 2 more too long) | 0, warned by `validate` |
 
@@ -68,10 +68,9 @@ least 3 characters, cited line plus or minus 3).
 - A spec reaches done. The curator also reads the entries that cite a file
   the spec changed and returns `replace` or `drop` items; the done step
   applies them with the new items.
-- The owner, between batches, runs
-  `specone knowledge merge-patterns --app cli`. The per-spec files go into
-  `patterns.md`; the command shows the total tokens and warns when it is
-  over the budget, so the owner (or an agent) shortens it.
+- Per-spec pattern files pile up again after many specs. `specone validate`
+  warns that the app's pattern files are over the budget, so the owner sees
+  it and has them merged into `patterns.md` and shortened.
 - A spec author writes a pattern heading. `validate` warns when it has an odd
   number of backticks or is longer than 80 characters.
 
@@ -85,10 +84,6 @@ least 3 characters, cited line plus or minus 3).
   shall return `replace` or `drop` items for the app's knowledge entries
   that cite a file the spec changed and no longer match the code, and the
   done step shall apply them.
-- When the owner runs `specone knowledge merge-patterns --app <app>`, the
-  system shall move the entries of that app's `patterns/*.md` files into its
-  `patterns.md`, remove the merged files, and report the total pattern
-  tokens against the budget.
 - While an app's pattern files hold more tokens than
   `[knowledge] patterns_token_budget`, the system shall report the warning
   `patterns_over_budget` in `specone validate`.
@@ -149,26 +144,22 @@ least 3 characters, cited line plus or minus 3).
   `replace` or `drop` may change an existing entry in `patterns.md`; the
   `--summary` lists each replaced and dropped entry
 
-### KNOWLEDGE-FRESH-AC03: The owner merges per-spec pattern files
+### KNOWLEDGE-FRESH-AC03: The per-spec pattern files are merged once in this build
 
-- **Given** an app in `[[apps]]` with `.specone/knowledge/apps/<app>/patterns/*.md`
-  files
-- **When** the owner runs
-  `specone knowledge merge-patterns --app <app> [--dry-run] --json`
-- **Then** the `## ` entries of each per-spec file, in file-name order, are
-  appended to the app's `patterns.md` (made with the heading
-  `# Patterns (<app>)` when missing), except an entry whose heading and
-  text equal an entry already there; the merged files are removed; the
-  output is `specone.knowledge-merge/1` with `app`, `merged` (the files),
-  `entries`, `skipped` (equal entries), `tokens` (all of the app's pattern
-  files after the merge, characters / 4) and `budget`, and a
-  `patterns_over_budget` warning when `tokens` is over `budget`
-- **And** `--dry-run` writes and removes nothing and shows the same output;
-  an unknown app or one with no per-spec files is a usage error (exit 2);
-  a link or a non-regular file is never read or removed, and nothing outside
-  that app's knowledge folder is written; the command is listed in
-  docs/cli-json.md with its schema; the done step never runs it
-  (PATTERNS-PER-SPEC-AC02 unchanged)
+- **Given** this repository's per-spec pattern files
+  `.specone/knowledge/apps/<app>/patterns/*.md` (60 in the cli app and 1 in
+  the action app at v0.32.0)
+- **When** the build merges them one time, and the owner reviews the merged
+  `patterns.md` files in the batch pull request
+- **Then** each app's per-spec entries are in its `patterns.md` (made with
+  the heading `# Patterns (<app>)` when missing), superseded and repeated
+  entries are dropped, the per-spec files are removed, and each app's
+  pattern tokens are at most `patterns_token_budget` (AC04)
+- **And** specone gets no new command and no new JSON schema for the merge;
+  a merge command is out of scope unless the files pile up again, which the
+  AC04 warning shows; the done step still writes new entries only to
+  `patterns/<spec-id-lower>.md` (PATTERNS-PER-SPEC-AC02, as amended for
+  AC02)
 
 ### KNOWLEDGE-FRESH-AC04: Pattern files are checked for size and headings
 
@@ -179,8 +170,8 @@ least 3 characters, cited line plus or minus 3).
 - **Then** when the app's pattern files hold more tokens than the budget
   (characters / 4, all files together), there is one warning
   `patterns_over_budget` naming the app folder, the tokens and the budget;
-  its hint says to run `specone knowledge merge-patterns --app <app>` when
-  per-spec files exist, and to shorten or drop entries
+  its hint says to merge the per-spec files into `patterns.md` when any
+  exist, and to shorten or drop entries
 - **And** each pattern heading with an odd number of backticks, or longer
   than 80 characters after `## `, is one warning `pattern_heading_bad` with
   the file and line; the common folder's `patterns.md` gets the
@@ -222,9 +213,15 @@ least 3 characters, cited line plus or minus 3).
 - The build fixes this repository's knowledge in every app: each moved
   citation is checked against the code and re-cited or dropped (the
   suggested line is a hint, never applied without a look), the cli and
-  action per-spec pattern files are merged with the new command, superseded
+  action per-spec pattern files are merged once by hand (AC03), superseded
   and repeated entries are dropped until the budget holds, and the bad
   headings are rewritten.
+- No merge command and no `specone.knowledge-merge` schema (owner,
+  2026-12-25): the merge is a one-off in this build (AC03); a command is
+  added only if per-spec files pile up again, in a later spec.
+- Build order: KNOWLEDGE-FRESH is built last in the v0.33 batch, after
+  REMOVE-UNUSED and every other spec that moves cited lines, so "0 left
+  after the build" still holds at release.
 - No automatic rewrite of citations: the CLI suggests, the agent or owner
   decides. No semantic check of a fact beyond its terms.
 - The portable skill copies are regenerated with `make skills`.
@@ -244,17 +241,21 @@ least 3 characters, cited line plus or minus 3).
 
 ## Open questions
 
-- [ ] Default `[knowledge] patterns_token_budget`? Recommended: 8,000 tokens
+- [x] Default `[knowledge] patterns_token_budget`? Recommended: 8,000 tokens
   per app (about 60 short entries; the context sends only the matching
   entries, so this bounds the curated set, not one prompt).
-- [ ] May the done step replace or drop an existing `patterns.md` entry that
+  **Answer (owner, 2026-12-25):** Yes, 8,000 tokens per app.
+- [x] May the done step replace or drop an existing `patterns.md` entry that
   cites a file the spec changed (amending PATTERNS-PER-SPEC-AC02)?
   Recommended: yes, never add there; after a merge most entries live in
   `patterns.md`, and a conflict can only touch that one entry.
-- [ ] Build order: REMOVE-UNUSED edits `plugin/cli/src/specone/workflow.py`
+  **Answer (owner, 2026-12-25):** Yes: replace or drop an entry citing a
+  changed file, never add there (amends PATTERNS-PER-SPEC-AC02).
+- [x] Build order: REMOVE-UNUSED edits `plugin/cli/src/specone/workflow.py`
   and moves cited lines again. Build KNOWLEDGE-FRESH after it, so "0 left
   after the build" still holds at release? Recommended: yes, build it last
   in the batch.
+  **Answer (owner, 2026-12-25):** Yes, build it last in the batch.
 
 ## History
 
@@ -265,3 +266,8 @@ least 3 characters, cited line plus or minus 3).
   budget claim corrected; CLI-KNOWLEDGE non-goal narrowing named; AC01
   match rule, path base and path/glob spans defined; AC02 `file` meaning
   for replace/drop; common `patterns.md` scope; build-order question.
+- 2026-12-25: Owner answers applied: no merge command or schema, a one-off
+  owner-reviewed merge of the per-spec pattern files in this build (AC03
+  rewritten, AC04 hint, Purpose, outcome, scenario, requirement); budget
+  8,000 tokens per app; done may replace or drop a `patterns.md` entry,
+  never add (PATTERNS-PER-SPEC-AC02 amend); build last in the batch.

@@ -287,19 +287,23 @@ the run; `new DEMO-ONE --app nosuchapp` exited 0 and wrote `app: nosuchapp`.
 
 ## Open questions
 
-- [ ] Should the terminal command in `specone next` (AC04) show only when
-  stdout is a terminal? Recommended: yes (already written into AC04);
-  agents run it without a terminal, so SIMPLE-NEXT's one-command reply
-  stays as it is. Owner to confirm before approval.
-- [ ] Should the `SPEC STATUS` column go from the `specone status` text
-  (AC08), or be renamed? Recommended: remove it (already written into AC08,
-  amending CLI-WORKFLOW-AC06); STATE already says where a spec is, it was
-  renamed once (2026-12-07) and still confused, and `--json` keeps
-  `status` for tools. Owner to confirm before approval.
-- [ ] With no `[[apps]]` configured, should `specone new --app` refuse every
+- [x] Should the terminal command in `specone next` (AC04) show only when
+  stdout is a terminal? Recommended: yes; agents run it without a terminal,
+  so SIMPLE-NEXT's one-command reply stays as it is.
+  **Answer (owner, 2026-12-25):** yes; AC04 prints the terminal command only
+  when stdout is a terminal.
+- [x] Should the `SPEC STATUS` column go from the `specone status` text
+  (AC08), or be renamed? Recommended: remove it; STATE already says where a
+  spec is, it was renamed once (2026-12-07) and still confused, and `--json`
+  keeps `status` for tools.
+  **Answer (owner, 2026-12-25):** yes, remove it; AC08 drops the column and
+  amends CLI-WORKFLOW-AC06.
+- [x] With no `[[apps]]` configured, should `specone new --app` refuse every
   value (AC07)? Recommended: yes; it matches `specone adopt --app`, which
   already says `known apps: none (add [[apps]] ...)`, and `specone next`
   already warns `app_unknown` for such a spec.
+  **Answer (owner, 2026-12-25):** yes; AC07 refuses every `--app` value when
+  no `[[apps]]` are configured.
 
 ## History
 
@@ -312,3 +316,6 @@ the run; `new DEMO-ONE --app nosuchapp` exited 0 and wrote `app: nosuchapp`.
   or a done spec (AC05); per-spec prove step without a host folder (AC06);
   template text moved from AC07 to AC08; `help <unknown>` (AC08); skill
   form Requirement reworded; Glossary terms added.
+- 2026-12-25: Owner answers applied: terminal-only command line (AC04),
+  `SPEC STATUS` column removed, amending CLI-WORKFLOW-AC06 (AC08), `new
+  --app` refuses every value with no `[[apps]]` (AC07).

@@ -1,0 +1,74 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SECURITY-HARDEN",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC02 PowerShell writes to .specone/config.toml passed the [secrets] check",
+      "step": null,
+      "at": "2026-12-24T19:26:56Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC03 pattern GitHub CLI/hosts.yml had capitals and never matched the lower-cased path",
+      "step": null,
+      "at": "2026-12-24T19:26:56Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC07 first and last lines could name different fixes after step 6",
+      "step": null,
+      "at": "2026-12-24T19:26:56Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC07 Top fix order against SECURITY-CLARITY-AC01 suffix and error path unstated",
+      "step": null,
+      "at": "2026-12-24T19:26:57Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC08 decoy yaml.safe_load breaks the no-hint rule (safe)",
+      "step": null,
+      "at": "2026-12-24T19:26:57Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC08 scoring table, targets and output path undefined for the second set",
+      "step": null,
+      "at": "2026-12-24T19:26:57Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: ARCHITECTURE.md DENYLIST count not in code list",
+      "step": null,
+      "at": "2026-12-24T19:26:57Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC02 Copy-Item from a proof file refused, unlike Bash cp",
+      "step": null,
+      "at": "2026-12-24T19:26:58Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 layout clause (one tool list) not observable",
+      "step": null,
+      "at": "2026-12-24T19:26:58Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: guard timing and skill-size margin had no AC or a tiny margin",
+      "step": null,
+      "at": "2026-12-24T19:26:58Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: dense Purpose and missing glossary terms",
+      "step": null,
+      "at": "2026-12-24T19:26:58Z"
+    }
+  ],
+  "summary": null
+}

@@ -4,10 +4,10 @@ title: Architecture docs and diagrams that match the code, kept true by tests
 status: draft
 owner: akmamun
 app: cli
-code: [plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md, docs/PROJECT_BRIEF.md, docs/guide.md, docs/install.md, docs/cli-json.md, mkdocs.yml, docs/assets/]
+code: [plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md, docs/PROJECT_BRIEF.md, docs/cli-json.md, mkdocs.yml, docs/assets/]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=ARCH-DOCS
-depends_on: [DOCS-GAPS, DOCS-SITE, INSTALL-DIST, DOCS-SITE-MORE]
+depends_on: [DOCS-GAPS, DOCS-SITE, DOCS-SITE-MORE]
 last_reviewed: 2026-12-25
 ---
 
@@ -16,7 +16,8 @@ last_reviewed: 2026-12-25
 ## Purpose
 
 The architecture docs no longer match the code. This spec fixes them, adds
-six diagrams, and adds tests so they stay true.
+two tested diagrams and one hand-written one, and adds tests so they stay
+true.
 
 What is wrong today:
 
@@ -53,10 +54,13 @@ What is wrong today:
   (only in the full lane).
 
 This change makes those docs true and adds tests that read the code, so
-they stay true. It adds six diagrams, each checked by a test against the
-code by node and edge names: the CLI module map, the state machine for both
-lanes, the build steps and their agents, the done gate, the install paths
-and the review Action flow. It extends the DOCS-GAPS approach
+they stay true. It keeps diagrams few and in the two ARCHITECTURE.md files,
+which GitHub draws: the CLI module layers and the state machine for both
+lanes, each checked by a test against the code, and a hand-written review
+Action flow. The done gate, the build steps and the install paths stay as
+prose in `docs/guide.md` and `docs/install.md` (INSTALL-DIST), which
+already cover them. The docs site draws its existing mermaid diagram (the
+guide's overview) from one vendored, pinned script. It extends the DOCS-GAPS approach
 (`plugin/cli/tests/test_docs_gaps.py`, `ModulesNamedTest`): plain-text
 reads, layout normalized, no new dependency. This is what similar projects
 do for design docs: one source per fact, and a test where a doc names code.
@@ -69,8 +73,9 @@ do for design docs: one source per fact, and a test where a doc names code.
 | Refusal codes in the code missing from `docs/cli-json.md` | 2 (and 2 forceable codes missing from its forceable list) | 0, by test; one list, ARCHITECTURE.md links it |
 | Stale facts in ARCHITECTURE.md found by the audit (provider sets, the `state.py` import sentence, denylist count, commands without a config, `.gitignore` lines, unnamed subcommands) | 6 | 0, each checked by a test |
 | PROJECT_BRIEF section 6: command lists kept by hand next to `docs/commands.md`; removed or hidden subcommands shown | 1 full list, 1 hidden shown (`findings accept`) | links `commands.md`; 0 unregistered (outside Phase 2 and 3 rows) or hidden, by test |
-| Diagrams checked against the code | 0 (one module map, wrong) | 6 |
-| Mermaid diagrams that render on the docs site | 0 (shown as code) | every one, with no third-party request (if open question 1 is answered (b)) |
+| Diagrams checked against the code | 0 (one module map, wrong) | 2 (module layers, state machine for both lanes), plus 1 hand-written review flow |
+| Mermaid diagrams that render on the docs site | 0 of 1 (the guide's overview shows as code) | 1 of 1, with 0 third-party requests |
+| Mermaid script version on the site | floats inside `@11` on unpkg (if loaded) | 1 pinned file, its SHA-256 checked by a test |
 
 How measured: this spec's tests in `make check`, which read the code with
 `ast` (no import of command modules) and the docs as text. The "before"
@@ -89,10 +94,12 @@ browser's network view.
   points up.
 - A contributor adds a guard, a check, a refusal code, a subcommand or a
   denylist pattern; a test names the doc line to update.
-- A new user reads the guide on the docs site and sees the state machine,
-  the build steps and the done gate as pictures, not code blocks.
-- A maintainer reviews the review Action and follows its flow diagram,
-  whose nodes are real functions.
+- A contributor changes a move in `state.py`; the state machine test names
+  the diagram edge to add or remove.
+- A new user reads the guide on the docs site and sees its overview as a
+  picture, not a code block.
+- A maintainer reviews the review Action and follows its hand-written flow
+  diagram next to the numbered Flow steps.
 
 ## Requirements
 
@@ -109,9 +116,9 @@ browser's network view.
   is forceable.
 - When `docs/PROJECT_BRIEF.md` shows the CLI table, the `.specone/` tree or
   the state moves, the system shall match the code.
-- When a doc has a mermaid diagram of the module map, the state machine,
-  the build steps, the done gate, the install paths or the review flow, the
-  system shall name only nodes and edges that exist in the code.
+- When `plugin/cli/ARCHITECTURE.md` has a mermaid diagram of the module
+  layers or the state machine, the system shall name exactly the nodes and
+  edges that exist in the code.
 - Where the docs site shows a page with a mermaid diagram, the system shall
   draw it without a request to a host other than the site's own.
 
@@ -177,7 +184,7 @@ browser's network view.
   whose Phase is 2 or 3; it names no hidden subcommand (no
   `findings accept`)
 - **And** section 5 replaces the state block with a link to
-  `guide.md#spec-states` (AC05) and a sentence each for the quick-lane moves and a
+  `../plugin/cli/ARCHITECTURE.md#state-machine` (AC05) and a sentence each for the quick-lane moves and a
   direct move to `cancelled` from any active state; its backward-move table
   gives exactly the pairs of `state.BACKWARD` and `state.QUICK_BACKWARD`
   (plus `blocked` back to `spec_review`); and the `design.md` guard says
@@ -186,65 +193,42 @@ browser's network view.
   folder entry of `init.GITIGNORE_LINES` (`state/`, `reports/`,
   `backup/`) with what it holds today, and no `metrics/` folder
 
-### ARCH-DOCS-AC05: The state machine and the done gate are drawn from the code
+### ARCH-DOCS-AC05: The state machine is drawn from `state.allowed_moves`
 
-- **Given** `docs/guide.md`, which gets a new `### Spec states` heading
-  under `## Rules that keep agents honest` (anchor `#spec-states`),
-  `specone.state` and the guard functions
-- **When** the test reads the mermaid diagram under `### Spec states` and
-  the done gate diagram in `## Rules that keep agents honest`
-- **Then** the `stateDiagram-v2` names every state of `state.STATES`; its
-  unlabelled edges between pipeline states are exactly `FORWARD`,
-  `BACKWARD` and (labelled `amend path`) `AMEND_PATH`; its edges labelled
-  `quick` are exactly `QUICK_FORWARD` and `QUICK_BACKWARD`; `blocked`
-  and `cancelled` carry a note "from any active state", and the edges out
-  of `blocked` are to `spec_review` and `cancelled` (back to its origin in
-  the note)
-- **And** the done gate `flowchart` names exactly the refusal codes a move
-  to `done` can get: the codes of `workflow._done_guard`,
-  `knowledge._knowledge_guard`, `findings._major_guard`,
-  `findings._blocker_guard` (`review_missing`, `open_blockers`) and
-  `approve._stale_guard` (`approval_stale`)
+- **Given** `plugin/cli/ARCHITECTURE.md`, which gets a new `### State
+  machine` heading (anchor `#state-machine`) under "Step 1.2: state and the
+  modules that move it", and `specone.state`
+- **When** the test reads the `stateDiagram-v2` under that heading and
+  calls `state.allowed_moves` for each state, in each lane
+- **Then** the diagram names every state of `state.STATES`; its edges not
+  labelled `quick` are exactly the moves `allowed_moves` gives in the full
+  lane, and its edges labelled `quick` are exactly the moves it gives in the
+  quick lane only; the moves to `blocked` and `cancelled` from every active
+  state are one note "from any active state", not edges
+- **And** the edges out of `blocked` are to `spec_review` and `cancelled`,
+  with a note "or back to the state it came from", and `done` has the one
+  edge `allowed_moves` gives it (to `draft`)
+- **And** the test fails naming each missing or extra edge
 
-### ARCH-DOCS-AC06: Build steps, install paths and the review flow are checked
-
-- **Given** `docs/guide.md` ("What the agent does"), `docs/install.md` and
-  `review/ARCHITECTURE.md` ("Flow (`run.py`)")
-- **When** the test reads their mermaid diagrams
-- **Then** the build-steps diagram has the steps `spec`, `plan`,
-  `implement`, `review`, `verify` and `done`, a node for every file in
-  `plugin/agents/`, and an edge from a step to an agent only when
-  `plugin/skills/<step>/SKILL.md` names that agent
-- **And** the install diagram has a node for every `##` heading of
-  install.md whose section, its `###` subsections included, has a line with
-  `/plugin install`, `claude plugin install`, `uv tool install`,
-  `pipx install`, `git submodule add` or `init --tools`, except `## Upgrade`
-  and `## Remove` (today Quick install, Claude Code plugin, One person: uv
-  or pipx, Team: git submodule, Windows, Supported AI tools); every other
-  node is the start or `specone init`
-- **And** each node of the review flow diagram names a function of
-  `review/src/specone_review/` as `` `name` `` or `` `module.name` `` that
-  exists there, in the order of the numbered Flow steps, one node or more
-  per step
-
-### ARCH-DOCS-AC07: The docs site draws mermaid with no third-party request
+### ARCH-DOCS-AC06: The docs site draws mermaid from one vendored, pinned file
 
 - **Given** `mkdocs.yml` and `docs/assets/`
 - **When** the test reads them
 - **Then** `pymdownx.superfences` has a `custom_fences` entry for
   `mermaid` (class `mermaid`, `fence_code_format`), and `extra_javascript`
   lists one local file `assets/mermaid-<version>.min.js`, whose SHA-256
-  equals the one the test pins, with mermaid's MIT license file next to it
+  equals the one the test pins, with mermaid's MIT license text next to it
+  (`docs/assets/mermaid-LICENSE.txt`) and a note naming its source and
+  version
 - **And** the DOCS-SITE-AC01 test still passes: `search` is the only
   plugin and `mkdocs.yml` names no host other than `visieai.github.io` and
   `github.com`
 
 ## Constraints and non-goals
 
-- Amends no approved AC when open question 1 is answered (b) or (c). Answer
-  (a) would amend DOCS-SITE-AC01 ("makes no third-party request") through
-  `specone amend DOCS-SITE --source ARCH-DOCS` after approval (D0034,
-  AMEND-PROOF), and AC07 would load mermaid from unpkg instead.
+- Amends no approved AC. The vendored mermaid file (option (b)) keeps
+  DOCS-SITE-AC01 ("makes no third-party request") true; the owner approved
+  this third-party asset on 2026-12-25 (CONTRIBUTING item 4).
 - Approved ACs that read these docs keep passing, unamended:
   DOCS-GAPS-AC01 item 2 (the `audit.py` row of ARCHITECTURE.md and the
   `specone.audit/1` row of `docs/cli-json.md` keep naming the network use),
@@ -259,17 +243,23 @@ browser's network view.
   vendored script and tests only. No module is moved to make the table
   order work: the top-level import graph has no cycle, so a reorder is
   enough.
-- Diagrams are written by hand and checked by tests; no generator script
-  and no rendering step (an SVG build would need mermaid-cli, a Node
-  dependency).
-- Shared files: `docs/install.md` belongs to INSTALL-DIST and `mkdocs.yml`
-  nav and the new pages to DOCS-SITE-MORE; this spec adds only the install
-  diagram, the `custom_fences` entry and `extra_javascript`, after both are
-  done. `docs/cli-json.md` and `docs/guide.md` are also changed by
-  KNOWLEDGE-FRESH; this spec touches only the Refusals section and the new
-  diagrams there, and is built after KNOWLEDGE-FRESH (or rebases on it).
+- Diagrams are written by hand; no generator script and no rendering step
+  (an SVG build would need mermaid-cli, a Node dependency). Only the module
+  layers (AC02) and the state machine (AC05) are tested. The review Action
+  flow in `review/ARCHITECTURE.md` ("Flow (`run.py`)") is one hand-written
+  `flowchart` beside the numbered steps, with no test.
+- No diagram of the done gate, the build steps or the install paths, and
+  no new site page: `docs/guide.md` and `docs/install.md` (INSTALL-DIST)
+  cover them in prose. No site page renders ARCHITECTURE.md today, so none
+  is added.
+- Shared files: `mkdocs.yml` nav and the new pages belong to
+  DOCS-SITE-MORE; this spec adds only the `custom_fences` entry and
+  `extra_javascript`, after it is done. `docs/cli-json.md` is also changed
+  by KNOWLEDGE-FRESH; this spec touches only its Refusals section, and is
+  built after KNOWLEDGE-FRESH (or rebases on it).
 - The guide's four-stage overview flowchart stays as a picture of the
-  stages; it names no code, so no test checks it.
+  stages; it names no code, so no test checks it. It is the diagram the
+  site draws with the vendored script.
 - The inner order of `stack/` and internal knowledge files
   (`.specone/knowledge/apps/cli/architecture.md`, KNOWLEDGE-FRESH) are out
   of scope.
@@ -293,17 +283,16 @@ browser's network view.
 - **Forceable:** a refusal that a move passes with `--force` and a note.
 - **Lane:** `quick` or `full`; the quick lane adds its own moves
   (`QUICK_FORWARD`, `QUICK_BACKWARD`), which skip `planned` and `reviewing`.
-- **Done gate:** the refusals a move to `done` can get.
-- **Pipeline state:** a state of `state.STATES` other than `blocked` and
-  `cancelled`.
 - **Mermaid:** a text format for diagrams inside a fenced block; GitHub
   draws it, and MkDocs Material draws it with the mermaid script.
+- **Module layers:** the module map diagram: the command modules above the
+  shared modules, with import edges.
 - **Vendored:** a third-party file copied into the repository at a pinned
   version, so the site loads it from itself.
 
 ## Open questions
 
-- [ ] How should the docs site draw mermaid? Material for MkDocs 9.8.2
+- [x] How should the docs site draw mermaid? Material for MkDocs 9.8.2
   loads `https://unpkg.com/mermaid@11/dist/mermaid.min.js` when a page has
   a diagram and no `mermaid` script is loaded, which breaks DOCS-SITE-AC01
   ("no third-party request"); today `mkdocs.yml` has no `custom_fences`, so
@@ -319,12 +308,20 @@ browser's network view.
   render row of Expected outcome becomes "not applicable", and AC06's
   install diagram moves to `plugin/cli/ARCHITECTURE.md`. Recommended: (b),
   the site keeps its no-third-party rule and every reader sees the
-  pictures.
-- [ ] Should PROJECT_BRIEF section 6 keep its own full subcommand table, or
+  pictures. **Answer (owner, 2026-12-25):** (b): vendor one pinned
+  `mermaid.min.js` (MIT) under `docs/assets/` with a SHA-256 test and a
+  license note, no third-party request. Diagrams: only two tested ones (the
+  state machine for both lanes from `state.allowed_moves`, and the module
+  layers) plus a hand-written review Action flow, all in the two
+  ARCHITECTURE.md files; no done-gate, build-steps or install-paths
+  diagram and no new site page.
+- [x] Should PROJECT_BRIEF section 6 keep its own full subcommand table, or
   link `docs/commands.md` (DOCS-SITE-MORE-AC05, already the full list,
   checked by a test)? Recommended: link it, keep only the planned Phase 2
   and 3 rows and the slash commands, so each fact has one source (AC04 is
-  written this way).
+  written this way). **Answer (owner, 2026-12-25):** yes; section 6 links
+  `docs/commands.md` and keeps only the slash commands and the Phase 2 and
+  3 rows.
 
 ## History
 
@@ -336,3 +333,9 @@ browser's network view.
   DOCS-GAPS-AC01 item 2 kept; KNOWLEDGE-FRESH shared files; AC03 wording;
   Glossary terms and a plain Purpose; option (c) effects; second open
   question.
+- 2026-12-25: Owner answers applied: mermaid option (b) (vendored, pinned,
+  hash-tested script; AC07 is now AC06); diagrams cut to two tested ones
+  (module layers, state machine from `state.allowed_moves`) plus a
+  hand-written review flow, all in the ARCHITECTURE.md files; done-gate,
+  build-steps and install-paths diagrams dropped (AC05 and AC06 trimmed);
+  PROJECT_BRIEF section 6 links `docs/commands.md`.
