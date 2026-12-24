@@ -9,6 +9,21 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "spec-compliance/duplicate-script-loader"
+            },
+            {
+              "id": "spec-compliance/lowest-version-test-unlinked"
+            },
+            {
+              "id": "spec-compliance/makefile-comment-wrong-spec-id"
+            },
+            {
+              "id": "spec-compliance/pin-note-cut-two-ways"
+            },
+            {
+              "id": "spec-compliance/repeated-home-guard-in-check"
+            },
+            {
               "id": "task/child-env-keeps-home-pointing-vars"
             },
             {
@@ -287,11 +302,231 @@
               "file_sha256": "2c5e358d580d749f4943e1365824d3270de7769f0e57da35ba0109bf20ee2efa"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/duplicate-script-loader",
+          "level": "error",
+          "message": {
+            "text": "test_install_check.py defines its own `load()` (spec_from_file_location on scripts/install_check.py), a copy of the existing `load` helper; it should call `load(\"install_check\")` from tests.test_test_fast."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_install_check.py"
+                },
+                "region": {
+                  "startLine": 65
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "duplicate-script-loader",
+            "file": "plugin/cli/tests/test_install_check.py",
+            "line": 65,
+            "ac": "INSTALL-DIST-AC06",
+            "summary": "test_install_check.py defines its own `load()` (spec_from_file_location on scripts/install_check.py), a copy of the existing `load` helper; it should call `load(\"install_check\")` from tests.test_test_fast.",
+            "evidence": "plugin/cli/tests/test_install_check.py:65 repeats plugin/cli/tests/test_test_fast.py:58; design task 2.3 says reuse it.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T19:20:40Z",
+            "seen_commit": "3cda5b08335981619ae3d3a6e2f8aa6104e1d198",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "db3d28cf97bd9cf21ce6879cf7504fbf1617f2ca96371b22a48f74dc7732c5c5"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/pin-note-cut-two-ways",
+          "level": "error",
+          "message": {
+            "text": "The amended SLIM-TAG-AC02 test cuts out and finds the `### Pin a version` section with its own regexes, while test_install_dist.py already has `without_pin_note` and `section` helpers that treat fences differently."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_slim_tag.py"
+                },
+                "region": {
+                  "startLine": 187
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "pin-note-cut-two-ways",
+            "file": "plugin/cli/tests/test_slim_tag.py",
+            "line": 187,
+            "ac": "INSTALL-DIST-AC01",
+            "summary": "The amended SLIM-TAG-AC02 test cuts out and finds the `### Pin a version` section with its own regexes, while test_install_dist.py already has `without_pin_note` and `section` helpers that treat fences differently.",
+            "evidence": "test_slim_tag.py:187 and :195 vs test_install_dist.py:120.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T19:20:40Z",
+            "seen_commit": "3cda5b08335981619ae3d3a6e2f8aa6104e1d198",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "88eeaacce08fcd26b331cd46dc4509a95c18a41ad9516106d13a0e81880fe612"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/lowest-version-test-unlinked",
+          "level": "warning",
+          "message": {
+            "text": "The AC04 'And' test only checks that each version and each form appear somewhere in install.md, not that each version is named for its form."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_install_dist.py"
+                },
+                "region": {
+                  "startLine": 402
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "lowest-version-test-unlinked",
+            "file": "plugin/cli/tests/test_install_dist.py",
+            "line": 402,
+            "ac": "INSTALL-DIST-AC04",
+            "summary": "The AC04 'And' test only checks that each version and each form appear somewhere in install.md, not that each version is named for its form.",
+            "evidence": "test_INSTALL_DIST_AC04_install_md_names_lowest_versions checks substrings over the whole file.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T19:20:40Z",
+            "seen_commit": "3cda5b08335981619ae3d3a6e2f8aa6104e1d198",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "fb4056f0f46bb4e4d7fa25226e61526664388b954b9d440ca4dd78189bb31ebb"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/repeated-home-guard-in-check",
+          "level": "warning",
+          "message": {
+            "text": "`check()` re-checks `under_home(root)` per path though main() already refuses when tempfile.gettempdir() is under HOME; no AC requires it and no test exercises it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/install_check.py"
+                },
+                "region": {
+                  "startLine": 291
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "repeated-home-guard-in-check",
+            "file": "scripts/install_check.py",
+            "line": 291,
+            "ac": null,
+            "summary": "`check()` re-checks `under_home(root)` per path though main() already refuses when tempfile.gettempdir() is under HOME; no AC requires it and no test exercises it.",
+            "evidence": "scripts/install_check.py:291 vs main().",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T19:20:40Z",
+            "seen_commit": "3cda5b08335981619ae3d3a6e2f8aa6104e1d198",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "a96c505e8688b12d67b8711f970b764efefaf390f460897792c0345cdec06ba5"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/makefile-comment-wrong-spec-id",
+          "level": "note",
+          "message": {
+            "text": "The comment says 'INSTALL-CHECK:' as if it were a spec ID; the target belongs to INSTALL-DIST."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Makefile"
+                },
+                "region": {
+                  "startLine": 140
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "makefile-comment-wrong-spec-id",
+            "file": "Makefile",
+            "line": 140,
+            "ac": "INSTALL-DIST-AC06",
+            "summary": "The comment says 'INSTALL-CHECK:' as if it were a spec ID; the target belongs to INSTALL-DIST.",
+            "evidence": "Makefile:140",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T19:20:40Z",
+            "seen_commit": "3cda5b08335981619ae3d3a6e2f8aa6104e1d198",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5c078a854c216189999bc62f0e998bdba1b0ba690c0f78432b50501d72396a85"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "INSTALL-DIST",
         "last_review": {
+          "commit": "3cda5b08335981619ae3d3a6e2f8aa6104e1d198",
+          "spec_sha256": "015ae9175b6bd1a40f2e1281c81e078a770408d31b81a69fad610844abc645e7",
+          "ac_sha256": "cdeb9627e15a4ecdd950b461d875501d4ef1e7622c30b7acd33a89c8f2b7c1ed",
+          "at": "2026-12-24T19:20:40Z",
+          "lenses": {
+            "security": "3cda5b08335981619ae3d3a6e2f8aa6104e1d198",
+            "spec-compliance": "3cda5b08335981619ae3d3a6e2f8aa6104e1d198"
+          },
+          "base_from": "branch_base",
+          "dirty_lenses": [],
           "task_reviews": {
             "2.1": "6a348070367e6b131d23965386e7efb9e051a525",
             "2.3": "5634dd9473082793f0368e66667ab86eb9fdd9e3",

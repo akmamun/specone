@@ -37,41 +37,26 @@ The contract scripts/install_check.py follows (the tests rely on it):
 from __future__ import annotations
 
 import contextlib
-import importlib.util
 import io
 import json
 import os
 import re
 import shutil
-import sys
 import tempfile
 import unittest
 from pathlib import Path
-from types import ModuleType
 from typing import Any
 from unittest import mock
 
+from tests.test_test_fast import load
 from tests.test_test_hygiene import MAKEFILE, REPO, make_recipe
 
-SCRIPT = REPO / "scripts" / "install_check.py"
 CONTRIBUTING = REPO / "CONTRIBUTING.md"
 GIT_URL = "git+https://github.com/visieai/specone.git"
 ROW = re.compile(r"(?<![\w-])(pass|FAIL|skipped \([^)]+\))(?![\w-])")
 PATH_COUNT = 8
 CLAUDE_PATHS = 6  # install, upgrade, project, source switch, remove, team
 REFUSAL = "source doesn't match"
-
-
-def load() -> ModuleType:
-    """Imports scripts/install_check.py from its file."""
-    if not SCRIPT.is_file():
-        raise AssertionError("scripts/install_check.py missing")
-    spec = importlib.util.spec_from_file_location("ic_install_check", SCRIPT)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
 
 
 def rows(output: str) -> list[str]:
@@ -168,7 +153,7 @@ class InstallCheckTest(unittest.TestCase):
     """INSTALL-DIST-AC06: rows, exit code and HOME isolation, with a fake `run`."""
 
     def setUp(self) -> None:
-        self.module = load()
+        self.module = load("install_check")
         # A stand-in real HOME: the check must never use or touch it.
         self.real_home = tempfile.mkdtemp(prefix="ic-real-home-")
         self.addCleanup(shutil.rmtree, self.real_home, True)
@@ -393,7 +378,7 @@ class InstallCheckTest(unittest.TestCase):
 
     def test_INSTALL_DIST_AC06_refuses_a_temp_root_under_the_real_home(self) -> None:
         # INSTALL-DIST-AC06 And: never touches the real HOME; when the temporary folder
-        # lies under the real HOME, no command runs and the check exits non-zero.
+        # lies under the real HOME, no command runs and the check exits 1 (a failure).
         fake_home = Path(self.real_home).resolve()
         temp_under_home = fake_home / "tmp"
         temp_under_home.mkdir()
@@ -419,8 +404,8 @@ class InstallCheckTest(unittest.TestCase):
         output = out.getvalue()
         ran = [words(argv) for argv, _, _ in fake.calls]
         self.assertEqual(ran, [], "commands ran with a temporary folder under the real HOME")
-        self.assertNotEqual(
-            code, 0, f"exit 0 with a temporary folder under the real HOME:\n{output}"
+        self.assertEqual(
+            code, 1, f"want exit 1 with a temporary folder under the real HOME:\n{output}"
         )
         said = " ".join(output.lower().split())
         self.assertIn(

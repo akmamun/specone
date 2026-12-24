@@ -118,18 +118,34 @@ def bullet(text: str, start: str) -> str:
 
 
 def without_pin_note(text: str) -> str:
-    """The text with the `### Pin a version` section cut out."""
-    out: list[str] = []
-    skip = False
+    """The text without the `### Pin a version` section (fenced headings do not count)."""
+    body = section(text, PIN_HEADING)
+    if not body and PIN_HEADING not in text.splitlines():
+        return text
+    return text.replace(f"{PIN_HEADING}\n{body}", "", 1)
+
+
+def units(text: str) -> list[str]:
+    """Normalized paragraphs and list items; a code fence joins the unit before it."""
+    found: list[list[str]] = []
+    fenced = False
+    blank = True
     for line in text.splitlines():
-        if line.strip() == PIN_HEADING:
-            skip = True
-            continue
-        if skip and re.match(r"#{1,3} ", line):
-            skip = False
-        if not skip:
-            out.append(line)
-    return "\n".join(out)
+        if line.startswith("```"):
+            if not fenced and not found:
+                found.append([])
+            fenced = not fenced
+            found[-1].append(line)
+        elif fenced:
+            found[-1].append(line)
+        elif not line.strip():
+            blank = True
+        else:
+            if blank or line.startswith(("- ", "#")):
+                found.append([])
+            found[-1].append(line)
+            blank = False
+    return [norm(" ".join(u)) for u in found]
 
 
 def commands(text: str) -> list[str]:
@@ -400,14 +416,17 @@ class CommandsAC04Test(unittest.TestCase):
         self.assertEqual(errors, [])
 
     def test_INSTALL_DIST_AC04_install_md_names_lowest_versions(self) -> None:
-        text = norm(read(INSTALL))
+        # INSTALL-DIST-AC04 And: each lowest version sits with the command form it is for.
+        parts = units(read(INSTALL))
+        slash = re.compile(r"(?<![\w-])/plugin install \S+ --marketplace ")
+        shell = re.compile(r"\bclaude plugin install \S+ --marketplace ")
         self.assertTrue(
-            "2.1.275" in text and "/plugin install" in text,
-            "2.1.275 for `/plugin install --marketplace` missing",
+            any("2.1.275" in u and slash.search(u) for u in parts),
+            "2.1.275 not named with the `/plugin install ... --marketplace` form",
         )
         self.assertTrue(
-            "2.1.292" in text and "claude plugin install" in text,
-            "2.1.292 for `claude plugin install --marketplace` missing",
+            any("2.1.292" in u and shell.search(u) for u in parts),
+            "2.1.292 not named with the `claude plugin install ... --marketplace` form",
         )
 
 

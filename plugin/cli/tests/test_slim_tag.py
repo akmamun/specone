@@ -18,6 +18,7 @@ from typing import Any, cast
 import tests.test_make_release as make_release
 from tests.git_support import REPO, commit_all, git, git_env
 from tests.test_ci_hygiene import cli_version
+from tests.test_install_dist import PIN_HEADING, section, without_pin_note
 
 SCRIPT = REPO / "scripts" / "slim_tag.sh"
 WORKFLOW = REPO / ".github" / "workflows" / "release.yml"
@@ -184,7 +185,7 @@ class DocsPinAC02Test(unittest.TestCase):
         version = cli_version()
         for rel in DOC_FILES:
             text = (REPO / rel).read_text(encoding="utf-8")
-            outside = re.sub(r"(?ms)^### Pin a version\n.*?(?=^#{1,3} |\Z)", "", text)
+            outside = without_pin_note(text)
             with self.subTest(file=rel):
                 plugin_lines = [line for line in outside.splitlines() if PLUGIN_LINE.search(line)]
                 for line in plugin_lines:
@@ -192,11 +193,10 @@ class DocsPinAC02Test(unittest.TestCase):
                         self.assertEqual(ref, "dist", line)
                 self.assertFalse(f"#v{version}" in text, f"#v{version} still pinned")
         install = (REPO / "docs/install.md").read_text(encoding="utf-8")
-        pin = re.search(r"(?ms)^### Pin a version\n(.*?)(?=^#{1,3} |\Z)", install)
-        self.assertIsNotNone(pin, "'### Pin a version' missing in docs/install.md")
-        assert pin is not None
+        pin = section(install, PIN_HEADING)
+        self.assertTrue(pin, f"{PIN_HEADING!r} missing in docs/install.md")
         self.assertTrue(
-            f"visieai/specone#dist-v{version}" in pin.group(1),
+            f"visieai/specone#dist-v{version}" in pin,
             f"{f'visieai/specone#dist-v{version}'!r} missing in the pin note",
         )
 

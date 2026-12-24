@@ -256,4 +256,6 @@ None.
   --scope project`), checked to write the same settings block;
   `make install-check` adds rows for the source switch from `#dist-v`, the
   Remove commands and the team two-command form, and says Windows and uv or
-  pipx are not covered.
+  pipx are not covered; each command has a 10-minute limit (a
+  timeout is a `FAIL` row), and the check refuses to start (exit 1) when the
+  temporary folder lies under the real `HOME`.
