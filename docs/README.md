@@ -4,7 +4,9 @@
 
 - [Docs site](https://visieai.github.io/specone/): the user pages below,
   built from this folder, with search
-- [README](../README.md): what specone is, quick start, commands
+- [README](../README.md): what specone is, in short
+- [Quick start](quickstart.md): from installed to a done spec
+- [Concepts](concepts.md): the terms the CLI shows
 - [Guide](guide.md): spec-driven development with AI agents, one page
 - [Install](install.md): quick install, then Claude Code plugin, uv,
   pipx, team submodule, Windows, each AI tool, CI, Spec Kit and Superpowers
@@ -15,10 +17,13 @@
   requests
 - [Spec format](spec-format.md): the open spec format, version 1, with its
   [JSON Schema](schemas/spec-format-1.schema.json) and the commit format
+- [Commands](commands.md): every `specone` command and skill
 - [What semver covers](contract.md): the public contract
 - [Security checks](security.md): what `specone audit` checks and how to
   run it on every pull request
 - [Troubleshooting](troubleshooting.md): common setup problems and fixes
+- [FAQ](faq.md): common questions
+- [Comparison](comparison.md): specone next to similar tools
 - [CLI JSON output](cli-json.md) and the [JSON schemas](schemas/): for
   scripts and CI that read `specone --json`
 - [Security policy](../SECURITY.md), [Code of Conduct](../CODE_OF_CONDUCT.md)
