@@ -10,7 +10,8 @@ on:
     branches: [main]
   # GUARD-WINDOWS-AC03: a manual run (`gh workflow run ci --ref <branch>`)
   # runs every step of check, os-tests and mass on its own runner OS, so a
-  # branch sees its macOS and Windows results first.
+  # branch sees its macOS results before the merge (a pull request already
+  # runs the Windows tests, CI-WINDOWS-PR).
   workflow_dispatch:
 
 permissions:

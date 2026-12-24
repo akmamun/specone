@@ -15,12 +15,11 @@ import re
 import unittest
 
 from tests.test_ci_cache import sub_block
-from tests.test_ci_docs_fast import evaluate
+from tests.test_ci_docs_fast import CASES, evaluate
 from tests.test_ci_fast import ci_text, on_block, run_lines, suite_step
 from tests.test_ci_hygiene import job_keys, step_if
 from tests.test_ci_queue_linux import (
     CONTRIBUTING,
-    EVENTS,
     MACOS,
     WINDOWS,
     after_checkout,
@@ -45,10 +44,13 @@ def clauses(text: str) -> list[str]:
 
 
 def expected(entry: dict[str, str], event: str) -> tuple[str, bool]:
-    """CI-WINDOWS-PR-AC01: the runner and step result of one entry and event."""
-    if entry["os"] == "macos-latest" and event in ("pull_request", "merge_group"):
-        return "ubuntu-latest", False
-    return entry["os"], True
+    """CI-WINDOWS-PR-AC01: the runner and step result of one entry and event.
+
+    Read from CASES of test_ci_docs_fast.py; its "other event" row (push)
+    stands for every event other than pull_request and merge_group.
+    """
+    table = {(os_name, ev): (want, run) for _, os_name, ev, want, run in CASES}
+    return table.get((entry["os"], event)) or table[(entry["os"], "push")]
 
 
 class PullRequestRunsWindowsTest(unittest.TestCase):
@@ -92,19 +94,9 @@ class PullRequestRunsWindowsTest(unittest.TestCase):
             any(steps_run(MACOS, "pull_request")), "a macOS step runs on a pull request"
         )
 
-    def test_CI_WINDOWS_PR_AC01_steps_run_exactly_when_runner_is_matrix_os(self) -> None:
-        count = len(after_checkout())
-        for entry in OS_ENTRIES:
-            for event in EVENTS:
-                with self.subTest(entry=entry, event=event):
-                    on_matrix_os = runner(entry, event) == entry["os"]
-                    self.assertEqual(steps_run(entry, event), [on_matrix_os] * count)
-
-    def test_CI_WINDOWS_PR_AC01_one_shared_if_after_checkout(self) -> None:
-        self.assertIsNone(step_if(steps(os_block())[0]), "checkout must always run")
-        conditions = {" ".join((step_if(step) or "").split()) for step in after_checkout()}
-        self.assertNotIn("", conditions, "a step after checkout has no if:")
-        self.assertEqual(len(conditions), 1, f"steps carry different conditions: {conditions}")
+    # CI-WINDOWS-PR-AC01 (steps run exactly when the runner is matrix.os; one shared
+    # if: after checkout) is also checked by test_CI_QUEUE_LINUX_AC02_steps_run_iff_
+    # runner_is_matrix_os and test_CI_QUEUE_LINUX_AC02_one_shared_if_after_checkout.
 
     def test_CI_WINDOWS_PR_AC01_every_pull_request_reports_all_checks(self) -> None:
         # pull_request: branches [main], no path filter; os-tests: no needs, no job if:.
@@ -161,9 +153,19 @@ class DocsSayWindowsTest(unittest.TestCase):
         )
         for word in RUNS:
             self.assertIn(word, text, f"{where} does not say a pull request runs {word}")
-        self.assertIn("skip", text, f"{where} does not say what a pull request skips")
-        for word in SKIPPED:
-            self.assertIn(word, text, f"{where} does not name {word}")
+        parts = clauses(text)
+        self.assertTrue(
+            any(
+                "skip" in part
+                and all(word in part for word in SKIPPED)
+                and (
+                    "pull request" in part.split("skip", 1)[0]
+                    or (part.startswith("it ") and i > 0 and "pull request" in parts[i - 1])
+                )
+                for i, part in enumerate(parts)
+            ),
+            f"{where} does not say in one clause that a pull request skips {', '.join(SKIPPED)}",
+        )
 
     def test_CI_WINDOWS_PR_AC02_os_tests_comment(self) -> None:
         text = norm(comments(os_block()))

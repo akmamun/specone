@@ -147,6 +147,7 @@ class RunnerTest(unittest.TestCase):
                     self.assertTrue(all(steps_run(entry, event)), "a Windows step is skipped")
 
     def test_CI_QUEUE_LINUX_AC02_steps_run_iff_runner_is_matrix_os(self) -> None:
+        # CI-WINDOWS-PR-AC01: also covers the pull request (EVENTS has it).
         for entry in ENTRIES:
             for event in EVENTS:
                 with self.subTest(entry=entry, event=event):
@@ -154,6 +155,7 @@ class RunnerTest(unittest.TestCase):
                     self.assertEqual(steps_run(entry, event), [expected] * len(after_checkout()))
 
     def test_CI_QUEUE_LINUX_AC02_one_shared_if_after_checkout(self) -> None:
+        # CI-WINDOWS-PR-AC01
         self.assertIsNone(step_if(steps(os_block())[0]), "checkout must always run")
         conditions = {" ".join((step_if(step) or "").split()) for step in after_checkout()}
         self.assertEqual(len(conditions), 1, f"steps carry different conditions: {conditions}")

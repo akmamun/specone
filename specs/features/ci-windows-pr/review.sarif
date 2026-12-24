@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "spec-compliance/ac02-skip-clause-not-tested"
+            },
+            {
+              "id": "spec-compliance/design-wrong-refs"
+            },
+            {
+              "id": "spec-compliance/dispatch-comment-windows-first"
+            },
+            {
+              "id": "spec-compliance/duplicate-runner-step-tests"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/duplicate-runner-step-tests",
+          "level": "warning",
+          "message": {
+            "text": "test_CI_WINDOWS_PR_AC01_steps_run_exactly_when_runner_is_matrix_os and test_CI_WINDOWS_PR_AC01_one_shared_if_after_checkout repeat the same loops over the same EVENTS as two CI-QUEUE-LINUX-AC02 tests; expected() is a third copy of the per-event result table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_ci_windows_pr.py"
+                },
+                "region": {
+                  "startLine": 95
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "duplicate-runner-step-tests",
+            "file": "plugin/cli/tests/test_ci_windows_pr.py",
+            "line": 95,
+            "ac": "CI-WINDOWS-PR-AC01",
+            "summary": "test_CI_WINDOWS_PR_AC01_steps_run_exactly_when_runner_is_matrix_os and test_CI_WINDOWS_PR_AC01_one_shared_if_after_checkout repeat the same loops over the same EVENTS as two CI-QUEUE-LINUX-AC02 tests; expected() is a third copy of the per-event result table.",
+            "evidence": "test_ci_windows_pr.py:95-106 vs test_ci_queue_linux.py:149-160; expected() at test_ci_windows_pr.py:47 vs test_ci_speed.py:150-155 and test_ci_docs_fast.py:108.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T20:24:52Z",
+            "seen_commit": "1eb110f4a245cc78e1b5c30283caa8193453cd6a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4422cfa6a95b9823f66418dd4c5d9dec6d5549f7aa4fb725db39cf6742e6ebe1"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac02-skip-clause-not-tested",
+          "level": "warning",
+          "message": {
+            "text": "assert_says_windows_on_pull_request checks only that the skip words appear anywhere in the text, so it never checks that a pull request skips macOS, the fixture matrix, the tool check and the benchmark."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_ci_windows_pr.py"
+                },
+                "region": {
+                  "startLine": 164
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac02-skip-clause-not-tested",
+            "file": "plugin/cli/tests/test_ci_windows_pr.py",
+            "line": 164,
+            "ac": "CI-WINDOWS-PR-AC02",
+            "summary": "assert_says_windows_on_pull_request checks only that the skip words appear anywhere in the text, so it never checks that a pull request skips macOS, the fixture matrix, the tool check and the benchmark.",
+            "evidence": "test_ci_windows_pr.py:164-166 searches the whole comment; the merge-queue sentence already contains those words.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T20:24:52Z",
+            "seen_commit": "1eb110f4a245cc78e1b5c30283caa8193453cd6a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4422cfa6a95b9823f66418dd4c5d9dec6d5549f7aa4fb725db39cf6742e6ebe1"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/dispatch-comment-windows-first",
+          "level": "note",
+          "message": {
+            "text": "The workflow_dispatch comment still says the manual run lets a branch see its macOS and Windows results first; a pull request now runs Windows."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/ci.yml"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "dispatch-comment-windows-first",
+            "file": ".github/workflows/ci.yml",
+            "line": 13,
+            "ac": null,
+            "summary": "The workflow_dispatch comment still says the manual run lets a branch see its macOS and Windows results first; a pull request now runs Windows.",
+            "evidence": "ci.yml:11-13 vs CONTRIBUTING manual-run note.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T20:24:52Z",
+            "seen_commit": "1eb110f4a245cc78e1b5c30283caa8193453cd6a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b9957e83fe758b7f4a628f81da1ce22641b43c8cee59ca47311b88bdd6a71127"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/design-wrong-refs",
+          "level": "note",
+          "message": {
+            "text": "design.md cites ci.yml:57 for a matrix value in a step if (it is at :61) and lists 4 test files as changed that the diff leaves unchanged."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-windows-pr/design.md"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "design-wrong-refs",
+            "file": "specs/features/ci-windows-pr/design.md",
+            "line": 9,
+            "ac": null,
+            "summary": "design.md cites ci.yml:57 for a matrix value in a step if (it is at :61) and lists 4 test files as changed that the diff leaves unchanged.",
+            "evidence": "design.md:9, :20, :40.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T20:24:52Z",
+            "seen_commit": "1eb110f4a245cc78e1b5c30283caa8193453cd6a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "978c0150ed3c0fd7b6f181bcb28229de3dac43236a16c2c0d3cf4fa7151ad42b"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "CI-WINDOWS-PR",
+        "last_review": {
+          "commit": "1eb110f4a245cc78e1b5c30283caa8193453cd6a",
+          "spec_sha256": "4b00111d84cd369477cfbf251759b129e94f32ae6adabe857e9c27029e02d76b",
+          "ac_sha256": "39dc879622a21ed4fe34498bcfa0e649d2ce6a58328bf4dfd1a9a86e30136ffd",
+          "at": "2026-12-24T20:24:51Z",
+          "lenses": {
+            "security": "1eb110f4a245cc78e1b5c30283caa8193453cd6a",
+            "spec-compliance": "1eb110f4a245cc78e1b5c30283caa8193453cd6a"
+          },
+          "base_from": "branch_base",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}
