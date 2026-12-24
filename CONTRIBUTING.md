@@ -233,9 +233,14 @@ The full index of docs is [docs/README.md](docs/README.md).
 - Where CI runs each check (CI-SPEED): a pull request runs lint, types
   and the Linux tests (`check (3.11)`, `check (3.15)`); `os-tests` and
   `mass` report in seconds there with their steps skipped. The merge queue
-  tests the exact commit that lands and also runs macOS, Windows (2 shards),
-  the fixture matrix, the tool check and the benchmark; a failure there
-  drops the pull request from the queue. A new push to a pull request
+  tests the exact commit that lands and also runs Windows (2 shards), the
+  fixture matrix, the tool check and the benchmark; a failure there drops
+  the pull request from the queue. The merge queue reports
+  `os-tests (macos-latest)` from a Linux runner with its steps skipped, so
+  it never waits for a macOS runner; real macOS tests run on every push to
+  `main` and on the manual run (CI-QUEUE-LINUX). Residual risk: a
+  macOS-only failure is first seen on `main` after the merge; fix it with a
+  follow-up pull request. A new push to a pull request
   cancels its older run; a merge-queue run is never cancelled. The required
   checks in the branch protection of `main` are `check (3.11)`,
   `check (3.15)`, `os-tests (macos-latest)`, `os-tests (windows-latest, 1)`,
@@ -250,7 +255,8 @@ The full index of docs is [docs/README.md](docs/README.md).
   build fails the release.
 - `main` merges only through the merge queue: enqueue a green pull
   request; a direct merge is refused. After the release pull request
-  merges, the owner tags its merge commit on `main`: `git fetch origin && git tag
+  merges, the owner waits until the push run on `main` passes
+  `os-tests (macos-latest)`, then tags its merge commit on `main`: `git fetch origin && git tag
   vX.Y.Z <merge-sha> && git push origin vX.Y.Z` (D0058). Published tags are
   never deleted or moved.
 - The release workflow refuses a tag that is not on `main`
