@@ -110,8 +110,8 @@ The full index of docs is [docs/README.md](docs/README.md).
 - To close several specs: commit all their done files once, then re-review
   and verify them one by one, then move each to done.
 - Run `gh workflow run ci --ref <branch>` once on the integration branch
-  before queueing a release pull request: a manual run tests macOS and
-  Windows, which a pull request skips (GUARD-WINDOWS-AC03).
+  before queueing a release pull request: a manual run tests macOS, which
+  a pull request skips (GUARD-WINDOWS-AC03).
 - Commits and pull requests carry no AI-attribution trailer or footer.
 
 ### Owner approvals
@@ -230,12 +230,14 @@ The full index of docs is [docs/README.md](docs/README.md).
 - One logical change per pull request. CI must be green. The PR
   description has a summary, the ACs with their tests, red/green
   evidence and the review findings.
-- Where CI runs each check (CI-SPEED): a pull request runs lint, types
-  and the Linux tests (`check (3.11)`, `check (3.15)`); `os-tests` and
-  `mass` report in seconds there with their steps skipped. The merge queue
-  tests the exact commit that lands and also runs Windows (2 shards), the
-  fixture matrix, the tool check and the benchmark; a failure there drops
-  the pull request from the queue. The merge queue reports
+- Where CI runs each check (CI-SPEED): a pull request runs lint, types,
+  the Linux tests (`check (3.11)`, `check (3.15)`) and the Windows tests
+  (2 shards, CI-WINDOWS-PR). It skips macOS, the fixture matrix, the tool
+  check and the benchmark: `os-tests (macos-latest)` and `mass` report in
+  seconds there with their steps skipped. The merge queue tests the exact
+  commit that lands and also runs Windows, the fixture matrix, the tool
+  check and the benchmark; a failure there drops the pull request from the
+  queue. The merge queue reports
   `os-tests (macos-latest)` from a Linux runner with its steps skipped, so
   it never waits for a macOS runner; real macOS tests run on every push to
   `main` and on the manual run (CI-QUEUE-LINUX). Residual risk: a
