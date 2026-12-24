@@ -43,8 +43,9 @@ project: run `claude plugin marketplace update specone`, then
 If the project's `.claude/settings.json` names a `#dist-v...` source, it
 gets no updates. In that project, run
 `claude plugin marketplace remove specone`, then
-`claude plugin install specone --marketplace visieai/specone#dist --scope project`,
-and commit `.claude/settings.json`.
+`claude plugin marketplace add visieai/specone#dist --scope project` and
+`claude plugin install specone@specone --scope project`. Commit
+`.claude/settings.json`.
 
 ## `specone next` says "specone was upgraded"
 
@@ -232,7 +233,7 @@ A release tag moved to a new commit is not picked up by an update.
 Uninstall and install the plugin again, and for the CLI run
 `uv tool uninstall specone`, then the `uv tool install` line again (steps:
 [install.md](install.md#remove) and
-[install.md](install.md#claude-code-plugin)). Then restart Claude Code.
+[install.md](install.md#quick-install)). Then restart Claude Code.
 
 ## `specone audit` lists every package as `private registry` or warns `registry_unrecorded`
 

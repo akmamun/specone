@@ -15,7 +15,13 @@
               "id": "task/path-init-duplicates-step"
             },
             {
+              "id": "task/project-pin-fix-drops-settings-block"
+            },
+            {
               "id": "task/redundant-claude-config-dir-check"
+            },
+            {
+              "id": "task/retag-entry-uv-link"
             },
             {
               "id": "task/unreleased-tag-paths-fail-before-tag"
@@ -195,6 +201,92 @@
               "file_sha256": "304d49377b1000dbd69ef151499c366268863a54768842800add690c4c69fc16"
             }
           }
+        },
+        {
+          "ruleId": "task/project-pin-fix-drops-settings-block",
+          "level": "warning",
+          "message": {
+            "text": "The fix for a project settings file that names `#dist-v...` uses the single-line `install ... --scope project`, which leaves the committed `.claude/settings.json` without the `#dist` extraKnownMarketplaces block (confirmed by the builder on a temp HOME with Claude Code 2.1.352: after `marketplace remove`, the single line writes only enabledPlugins)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/troubleshooting.md"
+                },
+                "region": {
+                  "startLine": 43
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "project-pin-fix-drops-settings-block",
+            "file": "docs/troubleshooting.md",
+            "line": 43,
+            "ac": "INSTALL-DIST-AC02",
+            "summary": "The fix for a project settings file that names `#dist-v...` uses the single-line `install ... --scope project`, which leaves the committed `.claude/settings.json` without the `#dist` extraKnownMarketplaces block (confirmed by the builder on a temp HOME with Claude Code 2.1.352: after `marketplace remove`, the single line writes only enabledPlugins).",
+            "evidence": "troubleshooting.md:43-47 vs install.md:60-62 and 85-90.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T19:16:15Z",
+            "seen_commit": "39625013c1c7eb19318b8a832e0f1b06ff89fe50",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "2c5e358d580d749f4943e1365824d3270de7769f0e57da35ba0109bf20ee2efa"
+            }
+          }
+        },
+        {
+          "ruleId": "task/retag-entry-uv-link",
+          "level": "note",
+          "message": {
+            "text": "The re-tagged-release entry says to run the `uv tool install` line again but links install.md#claude-code-plugin, which has no uv line."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/troubleshooting.md"
+                },
+                "region": {
+                  "startLine": 235
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "retag-entry-uv-link",
+            "file": "docs/troubleshooting.md",
+            "line": 235,
+            "ac": null,
+            "summary": "The re-tagged-release entry says to run the `uv tool install` line again but links install.md#claude-code-plugin, which has no uv line.",
+            "evidence": "troubleshooting.md:232-235",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T19:16:15Z",
+            "seen_commit": "39625013c1c7eb19318b8a832e0f1b06ff89fe50",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "2c5e358d580d749f4943e1365824d3270de7769f0e57da35ba0109bf20ee2efa"
+            }
+          }
         }
       ],
       "properties": {
@@ -202,7 +294,8 @@
         "last_review": {
           "task_reviews": {
             "2.1": "6a348070367e6b131d23965386e7efb9e051a525",
-            "2.3": "5634dd9473082793f0368e66667ab86eb9fdd9e3"
+            "2.3": "5634dd9473082793f0368e66667ab86eb9fdd9e3",
+            "2.2": "39625013c1c7eb19318b8a832e0f1b06ff89fe50"
           },
           "task_rounds": {
             "2.1": [
@@ -215,6 +308,12 @@
               {
                 "commit": "5634dd9473082793f0368e66667ab86eb9fdd9e3",
                 "at": "2026-12-24T19:11:09Z"
+              }
+            ],
+            "2.2": [
+              {
+                "commit": "39625013c1c7eb19318b8a832e0f1b06ff89fe50",
+                "at": "2026-12-24T19:16:15Z"
               }
             ]
           }
