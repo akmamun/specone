@@ -342,13 +342,12 @@ class MakefileTest(unittest.TestCase):
         self.assertTrue(any("coverage combine" in line for line in lines))
 
     def test_TEST_FAST_AC02_check_runs_lint_typecheck_and_tests_together(self) -> None:
-        # TEST-FAST-AC02: `make check` starts lint, typecheck and coverage as background jobs.
+        # TEST-FAST-AC02: `make check` starts lint, typecheck and coverage at the same time;
+        # since AGENT-LOOP-AC01 scripts/check_jobs.py runs them as jobs.
         recipe = "\n".join(make_recipe("check"))
         for target in ("lint", "typecheck", "coverage"):
             self.assertIn(f"$(MAKE) --no-print-directory {target}", recipe)
-        self.assertGreaterEqual(recipe.count("&"), 3)
-        self.assertIn("wait", recipe)
-        self.assertIn("exit", recipe)
+        self.assertIn("scripts/check_jobs.py", recipe)
 
 
 if __name__ == "__main__":
