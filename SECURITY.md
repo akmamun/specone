@@ -52,8 +52,9 @@ specone is at 0.x, and every documented part is stable
 - **The secret-file guard is best effort.** In Claude Code a hook refuses
   tool calls that name a secret file. It also catches wildcards that match
   only a secret file, and links to secret files. It does not catch a script
-  that opens the file itself. For a hard boundary, use Claude Code's
-  sandbox.
+  that opens the file itself. Claude Code's sandbox narrows what a command
+  can reach, but it is not a hard boundary (Claude Code's docs say so). For
+  a hard boundary, run the agent in a container or a virtual machine.
 
 Details: [project brief, section 14](docs/PROJECT_BRIEF.md#14-security).
 
