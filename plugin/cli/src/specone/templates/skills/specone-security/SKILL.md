@@ -43,7 +43,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -186,9 +186,11 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - Exit 1 with `specone.error/1`: `specone audit` exits 1 for any reason
      (offline, a bad `[audit] public_registries` or `GOPRIVATE` value, an
      unexpected OSV answer). First show the summary line "<n> code issues
-     (<counts>); the dependency check could not run: <the CLI's error>",
-     counted as in step 5; with no code issue, "No code issues; the
-     dependency check could not run: <the CLI's error>". So show its
+     (<counts>); the dependency check could not run: <the CLI's error>. Top fix: <command>",
+     counted as in step 5, with the `Top fix:` of step 5 built from the code
+     findings; with no code issue, "No code issues; the
+     dependency check could not run: <the CLI's error>", with no `Top fix:`
+     part. So show its
      `error` message as is; the line never says "no vulnerable packages".
      Then list the code findings as step 5 shows them, ask no "Which should
      I fix?" question, write no report, fix nothing and go to step 9. When
@@ -223,6 +225,13 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    replaces the package count. When `not_checkable[]` or `warnings` is not
    empty, the line ends with "; <k> dependencies not checked, <w> warnings
    (listed below)", and those items are listed, also when nothing was found.
+   When something was found, the line ends with `Top fix: <command>`, where
+   `<command>` is the fix command step 9 would print for the most severe
+   item, built from the step 4 result and the code findings. `Top fix:`
+   comes last, after every other part of the line, the not-checked suffix
+   included: "...; <k> dependencies not checked, <w> warnings (listed
+   below). Top fix: <command>". With nothing found, there is no `Top fix:`
+   part.
    Then the items, ordered critical, high, unknown, medium, low. Each keeps
    its first line
    `<F-number or advisory ID> <severity> <file>:<line> <summary>`, secrets
@@ -487,7 +496,9 @@ included), starts with step 9's counts line and ends with exactly one
 `Next:` line, the step below.
 
 When open items remain (step 9), the one next step is the fix command of the
-most severe open item, as the `Next:` line; do not run `specone next`.
+most severe open item (the one still open at step 9), as the `Next:`
+line; do not run `specone next`. When nothing was fixed in step 6, it is the same command as
+the step 5 `Top fix:`.
 With no open item:
 when step 6 made fixes, do not run `specone next`. For each spec branch whose
 spec reached `done` in this run, ask "Push `<branch>` and open a PR?
