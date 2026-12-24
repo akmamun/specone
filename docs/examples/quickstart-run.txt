@@ -1,0 +1,74 @@
+# A free specone CLI run (no AI model, no network), recorded 2026-12-25.
+# Setup: a new git repo, ~/my-app, with pyproject.toml, app.py and one
+# unittest test, using the CLI from a specone checkout on PATH.
+# Between `specone new` and `specone validate` the spec was filled in (one
+# AC, GREET-AC01) and the test was renamed to name that AC, as the spec
+# and build steps do. Nobody ran `specone approve`; only a person does.
+# The only edit: a plain find-and-replace of the checkout path with
+# ~/specone. Every other line is the real terminal output.
+
+$ specone init --no-audit-schedule --no-pr-check
+created .specone/config.toml
+created .specone/knowledge/apps/my-app/product.md
+created .specone/knowledge/apps/my-app/workflow.md
+created .specone/knowledge/apps/my-app/stack.md
+created .specone/knowledge/apps/my-app/architecture.md
+created .specone/knowledge/apps/my-app/domain.md
+created .specone/knowledge/apps/my-app/integrations.md
+created .specone/knowledge/apps/my-app/lessons.md
+created .specone/knowledge/apps/my-app/stack-deps.md
+created .specone/knowledge/common/README.md
+created .specone/knowledge/common/conventions.md
+created .specone/knowledge/common/security.md
+created .specone/knowledge/common/dependency-policy.md
+created .specone/knowledge/common/review-checklist.md
+created .specone/knowledge/common/lessons.md
+created .specone/knowledge/common/patterns.md
+created .specone/state/
+created .specone/reports/
+created specs/features/
+created AGENTS.md
+created .specone/.gitignore
+created .specone/bin/specone
+created .specone/bin/specone.cmd
+created .gitattributes
+set git config merge.specone-state.driver
+
+apps:
+  my-app (.): python other; test: python3 -m unittest
+knowledge mode: common
+warning: launcher_absolute: the launcher runs specone from ~/specone/plugin/cli/bin/specone, outside this project; it works only on this machine (not in clones or CI); add specone as a git submodule or install the plugin, or keep .specone/bin/specone out of git
+
+next:
+  1. write the first spec: /specone:spec <idea> with the Claude Code plugin (or .specone/bin/specone new <ID> --title "<title>"); .specone/bin/specone next shows the next step
+  2. check the detected stack: review .specone/knowledge/apps/my-app/stack.md; confirm it with .specone/bin/specone stack detect --write --confirmed
+  3. fill the TODO notes in .specone/knowledge/ (/specone:init with the Claude Code plugin)
+  4. commit: git add .specone ':(exclude).specone/bin/specone' ':(exclude).specone/bin/specone.cmd' AGENTS.md .gitattributes
+
+$ specone new GREET --title "Greet a user by name" --owner demo
+created specs/features/greet/spec.md (draft, full lane)
+next: fill in the ACs, then `.specone/bin/specone state set GREET spec_review`
+
+$ specone validate
+0 error(s), 0 warning(s) in 1 spec(s)
+
+$ specone trace GREET
+GREET: 1/1 tested (specs/features/greet/spec.md)
+  GREET-AC01 Greet by name: tests/test_app.py:7
+1/1 acceptance criteria tested
+
+$ specone next
+review spec: the spec is a draft
+  run: /specone:spec GREET
+
+$ specone state set GREET spec_review
+GREET: draft -> spec_review
+
+$ specone next
+approve: the spec waits for review and approval
+  you run: .specone/bin/specone approve
+
+$ specone status
+ID     SPEC STATUS  STATE        LANE  TESTED  WAITING FOR
+GREET  draft        spec_review  full  1/1     approval
+
