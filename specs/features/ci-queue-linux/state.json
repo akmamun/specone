@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "CI-QUEUE-LINUX",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-24T18:57:07Z",
+    "hash": "9eb675618e2fcea8eb9f8f9439dc4711fc32f6b62ab7d35444a781887e983a09",
+    "ac_hashes": {
+      "CI-QUEUE-LINUX-AC01": "5b385e624605c8b4faa766daa28930a70c8681d9344aa6f9b84fe08e1835e5cb",
+      "CI-QUEUE-LINUX-AC02": "ef6e4def6d8d705cd909b44b4cf52c15d876db986e3a26452276b7f71518c523",
+      "CI-QUEUE-LINUX-AC03": "d6b1976793070afd193b1becf7bd754d7765b818bc9d6b41222e31918305c4fd"
+    },
+    "hash_version": 2,
+    "test_hash": "90ab4bfc857267a6c0501d42d3c8c3d88585e7790ba0c761840955420158a166",
+    "test_field_hashes": {
+      "test": "68b2068b442b4d14df0cc21ecbd70dc24b67273446a31cde78ec5c631b7d2c45",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +42,15 @@
       "at": "2026-12-24T18:29:12Z",
       "by": "specone",
       "note": "ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-24T18:57:07Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

@@ -1,9 +1,27 @@
 {
   "schema_version": 1,
   "id": "EVAL-FLAKY",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-24T18:57:09Z",
+    "hash": "4f5c6821e6292165419ab0ce4d19f097e5dd2381b4999b90abd1197662f00fdd",
+    "ac_hashes": {
+      "EVAL-FLAKY-AC01": "fc4067b80d622f0040f653e1b1bf06c8f9f046de98f1c70534d8b82c263d028b",
+      "EVAL-FLAKY-AC02": "528161d97a8b793ad76adee59ca7f23258a6e7f80c7d53af55ee262b2db06b8e"
+    },
+    "hash_version": 2,
+    "test_hash": "6e25f1efa29f378f601c67cd6d64d806e6cab4dc2ba16ef2c282384e29877afc",
+    "test_field_hashes": {
+      "test": "9375bf3bc0f1df356b6f680b82dc62bcda64fab249ab23179b89e05b1f461f6e",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +41,15 @@
       "at": "2026-12-24T18:29:14Z",
       "by": "specone",
       "note": "ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-24T18:57:09Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

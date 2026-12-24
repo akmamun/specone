@@ -1,9 +1,27 @@
 {
   "schema_version": 1,
   "id": "CI-WINDOWS-PR",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-24T18:57:08Z",
+    "hash": "57744a09047927652354440ccc0da366979db12d679ff4e5afc6a48bf97c636d",
+    "ac_hashes": {
+      "CI-WINDOWS-PR-AC01": "ec4aa2b673b12aa36c82055903ff7151fa9be0bb71f1d5fd8f6962704992444f",
+      "CI-WINDOWS-PR-AC02": "2dc7caa3e1d8e9204decf5f6f854761f32f40a1a0b069d221c3fffb2b765923a"
+    },
+    "hash_version": 2,
+    "test_hash": "070b6898bc7488e830fd6af979fb28ea7b4c449dbf0bb5b228b913022e7f581d",
+    "test_field_hashes": {
+      "test": "fd3e1fe1b4a00353d840db53dc8fe2aae4f3f558453237869f70514050521a8d",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +41,15 @@
       "at": "2026-12-24T18:29:12Z",
       "by": "specone",
       "note": "ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-24T18:57:08Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
