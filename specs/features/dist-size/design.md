@@ -41,7 +41,9 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for all ACs in test_dist_size.py, and update the part list in test_release_check.py and the INSTALL-ANY-TOOL-AC04 test in test_dist.py (covers: DIST-SIZE-AC01, DIST-SIZE-AC03, DIST-SIZE-AC05; reuse: specone_repo and run_dist helpers (plugin/cli/tests/test_dist.py:810))
+- [ ] 1.1.1 Write failing tests for AC01 in test_dist_size.py (size line, budget boundaries, missing tag, no release, exits) and add `dist-size` to the part list in test_release_check.py (covers: DIST-SIZE-AC01; reuse: specone_repo and run_dist helpers (plugin/cli/tests/test_dist.py:810))
+- [ ] 1.1.2 Write failing tests for AC03 in test_dist_size.py, and drop the plugin/README.md part of the INSTALL-ANY-TOOL-AC04 test in test_dist.py (covers: DIST-SIZE-AC03; reuse: specone_repo and run_dist helpers (plugin/cli/tests/test_dist.py:810))
+- [ ] 1.1.3 Write failing tests for AC05 in test_dist_size.py: the docs lines and a local shallow submodule round trip (covers: DIST-SIZE-AC05; new pattern: a local file:// submodule test, none exists yet)
 - [ ] 2.1 Leave plugin/README.md off dist (covers: DIST-SIZE-AC03; reuse: DROP_FILES / in_dist (scripts/dist.py:77, scripts/dist.py:141))
 - [ ] 2.2 `dist.py size`: dist_entries, tree_size, budget, delta, missing-tag and no-release text, exits 2/1 (covers: DIST-SIZE-AC01; reuse: build (scripts/dist.py:738), make_tree (scripts/dist.py:314), pick (scripts/fetch_release_tag.py:49) loaded as in _tag_rule (scripts/release_check.py:88))
 - [ ] 2.3 Add part `dist-size` to parts(), plus docstrings, Makefile help and CONTRIBUTING (covers: DIST-SIZE-AC01; reuse: parts (scripts/release_check.py:45))

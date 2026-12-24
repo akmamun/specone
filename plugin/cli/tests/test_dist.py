@@ -818,10 +818,6 @@ class DistReviewFixesTest(DistTestCase):
             "<!-- dist:skip -->\nMaintainers run make dist.\n<!-- /dist:skip -->\nEnd.\n",
             encoding="utf-8",
         )
-        (repo / "plugin" / "README.md").write_text(
-            "See [D0028](../docs/decisions/0028.md) and [README](../README.md#install).\n",
-            encoding="utf-8",
-        )
         commit_all(repo, "main")
         self.assertEqual(run_dist(repo)[0], 0)
         readme = git(repo, "show", "dist:README.md")
@@ -830,8 +826,6 @@ class DistReviewFixesTest(DistTestCase):
         self.assertNotIn("Maintainers", readme)
         self.assertNotIn("dist:skip", readme)
         self.assertIn("End.", readme)
-        plugin_readme = git(repo, "show", "dist:plugin/README.md")
-        self.assertIn("See D0028 and [README](../README.md#install).", plugin_readme)
         self.assertEqual(
             (repo / "build" / "dist" / "README.md").read_text(encoding="utf-8"), readme + "\n"
         )

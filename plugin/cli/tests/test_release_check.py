@@ -6,6 +6,7 @@ AC03: a dirty working tree is named in a last warning line, never failing the ru
 AC04: the release rules in CONTRIBUTING.md name the check.
 RELEASE-EVAL-AC05 adds release-eval, the last part.
 AC01 (amended 2026-12-23): the changelog part runs after releases-stale.
+DIST-SIZE-AC01 adds dist-size, after releases-stale and before changelog.
 """
 
 from __future__ import annotations
@@ -32,6 +33,7 @@ NAMES = [
     "tool-check",
     "skills-stale",
     "releases-stale",
+    "dist-size",
     "changelog",
     "release-eval",
 ]
@@ -155,12 +157,26 @@ class PartsAndOrder(unittest.TestCase):
         self.assertEqual(got[2][1], ["make", "tool-check", "PY=/p"])
         self.assertEqual(got[3][1], ["/p", "scripts/dist.py", "skills", "--check", "--repo", "."])
         self.assertEqual(got[4][1], ["/p", "scripts/dist.py", "releases", "--check", "--repo", "."])
-        self.assertEqual(got[5][1], ["/p", "scripts/release_check.py", "--changelog"])
-        self.assertEqual(got[6][1], ["/p", "scripts/release_eval.py", "--check"])
-        for part in got[3:5]:
+        self.assertEqual(got[5][1], ["/p", "scripts/dist.py", "size", "--repo", "."])
+        self.assertEqual(got[6][1], ["/p", "scripts/release_check.py", "--changelog"])
+        self.assertEqual(got[7][1], ["/p", "scripts/release_eval.py", "--check"])
+        for part in got[3:6]:
             self.assertEqual((part[2] or {}).get("PYTHONPATH"), "plugin/cli/src")
-        for part in [*got[:3], *got[5:]]:
+        for part in [*got[:3], *got[6:]]:
             self.assertNotIn("PYTHONPATH", part[2] or {})
+
+    def test_DIST_SIZE_AC01_release_check_runs_dist_size_part(self) -> None:
+        # DIST-SIZE-AC01: `make release-check` runs `scripts/dist.py size --repo .`
+        # as the part `dist-size`, after releases-stale and before changelog.
+        module = load_module()
+        got = {part[0]: part for part in module.parts("/b/", "/p")}
+        names = [part[0] for part in module.parts("/b/", "/p")]
+        self.assertIn("dist-size", names)
+        index = names.index("dist-size")
+        self.assertEqual(names[index - 1], "releases-stale")
+        self.assertEqual(names[index + 1], "changelog")
+        self.assertEqual(got["dist-size"][1], ["/p", "scripts/dist.py", "size", "--repo", "."])
+        self.assertEqual((got["dist-size"][2] or {}).get("PYTHONPATH"), "plugin/cli/src")
 
     @unittest.skipUnless(shutil.which("make"), "make not installed")
     def test_RELEASE_CHECK_AC01_make_target_passes_bin_and_py(self) -> None:
