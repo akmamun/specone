@@ -27,8 +27,9 @@ Describe the feature in one line:
 The first `/specone:spec` run sets the project up, so there is no separate
 setup step. The agent asks only what the code cannot answer, each question
 with a recommended answer, and writes the spec with its acceptance
-criteria (ACs). Under the hood it creates the spec with the CLI. CLI
-output:
+criteria (ACs). Under the hood it creates the spec with the CLI. The agent
+runs it for you, with JSON output; the lines below show the same step run by
+hand in the recorded run:
 
 ```text
 // CLI output, from docs/examples/quickstart-run.txt

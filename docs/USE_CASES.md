@@ -165,7 +165,7 @@ request in GitHub Actions.
 
 **Command:** `/specone:status`, or `specone status` in a terminal.
 
-**More:** [states and next steps](guide.md#what-you-do)
+**More:** [states](concepts.md#states)
 
 ## 9. Approve in a team
 

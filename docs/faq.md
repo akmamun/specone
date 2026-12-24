@@ -3,8 +3,10 @@
 ## Do I need Claude Code?
 
 No. Claude Code gets the full plugin, with hooks and helper agents. Codex,
-Copilot and other AI tools that read skills get the same skills, and the CLI
-runs in any terminal or CI. See [supported AI tools](install.md#supported-ai-tools).
+Copilot and other AI tools that read skills get the same workflow skills.
+Approve and waive are Claude Code commands; in other tools you run the CLI
+command in a terminal, such as `specone approve`. See
+[supported AI tools](install.md#supported-ai-tools).
 
 ## Which AI tools work?
 
@@ -14,10 +16,11 @@ and the status of each tool: [supported AI tools](install.md#supported-ai-tools)
 
 ## Does specone send my code anywhere?
 
-No. specone sends no telemetry and never sends your code. A few commands use
-the network, such as the dependency audit (package names and versions only)
-and the daily update check (no project data). The review Action sends the
-pull request diff to the LLM provider whose key you give it. Details:
+specone sends no telemetry. Your code goes only where you ask: for example,
+`specone pr` pushes the spec branch to your own remote after you say yes.
+The dependency audit sends package names and versions to OSV, and the daily
+update check sends no project data. The review Action sends the pull request
+diff to the LLM provider whose key you give it. Details:
 [network use](install.md#network-use).
 
 ## How do I upgrade?

@@ -30,7 +30,7 @@ groups.
 
 - `specone init`: set up specone in this project.
 - `specone status`: show what each spec needs next.
-- `specone validate`: check specs, plans and knowledge sources, and with tests required, that every AC has a test.
+- `specone validate`: check specs, plans and knowledge sources; it can also check that every AC has a test.
 - `specone audit`: check dependency versions against OSV and write the security report.
 
 ### You decide

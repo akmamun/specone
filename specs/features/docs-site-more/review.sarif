@@ -7,21 +7,313 @@
         "driver": {
           "name": "specone",
           "version": "0.32.0",
-          "rules": []
+          "rules": [
+            {
+              "id": "task/commands-validate-wording"
+            },
+            {
+              "id": "task/comparison-kiro-correctness-omitted"
+            },
+            {
+              "id": "task/faq-never-sends-code-overclaims"
+            },
+            {
+              "id": "task/faq-same-skills-misleads"
+            },
+            {
+              "id": "task/quickstart-new-output-not-what-agent-runs"
+            },
+            {
+              "id": "task/usecase8-more-link-label"
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "task/faq-never-sends-code-overclaims",
+          "level": "warning",
+          "message": {
+            "text": "The FAQ says specone 'never sends your code', but `specone pr` pushes the spec branch to GitHub after your yes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/faq.md"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "faq-never-sends-code-overclaims",
+            "file": "docs/faq.md",
+            "line": 17,
+            "ac": "DOCS-SITE-MORE-AC06",
+            "summary": "The FAQ says specone 'never sends your code', but `specone pr` pushes the spec branch to GitHub after your yes.",
+            "evidence": "faq.md:17 vs install.md:320 and README Privacy",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T20:05:28Z",
+            "seen_commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "6f0dbfe2291917be31f611dd1a9cab3131be9a6cf8e8b29ed8d81abacb04b3ab"
+            }
+          }
+        },
+        {
+          "ruleId": "task/faq-same-skills-misleads",
+          "level": "note",
+          "message": {
+            "text": "The FAQ says other AI tools get 'the same skills', but approve and waive are Claude Code only."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/faq.md"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "faq-same-skills-misleads",
+            "file": "docs/faq.md",
+            "line": 6,
+            "ac": "DOCS-SITE-MORE-AC06",
+            "summary": "The FAQ says other AI tools get 'the same skills', but approve and waive are Claude Code only.",
+            "evidence": "faq.md:6 vs commands.md:11-12",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T20:05:28Z",
+            "seen_commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "6f0dbfe2291917be31f611dd1a9cab3131be9a6cf8e8b29ed8d81abacb04b3ab"
+            }
+          }
+        },
+        {
+          "ruleId": "task/comparison-kiro-correctness-omitted",
+          "level": "note",
+          "message": {
+            "text": "The Kiro cell for test per criterion could mention its separate property-based Correctness feature, for fairness."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/comparison.md"
+                },
+                "region": {
+                  "startLine": 16
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "comparison-kiro-correctness-omitted",
+            "file": "docs/comparison.md",
+            "line": 16,
+            "ac": "DOCS-SITE-MORE-AC06",
+            "summary": "The Kiro cell for test per criterion could mention its separate property-based Correctness feature, for fairness.",
+            "evidence": "comparison.md:16",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T20:05:28Z",
+            "seen_commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "2547e8c195d153a4c43d31da978295d05ed96b491b78632290481aee97ac3625"
+            }
+          }
+        },
+        {
+          "ruleId": "task/usecase8-more-link-label",
+          "level": "note",
+          "message": {
+            "text": "Use case 8 labels its More link 'states and next steps', but guide.md#what-you-do does not list states."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/USE_CASES.md"
+                },
+                "region": {
+                  "startLine": 168
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "usecase8-more-link-label",
+            "file": "docs/USE_CASES.md",
+            "line": 168,
+            "ac": "DOCS-SITE-MORE-AC04",
+            "summary": "Use case 8 labels its More link 'states and next steps', but guide.md#what-you-do does not list states.",
+            "evidence": "USE_CASES.md:168",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T20:05:28Z",
+            "seen_commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "27c23aaa6f9104bfcf55ce22598b8300d0a91c5905bac1851dfa7499ef4f9845"
+            }
+          }
+        },
+        {
+          "ruleId": "task/commands-validate-wording",
+          "level": "note",
+          "message": {
+            "text": "The validate line reads awkwardly."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/commands.md"
+                },
+                "region": {
+                  "startLine": 33
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "commands-validate-wording",
+            "file": "docs/commands.md",
+            "line": 33,
+            "ac": "DOCS-SITE-MORE-AC05",
+            "summary": "The validate line reads awkwardly.",
+            "evidence": "commands.md:33 vs validate.py:1027",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T20:05:28Z",
+            "seen_commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "d8439d8ee7e45d7f0a46af45faf0062db1d2c726f2c2ad56241bb8739c858888"
+            }
+          }
+        },
+        {
+          "ruleId": "task/quickstart-new-output-not-what-agent-runs",
+          "level": "note",
+          "message": {
+            "text": "Step 2 implies the user sees the human output of `specone new`; the skill runs it with --json. Say it is the same step run by hand."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/quickstart.md"
+                },
+                "region": {
+                  "startLine": 30
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "quickstart-new-output-not-what-agent-runs",
+            "file": "docs/quickstart.md",
+            "line": 30,
+            "ac": "DOCS-SITE-MORE-AC02",
+            "summary": "Step 2 implies the user sees the human output of `specone new`; the skill runs it with --json. Say it is the same step run by hand.",
+            "evidence": "quickstart.md:30-35 vs plugin/skills/spec/new-spec.md:73",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T20:06:08Z",
+            "seen_commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "1d1c08d4766fe9c19c1680a85c42f2a94ed2c87338b71ba805b320fabad5b4db"
+            }
+          }
+        }
+      ],
       "properties": {
         "spec_id": "DOCS-SITE-MORE",
         "last_review": {
           "task_reviews": {
-            "2.1": "f0955ef8eabcea836a129687339603b2ad589e7c"
+            "2.1": "f0955ef8eabcea836a129687339603b2ad589e7c",
+            "2.3": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
+            "2.2": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f"
           },
           "task_rounds": {
             "2.1": [
               {
                 "commit": "f0955ef8eabcea836a129687339603b2ad589e7c",
                 "at": "2026-12-24T20:02:24Z"
+              }
+            ],
+            "2.3": [
+              {
+                "commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
+                "at": "2026-12-24T20:05:27Z"
+              }
+            ],
+            "2.2": [
+              {
+                "commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
+                "at": "2026-12-24T20:06:08Z"
               }
             ]
           }
