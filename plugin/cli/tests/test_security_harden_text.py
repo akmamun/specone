@@ -405,7 +405,7 @@ class ReleaseAttestationAC09(unittest.TestCase):
         self.assertGreaterEqual(attest, 0, "no attest-build-provenance step in publish")
         self.assertGreater(attest, archive, "the attestation runs before the archive exists")
         self.assertRegex(items[attest], r"uses: actions/attest-build-provenance@[0-9a-f]{40} # v\d")
-        self.assertRegex(items[attest], r"subject-path:[^ ]*specone-dist-[^ ]*\.tar\.gz")
+        self.assertRegex(items[attest], r"subject-path:\s*['\"]?specone-dist-\S*\.tar\.gz")
 
     def test_SECURITY_HARDEN_AC09_archive_attached_to_release(self) -> None:
         # SECURITY-HARDEN-AC09: the archive is attached to the GitHub Release.
