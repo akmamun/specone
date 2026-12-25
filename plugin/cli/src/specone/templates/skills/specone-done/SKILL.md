@@ -128,8 +128,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    file paths (`knowledge[].path` of step 0's context). It
    returns `items` (`action`, `file`, `text`, `old`, `source`, `updated`, `scope`) or a
    `reason` why nothing is new. Then, without asking:
-   Follow [knowledge.md](knowledge.md) (app items, common
-   items, checks, record).
+   Follow [knowledge.md](knowledge.md) (items, checks, record).
 4. **Stack.** Run `specone stack detect --app <app> --json` (no `--write`).
    Show each entry of the app's `changed` list as one line
    `<name>: <old> -> <new> (<source>)`. Empty `changed`: write nothing.
