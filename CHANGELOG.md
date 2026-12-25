@@ -68,6 +68,11 @@ The detailed log of how 0.1.0 was built is in
   entries that cite a file the spec changed (KNOWLEDGE-FRESH).
 - A doc check in `make check` fails on filler phrases, British spellings and
   em dashes, and CONTRIBUTING has a short writing guide (DOCS-PLAIN).
+- The security reviewer checks five more classes: login and session
+  handling, untrusted text in an AI prompt, weak random tokens, security
+  logging and race conditions. Bench set 2 has one seeded case for each,
+  and `docs/security.md` says what specone checks and what it does not
+  (SECURITY-COVERAGE).
 
 ### Changed
 
