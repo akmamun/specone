@@ -222,13 +222,13 @@
       "properties": {
         "spec_id": "SKILLS-STALE",
         "last_review": {
-          "commit": "44fedcb54a021ac5cded2ff57da9f72c096762df",
-          "spec_sha256": "7d2925c8e86706dc43348abc81d5aea927d23c19690c1d7caa74465760fc37e1",
+          "commit": "1013a5e608a51bc459951042947ce3a683540bdb",
+          "spec_sha256": "8d75bea564f41f9aea803e3964537dd8bd8850b91a70df4a4933f0fc641db9ae",
           "ac_sha256": "16654aa4fe7bb560b31c0dcbcceed2e9b5f8fac501542beb6c2c796ff9a54fd0",
-          "at": "2026-12-25T18:33:45Z",
+          "at": "2026-12-25T18:47:18Z",
           "lenses": {
-            "security": "44fedcb54a021ac5cded2ff57da9f72c096762df",
-            "spec-compliance": "44fedcb54a021ac5cded2ff57da9f72c096762df"
+            "security": "1013a5e608a51bc459951042947ce3a683540bdb",
+            "spec-compliance": "1013a5e608a51bc459951042947ce3a683540bdb"
           },
           "base_from": "last_review",
           "dirty_lenses": []
