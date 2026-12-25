@@ -1,13 +1,14 @@
 # specone use cases
 
-specone does seven specific jobs, plus two everyday tasks: seeing where your
-specs stand and approving in a team. If a request does not fit one of them,
-it is probably not specone's job (see "Not for" at the end). Each section
-says when to use it, the steps, the command and where to read more.
+specone does seven specific jobs. It also helps with two everyday tasks:
+seeing where your specs stand and approving in a team. If a request fits
+none of them, it is probably not specone's job (see "Not for" at the end).
+Each section says when to use it, the steps, the command and where to read
+more.
 
-It works in Claude Code (verified), in OpenAI Codex and GitHub Copilot
-(integration files verified) and in other AI tools that read skills
-(compatible), on Linux, macOS and Windows.
+It works on Linux, macOS and Windows, in Claude Code and in other AI tools
+that read skills. See [supported AI tools](install.md#supported-ai-tools)
+for the list and the status of each tool.
 
 > **What "verify is green" means:** `specone validate --require-tests`
 > passes, `specone testrun <ID> --phase verify` passes, and no review
@@ -26,8 +27,8 @@ dependency upgrades.
    and the test, lint and typecheck commands (or one `check` command).
 3. It drafts short knowledge notes from the real code, with sources.
    Nothing is invented.
-4. You confirm the stack in one step. Agents stop using APIs that do not
-   exist in your versions.
+4. You confirm the stack in one step. From then on, agents stop using APIs
+   that do not exist in your versions.
 
 **Command:** `/specone:init` sets it up again or changes settings.
 
@@ -42,11 +43,13 @@ notes by tag."
 
 1. Run `/specone:spec <idea>`. specone asks only what it cannot find in
    the project and writes a short spec with acceptance criteria (ACs).
-2. You approve the ACs. After that it goes on to done by itself.
+2. You approve the ACs. After that, it works on its own until the spec is
+   done.
 3. A small change takes the quick lane (no plan, one reviewer); a larger
    one gets a plan and a spec review first.
 4. You get tests that failed first and pass now, a review and a PR
-   description. Add `ticket: PROJ-123` to the spec to link your tracker.
+   description. To link your issue tracker, add `ticket: PROJ-123` to the
+   spec.
 5. It is done when verify is green (see the note at the top).
 
 **Command:** `/specone:spec <idea>`; `/specone:spec <ID>` resumes a stopped
@@ -56,17 +59,18 @@ run.
 
 ## 3. Check my existing spec workflow's output
 
-**When:** your team already uses Spec Kit or Superpowers (`specone adopt`
-reads only these two), and the AI says "done".
+**When:** your team already uses Spec Kit or Superpowers, and the AI says
+"done". (`specone adopt` reads only these two tools.)
 
 **Steps:**
 
 1. Run `specone adopt` to give their scenarios and plan tasks AC IDs.
 2. Run `specone validate --require-tests <ID>`, or let the integration
-   run it for you: `/speckit.specone.verify` after `/speckit.implement`;
-   with Superpowers, the plugin's hook adopts each plan as it is written.
-3. Read the answer, checked by code: is every acceptance criterion named by
-   a test, and is anything blocking?
+   run it for you. With Spec Kit, run `/speckit.specone.verify` after
+   `/speckit.implement`. With Superpowers, the plugin's hook adopts each
+   plan as it is written.
+3. Read the answer, which code checked, not the AI. Is every acceptance
+   criterion named by a test? Is anything blocking?
 4. It is done when `specone validate --require-tests` passes, or it lists
    exactly which AC is untested or which blocker is open. Untested
    Superpowers plan tasks also show in `/specone:status` and in CI.
@@ -85,7 +89,7 @@ after it was used."
 1. Run `/specone:fix <problem>`.
 2. specone writes the right behavior as an AC.
 3. It writes one test that reproduces the bug and records it failing.
-4. It fixes the code. The same test passes and from then on guards
+4. It fixes the code. The same test now passes, and from then on it guards
    against the bug.
 
 **Command:** `/specone:fix <problem>`
@@ -104,10 +108,10 @@ ship?"
    the exact dependency versions you use (OSV), each with a severity and a
    suggested fix.
 3. Pick the ones to fix. They go through the `/specone:fix` flow (spec,
-   failing test, fix). Ones that cannot be tested are fixed directly and
-   marked `Untested`.
-4. It is done when found, fixed and waived counts are reported, and every
-   waiver has a reason.
+   failing test, fix). If a problem cannot be tested, it is fixed directly
+   and marked `Untested`.
+4. It is done when you get the counts of found, fixed and waived problems,
+   and every waiver has a reason.
 
 **Command:** `/specone:security [folder]`
 
@@ -142,8 +146,8 @@ request in GitHub Actions.
 2. On each pull request it says which ACs the change touches, which are
    tested, and where code and spec disagree (likely bugs too, if you turn
    that on).
-3. Checks that need no LLM run even without a key. It is free, with no
-   paid tier.
+3. Checks that need no LLM run even without a key. The Action is free,
+   with no paid tier.
 4. It is done when the review is posted on the pull request and the check
    passes at the severity you set (`fail-on`).
 
@@ -169,8 +173,8 @@ request in GitHub Actions.
 
 ## 9. Approve in a team
 
-**When:** another person should confirm the ACs, such as when the
-requirements come from a client or the feature is high risk.
+**When:** another person should confirm the ACs. For example, the
+requirements come from a client, or the feature is high risk.
 
 **Steps:**
 
@@ -192,9 +196,9 @@ requirements come from a client or the feature is high risk.
 
 - Big multi-team planning with personas and sprints (use BMAD).
 - Splitting work into parallel worktrees (use Spec Kitty).
-- Replacing your spec tool: specone works alongside it.
-- Judging whether a test really checks its AC: the CLI checks that a test
-  names each AC and was seen failing, then passing; the review step and you
+- Replacing your spec tool: specone works next to it.
+- Judging whether a test really checks its AC. The CLI checks that a test
+  names each AC and was seen failing, then passing. The review step and you
   judge the rest.
 - Deploying or merging: specone never does these. It never pushes without
   your yes (`specone pr`).

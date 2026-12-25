@@ -1,14 +1,14 @@
 # Concepts
 
-The words specone and its CLI use, one short section each. Each section
-links the page with the details.
+This page explains the words that specone and its CLI use, one short
+section each. Each section links to the page with the details.
 
 ## Spec
 
-A spec is one Markdown file, `specs/features/<id>/spec.md`, that says what
+A spec is one Markdown file, `specs/features/<id>/spec.md`. It says what
 a feature must do and why. It has front matter (ID, owner, code and test
 paths), a purpose, the acceptance criteria, limits, open questions and a
-history. A spec has one ID in capital letters, such as `GREET`. Details:
+history. Each spec has one ID in capital letters, such as `GREET`. Details:
 [the spec format](spec-format.md).
 
 ## Acceptance criterion (AC)
@@ -21,15 +21,15 @@ names its ID. AC IDs are never reused or renumbered. Details:
 
 ## Approval
 
-A person approves the ACs before any code is written; the agent cannot.
-specone records who approved and a hash of each AC in the spec's
-`state.json`. A later change to an approved AC needs a new approval.
+A person approves the ACs before the agent writes any code. The agent
+cannot approve. specone records who approved, and a hash of each AC, in the
+spec's `state.json`. If an approved AC changes later, it needs a new approval.
 Details: [what you do](guide.md#what-you-do).
 
 ## States
 
-Each spec is in one state, kept in its `state.json`. The CLI moves it and
-refuses a move whose proof is missing. Details:
+Each spec is in one state, kept in its `state.json`. The CLI moves a spec
+from state to state. It refuses a move when the proof for it is missing. Details:
 [the workflow](guide.md#what-the-agent-does).
 
 - `draft`: the spec is being written.
@@ -46,26 +46,27 @@ refuses a move whose proof is missing. Details:
 ## Lanes
 
 A lane sets how much process a spec gets. A new spec starts in the full
-lane; `specone lane` moves it, and the quick lane has size limits in the
-config. Details: [settings](guide.md#optional-settings).
+lane. `specone lane` moves it to another lane. The quick lane has size
+limits, set in the config. Details: [settings](guide.md#optional-settings).
 
 - `full`: spec review, plan, tests, code, two reviewers, verify.
-- `quick`: for small changes; it skips the separate spec review, plan and
-  `reviewing` state, but you still approve the ACs.
+- `quick`: for small changes. It skips the separate spec review, the plan
+  and the `reviewing` state, but you still approve the ACs.
 
 ## Red and green runs
 
-The agent first runs the tests and records them failing (red), which shows
-the tests check something new. After the code, it records the same tests
-passing (green). A test that fails only to import or collect never counts
-as red. The runs are kept in `state.json`. Details:
+First, the agent runs the tests and records them failing (red). This shows
+that the tests check something new. After it writes the code, it records the
+same tests passing (green). A test that fails only because it cannot be
+imported or collected never counts as red. The runs are kept in
+`state.json`. Details:
 [rules that keep agents honest](guide.md#rules-that-keep-agents-honest).
 
 ## Findings
 
-A finding is a problem a reviewer or the security check reports. Open
-`blocker` and `major` findings stop the work until they are fixed or a
-person waives them with a reason. Details:
+A finding is a problem that a reviewer or the security check reports. An
+open `blocker` or `major` finding stops the work until someone fixes it or
+a person waives it with a reason. Details:
 [severity levels](security.md#severity-levels).
 
 - `blocker`: must be fixed; the work cannot move on.
@@ -75,9 +76,10 @@ person waives them with a reason. Details:
 
 ## Review
 
-After the code, reviewers check the whole change against the spec: one for
-spec compliance and one for security (one reviewer for both in the quick
-lane). They record findings, and the agent fixes them. Details:
+After the code is written, reviewers check the whole change against the
+spec. One checks spec compliance and one checks security. In the quick
+lane, one reviewer does both. They record findings, and the agent fixes
+them. Details:
 [what the agent does](guide.md#what-the-agent-does).
 
 ## Verify
@@ -89,15 +91,15 @@ after verify passes. Details:
 
 ## Knowledge
 
-Knowledge is what specone knows about your project, in
-`.specone/knowledge/`: the stack, conventions, patterns and lessons. Each
-fact cites a real file and line, and versions come only from your own
-files. Agents read the parts they need. Details:
+Knowledge is what specone knows about your project: the stack, conventions,
+patterns and lessons. It lives in `.specone/knowledge/`. Each fact cites a
+real file and line. Versions come only from your own files. Agents read the
+parts they need. Details:
 [rules that keep agents honest](guide.md#rules-that-keep-agents-honest).
 
 ## The review Action
 
-A free GitHub Action that reviews each pull request against the ACs in
-your specs: which ACs the change touches, whether they are tested, and what
-changed that no AC asked for. It runs in your CI with your own model API
-key. Details: [the review Action](https://github.com/visieai/specone/blob/main/review/README.md).
+The review Action is a free GitHub Action. It reviews each pull request
+against the ACs in your specs. It reports which ACs the change touches,
+whether they are tested, and what changed that no AC asked for. It runs in
+your CI with your own model API key. Details: [the review Action](https://github.com/visieai/specone/blob/main/review/README.md).

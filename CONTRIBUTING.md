@@ -19,16 +19,16 @@ make help         # list every make target with one line each
 ./specone --help  # run the CLI from the checkout, no install needed
 ```
 
-`make setup` also turns on the pre-commit hook in `scripts/hooks` (it sets
-`core.hooksPath` only when it is unset). Before each commit, the hook runs
-`ruff check` and `ruff format --check` from `.venv` on the staged content of
-each staged `.py` file and stops the commit when either fails. To skip it
-once, run `git commit --no-verify`.
+`make setup` also turns on the pre-commit hook in `scripts/hooks`. It sets
+`core.hooksPath` only when it is unset. Before each commit, the hook runs
+`ruff check` and `ruff format --check` from `.venv` on each staged `.py`
+file. If either fails, the commit stops. To skip the hook once, run
+`git commit --no-verify`.
 
 | Command | What it does |
 |---|---|
 | `make check` | Lint, `mypy --strict`, tests of the CLI and of `review/`, each with a 90% branch coverage floor (D0025), plus `make validate-specs`; the steps run at the same time. `make coverage` runs both test suites in one queue. CI runs this; its `check` job uses 8 workers. |
-| `make test` | Tests only, CLI and review tests in parallel; needs nothing but Python 3.11+. Workers: `SPECONE_TEST_JOBS=N`, else one per CPU minus the 1-minute load, at least half the CPUs (one per CPU in CI); also for `make check` and `make test-spec` |
+| `make test` | Tests only, CLI and review tests in parallel; needs only the Python from [Setup](#setup). Workers: `SPECONE_TEST_JOBS=N`, else one per CPU minus the 1-minute load, at least half the CPUs (one per CPU in CI); also for `make check` and `make test-spec` |
 | `make test-spec SPEC=<ID>` | Only the tests that name one spec's ACs (the fast loop while building) |
 | `make format` | Apply formatting |
 | `make mass` | Mass tests: fixture matrix, spec fuzz, the eval tools' own tests (no network, no model) |
@@ -61,8 +61,8 @@ specone/
 └── docs/                       # brief, roadmap, decisions, proposals, research
 ```
 
-Batch worktrees live outside the checkout, in `~/specone-wt/<track>`, or in
-`.claude/worktrees/`; neither is committed.
+Batch worktrees live in `~/specone-wt/<track>` or in `.claude/worktrees/`.
+Neither is committed.
 
 The full index of docs is [docs/README.md](docs/README.md).
 
@@ -75,11 +75,11 @@ The full index of docs is [docs/README.md](docs/README.md).
 2. **Tests first.** Every test names the AC it covers, in the name
    (`test_CLI_VALIDATE_AC02_...`) or a comment (`covers: CLI-VALIDATE-AC02`).
    `specone validate --require-tests` checks this. A failed test is never
-   re-run silently (SLOW-TESTS): each re-run adds a `docs/PROGRESS.md` line
-   with the test ID, the failure and the date, and gets a fix item: a draft
-   spec, a fix commit or a `docs/proposals/` file. To find slow tests, read
-   the `10 slowest tests:` list that `scripts/par_tests.py` prints in the CI
-   log (or locally with `CI=1 make test`).
+   re-run silently (SLOW-TESTS). Each re-run adds a `docs/PROGRESS.md` line
+   with the test ID, the failure and the date. It also gets a fix item: a
+   draft spec, a fix commit or a `docs/proposals/` file. To find slow tests,
+   read the `10 slowest tests:` list that `scripts/par_tests.py` prints in
+   the CI log, or run `CI=1 make test` locally.
 3. **Decisions are recorded** in `docs/decisions/NNNN-<title>.md` (ADR format,
    `docs/decisions/TEMPLATE.md`). A newer decision overrides older text.
 4. **No new dependencies without approval** (D0003). The CLI and the review
@@ -122,24 +122,23 @@ The full index of docs is [docs/README.md](docs/README.md).
 
 ### Owner approvals
 
-- Only a person runs `/specone:approve` and `/specone:waive` (or
-  `specone approve`, `specone findings waive --type
-  false-positive|accepted-risk|wont-fix` and `specone audit waive` in a
-  terminal), and only a person pushes,
-  merges, tags or installs packages (D0058, D0059). In Claude Code a hook
-  refuses these when an agent tries them.
+- Only a person runs `/specone:approve` and `/specone:waive` (in a
+  terminal: `specone approve`, `specone findings waive --type
+  false-positive|accepted-risk|wont-fix` and `specone audit waive`).
+  Only a person pushes, merges, tags or installs packages (D0058, D0059).
+  In Claude Code, a hook refuses these commands when an agent tries them.
 - An agent shows the owner's command on one `Next:` line and waits.
 - A change to an accepted decision or an approved AC goes to
-  `docs/proposals/<date>-<slug>.md`; proposals are raised in one batch at
-  a checkpoint (D0034).
+  `docs/proposals/<date>-<slug>.md`. Proposals are raised together at a
+  checkpoint (D0034).
 
 ### Docs site
 
 - The docs site, https://visieai.github.io/specone/, is built from `docs/`
   by `.github/workflows/docs.yml` with MkDocs Material (`mkdocs.yml`,
-  pinned in `docs/requirements.txt`). Pages are changed in `docs/`, never
-  on the site. A pull request that changes the docs builds the site in
-  strict mode; a merge to `main` deploys it.
+  pinned in `docs/requirements.txt`). Change pages in `docs/`, never on the
+  site. A pull request that changes the docs builds the site in strict
+  mode. A merge to `main` deploys it.
 - Once, before the first deploy, the owner sets Settings → Pages → Source
   to "GitHub Actions", then runs the docs workflow by hand (Actions → docs
   → Run workflow) for the first deploy.
@@ -153,6 +152,27 @@ The full index of docs is [docs/README.md](docs/README.md).
   enforced by ruff (including Google-style docstrings and security rules),
   100-column lines.
 - `mypy --strict` must pass.
+
+## Writing docs
+
+User docs follow the [Google developer documentation style
+guide](https://developers.google.com/style) and the [Microsoft Writing Style
+Guide](https://learn.microsoft.com/style-guide/welcome/). The short version:
+
+- US English spelling: behavior, color, customize.
+- Short sentences: aim for under 25 words, never over 40.
+- Active voice and second person ("you"): "Run `specone next`", not "It should be run".
+- Common words. Say what a thing does and how to use it.
+- One term for one thing, defined once in Concepts or the page's glossary.
+- No filler words and no stacked hedges. No em dashes.
+- Each fact has one home; other pages link to it (DOCS-PLAIN-AC03).
+- Code, commands and file names go in code spans.
+
+`make check` runs the doc check in `plugin/cli/tests/test_docs_plain.py`.
+The DOCS-PLAIN-AC02 check fails on a filler word, a British spelling or an
+em dash, and prints `<file>:<line>: <phrase> -> <form to use>`. The
+DOCS-PLAIN-AC04 sentence rule fails on a sentence over 40 words, and prints
+`<file>:<line>: <n> words: <start of the sentence>`. Fix the line it names.
 
 ## Commits, versions and pull requests (D0013)
 
