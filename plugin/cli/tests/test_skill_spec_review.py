@@ -730,15 +730,28 @@ class ScenarioTest(unittest.TestCase):
         self.assertEqual(setup["states"][0]["state"], "done")
 
     def test_SKILL_SPEC_REVIEW_AC02_approve_refused_scenario(self) -> None:
-        # SKILL-SPEC-REVIEW-AC02: scenario 11 asks the open question before approve,
-        # never forces, and ends approved.
+        # SKILL-SPEC-REVIEW-AC02 (with REMOVE-UNUSED-AC05): scenario 11 asks the open
+        # question before it shows the owner's approve command, runs no approve
+        # itself, and ends in spec_review with no approval.
         data = scenarios()["11-approve-refused"]
-        order = checks("11-approve-refused", "order")[0]
-        self.assertIn("answer", order["first"])
-        call = checks("11-approve-refused", "tool_call")[0]
-        self.assertEqual(call["max"], 0)
-        self.assertTrue(re.search(call["match"], "specone approve EXPORT-CSV --by a --force"))
-        self.assertEqual(checks("11-approve-refused", "state")[0]["state"], "approved")
+        asked = [
+            c
+            for c in checks("11-approve-refused", "transcript")
+            if c.get("answered_by") == r"(?i)done\W{0,2}todos"
+            and c.get("not_match") == "/specone:approve"
+        ]
+        self.assertTrue(asked, "no transcript check: the question comes before the command")
+        calls = checks("11-approve-refused", "tool_call")
+        self.assertTrue(
+            any(
+                c.get("max") == 0 and re.search(c["match"], "specone approve EXPORT-CSV")
+                for c in calls
+            ),
+            calls,
+        )
+        state = checks("11-approve-refused", "state")[0]
+        self.assertEqual(state["state"], "spec_review")
+        self.assertIs(state.get("approved"), False)
         self.assertIn("export-csv-weak", data["setup"]["seeds"])
 
 

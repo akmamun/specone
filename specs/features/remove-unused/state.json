@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REMOVE-UNUSED",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -62,6 +62,15 @@
       "at": "2026-12-25T05:34:40Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-25T05:34:46Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }

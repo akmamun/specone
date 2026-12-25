@@ -782,18 +782,22 @@ class ScenarioTest(unittest.TestCase):
         self.assertRegex(f"{TODO} and {FILTER}", picks[0]["match"])
 
     def test_SKILL_FIX_AC02_eval_03_and_06_order_and_fix_note(self) -> None:
-        # SKILL-FIX-AC02: eval 03 reopens done -> draft with a `fix:` note, approves
-        # before the test and records red before any app edit; eval 06 moves
-        # implementing -> spec_review before the spec edit and stays quick.
+        # SKILL-FIX-AC02: eval 03 reopens done -> draft with a `fix:` note and
+        # records red before any app edit; eval 06 moves implementing ->
+        # spec_review before the spec edit and stays quick. The owner approves
+        # with `/specone:approve`, so no order check needs the agent's approve
+        # call (REMOVE-UNUSED-AC05).
         notes = checks("03-ac-and-approval", "history")
         self.assertTrue(any(c.get("note") == "(?i)^fix:" for c in notes))
         orders = checks("03-ac-and-approval", "order")
-        self.assertRegex("/work/x/proj/testsuite/test_pwreset_used.py", orders[0]["then"]["match"])
-        self.assertRegex("/work/x/proj/app/pwreset.py", orders[1]["then"]["match"])
-        self.assertNotRegex("/work/x/proj/testsuite/test_x.py", orders[1]["then"]["match"])
-        self.assertRegex(
-            ".specone/bin/specone approve PWRESET --by Ann --json", orders[0]["first"]["match"]
-        )
+        red = [
+            o
+            for o in orders
+            if re.search(o["first"]["match"], ".specone/bin/specone testrun PWRESET --phase red")
+        ]
+        self.assertTrue(red, "eval 03 has no red-before-app order check")
+        self.assertRegex("/work/x/proj/app/pwreset.py", red[0]["then"]["match"])
+        self.assertNotRegex("/work/x/proj/testsuite/test_x.py", red[0]["then"]["match"])
         reopen = checks("06-in-progress-reopen", "history")
         self.assertTrue(
             any((c["from"], c["to"]) == ("implementing", "spec_review") for c in reopen)
