@@ -842,9 +842,15 @@ class ReadersAC07Test(AuditTestCase):
         return [p for p in opened if Path(p).name in names or "/.aws/" in p.replace("\\", "/")]
 
     def audit(self, root: Path) -> dict[str, Any]:
+        """The audit payload without `secret-file` check findings.
+
+        SECURITY-CHECKS-AC01 lists each secret file by path (never opened), so
+        "the result without them" leaves those findings out.
+        """
         code, out, err = self.cli(root, "--json", fake=FakeOsv())
         self.assertIn(code, (0, 1), err)
         payload: dict[str, Any] = json.loads(out)
+        payload["checks"] = [c for c in payload.get("checks", []) if c["rule"] != "secret-file"]
         return payload
 
     def test_SECRET_LIST_AC07_no_token_file_opened(self) -> None:
@@ -856,7 +862,10 @@ class ReadersAC07Test(AuditTestCase):
             run_cli(["--root", str(root), "knowledge", "--json"])
             run_cli(["--root", str(root), "stack", "detect", "--json"])
         self.assertEqual(self.token_opened(opened), [])
-        self.assertEqual([p for p in opened if Path(p).name.lower().startswith(".env")], [])
+        # SECURITY-CHECKS-AC02: the audit's value scan reads `.env.example`, which
+        # is not on the secret list; no other `.env` file is ever opened.
+        env = [p for p in opened if Path(p).name.lower().startswith(".env")]
+        self.assertEqual([p for p in env if Path(p).name not in secrets.ENV_EXAMPLES], [])
 
     def test_SECRET_LIST_AC07_reader_resolves_links_to_secret_folders(self) -> None:
         # SECRET-LIST-AC07 (review F13): a CLI read of a file reached through

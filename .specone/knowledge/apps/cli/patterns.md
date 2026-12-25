@@ -247,7 +247,7 @@
 
 ## How audit text names skills
 
-- Use: `plugin/cli/src/specone/audit.py:2674` (`next_step` names skills with `skill_ref` and the worst fixable advisory)
+- Use: `plugin/cli/src/specone/audit.py:2737` (`next_step` names skills with `skill_ref` and the worst fixable advisory)
 - Helper: the `--issue` "How to fix" section uses fixed skill names; `/specone:security` sends testable findings to the fix flow, and the report says `Fixed by <SPEC-ID>-ACnn`
 - Paths: `plugin/cli/src/specone/audit.py`, `plugin/skills/security/SKILL.md`
 

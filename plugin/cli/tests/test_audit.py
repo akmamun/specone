@@ -961,6 +961,7 @@ class ReportTest(AuditTestCase):
                 "results": 5,
                 "code_findings": 1,
                 "advisories": 4,
+                "checks": 0,  # SECURITY-CHECKS-AC05: check finding results, counted apart
                 "waived": 0,
             },
         )

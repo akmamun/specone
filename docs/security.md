@@ -84,6 +84,44 @@ Each `packages[]` row has its own `upgrade_major` for its `upgrade_to`.
 The text output adds `(major)` to each such upgrade line. The JSON
 fields are in [CLI JSON output](cli-json.md#speconeaudit1).
 
+### Deterministic checks
+
+Every `specone audit` run also makes four checks in plain code, with no AI
+involved. Each finding is in `checks`, with a rule ID, a severity, the file
+and the line. No output ever shows a secret value.
+
+- **Secret files** (`secret-file`): each file on the secret list (such as
+  `.env` or a private key file) that git tracks, or that is not
+  git-ignored. specone lists it by name and never opens it. A tracked file
+  is `high`, an untracked one `medium`.
+- **Secret values** (`secret-value/<kind>`): each line of a text file that
+  holds a known token or key format, such as a GitHub token, an AWS access
+  key or a private key block. The value is hidden; the finding names only
+  its kind. A JWT is `medium`, every other kind `high`. The scan skips
+  binary files and files over 1 MB, and stops after reading 50 MB in all
+  (`secret_scan_capped`).
+- **GitHub workflows** (`workflow/...`): three rules for the files in
+  `.github/workflows/`. A `uses:` step not pinned to a full commit SHA is
+  `workflow/unpinned-uses` (`medium`). A `pull_request_target` workflow
+  that checks out the pull request's code is `workflow/pr-target-checkout`
+  (`high`). An untrusted event field, such as an issue title, put straight
+  into a `run:` script is `workflow/template-injection` (`high`).
+- **Unchecked ecosystems** (`ecosystem_unchecked`): a warning for each
+  Maven or Gradle, Cargo, RubyGems, Composer or NuGet manifest, because
+  the audit does not check those dependencies.
+
+An OSV advisory for a known malicious package version (an ID or alias that
+starts with `MAL-`) is always listed as `critical`.
+
+A finding you accept, such as a fake key in a test, is waived like an
+advisory: type `/specone:waive <check ID> <reason>`, for example
+`/specone:waive secret-value/stripe-key:tests/fixtures/pay.py:3 fake test key`.
+The waiver lasts 30 days. If the line moves, the check ID changes and the
+waiver no longer applies.
+
+Not part of free specone (D0019): scanning git history, infrastructure as
+code (IaC) and container checks, and a security lens in the review Action.
+
 ## What the security check finds
 
 The security check has two parts. The `/specone:security` skill sends a

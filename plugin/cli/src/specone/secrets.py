@@ -155,24 +155,22 @@ READER_GRACE_SECONDS = 1.0
 MAX_TEXT_BYTES = 1_000_000
 
 
-SECRET_VALUE_RE = re.compile(
-    "|".join(
-        (
-            r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----.*?-----END [A-Z0-9 ]*-----",
-            r"\b(?:AKIA|ASIA|AGPA|AIDA|AROA|ANPA)[0-9A-Z]{16}\b",  # AWS access key IDs
-            r"\bgh[pousr]_[A-Za-z0-9]{30,}\b",  # GitHub tokens
-            r"\bgithub_pat_[A-Za-z0-9_]{20,}\b",
-            r"\bglpat-[A-Za-z0-9_-]{20,}\b",  # GitLab
-            r"\bxox[abposr]-[A-Za-z0-9-]{10,}\b",  # Slack
-            r"\bAIza[0-9A-Za-z_-]{35}\b",  # Google API keys
-            r"\b[sr]k_(?:live|test)_[0-9A-Za-z]{16,}\b",  # Stripe
-            r"\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}\b",  # Anthropic / OpenAI
-            r"\bnpm_[A-Za-z0-9]{36}\b",
-            r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}",  # JWT
-        )
-    ),
-    re.DOTALL,
+# The known secret-value formats, each with its kind (SECURITY-CHECKS Glossary):
+# masking joins them into one pattern, `specone audit` reports a match by kind.
+SECRET_VALUE_KINDS: tuple[tuple[str, str], ...] = (
+    ("private-key", r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----.*?-----END [A-Z0-9 ]*-----"),
+    ("aws-access-key", r"\b(?:AKIA|ASIA|AGPA|AIDA|AROA|ANPA)[0-9A-Z]{16}\b"),
+    ("github-token", r"\bgh[pousr]_[A-Za-z0-9]{30,}\b"),
+    ("github-token", r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
+    ("gitlab-token", r"\bglpat-[A-Za-z0-9_-]{20,}\b"),
+    ("slack-token", r"\bxox[abposr]-[A-Za-z0-9-]{10,}\b"),
+    ("google-api-key", r"\bAIza[0-9A-Za-z_-]{35}\b"),
+    ("stripe-key", r"\b[sr]k_(?:live|test)_[0-9A-Za-z]{16,}\b"),
+    ("ai-api-key", r"\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}\b"),  # Anthropic / OpenAI
+    ("npm-token", r"\bnpm_[A-Za-z0-9]{36}\b"),
+    ("jwt", r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"),
 )
+SECRET_VALUE_RE = re.compile("|".join(pattern for _kind, pattern in SECRET_VALUE_KINDS), re.DOTALL)
 
 
 # A quoted value of 8+ characters assigned to a name (CLI-FINDINGS-AC04). The

@@ -215,3 +215,4 @@ specone keeps agents away from secret files: no specone command opens them, the 
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-secret-list.md.
 - 2026-12-25: Amended by SECURITY-HARDEN-AC03/AC04: SECRET-LIST-AC01, SECRET-LIST-AC07, SECRET-LIST-AC09: the secret list grows from 34 patterns to 45; for AC07 the init deny rules become 88. AC text unchanged.
 - 2026-12-25: Amended by SECURITY-HARDEN-AC03/AC04: SECRET-LIST-AC04, SECRET-LIST-AC05: the key-type list adds `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8` and `.gnupg/`. AC text unchanged.
+- 2026-12-25: Amended by SECURITY-CHECKS-AC01/AC02: SECRET-LIST-AC07: `specone audit` lists each secret file it does not open as a `secret-file` check finding, so "the audit result equals the result without them" leaves those findings out; the value scan reads `.env.example`, `.env.sample` and `.env.template`, which are not on the list. AC text unchanged.
