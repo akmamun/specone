@@ -7,9 +7,12 @@ the six release scenarios once each with the main model on
 `build/dist/plugin`, three at once (`--jobs 3`), and writes a `### Evals`
 table at the end of that section, with the previous release's table beside
 it. Its `Failed checks` column names the checks a failed scenario missed;
-the transcripts of the failed runs are kept in `build/release-eval`. A scenario that passed
-in the previous table and fails now is a regression: the table is written
-and the exit code is 1. A scenario the runner skipped (0 runs, for example
+the transcripts of the failed runs are kept in `build/release-eval`. A failed
+scenario runs once more, in a second runner call with its transcripts in
+`build/release-eval/rerun`. A scenario whose first run failed and second run
+passed reads `flaky`: never a regression. A scenario that passed (or was
+`flaky`) in the previous table and fails both runs now is a regression: the
+table is written and the exit code is 1. A scenario the runner skipped (0 runs, for example
 the Go scenario without `go` on PATH) reads `skipped`: neither a pass nor a
 regression (GO-FIXTURE-AC05). A run that cannot finish (no section, a failed
 build, a runner exit 2, Ctrl-C) leaves `CHANGELOG.md` unchanged and exits 2
