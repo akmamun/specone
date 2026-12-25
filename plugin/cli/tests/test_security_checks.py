@@ -408,6 +408,15 @@ class WorkflowRulesAC03(ChecksCase):
                 ("medium", "workflow/unpinned-uses:.github/workflows/ci.yaml:5"),
             )
 
+    def test_SECURITY_CHECKS_AC03_defaults_run_mapping_is_not_a_script(self) -> None:
+        # Review F6: `defaults: run:` holds settings, not a run: value.
+        text = (
+            "on:\n  pull_request_target:\njobs:\n  a:\n    defaults:\n      run:\n"
+            "        shell: bash\n        working-directory: ${{ github.head_ref }}\n"
+            "    steps:\n      - run: echo ok\n"
+        )
+        self.assertEqual(self.found(text), [])
+
     def test_SECURITY_CHECKS_AC03_long_unclosed_expressions_stay_fast(self) -> None:
         # Review F3: a run: line with many `${{` and no `}}` is read in one pass.
         line = "      - run: echo " + "${{ " * 30_000 + "\n"
