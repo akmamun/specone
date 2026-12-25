@@ -1,4 +1,4 @@
-"""CI-FAST: parallel OS tests, cached pip downloads, no CI run on a push to main.
+"""CI-FAST: parallel OS tests, cached pip downloads, CI triggers (push to main: CI-QUEUE-LINUX).
 
 Reads `.github/workflows/ci.yml`, `release.yml` and `README.md` as text (no
 YAML library), like test_ci_tool_check.py and test_ci_hygiene.py.
@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 from unittest import TestCase
 
-from tests.test_ci_hygiene import STEP_IF, step_if
+from tests.test_ci_hygiene import OS_STEP_IF, step_if
 from tests.test_ci_tool_check import job_block, steps
 
 REPO = Path(__file__).resolve().parents[3]
@@ -107,11 +107,11 @@ class CiFastOsTestsTest(TestCase):
         self.assertEqual(found, [], "os-tests still runs python -m unittest discover")
 
     def test_CI_FAST_AC01_test_step_keeps_its_if(self) -> None:
-        # CI-FAST-AC01: the step keeps the os-tests step condition (CI-SPEED-AC01:
-        # `github.event_name != 'pull_request'`).
+        # CI-FAST-AC01: the step keeps the shared os-tests step condition
+        # (CI-QUEUE-LINUX-AC02: OS_STEP_IF).
         step = suite_step(self.block)
         self.assertTrue(step, "os-tests has no test step")
-        self.assertEqual(step_if(step), STEP_IF)
+        self.assertEqual(" ".join((step_if(step) or "").split()), OS_STEP_IF)
         self.assertTrue(
             any("par_tests.py" in line for line in step), "test step does not use par_tests.py"
         )
@@ -124,13 +124,11 @@ class CiFastOsTestsTest(TestCase):
         self.assertEqual(
             {e["os"] for e in matrix_entries(self.block)}, {"macos-latest", "windows-latest"}
         )
-        # The runner is the matrix OS; CI-SPEED-AC01 moves every entry to Linux,
-        # steps skipped, on a pull request only.
-        self.assertRegex(
-            text,
-            r"runs-on:\s*\$\{\{\s*(github\.event_name == 'pull_request' &&"
-            r" 'ubuntu-latest' \|\| )?matrix\.os\s*\}\}",
-        )
+        # The runner is the matrix OS except where CI-SPEED-AC01 and
+        # CI-QUEUE-LINUX-AC02 move an entry to Linux with its steps skipped.
+        from tests.test_ci_queue_macos import RUNS_ON, runs_on
+
+        self.assertEqual(runs_on(self.block), RUNS_ON)
         self.assertIn("os-tests:", ci_text())
         pythons = [
             line
@@ -193,22 +191,26 @@ class CiFastPipCacheTest(TestCase):
 
 
 class CiFastTriggersTest(TestCase):
-    """CI-FAST-AC03: no CI run on a push to main."""
+    """CI-FAST-AC03 (amended by CI-QUEUE-LINUX-AC01): CI runs on a push to main, not on tags."""
 
     def test_CI_FAST_AC03_ci_triggers_are_pull_request_and_merge_group(self) -> None:
-        # CI-FAST-AC03 (amended): on: has pull_request to main, merge_group and a manual
-        # workflow_dispatch (GUARD-WINDOWS-AC03), and no push.
+        # CI-FAST-AC03 (amended): on: has pull_request to main, merge_group, a manual
+        # workflow_dispatch (GUARD-WINDOWS-AC03) and push to main (CI-QUEUE-LINUX-AC01).
         text = ci_text()
         self.assertEqual(
-            sorted(on_events(text)), ["merge_group", "pull_request", "workflow_dispatch"]
+            sorted(on_events(text)), ["merge_group", "pull_request", "push", "workflow_dispatch"]
         )
         block = "\n".join(on_block(text))
         self.assertRegex(block, r"pull_request:\s*\n\s+branches:\s*\[main\]")
 
-    def test_CI_FAST_AC03_ci_has_no_push_trigger(self) -> None:
-        # CI-FAST-AC03: no push trigger in ci.yml.
-        self.assertTrue(on_block(ci_text()), "ci.yml has no on: block")
-        self.assertNotIn("push", on_events(ci_text()))
+    def test_CI_FAST_AC03_ci_push_trigger_is_main_only(self) -> None:
+        # CI-FAST-AC03 (amended by CI-QUEUE-LINUX-AC01): the push trigger has
+        # only `branches: [main]`, so no tag push starts ci.yml.
+        block = [line for line in on_block(ci_text()) if not line.strip().startswith("#")]
+        self.assertTrue(block, "ci.yml has no on: block")
+        self.assertIn("push", on_events(ci_text()))
+        self.assertRegex("\n".join(block), r"push:\s*\n\s+branches:\s*\[main\]")
+        self.assertNotRegex("\n".join(block), r"\b(tags|paths|paths-ignore):")
 
     def test_CI_FAST_AC03_readme_badge_uses_merge_group(self) -> None:
         # CI-FAST-AC03: README CI badge is badge.svg?event=merge_group, not ?branch=main.
@@ -219,9 +221,10 @@ class CiFastTriggersTest(TestCase):
         self.assertNotIn("?branch=main", badge[0])
 
     def test_CI_FAST_AC03_release_still_runs_on_v_tags(self) -> None:
-        # CI-FAST-AC03: release.yml still has push with tags: ["v*"] (unchanged),
-        # while ci.yml no longer runs on push (fails until the push trigger goes).
+        # CI-FAST-AC03: release.yml still has push with tags: ["v*"] (unchanged);
+        # ci.yml's push is branch-only, so a v* tag does not start it
+        # (CI-QUEUE-LINUX-AC01).
         release = RELEASE.read_text(encoding="utf-8")
         self.assertEqual(on_events(release), ["push"])
         self.assertRegex("\n".join(on_block(release)), r'push:\s*\n\s+tags:\s*\["v\*"\]')
-        self.assertNotIn("push", on_events(ci_text()))
+        self.assertNotIn("tags:", "\n".join(on_block(ci_text())))

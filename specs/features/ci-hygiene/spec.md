@@ -56,16 +56,20 @@ adds one test that every version and pin agree.
 - **When** its jobs are read
 - **Then** there is no `changes` job, and `os-tests` has no `needs`, no
   job-level `if:` and no `name:` key, so its check names still report
-- **And** every `os-tests` step after checkout has
-  `if: github.event_name != 'pull_request'` (CI-SPEED-AC01)
+- **And** every `os-tests` step after checkout has the same `if:`, true
+  exactly when the job runs on `matrix.os` (CI-SPEED-AC01, CI-QUEUE-LINUX,
+  CI-WINDOWS-PR)
 - **And** `check` has no `needs`, no job-level `if:` and no step that reads
   the event
 
-### CI-HYGIENE-AC03: Everything runs outside a pull request
+### CI-HYGIENE-AC03: Everything runs outside a pull request and the merge queue
 
-- **Given** any event other than `pull_request` (such as `merge_group`)
+- **Given** any event other than `pull_request` and `merge_group` (such as
+  `push` or `workflow_dispatch`)
 - **When** CI runs
-- **Then** every step of `os-tests` and `mass` runs (CI-SPEED-AC01)
+- **Then** every step of `os-tests` and `mass` runs (CI-SPEED-AC01); in
+  `merge_group` every step runs except the macOS entry's steps after
+  checkout (CI-QUEUE-LINUX)
 
 ### CI-HYGIENE-AC04: evals is linted
 
@@ -150,3 +154,4 @@ adds one test that every version and pin agree.
 - 2026-12-23: CI-HYGIENE-AC01, CI-HYGIENE-AC02, CI-HYGIENE-AC03 amended: CI-SPEED-AC01: the changes job and scripts/ci_changes.py are removed; the os-tests and mass steps skip on every pull request and run on any other event
 - 2026-12-23: Purpose, scenarios, Requirements, Constraints and Glossary updated to the amended ACs (v0.32 final audit): no `scripts/ci_changes.py`, no docs-only rule. AC text unchanged.
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-ci-hygiene.md.
+- 2026-12-25: Amended by CI-WINDOWS-PR: CI-HYGIENE-AC02, CI-HYGIENE-AC03 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.

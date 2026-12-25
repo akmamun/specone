@@ -1,27 +1,9 @@
 {
   "schema_version": 1,
   "id": "PARALLEL-CHECK",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-22T17:46:51Z",
-    "hash": "5a098d50478fe87303d2b993ea79ddc9f01845f647ab3184a84c381e55751acd",
-    "ac_hashes": {
-      "PARALLEL-CHECK-AC01": "1964aa28103d56d3af5b91b6333ea6a008755f8375e2b3fe4df93100a726c550",
-      "PARALLEL-CHECK-AC02": "b8790c1380ec5fca442a68d445ac547126972cc03581f40cdf503a04023b7ada",
-      "PARALLEL-CHECK-AC03": "4d73cb400612b9cbad32cc88c0e66d3f2f62d631187cb74ae34f8bb8eaff2593"
-    },
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -491,6 +473,25 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-25T05:51:01Z",
+      "by": "specone",
+      "note": "CHECK-SPEED-BACK (owner-approved): make coverage runs the CLI and review tests in one par_tests.py queue, so a test failure in either suite skips every report; a CLI failure no longer skips only the review part.",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-25T05:51:02Z",
+      "by": "specone",
+      "note": "CHECK-SPEED-BACK (owner-approved): make coverage runs the CLI and review tests in one par_tests.py queue, so a test failure in either suite skips every report; a CLI failure no longer skips only the review part.",
+      "rework": false,
+      "forced": false,
+      "amend_source": "CHECK-SPEED-BACK"
     }
   ],
   "last_review": {
@@ -498,9 +499,9 @@
     "at": "2026-12-24T03:59:25Z"
   },
   "previous_ac_hashes": {
-    "PARALLEL-CHECK-AC01": "b44d2dd58025757693435cdd8207b585ade498a99768adccfe3df3eb5acc080e",
-    "PARALLEL-CHECK-AC02": "84a39751d0f73cadef19bf8ea4a3501056864038f923d19651326dd35c2eea66",
-    "PARALLEL-CHECK-AC03": "989c3ff8d0745782c37a12f21268c11aa356406ab351a3285379e91f8ecd0991"
+    "PARALLEL-CHECK-AC01": "1964aa28103d56d3af5b91b6333ea6a008755f8375e2b3fe4df93100a726c550",
+    "PARALLEL-CHECK-AC02": "b8790c1380ec5fca442a68d445ac547126972cc03581f40cdf503a04023b7ada",
+    "PARALLEL-CHECK-AC03": "4d73cb400612b9cbad32cc88c0e66d3f2f62d631187cb74ae34f8bb8eaff2593"
   },
   "knowledge": {
     "at": "2026-12-24T01:15:05Z",

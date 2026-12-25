@@ -1,21 +1,17 @@
 # Patterns (cli): CI-HYGIENE
 
-## How CI skips slow jobs on a pull request and still reports the checks
+## How CI skips the macOS job on a pull request and still reports the checks
 
-- Use: `.github/workflows/ci.yml:59` (each `os-tests` step after checkout has `if: github.event_name != 'pull_request'`; `runs-on` is `ubuntu-latest` on a pull request, else `matrix.os`; no `needs` and no job-level `if:`, so its required check names still report; CI-SPEED replaced the docs-only `changes` job)
+- Use: `.github/workflows/ci.yml:90` (os-tests `runs-on` is `ubuntu-latest` only for the `macos-latest` entry on `pull_request` and `merge_group`, else `matrix.os`, so both Windows shards run on `windows-latest` on every event (CI-WINDOWS-PR); every step after checkout has the same `if:` (`.github/workflows/ci.yml:110`), true exactly when the job runs on `matrix.os`; no `needs` and no job-level `if:`, so the required check names still report; `mass` keeps `if: github.event_name != 'pull_request'`)
 - Paths: `.github/workflows/ci.yml`
 
-<!-- source: .github/workflows/ci.yml:59, updated: 2026-12-23 -->
+<!-- source: .github/workflows/ci.yml:90, updated: 2026-12-25 -->
 
 ## Parallel OS checks
 
-The macOS and Windows jobs run `python scripts/par_tests.py plugin/cli review`
-from the repository root, in the merge queue; each Windows job adds
-`--jobs 8 --shard <n>/2` (CI-SPEED). The runner sets each suite's working directory
-and import path. Check both job logs for module, test and worker counts.
-Pull requests and merge groups run CI. Tag releases run independent checks.
+The macOS and Windows jobs run `python scripts/par_tests.py plugin/cli review` from the repository root; each Windows job adds `--jobs 8 --shard <n>/2` (CI-SPEED). Both Windows shards run for real on every event: pull request, merge queue, push and manual run (CI-WINDOWS-PR). On a pull request and in the merge queue, `os-tests (macos-latest)` reports from a Linux runner with its steps skipped; real macOS tests run on every push to `main` and on the manual run (CI-QUEUE-LINUX). Before tagging a release, wait until the push run on `main` passes `os-tests (macos-latest)`.
 
-<!-- source: .github/workflows/ci.yml:120, updated: 2026-12-23 -->
+<!-- source: .github/workflows/ci.yml:132, updated: 2026-12-25 -->
 
 ## How a test loads a repo script
 

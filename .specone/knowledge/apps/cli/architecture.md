@@ -17,7 +17,7 @@
 - A spec with no `state.json` and no specone-only file is `legacy` (skipped by `next`); with specone-only files it is lost state (`review spec`) (LEGACY-SPECS). <!-- source: plugin/cli/src/specone/state.py:354, updated: 2026-12-18 -->
 - `specone audit` sets `upgrade_major` per row: first number differs, or both 0 and second differs; null when not comparable. SARIF is unchanged (AUDIT-MAJOR). <!-- source: plugin/cli/src/specone/audit.py:310, updated: 2026-12-19 -->
 - CLI coverage includes child `specone` processes (coverage `patch`). <!-- source: plugin/cli/pyproject.toml:62, updated: 2026-12-09 -->
-- `make coverage` sets absolute coverage paths (`CLI_COV`) for child processes and combines their data; `guard.py` has its own 90% branch floor (D0025). <!-- source: Makefile:60, updated: 2026-12-12 -->
+- `make coverage` runs the CLI and review tests in one `par_tests.py --coverage --coverage-dir` queue; each worker gets its project's absolute `COVERAGE_FILE` and `COVERAGE_RCFILE`, so child processes are measured and each project's data stays apart; then CLI combine/report, the `guard.py` 90% floor (D0025) and the review report (CHECK-SPEED-BACK). <!-- source: scripts/par_tests.py:178, updated: 2026-12-25 -->
 - `make lint` and `make format` also cover `evals/`; mypy does not. <!-- source: Makefile:28, updated: 2026-12-12 -->
 - One version everywhere: tests fail when a `VERSION_PLACES` file or a `vX.Y.Z` tag in `DOC_FILES` differs from `__version__`. <!-- source: scripts/release.py:25, updated: 2026-12-12 -->
 - Portable `specone-*` skills under `templates/skills/` are generated: edit `plugin/skills/`, `plugin/agents/` or `plugin/templates/`, then run `make skills`. <!-- source: Makefile:85, updated: 2026-12-12 -->

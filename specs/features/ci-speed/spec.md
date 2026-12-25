@@ -33,13 +33,13 @@ Every pull request to `main` runs the full CI twice: once on `pull_request` and 
 
 ## Acceptance criteria
 
-### CI-SPEED-AC01: A pull request runs only the fast checks
+### CI-SPEED-AC01: A pull request runs the fast checks and the Windows tests
 
 - **Given** `.github/workflows/ci.yml`
 - **When** its jobs are read
-- **Then** the triggers are still `pull_request` to `main`, `merge_group` and a manual `workflow_dispatch` (CI-FAST-AC03, GUARD-WINDOWS-AC03), and the `check` job and its steps have no event condition, so it runs in full on both
-- **And** `os-tests` runs on `ubuntu-latest` when `github.event_name` is `pull_request`, else on `matrix.os`; `mass` runs on `ubuntu-latest` always; neither has `needs` or a job-level `if:`, so their checks always report
-- **And** every step after checkout in `os-tests` and `mass` has exactly `if: github.event_name != 'pull_request'`, so any event other than `pull_request` runs them (fail closed)
+- **Then** the triggers are `pull_request` to `main`, `merge_group`, `push` to `main` and a manual `workflow_dispatch` (CI-FAST-AC03, GUARD-WINDOWS-AC03, CI-QUEUE-LINUX), and the `check` job and its steps have no event condition, so it runs in full on every event
+- **And** `os-tests` runs its macOS entry on `ubuntu-latest` on `pull_request` and `merge_group` (CI-QUEUE-LINUX) and every other entry and event on `matrix.os`, so both Windows entries run on `windows-latest` on every event (CI-WINDOWS-PR); `mass` runs on `ubuntu-latest` always; neither has `needs` or a job-level `if:`, so their checks always report
+- **And** every step after checkout in `mass` has exactly `if: github.event_name != 'pull_request'`; every `os-tests` step after checkout has the same `if:`, true exactly when the job runs on `matrix.os`, so a pull request runs the Windows steps and skips the macOS ones, the merge queue skips only the macOS steps, and any other event runs every step (fail closed)
 - **And** there is no `changes` job, `scripts/ci_changes.py` and its tests are deleted, and no `needs.changes` is left in the workflow
 
 ### CI-SPEED-AC02: The required checks report on both events
@@ -47,7 +47,7 @@ Every pull request to `main` runs the full CI twice: once on `pull_request` and 
 - **Given** the check names `check (3.11)`, `check (3.15)`, `mass`, `os-tests (macos-latest)`, `os-tests (windows-latest, 1)` and `os-tests (windows-latest, 2)`
 - **When** the matrix of each job is read
 - **Then** each name comes from exactly one job and matrix entry, on `pull_request` and on `merge_group` alike: `check` keeps `python: ["3.11", "3.15"]`; `os-tests` has the `include` entries `{os: macos-latest}`, `{os: windows-latest, shard: 1}` and `{os: windows-latest, shard: 2}`, no other matrix key and no `exclude`; neither job has a `name:` key
-- **And** in a `merge_group` run the macOS entry runs on `macos-latest` (CI-QUEUE-MACOS-AC01 and CI-DOCS-FAST-AC01, amended) and both Windows entries on `windows-latest`
+- **And** in a `merge_group` run the macOS entry runs on `ubuntu-latest` with its steps skipped (CI-QUEUE-LINUX) and both Windows entries run on `windows-latest`
 
 ### CI-SPEED-AC03: The Windows tests split over 2 runners
 
@@ -69,7 +69,7 @@ Every pull request to `main` runs the full CI twice: once on `pull_request` and 
 
 - **Given** the `os-tests` and `mass` job comments in `ci.yml`, and `CONTRIBUTING.md`
 - **When** they are read
-- **Then** each says a pull request runs lint, types and the Linux tests, and the merge queue also runs macOS, Windows (2 shards), the fixture matrix, the tool check and the benchmark; each names CI-SPEED
+- **Then** each says a pull request runs lint, types, the Linux tests and the Windows tests (2 shards, CI-WINDOWS-PR); the merge queue also runs Windows (2 shards), the fixture matrix, the tool check and the benchmark, and reports macOS from a Linux runner; real macOS tests run on every push to `main` and on the manual run (CI-QUEUE-LINUX); each names CI-SPEED
 - **And** `CONTRIBUTING.md` says the owner replaces the required check `os-tests (windows-latest)` with `os-tests (windows-latest, 1)` and `os-tests (windows-latest, 2)` in the branch protection of `main`
 
 ## Constraints and non-goals
@@ -100,3 +100,4 @@ Every pull request to `main` runs the full CI twice: once on `pull_request` and 
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-ci-speed.md.
 - 2026-12-24: CI-SPEED-AC01 amended: GUARD-WINDOWS-AC03 adds a manual workflow_dispatch trigger so the Windows and macOS tests can run on a branch before the merge queue (owner: all fixes in v0.32)
 - 2026-12-24: Done (full lane), amended AC01; change note changes/2026-12-24-ci-speed-2.md.
+- 2026-12-25: Amended by CI-WINDOWS-PR: CI-SPEED-AC01, CI-SPEED-AC02, CI-SPEED-AC05 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.

@@ -27,7 +27,7 @@ once, run `git commit --no-verify`.
 
 | Command | What it does |
 |---|---|
-| `make check` | Lint, `mypy --strict`, tests of the CLI and of `review/`, each with a 90% branch coverage floor (D0025), plus `make validate-specs`; the steps run at the same time. CI runs this. |
+| `make check` | Lint, `mypy --strict`, tests of the CLI and of `review/`, each with a 90% branch coverage floor (D0025), plus `make validate-specs`; the steps run at the same time. `make coverage` runs both test suites in one queue. CI runs this; its `check` job uses 8 workers. |
 | `make test` | Tests only, CLI and review tests in parallel; needs nothing but Python 3.11+. Workers: `SPECONE_TEST_JOBS=N`, else one per CPU minus the 1-minute load, at least half the CPUs (one per CPU in CI); also for `make check` and `make test-spec` |
 | `make test-spec SPEC=<ID>` | Only the tests that name one spec's ACs (the fast loop while building) |
 | `make format` | Apply formatting |
@@ -116,8 +116,8 @@ The full index of docs is [docs/README.md](docs/README.md).
 - To close several specs: commit all their done files once, then re-review
   and verify them one by one, then move each to done.
 - Run `gh workflow run ci --ref <branch>` once on the integration branch
-  before queueing a release pull request: a manual run tests macOS and
-  Windows, which a pull request skips (GUARD-WINDOWS-AC03).
+  before queueing a release pull request: a manual run tests macOS, which
+  a pull request skips (GUARD-WINDOWS-AC03).
 - Commits and pull requests carry no AI-attribution trailer or footer.
 
 ### Owner approvals
@@ -251,12 +251,19 @@ The full index of docs is [docs/README.md](docs/README.md).
 - One logical change per pull request. CI must be green. The PR
   description has a summary, the ACs with their tests, red/green
   evidence and the review findings.
-- Where CI runs each check (CI-SPEED): a pull request runs lint, types
-  and the Linux tests (`check (3.11)`, `check (3.15)`); `os-tests` and
-  `mass` report in seconds there with their steps skipped. The merge queue
-  tests the exact commit that lands and also runs macOS, Windows (2 shards),
-  the fixture matrix, the tool check and the benchmark; a failure there
-  drops the pull request from the queue. A new push to a pull request
+- Where CI runs each check (CI-SPEED): a pull request runs lint, types,
+  the Linux tests (`check (3.11)`, `check (3.15)`) and the Windows tests
+  (2 shards, CI-WINDOWS-PR). It skips macOS, the fixture matrix, the tool
+  check and the benchmark: `os-tests (macos-latest)` and `mass` report in
+  seconds there with their steps skipped. The merge queue tests the exact
+  commit that lands and also runs Windows, the fixture matrix, the tool
+  check and the benchmark; a failure there drops the pull request from the
+  queue. The merge queue reports
+  `os-tests (macos-latest)` from a Linux runner with its steps skipped, so
+  it never waits for a macOS runner; real macOS tests run on every push to
+  `main` and on the manual run (CI-QUEUE-LINUX). Residual risk: a
+  macOS-only failure is first seen on `main` after the merge; fix it with a
+  follow-up pull request. A new push to a pull request
   cancels its older run; a merge-queue run is never cancelled. The required
   checks in the branch protection of `main` are `check (3.11)`,
   `check (3.15)`, `os-tests (macos-latest)`, `os-tests (windows-latest, 1)`,
@@ -272,7 +279,8 @@ The full index of docs is [docs/README.md](docs/README.md).
   build fails the release.
 - `main` merges only through the merge queue: enqueue a green pull
   request; a direct merge is refused. After the release pull request
-  merges, the owner tags its merge commit on `main`: `git fetch origin && git tag
+  merges, the owner waits until the push run on `main` passes
+  `os-tests (macos-latest)`, then tags its merge commit on `main`: `git fetch origin && git tag
   vX.Y.Z <merge-sha> && git push origin vX.Y.Z` (D0058). Published tags are
   never deleted or moved.
 - The release workflow refuses a tag that is not on `main`

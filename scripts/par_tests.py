@@ -18,6 +18,11 @@ with `CI` set or no readable load, one per CPU. A bad value exits 2 before any t
 `--shard K/N` runs only the work-list items at positions i with
 `i % N == K - 1`, so N runners split one list (CI-SPEED-AC03); a bad value
 or an empty shard exits 2 before any test runs.
+`--coverage-dir DIR` (with `--coverage`) gives each worker the data file
+`DIR/<project folder name>/.coverage` and its project's absolute
+`pyproject.toml` as COVERAGE_FILE and COVERAGE_RCFILE, so one queue measures
+several projects apart (CHECK-SPEED-BACK-AC01); without `--coverage`, or with
+two projects of one folder name, it exits 2 before any test runs.
 Standard library only.
 """
 
@@ -42,7 +47,8 @@ STRICT_FLAGS = ["-X", "dev", "-W", "error::ResourceWarning"]
 RAN = re.compile(r"^Ran (\d+) tests?", re.MULTILINE)
 SLOWEST = 10
 JOBS_ENV = "SPECONE_TEST_JOBS"
-# The timing file of the worker this pool thread runs (run_module keeps its 3 arguments).
+# The timing file and coverage folder of the worker this pool thread runs
+# (run_module keeps its 3 arguments).
 _worker = threading.local()
 
 
@@ -167,6 +173,10 @@ def run_module(project: Path, module: str, coverage: bool) -> Outcome:
     if env.get("PYTHONPATH"):
         paths.append(env["PYTHONPATH"])
     env["PYTHONPATH"] = os.pathsep.join(paths)
+    cov_dir = getattr(_worker, "cov_dir", None)
+    if cov_dir is not None:  # CHECK-SPEED-BACK-AC01
+        env["COVERAGE_FILE"] = str(cov_dir / project.name / ".coverage")
+        env["COVERAGE_RCFILE"] = str(project.resolve() / "pyproject.toml")
     result = subprocess.run(  # noqa: S603 (fixed argv, no shell)
         worker_command(module, coverage, getattr(_worker, "timing", None)),
         cwd=project,
@@ -184,11 +194,14 @@ def run_all(
     coverage: bool,
     note: str | None = None,
     shard: tuple[int, int] | None = None,
+    *,
+    cov_dir: Path | None = None,
 ) -> int:
     """Runs every test file of the projects in `jobs` workers; returns the exit code.
 
     With `shard` (K, N) only the work-list items at positions i with
-    `i % N == K - 1` run; an empty shard exits 2 (CI-SPEED-AC03).
+    `i % N == K - 1` run; an empty shard exits 2 (CI-SPEED-AC03). `cov_dir`
+    holds each project's coverage data (CHECK-SPEED-BACK-AC01).
     """
     if not all(discover(p) for p in projects):
         print("par_tests: no test files found", file=sys.stderr)
@@ -200,7 +213,7 @@ def run_all(
         if not work:
             print(f"par_tests: --shard {k}/{n} has no test file", file=sys.stderr)
             return 2
-    return run_work(work, jobs, coverage, note, shard)
+    return run_work(work, jobs, coverage, note, shard, cov_dir=cov_dir)
 
 
 def run_modules(
@@ -217,6 +230,8 @@ def run_work(
     coverage: bool,
     note: str | None = None,
     shard: tuple[int, int] | None = None,
+    *,
+    cov_dir: Path | None = None,
 ) -> int:
     """Runs the (project, module) pairs in order in `jobs` workers; returns the exit code.
 
@@ -226,12 +241,12 @@ def run_work(
     reads old times (SLOW-TESTS-AC03).
     """
     if not os.environ.get("CI"):
-        return report(run_pool(work, jobs, coverage, None), jobs, note, shard)
+        return report(run_pool(work, jobs, coverage, None, cov_dir=cov_dir), jobs, note, shard)
     folder = Path(tempfile.mkdtemp(prefix="par_tests-"))
     old = signal.signal(signal.SIGTERM, _term)  # TERM runs the clean-up below (PARALLEL-CHECK-AC03)
     try:
         files = [folder / f"{i}.txt" for i in range(len(work))]
-        code = report(run_pool(work, jobs, coverage, files), jobs, note, shard)
+        code = report(run_pool(work, jobs, coverage, files, cov_dir=cov_dir), jobs, note, shard)
         print_slowest([(p, m, f) for (p, m), f in zip(work, files, strict=True)])
         return code
     finally:
@@ -245,16 +260,26 @@ def _term(signum: int, frame: object) -> None:
 
 
 def run_pool(
-    work: list[tuple[Path, str]], jobs: int, coverage: bool, files: list[Path] | None
+    work: list[tuple[Path, str]],
+    jobs: int,
+    coverage: bool,
+    files: list[Path] | None,
+    *,
+    cov_dir: Path | None = None,
 ) -> list[Outcome]:
-    """Runs the pairs in `jobs` workers; worker i writes its times to `files[i]`, if given."""
+    """Runs the pairs in `jobs` workers; worker i writes its times to `files[i]`, if given.
+
+    With `cov_dir` each worker writes coverage data under it (CHECK-SPEED-BACK-AC01).
+    """
 
     def task(i: int) -> Outcome:
         _worker.timing = None if files is None else files[i]
+        _worker.cov_dir = cov_dir
         try:
             return run_module(work[i][0], work[i][1], coverage)
         finally:
             _worker.timing = None
+            _worker.cov_dir = None
 
     with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         return list(pool.map(task, range(len(work))))
@@ -337,7 +362,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--jobs", type=jobs_arg, default=None)
     parser.add_argument("--coverage", action="store_true")
     parser.add_argument("--shard", type=shard_arg, default=None, metavar="K/N")
+    parser.add_argument("--coverage-dir", default=None, metavar="DIR")
     args = parser.parse_args(argv)
+    projects = [Path(p).resolve() for p in args.projects] or [Path.cwd()]
+    cov_dir = None
+    if args.coverage_dir is not None:  # CHECK-SPEED-BACK-AC01
+        names = [p.name for p in projects]
+        if not args.coverage:
+            print("par_tests: --coverage-dir needs --coverage", file=sys.stderr)
+            return 2
+        if len(set(names)) < len(names):
+            print(
+                "par_tests: --coverage-dir needs projects with different folder names",
+                file=sys.stderr,
+            )
+            return 2
+        cov_dir = Path(args.coverage_dir).resolve()
     note = None
     jobs = args.jobs
     if jobs is None:  # the flag wins; the variable is read only without it
@@ -346,8 +386,13 @@ def main(argv: list[str] | None = None) -> int:
         except JobsError as error:
             print(f"par_tests: {error}", file=sys.stderr)
             return 2
-    projects = [Path(p).resolve() for p in args.projects] or [Path.cwd()]
-    return run_all(projects, jobs=jobs, coverage=args.coverage, note=note, shard=args.shard)
+    if cov_dir is None:
+        return run_all(projects, jobs=jobs, coverage=args.coverage, note=note, shard=args.shard)
+    for project in projects:
+        (cov_dir / project.name).mkdir(parents=True, exist_ok=True)
+    return run_all(
+        projects, jobs=jobs, coverage=args.coverage, note=note, shard=args.shard, cov_dir=cov_dir
+    )
 
 
 if __name__ == "__main__":

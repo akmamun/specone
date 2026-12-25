@@ -28,11 +28,11 @@ The merge queue re-runs CI before it merges a pull request. Twice during the v0.
 
 ## Acceptance criteria
 
-### CI-QUEUE-MACOS-AC01: The merge queue runs macOS on macOS, a pull request on Linux
+### CI-QUEUE-MACOS-AC01: The macOS check reports from Linux before the merge
 
 - **Given** `.github/workflows/ci.yml`
 - **When** its `os-tests` job is read
-- **Then** its matrix has the `include` entries `{os: macos-latest}`, `{os: windows-latest, shard: 1}` and `{os: windows-latest, shard: 2}` with no `exclude`, and its `runs-on` is `ubuntu-latest` when `github.event_name` is `pull_request`, else `matrix.os`; so a merge-queue run tests on macOS and Windows, and a pull request run reports `os-tests (macos-latest)` from a Linux runner with its steps skipped; a comment in the job says the merge queue may wait for a free macOS runner and that a pull request gets no macOS result before it is queued (CI-SPEED-AC01, CI-SPEED-AC02)
+- **Then** its matrix has the `include` entries `{os: macos-latest}`, `{os: windows-latest, shard: 1}` and `{os: windows-latest, shard: 2}` with no `exclude`, and its `runs-on` gives the macOS entry `ubuntu-latest` on `pull_request` and `merge_group` and every other entry and event `matrix.os`; so a pull request and a merge-queue run report `os-tests (macos-latest)` from a Linux runner with its steps skipped and test Windows on `windows-latest`, and a push to `main` or a manual run tests on macOS (CI-QUEUE-LINUX, CI-WINDOWS-PR); a comment in the job says the merge queue never waits for a macOS runner and that a macOS-only failure is first seen on `main` after the merge (CI-SPEED-AC01, CI-SPEED-AC02)
 
 ## Constraints and non-goals
 
@@ -54,3 +54,4 @@ The merge queue re-runs CI before it merges a pull request. Twice during the v0.
 - 2026-12-23: CI-QUEUE-MACOS-AC01 amended by CI-SPEED-AC01/AC02: the macOS entry runs on `macos-latest` in the merge queue and on `ubuntu-latest`, steps skipped, on every pull request; the matrix gains 2 Windows shards.
 - 2026-12-23: CI-QUEUE-MACOS-AC01 amended: CI-SPEED-AC01/AC02: macOS runs on macOS in the merge queue and on Linux, steps skipped, on every pull request; 2 Windows shards
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-ci-queue-macos.md.
+- 2026-12-25: Amended by CI-WINDOWS-PR: CI-QUEUE-MACOS-AC01 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.

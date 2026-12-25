@@ -1,27 +1,9 @@
 {
   "schema_version": 1,
   "id": "CI-DOCS-FAST",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T11:21:01Z",
-    "hash": "a30e230dc8a8e5d4eceda7a7e5156fbf210cae510ad023f63cdb294e8672c089",
-    "ac_hashes": {
-      "CI-DOCS-FAST-AC01": "effe99699652d48bfcc2c86b11036637ca27dfbaa2859572e16c4539ca573efc",
-      "CI-DOCS-FAST-AC02": "5d24bd32eaf336fdc39cf0377dd4f1d35644c4682c29c59f04c951264bbfd251"
-    },
-    "hash_version": 2,
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -370,6 +352,25 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-25T05:01:47Z",
+      "by": "specone",
+      "note": "CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-25T05:01:47Z",
+      "by": "specone",
+      "note": "CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.",
+      "rework": false,
+      "forced": false,
+      "amend_source": "CI-WINDOWS-PR"
     }
   ],
   "last_review": {
@@ -377,8 +378,8 @@
     "at": "2026-12-24T02:48:28Z"
   },
   "previous_ac_hashes": {
-    "CI-DOCS-FAST-AC01": "191ccf699a0404a7a39d29229129bee003823e2c54848ba8c50efe8db84e10fb",
-    "CI-DOCS-FAST-AC02": "2913e0609292fe666d9e5793dcee13d81f69da2d6f3abef4ed767a9b65cc306d"
+    "CI-DOCS-FAST-AC01": "effe99699652d48bfcc2c86b11036637ca27dfbaa2859572e16c4539ca573efc",
+    "CI-DOCS-FAST-AC02": "5d24bd32eaf336fdc39cf0377dd4f1d35644c4682c29c59f04c951264bbfd251"
   },
   "knowledge": {
     "at": "2026-12-24T01:15:42Z",
@@ -387,5 +388,6 @@
     "nothing_new": true,
     "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
     "move_index": 15
-  }
+  },
+  "previous_hash_version": 2
 }

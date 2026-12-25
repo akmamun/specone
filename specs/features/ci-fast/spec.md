@@ -63,12 +63,14 @@ run on `main`.
 - **And** the `changes` and `mass` jobs have no `cache:` key, and every
   install still uses `--require-hashes`
 
-### CI-FAST-AC03: No CI run on a push to main
+### CI-FAST-AC03: CI runs on pull requests, the merge queue, pushes to main and manual runs
 
 - **Given** `.github/workflows/ci.yml`
 - **When** its `on:` triggers are read
-- **Then** they are `pull_request` to `main`, `merge_group` and a manual
-  `workflow_dispatch` (GUARD-WINDOWS-AC03), and there is no `push` trigger
+- **Then** they are `pull_request` to `main`, `merge_group`, `push` to
+  `main` (CI-QUEUE-LINUX: the real macOS tests run after the merge) and a
+  manual `workflow_dispatch` (GUARD-WINDOWS-AC03); the `push` trigger has
+  `branches: [main]` and no `tags`, `paths` or `paths-ignore`
 - **And** the README CI badge links to the `merge_group` runs
   (`badge.svg?event=merge_group`), not to `?branch=main`
 - **And** `.github/workflows/release.yml` still runs its own checks on a
@@ -132,3 +134,5 @@ run on `main`.
 - 2026-12-22: The AC01 test accepts the CI-DOCS-FAST `runs-on` instead of the CI-QUEUE-MACOS one (the macOS entry also runs on Linux on a docs-only pull request). AC text unchanged.
 - 2026-12-24: CI-FAST-AC03 amended: GUARD-WINDOWS-AC03 adds a manual workflow_dispatch trigger so the Windows and macOS tests can run on a branch before the merge queue (owner: all fixes in v0.32)
 - 2026-12-24: Done (full lane), amended AC03; change note changes/2026-12-24-ci-fast.md.
+- 2026-12-25: The AC01 tests read the CI-QUEUE-LINUX `runs-on` and the shared os-tests step condition (`OS_STEP_IF`): the macOS entry also runs on Linux, steps skipped, in the merge queue. AC text unchanged.
+- 2026-12-25: Amended by CI-QUEUE-LINUX: CI-FAST-AC03 amended: CI-QUEUE-LINUX (owner-approved): ci.yml also runs on a push to main, for the real macOS tests.

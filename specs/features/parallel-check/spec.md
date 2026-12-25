@@ -50,7 +50,7 @@ last_reviewed: 2026-12-24
 - **Given** a coverage run
 - **When** it ends with passing tests, failing tests, a failing `coverage combine` or `report`, or a coverage floor miss
 - **Then** the `trap` deletes its temporary folder, and the exit status is the status of the first failing step (0 when none failed)
-- **And** after the first failing step no later step runs (as today), except the folder clean-up; a CLI test failure skips the review part
+- **And** after the first failing step no later step runs (as today), except the folder clean-up; the CLI and review tests run in one queue (CHECK-SPEED-BACK-AC02), so a test failure in either suite skips every report
 - **And** when the run's process group gets INT or TERM (as Ctrl-C sends), the folder is deleted once the running step has stopped, and the exit status is non-zero; a test sends TERM to the process group of a fixture run and checks that the folder is gone
 
 ## Constraints and non-goals
@@ -86,3 +86,4 @@ last_reviewed: 2026-12-24
 - 2026-12-22: Amended (owner decision 2026-12-22): the recipe stays in the Makefile with `mktemp -d` and a shell `trap`; no `scripts/coverage_run.py`; AC03 says what a trap gives for INT and TERM.
 - 2026-12-22: PARALLEL-CHECK-AC01, PARALLEL-CHECK-AC02, PARALLEL-CHECK-AC03 amended: Owner decision 2026-12-22: Makefile mktemp -d and shell trap, no Python script
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-parallel-check.md.
+- 2026-12-25: Amended by CHECK-SPEED-BACK: PARALLEL-CHECK-AC03 amended: CHECK-SPEED-BACK (owner-approved): make coverage runs the CLI and review tests in one par_tests.py queue, so a test failure in either suite skips every report; a CLI failure no longer skips only the review part.

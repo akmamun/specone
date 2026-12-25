@@ -49,7 +49,7 @@ The time gain is small because the repository is small; the main gain is that fe
 - **When** the workflow tests read the `check` and `os-tests` jobs
 - **Then** neither job's checkout sets `fetch-depth` or `fetch-tags`, so it fetches only the triggering commit (the `actions/checkout` default)
 - **And** each job has a step that runs `python scripts/fetch_release_tag.py`, after `setup-python` and before the step that runs the tests
-- **And** in `os-tests` that step has the same `github.event_name != 'pull_request'` condition as the other steps after checkout, so a pull request skips it (CI-SPEED-AC01)
+- **And** in `os-tests` that step has the same condition as the other steps after checkout, so it runs exactly when the job runs on `matrix.os`: a pull request and the merge queue run it on Windows and skip it on the macOS entry (CI-SPEED-AC01, CI-QUEUE-LINUX, CI-WINDOWS-PR)
 
 ### CI-FETCH-TAGS-AC02: The script fetches the previous release tag
 
@@ -116,3 +116,4 @@ The time gain is small because the repository is small; the main gain is that fe
 - 2026-12-23: CI-FETCH-TAGS-AC01 amended by CI-SPEED-AC01: the `os-tests` fetch step's condition is `github.event_name != 'pull_request'`.
 - 2026-12-23: CI-FETCH-TAGS-AC01 amended: CI-SPEED-AC01: the os-tests fetch step's condition is github.event_name != 'pull_request'
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-ci-fetch-tags.md.
+- 2026-12-25: Amended by CI-WINDOWS-PR: CI-FETCH-TAGS-AC01 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.

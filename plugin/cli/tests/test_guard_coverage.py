@@ -9,7 +9,10 @@ AC02: after combining, `guard.py` has its own 90% branch floor.
 The checks read the Makefile `coverage` recipe and the `pyproject.toml`
 files. PARALLEL-CHECK made the recipe one shell command whose data files live
 in the run's `mktemp -d` folder (`$$dir`); the review part's steps stay erase,
-run, combine, report.
+run, combine, report. CHECK-SPEED-BACK-AC02: one `par_tests.py --coverage-dir`
+call runs both suites, and gives each worker its project's data file and
+absolute config (CHECK-SPEED-BACK-AC01); a suite's commands are the ones that
+use its data file, plus that shared run.
 """
 
 from __future__ import annotations
@@ -33,6 +36,9 @@ GUARD_FLOOR = "coverage report --include=*/guard.py --fail-under=90"
 RUN = "par_tests.py --coverage"
 # PARALLEL-CHECK: the run's own folder, made by `mktemp -d` in the recipe.
 RUN_FOLDER = "$$dir/"
+# CHECK-SPEED-BACK-AC01: par_tests writes each project's data to DIR/<folder name>/.coverage.
+CLI_DATA = "$$dir/cli/.coverage"
+REVIEW_DATA = "$$dir/review/.coverage"
 CLI_DIR = REPO / "plugin/cli"
 HAS_COVERAGE = importlib.util.find_spec("coverage") is not None
 CHILD_SCRIPT = """\
@@ -97,27 +103,27 @@ def recipe_commands() -> list[str]:
     return [c for c in (expand(part.strip()) for part in re.split(r"&&|;", text)) if c]
 
 
-def part_lines(folder: str) -> list[str]:
-    """Returns the commands run after `cd` into `$(CLI)` or `$(REVIEW)`, up to the next `cd`."""
-    lines: list[str] = []
-    inside = False
-    for command in recipe_commands():
-        if command.startswith("cd "):
-            inside = folder in command
-            continue
-        if inside:
-            lines.append(command)
-    return lines
+def part_lines(data: str) -> list[str]:
+    """Returns the commands that use the data file `data`, plus the measured run, in order.
+
+    CHECK-SPEED-BACK-AC02: both suites share one `par_tests.py` run, so a
+    suite's part is found by its data file, not by the folder it runs in.
+    """
+    return [
+        command
+        for command in recipe_commands()
+        if RUN in command or env_value(command, "COVERAGE_FILE") == data
+    ]
 
 
 def cli_lines() -> list[str]:
     """Returns the `make coverage` commands for the CLI suite, variables expanded."""
-    return part_lines("$(CLI)")
+    return part_lines(CLI_DATA)
 
 
 def review_lines() -> list[str]:
     """Returns the `make coverage` commands for the review suite, variables expanded."""
-    return part_lines("$(REVIEW)")
+    return part_lines(REVIEW_DATA)
 
 
 def env_value(line: str, name: str) -> str | None:
@@ -153,6 +159,10 @@ class ChildProcessesCountTest(unittest.TestCase):
         )
         return lines[0]
 
+    def data_lines(self) -> list[str]:
+        """The CLI commands that read or write its data file (all but the shared run)."""
+        return [line for line in cli_lines() if RUN not in line]
+
     def test_GUARD_COVERAGE_AC01_pyproject_patches_subprocess(self) -> None:
         # GUARD-COVERAGE-AC01: coverage measures child processes (`patch = ["subprocess"]`).
         run = coverage_run_config(CLI_PYPROJECT)
@@ -171,36 +181,49 @@ class ChildProcessesCountTest(unittest.TestCase):
 
     def test_GUARD_COVERAGE_AC01_run_sets_rcfile_as_absolute_path(self) -> None:
         # GUARD-COVERAGE-AC01: a child process finds the config through an absolute path.
-        value = env_value(self.run_line(), "COVERAGE_RCFILE")
-        self.assertIsNotNone(value, "the CLI coverage run does not set COVERAGE_RCFILE")
-        assert value is not None
-        self.assertTrue(
-            value.startswith(("$(CURDIR)/", "$(abspath $(CLI))/")),
-            f"COVERAGE_RCFILE is not absolute: {value}",
-        )
-        self.assertTrue(
-            value.endswith("pyproject.toml"), f"COVERAGE_RCFILE is not the pyproject: {value}"
-        )
+        # CHECK-SPEED-BACK-AC02: the run passes `--coverage-dir`, so par_tests gives each
+        # worker its project's absolute pyproject.toml (CHECK-SPEED-BACK-AC01); the CLI
+        # erase, combine and report set it in the recipe.
+        self.assertIn("--coverage-dir", self.run_line())
+        lines = self.data_lines()
+        self.assertTrue(lines, "no CLI erase, combine or report")
+        for line in lines:
+            value = env_value(line, "COVERAGE_RCFILE")
+            with self.subTest(line=line):
+                self.assertIsNotNone(value, "a CLI coverage step does not set COVERAGE_RCFILE")
+                assert value is not None
+                self.assertTrue(
+                    value.startswith(("$(CURDIR)/", "$(abspath $(CLI))/")),
+                    f"COVERAGE_RCFILE is not absolute: {value}",
+                )
+                self.assertTrue(
+                    value.endswith("pyproject.toml"),
+                    f"COVERAGE_RCFILE is not the pyproject: {value}",
+                )
 
     def test_GUARD_COVERAGE_AC01_run_sets_data_file_as_absolute_path(self) -> None:
         # GUARD-COVERAGE-AC01: every child process writes to one data file location.
-        value = env_value(self.run_line(), "COVERAGE_FILE")
-        self.assertIsNotNone(value, "the CLI coverage run does not set COVERAGE_FILE")
-        assert value is not None
+        # CHECK-SPEED-BACK-AC02: the run's `--coverage-dir` is the run folder, so the CLI
+        # workers write to $$dir/cli/.coverage (CHECK-SPEED-BACK-AC01).
+        match = re.search(r"--coverage-dir[ =](\S+)", self.run_line())
+        self.assertIsNotNone(match, "the coverage run does not pass --coverage-dir")
+        assert match is not None
         # The run folder comes from `mktemp -d`, which prints an absolute path.
-        self.assertTrue(value.startswith(RUN_FOLDER), f"COVERAGE_FILE is not absolute: {value}")
+        self.assertEqual(match.group(1).strip("'\""), RUN_FOLDER.rstrip("/"))
         self.assertIn("dir=$$(mktemp -d ", " ".join(make_recipe("coverage")))
 
     def test_GUARD_COVERAGE_AC01_combine_and_report_read_the_same_data_file(self) -> None:
         # GUARD-COVERAGE-AC01: combine and report see the data the run wrote.
-        run_file = env_value(self.run_line(), "COVERAGE_FILE")
-        self.assertIsNotNone(run_file, "the CLI coverage run does not set COVERAGE_FILE")
-        for line in cli_lines():
-            if "coverage combine" not in line and "coverage report" not in line:
-                continue
+        # CHECK-SPEED-BACK-AC02: that is $$dir/cli/.coverage, where par_tests writes it.
+        self.run_line()
+        verbs = [
+            line for line in self.data_lines() if "coverage combine" in line or "report" in line
+        ]
+        self.assertGreaterEqual(len(verbs), 3, "no CLI combine, report and guard floor")
+        for line in verbs:
             with self.subTest(line=line):
                 self.assertEqual(
-                    env_value(line, "COVERAGE_FILE"), run_file, "combine/report read another file"
+                    env_value(line, "COVERAGE_FILE"), CLI_DATA, "combine/report read another file"
                 )
 
     def test_GUARD_COVERAGE_AC01_erases_stale_data_before_the_run(self) -> None:
@@ -244,14 +267,24 @@ class ChildProcessesCountTest(unittest.TestCase):
     def test_GUARD_COVERAGE_AC01_review_coverage_unchanged(self) -> None:
         # GUARD-COVERAGE-AC01: the review Action's steps are unchanged (erase, run, combine,
         # report); only its data file moved to the run's folder (PARALLEL-CHECK).
+        # CHECK-SPEED-BACK-AC02: the run is the one shared with the CLI suite, with
+        # `--coverage-dir`; the review steps come after the CLI ones.
         lines = review_lines()
         order = ["coverage erase", RUN, "coverage combine -q", "coverage report"]
         self.assertEqual(len(lines), len(order), lines)
         for line, needle in zip(lines, order, strict=True):
             with self.subTest(step=needle):
                 self.assertIn(needle, line)
-                data = env_value(line, "COVERAGE_FILE") or ""
-                self.assertTrue(data.startswith(RUN_FOLDER), f"review data file: {data}")
+                if needle == RUN:
+                    self.assertIn("--coverage-dir", line)
+                    self.assertIn("$(REVIEW)", line)
+                else:
+                    self.assertEqual(env_value(line, "COVERAGE_FILE"), REVIEW_DATA)
+        commands = recipe_commands()
+        guard = first_index(commands, GUARD_FLOOR)
+        review_combine = commands.index(lines[2])
+        self.assertNotEqual(guard, -1, "no guard floor")
+        self.assertLess(guard, review_combine, "the review part must follow the CLI part")
         self.assertNotIn("patch", coverage_run_config(REVIEW_PYPROJECT))
 
 

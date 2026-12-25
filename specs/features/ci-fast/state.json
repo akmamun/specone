@@ -1,28 +1,9 @@
 {
   "schema_version": 1,
   "id": "CI-FAST",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-24T12:05:06Z",
-    "hash": "0e391297e42fe350e73b7727cbc6d3e2813950ff060e692e324d3e319cf88798",
-    "ac_hashes": {
-      "CI-FAST-AC01": "47419035f8bef61400100273eec3dfbeec001d8c09e73baa1d6785b636da2cf6",
-      "CI-FAST-AC02": "3a1ac8d95b849df8763be0cc1979f8dc66109055de09efb340b2b78f44ccd9f9",
-      "CI-FAST-AC03": "79f3a8c779b721dcdf8f6e8bc83fe02167187e6af1c9f0831fbd2caafab26e8f"
-    },
-    "hash_version": 2,
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -321,6 +302,25 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-25T05:01:55Z",
+      "by": "specone",
+      "note": "CI-QUEUE-LINUX (owner-approved): ci.yml also runs on a push to main, for the real macOS tests.",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-25T05:01:56Z",
+      "by": "specone",
+      "note": "CI-QUEUE-LINUX (owner-approved): ci.yml also runs on a push to main, for the real macOS tests.",
+      "rework": false,
+      "forced": false,
+      "amend_source": "CI-QUEUE-LINUX"
     }
   ],
   "last_review": {
@@ -336,13 +336,14 @@
     "move_index": 15
   },
   "previous_ac_hashes": {
-    "CI-FAST-AC01": "b69ffd11505a3fab86a0e7f3238126647412a77fc599184b0a03425817502d9a",
-    "CI-FAST-AC02": "9a3864387018567766fe6795ade45bb519351a71a679c31a055a7f207baacfe9",
-    "CI-FAST-AC03": "bd655657b450ec6cd2f11e34706eac9e761bd0fab970247f095286b5d276aeb0"
+    "CI-FAST-AC01": "47419035f8bef61400100273eec3dfbeec001d8c09e73baa1d6785b636da2cf6",
+    "CI-FAST-AC02": "3a1ac8d95b849df8763be0cc1979f8dc66109055de09efb340b2b78f44ccd9f9",
+    "CI-FAST-AC03": "79f3a8c779b721dcdf8f6e8bc83fe02167187e6af1c9f0831fbd2caafab26e8f"
   },
   "last_sync": {
     "commit": "1a1bf57b1c45b54d67d05fc8729ff8682db505e8",
     "ac_sha256": "26ba07dcebebb85348504226a2fc4ca709749edb048797ba44bbcf1a185c2007",
     "at": "2026-12-24T13:35:38Z"
-  }
+  },
+  "previous_hash_version": 2
 }

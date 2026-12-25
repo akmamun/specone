@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "spec-compliance/dup-data-path-constants"
+            },
+            {
+              "id": "spec-compliance/test-fast-miscites-ac02"
+            },
+            {
+              "id": "spec-compliance/test-workers-history-names-ac03"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/dup-data-path-constants",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "CLI_DATA and REVIEW_DATA repeat the constants of test_guard_coverage.py, which this file already imports from."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_check_speed_back.py"
+                },
+                "region": {
+                  "startLine": 49
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "dup-data-path-constants",
+            "file": "plugin/cli/tests/test_check_speed_back.py",
+            "line": 49,
+            "ac": "CHECK-SPEED-BACK-AC02",
+            "summary": "CLI_DATA and REVIEW_DATA repeat the constants of test_guard_coverage.py, which this file already imports from.",
+            "evidence": "test_check_speed_back.py:49-50; test_guard_coverage.py:40-41.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T05:29:02Z",
+            "seen_commit": "86886818a0f3c21cf947f7035e3201449740d565",
+            "fixed_at": "2026-12-25T05:30:54Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ab3e1af7e62aac86f33f61fe0f62b32e3c27f92b",
+              "at": "2026-12-25T05:30:54Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1d60c71de127be2f98849ed949f13031b9c71e7a2c09c474e374bec3fbb9b450"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/test-fast-miscites-ac02",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The no-SPEC env test cites CHECK-SPEED-BACK-AC02, which covers only the coverage target; it checks the test helper for TEST-FAST-AC01."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_test_fast.py"
+                },
+                "region": {
+                  "startLine": 331
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "test-fast-miscites-ac02",
+            "file": "plugin/cli/tests/test_test_fast.py",
+            "line": 331,
+            "ac": "CHECK-SPEED-BACK-AC02",
+            "summary": "The no-SPEC env test cites CHECK-SPEED-BACK-AC02, which covers only the coverage target; it checks the test helper for TEST-FAST-AC01.",
+            "evidence": "test_test_fast.py:331 comment; AC02 text covers erase, one par_tests call, reports, floors.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T05:29:02Z",
+            "seen_commit": "86886818a0f3c21cf947f7035e3201449740d565",
+            "fixed_at": "2026-12-25T05:30:54Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ab3e1af7e62aac86f33f61fe0f62b32e3c27f92b",
+              "at": "2026-12-25T05:30:54Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e675d3ea9ae2cd93721151173804e87c33fc95c74874dc78451b95b54a4bbab2"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/test-workers-history-names-ac03",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The 'Changed by CHECK-SPEED-BACK' History line names TEST-WORKERS-AC03, so the amend-line parser lists that AC as amended although the line says no AC changed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/test-workers/spec.md"
+                },
+                "region": {
+                  "startLine": 105
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "test-workers-history-names-ac03",
+            "file": "specs/features/test-workers/spec.md",
+            "line": 105,
+            "ac": null,
+            "summary": "The 'Changed by CHECK-SPEED-BACK' History line names TEST-WORKERS-AC03, so the amend-line parser lists that AC as amended although the line says no AC changed.",
+            "evidence": "test-workers/spec.md:105; plugin/cli/src/specone/spec.py:464-467 collect every AC ID after the source; docs/spec-format.md:96.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T05:33:27Z",
+            "seen_commit": "41d4dea7657317687b8e2528f4597083bd5b5b53",
+            "fixed_at": "2026-12-25T05:35:03Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "faaf1baa66431fa96551bf8b3a4d32855c943e5d",
+              "at": "2026-12-25T05:35:03Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c02507ccdf9f32f8c7c961bdefe2b63e040f8a91a3a9d1ddf2f06b5819cc8854"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "CHECK-SPEED-BACK",
+        "last_review": {
+          "commit": "d46d62fabec405a89b3c43f8e0f1ffd4acd16cd8",
+          "spec_sha256": "6761937b21cc93f6376a126143ae30ccb12ae8f7306f75d30e68e69856bb17a9",
+          "ac_sha256": "57f6ea12e93ebc04d3c4ccc7d91f16c8de3a1382c53e3ddf7beb5edfa6a9eb0c",
+          "at": "2026-12-25T05:57:22Z",
+          "lenses": {
+            "spec-compliance": "d46d62fabec405a89b3c43f8e0f1ffd4acd16cd8",
+            "security": "d46d62fabec405a89b3c43f8e0f1ffd4acd16cd8"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

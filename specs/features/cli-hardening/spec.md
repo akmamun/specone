@@ -148,14 +148,15 @@ committed run output. This spec fixes them. Only the stored run output
   changed
 - **And** the exit code and the collection-error check use the raw output
 
-### CLI-HARDENING-AC09: CI runs the OS tests unless the event is a pull request
+### CLI-HARDENING-AC09: CI runs the OS tests fail closed
 
 - **Given** `.github/workflows/ci.yml`
 - **When** its `os-tests` job is read
-- **Then** every step after checkout has
-  `if: github.event_name != 'pull_request'`, and the job has no `needs`
-  and no job-level `if:`, so any event other than `pull_request` runs the
-  tests (fail closed, CI-SPEED-AC01)
+- **Then** every step after checkout has the same `if:`, true exactly
+  when the job runs on `matrix.os` (the Windows entries always; the macOS
+  entry on any event other than `pull_request` and `merge_group`), and the
+  job has no `needs` and no job-level `if:`, so any other event runs every
+  test (fail closed, CI-SPEED-AC01, CI-QUEUE-LINUX, CI-WINDOWS-PR)
 
 ### CLI-HARDENING-AC10: Tests copy the tracked files
 
@@ -222,3 +223,4 @@ committed run output. This spec fixes them. Only the stored run output
 - 2026-12-23: CLI-HARDENING-AC06 amended: WAIVE-ONE: findings accept removed
 - 2026-12-23: CLI-HARDENING-AC02, CLI-HARDENING-AC06 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-hardening.md.
+- 2026-12-25: Amended by CI-WINDOWS-PR: CLI-HARDENING-AC09 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.

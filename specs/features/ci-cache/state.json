@@ -1,26 +1,9 @@
 {
   "schema_version": 1,
   "id": "CI-CACHE",
-  "state": "done",
+  "state": "spec_review",
   "lane": "quick",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-19T08:21:16Z",
-    "hash": "535bae2fc3b7141e8442a4f23a7fe8a89e82f25b59d809b49a5827692c0b9164",
-    "ac_hashes": {
-      "CI-CACHE-AC01": "374ca937c9c8ad04e5025c59117abfd3b4c7f9f09a67c0d9d7da50cc09757f7c",
-      "CI-CACHE-AC02": "892c9b5e1c45db90566e536d67c1b83f78a3becd88fc9375472535581226e0b4"
-    },
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -214,12 +197,31 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-25T05:01:57Z",
+      "by": "specone",
+      "note": "CI-QUEUE-LINUX (owner-approved): ci.yml also runs on a push to main, for the real macOS tests.",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-25T05:01:57Z",
+      "by": "specone",
+      "note": "CI-QUEUE-LINUX (owner-approved): ci.yml also runs on a push to main, for the real macOS tests.",
+      "rework": false,
+      "forced": false,
+      "amend_source": "CI-QUEUE-LINUX"
     }
   ],
   "branch_base": "24394cbc489ca107c0b7964c1486809572afdd04",
   "previous_ac_hashes": {
     "CI-CACHE-AC01": "374ca937c9c8ad04e5025c59117abfd3b4c7f9f09a67c0d9d7da50cc09757f7c",
-    "CI-CACHE-AC02": "08d66786b0d0341b34e09b702997083426435663b1cf278bebdd8b69ceda05e6"
+    "CI-CACHE-AC02": "892c9b5e1c45db90566e536d67c1b83f78a3becd88fc9375472535581226e0b4"
   },
   "last_review": {
     "commit": "142bae61874e7213b935b57b791475aa0f795bc7",
