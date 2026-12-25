@@ -272,6 +272,37 @@ class StillRefusedTest(Project):
             ]
         )
 
+    def test_E2E_FIXES_AC01_never_closed_heredoc_stays_refused(self) -> None:
+        # E2E-FIXES-AC01 And (review nit at merge): a body no exact delimiter
+        # line closes runs to the end of the call, so it stays checked whole.
+        self.refused(
+            [
+                "cat <<'EOF'\ncat .env\n",
+                "git commit -F - <<'EOF'\nread .env",
+                "cat > notes.md <<EOF\nkeep credentials here",
+            ]
+        )
+
+    def test_E2E_FIXES_AC01_git_gh_flag_before_subcommand_stays_refused(self) -> None:
+        # E2E-FIXES-AC01 And (review minor at merge): a flag that takes a value
+        # (`--namespace commit`) hides the real subcommand, so only `-C <dir>`
+        # and git's no-value flags may come before it; any other flag, and any
+        # flag before a gh subcommand, keeps the body checked.
+        self.refused(
+            [
+                "git --namespace commit x <<'EOF'\ncat .env\nEOF",
+                "git --git-dir commit x <<'EOF'\ncat .env\nEOF",
+                "git --exec-path=. commit <<'EOF'\ncat .env\nEOF",
+                "gh -R pr x <<'EOF'\ncat .env\nEOF",
+            ]
+        )
+        self.allowed(
+            [
+                f"git --no-pager commit -F - <<'EOF'\n{PROSE}\nEOF",
+                f"git -C sub -P commit -F - <<'EOF'\n{PROSE}\nEOF",
+            ]
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

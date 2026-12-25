@@ -77,16 +77,22 @@ class RefusalNextTests(StateCase):
         out = self.refuse(root, "implementing")
         self.assertEqual(step_lines(out), [f"you run: /specone:approve {SPEC}"], out)
 
-    def test_E2E_FIXES_AC05_copied_skills_owner_command_is_printed(self) -> None:
-        # E2E-FIXES-AC05: with copied Claude Code skills owner_command is `! <cli_command>`
-        # (NEXT-SUGGEST-AC04), and the human-only step prints `you run: <owner_command>`.
+    def test_E2E_FIXES_AC05_copied_skills_refusal_prints_plain_cli_command(self) -> None:
+        # E2E-FIXES-AC05 (amended by NEXT-SUGGEST-AC04): with copied Claude Code skills
+        # owner_command is the prompt form `! <cli_command>`; a refusal is read in a
+        # terminal, so it prints the plain `you run: <cli_command>`, as `specone next`
+        # text does, never `! .specone/bin/specone approve`.
         root = self.project()
         (root / ".claude" / "skills" / "specone-spec").mkdir(parents=True)
+        (root / LAUNCHER).parent.mkdir(parents=True, exist_ok=True)
+        (root / LAUNCHER).write_text("#!/bin/sh\n")
         write_state(root, SPEC, state="spec_review")
         step = self.next_step(root)
         self.assertEqual(step["owner_command"], f"! {step['cli_command']}")
         out = self.refuse(root, "implementing")
-        self.assertEqual(step_lines(out), [f"you run: {step['owner_command']}"], out)
+        self.assertTrue(step["cli_command"].startswith(f"{LAUNCHER} approve"), step)
+        self.assertEqual(step_lines(out), [f"you run: {step['cli_command']}"], out)
+        self.assertNotIn("! ", out)
 
     def test_E2E_FIXES_AC05_human_step_without_owner_command_names_cli(self) -> None:
         # E2E-FIXES-AC05: a human-only step whose owner_command is null prints

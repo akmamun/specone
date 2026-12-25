@@ -9,6 +9,9 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "security/git-flag-hides-subcommand"
+            },
+            {
               "id": "security/heredoc-hash-object-stdin-paths"
             },
             {
@@ -21,10 +24,16 @@
               "id": "security/heredoc-quoted-tee-skips-write-check"
             },
             {
+              "id": "security/never-closed-heredoc-untested"
+            },
+            {
               "id": "spec-compliance/ac01-reader-limits-not-in-spec"
             },
             {
               "id": "spec-compliance/drift-green-once-ac01"
+            },
+            {
+              "id": "spec-compliance/refusal-prints-prompt-form"
             },
             {
               "id": "spec-compliance/terminal-line-skips-human-step"
@@ -313,7 +322,8 @@
         },
         {
           "ruleId": "task/driver-subsection-case",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_DRIVER_SECTION_RE matches the merge \"specone-state\" section case-insensitively; git subsection names are case-sensitive, so a differently cased driver counts as set while git does not see it."
           },
@@ -342,11 +352,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T08:22:26Z",
             "seen_commit": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T13:52:08Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.3",
+              "commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+              "at": "2026-12-25T13:52:08Z"
+            },
             "waiver": null,
             "task": "3.3",
             "baseline": {
@@ -356,7 +371,8 @@
         },
         {
           "ruleId": "task/gitattributes-comment-line",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A commented-out .gitattributes line with merge=specone-state counts as naming the driver, because comment lines are not skipped."
           },
@@ -385,11 +401,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T08:22:26Z",
             "seen_commit": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T13:52:08Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.3",
+              "commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+              "at": "2026-12-25T13:52:08Z"
+            },
             "waiver": null,
             "task": "3.3",
             "baseline": {
@@ -497,7 +518,8 @@
         },
         {
           "ruleId": "task/kept-line-singular-form",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The kept line writes `1 file` / `1 skill` when a count is 1; the AC gives only the plural form."
           },
@@ -526,11 +548,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T08:33:20Z",
             "seen_commit": "24f42646548bf5b609ceac47dac861f19ce1a9e4",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T13:52:08Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+              "at": "2026-12-25T13:52:08Z"
+            },
             "waiver": null,
             "task": "2.3",
             "baseline": {
@@ -687,7 +714,8 @@
         },
         {
           "ruleId": "spec-compliance/ac01-reader-limits-not-in-spec",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The guard limits which reader commands count (listed git/gh subcommands, path flags, any `$` on the command line, a quoted program name); AC01 does not describe these limits."
           },
@@ -716,11 +744,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T08:40:47Z",
             "seen_commit": "12fa18c8d97f946d54d90dd33b9e98173181143c",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T13:51:50Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+              "at": "2026-12-25T13:51:50Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4c4f68f5101930f68a6c870dc8bc2bfb215b934145fbe0ae086895b5102766f2"
@@ -729,7 +762,8 @@
         },
         {
           "ruleId": "spec-compliance/terminal-line-skips-human-step",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The `in a terminal:` line is left out for a human step; AC04 allows no such exception."
           },
@@ -758,11 +792,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T08:40:47Z",
             "seen_commit": "12fa18c8d97f946d54d90dd33b9e98173181143c",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T13:51:50Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+              "at": "2026-12-25T13:51:50Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "23e98fa210c8c1e445d863a759fcab48fdb69018f12b44ca471fbbe3aca18e64"
@@ -912,21 +951,150 @@
               "file_sha256": "cc3211a481ad5632e3c166be4df2d8a0b9164771b97337f3143551b56f887ba7"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/refusal-prints-prompt-form",
+          "level": "warning",
+          "message": {
+            "text": "With copied Claude Code skills owner_command is now the prompt form `! <cli_command>` (NEXT-SUGGEST-AC04), so a refused move prints `you run: ! .specone/bin/specone approve`, a line no terminal can run; `specone next` text prints the plain cli_command for the same step."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/state.py"
+                },
+                "region": {
+                  "startLine": 1437
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F19",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "refusal-prints-prompt-form",
+            "file": "plugin/cli/src/specone/state.py",
+            "line": 1437,
+            "ac": "E2E-FIXES-AC05",
+            "summary": "With copied Claude Code skills owner_command is now the prompt form `! <cli_command>` (NEXT-SUGGEST-AC04), so a refused move prints `you run: ! .specone/bin/specone approve`, a line no terminal can run; `specone next` text prints the plain cli_command for the same step.",
+            "evidence": "state.py:1437 prints `data.get('owner_command') or data['cli_command']`; context.py next_text prints `you run: <cli_command>`; test_e2e_fixes_refusal.py was changed at merge (f39420ad) to expect the `! ` form.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Use owner_command only when it starts with `/`, else cli_command; restore the test to expect the plain cli_command.",
+            "status": "open",
+            "first_seen": "2026-12-25T13:51:50Z",
+            "seen_commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "524d6c0aee62ad13e5dc7f7833321bd86c365b8a319ac105368a20e58e0d36c7"
+            }
+          }
+        },
+        {
+          "ruleId": "security/git-flag-hides-subcommand",
+          "level": "warning",
+          "message": {
+            "text": "_text_reader skips every git/gh flag before the subcommand except `-C <dir>`, so a flag that takes a separate value (`git --namespace commit x`, `git --git-dir commit x`, `gh -R pr x`) makes the guard read `commit`/`pr` as the subcommand while git runs `x` (possibly a `!` shell alias from the user's config); the heredoc body is then dropped from the check. `--exec-path=.` also changes which program runs."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 422
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F20",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "git-flag-hides-subcommand",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 422,
+            "ac": "E2E-FIXES-AC01",
+            "summary": "_text_reader skips every git/gh flag before the subcommand except `-C <dir>`, so a flag that takes a separate value (`git --namespace commit x`, `git --git-dir commit x`, `gh -R pr x`) makes the guard read `commit`/`pr` as the subcommand while git runs `x` (possibly a `!` shell alias from the user's config); the heredoc body is then dropped from the check. `--exec-path=.` also changes which program runs.",
+            "evidence": "guard.py:420-427: `elif not word.startswith(\"-\"): return word in TEXT_SUBCOMMANDS[first]` after skipping any `-` word; probe: _text_heredocs(\"git --namespace commit x <<'EOF'\\n<secret read>\\nEOF\") returns no checked words.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Before the subcommand allow only `-C <dir>` and git's no-value flags (`-p`, `-P`, `--paginate`, `--no-pager`, ...); any other flag, and any flag before a gh subcommand, keeps the body checked.",
+            "status": "open",
+            "first_seen": "2026-12-25T13:51:51Z",
+            "seen_commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e536588c224ebcc9469b7a7fe1aabd341d8298f102d978f27a91e1b64fc6f4aa"
+            }
+          }
+        },
+        {
+          "ruleId": "security/never-closed-heredoc-untested",
+          "level": "note",
+          "message": {
+            "text": "No test covers a heredoc that no delimiter line ever closes (the body runs to the end of the call); AC01 And lists `a body not closed by an exact delimiter line` as staying checked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_e2e_fixes_guard.py"
+                },
+                "region": {
+                  "startLine": 261
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F21",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "never-closed-heredoc-untested",
+            "file": "plugin/cli/tests/test_e2e_fixes_guard.py",
+            "line": 261,
+            "ac": "E2E-FIXES-AC01",
+            "summary": "No test covers a heredoc that no delimiter line ever closes (the body runs to the end of the call); AC01 And lists `a body not closed by an exact delimiter line` as staying checked.",
+            "evidence": "test_e2e_fixes_guard.py covers CRLF and `'EOF '` only (test_E2E_FIXES_AC01_inexact_delimiter_or_carriage_return_stays_refused); guard.py _heredoc_scan sets exact=False at end of input, untested.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Add a test with never-closed heredocs under cat, git commit and cat > file that stay refused.",
+            "status": "open",
+            "first_seen": "2026-12-25T13:51:51Z",
+            "seen_commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "86f687ef45a94bbd12fc643906fe1d9ef41944c25a3d97b7c969cd0c8124cbce"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "E2E-FIXES",
         "last_review": {
-          "commit": "12fa18c8d97f946d54d90dd33b9e98173181143c",
-          "spec_sha256": "5ffdda5e80caa4c3cececd89ab3910da9a8c6c1197e79e5274a2b3b02681ec3e",
-          "ac_sha256": "438948a2d6a96230789b6b98f75d32c98d2da3db97a16448a155c9d089df483c",
-          "at": "2026-12-25T10:21:25Z",
+          "commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+          "spec_sha256": "adea9c25fbce219f03c4cf59a46fd5bf1122f85527994b229be75816910d1e52",
+          "ac_sha256": "539c4abdb001999076b4afdb66621f28801ed4d7d05cf92de7b9dd00417d79c3",
+          "at": "2026-12-25T13:51:51Z",
           "lenses": {
-            "security": "12fa18c8d97f946d54d90dd33b9e98173181143c",
-            "spec-compliance": "12fa18c8d97f946d54d90dd33b9e98173181143c"
+            "security": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+            "spec-compliance": "63d99f2c5905efa6446bacce908e90bcbcd70a02"
           },
           "base_from": "last_review",
-          "dirty_lenses": [],
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "1.2": "02019781711cad02dcebb4d5b1477256729eae1b",
             "2.2": "eace5bd62648ab91345200c5af270872e1d7e8ef",
@@ -935,13 +1103,13 @@
             "4.3": "bc318342be5d76b555bf20bb081cf9b3c8e18a59",
             "3.2": "02019781711cad02dcebb4d5b1477256729eae1b",
             "4.2": "02019781711cad02dcebb4d5b1477256729eae1b",
-            "3.3": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
+            "3.3": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
             "3.4": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
             "6.2": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
             "6.5": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
             "5.2": "24f42646548bf5b609ceac47dac861f19ce1a9e4",
             "6.4": "a4f5a2aa779dface3c1fc8b7cf9a7deec70cd376",
-            "2.3": "24f42646548bf5b609ceac47dac861f19ce1a9e4",
+            "2.3": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
             "7.1": "866038fad71e57929813632cab8871d57245dc45"
           },
           "task_rounds": {
@@ -1011,6 +1179,10 @@
               {
                 "commit": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
                 "at": "2026-12-25T08:22:26Z"
+              },
+              {
+                "commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+                "at": "2026-12-25T13:52:07Z"
               }
             ],
             "3.4": [
@@ -1051,6 +1223,10 @@
               {
                 "commit": "24f42646548bf5b609ceac47dac861f19ce1a9e4",
                 "at": "2026-12-25T08:33:19Z"
+              },
+              {
+                "commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+                "at": "2026-12-25T13:52:08Z"
               }
             ],
             "7.1": [
