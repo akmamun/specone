@@ -52,13 +52,13 @@ None.
 
 ### 1. Failing tests (plugin/cli/tests/test_security_checks.py)
 
-- [ ] 1.1 Write failing tests for secret-named files (covers: SECURITY-CHECKS-AC01; reuse: AuditTestCase (plugin/cli/tests/test_audit.py:120))
-- [ ] 1.2 Write failing tests for the value scan and hidden values (covers: SECURITY-CHECKS-AC02; reuse: FakeOsv (plugin/cli/tests/osv_records.py:110))
-- [ ] 1.3 Write failing tests for the workflow rules (covers: SECURITY-CHECKS-AC03; new pattern: text rules for workflow YAML, no YAML library in stdlib)
-- [ ] 1.4 Write failing tests for unchecked ecosystems (covers: SECURITY-CHECKS-AC04; reuse: AuditTestCase (plugin/cli/tests/test_audit.py:120))
-- [ ] 1.5 Write failing tests for shape, sort, waivers, text, SARIF and the cap (covers: SECURITY-CHECKS-AC05; reuse: store (plugin/cli/tests/test_waiver_store.py:52))
-- [ ] 1.6 Write failing tests for MAL- advisories (covers: SECURITY-CHECKS-AC06; reuse: FakeOsv (plugin/cli/tests/osv_records.py:110))
-- [ ] 1.7 Write failing tests for docs, schema and skill text (covers: SECURITY-CHECKS-AC07; reuse: portable_skill_text (plugin/cli/tests/flow_support.py:270))
+- [x] 1.1 Write failing tests for secret-named files (covers: SECURITY-CHECKS-AC01; reuse: AuditTestCase (plugin/cli/tests/test_audit.py:120))
+- [x] 1.2 Write failing tests for the value scan and hidden values (covers: SECURITY-CHECKS-AC02; reuse: FakeOsv (plugin/cli/tests/osv_records.py:110))
+- [x] 1.3 Write failing tests for the workflow rules (covers: SECURITY-CHECKS-AC03; new pattern: text rules for workflow YAML, no YAML library in stdlib)
+- [x] 1.4 Write failing tests for unchecked ecosystems (covers: SECURITY-CHECKS-AC04; reuse: AuditTestCase (plugin/cli/tests/test_audit.py:120))
+- [x] 1.5 Write failing tests for shape, sort, waivers, text, SARIF and the cap (covers: SECURITY-CHECKS-AC05; reuse: store (plugin/cli/tests/test_waiver_store.py:52))
+- [x] 1.6 Write failing tests for MAL- advisories (covers: SECURITY-CHECKS-AC06; reuse: FakeOsv (plugin/cli/tests/osv_records.py:110))
+- [x] 1.7 Write failing tests for docs, schema and skill text (covers: SECURITY-CHECKS-AC07; reuse: portable_skill_text (plugin/cli/tests/flow_support.py:270))
 
 ### 2. Code
 

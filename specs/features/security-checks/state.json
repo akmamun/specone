@@ -29,7 +29,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-CHECKS",
+      "command_sha256": "1b8a38b1376cc931adbb90d1de9b2a835147c3d0467bf136728c1c9a1e54826e",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "964080e62c433a14ee84a0e8a3b0ee0c220a9ac4",
+      "dirty": true,
+      "duration_s": 9.378,
+      "started_at": "2026-12-25T14:58:48Z",
+      "output_tail": "description\": \"The value as written in go.mod, or in `.specone/config.toml` for `config`.\"\\n          },\\n          \"source\": {\\n            \"type\": \"string\",\\n            \"description\": \"The root-relative go.mod, or `.specone/config.toml` for `config`.\"\\n          },\\n          \"line\": {\\n            \"type\": [\\n              \"integer\",\\n              \"null\"\\n            ],\\n            \"minimum\": 1,\\n            \"description\": \"The go.mod line; null only for `config`.\"\\n          }\\n        },\\n        \"required\": [\\n          \"app\",\\n          \"version\",\\n          \"directive\",\\n          \"written\",\\n          \"source\",\\n          \"line\"\\n        ],\\n        \"additionalProperties\": false\\n      }\\n    }\\n  },\\n  \"required\": [\\n    \"schema\",\\n    \"ok\",\\n    \"checked\",\\n    \"advisories\",\\n    \"packages\",\\n    \"go_stdlib\",\\n    \"not_checkable\",\\n    \"warnings\",\\n    \"errors\",\\n    \"report\",\\n    \"next\"\\n  ],\\n  \"additionalProperties\": false\\n}\\n'\n\n======================================================================\nFAIL: test_SECURITY_CHECKS_AC05_sarif_results_and_input_waiver (tests.test_security_checks.ReportAC05.test_SECURITY_CHECKS_AC05_sarif_results_and_input_waiver)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_checks.py\", line 524, in test_SECURITY_CHECKS_AC05_sarif_results_and_input_waiver\n    self.assertEqual(code, 0, (out, err))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : ('{\\n  \"schema\": \"specone.audit/1\",\\n  \"ok\": false,\\n  \"checked\": 0,\\n  \"advisories\": [],\\n  \"packages\": [],\\n  \"go_stdlib\": [],\\n  \"not_checkable\": [],\\n  \"warnings\": [],\\n  \"errors\": [\\n    {\\n      \"index\": 0,\\n      \"field\": \"waiver.id\",\\n      \"message\": \"workflow/unpinned-uses:.github/workflows/ci.yml:5 is not an advisory found by this audit\"\\n    }\\n  ],\\n  \"report\": null,\\n  \"next\": null\\n}\\n', '')\n\n======================================================================\nFAIL: test_SECURITY_CHECKS_AC05_waive_by_check_id_and_text_lines (tests.test_security_checks.ReportAC05.test_SECURITY_CHECKS_AC05_waive_by_check_id_and_text_lines)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_checks.py\", line 485, in test_SECURITY_CHECKS_AC05_waive_by_check_id_and_text_lines\n    self.assertEqual(code, 0, (out, err))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : ('', \"specone: error: 'workflow/unpinned-uses:.github/workflows/ci.yml:5' is not an advisory ID (GHSA-, CVE-, PYSEC-, GO-, RUSTSEC-, MAL- or OSV-); a review finding of a spec is waived with `specone findings waive`\\n\")\n\n======================================================================\nFAIL: test_SECURITY_CHECKS_AC02_no_output_holds_the_value_or_a_part (tests.test_security_checks.SecretValuesAC02.test_SECURITY_CHECKS_AC02_no_output_holds_the_value_or_a_part)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_checks.py\", line 262, in test_SECURITY_CHECKS_AC02_no_output_holds_the_value_or_a_part\n    self.assertIn(\"secret-value/github-token\", outputs[0])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'secret-value/github-token' not found in '{\\n  \"schema\": \"specone.audit/1\",\\n  \"ok\": true,\\n  \"checked\": 0,\\n  \"advisories\": [],\\n  \"packages\": [],\\n  \"go_stdlib\": [],\\n  \"not_checkable\": [],\\n  \"warnings\": [\\n    {\\n      \"code\": \"no_apps\",\\n      \"app\": null,\\n      \"files\": [],\\n      \"message\": \"no Python, Node or Go app found\"\\n    }\\n  ],\\n  \"errors\": [],\\n  \"report\": null,\\n  \"next\": null\\n}\\n'\n\n----------------------------------------------------------------------\nRan 23 tests in 5.703s\n\nFAILED (failures=9, errors=14)\nFAILED: 1 of 1 modules failed (1 modules, 23 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
