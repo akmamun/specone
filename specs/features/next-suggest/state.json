@@ -1,9 +1,33 @@
 {
   "schema_version": 1,
   "id": "NEXT-SUGGEST",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-25T09:03:50Z",
+    "hash": "65ee2423a664345013f5b03d73d7ee48f93ac0b5644a7992675932f08cad6e38",
+    "ac_hashes": {
+      "NEXT-SUGGEST-AC01": "a138b2b18217fbffaa99030bb7ad84a527332208386ab48b0e32141a8eb873d9",
+      "NEXT-SUGGEST-AC02": "8afabf77c4b46900f106b1895686d20ba7132033bb5c26302683538110d3adb0",
+      "NEXT-SUGGEST-AC03": "59aeaad210fd06da5c4158335162c81b448e36608d2d608d8df3e6cf3d2daefb",
+      "NEXT-SUGGEST-AC04": "8b51548fe5c23dd6288427d06bc591fcd213e7af41bb1c803ae01b7cdc04dd71",
+      "NEXT-SUGGEST-AC05": "7a981997f418d0a9556b917a4cc84c924716d5e2c7eb7e63b60cef783792651b",
+      "NEXT-SUGGEST-AC06": "d31acd492ed4727a534d9faf05e3789c3e61a8b7e39fa13b38ebac3f0a052175",
+      "NEXT-SUGGEST-AC07": "799034f025a4caf001ed22dd81e70263002dee60e10af66737c1a7b23d970478",
+      "NEXT-SUGGEST-AC08": "88ef842f60d47db76ed38a6ef631cac0c6d84554dfa4541ba32e317a189e28ac"
+    },
+    "hash_version": 2,
+    "test_hash": "23ccd4ff7e8cdfdfefe83daf92a8721597fdf122f5ab966a38dfa26332e5f81b",
+    "test_field_hashes": {
+      "test": "9ca62dc812c7d84f819a93644ccbacb1f872d89311498f5460d4bf1163df52c0",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -264,6 +288,33 @@
       "by": "specone",
       "note": "Owner decision (2026-12-25): fix F2 and F3 in v0.33 inside NEXT-SUGGEST. F2: the mod/prompt fill offers only known command forms (a `/specone:<name>` skill command, `$specone-<name>`, or `! ` followed by a specone CLI command or the security `git add ... && git commit` command), never an arbitrary `! <shell>`. F3: the security skill's commit command must not stage untracked secret files: stage only tracked changes plus the files the fix round created, named explicitly (`git add -u && git add <new files> && git commit -m ...`), never `git add -A`. AC02 and AC05 changed.",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T09:03:50Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-25T09:04:13Z",
+      "by": "specone",
+      "note": "plan revised for AC02 and AC05",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-25T09:04:14Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
       "forced": false
     }
   ],
