@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import sys
 from collections.abc import Iterable, Mapping
 from pathlib import Path, PurePosixPath
 from typing import Any, TypeGuard, cast
@@ -859,10 +860,17 @@ def start_step(project: Project, spec: Spec, state: StateData) -> str | None:
     return "verify"
 
 
-def prove_step(spec: Spec, tool: str) -> dict[str, Any]:
+def _has_host(project: Project) -> bool:
+    """Tells whether the project has a Spec Kit or Superpowers folder (CLI-CONTEXT-AC07)."""
+    return (project.root / SPECIFY_DIR).is_dir() or (project.root / PLANS_DIR).is_dir()
+
+
+def prove_step(project: Project, spec: Spec, tool: str) -> dict[str, Any]:
     """The next step of a generated spec: its host tool owns it (CLI-CONTEXT-AC07).
 
     Args:
+        project: The project; without a host folder the command is the status
+            skill (E2E-FIXES-AC06).
         spec: The generated spec.
         tool: `spec-kit` or `superpowers`.
 
@@ -881,6 +889,8 @@ def prove_step(spec: Spec, tool: str) -> dict[str, Any]:
     else:
         name = "Spec Kit"
         command = "/speckit.specone.verify"
+    if not _has_host(project):
+        command = skill_ref(project, "status")
     return _step(
         spec_id,
         "prove",
@@ -904,7 +914,7 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
     spec_id = cast(str, spec.id)
     tool = generated_tool(spec.frontmatter.values if spec.frontmatter else None)
     if tool is not None:
-        return prove_step(spec, tool)
+        return prove_step(project, spec, tool)
     step = start_step(project, spec, state)
     current = state["state"]
     spec_command = f"{skill_ref(project, 'spec')} {spec_id}"
@@ -1139,32 +1149,31 @@ def _project_step(project: Project, specs: list[Spec]) -> dict[str, Any]:
         for step in steps:
             if step["action"] in group:
                 return step
-    host = (project.root / SPECIFY_DIR).is_dir() or (project.root / PLANS_DIR).is_dir()
-    if host:
-        tools = [
-            tool
-            for s in specs
-            if (tool := generated_tool(s.frontmatter.values if s.frontmatter else None))
-        ]
-        if not specs or _adoption_stale(project):
-            return _step(
-                None,
-                "adopt",
-                "Spec Kit or Superpowers files found that are not adopted yet; adopt them "
-                "so tests can prove their acceptance scenarios and plan tasks",
-                "specone adopt",
-            )
-        if tools:
-            spec_kit = tools[0] == "spec-kit"
-            command = "/speckit.specone.verify" if spec_kit else skill_ref(project, "status")
-            return _step(
-                None,
-                "prove",
-                "the adopted specs are current; their host tools own the flow, so prove "
-                "their ACs with tests",
-                command,
-                "specone validate --require-tests",
-            )
+    host = _has_host(project)
+    tools = [
+        tool
+        for s in specs
+        if (tool := generated_tool(s.frontmatter.values if s.frontmatter else None))
+    ]
+    if host and (not specs or _adoption_stale(project)):
+        return _step(
+            None,
+            "adopt",
+            "Spec Kit or Superpowers files found that are not adopted yet; adopt them "
+            "so tests can prove their acceptance scenarios and plan tasks",
+            "specone adopt",
+        )
+    if tools:  # E2E-FIXES-AC06: adopted specs without a host folder get prove too
+        spec_kit = host and tools[0] == "spec-kit"
+        command = "/speckit.specone.verify" if spec_kit else skill_ref(project, "status")
+        return _step(
+            None,
+            "prove",
+            "the adopted specs are current; their host tools own the flow, so prove "
+            "their ACs with tests",
+            command,
+            "specone validate --require-tests",
+        )
     unconfirmed = _unconfirmed_stacks(project)
     if unconfirmed:  # NEXT-ONE-STEP-AC01: one step, before any feature
         # STACK-DRIFT review F21, F22: a safe app name in the command, no raw control characters.
@@ -1815,6 +1824,16 @@ def _run_next(args: argparse.Namespace, project: Project) -> Result:
         data = next_for_project(project)
     if project.has_config and (project.root / LAUNCHER).is_file():
         data = with_launcher(data, cli_launcher(project))
+    if project.has_config and _merge_driver_missing(project.root):
+        # E2E-FIXES-AC04: the clone lacks the state.json merge driver that .gitattributes names.
+        message = (
+            "the state.json merge driver is not set in this clone; "
+            f"run `{cli_launcher(project)} init`"
+        )
+        data["warnings"] = [
+            *data.get("warnings", []),
+            {"code": "merge_driver_missing", "message": message},
+        ]
     from specone import update
 
     # UPDATE-NOTICE-AC03: one notice line directly above the next step; nothing else changes.
@@ -1826,6 +1845,10 @@ def _run_next(args: argparse.Namespace, project: Project) -> Result:
     if data["update"] is not None:
         lines = text.split("\n")
         text = "\n".join([*lines[:-1], data["update"]["text"], lines[-1]])
+    command, cli = data["command"], data["cli_command"]
+    skill = isinstance(command, str) and command.startswith(("/", "the skill "))
+    if skill and cli and command != cli and not human_step(data) and sys.stdout.isatty():
+        text += f"\n  in a terminal: {cli}"  # E2E-FIXES-AC04: a person can run it here
     if sid := data.get("spec_id"):
         from specone.claims import Claims
 
@@ -1833,6 +1856,63 @@ def _run_next(args: argparse.Namespace, project: Project) -> Result:
         if message := claims.describe(sid, data, claims.read(sid)):
             text += "\n" + message
     return Result(NEXT_SCHEMA, data, 0, text)
+
+
+# git section names ignore case, subsection names do not (review F6).
+_DRIVER_SECTION_RE = re.compile(r'^\s*\[\s*(?i:merge)\s+"specone-state"\s*\]')
+_SECTION_RE = re.compile(r"^\s*\[")
+_DRIVER_KEY_RE = re.compile(r"^\s*driver\s*=", re.IGNORECASE)
+
+
+def _merge_driver_missing(root: Path) -> bool:
+    """Tells whether `.gitattributes` names the specone-state driver but git does not set it.
+
+    Reads the local git config file itself (E2E-FIXES-AC04): importing init
+    or running git would slow every `specone next`.
+    """
+    try:
+        attrs = (root / ".gitattributes").read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return False
+    rules = [line for line in attrs.splitlines() if not line.lstrip().startswith("#")]
+    if not any("merge=specone-state" in line.split() for line in rules):  # review F7
+        return False
+    config = _git_config_file(root)
+    if config is None:
+        return False  # not a git work tree
+    try:
+        lines = config.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return True
+    inside = False
+    for line in lines:
+        if _SECTION_RE.match(line):
+            inside = bool(_DRIVER_SECTION_RE.match(line))
+        elif inside and _DRIVER_KEY_RE.match(line):
+            return False
+    return True
+
+
+def _git_config_file(root: Path) -> Path | None:
+    """The local git config of the work tree that holds `root`, or None outside git."""
+    for folder in (root, *root.parents):
+        dot = folder / ".git"
+        if dot.is_dir():
+            return dot / "config"
+        if dot.is_file():  # a linked worktree or submodule: `gitdir: <path>`
+            try:
+                first = dot.read_text(encoding="utf-8").strip()
+            except (OSError, UnicodeDecodeError):
+                return None
+            if not first.startswith("gitdir:"):
+                return None
+            gitdir = folder / first.removeprefix("gitdir:").strip()
+            try:
+                common = (gitdir / "commondir").read_text(encoding="utf-8").strip()
+            except (OSError, UnicodeDecodeError):
+                return gitdir / "config"
+            return gitdir / common / "config"
+    return None
 
 
 _BARE_SPECONE_RE = re.compile(r"(?<![\w./-])specone(?= [a-z])")

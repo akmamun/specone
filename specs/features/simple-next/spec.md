@@ -71,3 +71,4 @@ Taking the next step should be easy: read one line, run one command. Today `spec
 - 2026-12-23: SIMPLE-NEXT-AC02 amended: help shows no next step (WAIVE-ONE-AC06) (v0.32 consistency pass).
 - 2026-12-23: SIMPLE-NEXT-AC02 amended: v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-simple-next.md.
+- 2026-12-25: Amended by E2E-FIXES: SIMPLE-NEXT-AC01: one extra line, shown only in a terminal (owner decision 2026-12-25). AC text unchanged.

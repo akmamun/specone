@@ -666,7 +666,9 @@ class PlaceSkillsAC02Test(ToolsTestCase):
             self.assertIn("context.fileName", text)
             self.assertIn("chat.useAgentsMdFile", text)
             again = self.init_text(root, "--tools", "codex")
-            self.assertIn(f"unchanged {AGENTS_DIR}/specone-spec (codex)", again)
+            # E2E-FIXES-AC03: kept skills are counted in one line, not listed one by one.
+            self.assertNotIn(f"unchanged {AGENTS_DIR}/specone-spec (codex)", again)
+            self.assertRegex(again, r"(?m)^kept \d+ files? and \d+ skills? unchanged$")
             self.assertNotIn("context.fileName", again)
         with temp_dir() as tmp:
             root = write_files(tmp / "proj", {"app.py": ""})

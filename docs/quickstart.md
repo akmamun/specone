@@ -82,8 +82,8 @@ When a spec is finished, its STATE column says `done`. CLI output:
 ```text
 // CLI output, from docs/examples/quickstart-run.txt
 $ specone status
-ID     SPEC STATUS  STATE        LANE  TESTED  WAITING FOR
-GREET  draft        spec_review  full  1/1     approval
+ID     STATE        LANE  TESTED  WAITING FOR
+GREET  spec_review  full  1/1     approval
 ```
 
 A done spec leaves three files in `specs/features/<id>/`: `spec.md` (the

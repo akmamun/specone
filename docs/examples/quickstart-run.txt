@@ -62,6 +62,7 @@ GREET: 1/1 tested (specs/features/greet/spec.md)
 $ specone next
 review spec: the spec is a draft
   run: /specone:spec GREET
+  in a terminal: .specone/bin/specone state set GREET spec_review
 
 $ specone state set GREET spec_review
 GREET: draft -> spec_review
@@ -71,6 +72,6 @@ approve: the spec waits for review and approval
   you run: .specone/bin/specone approve
 
 $ specone status
-ID     SPEC STATUS  STATE        LANE  TESTED  WAITING FOR
-GREET  draft        spec_review  full  1/1     approval
+ID     STATE        LANE  TESTED  WAITING FOR
+GREET  spec_review  full  1/1     approval
 

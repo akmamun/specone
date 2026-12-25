@@ -318,8 +318,9 @@ def _bash_secret_words(command: str, rules: SecretRules, depth: int = 0) -> list
     braced word is matched as a pattern instead: the secret sample it can
     make is added as a word.
     """
-    text = _ansi_c(command)
-    words = shell_words(text)
+    plain, named = _text_heredocs(command)
+    text = _ansi_c(plain)
+    words = [*shell_words(text), *named]
     words += [word[1:] for word in words if word.startswith("$") and len(word) > 1]
     if '$"' in text:  # bash drops the `$` of `$"..."` inside a word too (final audit)
         words += shell_words(text.replace('$"', '"'))
@@ -328,7 +329,7 @@ def _bash_secret_words(command: str, rules: SecretRules, depth: int = 0) -> list
             words += _bash_secret_words(inner, rules, depth + 1)
     braced = [word for word in words if "{" in word and "}" in word]
     if len(command) > MAX_COMMAND:
-        braced = [w for w in _ansi_c(command).split() if "{" in w and "}" in w]
+        braced = [w for w in text.split() if "{" in w and "}" in w]
     if not braced:
         return words
     expanded = None
@@ -338,6 +339,155 @@ def _bash_secret_words(command: str, rules: SecretRules, depth: int = 0) -> list
         return list(dict.fromkeys([*words, *expanded]))
     hits = (_brace_hit(word, rules) for word in braced)
     return [*words, *(hit for hit in hits if hit)]
+
+
+# E2E-FIXES-AC01: programs that read a heredoc body as text, not as a command.
+TEXT_READERS = ("cat", "tee", "git", "gh", "specone")
+# The `git` and `gh` subcommands that read a body as text. Any other one could be
+# an alias, and a `!` alias hands the body to a shell (task review F1).
+# `hash-object` is left out: `--stdin-paths` reads each body line as a path (review F12).
+TEXT_SUBCOMMANDS = {
+    "git": ("commit", "tag", "notes", "interpret-trailers", "stripspace"),
+    "gh": ("pr", "issue", "release", "gist", "api"),
+}
+PIPE_PIECES = re.compile(r"\|\||&&|[;&|\n]")
+# A name written as a path: right after a `/`, a quote or a backtick (`secret_named`).
+PATH_NAME = re.compile(r"""[/'"`]([^\s/'"`()\[\],;]+)""")
+# Grouping, substitution or process substitution can feed a body to another program.
+NOT_PLAIN = re.compile(r"[(){}`]")
+# A redirect and its target as written: `>`, `>>`, `>|`, `2>`, `&>`.
+REDIRECT = re.compile(r">>?\|?\s*(\S*)")
+# The only write target a prose body may go to: a plain relative name, with no
+# glob, quote, `$` or `~`, and no part starting with `.` (`.git`, `.specone`,
+# any case), checked as written (task review F2).
+PLAIN_TARGET = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_./-]*")
+FD_TARGET = re.compile(r"&(?:\d+|-)")
+# Flags that make git read each stdin line as a path, not text (review F12).
+PATH_FLAGS = ("--stdin-paths", "--pathspec-from-file")
+
+
+def _plain_target(target: str) -> bool:
+    """Whether a write target is a plain relative name, stdout or `/dev/null`."""
+    if target in ("-", "/dev/null") or FD_TARGET.fullmatch(target):
+        return True
+    return bool(PLAIN_TARGET.fullmatch(target)) and "/." not in target
+
+
+def _path_flag(word: str) -> bool:
+    """Whether a word is a PATH_FLAGS entry or a long-option prefix of one (review F16)."""
+    name = word.split("=", 1)[0]
+    return name.startswith("--") and len(name) > 2 and any(f.startswith(name) for f in PATH_FLAGS)
+
+
+def _words(piece: str) -> list[str] | None:
+    """The words of a simple command as bash unquotes them, redirects removed.
+
+    None when the quotes do not close. Every check reads this one word form, so
+    a quoted or escaped `"tee"` cannot pass one check and fail another (review F18).
+    """
+    try:
+        return shlex.split(REDIRECT.sub(" ", piece))
+    except ValueError:
+        return None
+
+
+def _text_reader(piece: str) -> bool:
+    """Whether a simple command is a text reader (`cat`, `tee`, `git commit`, ...).
+
+    Only the bare word `specone` counts, not a path to a launcher the same
+    call could write (task review F3). Every write target must be plain.
+    A flag that reads paths from stdin (`--pathspec-from-file=-`) makes the
+    body a list of paths, not text (review F12), and so does any unique
+    prefix git accepts for it (`--pathspec-from=-`, review F16). Words are
+    read unquoted, as bash runs them (review F17). Any `$` (`$'..'`, `$VAR`)
+    or a quoted or escaped program name makes it not a reader: shlex does
+    not expand them as bash does (review F17, F18).
+    """
+    if not all(_plain_target(target) for target in REDIRECT.findall(piece)):
+        return False
+    words = _words(piece)
+    raw = REDIRECT.sub(" ", piece).split()
+    if not words or "$" in piece or raw[0] != words[0]:
+        return False
+    first = words[0]
+    if first == "tee":
+        return all(_plain_target(word) for word in words[1:] if not word.startswith(("-", "<")))
+    if first in ("cat", "specone"):
+        return True
+    if first not in TEXT_SUBCOMMANDS or "!" in piece:
+        return False
+    if any(_path_flag(word) for word in words):
+        return False
+    rest = iter(words[1:])
+    for word in rest:
+        if word == "-C":  # `git -C <dir> commit`
+            next(rest, None)
+        elif word.startswith(("-c", "--config")):  # `git -c alias.x='!sh' x`
+            return False
+        elif not word.startswith("-"):
+            return word in TEXT_SUBCOMMANDS[first]
+    return False
+
+
+def _writes_file(piece: str) -> bool:
+    """Whether a simple command writes to a file: not stdout, `/dev/null` or `&N`.
+
+    Reads the unquoted words, so `"tee" run.sh` counts as a write; words that
+    cannot be read count as a write (review F18).
+    """
+    targets = REDIRECT.findall(piece)
+    words = _words(piece)
+    if words is None:
+        return True
+    if words[:1] == ["tee"]:
+        targets += [word for word in words[1:] if not word.startswith(("-", "<"))]
+    return any(
+        not (target in ("-", "/dev/null") or FD_TARGET.fullmatch(target)) for target in targets
+    )
+
+
+def _text_heredocs(command: str) -> tuple[str, list[str]]:
+    """The command without its prose heredoc bodies, and the extra words to check.
+
+    The extra words are the paths a prose body names, or, for a checked body,
+    its words split on white space and quotes.
+
+    E2E-FIXES-AC01: a body read as text by `cat`, `tee`, `git`, `gh` or the
+    CLI is prose: a secret name in it counts only when written as a path. It
+    counts as prose only when every simple command in the call is such a
+    reader and every write target is a plain relative name; otherwise a body
+    written to a file could run later in the same call (task review F2). When
+    any piece writes a file, every piece must be `cat` or `tee`: `git`, `gh` or
+    the CLI could run that file (task review F4). A body counts as prose only
+    when the call has no CR, its delimiter is a plain word and an exact line
+    closed it (gap audit). Any other body, and the command line, stay whole.
+    """
+    if "<<" not in command or len(command) > MAX_COMMAND:
+        return command, []
+    text, _, docs = _heredoc_scan(command)
+    # Bash reads no quotes in a body: a checked body is also split on quotes
+    # (`os.system('cat <name>')`, task review F4).
+    checked = [w for _, _, a, b, _ in docs for w in re.split(r"[\s'\"]+", command[a:b]) if w]
+    if "\r" in command or not all(exact for *_, exact in docs):  # gap audit: bash ends a
+        return command, checked  # body only at an exact line; a trimmed compare is unsafe
+    if NOT_PLAIN.search(text):
+        return command, checked
+    pieces = [piece for piece in PIPE_PIECES.split(text.replace("\\\n", " ")) if piece.strip()]
+    if not all(_text_reader(piece) for piece in pieces):
+        return command, checked
+    if any(_writes_file(piece) for piece in pieces) and not all(
+        (_words(piece) or [""])[0] in ("cat", "tee") for piece in pieces
+    ):  # `git commit` or `specone testrun` could run the written file (task review F4, F18)
+        return command, checked
+    kept: list[str] = []
+    named: list[str] = []
+    copied = 0
+    for _, _, body_start, body_end, _ in docs:
+        named += PATH_NAME.findall(command[body_start:body_end])
+        kept.append(command[copied:body_start])
+        copied = body_end
+    kept.append(command[copied:])
+    return "".join(kept), named
 
 
 def _brace_regex(text: str) -> str:
@@ -935,11 +1085,25 @@ RAW_REDIRECT = re.compile(r">>?\s*['\"]?([^\s'\";&|<>()]+)")
 
 
 HEREDOC_WORD_END = " \t\n;&|<>()"
+PLAIN_DELIMITER = re.compile(r"[A-Za-z0-9_]+")
+
+
+def _heredocs(command: str) -> tuple[str, tuple[str, ...]]:
+    """The command with heredoc bodies taken out, and the bodies bash expands."""
+    text, bodies, _ = _heredoc_scan(command)
+    return text, bodies
 
 
 @functools.lru_cache(maxsize=32)
-def _heredocs(command: str) -> tuple[str, tuple[str, ...]]:
-    """The command with heredoc bodies taken out, and the bodies bash expands.
+def _heredoc_scan(
+    command: str,
+) -> tuple[str, tuple[str, ...], tuple[tuple[int, int, int, int, bool], ...]]:
+    """The command without heredoc bodies, the bodies bash expands, and each heredoc.
+
+    Each heredoc is (`<<` index, end of its line, body start, body end,
+    exact). `exact` is True when the delimiter is a plain word
+    (`[A-Za-z0-9_]+`) and a line equal to it closed the body, as bash
+    compares it; a trimmed line, a CR or the end of input is not exact.
 
     One scan that keeps bash's quoting (final audit, third round): a `<<`
     is a heredoc only in command text, not inside quotes, a comment or
@@ -949,9 +1113,11 @@ def _heredocs(command: str) -> tuple[str, tuple[str, ...]]:
     are returned to be checked.
     """
     if "<<" not in command:
-        return command, ()
+        return command, (), ()
     kept: list[str] = []
     bodies: list[str] = []
+    docs: list[tuple[int, int, int, int, bool]] = []
+    starts: list[int] = []  # the `<<` index of each pending heredoc
     stack = ["c"]  # c: command, b: backticks, q: '...', d: "...", A: $((...)), a: (...) in it
     pending: list[tuple[str, bool, bool]] = []  # delimiter, quoted, `<<-`
     index = copied = 0
@@ -960,21 +1126,29 @@ def _heredocs(command: str) -> tuple[str, tuple[str, ...]]:
         char, top = command[index], stack[-1]
         if char == "\n" and pending and top not in "qd":
             kept.append(command[copied : index + 1])
+            head_end = index
             index += 1
-            for end, quoted, tabs in pending:
+            for (end, quoted, tabs), start in zip(pending, starts, strict=True):
                 lines: list[str] = []
+                body_start = body_end = index
+                exact = False
                 while index < size:
                     stop = command.find("\n", index)
                     stop = size if stop < 0 else stop
                     line = command[index:stop]
                     if (line.lstrip("\t") if tabs else line).strip() == end:
+                        exact = PLAIN_DELIMITER.fullmatch(end) is not None and (
+                            (line.lstrip("\t") if tabs else line) == end
+                        )
+                        body_end = index
                         index = stop
                         break
                     lines.append(line)
-                    index = stop + 1
+                    index = body_end = min(stop + 1, size)
+                docs.append((start, head_end, body_start, body_end, exact))
                 if not quoted:
                     bodies.append("\n".join(lines))
-            pending = []
+            pending, starts = [], []
             copied = index
             continue
         step = 1
@@ -1023,9 +1197,10 @@ def _heredocs(command: str) -> tuple[str, tuple[str, ...]]:
             step = 3
         elif command.startswith("<<", index):
             step = _heredoc_word(command, index, pending) - index
+            starts += [index] * (len(pending) - len(starts))
         index += max(step, 1)
     kept.append(command[copied:])
-    return "".join(kept), tuple(bodies)
+    return "".join(kept), tuple(bodies), tuple(docs)
 
 
 def _heredoc_word(command: str, index: int, pending: list[tuple[str, bool, bool]]) -> int:

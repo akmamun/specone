@@ -1421,6 +1421,24 @@ def _check_no_behavior_change(args: argparse.Namespace, state: StateData) -> Non
         )
 
 
+def refusal_step(project: Project, spec_id: str, state: StateData) -> str | None:
+    """The step line a `not_allowed` refusal prints (E2E-FIXES-AC05).
+
+    It is the step `specone next <ID>` gives: `you run: <owner_command>` (or
+    `<cli_command>` when that is null) for a human-only step, else `next:
+    <cli_command>`, else `next: <command>`; None when there is no next move.
+    """
+    from specone import context  # context imports this module
+
+    data = context.next_for_spec(project, find_spec(project, spec_id), state)
+    if (project.root / LAUNCHER).is_file():
+        data = context.with_launcher(data, cli_launcher(project))
+    if context.human_step(data):
+        return f"you run: {data.get('owner_command') or data['cli_command']}"
+    command = data["cli_command"] or data["command"]
+    return f"next: {command}" if command else None
+
+
 def move_result(project: Project, spec_id: str, outcome: MoveResult) -> Result:
     """Builds the `specone.move/1` result of a move.
 
@@ -1461,12 +1479,11 @@ def move_result(project: Project, spec_id: str, outcome: MoveResult) -> Result:
     else:
         lines = [f"refused: {r.message}" for r in outcome.refusals]
         not_allowed = any(r.code == "not_allowed" for r in outcome.refusals)
-        if not_allowed and (outcome.allowed or outcome.frm == "cancelled"):
+        if not_allowed and outcome.frm == "cancelled":  # HUMAN-COMMANDS-AC03
             launcher = cli_launcher(project)
-            if outcome.allowed:
-                lines.append(f"next: {launcher} state set {spec_id} {outcome.allowed[0]}")
-            else:  # HUMAN-COMMANDS-AC03: no move leaves cancelled
-                lines.append(f"next: {launcher}{CANCELLED_CLI.removeprefix('specone')}")
+            lines.append(f"next: {launcher}{CANCELLED_CLI.removeprefix('specone')}")
+        elif not_allowed and (step := refusal_step(project, spec_id, outcome.state)):
+            lines.append(step)
         if not not_allowed and outcome.to not in outcome.allowed:
             moves = ", ".join(outcome.allowed) or "none"
             lines.append(f"allowed moves from {outcome.frm}: {moves}")

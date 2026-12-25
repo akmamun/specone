@@ -127,7 +127,8 @@ class StateRecordTests(Case):
         self.cli(["findings", "synced", SPEC])  # last_sync
         self.add("security", [])  # last_review
         self.cli(["knowledge", "record", SPEC, "--nothing-new", "--reason", "none"])
-        self.cli(["testrun", SPEC, "--phase", "red", "--cmd", "python3 -c pass"])
+        # E2E-FIXES-AC07: red runs only in implementing; verify runs in any state.
+        self.cli(["testrun", SPEC, "--phase", "verify", "--cmd", "python3 -c pass"])
         path = state_file(self.root, SPEC)
         state = read_state(self.root, SPEC)
         state.update(
@@ -249,7 +250,8 @@ class CommandMatrixTests(Case):
             ("handoff", ["handoff", SPEC, "--note", "where I stopped"], ""),
             ("metrics", ["metrics", "add", SPEC, "--question", "why?"], ""),
             ("knowledge", ["knowledge", "record", SPEC, "--nothing-new", "--reason", "r"], ""),
-            ("testrun", ["testrun", SPEC, "--phase", "red", "--cmd", "python3 -c pass"], ""),
+            # E2E-FIXES-AC07: verify runs in any state; red only in implementing.
+            ("testrun", ["testrun", SPEC, "--phase", "verify", "--cmd", "python3 -c pass"], ""),
             ("findings", ["findings", "list", SPEC], ""),
             ("findings-scope", ["findings", "scope", SPEC], ""),
             ("findings-sync", ["findings", "synced", SPEC], ""),
@@ -277,10 +279,11 @@ class CommandMatrixTests(Case):
 
     def test_JSON_CONTRACT_AC03_next_warnings_are_typed_as_in_status(self) -> None:
         # INPUT-ROBUST-AC02: `next` carries the same warning items as `status`,
-        # plus the build claim's `build_elsewhere` (SPEC-CLAIM-AC02).
+        # plus the build claim's `build_elsewhere` (SPEC-CLAIM-AC02) and the
+        # next-only `merge_driver_missing` (E2E-FIXES-AC04).
         status, nxt = load_schema("status-1"), load_schema("next-1")
         items = json.loads(json.dumps(status["properties"]["warnings"]["items"]))
-        items["properties"]["code"]["enum"].append("build_elsewhere")
+        items["properties"]["code"]["enum"].extend(["build_elsewhere", "merge_driver_missing"])
         self.assertEqual(nxt["properties"]["warnings"]["items"], items)
         copy = self.root / spec_rel("COPY")
         copy.parent.mkdir(parents=True)

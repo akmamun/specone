@@ -25,11 +25,12 @@ import sys
 import threading
 import time
 from dataclasses import dataclass, field, replace
-from datetime import UTC, datetime
+from datetime import date
 from pathlib import Path
 from typing import IO, Any, cast
 
 from specone import secrets
+from specone.adopt import _check_app, configured_apps
 from specone.approve import ac_hash, ac_hashes, hash_version, test_field_hashes
 from specone.branch import branch_start, scope_re, spec_branches
 from specone.checkout import Checkout, clean_checkout
@@ -95,7 +96,7 @@ last_reviewed: {{DATE}}
 
 <!-- Who needs this, what changes for them, and why it matters. One paragraph
      that a developer new to the project understands. Plain words, short
-     sentences (D0024). -->
+     sentences. -->
 
 ## Users and scenarios
 
@@ -112,7 +113,7 @@ last_reviewed: {{DATE}}
 ## Acceptance criteria
 
 <!-- One "###" heading per AC: "### {{ID}}-AC01: <short title>", then
-     Given, When and Then lines. AC IDs are never reused or renumbered once approved (D0010).
+     Given, When and Then lines. AC IDs are never reused or renumbered once approved.
      Every AC must be testable and is covered by at least one test that
      mentions its ID. -->
 
@@ -1627,7 +1628,8 @@ def run_new(args: argparse.Namespace, project: Project) -> Result:
     Raises:
         UsageError: For an empty or multi-line title, or a multi-line owner
             or app, or one holding any `str.splitlines` break (CLI-HARDENING-AC05).
-        SpeconeError: For an ID that breaks D0010 or already exists.
+        SpeconeError: For an ID that breaks D0010 or already exists, or an
+            `--app` that `[[apps]]` does not list (E2E-FIXES-AC07).
     """
     spec_id: str = args.id
     title: str = args.title.strip()
@@ -1651,16 +1653,16 @@ def run_new(args: argparse.Namespace, project: Project) -> Result:
         )
     if state_path(project, spec_id).exists():
         raise SpeconeError(f"a state file for {spec_id} already exists")
+    named = configured_apps(project)
+    _check_app(args.app, named)  # E2E-FIXES-AC07, as `specone adopt --app`
     owner = args.owner or _user(project.root)
     app = args.app
-    apps = project.config.get("apps")
-    named = [a.get("name") for a in apps if isinstance(a, dict)] if isinstance(apps, list) else []
     note = ""
     if app is None:
-        app = named[0] if len(named) == 1 and isinstance(named[0], str) else ""
+        app = named[0] if len(named) == 1 else ""
         if len(named) > 1:
             note = (
-                f"\nnote: this project has several apps ({', '.join(map(str, named))}); "
+                f"\nnote: this project has several apps ({', '.join(named)}); "
                 "set `app:` in the spec (or pass --app), else no app knowledge is loaded"
             )
     # An AC ID uses the spec ID without its `.<n>` suffix (D0010, recheck round 3).
@@ -1670,7 +1672,7 @@ def run_new(args: argparse.Namespace, project: Project) -> Result:
         ("TITLE", title),
         ("OWNER", owner),
         ("APP", app),
-        ("DATE", datetime.now(UTC).strftime("%Y-%m-%d")),
+        ("DATE", date.today().isoformat()),  # local date, as `specone amend`
     ):
         text = text.replace("{{" + key + "}}", value)
     path = folder / "spec.md"
@@ -2623,6 +2625,7 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
 
     Raises:
         UsageError: When there is no test command, or `--cmd` is blank.
+        SpeconeError: For a red or green run outside implementing (E2E-FIXES-AC07).
     """
     spec = find_spec(project, args.id)
     spec_id = cast(str, spec.id)
@@ -2633,6 +2636,11 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
         raise UsageError(
             "--cmd is empty: give a test command, or leave out --cmd to use the spec's or "
             "app's test command"
+        )
+    current = load_state(project, spec_id)["state"]
+    if args.phase in ("red", "green") and current != "implementing":  # E2E-FIXES-AC07
+        raise SpeconeError(
+            f"red and green runs count only in implementing; the spec is in {current}"
         )
     command = args.cmd or spec_test(spec) or (app.get("test") if app else None)
     scope: str | None = None
@@ -2667,7 +2675,7 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     cwd = project.root / app_path if isinstance(app_path, str) and app_path else project.root
     if not cwd.is_dir() or not cwd.resolve().is_relative_to(project.root):
         raise SpeconeError(f"app path {app_path!r} is not a folder inside the project")
-    green_reuse = green_skip and load_state(project, spec_id)["state"] == "implementing"
+    green_reuse = green_skip
     reuse_note = _reuse_check(args, project, spec, app, command, cwd, green_reuse)
     if isinstance(reuse_note, Result):
         return reuse_note
@@ -2718,7 +2726,7 @@ def _reuse_check(
     """
     spec_id = cast(str, spec.id)
     if green_reuse:
-        # GREEN-ONCE-AC01, AC02: reuse only while implementing; spoiled runs are no proof.
+        # GREEN-ONCE-AC01, AC02: green runs only in implementing; spoiled runs are no proof.
         counted, _notes = drop_spoiled(project, load_state(project, spec_id))
         return _shared_proof(project, spec, command, relative(cwd, project.root), counted, "green")
     if not args.skip_proven or args.phase != "verify":

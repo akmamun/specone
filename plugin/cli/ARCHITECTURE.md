@@ -120,10 +120,11 @@ Imports inside a function that point up the table:
 - `findings.py` → `context.py`
 - `map.py` → `metrics.py`
 - `owner.py` → `cli.py`, `owner.py` → `context.py`
+- `project.py` → `tools.py`
 - `shared_proof.py` → `workflow.py`
 - `stack/` → `init.py`
-- `state.py` → `claims.py`, `state.py` → `findings.py`, `state.py` → `metrics.py`,
-  `state.py` → `shared_proof.py`, `state.py` → `state_merge.py`,
+- `state.py` → `claims.py`, `state.py` → `context.py`, `state.py` → `findings.py`,
+  `state.py` → `metrics.py`, `state.py` → `shared_proof.py`, `state.py` → `state_merge.py`,
   `state.py` → `validate.py`, `state.py` → `workflow.py`
 - `update.py` → `init.py`
 - `validate.py` → `stack/`

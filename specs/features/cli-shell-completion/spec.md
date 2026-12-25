@@ -99,3 +99,4 @@ changing the developer's shell configuration.
 
 - 2026-12-16: Created.
 - 2026-12-17: Done (full lane); change note changes/2026-12-17-cli-shell-completion.md.
+- 2026-12-25: Amended by E2E-FIXES: CLI-SHELL-COMPLETION-AC01: the text guidance shows only on the run that places the tool's skills; the JSON is unchanged (owner decision 2026-12-25). AC text unchanged.

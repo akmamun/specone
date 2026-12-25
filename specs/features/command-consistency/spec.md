@@ -95,3 +95,4 @@ An audit (2026-12-22) found commands shown to users in several forms for the sam
 - 2026-12-23: COMMAND-CONSISTENCY-AC04 amended: the help skill's command groups are now in step 3 (WAIVE-ONE renumbered it) (v0.32 consistency pass).
 - 2026-12-23: COMMAND-CONSISTENCY-AC04 amended: v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-command-consistency.md.
+- 2026-12-25: Amended by E2E-FIXES: COMMAND-CONSISTENCY-AC03: adopt's next line uses the launcher (owner decision 2026-12-25). AC text unchanged.
