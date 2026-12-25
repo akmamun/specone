@@ -364,7 +364,7 @@ scenarios answer final offers on purpose.
 
 Fix: each approval rule matches only a line that also holds `?` or
 `Recommended:`, by a line-anchored lookahead:
-`(?im)^(?=[^\n]*(\?|recommended))[^\n]*(approve|write)[^\n]*(knowledge|file)`
+`(?im)^(?=[^\n]*(\?|recommended:))[^\n]*(approve|write)[^\n]*(knowledge|file)`
 (keep the scenario's own keyword lists). Other rules (stack confirm,
 test command, app name, goals) are unchanged. Scenarios 01 to 11 with an
 approval rule change; 12 has none.
@@ -380,7 +380,7 @@ rule: the approval answer goes to the approval question only, the final
 message has no `answered_by`, and the scenario's `questions` check, when
 it has one, passes. Red before the rule change, green after.
 
-- [ ] 6.1 SKILL-INIT-AC06: narrow the approval rules of every `evals/init/` scenario to a line that asks (reuse: the runner's `?`/`recommended` question test (evals/agent/runner.py)); prove with `test_SKILL_INIT_AC06_final_status_not_answered` (covers: SKILL-INIT-AC06)
+- [x] 6.1 SKILL-INIT-AC06: narrow the approval rules of every `evals/init/` scenario to a line that asks (reuse: the runner's `?`/`recommended` question test (evals/agent/runner.py)); prove with `test_SKILL_INIT_AC06_final_status_not_answered` (covers: SKILL-INIT-AC06)
 
 ## Open questions for the owner
 
