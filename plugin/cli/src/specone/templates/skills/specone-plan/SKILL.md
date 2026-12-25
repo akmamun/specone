@@ -75,8 +75,6 @@ Record each question you ask the user about a spec just before the message
 that asks it: `specone metrics add <ID> --question - --json`, with the
 question on stdin as above (CLI-METRICS-AC01).
 
-For example, the CLI plan guard checks that every AC ID is under Tasks.
-
 ## Evidence and outcomes
 
 Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.

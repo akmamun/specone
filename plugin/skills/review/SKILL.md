@@ -159,13 +159,13 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      Give it the diff file and, per finding, only `file`, `line` and
      `summary`, plus `same_as` when set. It returns the findings it
      reproduced, complete, with `"verified": false`. Fixed claims
-     (`"fixed": true`) skip the second pass and are recorded as returned. Inline: do the second pass yourself after
-     re-reading only the code each finding points at. Tell the user how
+     (`"fixed": true`) skip the second pass and are recorded as returned. Inline: do the second pass yourself, reading
+     only the code each finding points at. Tell the user how
      many blocker and major findings were dropped.
    - Pipe the reproduced list as JSON on stdin, with a quoted heredoc, to
      `specone findings add <ID> --lens <lens> --json`.
-     A lens with no findings is still recorded with `[]` (it marks the
-     lens's old open findings fixed and stores the last review).
+     A lens with no findings is still recorded with `[]` (it closes the
+     lens's old open findings whose file changed and stores the last review).
    - Rejected (exit 1 with `errors[]`): follow **Rejected** in
      [findings.md](findings.md).
 4. **Decide.** With open findings, follow **Decide** in
