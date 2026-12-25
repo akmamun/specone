@@ -37,7 +37,11 @@ FORK-SECURITY, FORK-PUBLISH; R4 EVAL-SUITE (`docs/review/ROADMAP.md`).
 
 ## Module map
 
-Imports only point down this table. No module imports one above it.
+Every top-level import (one in a module's body, run when the module loads)
+points down this table: a module imports only modules below it. An import
+inside a function may point up; each one is listed under the table (none
+today). The test `plugin/cli/tests/test_arch_docs.py` checks both
+(ARCH-DOCS-AC01).
 
 | Module | Role | Spec | Release |
 |---|---|---|---|
@@ -64,13 +68,13 @@ Imports only point down this table. No module imports one above it.
 | `mapping.py` | `ReviewMap`: touched specs and ACs, test link changes, spec changes, not covered files | REVIEW-MAP | R1 |
 | `specdoc.py` | Read `spec.md` as text: front matter `code:`/`tests:`, AC sections, AC hash | REVIEW-MAP, FINDINGS-STORE-AC02 | R1 |
 | `globs.py` | Front matter glob and skip-glob matching (`**` aware) | REVIEW-MAP-AC01, AC04 | R1 |
-| `workspace.py` | Write base and head trees as plain files from git objects | REVIEW-MAP, FORK-PUBLISH | R1 |
-| `gitcmd.py` | `git` subprocess wrapper: fetch, merge-base, diff, ls-tree, cat-file, is-ancestor | REVIEW-MAP, REVIEW-INCREMENTAL | R1 |
-| `specone_cli.py` | `SpeconeCli`: run `specone ... --json` as a subprocess, check `schema` | REVIEW-MAP | R1 |
 | `diff.py` | Unified diff parser: files, hunks, changed lines | REVIEW-MAP | R1 |
 | `github_fake.py` | `FakeGitHub`: in-memory GitHub that records writes (tests and EVAL-SUITE-AC07) | tests, EVAL-SUITE | R1 |
 | `github.py` | `GitHubClient` protocol and `HttpGitHub` (REST + GraphQL, rate-limit and server-error retries) | many | R1, grows |
 | `inputs.py` | `Inputs`: parse and check every action input, defaults | ACTION-IO-AC02, AC03 | R1 |
+| `workspace.py` | Write base and head trees as plain files from git objects | REVIEW-MAP, FORK-PUBLISH | R1 |
+| `gitcmd.py` | `git` subprocess wrapper: fetch, merge-base, diff, ls-tree, cat-file, is-ancestor | REVIEW-MAP, REVIEW-INCREMENTAL | R1 |
+| `specone_cli.py` | `SpeconeCli`: run `specone ... --json` as a subprocess, check `schema` | REVIEW-MAP | R1 |
 | `event.py` | `Event`: event name, pull request, fork or not, `workflow_run` data | ACTION-IO, FORK-SECURITY-AC04 | R1 |
 | `outputs.py` | Write `GITHUB_OUTPUT` and `GITHUB_STEP_SUMMARY` | ACTION-IO-AC04 | R1 |
 | `findings.py` | `Finding`, `Severity`, `Lens` types shared by all modules | REVIEW-CHECKS-AC06 | R1 |
@@ -664,6 +668,25 @@ def check_trace(artifact: ReceivedArtifact, tested_at_head: Mapping[str, tuple[s
   their type and never read again.
 
 ## Flow (`run.py`)
+
+The numbered steps below in one picture (drawn by hand, not tested; the
+steps are the reference):
+
+```mermaid
+flowchart TD
+  start[1. cli.main: event check, inputs, event] --> fetch[2. fetch base and head, diff, materialize]
+  fetch --> specs{3. any spec at head?}
+  specs -- no --> bare[job summary, outputs, exit 0]
+  specs -- yes --> map[4. build_map, deterministic checks]
+  map --> mode{mode}
+  mode -- analyze --> artifact[5. cap, read store, summary, write artifact]
+  artifact --> gate
+  mode -- both or publish --> store[6. load the store]
+  store --> llm[7. incremental: reuse, or LLM passes under budget, noise]
+  llm --> publish[8. unique findings, publish review and SARIF, save store, job summary]
+  publish --> gate[9. gate exit code]
+  pubsrc[mode publish: artifact checks replace steps 2 to 4] -.-> map
+```
 
 1. `cli.main`: `refuse_unsafe_event` first, then `parse_inputs`,
    `load_event`. `mode: analyze`: `fork.artifact_dir` before any fetch.

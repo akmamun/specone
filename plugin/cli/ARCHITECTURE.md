@@ -15,22 +15,63 @@ module map below names the spec of each module. Standard library only
 
 ## Module map
 
-Imports only point down this table. No module imports a module above it.
-In short:
+Every top-level import (one in a module's body, run when the module loads)
+points down this table: a module imports only modules below it. An import
+inside a function may point up; each one is listed under the table. The
+test `tests/test_arch_docs.py` checks both (ARCH-DOCS-AC01).
+
+The module layers: `cli.py` discovers the command modules (each has a
+top-level `register`), and they use the shared modules. An edge `A --> B`
+is an import of `B` in `A`.
 
 ```mermaid
 flowchart TD
-  cli[cli.py: parse and dispatch] --> cmds
-  subgraph cmds[command modules]
-    c1[init, context, status, branch, pr]
-    c2[workflow, approve, findings, knowledge, metrics]
-    c3[validate, trace, map, adopt, audit, stack, tools]
+  cli[cli.py: parse and dispatch] --> commands
+  subgraph commands[command modules]
+    adopt
+    amend
+    approve
+    audit
+    branch
+    context
+    findings
+    guard
+    init
+    knowledge
+    map
+    metrics
+    owner
+    pr
+    stack[stack/]
+    state
+    status
+    superpowers
+    trace
+    validate
+    workflow
   end
-  cmds --> core
-  subgraph core[shared core]
-    k1[state] --> k2[spec, frontmatter]
-    k2 --> k3[project, secrets, command]
+  commands --> shared
+  subgraph shared[shared modules]
+    approval
+    checkout
+    claims
+    command
+    frontmatter
+    modules
+    project
+    secrets
+    shared_proof
+    spec
+    state_merge
+    tools
+    update
+    upgrade
   end
+  state --> spec
+  spec --> frontmatter
+  spec --> project
+  project --> secrets
+  project --> command
 ```
 
 | Module | Role | Spec |
@@ -38,47 +79,65 @@ flowchart TD
 | `cli.py` | Parser, command discovery, dispatch, output, exit codes | CLI-CORE |
 | `guard.py` | `specone guard`: the plugin's PreToolUse hook; refuses a tool call that names a secret file, runs a human-only command (`approve`, also with `--pr`, `findings waive`, the removed `findings accept`, `owner`, `--force`, or `gh pr review --approve`/`-a`, and a `gh api` review write without an inline `COMMENT` or `REQUEST_CHANGES` event; one linear pass) or writes a spec's `state.json` or `review.sarif` (`deny` decision), lets everything else through, always exit 0. `cli.main` runs it before any project loading | SECRET-GUARD, HUMAN-ONLY, APPROVE-PR |
 | `init.py` | `specone init`: config, knowledge files, module files (`apps` mode), AGENTS.md, launcher | CLI-INIT |
-| `upgrade.py` | `migrate`: renames the names from before 0.6 (`po_review`, `po_finding`) in spec `state.json` and `metrics.json` files; used by `init` (writes) and `next` (detects) | CLI-INIT |
-| `context.py` | `specone context` (module files by glob overlap in `apps` mode), `specone next`, `specone handoff` | CLI-CONTEXT |
 | `status.py` | `specone status` (rows: waiting for the user first, then by ID; PLUGIN-BASE-AC04) | CLI-WORKFLOW |
-| `metrics.py` | `specone metrics add|record|summary`; `summary` gives medians per lane across `done` specs and writes nothing | CLI-METRICS, METRICS-BASELINE |
-| `workflow.py` | `specone new|lane|testrun`; plan, red-green and done guards | CLI-WORKFLOW |
-| `shared_proof.py` | Reads every spec's runs: reuses another spec's clean passing run at HEAD (`proven_by`), refuses on any failed run or unreadable state file | VERIFY-ONCE |
-| `checkout.py` | No command: a temporary `git worktree` checkout of HEAD for one test run, with the ignored `node_modules`, `.venv` and `venv` folders linked in, removed after the run; `testrun` uses it for verify when `clean_run` is set | CLEAN-RUN |
-| `branch.py` | `specone branch <ID>`: the spec's build branch, `feat/<id-lower>` or `fix/<id-lower>` (after a `fix:` note), reusing an existing branch of that kind, else an older `specone/<id-lower>` branch; switches with `git switch` (`-c` new, `-C` when already merged) and lists the uncommitted paths it carried; `spec_branches()` is used by `findings scope` and `map --fill` | CLI-WORKFLOW |
-| `approve.py` | `specone approve [--pr N]`, AC hashes, `use_approve`/`approval_stale` guards, late-state check | CLI-APPROVE, APPROVE-PR |
 | `amend.py` | `specone amend <ID> --note -` (internal; the spec and fix skills run it after an approved AC edit): needs a changed or added AC (`approve.changed_acs`), adds the History line, moves the spec to `spec_review` (`done` through `draft`) with `apply_move` and prints the approve command from `specone next`; never approves | SPEC-AMEND |
-| `owner.py` | `specone owner approve|waive`: the owner's words from stdin (the `/specone:approve` and `/specone:waive` skills; waive takes a reason type `false-positive|accepted-risk|wont-fix`; `owner accept` only answers with the removal message, WAIVE-ONE), split on whitespace, checked, then run through `approve`'s and `findings`' own parsers and run functions; on success the text adds `specone next`; `--exit-zero` (applied after any launcher hand-over, never passed to it) turns a refusal into exit 0 with `refused (exit <N>)`, the next step and `exit_code` | OWNER-COMMANDS, FLOW-TRIM |
+| `context.py` | `specone context` (module files by glob overlap in `apps` mode), `specone next`, `specone handoff` | CLI-CONTEXT |
+| `upgrade.py` | `migrate`: renames the names from before 0.6 (`po_review`, `po_finding`) in spec `state.json` and `metrics.json` files; used by `init` (writes) and `next` (detects) | CLI-INIT |
+| `owner.py` | `specone owner approve|waive`: the owner's words from stdin (the `/specone:approve` and `/specone:waive` skills; waive takes a reason type `false-positive|accepted-risk|wont-fix`; the removed `accept` action only answers with the removal message, WAIVE-ONE), split on whitespace, checked, then run through `approve`'s and `findings`' own parsers and run functions; on success the text adds `specone next`; `--exit-zero` (applied after any launcher hand-over, never passed to it) turns a refusal into exit 0 with `refused (exit <N>)`, the next step and `exit_code` | OWNER-COMMANDS, FLOW-TRIM |
 | `pr.py` | `specone pr <ID>`: for a `done` spec on its own branch (`branch.run` dry run names it; never the main branch), `git push -u origin <branch>`, then the open PR of the branch or `gh pr create` with pr.md's first line as title and the rest in a temporary body file; argument lists only, no `--force`; on any failure the error as it is and the commands to run by hand | FLOW-SHIP |
 | `update.py` | `check`: for `specone next` only, the latest release from GitHub (`https://api.github.com/repos/visieai/specone/releases/latest`, `User-Agent: specone/<version>`, no project data) at most once a day (cached in the user cache folder, 2-second timeout, silent on failure, off with `SPECONE_NO_UPDATE_CHECK`, `CI` or `[updates] check = false`) and the notice line with the update command for the install type | UPDATE-NOTICE |
 | `approval.py` | No command: the checks behind `specone approve <id> --pr <n>`. Reads the spec pull request through `gh` as untrusted data, checks that it changes a file in the spec's folder, the reviewer's write access, that the reviewer is not the author, the head commit and the AC hash, and returns the approver; each refusal is a `PrRefusedError` that `approve` reports in `refusals` | SPEC-PR-SYNC, APPROVE-PR |
-| `audit.py` | `specone audit`: OSV dependency check (`collect`, `lookup`, `advisory`, CVSS 3.x score, version key) and the `--sarif` security report through `findings` (no copy of its checks or mapping). One of the three network uses (the others are `specone approve --pr`, which calls GitHub through `gh` in `approval.py`, and the release check of `specone next` in `update.py`): `_http_fetch`, only `https://api.osv.dev/v1/...`, stdlib `urllib`, 30 s timeout, 16 MB body limit, `User-Agent: specone/<version>`, nothing sent but package names and versions; tests pass a fake transport | CLI-AUDIT |
+| `audit.py` | `specone audit`: OSV dependency check; `specone audit waive` stores one advisory waiver for 30 days (human-only). The check (`collect`, `lookup`, `advisory`, CVSS 3.x score, version key) and the `--sarif` security report through `findings` (no copy of its checks or mapping). One of the three network uses (the others are `specone approve --pr`, which calls GitHub through `gh` in `approval.py`, and the release check of `specone next` in `update.py`): `_http_fetch`, only `https://api.osv.dev/v1/...`, stdlib `urllib`, 30 s timeout, 16 MB body limit, `User-Agent: specone/<version>`, nothing sent but package names and versions; tests pass a fake transport | CLI-AUDIT |
+| `metrics.py` | `specone metrics add|record|summary`; `summary` gives medians per lane across `done` specs and writes nothing | CLI-METRICS, METRICS-BASELINE |
 | `findings.py` | `specone findings add|waive|list|scope|synced` (waive takes `--type false-positive|accepted-risk|wont-fix`; the hidden `accept` only answers with the removal message, WAIVE-ONE), `review.sarif` (with the `last_review` run property), `open_blockers` guard; `scope` picks the review base, lists changed and secret files and writes `.specone/state/<ID>.review.diff` without secret files (imports `context.changed_files` inside the function: `context` imports `findings`); `synced` records a clean spec sync (`last_sync`), which `scope --full` reuses by `review_untouched` | CLI-FINDINGS, SKILL-REVIEW, EARLY-SYNC |
 | `knowledge.py` | `specone knowledge record` (the knowledge step), the `knowledge_missing` done guard, the `knowledge_source_missing` validate check (a cited path or `file:line` that does not exist) and pattern entries (`patterns.md` and the per-spec `patterns/<spec-id-lower>.md` files) matched to a task's files for `context` | CLI-KNOWLEDGE |
-| `claims.py` | No command: advisory worktree ownership of a spec build, kept under the git common dir; stalled after `[agents] stall_hours`; only `specone handoff --takeover` replaces another owner | SPEC-CLAIM |
-| `state.py` | State file, transition table, lock, atomic write, `apply_move`, `specone state` | CLI-STATE |
 | `state_merge.py` | No `register`: the `state.json` merge driver behind `specone state merge` (git runs it): joins runs, takes one-side changes, else git's line merge and exit 1 | STATE-MERGE |
-| `tools.py` | Tool table and `init --tools`: plan, link or copy the portable `specone-*` skills, `unchanged`/`update`/`conflict` (no `register`) | INSTALL-ANY-TOOL, SKILL-UPGRADE |
+| `workflow.py` | `specone new|lane|testrun`; plan, red-green and done guards | CLI-WORKFLOW |
+| `checkout.py` | No command: a temporary `git worktree` checkout of HEAD for one test run, with the ignored `node_modules`, `.venv` and `venv` folders linked in, removed after the run; `testrun` uses it for verify when `clean_run` is set | CLEAN-RUN |
+| `approve.py` | `specone approve [--pr N]`, AC hashes, `use_approve`/`approval_stale` guards, late-state check | CLI-APPROVE, APPROVE-PR |
+| `shared_proof.py` | Reads every spec's runs: reuses another spec's clean passing run at HEAD (`proven_by`), refuses on any failed run or unreadable state file | VERIFY-ONCE |
 | `modules.py` | Module detection for app-based knowledge: framework layouts on the walker's file list, no file opened (D0036) | CLI-INIT |
 | `stack/` | `specone stack detect` (package; inside: cmd > stackmd > detect > python, node, go > locks > apps > files > model) | CLI-STACK |
-| `trace.py` | Test discovery, AC mentions, `specone trace`, trace checks for validate; `compile_glob` and `globs_overlap` | CLI-TRACE |
-| `adopt.py` | `specone adopt`: Spec Kit scenarios and Superpowers plan tasks to stable AC IDs in `.specone/adopted.json`, one generated spec each in `specs_dir` (see "ADOPT" below). Imports `state`, `spec`, `secrets`, `frontmatter`; nothing imports it | ADOPT |
 | `superpowers.py` | `specone superpowers hook|newest`: the plugin's `PostToolUse` hook (plan filter, project root from the plan's path, adopt in process, `additionalContext` text capped at 9,000 characters, always exit 0) and `newest` (the newest plan in `docs/superpowers/plans/`; see "HOST-SUPERPOWERS" below). Imports `adopt`, `project` | HOST-SUPERPOWERS |
 | `map.py` | `specone map`: changed files to specs and ACs (uses trace's `compile_glob`) | CLI-MAP |
+| `branch.py` | `specone branch <ID>`: the spec's build branch, `feat/<id-lower>` or `fix/<id-lower>` (after a `fix:` note), reusing an existing branch of that kind, else an older `specone/<id-lower>` branch; switches with `git switch` (`-c` new, `-C` when already merged) and lists the uncommitted paths it carried; `spec_branches()` is used by `findings scope` and `map --fill` | CLI-WORKFLOW |
+| `claims.py` | No command: advisory worktree ownership of a spec build, kept under the git common dir; stalled after `[agents] stall_hours`; only `specone handoff --takeover` replaces another owner | SPEC-CLAIM |
+| `tools.py` | Tool table and `init --tools`: plan, link or copy the portable `specone-*` skills, `unchanged`/`update`/`conflict` (no `register`) | INSTALL-ANY-TOOL, SKILL-UPGRADE |
+| `trace.py` | Test discovery, AC mentions, `specone trace`, trace checks for validate; `compile_glob` and `globs_overlap` | CLI-TRACE |
 | `validate.py` | `specone validate`, `Issue`, check registry | CLI-VALIDATE |
+| `adopt.py` | `specone adopt`: Spec Kit scenarios and Superpowers plan tasks to stable AC IDs in `.specone/adopted.json`, one generated spec each in `specs_dir` (see "ADOPT" below). Imports `state`, `spec`, `secrets`, `frontmatter`, `project`, `command`; imported at the top by `context`, `status`, `superpowers`, `validate` and `stack/` (`stack/stackmd.py`), and inside a function by `approve` | ADOPT |
+| `state.py` | State file, transition table, lock, atomic write, `apply_move`, `specone state get|set|list|merge` (`merge` is the merge driver git runs, see `state_merge.py`) | CLI-STATE |
 | `spec.py` | `Spec` and `AC` data classes, parse, discover, select; `amend_lines` and `amended_by` read History amend lines once for context, trace and validate | CLI-VALIDATE, AMENDED-BY |
 | `frontmatter.py` | Front matter subset parser (D0008) | CLI-VALIDATE |
 | `project.py` | Project root and config | CLI-PROJECT |
 | `secrets.py` | Secret denylist and the shared file walker | CLI-PROJECT |
 | `command.py` | `SpeconeError`, `UsageError`, `Result`, `error_payload`, `add_command` | CLI-CORE |
 
+Imports inside a function that point up the table:
+
+- `approve.py` → `approval.py`, `approve.py` → `findings.py`
+- `context.py` → `init.py`
+- `findings.py` → `context.py`
+- `map.py` → `metrics.py`
+- `owner.py` → `cli.py`, `owner.py` → `context.py`
+- `shared_proof.py` → `workflow.py`
+- `stack/` → `init.py`
+- `state.py` → `claims.py`, `state.py` → `findings.py`, `state.py` → `metrics.py`,
+  `state.py` → `shared_proof.py`, `state.py` → `state_merge.py`,
+  `state.py` → `validate.py`, `state.py` → `workflow.py`
+- `update.py` → `init.py`
+- `validate.py` → `stack/`
+- `workflow.py` → `context.py`, `workflow.py` → `findings.py`
+
 `cli.py` discovers every command module (see Command discovery). Importing
-`trace` and `approve` registers their checks with `validate`; importing
-`approve`, `findings` and `workflow` registers their guards with `state`.
-`validate.py` never imports `trace.py` or `approve.py`, and `state.py` never
-imports a module that registers a guard. `init.py` imports `modules`,
-`tools` and `stack`; `modules.py` imports only `stack.model`; `tools.py`
-imports only `command`.
+a provider registers its checks or guards. The check providers, which call
+`register_check`, are `approve`, `knowledge`, `stack/` and `trace`. The guard
+providers, which call `register_guard`, are `approve`, `findings`,
+`knowledge`, `state` and `workflow`. `validate.py` and `state.py` import
+the other providers only inside functions (`validate.py` imports `state`
+itself at the top). `init.py` imports
+`modules`, `tools` and `stack`; `modules.py` imports only `stack.model`;
+`tools.py` imports only `command`.
 
 ## command.py (shared types, no specone imports except `__version__`)
 
@@ -189,7 +248,7 @@ No config and not
 ## secrets.py
 
 ```python
-DENYLIST: tuple[str, ...]            # 27 name, path (`.kube/config`) and folder (`.ssh/`) patterns
+DENYLIST: tuple[str, ...]            # 45 name, path (`.kube/config`) and folder (`.ssh/`) patterns
 ENV_EXAMPLES: tuple[str, ...]        # .env.example, .env.sample, .env.template: allowed
 IGNORED_DIRS: frozenset[str] = frozenset({".git", "node_modules", ".venv", "venv",
     "__pycache__", "dist", "build", ".specone", "out", "coverage", ".next"})
@@ -435,27 +494,68 @@ contract) and each spec's design. The shared rules:
   forbids returns `not_allowed` without running guards. Guards are
   registered with `state.register_guard` at import; a move is blocked unless
   `force` is set and every refusal is forceable.
-- **Refusal codes**: `not_allowed`, `use_approve`, `approval_stale`,
-  `not_in_spec_review`, `validation_errors`, `open_questions` (CLI-APPROVE),
-  `open_blockers`, `review_missing`, `open_majors`, `task_review_missing`
-  (CLI-FINDINGS), `knowledge_missing`, `plan_unchecked` (CLI-KNOWLEDGE),
-  `plan_missing`, `red_green_missing`, `done_validate`,
-  `done_verify_missing`, `done_review_missing`, `lane_too_late`
-  (CLI-WORKFLOW), `green_missing` (NO-BEHAVIOR-CHANGE). The forceable ones are listed in `docs/cli-json.md`
+- **Refusals**: a guard returns a `Refusal` with a stable code, a message
+  and whether it is forceable; a move is refused when any guard refuses,
+  and `--force` (with a note) passes only when every refusal is forceable.
+  `specone state set <id> approved` is always refused: approval goes
+  through `specone approve`. The one list of codes, and of the forceable
+  ones, is in [docs/cli-json.md](../../docs/cli-json.md#refusals-speconemove1-speconeapprove1-speconelane1)
   ("Refusals").
-  `specone state set <id> approved` always answers `use_approve`.
 - **Locks**: `state.locked(path)` holds `<path>.lock` (never deleted).
 - **Helpers others reuse**: `state.find_spec`, `load_state`, `update_state`,
   `move_result`; `findings.load_findings`,
   `open_blockers`, `check_findings`, `sarif_log`; `approve.spec_hash`,
   `open_questions`, `is_stale`; `workflow.load_design`, `app_for`,
   `config_int`, `changed_acs`.
-- **Commands without a config**: `--version`, `init`, `next` (returns
-  `init`), `stack detect` (used before `init` and by the mass runner),
-  `audit`, `superpowers hook` and `guard` (all `needs_config=False`).
+- **Commands without a config**: `--version`, `init`, `next` (it answers
+  with the init step), `stack detect` (used before init and by the mass
+  runner), `audit`, `owner` (its run checks the config itself),
+  `superpowers hook`, `state merge` (git runs it) and `guard` (all
+  `needs_config=False`).
 - **`testrun`**: runs the command in its own process group with an empty
   stdin, keeps only the last 64 KB of output in memory, kills the group at
   the timeout, and refuses an app path outside the project root.
+
+### State machine
+
+The moves `state.allowed_moves` gives (guards not applied), checked by
+`tests/test_arch_docs.py` (ARCH-DOCS-AC05). Edges without a label are the
+full lane; edges labelled `quick` exist only in the quick lane, which skips
+`planned` and `reviewing`. `approved --> verifying` is the guarded amend
+path (AMEND-PROOF). Every active state can also move to `blocked` or
+`cancelled`; the diagram shows that as one note, not as edges.
+
+```mermaid
+stateDiagram-v2
+  [*] --> draft
+  draft --> spec_review
+  spec_review --> approved
+  spec_review --> draft
+  approved --> planned
+  approved --> spec_review
+  approved --> verifying : amend
+  planned --> implementing
+  planned --> spec_review
+  implementing --> reviewing
+  implementing --> planned
+  implementing --> spec_review
+  reviewing --> verifying
+  reviewing --> implementing
+  reviewing --> spec_review
+  verifying --> done
+  verifying --> implementing
+  verifying --> spec_review
+  done --> draft
+  approved --> implementing : quick
+  implementing --> verifying : quick
+  implementing --> approved : quick
+  verifying --> approved : quick
+  blocked --> spec_review
+  blocked --> cancelled
+  cancelled --> [*]
+  note left of cancelled : blocked and cancelled: from any active state
+  note right of blocked : or back to the state it came from
+```
 
 ## Step 1.3: stack detection, init and the fixture matrix
 
@@ -518,8 +618,8 @@ contract) and each spec's design. The shared rules:
   the `paths` of module files already on disk; a clash is `x-group` for a
   route group `(x)`, else the path joined with `-`); a Python folder with
   `.py` files but no `__init__.py` is a module (PEP 420). Init writes
-  `.specone/.gitignore` (`*.lock`, `state/*.review.diff`,
-  `*.handoff.md`), skips the AGENTS.md section when it is
+  `.specone/.gitignore` (`*.lock`, `state/`, `*.handoff.md`, `reports/`,
+  `backup/`), skips the AGENTS.md section when it is
   already there, warns `launcher_absolute`, `test_command_not_found` and
   `knowledge_mode_invalid` (the mass runner ignores the first two: they
   depend on the machine), and prints the detected facts and next steps.
