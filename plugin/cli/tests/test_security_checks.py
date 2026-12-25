@@ -408,6 +408,13 @@ class WorkflowRulesAC03(ChecksCase):
                 ("medium", "workflow/unpinned-uses:.github/workflows/ci.yaml:5"),
             )
 
+    def test_SECURITY_CHECKS_AC03_message_names_plain_field_parts_only(self) -> None:
+        # Review F11: odd text in a bracket part never reaches the message.
+        text = "jobs:\n  a:\n    steps:\n      - run: echo ${{ github.event['odd text'].title }}\n"
+        items = checks_module().workflow_findings(".github/workflows/ci.yml", text)
+        self.assertEqual([i["rule"] for i in items], ["workflow/template-injection"])
+        self.assertNotIn("odd text", items[0]["message"])
+
     def test_SECURITY_CHECKS_AC03_defaults_run_mapping_is_not_a_script(self) -> None:
         # Review F6: `defaults: run:` holds settings, not a run: value.
         text = (
