@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REMOVE-UNUSED",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -175,6 +175,23 @@
       "move_index": 16,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a89fab471ddd836e73b3a4f570f31675314fd49a",
+      "dirty": false,
+      "duration_s": 455.617,
+      "started_at": "2026-12-25T07:47:05Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 240 modules, 5692 tests, 5 workers (load 20.0 on 10 CPUs)\n",
+      "move_index": 17,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -331,6 +348,25 @@
       "note": "verify failed: check",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T07:55:58Z",
+      "by": "specone",
+      "note": "verify fix typecheck, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T07:59:05Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -342,12 +378,12 @@
   },
   "previous_hash_version": 2,
   "last_sync": {
-    "commit": "37cd30cb641ee138d751c4d34f053d8d380e60eb",
+    "commit": "a89fab471ddd836e73b3a4f570f31675314fd49a",
     "ac_sha256": "14cadb55283c5c93fa52549322bc1f17537156b4ed7fd5bae307c60233461418",
-    "at": "2026-12-25T06:57:08Z"
+    "at": "2026-12-25T07:59:04Z"
   },
   "last_review": {
-    "commit": "9b6b8a0e9c7656b8e5cd7338ca3c194d174e9b9e",
-    "at": "2026-12-25T07:07:58Z"
+    "commit": "a89fab471ddd836e73b3a4f570f31675314fd49a",
+    "at": "2026-12-25T07:57:44Z"
   }
 }

@@ -365,13 +365,13 @@
       "properties": {
         "spec_id": "REMOVE-UNUSED",
         "last_review": {
-          "commit": "9b6b8a0e9c7656b8e5cd7338ca3c194d174e9b9e",
+          "commit": "a89fab471ddd836e73b3a4f570f31675314fd49a",
           "spec_sha256": "b6cfb82b8d09d9c832b075c4e85aef3302e7953473bdd70eaa97a7a611248fd8",
           "ac_sha256": "14cadb55283c5c93fa52549322bc1f17537156b4ed7fd5bae307c60233461418",
-          "at": "2026-12-25T07:07:58Z",
+          "at": "2026-12-25T07:57:44Z",
           "lenses": {
-            "security": "9b6b8a0e9c7656b8e5cd7338ca3c194d174e9b9e",
-            "spec-compliance": "9b6b8a0e9c7656b8e5cd7338ca3c194d174e9b9e"
+            "security": "a89fab471ddd836e73b3a4f570f31675314fd49a",
+            "spec-compliance": "a89fab471ddd836e73b3a4f570f31675314fd49a"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
