@@ -110,9 +110,12 @@ count of replies whose suggestion equals that command.
   `fix/secure-<YYYYMMDD>`" (with each spec branch named) is above the
   `Next:` line
 - **And** the `Next:` line is
-  ``Next: `! git add -A && git commit -m "fix: security fixes <YYYYMMDD>"` ``
+  ``Next: `! git add -u && git add <new files> && git commit -m "fix: security fixes <YYYYMMDD>"` ``
   in Claude Code and the same command without `! ` in other tools, with the
-  branch's real date
+  branch's real date and `<new files>` the files the fix round created (such
+  as its regression tests), each named; with no new file the
+  `git add <new files> && ` part is left out; it never uses `git add -A` or
+  `git add .`, so an untracked secret file is never staged
 - **And** the test in `plugin/cli/tests/test_skill_secure.py` that checks
   this line (SKILL-SECURE-AC01, SECURE-VIA-SPEC-AC03) checks the new text
 - **And** the open-items case stays as SECURITY-HARDEN-AC07 says
@@ -179,6 +182,15 @@ count of replies whose suggestion equals that command.
   nothing when the surfaces do not include `terminal` (`claude -p`, the Agent SDK, the VS
   Code extension, the Desktop app), or when the turn was aborted, refused or
   ended in an error
+- **And** it offers (and rewrites to) the command only when it has a known
+  form: a `/specone:<name>` skill command, `$specone-<name>`, or `! `
+  followed by a specone CLI command (`specone ...` or
+  `.specone/bin/specone ...`) or the security skill's
+  `git add -u ... && git commit -m "fix: security fixes ..."` command (AC02);
+  any other text, such as `! rm -rf ~` or `! curl ... | sh`, gives no
+  suggestion. The form check is a second regular expression literal in the
+  file, also valid Python `re` syntax, and a Python test checks that it takes
+  each known form and refuses those two and a plain sentence
 - **And** each hook catches its own errors and then passes the event on
   unchanged; the file uses only the mods API (no import, no package)
 
@@ -344,3 +356,4 @@ count of replies whose suggestion equals that command.
   check.
 - 2026-12-25: Owner answered the open questions: keep git add -A; mod in the terminal only for v0.33.
 - 2026-12-25: NEXT-SUGGEST-AC08 amended: Owner-reported bug (2026-12-25, real use): while a build's own background agents are still running, the spec skill ends each reply with `Next: /specone:spec API-AUTH`; the prompt suggestion fills it, the owner runs it, and it does nothing ("Running /specone:spec API-AUTH again before then won't start anything new"), again and again. New AC08: a reply that only waits for the skill's own running agents ends with a plain waiting line and no Next: line, and the mod offers nothing for it. Also names the PLUGIN-BASE-AC06 amend in Constraints (review finding F7).
+- 2026-12-25: NEXT-SUGGEST-AC02, NEXT-SUGGEST-AC05 amended: Owner decision (2026-12-25): fix F2 and F3 in v0.33 inside NEXT-SUGGEST. F2: the mod/prompt fill offers only known command forms (a `/specone:<name>` skill command, `$specone-<name>`, or `! ` followed by a specone CLI command or the security `git add ... && git commit` command), never an arbitrary `! <shell>`. F3: the security skill's commit command must not stage untracked secret files: stage only tracked changes plus the files the fix round created, named explicitly (`git add -u && git add <new files> && git commit -m ...`), never `git add -A`. AC02 and AC05 changed.
