@@ -62,6 +62,22 @@
       "output_tail": "python3 scripts/test_spec.py \"E2E-FIXES\"\nOK: 21 modules, 751 tests, 4 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=E2E-FIXES",
+      "command_sha256": "8665ab3b36418e3cfa1286ca23e457927727bc4bb3df18ebd52b3235e6329d36",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3dbe98ba9032d25c7397db790a69fc95806c6eba",
+      "dirty": false,
+      "duration_s": 49.704,
+      "started_at": "2026-12-25T08:40:53Z",
+      "output_tail": "python3 scripts/test_spec.py \"E2E-FIXES\"\nOK: 21 modules, 752 tests, 4 workers\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
