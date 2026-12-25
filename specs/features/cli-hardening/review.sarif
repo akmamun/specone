@@ -73,7 +73,8 @@
         },
         {
           "ruleId": "spec-compliance/agents-md-unbounded-read",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The new AGENTS.md append code reads AGENTS.md with an unbounded `path.read_bytes()` (init.py:669 in `_agents_appended`, init.py:1673 in `_append_agents`). The existing `has_specone_section` reads the same file through the bounded `read_text`. This conflicts with CLI-HARDENING's general Requirement that specone reads files it owns or the user names with the bounded reader. AC04 does not list AGENTS.md, so no AC is broken."
           },
@@ -102,11 +103,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:12:36Z",
             "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T19:07:57Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
+              "at": "2026-12-25T19:07:57Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "52b47ddbea4086dc16a7999ea7acca622bae5f5febd1ef2f2358ef0bea019c82"
@@ -115,7 +121,8 @@
         },
         {
           "ruleId": "spec-compliance/stale-ac09-comment",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The comment on STEP_IF still says 'CLI-HARDENING-AC09 (amended by CI-SPEED-AC01): only a pull request skips the steps', but AC09 now uses OS_STEP_IF (macOS skipped on pull_request and merge_group); STEP_IF is now only the mass-step condition, so the label is misleading."
           },
@@ -144,11 +151,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:12:36Z",
             "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T19:07:57Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
+              "at": "2026-12-25T19:07:57Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "3a78959ea6128bc1246bfe893c720cdfd0306833fb9adb68f0e55044a54c01ac"
@@ -157,7 +169,8 @@
         },
         {
           "ruleId": "security/agents-md-unbounded-read",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The new AGENTS.md append path reads the team's file with no size limit, and at apply time reads it again and opens it in append mode with no new link or regular-file check, so a very large file is read whole into memory, and a file swapped for a link between plan and write gets the append on the link's target."
           },
@@ -186,11 +199,16 @@
             "verified": false,
             "cwe": "CWE-400",
             "fix": "Read AGENTS.md with secrets.read_bounded in both functions; at write time check is_symlink() again or open with O_APPEND|O_NOFOLLOW.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:12:37Z",
             "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T19:07:58Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
+              "at": "2026-12-25T19:07:58Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "52b47ddbea4086dc16a7999ea7acca622bae5f5febd1ef2f2358ef0bea019c82"
@@ -201,13 +219,13 @@
       "properties": {
         "spec_id": "CLI-HARDENING",
         "last_review": {
-          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+          "commit": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
           "spec_sha256": "6440689046aa66bf6a76f6fb01a1ed5a3f4cd5eb3d3c6d902ac2ce3c95ff637c",
           "ac_sha256": "faa90a1b842f9c52f4744249494ab02fb0b674c3109ef90593ac89b83dca04e1",
-          "at": "2026-12-25T10:45:45Z",
+          "at": "2026-12-25T19:08:09Z",
           "lenses": {
-            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9",
-            "security": "0795e5607d8d126212b9648a766427dd549dbed9"
+            "spec-compliance": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
+            "security": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab"
           },
           "base_from": "last_review",
           "dirty_lenses": [

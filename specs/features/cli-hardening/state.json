@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-HARDENING",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -620,12 +620,21 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T19:08:14Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "87924821e4f5f7c83dedec2c612a0239e788bfa6",
   "last_review": {
-    "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
-    "at": "2026-12-25T10:45:45Z"
+    "commit": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
+    "at": "2026-12-25T19:08:09Z"
   },
   "knowledge": {
     "at": "2026-12-25T09:16:52Z",
