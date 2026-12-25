@@ -26,7 +26,40 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-COVERAGE",
+      "command_sha256": "e9d58ec1e0f041c1932dbbcfaae74478e57172ab3b84a357f6d03c1a5a69e9d8",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0b6bc1c5c7d7089a922a4f522745bc781985307f",
+      "dirty": false,
+      "duration_s": 4.034,
+      "started_at": "2026-12-25T14:45:36Z",
+      "output_tail": "gs')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_coverage.py\", line 192, in check\n    self.assertRegex(part, re.compile(pattern, re.I))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: 'secrets in logs' not found in \" - **Injection:** SQL, shell, template, path, LDAP, and `eval` of input. - **Unsafe deserialization:** untrusted data loaded with, for example, `pickle` or `yaml.load` without a safe loader. - **Requests and parsers:** SSRF (server-side request forgery: a server request to a URL the user controls); XXE (XML external entity: an XML parser that resolves external entities); CSRF (cross-site request forgery: a state-changing request with no token or same-site check). - **Access:** missing authentication or permission checks, and IDs a user can change to reach other users' data; mass assignment (request fields bound straight to a model); open CORS (cross-origin resource sharing open to `*`, or a reflected origin with credentials); JWT (JSON Web Token) misuse (no signature check, `alg: none`, no expiry check). - **Input and output:** missing validation, unsafe redirects, XSS, unsafe paths, and file uploads (type, size and stored name not checked). - **CI and infrastructure:** `pull_request_target` that checks out or runs pull request code; `${{ }}` expressions with untrusted input inside `run:` steps; third-party actions not pinned to a full commit SHA; and secrets written in Dockerfiles, Compose files or IaC (Terraform, Kubernetes manifests). - **Secrets:** keys, tokens or passwords in code, tests, logs or config. Quote only the file and line, never the secret value. - **Crypto and transport:** weak hashing for passwords, home-made crypto, TLS checks turned off. - **Errors and limits:** stack traces or internal data shown to users, no rate or size limits where abuse is easy. - **Personal data:** personal data written to logs, error messages or API responses. Report only what you can point to in the code. Explain the risk in plain words. Never write a working exploit or name a live target.\"\n\n======================================================================\nFAIL: test_SECURITY_COVERAGE_AC02_rows_total_16_and_decoys_of_5 (tests.test_security_coverage.ScoreAC02.test_SECURITY_COVERAGE_AC02_rows_total_16_and_decoys_of_5)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_coverage.py\", line 347, in test_SECURITY_COVERAGE_AC02_rows_total_16_and_decoys_of_5\n    self.assertEqual(self.row(out, \"Total\")[1:4], [\"16\", \"16\", \"100%\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['11', '11', '100%'] != ['16', '16', '100%']\n\nFirst differing element 0:\n'11'\n'16'\n\n- ['11', '11', '100%']\n?    ^     ^\n\n+ ['16', '16', '100%']\n?    ^     ^\n\n\n======================================================================\nFAIL: test_SECURITY_COVERAGE_AC02_targets_13_of_16_and_no_decoy (tests.test_security_coverage.ScoreAC02.test_SECURITY_COVERAGE_AC02_targets_13_of_16_and_no_decoy)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_coverage.py\", line 355, in test_SECURITY_COVERAGE_AC02_targets_13_of_16_and_no_decoy\n    self.assertEqual((code_, out.splitlines()[-1]), (0, \"Targets met.\"))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: (1, 'Below target: recall') != (0, 'Targets met.')\n\nFirst differing element 0:\n1\n0\n\n- (1, 'Below target: recall')\n+ (0, 'Targets met.')\n\n----------------------------------------------------------------------\nRan 21 tests in 1.012s\n\nFAILED (failures=77, errors=3)\nFAILED: 1 of 1 modules failed (1 modules, 21 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-COVERAGE",
+      "command_sha256": "e9d58ec1e0f041c1932dbbcfaae74478e57172ab3b84a357f6d03c1a5a69e9d8",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0b6bc1c5c7d7089a922a4f522745bc781985307f",
+      "dirty": true,
+      "duration_s": 3.143,
+      "started_at": "2026-12-25T14:47:40Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-COVERAGE\"\nOK: 1 modules, 21 tests, 3 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

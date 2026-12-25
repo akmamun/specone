@@ -64,9 +64,9 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for SECURITY-COVERAGE-AC01 (covers: SECURITY-COVERAGE-AC01; reuse: section, norm (plugin/cli/tests/test_security_harden_text.py:30, :40))
-- [ ] 1.2 Add the five checklist lines, run make skills and make skill-releases (covers: SECURITY-COVERAGE-AC01; reuse: "What to check" bullets (plugin/agents/reviewer-security.md:34))
-- [ ] 2.1 Write failing tests for SECURITY-COVERAGE-AC02 and update the AC08 counts (covers: SECURITY-COVERAGE-AC02; reuse: truth_more, found_more, class_cwe (plugin/cli/tests/test_security_harden_bench.py:66, :89, :98))
-- [ ] 2.2 Add the five planted files, two decoys and ground truth entries (covers: SECURITY-COVERAGE-AC02; reuse: seed style of evals/seeds/security-bench-more/app/session_check.py:1)
-- [ ] 3.1 Write failing tests for SECURITY-COVERAGE-AC03 and SECURITY-COVERAGE-AC04 (covers: SECURITY-COVERAGE-AC03, SECURITY-COVERAGE-AC04; reuse: sentences (plugin/cli/tests/test_security_harden_text.py:47))
-- [ ] 3.2 Write the docs/security.md section and the README bullet (covers: SECURITY-COVERAGE-AC03, SECURITY-COVERAGE-AC04; reuse: section layout of docs/security.md:86)
+- [x] 1.1 Write failing tests for SECURITY-COVERAGE-AC01 (covers: SECURITY-COVERAGE-AC01; reuse: section, norm (plugin/cli/tests/test_security_harden_text.py:30, :40))
+- [x] 1.2 Add the five checklist lines, run make skills and make skill-releases (covers: SECURITY-COVERAGE-AC01; reuse: "What to check" bullets (plugin/agents/reviewer-security.md:34))
+- [x] 2.1 Write failing tests for SECURITY-COVERAGE-AC02 and update the AC08 counts (covers: SECURITY-COVERAGE-AC02; reuse: truth_more, found_more, class_cwe (plugin/cli/tests/test_security_harden_bench.py:66, :89, :98))
+- [x] 2.2 Add the five planted files, two decoys and ground truth entries (covers: SECURITY-COVERAGE-AC02; reuse: seed style of evals/seeds/security-bench-more/app/session_check.py:1)
+- [x] 3.1 Write failing tests for SECURITY-COVERAGE-AC03 and SECURITY-COVERAGE-AC04 (covers: SECURITY-COVERAGE-AC03, SECURITY-COVERAGE-AC04; reuse: sentences (plugin/cli/tests/test_security_harden_text.py:47))
+- [x] 3.2 Write the docs/security.md section and the README bullet (covers: SECURITY-COVERAGE-AC03, SECURITY-COVERAGE-AC04; reuse: section layout of docs/security.md:86)

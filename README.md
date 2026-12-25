@@ -345,6 +345,7 @@ the whole project or one folder; the dependency check is always project-wide.
 - **Fixes:** you pick what to fix, and each item not picked needs your reason. A code finding a local test can reproduce is fixed through `/specone:fix` with a test that fails first; other picked items and upgrades (each after your yes) are changed on a `fix/secure-<date>` branch and not committed, so you review them first. Each open item gets one `/specone:fix` command; an advisory with no fixed version can be replaced (or removed), mitigated in code, or waived with a reason. A SARIF report is written to `.specone/reports/`.
 - **Weekly:** `specone init --audit-schedule` adds an optional weekly dependency check in GitHub Actions ([details](#check-every-pull-request)).
 - **Limits:** an AI review can miss problems, and a package whose lockfile does not record its registry is sent to OSV unless a private setting or `[audit] private_packages` covers it ([docs/security.md](docs/security.md)).
+- **What it does not check:** secrets in git history (use GitHub secret scanning or gitleaks), IaC and container misconfiguration, DAST, SBOM and license checks, and security in the review Action. See [what specone checks and what it does not](docs/security.md#what-specone-checks-and-what-it-does-not).
 
 ```text
 1 code issue (1 critical) and 1 vulnerable package (1 high).

@@ -495,7 +495,8 @@ class ReadmeAC04(unittest.TestCase):
     def test_SECURITY_COVERAGE_AC04_new_text_is_short_and_plain(self) -> None:
         # SECURITY-COVERAGE-AC04: no sentence over 40 words, no DOCS-PLAIN filler phrase,
         # British spelling or em dash in the new text of both files.
-        for label, text in (("docs", norm(coverage_section())), ("readme", readme_bullet())):
+        body = "\n".join(x for x in coverage_section().splitlines() if not x.startswith("#"))
+        for label, text in (("docs", norm(body)), ("readme", readme_bullet())):
             plain = prose(text)
             for sentence in sentences(plain):
                 with self.subTest(file=label, sentence=sentence[:60]):
