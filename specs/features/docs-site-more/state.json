@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-SITE-MORE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -213,6 +213,15 @@
       "at": "2026-12-24T20:07:07Z",
       "by": "specone",
       "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-24T23:53:13Z",
+      "by": "specone",
+      "note": "end review clean",
       "rework": false,
       "forced": false
     }
