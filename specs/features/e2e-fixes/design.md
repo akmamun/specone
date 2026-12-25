@@ -67,31 +67,31 @@ None.
 ## Tasks
 
 ### 1 Guard
-- [ ] 1.1 Write failing tests for E2E-FIXES-AC01 (allowed prose; the refused cases listed in the AC) (covers: E2E-FIXES-AC01)
+- [x] 1.1 Write failing tests for E2E-FIXES-AC01 (allowed prose; the refused cases listed in the AC) (covers: E2E-FIXES-AC01)
 - [ ] 1.2 Prose-heredoc filter in `_bash_secret_words` (covers: E2E-FIXES-AC01; reuse: `_heredocs` (plugin/cli/src/specone/guard.py:941), `quoted_substitutions` (plugin/cli/src/specone/guard.py:1133))
 
 ### 2 Init
-- [ ] 2.1 Write failing tests for E2E-FIXES-AC02 and E2E-FIXES-AC03; update old init-text tests (covers: E2E-FIXES-AC02, E2E-FIXES-AC03)
+- [x] 2.1 Write failing tests for E2E-FIXES-AC02 and E2E-FIXES-AC03; update old init-text tests (covers: E2E-FIXES-AC02, E2E-FIXES-AC03)
 - [ ] 2.2 settings.json in git add; porcelain gate for text and JSON `commit` (covers: E2E-FIXES-AC02; reuse: `_commit_command` (plugin/cli/src/specone/init.py:1711))
 - [ ] 2.3 Kept counts, driver line, guidance only on placing run (covers: E2E-FIXES-AC03; reuse: `_report` (plugin/cli/src/specone/init.py:1809), `report_lines` (plugin/cli/src/specone/tools.py:1484))
 
 ### 3 next
-- [ ] 3.1 Write failing tests for E2E-FIXES-AC04 and E2E-FIXES-AC06; update old next/prove/adopt-text tests (covers: E2E-FIXES-AC04, E2E-FIXES-AC06)
+- [x] 3.1 Write failing tests for E2E-FIXES-AC04 and E2E-FIXES-AC06; update old next/prove/adopt-text tests (covers: E2E-FIXES-AC04, E2E-FIXES-AC06)
 - [ ] 3.2 skill_ref checks every tools.TOOLS folder (covers: E2E-FIXES-AC04; reuse: `skill_ref` (plugin/cli/src/specone/project.py:157), `TOOLS` (plugin/cli/src/specone/tools.py:83))
 - [ ] 3.3 Terminal line and merge_driver_missing in `_run_next`; schema enum; cli-json row (covers: E2E-FIXES-AC04; reuse: `warning_lines` (plugin/cli/src/specone/state.py:324), `cli_launcher` (plugin/cli/src/specone/state.py:219); new pattern: small local git-config read in context.py, because importing init would break fast start)
 - [ ] 3.4 Prove without host folder; adopt next line via launcher (covers: E2E-FIXES-AC06; reuse: `prove_step` (plugin/cli/src/specone/context.py:862), `cli_launcher` (plugin/cli/src/specone/state.py:219))
 
 ### 4 Refusals and audit
-- [ ] 4.1 Write failing tests for E2E-FIXES-AC05; update old refusal/audit-text tests (covers: E2E-FIXES-AC05)
+- [x] 4.1 Write failing tests for E2E-FIXES-AC05; update old refusal/audit-text tests (covers: E2E-FIXES-AC05)
 - [ ] 4.2 not_allowed names the next step (covers: E2E-FIXES-AC05; reuse: `next_for_spec` (plugin/cli/src/specone/context.py:893), `human_step` (plugin/cli/src/specone/context.py:1863))
 - [ ] 4.3 audit next uses the package's upgrade_to (covers: E2E-FIXES-AC05; reuse: `packages` (plugin/cli/src/specone/audit.py:2449), `fix_text` (plugin/cli/src/specone/audit.py:2657))
 
 ### 5 Input checks
-- [ ] 5.1 Write failing tests for E2E-FIXES-AC07; update old testrun/new tests (covers: E2E-FIXES-AC07)
+- [x] 5.1 Write failing tests for E2E-FIXES-AC07; update old testrun/new tests (covers: E2E-FIXES-AC07)
 - [ ] 5.2 testrun red/green state check; new --app check (covers: E2E-FIXES-AC07; reuse: `_check_app` wording (plugin/cli/src/specone/adopt.py:1465))
 
 ### 6 Text
-- [ ] 6.1 Write failing tests for E2E-FIXES-AC08; update old help/stack/template/status-text tests and the fast_status goldens (covers: E2E-FIXES-AC08)
+- [x] 6.1 Write failing tests for E2E-FIXES-AC08; update old help/stack/template/status-text tests and the fast_status goldens (covers: E2E-FIXES-AC08)
 - [ ] 6.2 help alias in main; cli-json.md --help note (covers: E2E-FIXES-AC08; reuse: `main` (plugin/cli/src/specone/cli.py:369))
 - [ ] 6.3 Framework constraint or unpinned; singular dependency (covers: E2E-FIXES-AC08; reuse: `cell` (plugin/cli/src/specone/stack/stackmd.py:28))
 - [ ] 6.4 Template without D-refs; local date (covers: E2E-FIXES-AC08; reuse: date as plugin/cli/src/specone/amend.py:142)
