@@ -430,6 +430,16 @@
       "properties": {
         "spec_id": "DOCS-PLAIN",
         "last_review": {
+          "commit": "e1ef6bb398d0e53d356623c983678b4e42d2fc8b",
+          "spec_sha256": "596f945dc73761b3c0e5ca53c2926577866021d6a620613e08fc4347d413432a",
+          "ac_sha256": "45673bb0f7ac22ce67129a8737a55512e5cff2ff4cdc748c56a65fcd25b6ebb5",
+          "at": "2026-12-25T19:07:18Z",
+          "lenses": {
+            "spec-compliance": "e1ef6bb398d0e53d356623c983678b4e42d2fc8b",
+            "security": "e1ef6bb398d0e53d356623c983678b4e42d2fc8b"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [],
           "task_reviews": {
             "2.4": "6793299d6ad4b509e416f672b7b15e580d80b5fc"
           },
