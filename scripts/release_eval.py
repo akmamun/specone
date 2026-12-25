@@ -332,8 +332,8 @@ def write_atomic(path: Path, text: str) -> None:
         raise
 
 
-def run_runner(py: str, keep: str, paths: list[str]) -> tuple[list[dict[str, Any]], float]:
-    """One timed runner call on `paths`: its scenario rows and wall time; raises EvalError."""
+def run_runner(py: str, keep: str, paths: list[str]) -> tuple[str, float]:
+    """One timed runner call on `paths`: its raw output and wall time; raises EvalError."""
     argv = [
         py,
         "evals/agent/runner.py",
@@ -360,7 +360,22 @@ def run_runner(py: str, keep: str, paths: list[str]) -> tuple[list[dict[str, Any
             f"the eval runner exited {code} (for example claude is not installed); "
             "see its message above"
         )
-    return parse_report(out, len(paths)), elapsed
+    return out, elapsed
+
+
+def print_wall_time(elapsed: float) -> None:
+    """Prints the runner's wall time in minutes and seconds."""
+    minutes, seconds = divmod(round(elapsed), 60)
+    print(f"release-eval: the runner took {minutes} min {seconds} s")
+
+
+def parse_or_print(out: str, expected: int, elapsed: float) -> list[dict[str, Any]]:
+    """The report rows; on a bad report, prints the wall time so far before it stops the run."""
+    try:
+        return parse_report(out, expected)
+    except EvalError:
+        print_wall_time(elapsed)
+        raise
 
 
 def run_eval(root: Path, py: str) -> int:
@@ -392,14 +407,15 @@ def run_eval(root: Path, py: str) -> int:
         pass
     except OSError as exc:
         raise EvalError(f"cannot remove {KEEP_DIR}: {exc.strerror or exc}") from exc
-    rows, elapsed = run_runner(py, KEEP_DIR, SCENARIOS)
+    out, elapsed = run_runner(py, KEEP_DIR, SCENARIOS)
+    rows = parse_or_print(out, len(SCENARIOS), elapsed)
     failed = [i for i, row in enumerate(rows) if row["runs"] > 0 and not passed(row)]
     rerun: list[dict[str, Any]] = []
     if failed:
-        rerun, more = run_runner(py, KEEP_DIR + "/rerun", [SCENARIOS[i] for i in failed])
+        out, more = run_runner(py, KEEP_DIR + "/rerun", [SCENARIOS[i] for i in failed])
         elapsed += more
-    minutes, seconds = divmod(round(elapsed), 60)
-    print(f"release-eval: the runner took {minutes} min {seconds} s")
+        rerun = parse_or_print(out, len(failed), elapsed)
+    print_wall_time(elapsed)
     if any(has_transcript(row) for row in [*rows, *rerun]):
         print(
             f"release-eval: transcripts of the failed runs are in {KEEP_DIR} "
