@@ -434,6 +434,38 @@ class PowerShellParsingReviewTest(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertTrue(silent(call("PowerShell", command=command)))
 
+    def test_SECURITY_HARDEN_AC02_path_prefix_and_alias_bind_source(self) -> None:
+        # SECURITY-HARDEN-AC02: prefixes and aliases of -Path/-LiteralPath bind the
+        # source, so the first plain argument is the copy destination.
+        target = "specs/features/y/state.json"
+        self.assert_refused(
+            [
+                f"Copy-Item -LP:x {target}",
+                f"Copy-Item -Pat:x {target}",
+                f"Copy-Item -PSPath x {target}",
+            ],
+            bash_reason(f"cp x {target}"),
+        )
+        self.assert_refused(
+            ["Set-Location -LP:specs/features/y; Set-Content state.json z"],
+            bash_reason("cd specs/features/y; echo z > state.json"),
+        )
+        command = f"Copy-Item -LP:{target} backup.json"
+        self.assertTrue(silent(call("PowerShell", command=command)), command)
+
+    def test_SECURITY_HARDEN_AC02_name_prefix_joined_with_folder(self) -> None:
+        # SECURITY-HARDEN-AC02: prefixes of -NewName/-Name are joined with the folder.
+        target = "specs/features/y/state.json"
+        reason = bash_reason(f"echo x > {target}")
+        for command in (
+            "Rename-Item specs/features/y/a.json -NewN:state.json",
+            "New-Item -Path specs/features/y -Na:state.json",
+        ):
+            with self.subTest(command=command):
+                refused, got = denied(call("PowerShell", command=command))
+                self.assertTrue(refused, f"PowerShell `{command}` was not refused")
+                self.assertIn(got, {reason, reason.replace(target, "state.json")})
+
     def test_SECURITY_HARDEN_AC01_folder_change_turns_off_allow_entries(self) -> None:
         # SECURITY-HARDEN-AC01 (SECRET-LIST-AC06): a PowerShell folder change turns
         # off `!` allow entries, as Bash `cd` does.

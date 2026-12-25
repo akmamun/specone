@@ -27,6 +27,9 @@
               "id": "security/ps-copy-value-flag-last-arg"
             },
             {
+              "id": "security/ps-name-prefix-colon-not-joined"
+            },
+            {
               "id": "security/ps-new-item-name-relative"
             },
             {
@@ -34,6 +37,9 @@
             },
             {
               "id": "security/ps-set-location-not-followed"
+            },
+            {
+              "id": "security/ps-source-alias-colon-drops-copy-target"
             },
             {
               "id": "security/ps-tee-alias-colon-filepath"
@@ -353,7 +359,8 @@
         },
         {
           "ruleId": "security/ps-copy-value-flag-last-arg",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "PowerShell common value parameters (-ErrorAction/-EA, -OutVariable, ...) leave their value as a plain argument, which becomes the copy target or rename name, so a proof-file or config write is not refused."
           },
@@ -382,11 +389,16 @@
             "verified": false,
             "cwe": "CWE-693",
             "fix": "Skip the values of PowerShell's common value parameters and check every plain argument after the source as a target.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:33:53Z",
             "seen_commit": "8473534c85208fb80693303a8921a951d54094a7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T01:02:42Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c0f50860fd6397c29471beea4082df941d08b320",
+              "at": "2026-12-25T01:02:42Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "be7c8c9244d404173e52de0293bbd4557ebc80f979382acdaadb600313984025"
@@ -637,7 +649,7 @@
           "ruleId": "spec-compliance/powershell-rules-beyond-spec-text",
           "level": "warning",
           "message": {
-            "text": "The PowerShell guard has behavior the spec does not describe (backslash as `/`, `<target>/<source name>`, extra write words, folder-change cmdlets, module prefix, -Name/rename joins, skipped value flags, `-Flag:value`). It needs an owner spec-sync History line."
+            "text": "The PowerShell guard has behavior the spec does not describe (backslash as `/`, `<target>/<source name>`, extra write words, folder-change cmdlets, module prefix, -Name/rename joins, skipped value flags, `-Flag:value`, comma lists, every plain argument after the first as a copy target, folder change turning off `!` entries). Needs an owner spec-sync History line."
           },
           "locations": [
             {
@@ -646,7 +658,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 1913
+                  "startLine": 1892
                 }
               }
             }
@@ -657,27 +669,28 @@
             "severity": "minor",
             "slug": "powershell-rules-beyond-spec-text",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 1913,
+            "line": 1892,
             "ac": "SECURITY-HARDEN-AC02",
-            "summary": "The PowerShell guard has behavior the spec does not describe (backslash as `/`, `<target>/<source name>`, extra write words, folder-change cmdlets, module prefix, -Name/rename joins, skipped value flags, `-Flag:value`). It needs an owner spec-sync History line.",
-            "evidence": "guard.py:1913-1919, 1992, 1887-1905, 1924, 1997-2004, 1909; spec Constraints line 317 and AC02 line 133.",
+            "summary": "The PowerShell guard has behavior the spec does not describe (backslash as `/`, `<target>/<source name>`, extra write words, folder-change cmdlets, module prefix, -Name/rename joins, skipped value flags, `-Flag:value`, comma lists, every plain argument after the first as a copy target, folder change turning off `!` entries). Needs an owner spec-sync History line.",
+            "evidence": "guard.py:1892-1988, 2022, 81-85, 501; spec AC02 line 133; History names only the config move and -Dest forms.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T00:54:10Z",
-            "seen_commit": "8473534c85208fb80693303a8921a951d54094a7",
+            "seen_commit": "c0f50860fd6397c29471beea4082df941d08b320",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "be7c8c9244d404173e52de0293bbd4557ebc80f979382acdaadb600313984025"
+              "file_sha256": "93210099f74243787e3fcde3033a9bb4a18caaf33a70a6f19eaaa72ee96e88e8"
             }
           }
         },
         {
           "ruleId": "security/ps-colon-switch-shifts-destination",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "An unknown -Flag:value value is appended to the plain list, so `-Confirm:$false` after the target becomes the copy's last argument and the real destination is not checked."
           },
@@ -706,11 +719,16 @@
             "verified": false,
             "cwe": "CWE-693",
             "fix": "Keep colon values out of the plain list that picks the target; check them as extra targets.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:55:08Z",
             "seen_commit": "8473534c85208fb80693303a8921a951d54094a7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T01:02:42Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c0f50860fd6397c29471beea4082df941d08b320",
+              "at": "2026-12-25T01:02:42Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "be7c8c9244d404173e52de0293bbd4557ebc80f979382acdaadb600313984025"
@@ -719,7 +737,8 @@
         },
         {
           "ruleId": "security/ps-comma-path-list",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "PowerShell comma-separated path lists stay one word, so `Set-Content a.txt,specs/features/x/state.json y` is not refused."
           },
@@ -748,11 +767,16 @@
             "verified": false,
             "cwe": "CWE-693",
             "fix": "Split PowerShell argument values on ','.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:55:08Z",
             "seen_commit": "8473534c85208fb80693303a8921a951d54094a7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T01:02:42Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c0f50860fd6397c29471beea4082df941d08b320",
+              "at": "2026-12-25T01:02:42Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "be7c8c9244d404173e52de0293bbd4557ebc80f979382acdaadb600313984025"
@@ -761,7 +785,8 @@
         },
         {
           "ruleId": "security/ps-tee-alias-colon-filepath",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The alias `tee` is not in PS_WORDS, so `tee -FilePath:<proof file>` is not refused."
           },
@@ -790,14 +815,103 @@
             "verified": false,
             "cwe": "CWE-693",
             "fix": "Add tee to PS_WRITES.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:55:08Z",
             "seen_commit": "8473534c85208fb80693303a8921a951d54094a7",
+            "fixed_at": "2026-12-25T01:02:42Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c0f50860fd6397c29471beea4082df941d08b320",
+              "at": "2026-12-25T01:02:42Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "be7c8c9244d404173e52de0293bbd4557ebc80f979382acdaadb600313984025"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ps-source-alias-colon-drops-copy-target",
+          "level": "error",
+          "message": {
+            "text": "A prefix or alias of -Path/-LiteralPath in colon form (-LP:, -Pat:) leaves sources empty, so a copy skips its real destination plain[0] and Set-Location does not follow the folder."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2022
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "security",
+            "severity": "major",
+            "slug": "ps-source-alias-colon-drops-copy-target",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2022,
+            "ac": "SECURITY-HARDEN-AC02",
+            "summary": "A prefix or alias of -Path/-LiteralPath in colon form (-LP:, -Pat:) leaves sources empty, so a copy skips its real destination plain[0] and Set-Location does not follow the folder.",
+            "evidence": "guard.py:1972 matches only exact PS_SOURCES; 1980-1981 puts the value in extra; 2022 targets = plain[1:]; 1996 _ps_folder ignores extra. Confirmed by a verify-mode reviewer.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Resolve flag prefixes and aliases (-lp, -pspath) before matching; fail closed on extra values.",
+            "status": "open",
+            "first_seen": "2026-12-25T01:02:42Z",
+            "seen_commit": "c0f50860fd6397c29471beea4082df941d08b320",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "be7c8c9244d404173e52de0293bbd4557ebc80f979382acdaadb600313984025"
+              "file_sha256": "93210099f74243787e3fcde3033a9bb4a18caaf33a70a6f19eaaa72ee96e88e8"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ps-name-prefix-colon-not-joined",
+          "level": "error",
+          "message": {
+            "text": "A prefix of -NewName/-Name in colon form (-NewN:, -Na:) is not joined with the source folder or -Path, so a rename or create into a spec folder is not refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2031
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F18",
+            "lens": "security",
+            "severity": "major",
+            "slug": "ps-name-prefix-colon-not-joined",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2031,
+            "ac": "SECURITY-HARDEN-AC02",
+            "summary": "A prefix of -NewName/-Name in colon form (-NewN:, -Na:) is not joined with the source folder or -Path, so a rename or create into a spec folder is not refused.",
+            "evidence": "guard.py:2031 reads only exact PS_NAMES keys; 1981 puts the value in extra; 2039 returns it unjoined. Confirmed by a verify-mode reviewer.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Resolve flag prefixes before matching PS_NAMES; also join extra values with each folder.",
+            "status": "open",
+            "first_seen": "2026-12-25T01:02:42Z",
+            "seen_commit": "c0f50860fd6397c29471beea4082df941d08b320",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "93210099f74243787e3fcde3033a9bb4a18caaf33a70a6f19eaaa72ee96e88e8"
             }
           }
         }
@@ -805,13 +919,13 @@
       "properties": {
         "spec_id": "SECURITY-HARDEN",
         "last_review": {
-          "commit": "8473534c85208fb80693303a8921a951d54094a7",
+          "commit": "c0f50860fd6397c29471beea4082df941d08b320",
           "spec_sha256": "cf66571e665429c02ec0549979420431c35f925eed9e670103f754bc28cd5dca",
           "ac_sha256": "be9d0a4df5c737a3f16a1dd4187b77a7ac792c513be2519c4d64c494d7f5edb2",
-          "at": "2026-12-25T00:55:08Z",
+          "at": "2026-12-25T01:02:42Z",
           "lenses": {
-            "security": "8473534c85208fb80693303a8921a951d54094a7",
-            "spec-compliance": "8473534c85208fb80693303a8921a951d54094a7"
+            "security": "c0f50860fd6397c29471beea4082df941d08b320",
+            "spec-compliance": "c0f50860fd6397c29471beea4082df941d08b320"
           },
           "base_from": "last_review",
           "dirty_lenses": [
