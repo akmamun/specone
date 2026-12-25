@@ -2658,7 +2658,7 @@ def _run_and_record(
     dirty: list[str] | None,
     reuse_note: str | None,
 ) -> Result:
-    """Runs the command and appends the run record (AC04).
+    """Runs the command and appends the run record (CLI-WORKFLOW-AC04).
 
     Args:
         args: The parsed arguments.

@@ -684,7 +684,6 @@ def project_summary(project: Project, since: str | None = None) -> Result:
                 project, spec, commit, prefix
             ):
                 continue  # not finished since the ref (METRICS-SINCE-AC01)
-            spec_runs.append((spec.id, state["runs"]))
             doc = load_metrics(project, spec.id)
             summary = doc.get("summary")
             rel = relative(metrics_path(project, spec.id), project.root)
@@ -714,6 +713,7 @@ def project_summary(project: Project, since: str | None = None) -> Result:
         except SpeconeError as err:
             unreadable.append({"id": spec.id, "message": str(err)})
             continue
+        spec_runs.append((spec.id, state["runs"]))
         if isinstance(summary, dict):
             lanes[state["lane"]].append(summary)
         else:
