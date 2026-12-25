@@ -277,6 +277,22 @@
       "output_tail": "python3 scripts/test_spec.py \"REMOVE-UNUSED\"\n==== FAILED cli: tests.test_remove_unused (exit 1) ====\n.................FF.........................\n======================================================================\nFAIL: test_REMOVE_UNUSED_AC06_fix03_no_code_or_test_change_before_approval (tests.test_remove_unused.Fix03ChecksCoveredAC06Test.test_REMOVE_UNUSED_AC06_fix03_no_code_or_test_change_before_approval)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_remove_unused.py\", line 863, in test_REMOVE_UNUSED_AC06_fix03_no_code_or_test_change_before_approval\n    self.assertTrue(found, \"fix/03 has no hard unchanged check of app/** and testsuite/**\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: [] is not true : fix/03 has no hard unchanged check of app/** and testsuite/**\n\n======================================================================\nFAIL: test_REMOVE_UNUSED_AC06_fix03_no_red_run_before_approval (tests.test_remove_unused.Fix03ChecksCoveredAC06Test.test_REMOVE_UNUSED_AC06_fix03_no_red_run_before_approval)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_remove_unused.py\", line 878, in test_REMOVE_UNUSED_AC06_fix03_no_red_run_before_approval\n    self.assertTrue(found, \"fix/03 has no runs check of no red run for PWRESET\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: [] is not true : fix/03 has no runs check of no red run for PWRESET\n\n----------------------------------------------------------------------\nRan 44 tests in 1.387s\n\nFAILED (failures=2)\nFAILED: 1 of 4 modules failed (4 modules, 138 tests, 4 workers)\nmake: *** [test-spec] Error 1\n",
       "move_index": 25,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=REMOVE-UNUSED",
+      "command_sha256": "c0d495d22c277d4dc76c43d14620a0e141df7106ea0702af3a19aebc56e5f258",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d67419309d353c393f91a39f0c4e225d4b148bea",
+      "dirty": true,
+      "duration_s": 89.056,
+      "started_at": "2026-12-25T08:55:54Z",
+      "output_tail": "python3 scripts/test_spec.py \"REMOVE-UNUSED\"\nOK: 4 modules, 138 tests, 4 workers\n",
+      "move_index": 25,
+      "collection_error": false
     }
   ],
   "history": [
