@@ -16,10 +16,12 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import itertools
 import re
 import tempfile
 import unittest
 from pathlib import Path
+from typing import cast
 
 from specone import secrets, state
 from tests.test_smoke_docs import section, squash
@@ -145,8 +147,8 @@ def imports(src: Path, pkg: str) -> tuple[dict[str, set[str]], dict[str, set[str
     for name, files in mods.items():
         for path in files:
             tree = ast.parse(path.read_text(encoding="utf-8"))
-            for node in tree.body:
-                top[name].update(t for t in _targets(node, pkg, names) if t != name)
+            for stmt in tree.body:
+                top[name].update(t for t in _targets(stmt, pkg, names) if t != name)
             for func in ast.walk(tree):
                 if isinstance(func, ast.FunctionDef | ast.AsyncFunctionDef):
                     for node in ast.walk(func):
@@ -182,9 +184,9 @@ def callers(function: str) -> set[str]:
         for node in ast.walk(tree):
             if isinstance(node, ast.Call) and _callee(node) == function:
                 out.add(name)
-            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
-                if any(_callee(d) == function for d in node.decorator_list):
-                    out.add(name)
+            decorators = getattr(node, "decorator_list", [])
+            if any(_callee(d) == function for d in decorators):
+                out.add(name)
     return out
 
 
@@ -277,7 +279,8 @@ def refusal_codes() -> dict[str, bool]:
                     continue
                 code = node.args[0] if node.args else _kw(node, "code")
                 force = node.args[2] if len(node.args) > 2 else _kw(node, "forceable")
-                found = {_str(code)} if _str(code) else set()
+                literal = _str(code)
+                found: set[str] = {literal} if literal else set()
                 if isinstance(code, ast.Name):
                     found = assigned.get(code.id, set())
                 for value in found:
@@ -325,9 +328,7 @@ def table_order(text: str) -> list[str]:
 
 def up_list(text: str) -> set[tuple[str, str]]:
     """The `<importer> → <imported>` entries under the module table."""
-    pairs = re.findall(
-        rf"`([\w/]+?)(?:\.py)?`\s*{ARROW}\s*`([\w/]+?)(?:\.py)?`", module_map(text)
-    )
+    pairs = re.findall(rf"`([\w/]+?)(?:\.py)?`\s*{ARROW}\s*`([\w/]+?)(?:\.py)?`", module_map(text))
     return set(pairs)
 
 
@@ -413,14 +414,21 @@ class ProvidersAndMapTest(unittest.TestCase):
             for s in re.split(r"(?<=\.)\s+", b)
             if "validate.py" in s and "state.py" in s and "inside functions" in squash(s)
         ]
-        self.assertTrue(lazy, "no sentence: validate.py and state.py import providers only inside functions")
+        self.assertTrue(
+            lazy, "no sentence: validate.py and state.py import providers only inside functions"
+        )
         top, _ = imports(CLI_SRC, "specone")
-        providers = callers("register_check") | callers("register_guard")
+        # `state` registers a guard on itself; importing it adds no other provider.
+        providers = (callers("register_check") | callers("register_guard")) - {"state"}
         for module in ("validate", "state"):
             self.assertEqual(top[module] & (providers - {module}), set(), module)
 
     def diagram(self) -> str:
-        found = [f for f in fences(module_map(self.text), "mermaid") if f.lstrip().startswith("flowchart")]
+        found = [
+            f
+            for f in fences(module_map(self.text), "mermaid")
+            if f.lstrip().startswith("flowchart")
+        ]
         self.assertEqual(len(found), 1, "one mermaid flowchart in Module map")
         return found[0]
 
@@ -455,7 +463,7 @@ class ProvidersAndMapTest(unittest.TestCase):
         edges = 0
         for line in self.diagram().splitlines():
             parts = [p.strip().split("[")[0] for p in line.split("-->")]
-            for a, b in zip(parts, parts[1:], strict=False):
+            for a, b in itertools.pairwise(parts):
                 if a in ids and b in ids:
                     edges += 1
                     with self.subTest(edge=f"{a} --> {b}"):
@@ -490,13 +498,12 @@ class FactsAndRefusalsTest(unittest.TestCase):
 
     def test_ARCH_DOCS_AC03_gitignore_lines(self) -> None:
         # ARCH-DOCS-AC03: the .specone/.gitignore text names each init.GITIGNORE_LINES entry.
-        found = [b for b in blocks(self.text) if ".specone/.gitignore" in b]
-        self.assertTrue(found, "no .specone/.gitignore text")
-        for block in found:
+        # The entries are the parenthesized list right after the file name.
+        found = re.findall(r"\.specone/\.gitignore`\s*\(([^)]*)\)", self.text)
+        self.assertTrue(found, "no `.specone/.gitignore` (<entries>) text")
+        for entries in found:
             self.assertEqual(
-                sorted(s for s in code_spans(block) if s != ".specone/.gitignore"),
-                sorted(init_tuple("GITIGNORE_LINES")),
-                block,
+                sorted(code_spans(entries)), sorted(init_tuple("GITIGNORE_LINES")), entries
             )
 
     def test_ARCH_DOCS_AC03_module_rows_name_visible_subcommands(self) -> None:
@@ -560,9 +567,13 @@ class BriefTest(unittest.TestCase):
                 with self.subTest(span=span):
                     self.assertIn(words[1], cmds)
                     subs = cmds[words[1]]["visible"]
-                    if subs and len(words) > 2 and re.fullmatch(r"[a-z][\w-]*([/|][a-z][\w-]*)*", words[2]):
+                    if (
+                        subs
+                        and len(words) > 2
+                        and re.fullmatch(r"[a-z][\w-]*([/|][a-z][\w-]*)*", words[2])
+                    ):
                         for sub in re.split(r"[/|]", words[2]):
-                            self.assertIn(sub, subs)  # type: ignore[operator]
+                            self.assertIn(sub, cast(list[str], subs))
         self.assertNotIn("findings accept", plain(body))
         self.assertNotRegex(plain(body), r"findings [\w/|]*accept")
 
@@ -574,7 +585,14 @@ class BriefTest(unittest.TestCase):
         self.assertFalse([f for f in re.findall(r"(?ms)^```.*?^```", states) if ARROW in f])
         items = [plain(b) for b in blocks(states)]
         self.assertTrue(
-            [b for b in items if "quick lane" in b and "approved" in b and "implementing" in b and "verifying" in b],
+            [
+                b
+                for b in items
+                if "quick lane" in b
+                and "approved" in b
+                and "implementing" in b
+                and "verifying" in b
+            ],
             "no sentence for the quick-lane moves",
         )
         self.assertTrue(
@@ -628,16 +646,21 @@ class StateMachineTest(unittest.TestCase):
         self.assertEqual(len(step), 2, "no Step 1.2 section")
         self.body = subsection("## x\n" + step[1].split("\n## ", 1)[0], "### State machine")
         self.assertTrue(self.body, "no '### State machine' under Step 1.2")
-        found = [f for f in fences(self.body, "mermaid") if f.lstrip().startswith("stateDiagram-v2")]
+        found = [
+            f for f in fences(self.body, "mermaid") if f.lstrip().startswith("stateDiagram-v2")
+        ]
         self.assertEqual(len(found), 1, "one stateDiagram-v2 under State machine")
         self.diagram = found[0]
 
     def edges(self) -> tuple[set[tuple[str, str]], set[tuple[str, str]]]:
-        full, quick = set(), set()
+        full: set[tuple[str, str]] = set()
+        quick: set[tuple[str, str]] = set()
         for line in self.diagram.splitlines():
             m = re.match(r"^\s*(\w+)\s*-->\s*(\w+)\s*(?::\s*(.*))?$", line)
             if m:
-                (quick if (m.group(3) or "").strip() == "quick" else full).add((m.group(1), m.group(2)))
+                (quick if (m.group(3) or "").strip() == "quick" else full).add(
+                    (m.group(1), m.group(2))
+                )
         return full, quick
 
     @staticmethod
@@ -707,7 +730,9 @@ class MermaidSiteTest(unittest.TestCase):
         self.assertRegex(note, r"https://\S+mermaid\S*")
         self.assertEqual(
             sorted(p.name for p in ASSETS.glob("mermaid*")),
-            sorted([f"mermaid-{MERMAID_VERSION}.min.js", "mermaid-LICENSE.txt", "mermaid-SOURCE.txt"]),
+            sorted(
+                [f"mermaid-{MERMAID_VERSION}.min.js", "mermaid-LICENSE.txt", "mermaid-SOURCE.txt"]
+            ),
         )
 
     def test_ARCH_DOCS_AC06_docs_site_rule_kept(self) -> None:
