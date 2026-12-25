@@ -12,6 +12,9 @@
               "id": "spec-compliance/ac02-skip-clause-not-tested"
             },
             {
+              "id": "spec-compliance/change-note-lists-uncited-test"
+            },
+            {
               "id": "spec-compliance/change-note-verify-load-unsupported"
             },
             {
@@ -25,6 +28,9 @@
             },
             {
               "id": "spec-compliance/duplicate-runner-step-tests"
+            },
+            {
+              "id": "spec-compliance/spec-purpose-outcome-stale-timing"
             }
           ]
         }
@@ -272,7 +278,8 @@
         },
         {
           "ruleId": "spec-compliance/change-note-verify-load-unsupported",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The change note says make check verify runs timed out while the load was 250 to 420; the records show one timed-out make check run with no load recorded."
           },
@@ -301,14 +308,103 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:32:20Z",
             "seen_commit": "05c172793a52fb1e1aa3fec281b4dc76692abefa",
+            "fixed_at": "2026-12-25T00:34:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ea083c79603addc7a9b340aa4460b0a26e5fb917",
+              "at": "2026-12-25T00:34:19Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "89c868fb3ff51fecbc0ced4609defb04b70d681195c7359ac2779e9429a220dd"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/change-note-lists-uncited-test",
+          "level": "note",
+          "message": {
+            "text": "The change note and pr.md list test_upgrade_release.py as a CI-WINDOWS-PR-AC01 test, but that file never cites the AC; only a comment changed in it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-windows-pr/changes/2026-12-25-ci-windows-pr.md"
+                },
+                "region": {
+                  "startLine": 26
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "change-note-lists-uncited-test",
+            "file": "specs/features/ci-windows-pr/changes/2026-12-25-ci-windows-pr.md",
+            "line": 26,
+            "ac": "CI-WINDOWS-PR-AC01",
+            "summary": "The change note and pr.md list test_upgrade_release.py as a CI-WINDOWS-PR-AC01 test, but that file never cites the AC; only a comment changed in it.",
+            "evidence": "grep CI-WINDOWS-PR-AC0 in plugin/cli/tests finds 7 files, not test_upgrade_release.py; its only change is the comment at line 421.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T00:37:34Z",
+            "seen_commit": "ea083c79603addc7a9b340aa4460b0a26e5fb917",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "89c868fb3ff51fecbc0ced4609defb04b70d681195c7359ac2779e9429a220dd"
+              "file_sha256": "4923f8ecc83b0013505a90617ee47216f55bbcd8f8e64704465dd6294b8904b1"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/spec-purpose-outcome-stale-timing",
+          "level": "warning",
+          "message": {
+            "text": "Purpose and the Expected outcome wall-time row still say the Windows shards take 3 to 7 min and the pull request waits no longer, which the 2026-12-25 History line corrects; the spec contradicts itself."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-windows-pr/spec.md"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "spec-purpose-outcome-stale-timing",
+            "file": "specs/features/ci-windows-pr/spec.md",
+            "line": 18,
+            "ac": null,
+            "summary": "Purpose and the Expected outcome wall-time row still say the Windows shards take 3 to 7 min and the pull request waits no longer, which the 2026-12-25 History line corrects; the spec contradicts itself.",
+            "evidence": "spec.md:18 and :26 vs the History line at :84.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T00:37:34Z",
+            "seen_commit": "ea083c79603addc7a9b340aa4460b0a26e5fb917",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c74d9b21cc7e1e4c9b6f522eabbb02e610e868b93485b8a17f71ae44bc172338"
             }
           }
         }
@@ -316,13 +412,13 @@
       "properties": {
         "spec_id": "CI-WINDOWS-PR",
         "last_review": {
-          "commit": "05c172793a52fb1e1aa3fec281b4dc76692abefa",
+          "commit": "ea083c79603addc7a9b340aa4460b0a26e5fb917",
           "spec_sha256": "c74d9b21cc7e1e4c9b6f522eabbb02e610e868b93485b8a17f71ae44bc172338",
           "ac_sha256": "39dc879622a21ed4fe34498bcfa0e649d2ce6a58328bf4dfd1a9a86e30136ffd",
-          "at": "2026-12-25T00:32:21Z",
+          "at": "2026-12-25T00:37:34Z",
           "lenses": {
-            "security": "05c172793a52fb1e1aa3fec281b4dc76692abefa",
-            "spec-compliance": "05c172793a52fb1e1aa3fec281b4dc76692abefa"
+            "security": "ea083c79603addc7a9b340aa4460b0a26e5fb917",
+            "spec-compliance": "ea083c79603addc7a9b340aa4460b0a26e5fb917"
           },
           "base_from": "last_review",
           "dirty_lenses": []

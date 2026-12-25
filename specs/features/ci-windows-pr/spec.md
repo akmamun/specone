@@ -15,7 +15,7 @@ last_reviewed: 2026-12-25
 
 ## Purpose
 
-Since CI-SPEED, a pull request runs only lint, types and the Linux tests; the Windows tests run in the merge queue or on a manual run. In v0.32 every Windows bug was first seen there, not on the pull request: the merge-queue run 51575885442 failed on both Windows shards, and several fixes were in test files that no path filter would have picked (`d5691e03`: `test_clean_run`, `test_map_fill_branch`, `test_init_conflict_help`, `test_ci_speed`). Each such failure drops the pull request from the queue and costs a fix, a push and a new queue run. This change runs both Windows shards for real on every pull request, with no path filter. They run in parallel with `check` and take about as long (on 2026-12-24 the Windows shards took 3 to 7 minutes, `check` about 7), so the pull request waits no longer. The macOS entry stays on Linux with its steps skipped on a pull request. Expected outcome: no Windows-only failure is first seen in the merge queue.
+Since CI-SPEED, a pull request runs only lint, types and the Linux tests; the Windows tests run in the merge queue or on a manual run. In v0.32 every Windows bug was first seen there, not on the pull request: the merge-queue run 51575885442 failed on both Windows shards, and several fixes were in test files that no path filter would have picked (`d5691e03`: `test_clean_run`, `test_map_fill_branch`, `test_init_conflict_help`, `test_ci_speed`). Each such failure drops the pull request from the queue and costs a fix, a push and a new queue run. This change runs both Windows shards for real on every pull request, with no path filter. They run in parallel with `check`. Windows shard 1 takes longer than `check` (377 to 555 s, about 6.5 to 9.3 min, against about 7 min for `check`), so a pull request run takes as long as shard 1; the owner accepted this cost (History, 2026-12-25). The macOS entry stays on Linux with its steps skipped on a pull request. Expected outcome: no Windows-only failure is first seen in the merge queue.
 
 ## Expected outcome
 
@@ -23,7 +23,7 @@ Since CI-SPEED, a pull request runs only lint, types and the Linux tests; the Wi
 |---|---|---|
 | Windows-only failures first seen in the merge queue or a manual run | every Windows failure of the batch | 0 |
 | Pull request runs that test Windows | 0 | every pull request |
-| Pull request wall time against its slowest `check` job | `check` sets it | not longer: the slower Windows shard ends no later than the slower `check` job, in the median of 10 pull request runs |
+| Pull request wall time against its slowest `check` job | `check` sets it | as long as Windows shard 1 (about 6.5 to 9.3 min), in the median of 10 pull request runs |
 
 How measured: the workflow tests for AC01 and AC02; after merge, `gh run view <id> --json jobs` on the next 10 pull request runs for the job times, and the next batch's merge-queue failures sorted by OS.
 
@@ -81,5 +81,5 @@ How measured: the workflow tests for AC01 and AC02; after merge, `gh run view <i
 
 - 2026-12-24: Created (v0.33 plan P4, docs/proposals/2026-12-24-v033-plan.md).
 - 2026-12-24: Spec review applied: CI-QUEUE-MACOS-AC01 added and CI-DOCS-FAST-AC01, CI-SPEED-AC01 amendments widened; built after CI-QUEUE-LINUX (depends_on); AC01 checks the other events; Requirements 1 and 3 merged; GUARD-WINDOWS decision reversal named.
-- 2026-12-25: Owner answer: a pull request run may take as long as Windows shard 1. Correction to the Purpose: shard 1 took 377 to 555 s (6.3 to 9.3 min), not 3 to 7 min, in runs 51575885442, 51629023680, 51631855734, 51635702723, 51635634287, 51623176181 and 51616724015; so the pull request run gets as long as shard 1, longer than `check` (about 7 min). The Expected outcome's wall-time row is measured as "a pull request run ends when Windows shard 1 ends (about 6.5 to 9.3 min)". AC text unchanged.
+- 2026-12-25: Owner answer: a pull request run may take as long as Windows shard 1. Correction to the Purpose: shard 1 took 377 to 555 s (6.3 to 9.3 min), not 3 to 7 min, in runs 51575885442, 51629023680, 51631855734, 51635702723, 51635634287, 51623176181 and 51616724015; so the pull request run gets as long as shard 1, longer than `check` (about 7 min). The Expected outcome's wall-time row now reads "a pull request run ends when Windows shard 1 ends (about 6.5 to 9.3 min)". AC text unchanged.
 - 2026-12-25: Done (full lane); change note changes/2026-12-25-ci-windows-pr.md.
