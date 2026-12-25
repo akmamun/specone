@@ -26,8 +26,8 @@ This change adds a size budget that `make release-check` enforces and that
 prints the size change at each release, stops shipping the developer
 README, and makes the submodule shallow. It follows common practice: a size
 budget checked before a release (as bundle-size checks do for web
-packages) and a shallow submodule (git `--depth 1` and
-`submodule.<name>.shallow`). Ideas checked and left out are listed under
+packages) and a shallow submodule (a `git clone --depth 1` that the
+submodule adopts, and `submodule.<name>.shallow`). Ideas checked and left out are listed under
 Constraints and non-goals.
 
 ## Expected outcome
@@ -37,13 +37,14 @@ Constraints and non-goals.
 | `dist` size checked before a release | no | yes: `make release-check` fails over the budget (AC01) |
 | Size change shown at a release | no | files and KB, and the change since the previous `dist-v` tag (AC01) |
 | `plugin/README.md` on `dist` | shipped (4.3 KB) | not shipped (AC03) |
-| Team submodule download | full repository history (a local bare clone is 14.8 MB) | one commit of `dist` (0.7 MB of `.git`) (AC05) |
+| Team submodule download | full repository history (a local bare clone is 15.9 MB) | the person who adds it: one commit of `dist` (0.7 MB of `.git`); a teammate's `git clone --recursive`: one commit of each branch tip (7.3 MB packed) (AC05) |
 | `dist` total | 168 files, 2,069 KB | 167 files, about 2,065 KB |
 
 How measured: `git ls-tree -r --long dist` (files and bytes) at v0.32.0
 (168 files, 2,119,053 bytes; `plugin/README.md` is 4,339 bytes);
-`git clone --depth 1 -b dist` against `git clone --bare` of the
-repository; and this spec's tests.
+the AC05 lines against `git clone --bare` of the repository (remeasured
+2026-12-25 with every branch of the repository: the teammate's clone held
+one commit per branch tip, not one commit in all); and this spec's tests.
 
 ## Users and scenarios
 
@@ -56,8 +57,9 @@ repository; and this spec's tests.
   budget check, plus the `git fetch` line that gets the tag; the check
   never uses the network.
 - A team adds specone as a submodule with the documented lines; the
-  submodule and every teammate's `git clone --recursive` fetch one commit of
-  `dist`.
+  submodule and every teammate's `git clone --recursive` are shallow (one
+  commit of `dist` for the person who adds it, one commit of each branch
+  tip for a teammate).
 
 ## Requirements
 
@@ -69,8 +71,9 @@ repository; and this spec's tests.
   print the `git fetch` line that gets it and still check the budget.
 - When `make dist` builds the `dist` branch, the system shall leave out
   `plugin/README.md`.
-- Where docs/install.md shows the team submodule, the system shall add it
-  with `--depth 1` and record `shallow = true` in `.gitmodules`.
+- Where docs/install.md shows the team submodule, the system shall clone
+  `dist` with `--depth 1`, add that clone as the submodule and record
+  `shallow = true` in `.gitmodules`.
 
 ## Acceptance criteria
 
@@ -112,12 +115,16 @@ repository; and this spec's tests.
 
 - **Given** the `## Team: git submodule` section of docs/install.md
 - **When** a person adds specone as a submodule
-- **Then** the add line is
-  `git submodule add --depth 1 -b dist https://github.com/visieai/specone.git tools/specone`,
-  followed by `git config -f .gitmodules submodule.tools/specone.shallow true`,
-  before the `git add` line that adds `.gitmodules`
-- **And** the local-folder line is
-  `git -c protocol.file.allow=always submodule add --depth 1 -b dist file:///path/to/specone tools/specone`,
+- **Then** the add lines are, in order,
+  `git clone --depth 1 -b dist https://github.com/visieai/specone.git tools/specone`,
+  `git submodule add -b dist https://github.com/visieai/specone.git tools/specone`
+  and `git config -f .gitmodules submodule.tools/specone.shallow true`,
+  before the `git add` line that adds `.gitmodules`, because git refuses
+  `git submodule add --depth 1 -b dist` when the remote's default branch is
+  not `dist`
+- **And** the local-folder lines are
+  `git clone --depth 1 -b dist file:///path/to/specone tools/specone` and
+  `git -c protocol.file.allow=always submodule add -b dist file:///path/to/specone tools/specone`,
   because git ignores `--depth` for a plain local path
 - **And** a test with a local `dist` repository proves the lines: the
   submodule is shallow, and a teammate's `git clone --recursive` after
@@ -215,3 +222,10 @@ repository; and this spec's tests.
 - 2026-12-25: Consistency review applied: the specone amend sentence
   replaced by Amended by lines (owner decision); INSTALL-ANY-TOOL is a
   draft again, not cancelled.
+- 2026-12-25: Owner decision during the build: AC05 changed to clone
+  `dist` shallow, then add that clone as the submodule, then set
+  `shallow = true`; git 2.54 refuses `git submodule add --depth 1 -b dist`
+  when the remote's default branch is `main` (exit 128, reproduced). The
+  outcome row is remeasured: one commit of `dist` (0.7 MB) for the person
+  who adds it, one commit per branch tip (7.3 MB packed) for a teammate's
+  recursive clone, against 15.9 MB for a full bare clone.
