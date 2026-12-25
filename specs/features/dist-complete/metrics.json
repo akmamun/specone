@@ -1,0 +1,32 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "DIST-COMPLETE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "scope: uv/pipx package README built from source tag keeps the dead contract.md link",
+      "step": null,
+      "at": "2026-12-25T07:51:46Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: links to missing paths and folders not covered",
+      "step": null,
+      "at": "2026-12-25T07:51:46Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: Purpose claimed every link on dist works",
+      "step": null,
+      "at": "2026-12-25T07:51:47Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Glossary missing wheel, relative link, anchor, license-files",
+      "step": null,
+      "at": "2026-12-25T07:51:47Z"
+    }
+  ],
+  "summary": null
+}
