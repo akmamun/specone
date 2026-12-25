@@ -12,6 +12,9 @@
               "id": "task/git-alias-heredoc-bypass"
             },
             {
+              "id": "task/specone-basename-runs-written-file"
+            },
+            {
               "id": "task/write-then-run-heredoc-bypass"
             }
           ]
@@ -71,7 +74,7 @@
           "ruleId": "task/write-then-run-heredoc-bypass",
           "level": "error",
           "message": {
-            "text": "A heredoc body written to a file can still run later in the same call through builtins or wrappers the RUNNERS denylist misses (read -r c < x; $c, nohup ./x.sh, PATH=.:$PATH x, make x, a !alias written into .git/config then git x)."
+            "text": "The .git check matches only the literal text, so `tee -a .gi?/config`, `.g\"i\"t` or `.GIT` still write git config that a later `git commit` runs, with the body's words not counted."
           },
           "locations": [
             {
@@ -80,7 +83,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 384
+                  "startLine": 393
                 }
               }
             }
@@ -91,22 +94,65 @@
             "severity": "major",
             "slug": "write-then-run-heredoc-bypass",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 384,
+            "line": 393,
             "ac": "E2E-FIXES-AC01",
-            "summary": "A heredoc body written to a file can still run later in the same call through builtins or wrappers the RUNNERS denylist misses (read -r c < x; $c, nohup ./x.sh, PATH=.:$PATH x, make x, a !alias written into .git/config then git x).",
-            "evidence": "_runs_code (guard.py:384-389) only matches RUNNERS basenames or a first word with '/'. Suggested: allowlist, prose only when every simple command in the call is a text reader and no redirect/tee target is under .git/.",
+            "summary": "The .git check matches only the literal text, so `tee -a .gi?/config`, `.g\"i\"t` or `.GIT` still write git config that a later `git commit` runs, with the body's words not counted.",
+            "evidence": "guard.py:358 GIT_DIR literal regex; NOT_PLAIN (:356) does not cover ? * [ ] or quotes.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T06:48:51Z",
-            "seen_commit": "2b0f7241e2a060d79425279e5c19a4853874cfe6",
+            "seen_commit": "35513b06d9e92965bd314e7b58656e263cd0885b",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "task": "1.2",
             "baseline": {
-              "file_sha256": "af26fc8dc8655b0d211e017e06b6ebe7619c0320dd131b51c62f56ee63765885"
+              "file_sha256": "fc4f81d399a22d6d877e0ef2ec1c56ca993ee0f137b87f98bdaac9db10f70af0"
+            }
+          }
+        },
+        {
+          "ruleId": "task/specone-basename-runs-written-file",
+          "level": "error",
+          "message": {
+            "text": "Any first word whose basename is specone counts as a text reader, so a heredoc can overwrite .specone/bin/specone and run it in the same call."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 365
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "task",
+            "severity": "major",
+            "slug": "specone-basename-runs-written-file",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 365,
+            "ac": "E2E-FIXES-AC01",
+            "summary": "Any first word whose basename is specone counts as a text reader, so a heredoc can overwrite .specone/bin/specone and run it in the same call.",
+            "evidence": "guard.py:365 posixpath.basename(first) == 'specone'; init.py:75 LAUNCHER_PATH.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T07:48:54Z",
+            "seen_commit": "35513b06d9e92965bd314e7b58656e263cd0885b",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "fc4f81d399a22d6d877e0ef2ec1c56ca993ee0f137b87f98bdaac9db10f70af0"
             }
           }
         }
@@ -115,7 +161,7 @@
         "spec_id": "E2E-FIXES",
         "last_review": {
           "task_reviews": {
-            "1.2": "2b0f7241e2a060d79425279e5c19a4853874cfe6",
+            "1.2": "35513b06d9e92965bd314e7b58656e263cd0885b",
             "2.2": "eace5bd62648ab91345200c5af270872e1d7e8ef"
           },
           "task_rounds": {
@@ -127,6 +173,10 @@
               {
                 "commit": "2b0f7241e2a060d79425279e5c19a4853874cfe6",
                 "at": "2026-12-25T07:14:29Z"
+              },
+              {
+                "commit": "35513b06d9e92965bd314e7b58656e263cd0885b",
+                "at": "2026-12-25T07:48:53Z"
               }
             ],
             "2.2": [

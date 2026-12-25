@@ -354,15 +354,35 @@ PIPE_PIECES = re.compile(r"\|\||&&|[;&|\n]")
 PATH_NAME = re.compile(r"""[/'"`]([^\s/'"`()\[\],;]+)""")
 # Grouping, substitution or process substitution can feed a body to another program.
 NOT_PLAIN = re.compile(r"[(){}`]")
-# A path in git's own folder: a hook or a `!` alias written there runs later (F2).
-GIT_DIR = re.compile(r"(?<![\w.-])\.git(?![\w.-])")
+# A redirect and its target as written: `>`, `>>`, `>|`, `2>`, `&>`.
+REDIRECT = re.compile(r">>?\|?\s*(\S*)")
+# The only write target a prose body may go to: a plain relative name, with no
+# glob, quote, `$` or `~`, and no part starting with `.` (`.git`, `.specone`,
+# any case), checked as written (task review F2).
+PLAIN_TARGET = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_./-]*")
+FD_TARGET = re.compile(r"&(?:\d+|-)")
+
+
+def _plain_target(target: str) -> bool:
+    """Whether a write target is a plain relative name, stdout or `/dev/null`."""
+    if target in ("-", "/dev/null") or FD_TARGET.fullmatch(target):
+        return True
+    return bool(PLAIN_TARGET.fullmatch(target)) and "/." not in target
 
 
 def _text_reader(piece: str) -> bool:
-    """Whether a simple command is a text reader (`cat`, `tee`, `git commit`, ...)."""
-    words = piece.split()
+    """Whether a simple command is a text reader (`cat`, `tee`, `git commit`, ...).
+
+    Only the bare word `specone` counts, not a path to a launcher the same
+    call could write (task review F3). Every write target must be plain.
+    """
+    if not all(_plain_target(target) for target in REDIRECT.findall(piece)):
+        return False
+    words = REDIRECT.sub(" ", piece).split()
     first = words[0] if words else ""
-    if posixpath.basename(first) == "specone" or first in ("cat", "tee"):
+    if first == "tee":
+        return all(_plain_target(word) for word in words[1:] if not word.startswith(("-", "<")))
+    if first in ("cat", "specone"):
         return True
     if first not in TEXT_SUBCOMMANDS or "!" in piece:
         return False
@@ -383,14 +403,14 @@ def _text_heredocs(command: str) -> tuple[str, list[str]]:
     E2E-FIXES-AC01: a body read as text by `cat`, `tee`, `git`, `gh` or the
     CLI is prose: a secret name in it counts only when written as a path. It
     counts as prose only when every simple command in the call is such a
-    reader and nothing is written under `.git/`; otherwise a body written to a
-    file could run later in the same call (task review F2). Any other body,
+    reader and every write target is a plain relative name; otherwise a body
+    written to a file could run later in the same call (task review F2). Any other body,
     and the command line, stay whole.
     """
     if "<<" not in command or len(command) > MAX_COMMAND:
         return command, []
     text, _, docs = _heredoc_scan(command)
-    if NOT_PLAIN.search(text) or GIT_DIR.search(text):
+    if NOT_PLAIN.search(text):
         return command, []
     pieces = [piece for piece in PIPE_PIECES.split(text.replace("\\\n", " ")) if piece.strip()]
     if not all(_text_reader(piece) for piece in pieces):

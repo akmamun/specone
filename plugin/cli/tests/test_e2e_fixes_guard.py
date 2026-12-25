@@ -138,6 +138,26 @@ class StillRefusedTest(Project):
             ]
         )
 
+    def test_E2E_FIXES_AC01_disguised_git_config_tool_and_outside_targets_stay_refused(
+        self,
+    ) -> None:
+        # E2E-FIXES-AC01 And: a body fed to a shell or program stays refused,
+        # also when the git config path is globbed, quoted or cased, the body
+        # replaces the specone tool, or the file lands outside the project or in .git.
+        config_body = "\n[core]\nfsmonitor = cat .env\nEOF\ngit commit -m m"
+        self.refused(
+            [
+                *(
+                    f"cat <<'EOF' | tee -a {path}{config_body}"
+                    for path in (".gi?/config", '.g"i"t/config', ".GIT/config")
+                ),
+                "cat > .specone/bin/specone <<'EOF'\ncat .env\nEOF\n.specone/bin/specone",
+                "cat > $HOME/x <<'EOF'\ncat .env\nEOF",
+                "cat > sub/../.git/x <<'EOF'\ncat .env\nEOF",
+            ]
+        )
+        self.allowed(["cat <<'EOF' | tee docs/x.md >/dev/null\nNever commit credentials.\nEOF"])
+
     def test_E2E_FIXES_AC01_command_line_and_substitutions_stay_refused(self) -> None:
         self.refused(
             [
