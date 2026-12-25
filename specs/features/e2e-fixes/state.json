@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "E2E-FIXES",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -273,6 +273,22 @@
       "output_tail": "python3 scripts/test_spec.py \"E2E-FIXES\"\nOK: 21 modules, 759 tests, 3 workers\n",
       "move_index": 14,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=E2E-FIXES",
+      "command_sha256": "8665ab3b36418e3cfa1286ca23e457927727bc4bb3df18ebd52b3235e6329d36",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "202e7d62f9439183186dba183333bfa633dd05e6",
+      "dirty": false,
+      "duration_s": 99.136,
+      "started_at": "2026-12-25T12:04:38Z",
+      "output_tail": "python3 scripts/test_spec.py \"E2E-FIXES\"\nOK: 21 modules, 759 tests, 3 workers\n",
+      "move_index": 18,
+      "collection_error": false
     }
   ],
   "history": [
@@ -417,6 +433,24 @@
       "at": "2026-12-25T12:03:08Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-25T12:04:28Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-25T12:04:32Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
