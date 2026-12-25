@@ -168,7 +168,7 @@ refusal code says why:
 
 ## Prompt suggestion missing
 
-The `Next:` step can show as grey text in the Claude Code prompt. When it
+The `Next:` step can show as gray text in the Claude Code prompt. When it
 does not:
 
 - Check that **Prompt suggestions** is on in `/config`.

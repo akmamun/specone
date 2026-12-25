@@ -52,7 +52,7 @@ Then start with `/specone:spec <idea>`; the first run sets the project up.
   with uv or pipx. Leave `claude` out of `--tools`, or each skill shows twice.
 - Setup turns on prompt suggestions in Claude Code
   (`"promptSuggestionEnabled": true`, only when absent; turn off in
-  `/config`), so the `Next:` step can show as grey text
+  `/config`), so the `Next:` step can show as gray text
   ([guide](guide.md); none showing:
   [troubleshooting](troubleshooting.md#prompt-suggestion-missing)).
 

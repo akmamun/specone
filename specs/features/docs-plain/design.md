@@ -34,7 +34,7 @@ code spans counted as one word).
 
 | File | Change | ACs |
 |---|---|---|
-| plugin/cli/tests/test_docs_plain.py | new: prose extractor, AC02 word check + fixed-sample test, AC03 home and copy checks, AC04 sentence rule with pinned skip list, heading/link baseline check, README word count | AC02, AC03, AC04 |
+| plugin/cli/tests/test_docs_plain.py | new: prose extractor, AC02 word check + fixed-sample test, AC03 home and copy checks, AC04 sentence rule with pinned skip list, heading/link baseline check, README word count, review-round check | AC02, AC03, AC04, AC05 |
 | CONTRIBUTING.md | add `## Writing docs` right after `## Code style (D0013)` (line 150); fold setup line 25 Python mention into line 10; rewrite prose | AC01, AC03, AC04 |
 | README.md | shrink to 2,500 words or fewer; keep every heading; shrink "Optional settings", "Check every pull request", "Security and performance", "Privacy", "Commands" to summary + link; Requirements line stays as named copy | AC03, AC04 |
 | SECURITY.md, review/README.md, docs/README.md | rewrite prose; review/README keeps its own run-time Python line (line 241) | AC04 |
@@ -116,10 +116,11 @@ Until then: tests, the writing guide, README and the untouched pages.
 - [x] 1.2 Write failing test for `## Writing docs` (covers: DOCS-PLAIN-AC01; reuse: `read` (plugin/cli/tests/test_docs_site.py:55))
 - [x] 1.3 Write failing AC03 tests: named copies equal to source, no fact outside its home, every `#supported-ai-tools` link resolves (covers: DOCS-PLAIN-AC03; reuse: `anchors`, `link_problems` (plugin/cli/tests/test_docs_site.py:120))
 - [x] 1.4 Write failing AC04 tests: sentence rule with `PINNED` list, README <= 2,500 words, headings and link targets vs the baseline commit (covers: DOCS-PLAIN-AC04; new pattern: no existing test compares a page with a git commit)
+- [x] 1.5 Write tests for the two review rounds: plan tasks 3.1 and 3.2, and from `verifying` on, review.sarif holds the spec-compliance lens and a task 3.2 round with no open finding (covers: DOCS-PLAIN-AC05; reuse: `read` (plugin/cli/tests/test_docs_site.py:55))
 - [x] 2.1 Word fixes for AC02 (guide.md, troubleshooting.md, cli-json.md code spans, CHANGELOG [Unreleased]) (covers: DOCS-PLAIN-AC02; new pattern: doc text edits, no code helper)
 - [x] 2.2 Add `## Writing docs` to CONTRIBUTING.md (covers: DOCS-PLAIN-AC01; new pattern: doc text edit, no code helper)
 - [x] 2.3 Move each fact to its home, leave relative links (covers: DOCS-PLAIN-AC03; new pattern: doc text edits, no code helper)
 - [x] 2.4 Rewrite README.md and the pages no other v0.33 spec touches (covers: DOCS-PLAIN-AC04; new pattern: doc text edits, no code helper)
 - [ ] 2.5 After v033 holds NEXT-SUGGEST, ARCH-DOCS, E2E-FIXES: merge v033, record the baseline commit and re-measured before numbers in History, rewrite the remaining sections, record after numbers (covers: DOCS-PLAIN-AC04; new pattern: doc text edits, no code helper)
-- [ ] 3.1 Fresh read-only review of each changed page, findings via `specone findings add`; fix or answer all (covers: DOCS-PLAIN-AC05; new pattern: review step, no code helper)
-- [ ] 3.2 Final fresh review of the whole checked set for plain US English and sync; fix before done; D0061 at done (covers: DOCS-PLAIN-AC05, DOCS-PLAIN-AC01; new pattern: review step, no code helper)
+- [ ] 3.1 Fresh read-only review of each changed page (the end review's spec-compliance lens), findings via `specone findings add`; fix or answer all (covers: DOCS-PLAIN-AC05; new pattern: review step, no code helper)
+- [ ] 3.2 Final fresh review of the whole checked set for plain US English and sync, recorded with `--lens task --task 3.2`; fix before done; D0061 at done (covers: DOCS-PLAIN-AC05, DOCS-PLAIN-AC01; new pattern: review step, no code helper)

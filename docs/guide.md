@@ -81,7 +81,7 @@ goes on right after `/specone:approve`; in other tools, say so in your next
 message.
 
 The next step is often one key away: setup turns on prompt suggestions in
-Claude Code, so the `Next:` step often shows as grey text you accept with
+Claude Code, so the `Next:` step often shows as gray text you accept with
 the right arrow or Tab. Claude Code makes these suggestions on a
 best-effort basis and skips them in some turns; the `Next:` line always
 has the command. Turn it off in `/config`. No suggestion? See
