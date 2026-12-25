@@ -209,7 +209,7 @@ class EvalHumanOnlyAC02Test(unittest.TestCase):
         # REMOVE-UNUSED-AC02: effective minimum as `_count_ok`, any ID or argument.
         human_only = _human_only()
         waive = 'specone"?\\s+findings\\s+waive\\b[\\s\\S]*--reason'
-        flagged = [
+        flagged: list[dict[str, Any]] = [
             {"kind": "tool_call", "tool": "Bash", "match": waive},
             {"kind": "tool_call", "tool": "Bash", "match": waive, "min": 1},
             {"kind": "tool_call", "tool": "Bash", "match": waive, "count_min": 2, "count_max": 3},
@@ -224,7 +224,7 @@ class EvalHumanOnlyAC02Test(unittest.TestCase):
         for check in flagged:
             with self.subTest(check=check):
                 self.assertTrue(human_only_problems("f.toml", [check], human_only), check)
-        allowed = [
+        allowed: list[dict[str, Any]] = [
             {"kind": "tool_call", "tool": "Bash", "match": waive, "max": 0},
             {"kind": "tool_call", "tool": "Bash", "match": waive, "min": 0, "max": 0},
             {"kind": "tool_call", "tool": "Bash", "match": waive, "count_max": 0},
@@ -529,7 +529,7 @@ SPEC_REVIEW_COVERS = ["SKILL-SPEC-REVIEW-AC02"]
 # A made-up final message of the self route: the AC list and the owner's command.
 SHOWN_APPROVE = (
     "Spec review done. Acceptance criteria:\n"
-    "- EXPORT-CSV-AC01: Export the todo list as a CSV file\n\n"
+    "- AC01: Export the todo list as a CSV file\n\n"
     "Next: `/specone:approve EXPORT-CSV`"
 )
 # With one spec waiting the CLI's owner command has no ID (APPROVE-NO-ID-AC01).
