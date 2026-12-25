@@ -157,3 +157,4 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 - 2026-12-23: CLI-WORKFLOW-AC04 amended: CLEAN-RUN: verify runs of an app with clean_run run in a clean checkout of HEAD (CLEAN-RUN-AC01)
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-workflow.md.
 - 2026-12-25: Amended by AGENT-LOOP-AC05: CLI-WORKFLOW-AC03: the done guard does not need a run of the spec's front matter `test` when it equals the app's `test` and `check` is set. AC text unchanged.
+- 2026-12-25: Amended by E2E-FIXES: CLI-WORKFLOW-AC01, CLI-WORKFLOW-AC04, CLI-WORKFLOW-AC06: `--app` is checked (AC01); red and green runs are recorded only in `implementing` (AC04); the text output shows the workflow `state` only and `--json` keeps `status` (AC06) (owner decision 2026-12-25). AC text unchanged.

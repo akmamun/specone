@@ -123,3 +123,4 @@ When a skill starts, it needs to know a lot: the spec, its state, which ACs have
 - 2026-12-22: The `specone next` text test follows SIMPLE-NEXT-AC01 (one `run:` line, no `cli:` line, no note on other tools); AC text unchanged.
 - 2026-12-22: Amended by COMMAND-CONSISTENCY-AC02/AC03: `specone next` keeps one `command` (portable skills rewrite it to their tool's form); a stale approval of an active spec has `command` `<skill spec> <ID>` (a done spec keeps its CLI line); the upgrade reason names the init skill, or `specone init` in a terminal. AC text unchanged.
 - 2026-12-23: Amended by AMENDED-BY-AC02: CLI-CONTEXT-AC01: each row of `spec.acs` gains `amended_by`, the specs that amend that AC, read from History lines. AC text unchanged.
+- 2026-12-25: Amended by E2E-FIXES: CLI-CONTEXT-AC07: prove runs without a host folder (owner decision 2026-12-25). AC text unchanged.
