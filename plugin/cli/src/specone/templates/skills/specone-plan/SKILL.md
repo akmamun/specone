@@ -201,6 +201,6 @@ filled in. Everything else is the same.
 When `specone-spec` runs this step, return to it only:
 `{"step": "plan", "status": "ok" | "blocked" | "stopped", "summary": "...", "next": "implement"}`.
 
-When run alone, show the next step from `specone next --json` by the
-whole rule in the spec skill's **Tell the human the next step**: any offer
-above the `Next:` line, the last line.
+When run alone, show the next step from `specone next --json` per the
+spec skill's **Tell the human the next step**: any offer above the
+`Next:` line, the last line; never offer a human-only step.

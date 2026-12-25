@@ -117,9 +117,9 @@ People must be able to start using specone in a few minutes (D0020). In Claude C
   ```
 
   ```text shared:finish-step
-  When run alone, show the next step from `specone next --json` by the
-  whole rule in the spec skill's **Tell the human the next step**: any offer
-  above the `Next:` line, the last line.
+  When run alone, show the next step from `specone next --json` per the
+  spec skill's **Tell the human the next step**: any offer above the
+  `Next:` line, the last line; never offer a human-only step.
   ```
 
   ```text shared:record-question

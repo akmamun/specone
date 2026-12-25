@@ -190,6 +190,6 @@ When `/specone:spec` runs this step, return to it only:
 (`stopped`: the user stopped at a question or the state was not
 `verifying`).
 
-When run alone, show the next step from `specone next --json` by the
-whole rule in the spec skill's **Tell the human the next step**: any offer
-above the `Next:` line, the last line.
+When run alone, show the next step from `specone next --json` per the
+spec skill's **Tell the human the next step**: any offer above the
+`Next:` line, the last line; never offer a human-only step.
