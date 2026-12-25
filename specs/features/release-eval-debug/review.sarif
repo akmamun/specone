@@ -271,16 +271,19 @@
       "properties": {
         "spec_id": "RELEASE-EVAL-DEBUG",
         "last_review": {
-          "commit": "ab7ef9c8c9b711f5c4846d800585efa1bbca9da8",
-          "spec_sha256": "ea10132972a319cee5d141ebb891f4074bc1c01d58ea2b17e8f14bc4f4c4a241",
+          "commit": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
+          "spec_sha256": "950f95aa3c415e6b229bcf094f943b64cf435f6176fc806d15db7529c482f47f",
           "ac_sha256": "c326bf978a992bafd46066b12622175da2acdce0cba7d13de52ceac0824ba54d",
-          "at": "2026-12-25T11:44:16Z",
+          "at": "2026-12-25T19:08:02Z",
           "lenses": {
-            "security": "ab7ef9c8c9b711f5c4846d800585efa1bbca9da8",
-            "spec-compliance": "ab7ef9c8c9b711f5c4846d800585efa1bbca9da8"
+            "security": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
+            "spec-compliance": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab"
           },
           "base_from": "last_review",
-          "dirty_lenses": [],
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "2.1": "8f32d5853f7025f57d2a3dde18686e11bb4f0659",
             "2.2": "ca17c6ded4b766e56074b9b2705e9fca501adaec"
