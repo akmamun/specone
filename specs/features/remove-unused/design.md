@@ -68,6 +68,7 @@ None.
 - [x] 5.1 Write failing AC05 tests for 03-approve-self, 11, 14, 08; change test_SKILL_SPEC_REVIEW_AC02_approve_refused_scenario (covers: REMOVE-UNUSED-AC05)
 - [x] 5.2 Rewrite 03-approve-self, 11, 14, 08 (covers: REMOVE-UNUSED-AC05, REMOVE-UNUSED-AC02; reuse: `scenarios`/`checks` (plugin/cli/tests/test_skill_spec_review.py:85))
 
-### Phase 6: scenarios that go on after approval (needs the local headless check)
+### Phase 6: the go-on scenarios end at the shown command too (owner probe 2026-12-25: headless cannot approve)
 - [x] 6.1 Write failing AC05 tests for 05, fix/03, fix/06; change test_SKILL_FIX_AC02_eval_03_and_06_order_and_fix_note (covers: REMOVE-UNUSED-AC05)
-- [ ] 6.2 One local headless run of 05-reopen-done (Constraints, Q2); if the approve skill does not run, stop and propose an AC05 amend; else rewrite 05 (`interrupt_after` on the `specone:spec` Skill call), fix/03, fix/06 (covers: REMOVE-UNUSED-AC05, REMOVE-UNUSED-AC02; reuse: `scenarios`/`checks` (plugin/cli/tests/test_skill_fix.py:151))
+- [ ] 6.2 Write failing tests for the amended AC05: 03/11/14 accept `/specone:approve` with or without `EXPORT-CSV`; 05, fix/03 and fix/06 end at the shown `/specone:approve` (with or without the ID) with the spec in `spec_review` and no approval (replace the 6.1 go-on tests) (covers: REMOVE-UNUSED-AC05)
+- [ ] 6.3 Fix the 03/11/14 transcript regexes; rewrite 05-reopen-done, fix/03 and fix/06 to end at the shown command; restore the install.md Verified fact (F1) (covers: REMOVE-UNUSED-AC05, REMOVE-UNUSED-AC02, REMOVE-UNUSED-AC04; reuse: `scenarios`/`checks` (plugin/cli/tests/test_skill_fix.py:151))

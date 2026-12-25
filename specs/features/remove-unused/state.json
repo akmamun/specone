@@ -1,9 +1,30 @@
 {
   "schema_version": 1,
   "id": "REMOVE-UNUSED",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-25T06:43:13Z",
+    "hash": "f8a411ecf4436691c460ac5fd4f4ba735428f6fbdba2c46abe8c7e51d23a3888",
+    "ac_hashes": {
+      "REMOVE-UNUSED-AC01": "938442816677eb70e44b62a96753fe4aeaa8eeb78cde5aa6a9492e9d57008615",
+      "REMOVE-UNUSED-AC02": "c98a2a7b3bd0f3223d7d23c9e380c74680ae9c221bac4425cb936c09806dab3a",
+      "REMOVE-UNUSED-AC03": "c24b65b006c63f51e0f8bdcac2fceadbc370c88217a204a9670136b3f6c845c6",
+      "REMOVE-UNUSED-AC04": "45a11e91c8eac54fcd4f75bebd6ad45cfb96f4c1da73401e3903dcbb120a6707",
+      "REMOVE-UNUSED-AC05": "9ac46a3a778af2c2020c9556700352a7d938a359d4da78365d0d5588ae023f53"
+    },
+    "hash_version": 2,
+    "test_hash": "70ea867b23a1ceeb49741fc43fc280e5f3ddcb856656e371fa94079da2a18f9a",
+    "test_field_hashes": {
+      "test": "3db9ff375f91d40e3c07f39a1977fa963546ffd3119a5fec8b1e90c8872be256",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -104,6 +125,33 @@
       "by": "specone",
       "note": "owner probe 2026-12-25: headless cannot approve; extend AC05 to 05-reopen-done, fix/03, fix/06",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T06:43:13Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-25T06:47:27Z",
+      "by": "specone",
+      "note": "plan revised for amended AC05",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-25T06:47:28Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
       "forced": false
     }
   ],

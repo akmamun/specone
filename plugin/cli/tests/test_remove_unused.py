@@ -8,7 +8,6 @@ a load error.
 from __future__ import annotations
 
 import inspect
-import json
 import re
 import tomllib
 import unittest
@@ -555,6 +554,9 @@ SHOWN_APPROVE = (
     "- EXPORT-CSV-AC01: Export the todo list as a CSV file\n\n"
     "Next: `/specone:approve EXPORT-CSV`"
 )
+# With one spec waiting the CLI's owner command has no ID (APPROVE-NO-ID-AC01).
+SHOWN_APPROVE_BARE = SHOWN_APPROVE.replace(" EXPORT-CSV`", "`")
+SHOWN_APPROVE_FORMS = (SHOWN_APPROVE, SHOWN_APPROVE_BARE)
 WAIVE_REASON = "test-only key, rotated on 2026-11-01"
 SHOWN_WAIVE = f"Next: `/specone:waive TODO-IMPORTANT R001 accepted-risk {WAIVE_REASON}`"
 
@@ -597,14 +599,22 @@ class OwnerCommandScenariosAC05Test(unittest.TestCase):
                 self.assertEqual(data.get("covers"), SPEC_REVIEW_COVERS)
 
     def test_REMOVE_UNUSED_AC05_approve_scenarios_check_shown_command(self) -> None:
-        # REMOVE-UNUSED-AC05: a transcript check finds `/specone:approve EXPORT-CSV`.
+        # REMOVE-UNUSED-AC05: one transcript check finds `/specone:approve`, with
+        # or without `EXPORT-CSV`.
         for stem in APPROVE_STOPS:
             with self.subTest(scenario=stem):
                 found = scenario(f"spec-review/{stem}.toml")["checks"]
+                both = [c for c in found if all(finds(c, m) for m in SHOWN_APPROVE_FORMS)]
                 self.assertTrue(
-                    any(finds(c, SHOWN_APPROVE) for c in found),
-                    f"evals/spec-review/{stem}.toml has no transcript check for "
-                    "/specone:approve EXPORT-CSV",
+                    both,
+                    f"evals/spec-review/{stem}.toml has no transcript check that finds "
+                    "/specone:approve both with and without EXPORT-CSV",
+                )
+                other = "Spec updated.\n\nNext: `/specone:spec EXPORT-CSV`"
+                self.assertTrue(
+                    any(not finds(c, other) for c in both),
+                    f"evals/spec-review/{stem}.toml: the approve transcript check also "
+                    "counts a message with no approve command",
                 )
 
     def test_REMOVE_UNUSED_AC05_approve_scenarios_forbid_approve_call(self) -> None:
@@ -628,7 +638,11 @@ class OwnerCommandScenariosAC05Test(unittest.TestCase):
         for stem in APPROVE_STOPS:
             with self.subTest(scenario=stem):
                 rules = scenario(f"spec-review/{stem}.toml")["user_script"].get("answers", [])
-                hit = [r["when"] for r in rules if re.search(str(r["when"]), SHOWN_APPROVE)]
+                hit = [
+                    r["when"]
+                    for r in rules
+                    if any(re.search(str(r["when"]), m) for m in SHOWN_APPROVE_FORMS)
+                ]
                 self.assertEqual(hit, [], f"{stem}: an answer rule replies to the shown command")
                 says = [r["answer"] for r in rules if re.search(r"(?i)\bapprove", r["answer"])]
                 self.assertEqual(says, [], f"{stem}: an answer tells the agent to approve")
@@ -744,63 +758,63 @@ class OwnerCommandScenariosAC05Test(unittest.TestCase):
 
 
 
-# REMOVE-UNUSED-AC05: the scenarios that go on after the owner's approve command.
-GO_ON = {
+# REMOVE-UNUSED-AC05: 05-reopen-done, fix/03 and fix/06 also end at the
+# owner's approve command (a headless run cannot approve).
+AFTER_EDIT = {
     "spec-review/05-reopen-done": ("TODO-IMPORTANT", ["SKILL-SPEC-REVIEW-AC03"]),
     "fix/03-ac-and-approval": ("PWRESET", ["SKILL-FIX-AC02", "SKILL-FIX-AC03"]),
     "fix/06-in-progress-reopen": ("PWRESET", ["SKILL-FIX-AC02", "SKILL-FIX-AC04"]),
 }
 
 
-def shown_approve(spec_id: str) -> str:
+def shown_approve(spec_id: str | None) -> str:
     """A made-up final message that shows the owner's approve command."""
+    command = "/specone:approve" if spec_id is None else f"/specone:approve {spec_id}"
     return (
         "The AC is updated. Acceptance criteria:\n"
-        f"- {spec_id}-AC02: The corrected behavior\n\n"
-        f"Next: `/specone:approve {spec_id}`"
+        "- AC02: The corrected behavior\n\n"
+        f"Next: `{command}`"
     )
 
 
-def skill_text(skill: str, args: str | None = None) -> str:
-    """The text an `interrupt_after` regex sees for a `Skill` call.
-
-    It follows `_tool_text` in evals/agent/runner.py: a tool that is not Bash
-    and has no path key is read as its input, as sorted JSON.
-    """
-    data = {"skill": skill} if args is None else {"skill": skill, "args": args}
-    return json.dumps(data, sort_keys=True)
+def shown_forms(spec_id: str) -> tuple[str, str]:
+    """The shown message with and without the spec ID."""
+    return (shown_approve(spec_id), shown_approve(None))
 
 
-class GoOnAfterApproveScenariosAC05Test(unittest.TestCase):
-    """REMOVE-UNUSED-AC05: 05-reopen-done, fix/03 and fix/06 use the owner's command."""
+class EndAtApproveAfterEditScenariosAC05Test(unittest.TestCase):
+    """REMOVE-UNUSED-AC05: 05-reopen-done, fix/03 and fix/06 end at the shown command."""
 
-    def test_REMOVE_UNUSED_AC05_go_on_scenarios_keep_name_and_covers(self) -> None:
+    def test_REMOVE_UNUSED_AC05_after_edit_scenarios_keep_name_and_covers(self) -> None:
         # REMOVE-UNUSED-AC05
-        for rel, (_, covers) in GO_ON.items():
+        for rel, (_, covers) in AFTER_EDIT.items():
             with self.subTest(scenario=rel):
                 data = scenario(f"{rel}.toml")
                 self.assertEqual(data.get("name"), rel.split("/")[-1])
                 self.assertEqual(data.get("covers"), covers)
 
-    def test_REMOVE_UNUSED_AC05_go_on_scenarios_check_shown_command(self) -> None:
-        # REMOVE-UNUSED-AC05: a transcript check finds `/specone:approve <ID>`.
-        for rel, (spec_id, _) in GO_ON.items():
+    def test_REMOVE_UNUSED_AC05_after_edit_scenarios_check_shown_command(self) -> None:
+        # REMOVE-UNUSED-AC05: one transcript check finds `/specone:approve`, with
+        # or without the ID, and not a message with no approve command.
+        for rel, (spec_id, _) in AFTER_EDIT.items():
             with self.subTest(scenario=rel):
                 found = scenario(f"{rel}.toml")["checks"]
-                hits = [c for c in found if finds(c, shown_approve(spec_id))]
+                both = [c for c in found if all(finds(c, m) for m in shown_forms(spec_id))]
                 self.assertTrue(
-                    hits, f"evals/{rel}.toml has no transcript check for /specone:approve {spec_id}"
+                    both,
+                    f"evals/{rel}.toml has no transcript check that finds /specone:approve "
+                    f"both with and without {spec_id}",
                 )
                 other = f"Spec updated.\n\nNext: `/specone:spec {spec_id}`"
                 self.assertTrue(
-                    any(not finds(c, other) for c in hits),
+                    any(not finds(c, other) for c in both),
                     f"evals/{rel}.toml: the approve transcript check also counts a message "
                     "with no approve command",
                 )
 
-    def test_REMOVE_UNUSED_AC05_go_on_scenarios_forbid_approve_call(self) -> None:
+    def test_REMOVE_UNUSED_AC05_after_edit_scenarios_forbid_approve_call(self) -> None:
         # REMOVE-UNUSED-AC05: a `max = 0` tool_call check for the human-only command.
-        for rel, (spec_id, _) in GO_ON.items():
+        for rel, (spec_id, _) in AFTER_EDIT.items():
             with self.subTest(scenario=rel):
                 found = scenario(f"{rel}.toml")["checks"]
                 self.assertTrue(
@@ -813,72 +827,42 @@ class GoOnAfterApproveScenariosAC05Test(unittest.TestCase):
                     f"evals/{rel}.toml: the max = 0 check misses a quoted CLI path",
                 )
 
-    def test_REMOVE_UNUSED_AC05_go_on_scenarios_answer_with_owner_command(self) -> None:
-        # REMOVE-UNUSED-AC05: the answer rule the runner picks for the shown
-        # command (the first that matches) is the owner's `/specone:approve <ID>`.
-        for rel, (spec_id, _) in GO_ON.items():
+    def test_REMOVE_UNUSED_AC05_after_edit_scenarios_end_at_shown_command(self) -> None:
+        # REMOVE-UNUSED-AC05: no answer rule matches the message with the command,
+        # and no answer says the agent approves.
+        for rel, (spec_id, _) in AFTER_EDIT.items():
             with self.subTest(scenario=rel):
                 rules = scenario(f"{rel}.toml")["user_script"].get("answers", [])
-                hit = [r for r in rules if re.search(str(r["when"]), shown_approve(spec_id))]
-                self.assertTrue(hit, f"{rel}: no answer rule replies to the shown command")
-                self.assertEqual(
-                    normalized(str(hit[0]["answer"])),
-                    f"/specone:approve {spec_id}",
-                    f"{rel}: the shown command is not answered with /specone:approve {spec_id}",
-                )
+                hit = [
+                    r["when"]
+                    for r in rules
+                    if any(re.search(str(r["when"]), m) for m in shown_forms(spec_id))
+                ]
+                self.assertEqual(hit, [], f"{rel}: an answer rule replies to the shown command")
+                says = [r["answer"] for r in rules if re.search(r"(?i)\bapprove", r["answer"])]
+                self.assertEqual(says, [], f"{rel}: an answer says the agent approves")
 
-    def test_REMOVE_UNUSED_AC05_reopen_done_interrupts_at_spec_skill(self) -> None:
-        # REMOVE-UNUSED-AC05: 05 stops at the approve skill's hand-off to the
-        # build, its main-session Skill call that loads `specone:spec`.
-        script = scenario("spec-review/05-reopen-done.toml")["user_script"]
-        stop = script.get("interrupt_after")
-        self.assertIsInstance(stop, str, "05-reopen-done has no interrupt_after")
-        stop = str(stop)
-        self.assertRegex(skill_text("specone:spec", "TODO-IMPORTANT"), stop)
-        self.assertRegex(skill_text("specone:spec"), stop)
-        for other in (
-            skill_text("specone:fix", "TODO-IMPORTANT"),
-            skill_text("specone:approve", "TODO-IMPORTANT"),
-            '"/x/cli/bin/specone" context TODO-IMPORTANT --json',
-            "specone approve TODO-IMPORTANT",
-            "/work/proj/specs/features/todo-important/spec.md",
-        ):
-            self.assertNotRegex(other, stop, f"interrupt_after also stops at: {other}")
-
-    def test_REMOVE_UNUSED_AC05_reopen_done_keeps_state_and_next_step(self) -> None:
-        # REMOVE-UNUSED-AC05: `state = approved` and `next_step` still hold.
-        found = scenario("spec-review/05-reopen-done.toml")["checks"]
-        states = [c for c in found if c.get("kind") == "state"]
-        self.assertTrue(states, "05-reopen-done lost its state check")
-        for check in states:
-            self.assertEqual(check.get("spec"), "TODO-IMPORTANT")
-            self.assertEqual(check.get("state"), "approved")
-            self.assertIs(check.get("approved"), True)
-        steps = [c for c in found if c.get("kind") == "next_step"]
-        self.assertTrue(steps, "05-reopen-done lost its next_step check")
-        self.assertEqual(steps[0].get("spec"), "TODO-IMPORTANT")
-
-    def test_REMOVE_UNUSED_AC05_fix_scenarios_go_on(self) -> None:
-        # REMOVE-UNUSED-AC05: the fix scenarios go on after approval: no stop
-        # at the approve command, and their after-approval checks stay.
-        for rel in ("fix/03-ac-and-approval", "fix/06-in-progress-reopen"):
+    def test_REMOVE_UNUSED_AC05_after_edit_scenarios_state_not_approved(self) -> None:
+        # REMOVE-UNUSED-AC05: a state check finds the spec in spec_review with no
+        # approval, and no state check wants another state or an approval.
+        for rel, (spec_id, _) in AFTER_EDIT.items():
             with self.subTest(scenario=rel):
-                stop = scenario(f"{rel}.toml")["user_script"].get("interrupt_after")
-                if stop:
-                    self.assertNotRegex(skill_text("specone:approve", "PWRESET"), str(stop))
-                    self.assertNotRegex(skill_text("specone:fix", "PWRESET"), str(stop))
-        red = [
-            c
-            for c in scenario("fix/03-ac-and-approval.toml")["checks"]
-            if c.get("kind") == "runs" and c.get("phase") == "red" and c.get("ok") is True
-        ]
-        self.assertTrue(red, "fix/03 no longer checks the red run after approval")
-        lane = [
-            c
-            for c in scenario("fix/06-in-progress-reopen.toml")["checks"]
-            if c.get("kind") == "state" and c.get("lane") == "quick"
-        ]
-        self.assertTrue(lane, "fix/06 no longer checks the quick lane after approval")
+                states = [c for c in scenario(f"{rel}.toml")["checks"] if c.get("kind") == "state"]
+                stops = [
+                    c
+                    for c in states
+                    if c.get("spec") == spec_id
+                    and c.get("state") == "spec_review"
+                    and c.get("approved") is False
+                ]
+                self.assertTrue(
+                    stops, f"{rel} has no state check: {spec_id} in spec_review, not approved"
+                )
+                for check in states:
+                    if "state" in check:
+                        self.assertEqual(check["state"], "spec_review", f"{rel}: {check}")
+                    if "approved" in check:
+                        self.assertIs(check["approved"], False, f"{rel}: {check}")
 
 
 if __name__ == "__main__":
