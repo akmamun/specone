@@ -1,44 +1,33 @@
-feat(SLIM-TAG): slim pinned install tag
+feat(SLIM-TAG): Slim pinned install tag
 
 ## What changed
 
-- AC01: `scripts/slim_tag.sh`, called by the release workflow, tags the `dist` commit `dist-vX.Y.Z` (annotated, tagger `github-actions[bot]`, message names the source tag and commit) and pushes `dist` and the tag in one `git push --atomic`, never forced. A re-run keeps an existing tag only when it is annotated, made by the bot, names this commit and sits on published `dist`; any other existing tag fails and nothing is pushed. The auth header reaches git only through `GIT_CONFIG_*` env.
-- AC02: plugin installs in README.md, docs/install.md, docs/contract.md and docs/troubleshooting.md pin `#dist-v0.30.0`; contract.md says the tag holds what `dist` holds (no tests, docs or dev files). uv, pipx and the review Action keep `@v0.30.0`.
-- AC03: `make release` already moves `dist-v<old>` pins; a test proves it.
-- AC04: CONTRIBUTING.md names the slim tag, the docs pin and the `dist-v*` tag rule.
-- The INSTALL-ANY-TOOL-AC04 and RELEASE-GUARD-AC02 tests read the `dist` push in the script (History lines on both).
+INSTALL-DIST (owner-approved, v0.33) amended SLIM-TAG-AC01, SLIM-TAG-AC02, SLIM-TAG-AC04. SLIM-TAG-AC04: CONTRIBUTING says the docs install the plugin from `#dist` and show the `dist-vX.Y.Z` tag in the pin note (the version 1 approval hash covers only the first line of a clause, so `specone amend` did not list it). AC text changed with SLIM-TAG-AC02; decided by the owner (akmamun) in the approved INSTALL-DIST Constraints.
 
 ## Acceptance criteria
 
 | AC | Title | Tests |
 |---|---|---|
-| SLIM-TAG-AC01 | The release workflow tags the dist commit | plugin/cli/tests/test_dist.py, plugin/cli/tests/test_slim_tag.py |
-| SLIM-TAG-AC02 | The docs pin the slim tag | plugin/cli/tests/test_slim_tag.py |
-| SLIM-TAG-AC03 | make release moves the pins | plugin/cli/tests/test_slim_tag.py |
-| SLIM-TAG-AC04 | The release rules name the slim tag | plugin/cli/tests/test_slim_tag.py |
+| SLIM-TAG-AC01 | The release workflow tags the dist commit | `plugin/cli/tests/test_dist.py`, `plugin/cli/tests/test_slim_tag.py` |
+| SLIM-TAG-AC02 | The docs install from `#dist`; the pin note shows the slim tag | `plugin/cli/tests/test_slim_tag.py` |
+| SLIM-TAG-AC03 | make release moves the pins | `plugin/cli/tests/test_slim_tag.py` |
+| SLIM-TAG-AC04 | The release rules name the slim tag | `plugin/cli/tests/test_slim_tag.py` |
 
 ## Red and green
 
-| Phase | Command | Exit | Time |
+| Phase | Command | Exit code | Time |
 |---|---|---|---|
-| red | `make -C ../.. test` | 2 | 2026-12-21T11:02:45Z |
-| red | `make -C ../.. test` | 2 | 2026-12-21T11:06:11Z |
-| red | `make -C ../.. test` | 2 | 2026-12-21T11:10:15Z |
-| green | `make -C ../.. test` | 2 | 2026-12-21T11:14:44Z |
-| green | `make -C ../.. test` | 2 | 2026-12-21T11:19:03Z |
-| green | `make -C ../.. test` | 0 | 2026-12-21T11:24:03Z |
 | red | `make -C ../.. test` | 2 | 2026-12-21T11:30:48Z |
-| green | `make -C ../.. test` | 0 | 2026-12-21T11:35:09Z |
-| green | `make -C ../.. test` | 0 | 2026-12-21T11:40:47Z |
+| green | `make -C ../.. check` | 0 | 2026-12-24T19:41:19Z |
 
 ## Review
 
-7 findings (spec-compliance 5, security 2): 6 fixed, 1 nit open (F6). Waived 0.
+Review: 7 findings; by severity: blocker 0, major 0, minor 4, nit 3; by lens: security 2, spec-compliance 5; open 0, fixed 6, waived 1. Waived: false-positive 0, accepted-risk 1, wont-fix 0.
 
 ## Waivers
 
-Waivers: none
+- F6 (security/slim-tag-rerun-accepts-older-dist-commit): accepted-risk: accepted in review (akmamun)
 
 ## Change note
 
-[changes/2026-12-21-slim-tag.md](changes/2026-12-21-slim-tag.md)
+[changes/2026-12-25-slim-tag.md](changes/2026-12-25-slim-tag.md)

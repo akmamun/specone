@@ -145,3 +145,4 @@ but not why a team would work spec-driven at all.
   smoke job's `mode: analyze` never writes SARIF (found in the first real
   CI run of PR #143; owner chose this fix).
 - 2026-12-20: Done again after the AC01 fix (full lane); change note changes/2026-12-20-smoke-docs.md.
+- 2026-12-25: Amended by REVIEW-SMOKE-MAC-AC01: SMOKE-DOCS-AC01: `review-smoke` runs on Linux only, so "failing the job on both matrix systems" now means the one Linux job. AC text unchanged.

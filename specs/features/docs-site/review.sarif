@@ -9,6 +9,9 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "security/shared-pages-concurrency-group"
+            },
+            {
               "id": "spec-compliance/edit-uri-unused"
             }
           ]
@@ -62,21 +65,66 @@
               "file_sha256": "d72d34afe40823babb988955af66ef303a46db4b6ef761521d79e3c40cc022e6"
             }
           }
+        },
+        {
+          "ruleId": "security/shared-pages-concurrency-group",
+          "level": "note",
+          "message": {
+            "text": "Pull-request builds and main deploys share one concurrency group, and GitHub keeps only one pending run per group, so a pull-request run can cancel a waiting deploy from main, which delays a docs update."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/docs.yml"
+                },
+                "region": {
+                  "startLine": 27
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "shared-pages-concurrency-group",
+            "file": ".github/workflows/docs.yml",
+            "line": 27,
+            "ac": "DOCS-SITE-AC04",
+            "summary": "Pull-request builds and main deploys share one concurrency group, and GitHub keeps only one pending run per group, so a pull-request run can cancel a waiting deploy from main, which delays a docs update.",
+            "evidence": "concurrency: group: pages, cancel-in-progress: false (applies to every trigger, including pull_request)",
+            "verified": false,
+            "cwe": "CWE-400",
+            "fix": "Use a group that tells the events apart, or move the concurrency block onto the deploy job only.",
+            "status": "open",
+            "first_seen": "2026-12-25T09:11:47Z",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "03e84ad476ab05da95ae9d9f88b7c0c4ba008fa5c1e2b5eeef4b04b51886b0e9"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "DOCS-SITE",
         "last_review": {
-          "commit": "1d8be5430fed5980e2c86e7961a23abe202a3230",
-          "spec_sha256": "ca131bd53c7a07775dacf9c1e2d8ea0e3939235a052df348cffd36cd0912aef3",
-          "ac_sha256": "13fbf805e40671270e69feb57ff4a52975dbfa30d2d455338c0d90eb96dfd87d",
-          "at": "2026-12-24T12:22:25Z",
+          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+          "spec_sha256": "2b5650c15e83c80731cba69b0d925f6d123adda1160c08d98305d1e4dc137859",
+          "ac_sha256": "b3481b7ca9f4c508127d75a74aac0fc5bdc7e7f8e5b9829960cf74cf662f98c8",
+          "at": "2026-12-25T10:45:47Z",
           "lenses": {
-            "spec-compliance": "1d8be5430fed5980e2c86e7961a23abe202a3230",
-            "security": "1d8be5430fed5980e2c86e7961a23abe202a3230"
+            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "security": "0795e5607d8d126212b9648a766427dd549dbed9"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }

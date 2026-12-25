@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
   "id": "AGENT-LOOP",
-  "state": "done",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-24T19:51:41Z",
-    "hash": "f9750178d29877f8b8f1256a2862206feef79cb4ed5b45dbbb8692196469c25c",
+    "at": "2026-12-25T08:51:40Z",
+    "hash": "accef3a951aa284922e4f9eed4aeb2f149f7e3b1ea0c41cda38a2869cfec5e66",
     "ac_hashes": {
       "AGENT-LOOP-AC01": "d661cf7bc083d97fe172e44c6e768c7878cecb295e15a5c9c62b11a532cc0cae",
       "AGENT-LOOP-AC02": "636295333e900a1158f69f229c97b79200934b382c5b421200f0912f9b48e9fa",
       "AGENT-LOOP-AC03": "20043165dad7564834c6eadb55b273a8901127a8b0c20be72ab28778bcbcd525",
-      "AGENT-LOOP-AC04": "fb0b75269711fa095dc256c7263ddddc32fc844e5b499a0bade6ccc511825b6a",
+      "AGENT-LOOP-AC04": "80bf19e98f22b35f55649da8ec59ef29214fc9e9a9afc7c64db1efa855d66790",
       "AGENT-LOOP-AC05": "8af2e7a14d6963827b3d94ca86bede2e20c77e2e5119aa797f647037f0b39a96",
       "AGENT-LOOP-AC06": "d6abc52c674cbe09b25beb2b1846c294725851f349ee35b6375c12b69a827cbe",
       "AGENT-LOOP-AC07": "eede6f42acdef96e7207af987e6a93bf6e699bc315b73949c02fd34fb6e120f7"
@@ -191,6 +191,88 @@
       "move_index": 11,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AGENT-LOOP",
+      "command_sha256": "74318eaf753dfdb388e0dfc5918e21bbec868cd70dba0543227cb6aec0918936",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "73db776ebd789506ffb4c344e1b6e36e2fbb88e2",
+      "dirty": true,
+      "duration_s": 39.472,
+      "started_at": "2026-12-25T08:53:17Z",
+      "output_tail": "n (needs `claude` on PATH) | | `make tool-check` | `init` plus a spec plus `validate` for each AI tool (no model) | | `make bench` | Speed benchmark (slow results warn, never fail) | | `make dist` | Build the slim `dist` branch from `HEAD` (never pushes); then `python scripts/dist_smoke.py --version X.Y.Z` tries the built package as the release job does |\"\n\n======================================================================\nFAIL: test_AGENT_LOOP_AC04_make_setup_runs_install_hook_not_hooks_path (tests.test_agent_loop_hook.SetupInstallHookTest.test_AGENT_LOOP_AC04_make_setup_runs_install_hook_not_hooks_path)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_hook.py\", line 201, in setUp\n    self.fail(\"scripts/install_hook.py missing\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: scripts/install_hook.py missing\n\n======================================================================\nFAIL: test_AGENT_LOOP_AC04_setup_copies_hook_and_later_edit_not_picked_up (tests.test_agent_loop_hook.SetupInstallHookTest.test_AGENT_LOOP_AC04_setup_copies_hook_and_later_edit_not_picked_up)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_hook.py\", line 201, in setUp\n    self.fail(\"scripts/install_hook.py missing\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: scripts/install_hook.py missing\n\n======================================================================\nFAIL: test_AGENT_LOOP_AC04_setup_keeps_other_hooks_path (tests.test_agent_loop_hook.SetupInstallHookTest.test_AGENT_LOOP_AC04_setup_keeps_other_hooks_path)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_hook.py\", line 201, in setUp\n    self.fail(\"scripts/install_hook.py missing\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: scripts/install_hook.py missing\n\n======================================================================\nFAIL: test_AGENT_LOOP_AC04_setup_keeps_other_pre_commit (tests.test_agent_loop_hook.SetupInstallHookTest.test_AGENT_LOOP_AC04_setup_keeps_other_pre_commit)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_hook.py\", line 201, in setUp\n    self.fail(\"scripts/install_hook.py missing\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: scripts/install_hook.py missing\n\n======================================================================\nFAIL: test_AGENT_LOOP_AC04_setup_replaces_older_copy (tests.test_agent_loop_hook.SetupInstallHookTest.test_AGENT_LOOP_AC04_setup_replaces_older_copy)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_hook.py\", line 201, in setUp\n    self.fail(\"scripts/install_hook.py missing\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: scripts/install_hook.py missing\n\n======================================================================\nFAIL: test_AGENT_LOOP_AC04_setup_unsets_old_hooks_path (tests.test_agent_loop_hook.SetupInstallHookTest.test_AGENT_LOOP_AC04_setup_unsets_old_hooks_path)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_hook.py\", line 201, in setUp\n    self.fail(\"scripts/install_hook.py missing\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: scripts/install_hook.py missing\n\n----------------------------------------------------------------------\nRan 16 tests in 8.129s\n\nFAILED (failures=7, skipped=6)\nFAILED: 1 of 12 modules failed (12 modules, 136 tests, 4 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 17,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AGENT-LOOP",
+      "command_sha256": "74318eaf753dfdb388e0dfc5918e21bbec868cd70dba0543227cb6aec0918936",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d67419309d353c393f91a39f0c4e225d4b148bea",
+      "dirty": true,
+      "duration_s": 41.125,
+      "started_at": "2026-12-25T08:55:54Z",
+      "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\nOK: 12 modules, 136 tests, 4 workers\n",
+      "move_index": 17,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AGENT-LOOP",
+      "command_sha256": "74318eaf753dfdb388e0dfc5918e21bbec868cd70dba0543227cb6aec0918936",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+      "dirty": false,
+      "duration_s": 29.845,
+      "started_at": "2026-12-25T09:03:04Z",
+      "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\nOK: 12 modules, 136 tests, 4 workers\n",
+      "move_index": 19,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "c6cd568289facb4a9585259251097b6bcbf43ffa",
+      "dirty": false,
+      "duration_s": 1790.42,
+      "started_at": "2026-12-25T09:05:51Z",
+      "output_tail": "entions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:122: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:148: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:166: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/next-suggest/spec.md:83: warning untested_ac: NEXT-SUGGEST-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC01.\nspecs/features/next-suggest/spec.md:100: warning untested_ac: NEXT-SUGGEST-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC02.\nspecs/features/next-suggest/spec.md:116: warning untested_ac: NEXT-SUGGEST-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC03.\nspecs/features/next-suggest/spec.md:133: warning untested_ac: NEXT-SUGGEST-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC04.\nspecs/features/next-suggest/spec.md:155: warning untested_ac: NEXT-SUGGEST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC05.\nspecs/features/next-suggest/spec.md:181: warning untested_ac: NEXT-SUGGEST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC06.\nspecs/features/next-suggest/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 39 warning(s) in 230 spec(s)\n== coverage ==\n==== FAILED cli: tests.test_trace (exit 1) ====\n...................................F...............................\n======================================================================\nFAIL: test_AGENT_LOOP_AC03_word_regexes_linear_time (tests.test_trace.TraceRobustnessTest.test_AGENT_LOOP_AC03_word_regexes_linear_time)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 833, in test_AGENT_LOOP_AC03_word_regexes_linear_time\n    self.assertEqual(timing.quadratic_shapes(attempts), [], f\"ratios per attempt: {attempts}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [0] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n0\n\n- [0]\n?  -\n\n+ [] : ratios per attempt: [[25.429255204961635, 3.982717030927471], [16.068964330246818, 11.450425071126164]]\n\n----------------------------------------------------------------------\nRan 67 tests in 23.049s\n\nFAILED (failures=1)\nFAILED: 1 of 242 modules failed (242 modules, 5727 tests, 4 workers)\nmake[1]: *** [coverage] Error 1\nFAILED: coverage\nmake: *** [check] Error 1\n",
+      "move_index": 21,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1f711b03ca35a0782b54ada941ef6a2ad22433d2",
+      "dirty": false,
+      "duration_s": 564.76,
+      "started_at": "2026-12-25T09:56:53Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 242 modules, 5727 tests, 3 workers\n",
+      "move_index": 22,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -301,16 +383,117 @@
       "note": "verify passed at 0f3ba262",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-25T08:37:51Z",
+      "by": "specone",
+      "note": "fix: make setup points core.hooksPath at the tracked scripts/hooks folder, so a checked-out change to the hook runs on the next commit (review F1, tracked-hooks-path); copy the hook into the git hooks folder instead",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-25T08:37:51Z",
+      "by": "specone",
+      "note": "fix: make setup points core.hooksPath at the tracked scripts/hooks folder, so a checked-out change to the hook runs on the next commit (review F1, tracked-hooks-path); copy the hook into the git hooks folder instead",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T08:51:40Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-25T08:52:12Z",
+      "by": "specone",
+      "note": "plan: fix task 1.8 and 2.8",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-25T08:52:22Z",
+      "by": "specone",
+      "note": "start fix",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T08:59:16Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T09:02:08Z",
+      "by": "specone",
+      "note": "review fixes F10 F11",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T09:05:08Z",
+      "by": "specone",
+      "note": "review fix F10 F11, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T09:05:42Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-25T09:56:40Z",
+      "by": "specone",
+      "note": "verify failed: check (AGENT-LOOP-AC03 timing test under machine load ~1000 during a restart; passes 3/3 at normal load)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T10:22:03Z",
+      "by": "specone",
+      "note": "verify fix check, no behavior change (the AGENT-LOOP-AC03 timing test failed only under machine load ~1000; the full suite passed at 1f711b03)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_sync": {
-    "commit": "797f1a850995d6c4c547c299fc8f3a00aef0856c",
-    "ac_sha256": "2b38af1c7bce38e0131ea774edf2a1f77d08fe87bf7d2769c557f8b688256c75",
-    "at": "2026-12-25T05:18:33Z"
+    "commit": "c6cd568289facb4a9585259251097b6bcbf43ffa",
+    "ac_sha256": "a00c742745a8cb53d86a23afac7b3dd5129349a09e4e766de7244fff06231b28",
+    "at": "2026-12-25T09:36:33Z"
   },
   "last_review": {
-    "commit": "0f3ba262cdc7bd56c01e035cd162cab6c6b8c094",
-    "at": "2026-12-25T05:22:36Z"
+    "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+    "at": "2026-12-25T09:05:32Z"
   },
   "knowledge": {
     "at": "2026-12-25T05:20:53Z",
@@ -319,5 +502,15 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 11
-  }
+  },
+  "previous_ac_hashes": {
+    "AGENT-LOOP-AC01": "d661cf7bc083d97fe172e44c6e768c7878cecb295e15a5c9c62b11a532cc0cae",
+    "AGENT-LOOP-AC02": "636295333e900a1158f69f229c97b79200934b382c5b421200f0912f9b48e9fa",
+    "AGENT-LOOP-AC03": "20043165dad7564834c6eadb55b273a8901127a8b0c20be72ab28778bcbcd525",
+    "AGENT-LOOP-AC04": "fb0b75269711fa095dc256c7263ddddc32fc844e5b499a0bade6ccc511825b6a",
+    "AGENT-LOOP-AC05": "8af2e7a14d6963827b3d94ca86bede2e20c77e2e5119aa797f647037f0b39a96",
+    "AGENT-LOOP-AC06": "d6abc52c674cbe09b25beb2b1846c294725851f349ee35b6375c12b69a827cbe",
+    "AGENT-LOOP-AC07": "eede6f42acdef96e7207af987e6a93bf6e699bc315b73949c02fd34fb6e120f7"
+  },
+  "previous_hash_version": 2
 }

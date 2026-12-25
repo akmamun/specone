@@ -7,7 +7,7 @@ app: cli
 code: [plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/status.py]
 tests: [plugin/cli/tests/test_workflow.py]
 depends_on: [CLI-STATE, CLI-APPROVE, CLI-TRACE, CLI-FINDINGS]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 ---
 
 # Workflow commands: new, lane, testrun, guards, status
@@ -89,6 +89,12 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 - **When** `specone branch <id> --json` runs
 - **Then** the work moves to the spec's branch: `fix/<id-lower>` when the spec's state history since its last `done` has a note starting with `fix:`, else `feat/<id-lower>`; an existing branch of that kind is reused, else an older `specone/<id-lower>` branch of that spec; `action` is `stay` (already on it), `create`, `switch`, or `reset` (an existing branch already merged into the current commit restarts from it); uncommitted changes come along untouched and are listed as `spec_paths` (the spec's own folder) and `user_paths`; `--dry-run` changes nothing; outside git it exits 1
 
+### CLI-WORKFLOW-AC10: The timeout stops the whole run in real time
+
+- **Given** a `specone testrun` command whose child starts a grandchild that ignores the child's exit (it keeps running, keeps the output open, or moves to its own session or process group)
+- **When** the run lasts longer than `--timeout <seconds>`
+- **Then** specone stops the child, its process group and every process the run started that is still alive at that moment, and returns within the timeout plus a grace of at most 10 seconds; the run is recorded as `timed_out` with `duration_s` the real elapsed time; no process from the run is left alive (POSIX: the process group and the processes it started; Windows: the process tree); and the timeout and `duration_s` count real elapsed time, including time the computer was asleep, so a run that starts before a sleep is stopped once the timeout has passed after the computer wakes
+
 ## Constraints and non-goals
 
 - `testrun` never installs anything. It runs only the configured command or the one given with `--cmd`.
@@ -157,3 +163,6 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 - 2026-12-23: CLI-WORKFLOW-AC04 amended: CLEAN-RUN: verify runs of an app with clean_run run in a clean checkout of HEAD (CLEAN-RUN-AC01)
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-workflow.md.
 - 2026-12-25: Amended by AGENT-LOOP-AC05: CLI-WORKFLOW-AC03: the done guard does not need a run of the spec's front matter `test` when it equals the app's `test` and `check` is set. AC text unchanged.
+- 2026-12-25: CLI-WORKFLOW-AC10 amended: fix: testrun --timeout did not stop a run: the timeout clock paused while the Mac slept and processes in their own session escaped the group kill
+- 2026-12-25: Done (quick lane); change note changes/2026-12-25-cli-workflow.md.
+- 2026-12-25: Amended by E2E-FIXES: CLI-WORKFLOW-AC01, CLI-WORKFLOW-AC04, CLI-WORKFLOW-AC06: `--app` is checked (AC01); red and green runs are recorded only in `implementing` (AC04); the text output shows the workflow `state` only and `--json` keeps `status` (AC06) (owner decision 2026-12-25). AC text unchanged.

@@ -586,6 +586,47 @@ class BoundedReadsAC04Test(HardeningCase):
         self.assertIsNone(submodule_cli(root), "an oversize .gitmodules was read")
 
     @POSIX_ONLY
+    def test_CLI_HARDENING_AC04_agents_md_append_reads_bounded_and_never_follows_a_link(
+        self,
+    ) -> None:
+        # CLI-HARDENING-AC04 and its Requirement (review F2, F4): init reads the
+        # team's AGENTS.md with the bounded reader, so an oversize file is left
+        # as it is, and the append at write time refuses a file swapped for a
+        # link after the plan (the link's target keeps its bytes).
+        from specone import init
+
+        root = self.tmp() / "proj"
+        root.mkdir()
+        agents = root / "AGENTS.md"
+        agents.write_text("# Ours\n" + "x" * OVER + "\n", encoding="utf-8")
+        oversize = init._agents_appended(root, "## specone\n")
+        self.assertTrue(oversize is None, "an oversize AGENTS.md was read")
+        agents.write_text("# Ours\n", encoding="utf-8")
+        planned = init._agents_appended(root, "## specone\n")
+        self.assertIsNotNone(planned)
+        real = self.tmp() / "elsewhere.md"
+        real.write_text("# Ours\n", encoding="utf-8")
+        agents.unlink()
+        agents.symlink_to(real)
+        self.assertFalse(init._append_agents(agents, str(planned)))
+        self.assertEqual(real.read_text(encoding="utf-8"), "# Ours\n")
+        agents.unlink()
+        agents.write_text("# Ours\n", encoding="utf-8")
+        # A link or a size change after the bounded read (a swap in between).
+        with mock.patch.object(init, "read_bounded", return_value=b"# Ours\n"):
+            agents.unlink()
+            agents.symlink_to(real)
+            self.assertFalse(init._append_agents(agents, str(planned)))
+            agents.unlink()
+            agents.write_text("# Ours, longer\n", encoding="utf-8")
+            self.assertFalse(init._append_agents(agents, str(planned)))
+        self.assertEqual(real.read_text(encoding="utf-8"), "# Ours\n")
+        self.assertEqual(agents.read_text(encoding="utf-8"), "# Ours, longer\n")
+        agents.write_text("# Ours\n", encoding="utf-8")
+        self.assertTrue(init._append_agents(agents, str(planned)))
+        self.assertEqual(agents.read_text(encoding="utf-8"), planned)
+
+    @POSIX_ONLY
     def test_CLI_HARDENING_AC04_upgrade_skips_refused_record_with_warning(self) -> None:
         # CLI-HARDENING-AC04: the one-time upgrade skips a symlinked or
         # oversize state file with a `record_unreadable` warning naming it.
@@ -934,6 +975,7 @@ class MaskPathsAC08Test(HardeningCase):
         """Runs `testrun` on a script under the root with a fake home; returns the stored run."""
         script = root / "t.py"
         script.write_text(body, encoding="utf-8")
+        write_state(root, SPEC, state="implementing")  # E2E-FIXES-AC07
         command = f"{PY} {shell_quote(str(script))}"
         with mock.patch.dict(os.environ, {"HOME": str(home)}):
             _code, output = self.cli(root, "testrun", SPEC, "--phase", "red", "--cmd", command)

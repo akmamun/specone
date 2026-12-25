@@ -98,3 +98,4 @@ A user goes from setup to a merged PR with as few actions as possible, and every
 - 2026-12-23: FLOW-TRIM-AC01 amended: WAIVE-ONE: the accept skill is removed
 - 2026-12-23: FLOW-TRIM-AC01 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-flow-trim.md.
+- 2026-12-25: Amended by E2E-FIXES: FLOW-TRIM-AC02: `commit` is also null when nothing is left to commit (owner decision 2026-12-25). AC text unchanged.

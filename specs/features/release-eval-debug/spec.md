@@ -45,7 +45,7 @@ last_reviewed: 2026-12-25
 
 - **Given** a finished run whose runner JSON gives `failed_checks` (check label to count) for each scenario, for example `{"3:questions": 1}` for `init/01-confirm-stack`
 - **When** `make release-eval` writes the table of RELEASE-EVAL-AC02
-- **Then** the table has a sixth column, `Failed checks`, after `Previous calls` (RELEASE-EVAL-AC02, amended); a `FAIL` or `FAIL (regression)` row gives the labels of both runs' `failed_checks`, each once, sorted and joined by `, ` (for example `3:questions`), with a `|` in a label written `\|`; a `flaky` row gives its first run's labels; a `pass` or `skipped` row gives `-`
+- **Then** the table has a sixth column, `Failed checks`, after `Previous calls` (RELEASE-EVAL-AC02, amended); a `FAIL` or `FAIL (regression)` row gives the labels of both runs' `failed_checks`, each once, sorted and joined by `, ` (for example `3:questions`), with a `|` in a label written `\|` and each line break in a label (`\r\n`, `\n` or `\r`) written as one space, so a label never ends the table row; a `flaky` row gives its first run's labels; a `pass` or `skipped` row gives `-`
 - **And** a previous table without the `Failed checks` column is still read as before (RELEASE-EVAL-AC03), and `make release-check` (RELEASE-EVAL-AC05) reads the new table the same as before
 - **And** a runner row with no `failed_checks` object counts as runner output that is not the expected JSON: exit 2, `CHANGELOG.md` unchanged (RELEASE-EVAL-AC04)
 
@@ -84,3 +84,6 @@ last_reviewed: 2026-12-25
 - 2026-12-25: Ships in v0.33.0 with the batch (v0.33 scope); the Constraint "Maintenance on `main` ... no version bump" no longer holds. No AC changed.
 - 2026-12-25: Done (full lane); change note changes/2026-12-25-release-eval-debug.md.
 - 2026-12-25: Amended by EVAL-FLAKY: RELEASE-EVAL-DEBUG-AC01, RELEASE-EVAL-DEBUG-AC02 amended: EVAL-FLAKY (v0.33): AC01 the second runner call keeps transcripts in build/release-eval/rerun, the printed wall time sums both calls, and the transcript message names both folders and covers a `flaky` row; AC02 a FAIL row lists both runs' failed checks once each, a `flaky` row its first run's.
+- 2026-12-25: Done (full lane), amended AC01, AC02 (EVAL-FLAKY); change note changes/2026-12-25-release-eval-debug-2.md.
+- 2026-12-25: RELEASE-EVAL-DEBUG-AC02 amended: fix: failed_cell escapes a pipe but not a line break in a failed-check label, so a newline would end the CHANGELOG Evals table row (review F1, table-label-newline-not-escaped)
+- 2026-12-25: Done (quick lane); change note changes/2026-12-25-release-eval-debug-3.md.

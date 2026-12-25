@@ -245,8 +245,10 @@ another build. The evaluation suite is described in
 [`evals/README.md`](evals/README.md); run its commands from this folder.
 
 The `review-smoke` job in this repository's CI runs the Action in
-`mode: analyze` on pull requests when the repository variable
-`SPECONE_REVIEW_SMOKE` is `true`; otherwise it is skipped.
+`mode: analyze` on Linux on pull requests when the repository variable
+`SPECONE_REVIEW_SMOKE` is `true`; otherwise it is skipped. The review tests
+run on macOS in the `os-tests` job on every push to `main` and on the manual
+run.
 
 ### Read first
 

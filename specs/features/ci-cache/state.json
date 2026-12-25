@@ -121,6 +121,91 @@
       "dirty": false,
       "move_index": 16,
       "proven_by": "CI-QUEUE-LINUX"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "546da7d389161dab2a790c0fc917934535d3387d",
+      "duration_s": 653.032,
+      "started_at": "2026-12-25T08:37:12Z",
+      "output_tail": "or comment contains E2E-FIXES-AC05.\nspecs/features/e2e-fixes/spec.md:190: warning untested_ac: E2E-FIXES-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC06.\nspecs/features/e2e-fixes/spec.md:204: warning untested_ac: E2E-FIXES-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC07.\nspecs/features/e2e-fixes/spec.md:217: warning untested_ac: E2E-FIXES-AC08 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC08.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/knowledge-fresh/spec.md:97: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:122: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:148: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:166: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/next-suggest/spec.md:83: warning untested_ac: NEXT-SUGGEST-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC01.\nspecs/features/next-suggest/spec.md:100: warning untested_ac: NEXT-SUGGEST-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC02.\nspecs/features/next-suggest/spec.md:116: warning untested_ac: NEXT-SUGGEST-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC03.\nspecs/features/next-suggest/spec.md:133: warning untested_ac: NEXT-SUGGEST-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC04.\nspecs/features/next-suggest/spec.md:155: warning untested_ac: NEXT-SUGGEST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC05.\nspecs/features/next-suggest/spec.md:181: warning untested_ac: NEXT-SUGGEST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC06.\nspecs/features/next-suggest/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 39 warning(s) in 230 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 16,
+      "proven_by": "CI-DOCS-FAST"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": null,
+      "timed_out": true,
+      "matched": false,
+      "commit": "517d160f652fe018a9dee41830db7e95016de0c8",
+      "dirty": false,
+      "duration_s": 900.053,
+      "started_at": "2026-12-25T09:18:18Z",
+      "output_tail": "",
+      "move_index": 16,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "517d160f652fe018a9dee41830db7e95016de0c8",
+      "dirty": false,
+      "duration_s": 1059.484,
+      "started_at": "2026-12-25T09:33:39Z",
+      "output_tail": " : the run left its temporary folder behind:\nOK: 2 modules, 2 tests, 4 workers\nName           Stmts   Miss Branch BrPart  Cover   Missing\n----------------------------------------------------------\nsrc/big.py       200      0      0      0   100%\nsrc/guard.py       6      3      2      1    50%   3-5\n----------------------------------------------------------\nTOTAL            206      3      2      1    98%\nName           Stmts   Miss Branch BrPart  Cover   Missing\n----------------------------------------------------------\nsrc/guard.py       6      3      2      1    50%   3-5\n----------------------------------------------------------\nTOTAL              6      3      2      1    50%\nCoverage failure: total of 50 is less than fail-under=90\nmake: *** [coverage] Error 2\n\n\n======================================================================\nFAIL: test_PARALLEL_CHECK_AC02_two_runs_at_once_both_report_the_total (tests.test_parallel_check.TwoRunsTest.test_PARALLEL_CHECK_AC02_two_runs_at_once_both_report_the_total)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_parallel_check.py\", line 342, in test_PARALLEL_CHECK_AC02_two_runs_at_once_both_report_the_total\n    self.assert_temp_empty(out_one + out_two)\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_parallel_check.py\", line 239, in assert_temp_empty\n    self.assertEqual(left, [], f\"the run left its temporary folder behind:\\n{out}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['xcrun_db'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'xcrun_db'\n\n- ['xcrun_db']\n+ [] : the run left its temporary folder behind:\nOK: 2 modules, 2 tests, 4 workers\nName           Stmts   Miss Branch BrPart  Cover   Missing\n----------------------------------------------------------\nsrc/guard.py       1      0      0      0   100%\nsrc/split.py      24      1      2      1    92%   3\n----------------------------------------------------------\nTOTAL             25      1      2      1    93%\nName           Stmts   Miss Branch BrPart  Cover   Missing\n----------------------------------------------------------\nsrc/guard.py       1      0      0      0   100%\n----------------------------------------------------------\nTOTAL              1      0      0      0   100%\nName           Stmts   Miss Branch BrPart  Cover   Missing\n----------------------------------------------------------\nsrc/guard.py       1      0      0      0   100%\nsrc/split.py      24      1      2      1    92%   3\n----------------------------------------------------------\nTOTAL             25      1      2      1    93%\nOK: 2 modules, 2 tests, 4 workers\nName           Stmts   Miss Branch BrPart  Cover   Missing\n----------------------------------------------------------\nsrc/guard.py       1      0      0      0   100%\nsrc/split.py      24      1      2      1    92%   3\n----------------------------------------------------------\nTOTAL             25      1      2      1    93%\nName           Stmts   Miss Branch BrPart  Cover   Missing\n----------------------------------------------------------\nsrc/guard.py       1      0      0      0   100%\n----------------------------------------------------------\nTOTAL              1      0      0      0   100%\nName           Stmts   Miss Branch BrPart  Cover   Missing\n----------------------------------------------------------\nsrc/guard.py       1      0      0      0   100%\nsrc/split.py      24      1      2      1    92%   3\n----------------------------------------------------------\nTOTAL             25      1      2      1    93%\n\n\n----------------------------------------------------------------------\nRan 9 tests in 25.382s\n\nFAILED (failures=7)\nFAILED: 4 of 242 modules failed (242 modules, 5722 tests, 4 workers)\nmake[1]: *** [coverage] Error 1\nFAILED: coverage\nmake: *** [check] Error 1\n",
+      "move_index": 16,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "517d160f652fe018a9dee41830db7e95016de0c8",
+      "dirty": false,
+      "duration_s": 759.135,
+      "started_at": "2026-12-25T09:56:54Z",
+      "output_tail": "or comment contains E2E-FIXES-AC05.\nspecs/features/e2e-fixes/spec.md:190: warning untested_ac: E2E-FIXES-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC06.\nspecs/features/e2e-fixes/spec.md:204: warning untested_ac: E2E-FIXES-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC07.\nspecs/features/e2e-fixes/spec.md:217: warning untested_ac: E2E-FIXES-AC08 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC08.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/knowledge-fresh/spec.md:97: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:122: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:148: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:166: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/next-suggest/spec.md:83: warning untested_ac: NEXT-SUGGEST-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC01.\nspecs/features/next-suggest/spec.md:100: warning untested_ac: NEXT-SUGGEST-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC02.\nspecs/features/next-suggest/spec.md:116: warning untested_ac: NEXT-SUGGEST-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC03.\nspecs/features/next-suggest/spec.md:133: warning untested_ac: NEXT-SUGGEST-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC04.\nspecs/features/next-suggest/spec.md:155: warning untested_ac: NEXT-SUGGEST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC05.\nspecs/features/next-suggest/spec.md:181: warning untested_ac: NEXT-SUGGEST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC06.\nspecs/features/next-suggest/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 39 warning(s) in 230 spec(s)\n",
+      "move_index": 16,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+      "dirty": false,
+      "duration_s": 685.203,
+      "started_at": "2026-12-25T10:18:44Z",
+      "output_tail": "or comment contains E2E-FIXES-AC05.\nspecs/features/e2e-fixes/spec.md:190: warning untested_ac: E2E-FIXES-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC06.\nspecs/features/e2e-fixes/spec.md:204: warning untested_ac: E2E-FIXES-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC07.\nspecs/features/e2e-fixes/spec.md:217: warning untested_ac: E2E-FIXES-AC08 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC08.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/knowledge-fresh/spec.md:97: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:122: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:148: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:166: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/next-suggest/spec.md:83: warning untested_ac: NEXT-SUGGEST-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC01.\nspecs/features/next-suggest/spec.md:100: warning untested_ac: NEXT-SUGGEST-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC02.\nspecs/features/next-suggest/spec.md:116: warning untested_ac: NEXT-SUGGEST-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC03.\nspecs/features/next-suggest/spec.md:133: warning untested_ac: NEXT-SUGGEST-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC04.\nspecs/features/next-suggest/spec.md:155: warning untested_ac: NEXT-SUGGEST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC05.\nspecs/features/next-suggest/spec.md:181: warning untested_ac: NEXT-SUGGEST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC06.\nspecs/features/next-suggest/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 39 warning(s) in 230 spec(s)\n",
+      "move_index": 16,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -278,15 +363,20 @@
     "CI-CACHE-AC02": "892c9b5e1c45db90566e536d67c1b83f78a3becd88fc9375472535581226e0b4"
   },
   "last_review": {
-    "commit": "142bae61874e7213b935b57b791475aa0f795bc7",
-    "at": "2026-12-19T08:37:19Z"
+    "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+    "at": "2026-12-25T10:45:40Z"
   },
   "knowledge": {
-    "at": "2026-12-19T08:53:49Z",
+    "at": "2026-12-25T09:14:27Z",
     "by": "specone",
-    "summary": "patterns/ci-cache.md: How CI fills the pip cache on main (cache-warm.yml, test helpers, keep the matrix equal to ci.yml)",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 11
+    "summary": null,
+    "nothing_new": true,
+    "reason": "Nothing new: the amended CI-CACHE-AC01 only adds ci.yml's push-to-main trigger, built and recorded by CI-QUEUE-LINUX (its knowledge record covers the CI triggers); patterns/ci-cache.md still describes cache-warm.yml as it is.",
+    "move_index": 16
+  },
+  "last_sync": {
+    "commit": "546da7d389161dab2a790c0fc917934535d3387d",
+    "ac_sha256": "32185f627af96da98c9845f287dd6ed3cf84f1eb57faafd7cd6876b1ed49bfd6",
+    "at": "2026-12-25T08:39:56Z"
   }
 }

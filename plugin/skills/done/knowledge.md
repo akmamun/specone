@@ -42,3 +42,11 @@ AskUserQuestion tool when it is present, else as lettered text.
 - `{"status": "handoff", "notes": ...}`: run `specone handoff <ID> --note - --json`
   (stdin: <its notes>) and start a fresh curator from
   step 0's context and `.specone/state/<ID>.handoff.md` only.
+
+## Without subagents or hooks
+
+Read the `knowledge-curator` agent file
+(`${CLAUDE_PLUGIN_ROOT}/agents/knowledge-curator.md`, or
+`references/knowledge-curator.md` in this skill's folder) and draft the
+knowledge items yourself in its update mode and by its rules. The same
+write and record rules apply.

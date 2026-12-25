@@ -19,6 +19,7 @@ from typing import Any
 from specone import __version__
 from tests import test_audit as audit_tests
 from tests import test_init as init_tests
+from tests.git_support import git
 from tests.osv_records import LODASH_ID, FakeOsv, _affected
 from tests.schema_check import check, load_schema
 from tests.support import run_cli
@@ -270,6 +271,7 @@ class InitWorkflowTests(init_tests.InitTestCase):
         # without --audit-schedule it is not.
         with init_tests.temp_dir() as tmp:
             root = init_tests.write_files(tmp / "demo", PROJECT)
+            git(root, "init", "-q")  # E2E-FIXES-AC02: the step is printed only inside git
             for extra, listed in ((("--audit-schedule",), True), ((), False)):
                 with self.subTest(extra=extra):
                     code, out, _err = run_cli(["--root", str(root), "init", *extra])
@@ -282,6 +284,7 @@ class InitWorkflowTests(init_tests.InitTestCase):
         for kept in ("name: our own audit\non: push\n", "# written by specone 0.0.1\n"):
             with self.subTest(kept=kept), init_tests.temp_dir() as tmp:
                 root = init_tests.write_files(tmp / "demo", {**PROJECT, WORKFLOW: kept})
+                git(root, "init", "-q")  # E2E-FIXES-AC02: the step is printed only inside git
                 code, out, _err = run_cli(["--root", str(root), "init", "--audit-schedule"])
                 self.assertEqual(code, 0, out)
                 line = next(ln for ln in out.splitlines() if "commit: git add " in ln)

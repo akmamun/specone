@@ -300,7 +300,9 @@ class NewAC01Test(WorkflowCase):
 
     def test_CLI_WORKFLOW_AC01_app_option_fills_app_field(self) -> None:
         # CLI-WORKFLOW-AC01: --app goes into the template's app field.
-        root = make_project(self.tmp(), {})
+        # E2E-FIXES-AC07: --app must be a configured app.
+        config = '[[apps]]\nname = "web"\npath = "."\n'
+        root = make_project(self.tmp(), {".specone/config.toml": config})
         code, payload = self.cli(root, "new", "LOGIN", "--title", "Sign in", "--app", "web")
         self.assertEqual(code, 0, payload)
         text = (root / "specs/features/login/spec.md").read_text(encoding="utf-8")
@@ -1688,6 +1690,7 @@ class TestrunAC04Test(WorkflowCase):
     def test_CLI_WORKFLOW_AC04_output_keeps_last_4000_chars(self) -> None:
         # CLI-WORKFLOW-AC04: only the last 4,000 characters of output are kept.
         root = self.project()
+        write_state(root, SPEC, state="implementing", history=path_to("implementing"))
         command = py_cmd("print('a' * 5000 + 'END')")
         code, payload = self.run_testrun(root, "--phase", "green", "--cmd", command)
         self.assertEqual(code, 0, payload)
@@ -1699,6 +1702,7 @@ class TestrunAC04Test(WorkflowCase):
     def test_CLI_WORKFLOW_AC04_stderr_is_captured(self) -> None:
         # CLI-WORKFLOW-AC04: the output tail includes what the command wrote to stderr.
         root = self.project()
+        write_state(root, SPEC, state="implementing", history=path_to("implementing"))
         command = py_cmd("import sys; sys.stderr.write('on-stderr'); sys.exit(1)")
         code, payload = self.run_testrun(root, "--phase", "red", "--cmd", command)
         self.assertEqual(code, 0, payload)
@@ -1711,6 +1715,7 @@ class TestrunAC04Test(WorkflowCase):
         root = self.project(
             spec=spec_md(SPEC, app="api"), config=config, extra={"apps/api/README.md": "api\n"}
         )
+        write_state(root, SPEC, state="implementing", history=path_to("implementing"))
         code, payload = self.run_testrun(root, "--phase", "green")
         self.assertEqual(code, 0, payload)
         got = payload["run"]
@@ -1729,6 +1734,7 @@ class TestrunAC04Test(WorkflowCase):
         root = self.project(
             spec=spec_md(SPEC, app="api"), config=config, extra={"apps/api/README.md": "api\n"}
         )
+        write_state(root, SPEC, state="implementing", history=path_to("implementing"))
         command = py_cmd("print('given')")
         code, payload = self.run_testrun(root, "--phase", "green", "--cmd", command)
         self.assertEqual(code, 0, payload)
@@ -1744,14 +1750,16 @@ class TestrunAC04Test(WorkflowCase):
                 root = self.project(
                     spec=spec_md(SPEC, app="api" if config else None), config=config
                 )
+                write_state(root, SPEC, state="implementing", history=path_to("implementing"))
                 code, out, err = run_cli(["testrun", SPEC, "--phase", "green", "--root", str(root)])
                 self.assertEqual(code, 2, out + err)
                 self.assertIn("[[apps]].test", out + err)
-                self.assertFalse(state_file(root, SPEC).exists())
+                self.assertEqual(read_state(root, SPEC)["runs"], [])
 
     def test_CLI_WORKFLOW_AC04_timeout_recorded(self) -> None:
         # CLI-WORKFLOW-AC04: a run longer than --timeout is stopped, timed_out, exit 1.
         root = self.project()
+        write_state(root, SPEC, state="implementing", history=path_to("implementing"))
         command = py_cmd("import time; time.sleep(30)")
         started = time.monotonic()
         code, payload = self.run_testrun(root, "--phase", "red", "--cmd", command, "--timeout", "1")
@@ -1795,6 +1803,7 @@ class TestrunAC04Test(WorkflowCase):
         if shutil.which("git") is None:
             self.skipTest("git is not installed")
         root = self.project()
+        write_state(root, SPEC, state="implementing", history=path_to("implementing"))
         git = [
             "git",
             "-c",
@@ -1834,22 +1843,25 @@ class TestrunAC04Test(WorkflowCase):
         self.assertEqual(code, 1, out)
         self.assertIn("could not run", out)
 
-    def test_CLI_WORKFLOW_AC04_notes_runs_that_do_not_count(self) -> None:
-        # CLI-WORKFLOW-AC04 with AC05: a run outside implementing is recorded with a note.
+    def test_CLI_WORKFLOW_AC04_green_outside_implementing_refused(self) -> None:
+        # CLI-WORKFLOW-AC04 as amended by E2E-FIXES-AC07: a red or green run outside
+        # implementing is refused before it runs and nothing is recorded.
         root = self.project()
         write_state(root, SPEC, state="approved", history=path_to("approved"))
         command = py_cmd("import sys; sys.exit(0)")
-        code, out, _err = run_cli(
+        code, out, err = run_cli(
             ["testrun", SPEC, "--phase", "green", "--cmd", command, "--root", str(root)]
         )
-        self.assertEqual(code, 0, out)
-        self.assertIn("not counted", out)
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("count only in implementing", " ".join((out + err).split()))
+        self.assertEqual(read_state(root, SPEC)["runs"], [])
 
     def test_CLI_WORKFLOW_AC04_dirty_ignores_specone_runtime_files(self) -> None:
         # CLI-WORKFLOW-AC04: `dirty` is about the code, not specone's own state files.
         if shutil.which("git") is None:
             self.skipTest("git is not installed")
         root = self.project()
+        write_state(root, SPEC, state="implementing", history=path_to("implementing"))
         git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.com"]
         git += ["-c", "commit.gpgsign=false"]
         subprocess.run([*git, "init", "-q"], cwd=root, check=True)
@@ -2348,8 +2360,9 @@ class StatusAC06Test(WorkflowCase):
             self.assertIn(waiting, line)
 
     def test_CLI_WORKFLOW_AC06_text_shows_state_next_to_status(self) -> None:
-        # CLI-WORKFLOW-AC06 (step-1-7 item 14): the text shows each spec's
-        # front-matter status and, next to it, its workflow state.
+        # CLI-WORKFLOW-AC06 (step-1-7 item 14), amended by E2E-FIXES-AC08: the
+        # text table drops the SPEC STATUS column (ID, STATE, LANE, TESTED,
+        # WAITING FOR); --json keeps each spec's front-matter `status`.
         root = make_project(self.tmp(), {spec_rel(SPEC): spec_md(SPEC)})
         write_state(root, SPEC, state="approved", history=path_to("approved"))
         code, out, err = run_cli(["status", "--root", str(root)])
@@ -2358,10 +2371,13 @@ class StatusAC06Test(WorkflowCase):
             out.splitlines()[0],
             next(ln for ln in out.splitlines() if ln.startswith(SPEC)),
         )
-        self.assertEqual(header.split()[:4], ["ID", "SPEC", "STATUS", "STATE"])
-        self.assertEqual(line.split()[:3], [SPEC, "draft", "approved"])
+        self.assertEqual(header.split()[:3], ["ID", "STATE", "LANE"])
+        self.assertNotIn("SPEC STATUS", header)
+        self.assertEqual(line.split()[:2], [SPEC, "approved"])
+        self.assertNotIn("draft", line)
         code, out, _err = run_cli(["status", "--root", str(root), "--json"])
         self.assertNotIn("STATUS", out)
+        self.assertIn('"status": "draft"', out)
 
     def test_CLI_WORKFLOW_AC06_adopted_spec_marked_with_host_tool(self) -> None:
         # CLI-WORKFLOW-AC06: a generated spec has adopted true and waiting_for none;

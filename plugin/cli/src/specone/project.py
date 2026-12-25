@@ -158,8 +158,9 @@ def skill_ref(project: Project, name: str) -> str:
     """Names a specone command the way this project's AI tools see it.
 
     Placed Claude Code skills (`.claude/skills/specone-<name>`) run as
-    `/specone-<name>`; when only another tool's skill folder exists
-    (`.agents/skills/`), hints name that skill; else the plugin command.
+    `/specone-<name>`; when only another tool's skill folder exists (any
+    `tools.TOOLS` folder, such as `.agents/skills/`), hints name that skill;
+    else the plugin command.
 
     Args:
         project: The project.
@@ -168,10 +169,13 @@ def skill_ref(project: Project, name: str) -> str:
     Returns:
         `/specone-<name>`, `the skill specone-<name>` or `/specone:<name>`.
     """
+    from specone.tools import SKILL_FOLDERS  # lazy: tools imports this module
+
     skill = f"specone-{name}"
     if (project.root / ".claude" / "skills" / skill).is_dir():
         return f"/{skill}"
-    if (project.root / ".agents" / "skills" / skill).is_dir():
+    folders = SKILL_FOLDERS - {".claude/skills"}
+    if any((project.root / folder / skill).is_dir() for folder in sorted(folders)):
         return f"the skill {skill}"
     return f"/specone:{name}"
 

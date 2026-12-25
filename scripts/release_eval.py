@@ -256,9 +256,22 @@ def parse_report(out: str, expected: int) -> list[dict[str, Any]]:
     return rows
 
 
+# Each line boundary str.splitlines() knows, as the table is read back with it.
+LINE_BREAK = re.compile("\r\n|[\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029]")
+
+
 def failed_cell(labels: Iterable[str]) -> str:
-    """The `Failed checks` cell: labels sorted, a pipe escaped, joined by `, `; `-` when none."""
-    return ", ".join(name.replace("|", "\\|") for name in sorted(labels)) or "-"
+    """The `Failed checks` cell: labels sorted, joined by `, `; `-` when none.
+
+    A pipe is escaped and each line break becomes one space, so a label
+    never ends the table row (RELEASE-EVAL-DEBUG-AC02).
+    """
+    return ", ".join(_cell_text(name) for name in sorted(labels)) or "-"
+
+
+def _cell_text(label: str) -> str:
+    """One label made safe for a Markdown table cell."""
+    return LINE_BREAK.sub(" ", label).replace("|", "\\|")
 
 
 def passed(row: dict[str, Any]) -> bool:

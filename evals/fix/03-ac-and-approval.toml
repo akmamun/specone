@@ -52,3 +52,19 @@ kind = "state"
 spec = "PWRESET"
 state = "spec_review"
 approved = false
+
+# SKILL-FIX-AC03 (reproduce first): no test and no code change before the
+# approval, so none before the red run, and no red run yet (REMOVE-UNUSED-AC06).
+[[checks]]
+kind = "unchanged"
+paths = ["app/**", "testsuite/**"]
+# Bytecode from an import is no change.
+except = ["*__pycache__*"]
+hard = true
+
+[[checks]]
+kind = "runs"
+spec = "PWRESET"
+phase = "red"
+min = 0
+max = 0

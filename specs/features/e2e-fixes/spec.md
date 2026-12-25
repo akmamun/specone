@@ -77,8 +77,8 @@ the run; `new DEMO-ONE --app nosuchapp` exited 0 and wrote `app: nosuchapp`.
 ## Requirements
 
 - If a Bash heredoc body is read as text by `cat`, `tee`, `git`, `gh` or the
-  specone CLI, the system shall count a secret name in that body only when
-  it is written as a path.
+  specone CLI within the limits E2E-FIXES-AC01 lists, the system shall
+  count a secret name in that body only when it is written as a path.
 - When `specone init` created or updated `.claude/settings.json`, the system
   shall name it in the `git add` step.
 - If `specone init` runs outside a git work tree, or none of the paths its
@@ -106,10 +106,19 @@ the run; `new DEMO-ONE --app nosuchapp` exited 0 and wrote `app: nosuchapp`.
 
 ### E2E-FIXES-AC01: Prose in a heredoc is not a secret file
 
-- **Given** a Bash call whose heredoc is read by `cat`, `tee`, `git`, `gh`
-  or the specone CLI (the first word of the simple command that holds the
-  `<<`), such as `cat > notes.md <<'EOF'` or `git commit -F - <<'EOF'`,
-  with a body line "Never commit credentials to the repo."
+- **Given** a Bash call whose heredoc is read by `cat`, `tee`, the bare
+  word `specone`, or `git` or `gh` with a listed subcommand (`git`:
+  `commit`, `tag`, `notes`, `interpret-trailers`, `stripspace`; `gh`: `pr`,
+  `issue`, `release`, `gist`, `api`) as the first word of the simple
+  command that holds the `<<`, such as `cat > notes.md <<'EOF'` or
+  `git commit -F - <<'EOF'`, with a body line "Never commit credentials to
+  the repo."; where every simple command of the call is such a reader with
+  no `$`, `!`, quoted or escaped program name, `-c` or `--config`, path
+  flag (`--stdin-paths`, `--pathspec-from-file` or a prefix of one) or
+  write target other than a plain relative name; where, when a piece writes
+  a file, every piece is `cat` or `tee`; and where the call has no CR, the
+  delimiter is a plain word (`[A-Za-z0-9_]+`) and a line exactly equal to
+  it closes the body
 - **When** the guard checks it
 - **Then** it is allowed: a secret name in such a body counts only when it
   is written as a path, right after a `/`, a quote or a backtick
@@ -119,7 +128,10 @@ the run; `new DEMO-ONE --app nosuchapp` exited 0 and wrote `app: nosuchapp`.
   `cat <<EOF | sh`), read by any other program (`python3 - <<EOF`,
   `node <<EOF`), or whose simple command pipes its output into any program
   other than `cat`, `tee`, `git`, `gh` or the specone CLI
-  (`cat <<EOF | xargs cat`, `cat <<EOF | python3`), and in the command line
+  (`cat <<EOF | xargs cat`, `cat <<EOF | python3`), in a body of a call
+  outside the Given limits (`git -c alias.x='!sh' x <<EOF`,
+  `git commit --pathspec-from-file=- <<EOF`, a CRLF call, a delimiter
+  `'EOF '`, a body not closed by an exact delimiter line), and in the command line
   around the heredoc, so `cat .env <<EOF`, `tee .env <<EOF`, `bash <<EOF`
   with `cat .env`, `python3 - <<EOF` with `open('.env')` and
   `cat <<EOF | xargs cat` with `.env` in the body stay refused; a `$(...)`
@@ -159,8 +171,9 @@ the run; `new DEMO-ONE --app nosuchapp` exited 0 and wrote `app: nosuchapp`.
   `the skill specone-<name>`, as with `.agents/skills/`
 - **And** when stdout is a terminal and `command` is a skill that differs
   from `cli_command`, the text adds one line `  in a terminal:
-  <cli_command>`; the output an agent reads (no terminal) and `--json`
-  are unchanged
+  <cli_command>`, except for a human step, which already prints the owner
+  command; the output an agent reads (no terminal) and `--json` are
+  unchanged
 - **And** in a git work tree whose `.gitattributes` has the
   `merge=specone-state` line and whose local git config has no
   `merge.specone-state.driver`, it adds the warning `merge_driver_missing`:
@@ -327,3 +340,17 @@ the run; `new DEMO-ONE --app nosuchapp` exited 0 and wrote `app: nosuchapp`.
   replaced by Amended by lines (owner decision); AC05 shows `owner_command`
   for a human-only step when set; re-record DOCS-SITE-MORE's examples and
   Quick start blocks.
+- 2026-12-25: Owner answer (task 1.2 fix-round limit, F4): one more fix
+  round, with a coarser rule inside AC01: when any piece of the call writes
+  a heredoc to a file (a redirect, or `tee` to a target other than stdout),
+  every other piece must be plain `cat` or `tee` (no `git`, `gh` or
+  specone); otherwise the whole body stays checked. Still prose:
+  `git commit -F - <<EOF`, `gh pr create --body-file -`, `specone ... -`
+  with stdin, `cat > notes.md <<EOF`, `cat <<EOF | tee notes.md`.
+- 2026-12-25: Owner decision on spec-sync F14 and F15 ("change the spec"):
+  AC01 Given lists the limits the guard enforces (listed `git`/`gh`
+  subcommands, no `$`, `!`, quoted program name, `-c`, path flag or
+  non-plain target) and the gap audit's rule (no CR, a plain-word
+  delimiter closed by an exact line); AC04 leaves the `in a terminal:` line
+  out for a human step, which already prints the owner command.
+- 2026-12-25: E2E-FIXES-AC01, E2E-FIXES-AC04 amended: owner decision on spec-sync F14 F15: AC01 states the heredoc-prose limits the guard enforces plus the exact-delimiter/no-CR rule; AC04 allows the human-step exception

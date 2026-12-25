@@ -60,3 +60,10 @@ Write these sections of `pr.md` (step 6), always all of them:
   `suppressions` and `waiver`);
   "Waivers: none" when there are none.
 - `## Change note`: a link to the change note.
+
+## While agents are still running
+
+When only your own agents are still running and the owner has nothing to
+run, approve or answer, end the reply with one plain line saying you are
+waiting for them and will go on by yourself, and no `Next:` line. Add a
+`Next:` line again only with a real step for the owner.

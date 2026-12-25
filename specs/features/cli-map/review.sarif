@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "spec-compliance/ac07-base-tip-exemption-untested"
+            },
+            {
+              "id": "spec-compliance/drift-branch-base-ac03"
+            },
+            {
+              "id": "spec-compliance/duplicate-scope-regex"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/duplicate-scope-regex",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "`_scope` makes a third copy of the Conventional Commits scope regex that findings.py:2371 and workflow.py:380 already inline, so the rule now lives in three places that can drift apart."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/map.py"
+                },
+                "region": {
+                  "startLine": 161
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "duplicate-scope-regex",
+            "file": "plugin/cli/src/specone/map.py",
+            "line": 161,
+            "ac": "CLI-MAP-AC06",
+            "summary": "`_scope` makes a third copy of the Conventional Commits scope regex that findings.py:2371 and workflow.py:380 already inline, so the rule now lives in three places that can drift apart.",
+            "evidence": "map.py:161 `_scope` equals findings.py:2371 and workflow.py:380 `re.compile(rf\"^[a-z]+\\({re.escape(...)}\\)!?: \", re.IGNORECASE)`.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Move the scope-regex builder to one shared function and call it from map.py, findings.task_range and workflow._task_trailers.",
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:03:20Z",
+            "seen_commit": "77ec0c63a734d9c358cdc70ae1ccce021557d27b",
+            "fixed_at": "2026-12-25T09:57:54Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "8a58810562605807a5b7d957412dc47718c746f3",
+              "at": "2026-12-25T09:57:54Z",
+              "claim": true
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "784fd1fc204e7d18733d1bc9111e49577a3821e8f6f964d8e32de14ed869d966"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "8a58810562605807a5b7d957412dc47718c746f3",
+              "evidence": "map.py no longer defines _scope; map.py, findings.py:2371 and workflow.py:380 all call branch.scope_re (branch.py:53), the one copy of the scope regex.",
+              "at": "2026-12-25T09:57:54Z"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac07-base-tip-exemption-untested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "No test checks the AC07 clause that the MAP-FILL-BRANCH-AC01 base-tip check does not apply to the checked-out build branch, because every build branch in the tests holds the current main tip."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_map.py"
+                },
+                "region": {
+                  "startLine": 343
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac07-base-tip-exemption-untested",
+            "file": "plugin/cli/tests/test_map.py",
+            "line": 343,
+            "ac": "CLI-MAP-AC07",
+            "summary": "No test checks the AC07 clause that the MAP-FILL-BRANCH-AC01 base-tip check does not apply to the checked-out build branch, because every build branch in the tests holds the current main tip.",
+            "evidence": "All AC07 tests create build/x from the current main tip.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:03:20Z",
+            "seen_commit": "77ec0c63a734d9c358cdc70ae1ccce021557d27b",
+            "fixed_at": "2026-12-25T09:57:54Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8a58810562605807a5b7d957412dc47718c746f3",
+              "at": "2026-12-25T09:57:54Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "38dfc57dcd4e4c37ad6735baac64effcfc93799071e5555289ec1aa1535c5004"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/drift-branch-base-ac03",
+          "level": "warning",
+          "message": {
+            "text": "BRANCH-BASE-AC03 says that without a valid start the commands, `map --fill` included, measure from the merge base with main and give the same result as before; `map --fill` now returns only the files of the spec's own commits, a subset of that result."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/map.py"
+                },
+                "region": {
+                  "startLine": 249
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "drift-branch-base-ac03",
+            "file": "plugin/cli/src/specone/map.py",
+            "line": 249,
+            "ac": "CLI-MAP-AC06",
+            "summary": "BRANCH-BASE-AC03 says that without a valid start the commands, `map --fill` included, measure from the merge base with main and give the same result as before; `map --fill` now returns only the files of the spec's own commits, a subset of that result.",
+            "evidence": "map.py:249 intersects the merge-base diff with _own_files; BRANCH-BASE-AC03 Then: 'each measures from the merge base with main and gives the same result as before'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "drift_ac": "BRANCH-BASE-AC03",
+            "drift_ac_sha256": "7bf57421c24edde6c2caae3e84b6ff5e95d697400dea8a53d05459ee41c88872",
+            "status": "open",
+            "first_seen": "2026-12-25T09:03:20Z",
+            "seen_commit": "5f8cae67a376673427a34d3d21f17b1139135211",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "784fd1fc204e7d18733d1bc9111e49577a3821e8f6f964d8e32de14ed869d966"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "CLI-MAP",
+        "last_review": {
+          "commit": "5f8cae67a376673427a34d3d21f17b1139135211",
+          "spec_sha256": "b67b4275d5e8f641eebf05e07cb0acfdc6b213673aea5c25a8c2839b7c19a562",
+          "ac_sha256": "2076898cb73df6d06aff7764f437676ae33bf32f0c6d2351adefdb733552b3ff",
+          "at": "2026-12-25T10:20:17Z",
+          "lenses": {
+            "security": "5f8cae67a376673427a34d3d21f17b1139135211",
+            "spec-compliance": "5f8cae67a376673427a34d3d21f17b1139135211"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

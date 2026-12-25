@@ -2,26 +2,24 @@ feat(CI-SPEED): Faster CI: quick pull request checks, full OS tests in the merge
 
 ## What changed
 
-CI-SPEED-AC01 now lists a third trigger: the `ci` workflow can be started by hand (`workflow_dispatch`, GUARD-WINDOWS-AC03), and that run, like the merge queue, runs every macOS, Windows and fixture step. Pull request runs are unchanged and still skip those steps.
+CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved, v0.33) amended CI-SPEED-AC01, CI-SPEED-AC02, CI-SPEED-AC05. CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
 
 ## Acceptance criteria
 
-| AC | Title | Tests |
+| AC | Status | Tests |
 |---|---|---|
-| CI-SPEED-AC01 | A pull request runs only the fast checks | plugin/cli/tests/test_ci_cache.py, plugin/cli/tests/test_ci_dedup.py, plugin/cli/tests/test_ci_docs_fast.py, plugin/cli/tests/test_ci_fast.py, plugin/cli/tests/test_ci_hygiene.py, plugin/cli/tests/test_ci_queue_macos.py, plugin/cli/tests/test_ci_speed.py, plugin/cli/tests/test_fetch_release_tag.py |
-| CI-SPEED-AC02 | The required checks report on both events | plugin/cli/tests/test_ci_speed.py, plugin/cli/tests/test_dist.py, plugin/cli/tests/test_windows.py |
-| CI-SPEED-AC03 | The Windows tests split over 2 runners | plugin/cli/tests/test_ci_speed.py, plugin/cli/tests/test_ci_windows_fast.py |
-| CI-SPEED-AC04 | Older pull request runs are cancelled | plugin/cli/tests/test_ci_speed.py |
-| CI-SPEED-AC05 | The docs say where each check runs | plugin/cli/tests/test_ci_docs_fast.py, plugin/cli/tests/test_ci_speed.py |
+| CI-SPEED-AC01 | changed | plugin/cli/tests/test_ci_cache.py, plugin/cli/tests/test_ci_dedup.py, plugin/cli/tests/test_ci_docs_fast.py, plugin/cli/tests/test_ci_fast.py, plugin/cli/tests/test_ci_hygiene.py, plugin/cli/tests/test_ci_queue_macos.py, plugin/cli/tests/test_ci_speed.py, plugin/cli/tests/test_fetch_release_tag.py |
+| CI-SPEED-AC02 | changed | plugin/cli/tests/test_check_speed_back.py, plugin/cli/tests/test_ci_speed.py, plugin/cli/tests/test_dist.py, plugin/cli/tests/test_windows.py |
+| CI-SPEED-AC03 | unchanged | plugin/cli/tests/test_ci_speed.py, plugin/cli/tests/test_ci_windows_fast.py, plugin/cli/tests/test_ci_windows_pr.py |
+| CI-SPEED-AC04 | unchanged | plugin/cli/tests/test_ci_queue_linux.py, plugin/cli/tests/test_ci_speed.py |
+| CI-SPEED-AC05 | changed | plugin/cli/tests/test_ci_docs_fast.py, plugin/cli/tests/test_ci_speed.py |
 
 ## Red and green
 
-| Phase | Command | Exit | Time (UTC) |
+| Phase | Command | Exit code | Time |
 |---|---|---|---|
-| red | `make -C ../.. test-spec SPEC=CI-SPEED` (in `plugin/cli`) | 0 | 2026-12-24T12:19:17Z |
-| green | `make -C ../.. test-spec SPEC=CI-SPEED` (in `plugin/cli`) | 0 | 2026-12-24T12:22:01Z |
-
-The red run passed: GUARD-WINDOWS had already added the trigger, so the amended test held at once (behavior already exists; the move used `--no-behavior-change`).
+| red | `make -C ../.. test-spec SPEC=CI-SPEED` | 2 | 2026-12-23T09:42:35Z |
+| green | `make -C ../.. check` | 0 | 2026-12-25T00:32:57Z (proven by CI-WINDOWS-PR) |
 
 ## Review
 
@@ -33,4 +31,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-24-ci-speed-2.md](changes/2026-12-24-ci-speed-2.md)
+[changes/2026-12-25-ci-speed.md](changes/2026-12-25-ci-speed.md)

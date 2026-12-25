@@ -4,7 +4,7 @@ title: Faster, steadier and measurable build loops
 status: active
 owner: akmamun
 app: cli
-code: [Makefile, scripts/check_jobs.py, scripts/hooks/pre-commit, scripts/dup_check.py, CONTRIBUTING.md, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/findings.py, plugin/cli/tests/timing.py, plugin/skills/verify/SKILL.md, plugin/skills/verify/failures.md, plugin/skills/spec/new-spec.md, plugin/skills/spec/reopen.md, plugin/skills/review/findings.md, plugin/cli/src/specone/templates/skills/, docs/cli-json.md, docs/schemas/context-1.schema.json, docs/schemas/metrics-summary-1.schema.json, docs/schemas/state-1.schema.json]
+code: [Makefile, scripts/check_jobs.py, scripts/hooks/pre-commit, scripts/install_hook.py, scripts/dup_check.py, CONTRIBUTING.md, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/findings.py, plugin/cli/tests/timing.py, plugin/skills/verify/SKILL.md, plugin/skills/verify/failures.md, plugin/skills/spec/new-spec.md, plugin/skills/spec/reopen.md, plugin/skills/review/findings.md, plugin/cli/src/specone/templates/skills/, docs/cli-json.md, docs/schemas/context-1.schema.json, docs/schemas/metrics-summary-1.schema.json, docs/schemas/state-1.schema.json]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=AGENT-LOOP
 depends_on: [VERIFY-CHECK, VERIFY-ONCE, TRACE-TIMING, CLI-STATE, CLI-METRICS, AMENDED-BY, DRIFT-CHECK]
@@ -213,9 +213,17 @@ messages in the `output_tail` of failed verify runs.
 - **Given** `scripts/hooks/pre-commit` (standard library Python) and
   `make setup`
 - **When** `make setup` runs, and later a developer commits
-- **Then** `make setup` runs `git config core.hooksPath scripts/hooks`
-  when `core.hooksPath` is unset; when it is set to another value it
-  leaves it and prints `core.hooksPath is <value>; not changed`
+- **Then** `make setup` runs `scripts/install_hook.py` (standard library),
+  which copies `scripts/hooks/pre-commit` to `pre-commit` in the folder
+  `git rev-parse --git-path hooks` prints and makes it executable, so a
+  later change to the tracked hook runs only after the developer runs
+  `make setup` again; when `core.hooksPath` is `scripts/hooks` (an older
+  setup) it first unsets it; when `core.hooksPath` is set to another value
+  it leaves it, copies nothing and prints
+  `core.hooksPath is <value>; not changed`; when that folder already has a
+  `pre-commit` without `AGENT-LOOP-AC04` in its first two lines (not a copy
+  of this hook) it keeps it, copies nothing and prints
+  `<path> exists; not changed`
 - **And** the hook runs `.venv/bin/ruff` (`.venv\Scripts\ruff.exe` on
   Windows) on the staged content of each staged `.py` file
   (`git show :<file>` piped to `ruff check --stdin-filename <file> -` and
@@ -223,8 +231,9 @@ messages in the `output_tail` of failed verify runs.
   settings, and stops the commit with ruff's message when either fails;
   with no staged `.py` file, or no ruff in `.venv`, it exits 0 and says why
   in one line
-- **And** CONTRIBUTING's setup section says what the hook does and how to
-  skip it once (`git commit --no-verify`)
+- **And** CONTRIBUTING's setup section says what the hook does, that a
+  changed hook needs `make setup` again, and how to skip it once
+  (`git commit --no-verify`)
 - **And** `make lint` runs `scripts/dup_check.py` (standard library `ast`)
   over `plugin/cli/src`, `review/src` and `scripts`: it prints
   `duplicate: <file>:<line> <name> = <file>:<line> <name>` for each pair of
@@ -234,8 +243,11 @@ messages in the `output_tail` of failed verify runs.
   prints the one known pair (`_glob_ends`, CLI and review package)
 - **And** the test checks the hook on a temporary repository (a bad staged
   file stops the commit; a good staged version of a file whose working copy
-  is bad passes; an unstaged bad file does not stop it; a set
-  `core.hooksPath` is kept) and `dup_check.py` on two copied functions and
+  is bad passes; an unstaged bad file does not stop it) and the setup on
+  a temporary repository (the copy is made and executable and a later edit
+  of `scripts/hooks/pre-commit` leaves it as it was; `core.hooksPath` =
+  `scripts/hooks` is unset; another set `core.hooksPath` and another
+  `pre-commit` are kept), and `dup_check.py` on two copied functions and
   one 5-statement copy (one warning)
 
 ### AGENT-LOOP-AC05: Verify runs the suite once when check already runs it
@@ -393,3 +405,4 @@ None.
   copied-helper rows.
 - 2026-12-25: Build review: the drift answer "amend" (owner decision 2026-12-25) also gave FINDINGS-CLOSE-AC01 (AC07 close rule), DONE-LEAN-AC02 and CLI-WORKFLOW-AC03 (AC05) and METRICS-BASELINE-AC03 (AC03 text line) an `Amended by AGENT-LOOP` History line, beside the four named in Constraints. No AC text changed.
 - 2026-12-25: Done (full lane); change note changes/2026-12-25-agent-loop.md.
+- 2026-12-25: AGENT-LOOP-AC04 amended: fix: make setup points core.hooksPath at the tracked scripts/hooks folder, so a checked-out change to the hook runs on the next commit (review F1, tracked-hooks-path); copy the hook into the git hooks folder instead

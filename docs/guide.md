@@ -84,7 +84,8 @@ The next step is often one key away: setup turns on prompt suggestions in
 Claude Code, so the `Next:` step often shows as grey text you accept with
 the right arrow or Tab. Claude Code makes these suggestions on a
 best-effort basis and skips them in some turns; the `Next:` line always
-has the command. Turn it off in `/config`.
+has the command. Turn it off in `/config`. No suggestion? See
+[prompt suggestion missing](troubleshooting.md#prompt-suggestion-missing).
 
 A spec has one AC per behavior. Variants and edge cases go under that AC
 or into Constraints, so specs stay short. Bugs go to `/specone:fix <bug>`.

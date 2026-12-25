@@ -39,12 +39,12 @@
       }
     },
     "warnings": {
-      "description": "INPUT-ROBUST-AC02: the same spec_unreadable and spec_id_duplicate items as specone.status/1, and build_elsewhere (code and message) when another worktree holds the spec's build claim (SPEC-CLAIM-AC02); left out when there is none",
+      "description": "INPUT-ROBUST-AC02: the same spec_unreadable and spec_id_duplicate items as specone.status/1, and build_elsewhere (code and message) when another worktree holds the spec's build claim (SPEC-CLAIM-AC02), and merge_driver_missing when .gitattributes names the specone-state merge driver and the local git config does not set it (E2E-FIXES-AC04); left out when there is none",
       "type": "array",
       "items": {
         "type": "object",
         "properties": {
-          "code": {"enum": ["spec_unreadable", "spec_id_duplicate", "build_elsewhere"]},
+          "code": {"enum": ["spec_unreadable", "spec_id_duplicate", "build_elsewhere", "merge_driver_missing"]},
           "file": {"type": "string"},
           "folders": {"type": "array", "items": {"type": "string"}},
           "message": {"type": "string"}
@@ -103,7 +103,7 @@
         "string",
         "null"
       ],
-      "description": "The owner's slash command for an owner step: /specone:approve [<ID>] or /specone:waive <ID> <finding> <type> <reason>; null otherwise (OWNER-COMMANDS-AC03, WAIVE-ONE-AC01)"
+      "description": "The owner's command for an owner step: /specone:approve [<ID>] or /specone:waive <ID> <finding> <type> <reason>; with copied Claude Code skills, ! followed by the step's cli_command; null otherwise (OWNER-COMMANDS-AC03, WAIVE-ONE-AC01, NEXT-SUGGEST-AC04)"
     },
     "step": {
       "enum": [
@@ -143,6 +143,38 @@
           "additionalProperties": false
         }
       ]
+    },
+    "skills_outdated": {
+      "description": "SKILLS-STALE-AC01: the recorded tools' skill copies init would update, add or remove, or null (AC02)",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "folders": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "count",
+            "folders",
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      ]
     }
   },
   "required": [
@@ -153,7 +185,8 @@
     "reason",
     "command",
     "step",
-    "update"
+    "update",
+    "skills_outdated"
   ],
   "additionalProperties": false
 }

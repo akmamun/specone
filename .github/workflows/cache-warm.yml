@@ -1,9 +1,11 @@
 name: cache-warm
 
-# CI-CACHE: ci.yml runs only on pull requests and the merge queue, so the pip
-# caches it saves live on refs no other run can read. This job saves them on
-# main, where every pull request and merge-queue run can restore them. It
-# installs the development tools and runs nothing else: no tests, no lint.
+# CI-CACHE: the pip caches that pull request and merge-queue runs save live on
+# refs no other run can read. This job saves them on main, where every pull
+# request and merge-queue run can restore them. Since CI-QUEUE-LINUX, ci.yml
+# also runs on a push to main and saves the same keys; this job fills them
+# without the tests. It installs the development tools and runs nothing else:
+# no tests, no lint.
 on:
   push:
     branches: [main]

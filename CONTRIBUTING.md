@@ -19,11 +19,13 @@ make help         # list every make target with one line each
 ./specone --help  # run the CLI from the checkout, no install needed
 ```
 
-`make setup` also turns on the pre-commit hook in `scripts/hooks`. It sets
-`core.hooksPath` only when it is unset. Before each commit, the hook runs
-`ruff check` and `ruff format --check` from `.venv` on each staged `.py`
-file. If either fails, the commit stops. To skip the hook once, run
-`git commit --no-verify`.
+`make setup` also turns on the pre-commit hook. It copies
+`scripts/hooks/pre-commit` into your git hooks folder. It leaves alone a
+`core.hooksPath` or a `pre-commit` hook of your own. The copy does not follow
+later changes, so after the hook changes, run `make setup` again. Before each
+commit, the hook runs `ruff check` and `ruff format --check` from `.venv` on
+the staged content of each staged `.py` file. If either fails, the commit
+stops. To skip the hook once, run `git commit --no-verify`.
 
 | Command | What it does |
 |---|---|
@@ -222,6 +224,9 @@ DOCS-PLAIN-AC04 sentence rule fails on a sentence over 40 words, and prints
   remove path, each with an empty `HOME` in a temporary folder, one row per
   path. It exits 1 when a path fails. Fix the docs or the install before
   the tag.
+- Once per release, the owner checks the prompt suggestion live
+  (NEXT-SUGGEST): in a terminal session with the plugin, at least 5 replies
+  that end with a `Next:` line each show that command as the suggestion.
 - Once per release, after the release commit, the owner runs `make
   security-bench` (SECURITY-BENCH). It runs `/specone:security` once on the
   seeded benchmark app, scores the report and writes recall and precision

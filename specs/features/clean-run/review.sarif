@@ -6,10 +6,19 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
+          "version": "0.32.0",
           "rules": [
             {
               "id": "security/checkout-top-unmasked"
+            },
+            {
+              "id": "spec-compliance/duplicate-os-lock-helper"
+            },
+            {
+              "id": "spec-compliance/orphan-lock-sweep-race"
+            },
+            {
+              "id": "spec-compliance/silent-cleanup-test-weak"
             }
           ]
         }
@@ -61,21 +70,150 @@
               "file_sha256": "0de1ef328749716ed278df086b7d836e2b02ff0a01f7bba05c38f9ce03a31786"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/duplicate-os-lock-helper",
+          "level": "error",
+          "message": {
+            "text": "_take_lock repeats the OS file-lock code that state.locked (plugin/cli/src/specone/state.py:705-759) already has (O_NOFOLLOW open, msvcrt LK_NBLCK / fcntl LOCK_EX|LOCK_NB), next to the pattern .specone/knowledge/apps/cli/patterns/agent-loop.md:1"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/checkout.py"
+                },
+                "region": {
+                  "startLine": 69
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "duplicate-os-lock-helper",
+            "file": "plugin/cli/src/specone/checkout.py",
+            "line": 69,
+            "ac": "CLEAN-RUN-AC04",
+            "summary": "_take_lock repeats the OS file-lock code that state.locked (plugin/cli/src/specone/state.py:705-759) already has (O_NOFOLLOW open, msvcrt LK_NBLCK / fcntl LOCK_EX|LOCK_NB), next to the pattern .specone/knowledge/apps/cli/patterns/agent-loop.md:1",
+            "evidence": "checkout.py:78-88 duplicates state.py:725-753; agent-loop.md:3-4 names state.locked(wait=False) as the OS lock helper.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T11:31:20Z",
+            "seen_commit": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1701bbe07d482048662bcd18256746b25a371a846a5aa3bedd780279f8d7c66d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/orphan-lock-sweep-race",
+          "level": "warning",
+          "message": {
+            "text": "The orphan-lock sweep can take and delete a lock file a concurrent run has just created but not yet locked, so that run falls back or holds a lock on an unlinked file."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/checkout.py"
+                },
+                "region": {
+                  "startLine": 153
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "orphan-lock-sweep-race",
+            "file": "plugin/cli/src/specone/checkout.py",
+            "line": 153,
+            "ac": "CLEAN-RUN-AC04",
+            "summary": "The orphan-lock sweep can take and delete a lock file a concurrent run has just created but not yet locked, so that run falls back or holds a lock on an unlinked file.",
+            "evidence": "checkout.py:153-160 deletes every free unlisted specone-run-*.lock; a new run creates its lock file (O_CREAT then flock) before git worktree add.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T11:31:20Z",
+            "seen_commit": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1701bbe07d482048662bcd18256746b25a371a846a5aa3bedd780279f8d7c66d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/silent-cleanup-test-weak",
+          "level": "warning",
+          "message": {
+            "text": "test_CLEAN_RUN_AC04_cleanup_is_silent only asserts that the word 'quiet' is absent, which does not prove the cleanup adds nothing to the text or the run record."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_clean_run.py"
+                },
+                "region": {
+                  "startLine": 652
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "silent-cleanup-test-weak",
+            "file": "plugin/cli/tests/test_clean_run.py",
+            "line": 652,
+            "ac": "CLEAN-RUN-AC04",
+            "summary": "test_CLEAN_RUN_AC04_cleanup_is_silent only asserts that the word 'quiet' is absent, which does not prove the cleanup adds nothing to the text or the run record.",
+            "evidence": "test_clean_run.py:651-652 assertNotIn('quiet', text).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T11:31:20Z",
+            "seen_commit": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e92d5bc2189ac0a33dd3c0b54e40804f6951040f6aba88594b4425fc242b9fb6"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "CLEAN-RUN",
         "last_review": {
-          "commit": "271c637c0e0763f2a7196fad2b23cb4b4d61cf4e",
-          "spec_sha256": "e2afebfb45793e62cc6c763b206795b7938b05076302dca11d8fddbb5fc9963a",
-          "ac_sha256": "92168eb52f499df3e1446701ee430388dc1b5b924e88dafa1bbb3c24ed540b9a",
-          "at": "2026-12-24T06:13:27Z",
+          "commit": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
+          "spec_sha256": "f07918df099993dd35c194a1cb9cf93d9f51b4d108e074002ad00eb2f3d387f7",
+          "ac_sha256": "adcfbd2327868f25789345cfdbeada655e18b12213f8290a3f918a6a8d0eb86b",
+          "at": "2026-12-25T11:31:21Z",
           "lenses": {
-            "spec-compliance": "271c637c0e0763f2a7196fad2b23cb4b4d61cf4e",
-            "security": "271c637c0e0763f2a7196fad2b23cb4b4d61cf4e"
+            "spec-compliance": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
+            "security": "9499adcdd82bb46af98e3b1c7b78645750837ea3"
           },
           "base_from": "last_review",
-          "dirty_lenses": [],
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "1.2": "8131a024b4f9b1eef7219b31bb2f823337c6c86b",
             "1.3": "8131a024b4f9b1eef7219b31bb2f823337c6c86b"

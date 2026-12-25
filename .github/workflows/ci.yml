@@ -143,10 +143,10 @@ jobs:
     # Linux tests (`check`) and the Windows tests (2 shards, CI-WINDOWS-PR);
     # the merge queue also runs Windows, the fixture matrix, the tool check
     # and the benchmark, and reports macOS from a Linux runner with its steps
-    # skipped (CI-QUEUE-LINUX); real macOS tests run on every push to `main`.
-    # On a pull request every step after checkout is skipped, but the job
-    # still runs, so its check reports; any other event runs every step
-    # (fail closed).
+    # skipped (CI-QUEUE-LINUX); real macOS tests run on every push to `main`
+    # and on the manual run. On a pull request every step after checkout is
+    # skipped, but the job still runs, so its check reports; any other event
+    # runs every step (fail closed).
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -167,17 +167,16 @@ jobs:
         if: github.event_name != 'pull_request'
         run: make bench PY=python
 
-  # Runs the review Action itself on Linux and macOS (ACTION-IO-AC01).
-  # Off by default: it runs the action for real on both OSes. Both packages
-  # install with pip now (D0039); set the repository variable
-  # SPECONE_REVIEW_SMOKE to "true" to turn it on.
+  # Runs the review Action itself (ACTION-IO-AC01) on Linux on pull requests
+  # when SPECONE_REVIEW_SMOKE is "true". Off by default: set the repository
+  # variable SPECONE_REVIEW_SMOKE to "true" to turn it on. Both packages
+  # install with pip (D0039). The review tests run on macOS in `os-tests` on
+  # every push to `main` and on the manual run. No macOS leg here
+  # (REVIEW-SMOKE-MAC): the Action needs a pull request event, and a macOS
+  # job on pull requests waited for a runner and was cancelled.
   review-smoke:
     if: ${{ vars.SPECONE_REVIEW_SMOKE == 'true' && github.event_name == 'pull_request' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

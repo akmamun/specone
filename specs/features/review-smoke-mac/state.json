@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "id": "REVIEW-SMOKE-MAC",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-25T09:03:52Z",
+    "hash": "b24db952e812c09e5992946cb8c2913697efbec443d55eb0f7b94d20cd394b77",
+    "ac_hashes": {
+      "REVIEW-SMOKE-MAC-AC01": "3efb400b8b56ec5661f8da1faaed1bd4efa591b890c9c04c356da95f87bd2afd",
+      "REVIEW-SMOKE-MAC-AC02": "dbd152152c865d75fe97a08deb2d76b6b1f5338204db6d1e79edb16c1c489ac3"
+    },
+    "hash_version": 2,
+    "test_hash": "0cc7ee75b9893154e1207c5649b1c3b835c9851b7cb6f3ec530d6bf79b5de0b1",
+    "test_field_hashes": {
+      "test": "86bf1de10fd49e9ab85b4d3461e6ca7f101e69178287f1e091ded04db0633cb0",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-SMOKE-MAC",
+      "command_sha256": "b1e8a65a05cf8bb43ca22f50398d9c943a8b5978178d1393f6d0947b59fffa77",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0a7751c5500a32e3562a4846d6bb6a5e12d1e937",
+      "dirty": true,
+      "duration_s": 4.434,
+      "started_at": "2026-12-25T09:07:10Z",
+      "output_tail": "---------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_smoke_mac.py\", line 134, in test_REVIEW_SMOKE_MAC_AC02_ci_comment_says_where_it_runs\n    where_it_runs(self, self.comment(), \"ci.yml comment\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_review_smoke_mac.py\", line 74, in where_it_runs\n    test.assertIn(word, text, f\"the {what} does not say {word!r}\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'pull request' not found in 'runs the review action itself on linux and macos (action-io-ac01). off by default: it runs the action for real on both oses. both packages install with pip now (d0039); set the repository variable specone_review_smoke to true to turn it on.' : the ci.yml comment does not say 'pull request'\n\n======================================================================\nFAIL: test_REVIEW_SMOKE_MAC_AC02_comment_says_why_no_macos_leg (tests.test_review_smoke_mac.SmokeDocsTest.test_REVIEW_SMOKE_MAC_AC02_comment_says_why_no_macos_leg)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_smoke_mac.py\", line 144, in test_REVIEW_SMOKE_MAC_AC02_comment_says_why_no_macos_leg\n    self.assertIn(\"review-smoke-mac\", text)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'review-smoke-mac' not found in 'runs the review action itself on linux and macos (action-io-ac01). off by default: it runs the action for real on both oses. both packages install with pip now (d0039); set the repository variable specone_review_smoke to true to turn it on.'\n\n======================================================================\nFAIL: test_REVIEW_SMOKE_MAC_AC02_no_banned_phrases (tests.test_review_smoke_mac.SmokeDocsTest.test_REVIEW_SMOKE_MAC_AC02_no_banned_phrases)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_smoke_mac.py\", line 162, in test_REVIEW_SMOKE_MAC_AC02_no_banned_phrases\n    self.assertNotIn(phrase, text, f\"the {what} still says {phrase!r}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'linux and macos' unexpectedly found in 'runs the review action itself on linux and macos (action-io-ac01). off by default: it runs the action for real on both oses. both packages install with pip now (d0039); set the repository variable specone_review_smoke to true to turn it on.' : the ci.yml comment still says 'linux and macos'\n\n======================================================================\nFAIL: test_REVIEW_SMOKE_MAC_AC02_readme_says_where_it_runs (tests.test_review_smoke_mac.SmokeDocsTest.test_REVIEW_SMOKE_MAC_AC02_readme_says_where_it_runs)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_smoke_mac.py\", line 138, in test_REVIEW_SMOKE_MAC_AC02_readme_says_where_it_runs\n    where_it_runs(self, readme_paragraph(), \"review/README.md paragraph\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_review_smoke_mac.py\", line 74, in where_it_runs\n    test.assertIn(word, text, f\"the {what} does not say {word!r}\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'linux' not found in 'the review-smoke job in this repositorys ci runs the action in mode: analyze on pull requests when the repository variable specone_review_smoke is true; otherwise it is skipped.' : the review/README.md paragraph does not say 'linux'\n\n----------------------------------------------------------------------\nRan 9 tests in 0.159s\n\nFAILED (failures=6)\nFAILED: 1 of 2 modules failed (2 modules, 37 tests, 4 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-SMOKE-MAC",
+      "command_sha256": "b1e8a65a05cf8bb43ca22f50398d9c943a8b5978178d1393f6d0947b59fffa77",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6e9b0d0c2ecc6251ed5d81a4fda4cf82d52d9c74",
+      "dirty": true,
+      "duration_s": 8.174,
+      "started_at": "2026-12-25T09:09:12Z",
+      "output_tail": "python3 scripts/test_spec.py \"REVIEW-SMOKE-MAC\"\nOK: 2 modules, 37 tests, 4 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": null,
+      "timed_out": true,
+      "matched": false,
+      "commit": "9fe16d562ff3b5e57305c43dad6b63a1d43a1b0b",
+      "dirty": false,
+      "duration_s": 900.027,
+      "started_at": "2026-12-25T09:22:26Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-SMOKE-MAC",
+      "command_sha256": "b1e8a65a05cf8bb43ca22f50398d9c943a8b5978178d1393f6d0947b59fffa77",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9fe16d562ff3b5e57305c43dad6b63a1d43a1b0b",
+      "dirty": false,
+      "duration_s": 2.554,
+      "started_at": "2026-12-25T09:56:32Z",
+      "output_tail": "python3 scripts/test_spec.py \"REVIEW-SMOKE-MAC\"\nOK: 2 modules, 37 tests, 3 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "6563944709f2bef6668d17054fbaf7d78896f6b9",
+      "duration_s": 691.909,
+      "started_at": "2026-12-25T10:20:46Z",
+      "output_tail": "or comment contains E2E-FIXES-AC05.\nspecs/features/e2e-fixes/spec.md:190: warning untested_ac: E2E-FIXES-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC06.\nspecs/features/e2e-fixes/spec.md:204: warning untested_ac: E2E-FIXES-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC07.\nspecs/features/e2e-fixes/spec.md:217: warning untested_ac: E2E-FIXES-AC08 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC08.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/knowledge-fresh/spec.md:97: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:122: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:148: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:166: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/next-suggest/spec.md:83: warning untested_ac: NEXT-SUGGEST-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC01.\nspecs/features/next-suggest/spec.md:100: warning untested_ac: NEXT-SUGGEST-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC02.\nspecs/features/next-suggest/spec.md:116: warning untested_ac: NEXT-SUGGEST-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC03.\nspecs/features/next-suggest/spec.md:133: warning untested_ac: NEXT-SUGGEST-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC04.\nspecs/features/next-suggest/spec.md:155: warning untested_ac: NEXT-SUGGEST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC05.\nspecs/features/next-suggest/spec.md:181: warning untested_ac: NEXT-SUGGEST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC06.\nspecs/features/next-suggest/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 40 warning(s) in 232 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 9,
+      "proven_by": "SUBMODULE-SLIM"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-SMOKE-MAC",
+      "command_sha256": "b1e8a65a05cf8bb43ca22f50398d9c943a8b5978178d1393f6d0947b59fffa77",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6563944709f2bef6668d17054fbaf7d78896f6b9",
+      "dirty": false,
+      "duration_s": 2.127,
+      "started_at": "2026-12-25T10:53:14Z",
+      "output_tail": "python3 scripts/test_spec.py \"REVIEW-SMOKE-MAC\"\nOK: 2 modules, 37 tests, 3 workers\n",
+      "move_index": 9,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "24d1258b44dcd032d147eae78bfba529dfb2f6da",
+      "dirty": false,
+      "duration_s": 525.791,
+      "started_at": "2026-12-25T10:56:39Z",
+      "output_tail": "or comment contains E2E-FIXES-AC05.\nspecs/features/e2e-fixes/spec.md:190: warning untested_ac: E2E-FIXES-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC06.\nspecs/features/e2e-fixes/spec.md:204: warning untested_ac: E2E-FIXES-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC07.\nspecs/features/e2e-fixes/spec.md:217: warning untested_ac: E2E-FIXES-AC08 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC08.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/knowledge-fresh/spec.md:97: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:122: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:148: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:166: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/next-suggest/spec.md:83: warning untested_ac: NEXT-SUGGEST-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC01.\nspecs/features/next-suggest/spec.md:100: warning untested_ac: NEXT-SUGGEST-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC02.\nspecs/features/next-suggest/spec.md:116: warning untested_ac: NEXT-SUGGEST-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC03.\nspecs/features/next-suggest/spec.md:133: warning untested_ac: NEXT-SUGGEST-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC04.\nspecs/features/next-suggest/spec.md:155: warning untested_ac: NEXT-SUGGEST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC05.\nspecs/features/next-suggest/spec.md:181: warning untested_ac: NEXT-SUGGEST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC06.\nspecs/features/next-suggest/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 40 warning(s) in 232 spec(s)\n",
+      "move_index": 9,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-25T08:40:13Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-25T08:50:50Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T09:03:52Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-25T09:05:38Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-25T09:05:39Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T09:09:27Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T09:12:42Z",
+      "by": "specone",
+      "note": "review fixes F1",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T09:56:51Z",
+      "by": "specone",
+      "note": "review fix F1, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T09:57:42Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-25T11:06:13Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "386d02b2664a827d15ff05482f355daba69a3939",
+    "at": "2026-12-25T10:55:19Z"
+  },
+  "last_sync": {
+    "commit": "7adf0588eb38cf56b6b0882cb7907fcae9d48151",
+    "ac_sha256": "1d3279910edbf0262c6333f1fc898493438886a475a28d62b497cbed4598fc1d",
+    "at": "2026-12-25T10:54:06Z"
+  },
+  "knowledge": {
+    "at": "2026-12-25T10:56:09Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "Changes are a CI job definition, a README paragraph and doc-reading tests; they add no new convention, module fact or reusable pattern beyond the existing shared CI test helpers already in knowledge.",
+    "move_index": 9
+  }
+}

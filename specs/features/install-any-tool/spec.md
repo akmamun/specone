@@ -5,7 +5,7 @@ status: draft
 owner: akmamun
 app: cli
 code: [specone, plugin/cli/src/specone/tools.py, scripts/dist.py]
-tests: [plugin/cli/tests/test_tools.py, plugin/cli/tests/test_dist.py, evals/install-any-tool/]
+tests: [plugin/cli/tests/test_tools.py, plugin/cli/tests/test_dist.py, plugin/cli/tests/test_init.py, plugin/cli/tests/test_packaging.py]
 depends_on: [CLI-INIT, PLUGIN-BASE]
 last_reviewed: 2026-11-30
 ---
@@ -109,3 +109,4 @@ Not every team uses Claude Code. A team using Codex, Cursor, Gemini or Copilot c
 - 2026-12-25: Consistency review applied: the one tools table is in docs/install.md (REMOVE-UNUSED-AC04), Constraints only. Draft, not built in v0.33. `tests:` keeps `evals/install-any-tool/` for now: it is part of the approval hash, so the owner decides how REMOVE-UNUSED drops it.
 - 2026-12-25: Amended by DIST-SIZE-AC03: INSTALL-ANY-TOOL-AC04: plugin/README.md no longer ships on dist, so the test test_INSTALL_ANY_TOOL_AC04_dist_readme_has_no_dead_links checks only the root README. AC text unchanged.
 - 2026-12-25: Amended by DIST-COMPLETE-AC02: INSTALL-ANY-TOOL-AC04: the test test_INSTALL_ANY_TOOL_AC04_dist_readme_has_no_dead_links now expects a GitHub link for a README link to a file that does not ship, instead of its bare label. AC text unchanged.
+- 2026-12-25: `tests:` no longer names `evals/install-any-tool/` (deleted by REMOVE-UNUSED-AC05); it names `test_init.py` and `test_packaging.py`, which test AC01 and AC05 (owner decision). No AC changed.

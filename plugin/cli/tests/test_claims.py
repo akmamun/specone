@@ -40,7 +40,8 @@ class ClaimTests(WorkflowCase):
         for args in (
             ("next", "DEMO"),
             ("state", "set", "DEMO", "planned", "--by", "Bob"),
-            ("testrun", "DEMO", "--phase", "green", "--cmd", "git --version"),
+            # E2E-FIXES-AC07: verify runs in any state; green only in implementing.
+            ("testrun", "DEMO", "--phase", "verify", "--cmd", "git --version"),
         ):
             code, data = self.cli(self.other, *args)
             self.assertEqual(code, 0, data)
