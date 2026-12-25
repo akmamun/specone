@@ -29,9 +29,7 @@ class KnowledgeFreshRepoTest(unittest.TestCase):
 
     def test_ac03_no_per_spec_pattern_files_left(self) -> None:
         """KNOWLEDGE-FRESH-AC03: every per-spec pattern file is merged and removed."""
-        left = sorted(
-            path.relative_to(REPO).as_posix() for path in APPS.glob("*/patterns/*.md")
-        )
+        left = sorted(path.relative_to(REPO).as_posix() for path in APPS.glob("*/patterns/*.md"))
         self.assertEqual(left, [], f"{len(left)} per-spec pattern files are not merged")
 
     def test_ac03_each_patterns_md_starts_with_app_heading(self) -> None:
@@ -51,9 +49,7 @@ class KnowledgeFreshRepoTest(unittest.TestCase):
         code, out, err = run_cli(["--root", str(REPO), "validate", "--json"])
         self.assertIn(code, (0, 1), err)
         payload = json.loads(out)
-        found = [
-            issue for issue in payload.get("issues", []) if issue.get("code") in PATTERN_CODES
-        ]
+        found = [issue for issue in payload.get("issues", []) if issue.get("code") in PATTERN_CODES]
         self.assertEqual(found, [])
 
     def test_ac03_no_merge_command_or_schema(self) -> None:

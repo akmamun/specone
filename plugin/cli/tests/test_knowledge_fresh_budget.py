@@ -121,7 +121,7 @@ class OverBudgetAC04Test(BudgetCase):
         # KNOWLEDGE-FRESH-AC04: `[knowledge] patterns_token_budget` sets the
         # budget; a missing, non-integer or non-positive value means 8,000.
         main = sized("Patterns (api)", 2000)
-        files = {f"{APP}/patterns.md": main}
+        files: dict[str, str | bytes] = {f"{APP}/patterns.md": main}
         found = self.coded(
             self.validate(files, CONFIG + "\n[knowledge]\npatterns_token_budget = 1000\n"),
             "patterns_over_budget",
@@ -134,7 +134,7 @@ class OverBudgetAC04Test(BudgetCase):
                 self.assertEqual(
                     self.coded(self.validate(files, config), "patterns_over_budget"), []
                 )
-        big = {f"{APP}/patterns.md": sized("Patterns (api)", 9000)}
+        big: dict[str, str | bytes] = {f"{APP}/patterns.md": sized("Patterns (api)", 9000)}
         config = CONFIG + "\n[knowledge]\npatterns_token_budget = 0\n"
         found = self.coded(self.validate(big, config), "patterns_over_budget")
         self.assertEqual(len(found), 1, found)
@@ -159,7 +159,7 @@ class HeadingAC04Test(BudgetCase):
         app_main = "# Patterns (api)\n\n" + entry("Use `a` and `b` well") + entry("Odd `tick here")
         per_spec = "# Patterns: OTHER-SPEC\n\n" + entry(long_title)
         common = "# Patterns\n\n" + entry(ok_title) + entry("Three ` ` ` ticks")
-        files = {
+        files: dict[str, str | bytes] = {
             f"{APP}/patterns.md": app_main,
             f"{APP}/patterns/other-spec.md": per_spec,
             f"{COMMON}/patterns.md": common,
@@ -196,7 +196,7 @@ class ContextBudgetAC04Test(KnowledgeCase):
         # gives no file_over_budget; another knowledge file of that size does.
         big = sized("Patterns (api)", 3000)
         self.assertGreater(tokens(big), 1500)
-        files = {
+        files: dict[str, str | bytes] = {
             spec_rel(SPEC): spec_md(SPEC, app="api"),
             f"{APP}/patterns.md": big,
             f"{APP}/patterns/other-spec.md": big,

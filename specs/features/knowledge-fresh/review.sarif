@@ -75,7 +75,8 @@
         },
         {
           "ruleId": "task/moved-never-blocks-done-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "No test proves that a `knowledge_source_moved` warning never blocks `done`; only `knowledge record` is tested."
           },
@@ -104,11 +105,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T08:39:41Z",
             "seen_commit": "40983b9cbc21a2d48eb356681bc31611fcf27182",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T08:59:06Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.2",
+              "commit": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",
+              "at": "2026-12-25T08:59:06Z"
+            },
             "waiver": null,
             "task": "1.2",
             "baseline": {
@@ -118,7 +124,8 @@
         },
         {
           "ruleId": "task/app-patterns-folder-redundant-check",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The `is_patterns_file(rel, [folder.as_posix()])` part of the condition in `_app_patterns_folder` is always true there (it is called only after `_in_patterns_place(rel)` holds), so it is dead code."
           },
@@ -147,11 +154,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T08:41:20Z",
             "seen_commit": "6d1255c68ef9356c3e6b51787ec6909880306dad",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T08:59:07Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.2",
+              "commit": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",
+              "at": "2026-12-25T08:59:07Z"
+            },
             "waiver": null,
             "task": "2.2",
             "baseline": {
@@ -161,7 +173,8 @@
         },
         {
           "ruleId": "task/cli-json-moved-window-missing",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The validate/1 row describes `knowledge_source_moved` as firing when the cited line itself no longer holds a term; the code checks the cited line plus or minus 3 lines, and the message may say no line holds one."
           },
@@ -190,11 +203,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Reword the clause to name the plus-or-minus-3-line window and the case where no line holds a term.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T08:51:53Z",
             "seen_commit": "6d1255c68ef9356c3e6b51787ec6909880306dad",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T08:59:08Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",
+              "at": "2026-12-25T08:59:08Z"
+            },
             "waiver": null,
             "task": "2.3",
             "baseline": {
@@ -207,9 +225,9 @@
         "spec_id": "KNOWLEDGE-FRESH",
         "last_review": {
           "task_reviews": {
-            "1.2": "40983b9cbc21a2d48eb356681bc31611fcf27182",
-            "2.2": "6d1255c68ef9356c3e6b51787ec6909880306dad",
-            "2.3": "6d1255c68ef9356c3e6b51787ec6909880306dad",
+            "1.2": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",
+            "2.2": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",
+            "2.3": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",
             "3.2": "f323a0af6d60e5f760c7106365660e4426146508"
           },
           "task_rounds": {
@@ -221,18 +239,30 @@
               {
                 "commit": "40983b9cbc21a2d48eb356681bc31611fcf27182",
                 "at": "2026-12-25T08:52:09Z"
+              },
+              {
+                "commit": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",
+                "at": "2026-12-25T08:59:06Z"
               }
             ],
             "2.2": [
               {
                 "commit": "6d1255c68ef9356c3e6b51787ec6909880306dad",
                 "at": "2026-12-25T08:41:20Z"
+              },
+              {
+                "commit": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",
+                "at": "2026-12-25T08:59:07Z"
               }
             ],
             "2.3": [
               {
                 "commit": "6d1255c68ef9356c3e6b51787ec6909880306dad",
                 "at": "2026-12-25T08:51:52Z"
+              },
+              {
+                "commit": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",
+                "at": "2026-12-25T08:59:08Z"
               }
             ],
             "3.2": [

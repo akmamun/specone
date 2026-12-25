@@ -135,7 +135,7 @@ class MovedWarningAC01Test(MovedCase):
         # KNOWLEDGE-FRESH-AC01: the cited file is found as in CLI-KNOWLEDGE-AC01.
         config = '[[apps]]\nname = "web"\npath = "web"\n'
         app_file = ".specone/knowledge/apps/web/stack.md"
-        files = {
+        files: dict[str, str | bytes] = {
             app_file: lesson("to_cents", "main.py:3"),
             "web/main.py": code_file(terms={30: "def to_cents(): ..."}),
         }
