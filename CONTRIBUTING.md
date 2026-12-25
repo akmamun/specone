@@ -19,8 +19,11 @@ make help         # list every make target with one line each
 ./specone --help  # run the CLI from the checkout, no install needed
 ```
 
-`make setup` also turns on the pre-commit hook in `scripts/hooks` (it sets
-`core.hooksPath` only when it is unset). Before each commit, the hook runs
+`make setup` also turns on the pre-commit hook: it copies
+`scripts/hooks/pre-commit` into your git hooks folder and leaves alone a
+`core.hooksPath` or a `pre-commit` hook of your own. The copy does not follow
+later changes: after a changed hook, run `make setup` again. Before each
+commit, the hook runs
 `ruff check` and `ruff format --check` from `.venv` on the staged content of
 each staged `.py` file and stops the commit when either fails. To skip it
 once, run `git commit --no-verify`.

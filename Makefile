@@ -15,9 +15,7 @@ help:             ## List the make targets with one line each
 setup:            ## Create .venv with the approved dev tools
 	$(PY) -m venv $(VENV)
 	$(VENV)/bin/pip install --quiet --require-hashes -r requirements-dev.txt
-	@hp=$$(git config --get core.hooksPath); \
-	if [ -z "$$hp" ]; then git config core.hooksPath scripts/hooks; \
-	elif [ "$$hp" != scripts/hooks ]; then echo "core.hooksPath is $$hp; not changed"; fi
+	$(PY) scripts/install_hook.py
 
 # Both suites run through scripts/par_tests.py (TEST-FAST): one worker process per test
 # file, each through scripts/strict_tests.py, so a leaked resource fails its test (TEST-HYGIENE-AC04).
