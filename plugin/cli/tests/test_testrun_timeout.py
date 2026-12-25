@@ -17,15 +17,21 @@ from tests.flow_support import json_out, spec_md, spec_rel
 from tests.support import POSIX_ONLY, PY, make_project, shell_quote
 
 SPEC = "DEMO"
-# A child that starts two grandchildren which outlive it: one in its own
-# process group, one in its own session; both keep the output pipe open.
+# A child that starts three grandchildren which outlive it: one in its own
+# process group, one in its own session (both keep the output pipe open), and
+# one in its own session whose parent exits at once, so its parent changes.
 SPAWNER = """\
 import subprocess, sys, time
 sleeper = [sys.executable, "-c", "import time; time.sleep(60)"]
 same = subprocess.Popen(sleeper)
 own = subprocess.Popen(sleeper, start_new_session=True)
+maker = (
+    "import subprocess, sys; print(subprocess.Popen(" + repr(sleeper)
+    + ", start_new_session=True, stdout=subprocess.DEVNULL).pid)"
+)
+orphan = int(subprocess.check_output([sys.executable, "-c", maker]))
 with open(sys.argv[1], "w", encoding="utf-8") as out:
-    out.write(f"{same.pid} {own.pid}")
+    out.write(f"{same.pid} {own.pid} {orphan}")
 time.sleep(60)
 """
 
@@ -88,7 +94,7 @@ class TestrunTimeoutTest(unittest.TestCase):
         return json_out([*argv, "--root", str(root)])
 
     @POSIX_ONLY  # process groups and sessions; Windows kills the tree with taskkill /T
-    def test_CLI_WORKFLOW_AC10_grandchildren_in_own_group_and_session_are_stopped(self) -> None:
+    def test_CLI_WORKFLOW_AC10_grandchildren_and_orphans_are_stopped(self) -> None:
         root = self.project()
         script = root.parent / "spawner.py"
         script.write_text(SPAWNER, encoding="utf-8")
@@ -100,6 +106,7 @@ class TestrunTimeoutTest(unittest.TestCase):
         elapsed = time.monotonic() - start
         pids = [int(p) for p in pids_file.read_text(encoding="utf-8").split()]
         self.addCleanup(stop, pids)
+        self.assertEqual(len(pids), 3, pids)
         self.assertEqual(code, 1, payload)
         self.assertTrue(payload["run"]["timed_out"])
         self.assertLess(elapsed, 2 + 10)

@@ -148,6 +148,7 @@ OUTPUT_TAIL_CHARS = 4000
 OUTPUT_BUFFER_BYTES = 64 * 1024  # enough bytes for the 4,000-character tail
 OUTPUT_GRACE_S = 5  # wait for the output pipe after the command ends
 WAIT_STEP_S = 0.5  # how often the run's timeout is checked (CLI-WORKFLOW-AC10)
+KILL_SWEEPS = 3  # rounds of finding and killing a timed-out run's processes (AC10)
 PHASES = ("red", "green", "verify")
 QUICK_STATES = ("draft", "spec_review", "approved", "planned")
 LANE_SWITCH_NOTE = "lane switch"  # the history note of `specone lane <ID> full`
@@ -1989,15 +1990,19 @@ def _lane_result(data: dict[str, Any], code: int, text: str, size_lines: list[st
     return Result("specone.lane/1", data, code, "\n".join([text, *size_lines]))
 
 
-def _kill_group(proc: subprocess.Popen[bytes]) -> None:
-    """Kills a process and its children.
+def _kill_group(proc: subprocess.Popen[bytes], mark: str) -> None:
+    """Kills a process and every process it started.
 
-    POSIX kills the process group; Windows kills the process tree with
-    `taskkill /T`, since killing `cmd.exe` alone would leave the test command
-    running (CLI-WINDOWS-AC03).
+    POSIX stops the process group, kills every process of the run that `ps`
+    finds (a descendant, or one that carries the run's `mark` in its
+    environment after its parent exited, also in its own group or session),
+    then kills the group (CLI-WORKFLOW-AC10); Windows kills the process tree
+    with `taskkill /T`, since killing `cmd.exe` alone would leave the test
+    command running (CLI-WINDOWS-AC03).
 
     Args:
         proc: The process started by `_execute`.
+        mark: The `NAME=1` environment entry every process of the run inherits.
     """
     if sys.platform == "win32":
         taskkill = Path(os.environ.get("SYSTEMROOT", r"C:\Windows")) / "System32" / "taskkill.exe"
@@ -2012,50 +2017,88 @@ def _kill_group(proc: subprocess.Popen[bytes]) -> None:
             )
         proc.kill()
     else:
-        # CLI-WORKFLOW-AC10: a process that moved to its own group or session
-        # escapes the group kill, so every descendant found now is killed too.
-        stray = _descendants(proc.pid)
+        with contextlib.suppress(OSError):  # a stopped group starts nothing new
+            os.killpg(proc.pid, signal.SIGSTOP)
+        for _sweep in range(KILL_SWEEPS):
+            stray = _run_processes(proc.pid, mark)
+            for pid in stray:
+                with contextlib.suppress(OSError):
+                    os.kill(pid, signal.SIGKILL)
+            if not stray:
+                break
         with contextlib.suppress(OSError):
             os.killpg(proc.pid, signal.SIGKILL)
-        for pid in stray:
-            with contextlib.suppress(OSError):
-                os.kill(pid, signal.SIGKILL)
 
 
-def _descendants(root: int) -> list[int]:
-    """Lists the processes below a process, from one `ps` snapshot (CLI-WORKFLOW-AC10).
+def _run_processes(root: int, mark: str) -> set[int]:
+    """Finds the live processes of a run (CLI-WORKFLOW-AC10).
+
+    A process counts when it is below `root` in one `ps` snapshot, or when
+    its environment has `mark` (read with `ps -E` on macOS, from
+    `/proc/<pid>/environ` on Linux), which also finds a process whose
+    parent exited.
 
     Args:
-        root: The process ID.
+        root: The ID of the process `_execute` started.
+        mark: The run's `NAME=1` environment entry.
 
     Returns:
-        The IDs of its children, their children and so on; empty when `ps`
-        cannot run.
+        The process IDs, without specone's own; empty when `ps` cannot run.
     """
     ps = shutil.which("ps") or "/bin/ps"
+    argv = [ps, "-A", "-o", "pid=", "-o", "ppid="]
+    if sys.platform == "darwin":
+        argv = [ps, "-A", "-E", "-ww", "-o", "pid=", "-o", "ppid=", "-o", "command="]
     try:
         listing = subprocess.run(  # noqa: S603 - fixed program and arguments
-            [ps, "-A", "-o", "pid=", "-o", "ppid="],
+            argv,
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
+            errors="replace",
             timeout=10,
             check=False,
         ).stdout
     except (OSError, subprocess.SubprocessError):
-        return []
+        return set()
     children: dict[int, list[int]] = {}
+    found: set[int] = set()
     for line in listing.splitlines():
-        fields = line.split()
-        if len(fields) == 2 and fields[0].isdigit() and fields[1].isdigit():
-            children.setdefault(int(fields[1]), []).append(int(fields[0]))
-    found: list[int] = []
+        fields = line.split(maxsplit=2)
+        if len(fields) < 2 or not (fields[0].isdigit() and fields[1].isdigit()):
+            continue
+        children.setdefault(int(fields[1]), []).append(int(fields[0]))
+        if len(fields) == 3 and mark in fields[2].split():
+            found.add(int(fields[0]))
+    if sys.platform == "linux":
+        found |= _marked_linux(mark)
     todo = [root]
     while todo:
         for child in children.get(todo.pop(), []):
             if child not in found:
-                found.append(child)
+                found.add(child)
                 todo.append(child)
+    found.discard(os.getpid())
+    return found
+
+
+def _marked_linux(mark: str) -> set[int]:
+    """Lists the Linux processes whose environment has `mark` (CLI-WORKFLOW-AC10).
+
+    Args:
+        mark: The run's `NAME=1` environment entry.
+
+    Returns:
+        The process IDs this user may read.
+    """
+    needle = mark.encode()
+    found: set[int] = set()
+    with contextlib.suppress(OSError):
+        for entry in Path("/proc").iterdir():
+            if entry.name.isdigit():
+                with contextlib.suppress(OSError):
+                    if needle in (entry / "environ").read_bytes().split(b"\0"):
+                        found.add(int(entry.name))
     return found
 
 
@@ -2114,7 +2157,11 @@ def _execute(command: str, cwd: Path, timeout: int) -> tuple[int | None, bool, s
     Raises:
         SpeconeError: When the command cannot be started.
     """
-    kwargs: dict[str, Any] = {}
+    # CLI-WORKFLOW-AC10: every process of the run inherits this entry, so the
+    # timeout finds one that left the group and lost its parent.
+    name = f"SPECONE_TESTRUN_{os.urandom(8).hex()}"
+    mark = f"{name}=1"
+    kwargs: dict[str, Any] = {"env": {**os.environ, name: "1"}}
     if sys.platform == "win32":
         kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP  # type: ignore[attr-defined,unused-ignore]
     else:
@@ -2145,10 +2192,10 @@ def _execute(command: str, cwd: Path, timeout: int) -> tuple[int | None, bool, s
     try:
         timed_out = _wait(proc, timeout)
         if timed_out:
-            _kill_group(proc)
+            _kill_group(proc, mark)
             proc.wait()
     except KeyboardInterrupt:
-        _kill_group(proc)
+        _kill_group(proc, mark)
         raise
     reader.join(OUTPUT_GRACE_S)
     output = bytes(tail).decode("utf-8", errors="replace")
