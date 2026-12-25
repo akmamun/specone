@@ -221,6 +221,26 @@ class StillRefusedTest(Project):
             ]
         )
 
+    def test_E2E_FIXES_AC01_heredoc_quoted_path_flag_stays_refused(self) -> None:
+        # E2E-FIXES-AC01 And (review F17): the shell drops quotes and
+        # backslashes before git sees the word, so a quoted, partly quoted or
+        # escaped --pathspec-from-file still reads each body line as a path.
+        self.refused(
+            [
+                "git commit \"--pathspec-from-file=-\" -m x <<'EOF'\n.env\nEOF",
+                "git commit --path\"spec\"-from-file=- -m x <<'EOF'\n.env\nEOF",
+                "git commit '--pathspec-from=-' -m x <<'EOF'\n.env\nEOF",
+                "git commit --pathspec\\-from-file=- -m x <<'EOF'\n.env\nEOF",
+            ]
+        )
+        # Quoting in a normal prose call stays allowed.
+        self.allowed(
+            [
+                f"gh pr create --title \"fix: guard\" --body-file - <<'EOF'\n{PROSE}\nEOF",
+                f"git commit -m \"fix\" -F - <<'EOF'\n{PROSE}\nEOF",
+            ]
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
