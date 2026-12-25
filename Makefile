@@ -97,7 +97,7 @@ dist:             ## Build build/dist/ and the slim dist branch from HEAD (D0029
 	PYTHONPATH=$(CLI)/src $(PY) scripts/dist.py releases --check --repo .
 	PYTHONPATH=$(CLI)/src $(PY) scripts/dist.py build --repo .
 
-skills:           ## Regenerate the portable specone-* skills from plugin/skills (INSTALL-ANY-TOOL)
+skills:           ## Regenerate the portable specone-* skills from plugin/skills (INSTALL-ANY-TOOL-AC06, D0028)
 	PYTHONPATH=$(CLI)/src $(PY) scripts/dist.py skills --repo .
 
 skill-releases:   ## Write the skill release hashes from the earlier v* tags (SKILL-UPGRADE)

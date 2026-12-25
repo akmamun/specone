@@ -58,7 +58,7 @@ None.
 
 ### Phase 3: comments
 - [x] 3.1 Write failing tests for AC03 (covers: REMOVE-UNUSED-AC03)
-- [ ] 3.2 Fix .gitattributes:5, .gitignore:6, Makefile:100 (covers: REMOVE-UNUSED-AC03; new pattern: comments only, no helper)
+- [x] 3.2 Fix .gitattributes:5, .gitignore:6, Makefile:100 (covers: REMOVE-UNUSED-AC03; new pattern: comments only, no helper)
 
 ### Phase 4: tools table
 - [x] 4.1 Write failing tests for AC04 (covers: REMOVE-UNUSED-AC04)
