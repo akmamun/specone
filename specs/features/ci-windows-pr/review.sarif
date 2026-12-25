@@ -30,6 +30,9 @@
               "id": "spec-compliance/duplicate-runner-step-tests"
             },
             {
+              "id": "spec-compliance/shard1-minutes-mismatch"
+            },
+            {
               "id": "spec-compliance/spec-purpose-outcome-stale-timing"
             }
           ]
@@ -326,7 +329,8 @@
         },
         {
           "ruleId": "spec-compliance/change-note-lists-uncited-test",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The change note and pr.md list test_upgrade_release.py as a CI-WINDOWS-PR-AC01 test, but that file never cites the AC; only a comment changed in it."
           },
@@ -355,20 +359,33 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:37:34Z",
             "seen_commit": "ea083c79603addc7a9b340aa4460b0a26e5fb917",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T00:50:33Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "9088501ae90e500df7b36e040f9f36a1f28eed64",
+              "at": "2026-12-25T00:50:33Z",
+              "claim": true
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4923f8ecc83b0013505a90617ee47216f55bbcd8f8e64704465dd6294b8904b1"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "9088501ae90e500df7b36e040f9f36a1f28eed64",
+              "evidence": "plugin/cli/tests/test_upgrade_release.py:418 now cites CI-WINDOWS-PR-AC01.",
+              "at": "2026-12-25T00:50:32Z"
             }
           }
         },
         {
           "ruleId": "spec-compliance/spec-purpose-outcome-stale-timing",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Purpose and the Expected outcome wall-time row still say the Windows shards take 3 to 7 min and the pull request waits no longer, which the 2026-12-25 History line corrects; the spec contradicts itself."
           },
@@ -397,14 +414,61 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:37:34Z",
             "seen_commit": "ea083c79603addc7a9b340aa4460b0a26e5fb917",
+            "fixed_at": "2026-12-25T00:50:32Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9088501ae90e500df7b36e040f9f36a1f28eed64",
+              "at": "2026-12-25T00:50:32Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c74d9b21cc7e1e4c9b6f522eabbb02e610e868b93485b8a17f71ae44bc172338"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/shard1-minutes-mismatch",
+          "level": "note",
+          "message": {
+            "text": "Purpose and the Expected outcome row say about 6.5 min for 377 s (6.3 min, as History says); History quotes the row with slightly different wording."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-windows-pr/spec.md"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "shard1-minutes-mismatch",
+            "file": "specs/features/ci-windows-pr/spec.md",
+            "line": 18,
+            "ac": null,
+            "summary": "Purpose and the Expected outcome row say about 6.5 min for 377 s (6.3 min, as History says); History quotes the row with slightly different wording.",
+            "evidence": "spec.md:18, :26 say 6.5 to 9.3 min; spec.md:84 says 6.3 to 9.3 min.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T00:50:32Z",
+            "seen_commit": "9088501ae90e500df7b36e040f9f36a1f28eed64",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "c74d9b21cc7e1e4c9b6f522eabbb02e610e868b93485b8a17f71ae44bc172338"
+              "file_sha256": "0073ffc07839ee9b11e734afe4359dcb1b496ff400899a4a79a91cca002ad428"
             }
           }
         }
@@ -412,13 +476,13 @@
       "properties": {
         "spec_id": "CI-WINDOWS-PR",
         "last_review": {
-          "commit": "ea083c79603addc7a9b340aa4460b0a26e5fb917",
-          "spec_sha256": "c74d9b21cc7e1e4c9b6f522eabbb02e610e868b93485b8a17f71ae44bc172338",
+          "commit": "9088501ae90e500df7b36e040f9f36a1f28eed64",
+          "spec_sha256": "0073ffc07839ee9b11e734afe4359dcb1b496ff400899a4a79a91cca002ad428",
           "ac_sha256": "39dc879622a21ed4fe34498bcfa0e649d2ce6a58328bf4dfd1a9a86e30136ffd",
-          "at": "2026-12-25T00:37:34Z",
+          "at": "2026-12-25T00:50:33Z",
           "lenses": {
-            "security": "ea083c79603addc7a9b340aa4460b0a26e5fb917",
-            "spec-compliance": "ea083c79603addc7a9b340aa4460b0a26e5fb917"
+            "security": "9088501ae90e500df7b36e040f9f36a1f28eed64",
+            "spec-compliance": "9088501ae90e500df7b36e040f9f36a1f28eed64"
           },
           "base_from": "last_review",
           "dirty_lenses": []

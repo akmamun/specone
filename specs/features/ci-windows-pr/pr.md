@@ -5,7 +5,7 @@ feat(CI-WINDOWS-PR): Windows tests on every pull request
 - Every pull request to `main` runs both Windows shards for real (`--jobs 8 --shard K/2`), with no path filter, so a Windows-only failure shows before the pull request is queued.
 - `os-tests (macos-latest)` still reports from Linux with its steps skipped on a pull request and in the merge queue; `mass` still skips its steps on a pull request; the required checks are unchanged.
 - The `os-tests` and `mass` comments and CONTRIBUTING say a pull request runs lint, types, the Linux tests and the Windows tests; the manual run is for macOS.
-- Owner-accepted cost: a pull request run takes as long as Windows shard 1 (about 6.5 to 9.3 min).
+- Owner-accepted cost: a pull request run takes as long as Windows shard 1 (about 6.3 to 9.3 min).
 
 ## Acceptance criteria
 
