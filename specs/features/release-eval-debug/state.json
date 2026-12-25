@@ -2,14 +2,14 @@
   "schema_version": 1,
   "id": "RELEASE-EVAL-DEBUG",
   "state": "verifying",
-  "lane": "full",
+  "lane": "quick",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-25T01:05:54Z",
-    "hash": "b1213341418631d7bd62e0b46adf25ee1059a70f78092a62cba0f8646c627fde",
+    "at": "2026-12-25T08:51:40Z",
+    "hash": "2b66f0dcc7ea5cf7f27c36fc3bf232560b49ca4c89cf2f5f7da384780da9add7",
     "ac_hashes": {
       "RELEASE-EVAL-DEBUG-AC01": "f6a3251a4dc1510b672fe086176721141ad8d3a90fb9b10901585a75779c0c66",
-      "RELEASE-EVAL-DEBUG-AC02": "cd1ed273ea789c1e7554cebc6947914ef9807d8b8ab1f483a085fa760a561162"
+      "RELEASE-EVAL-DEBUG-AC02": "83ceb66316999accb2dca87dff6b19001687a4ac944e78d0dc45c8fb24f35f8b"
     },
     "hash_version": 2,
     "test_hash": "7b47a692f3c583ecd90e309c45146fa04a95f9660a219adb965e9b2770d53721",
@@ -243,6 +243,86 @@
       "dirty": false,
       "move_index": 17,
       "proven_by": "EVAL-FLAKY"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG",
+      "command_sha256": "276bc81df53af0b599d09585b171758b29b58af204ac8261031dfca4070bc0b8",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "73db776ebd789506ffb4c344e1b6e36e2fbb88e2",
+      "dirty": true,
+      "duration_s": 15.871,
+      "started_at": "2026-12-25T08:53:17Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL-DEBUG\"\n==== FAILED cli: tests.test_release_eval (exit 1) ====\nF..................................................\n======================================================================\nFAIL: test_RELEASE_EVAL_DEBUG_AC02_line_break_in_a_label_is_one_space (tests.test_release_eval.FailedChecksDebugAC02.test_RELEASE_EVAL_DEBUG_AC02_line_break_in_a_label_is_one_space)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_eval.py\", line 808, in test_RELEASE_EVAL_DEBUG_AC02_line_break_in_a_label_is_one_space\n    self.assertEqual(row[5], \"2:a b, 3:c d e\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '2:a' != '2:a b, 3:c d e'\n- 2:a\n+ 2:a b, 3:c d e\n\n\n----------------------------------------------------------------------\nRan 51 tests in 14.140s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 51 tests, 4 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 21,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG",
+      "command_sha256": "276bc81df53af0b599d09585b171758b29b58af204ac8261031dfca4070bc0b8",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d67419309d353c393f91a39f0c4e225d4b148bea",
+      "dirty": true,
+      "duration_s": 16.49,
+      "started_at": "2026-12-25T08:55:54Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL-DEBUG\"\nOK: 1 modules, 51 tests, 4 workers\n",
+      "move_index": 21,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG",
+      "command_sha256": "276bc81df53af0b599d09585b171758b29b58af204ac8261031dfca4070bc0b8",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+      "dirty": false,
+      "duration_s": 14.468,
+      "started_at": "2026-12-25T09:03:04Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL-DEBUG\"\nOK: 1 modules, 51 tests, 4 workers\n",
+      "move_index": 23,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG",
+      "command_sha256": "276bc81df53af0b599d09585b171758b29b58af204ac8261031dfca4070bc0b8",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+      "dirty": true,
+      "duration_s": 9.734,
+      "started_at": "2026-12-25T09:04:42Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL-DEBUG\"\n==== FAILED cli: tests.test_release_eval (exit 1) ====\nF..................................................\n======================================================================\nFAIL: test_RELEASE_EVAL_DEBUG_AC02_line_break_in_a_label_is_one_space (tests.test_release_eval.FailedChecksDebugAC02.test_RELEASE_EVAL_DEBUG_AC02_line_break_in_a_label_is_one_space)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_eval.py\", line 808, in test_RELEASE_EVAL_DEBUG_AC02_line_break_in_a_label_is_one_space\n    self.assertEqual(row[5], \"2:a b, 3:c d e, 4:f g\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '2:a b, 3:c d e, 4:f' != '2:a b, 3:c d e, 4:f g'\n- 2:a b, 3:c d e, 4:f\n+ 2:a b, 3:c d e, 4:f g\n?                    ++\n\n\n----------------------------------------------------------------------\nRan 51 tests in 8.613s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 51 tests, 4 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 23,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG",
+      "command_sha256": "276bc81df53af0b599d09585b171758b29b58af204ac8261031dfca4070bc0b8",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+      "dirty": false,
+      "duration_s": 6.605,
+      "started_at": "2026-12-25T09:05:00Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL-DEBUG\"\nOK: 1 modules, 51 tests, 4 workers\n",
+      "move_index": 23,
+      "collection_error": false
     }
   ],
   "history": [
@@ -402,29 +482,92 @@
       "rework": false,
       "forced": false,
       "amend_source": "EVAL-FLAKY"
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-25T08:38:02Z",
+      "by": "specone",
+      "note": "fix: failed_cell escapes a pipe but not a line break in a failed-check label, so a newline would end the CHANGELOG Evals table row (review F1, table-label-newline-not-escaped)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "spec_review",
+      "at": "2026-12-25T08:38:21Z",
+      "by": "specone",
+      "note": "lane quick",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T08:51:40Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-25T08:52:22Z",
+      "by": "specone",
+      "note": "start fix",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-25T08:59:17Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-25T09:02:08Z",
+      "by": "specone",
+      "note": "review fixes F5",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-25T09:05:07Z",
+      "by": "specone",
+      "note": "review fix F5 green",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "81846b2aa56478c35e750c953ddcb559a1e50c82",
   "last_sync": {
-    "commit": "a0e4d4723210cd6eb85dc0deccbe27cb5cbc3f32",
-    "ac_sha256": "25d559c6e0cc313ea7016efb5a7258d610e1d383c113fb8c6abdfb7eff9ee1fb",
-    "at": "2026-12-24T20:14:47Z"
+    "commit": "c6cd568289facb4a9585259251097b6bcbf43ffa",
+    "ac_sha256": "c326bf978a992bafd46066b12622175da2acdce0cba7d13de52ceac0824ba54d",
+    "at": "2026-12-25T09:36:34Z"
   },
   "last_review": {
-    "commit": "a0e4d4723210cd6eb85dc0deccbe27cb5cbc3f32",
-    "at": "2026-12-24T20:13:17Z"
+    "commit": "ab7ef9c8c9b711f5c4846d800585efa1bbca9da8",
+    "at": "2026-12-25T11:44:16Z"
   },
   "knowledge": {
-    "at": "2026-12-25T00:30:30Z",
+    "at": "2026-12-25T11:44:25Z",
     "by": "specone",
-    "summary": "integrations.md: make release-eval runs the runner with --jobs 3 --keep-failed build/release-eval after removing the folder; the Evals table is read by header (scripts/release_eval.py:342)",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 12
+    "summary": null,
+    "nothing_new": true,
+    "reason": "Fix only folds line breaks in one table cell of scripts/release_eval.py; no new stack, convention, integration or reusable pattern.",
+    "move_index": 24
   },
   "previous_ac_hashes": {
-    "RELEASE-EVAL-DEBUG-AC01": "5027c4946db2792be8b9032c773d3c24dae923503137f16f2a5b7af192015267",
-    "RELEASE-EVAL-DEBUG-AC02": "6c46a29b1720710c7b95ab9fad5079295aa65830ce503a23c68e2b58dd047c86"
+    "RELEASE-EVAL-DEBUG-AC01": "f6a3251a4dc1510b672fe086176721141ad8d3a90fb9b10901585a75779c0c66",
+    "RELEASE-EVAL-DEBUG-AC02": "cd1ed273ea789c1e7554cebc6947914ef9807d8b8ab1f483a085fa760a561162"
   },
   "previous_hash_version": 2
 }

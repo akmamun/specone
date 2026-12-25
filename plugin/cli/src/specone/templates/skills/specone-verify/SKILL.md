@@ -134,8 +134,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      Without subagents, do the comparison yourself as its sync mode says.
    - A clean sync (an empty `mismatches` list): run
      `specone findings synced <ID> --json`.
-     A mismatch is the owner's choice: read **Mismatches** in
-     [failures.md](failures.md) and follow it.
+     A mismatch is the owner's choice: follow **Mismatches** in
+     [failures.md](failures.md).
 4. **Pass.** Every check passed or was skipped (lint and typecheck only,
    never with `app.check`) and there is no mismatch: the spec stays in `verifying`, ready for the
    done step. Report one line per check: `pass` or `skipped` (with the
@@ -143,19 +143,18 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 ## When a check fails
 
-Read **When a check fails** in [failures.md](failures.md) and follow it. It ends
+Follow **When a check fails** in [failures.md](failures.md). It ends
 with this step run again from step 1.
 
 ## Blocked and handoff
 
-Read **Blocked and handoff** in [failures.md](failures.md) and follow it.
+Follow **Blocked and handoff** in [failures.md](failures.md).
 
 ## Without subagents or hooks
 
-Run the three checks one after the other, and do the spec sync yourself
-by the sync mode of `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-spec-compliance.md`
-(in other tools, `references/reviewer-spec-compliance.md` in this skill's
-folder). Everything else is the same.
+Follow this section in [failures.md](failures.md)
+(`${CLAUDE_PLUGIN_ROOT}/agents/reviewer-spec-compliance.md`, or
+`references/reviewer-spec-compliance.md`).
 
 ## Finish
 
@@ -167,6 +166,6 @@ failed round or a "change the code" answer; `stopped` with `spec` after
 `specone-spec` reopens it); `stopped` when no test command is configured or
 the user cancelled.
 
-When run alone, run `specone next --json`, end with exactly that one next
-step, and offer to run it. A human-only step is only shown, as in the spec
-skill's **Tell the human the next step**.
+When run alone, show the next step from `specone next --json` per the
+spec skill's **Tell the human the next step**: any offer above the
+`Next:` line, the last line; never offer a human-only step.

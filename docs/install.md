@@ -53,7 +53,8 @@ Then start with `/specone:spec <idea>`; the first run sets the project up.
 - Setup turns on prompt suggestions in Claude Code
   (`"promptSuggestionEnabled": true`, only when absent; turn off in
   `/config`), so the `Next:` step can show as grey text
-  ([guide](guide.md)).
+  ([guide](guide.md); none showing:
+  [troubleshooting](troubleshooting.md#prompt-suggestion-missing)).
 
 ### Share the plugin with a team
 
@@ -132,25 +133,36 @@ git commit -m "chore: add specone"
   `.specone/bin/specone`, a launcher that works in every clone. Each skill
   folder links into `tools/specone` (or is copied), so updating the
   submodule updates the skills.
-- Teammates run `git clone --recursive <your repo>`, or
-  `git submodule update --init` in a clone they already have.
+- Teammates clone your repo, then run these two lines in it:
+
+  ```sh
+  git clone --depth 1 -b dist https://github.com/visieai/specone.git tools/specone
+  git submodule update --init --depth 1
+  ```
+
+  The two lines are for a fresh clone. If `tools/specone` is already
+  filled, run only `git submodule update --init --depth 1`.
+- `git clone --recursive <your repo>` also works, but it downloads one
+  commit of every specone branch, not only `dist`.
 - **Update:** `git submodule update --remote tools/specone`, then
   `git add tools/specone && git commit -m "chore: update specone"` and
   `.specone/bin/specone init` once. Teammates run
-  `git submodule update --init` after they pull.
+  `git submodule update --init --depth 1` after they pull.
 - **specone in a local folder:** git blocks the `file` transport, so use
   `git clone --depth 1 -b dist file:///path/to/specone tools/specone`, then
   `git -c protocol.file.allow=always submodule add -b dist file:///path/to/specone tools/specone`.
   The shallow clone keeps the download to one commit of `dist`.
-  Teammates need the same path and `-c` option when they clone.
+  Teammates need the same path and `-c` option:
+  `git clone --depth 1 -b dist file:///path/to/specone tools/specone`, then
+  `git -c protocol.file.allow=always submodule update --init --depth 1`.
 
 ## Upgrade
 
 - **Claude Code plugin:** `claude plugin marketplace update specone`, then
   `claude plugin update specone@specone`. Restart Claude Code, then update
   with `/specone:init`, or `specone init` in a terminal, once in each
-  project (`specone next` tells you when). For a project install, run the
-  update with `--scope project` inside that project:
+  project. For a project install, run the update with `--scope project`
+  inside that project:
   `claude plugin update specone@specone --scope project`.
 - **A pinned install (`#dist-v...`)** moves to `#dist` once:
   `claude plugin marketplace remove specone`, then the install line,
@@ -161,6 +173,9 @@ git commit -m "chore: add specone"
 - **Submodule:** `git submodule update --remote tools/specone`, then commit
   and run `.specone/bin/specone init` once
   ([Team: git submodule](#team-git-submodule)).
+- Until you run init, `specone next` shows one line that counts the skill
+  copies older than the CLI and names the init command that updates them.
+  Linked copies (a submodule install) follow the CLI and are not counted.
 - An edited skill copy: `specone init --replace-skills` backs it up and
   places the new one ([troubleshooting](troubleshooting.md)).
 

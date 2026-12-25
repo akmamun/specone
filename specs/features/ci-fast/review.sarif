@@ -7,23 +7,73 @@
         "driver": {
           "name": "specone",
           "version": "0.32.0",
-          "rules": []
+          "rules": [
+            {
+              "id": "spec-compliance/ac01-ac02-name-removed-changes-job"
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "spec-compliance/ac01-ac02-name-removed-changes-job",
+          "level": "warning",
+          "message": {
+            "text": "CI-FAST-AC01 says the os-tests test step keeps `if: needs.changes.outputs.code != 'false'` and AC02 names a `changes` job, but CI-SPEED-AC01 removed the changes job; the step now has the event condition. CI-SPEED listed CI-FAST-AC01 to AC03 as not amended, so the approved AC text no longer matches the code; only an owner-approved amend can align it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-fast/spec.md"
+                },
+                "region": {
+                  "startLine": 49
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac01-ac02-name-removed-changes-job",
+            "file": "specs/features/ci-fast/spec.md",
+            "line": 49,
+            "ac": "CI-FAST-AC01",
+            "summary": "CI-FAST-AC01 says the os-tests test step keeps `if: needs.changes.outputs.code != 'false'` and AC02 names a `changes` job, but CI-SPEED-AC01 removed the changes job; the step now has the event condition. CI-SPEED listed CI-FAST-AC01 to AC03 as not amended, so the approved AC text no longer matches the code; only an owner-approved amend can align it.",
+            "evidence": "ci-fast/spec.md AC01 'the step keeps its `if: needs.changes.outputs.code != 'false'`'; ci.yml:135 'if: matrix.os != 'macos-latest' || (github.event_name != 'pull_request' && github.event_name != 'merge_group')'; grep finds no 'needs.changes' in ci.yml.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T10:46:38Z",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ff1874edb38955c66bd87c12c09099fb446904f9e77c058bcbd6bdc808e57672"
+            }
+          }
+        }
+      ],
       "properties": {
         "spec_id": "CI-FAST",
         "last_review": {
-          "commit": "2d0bc67dc02b7cf22ef8e87546b48026a1194fb2",
-          "spec_sha256": "ae1edd84a5be0d58929a66a42d4593cf441c2dd0cfc37732157511869d887254",
-          "ac_sha256": "26ba07dcebebb85348504226a2fc4ca709749edb048797ba44bbcf1a185c2007",
-          "at": "2026-12-24T13:36:23Z",
+          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+          "spec_sha256": "ff1874edb38955c66bd87c12c09099fb446904f9e77c058bcbd6bdc808e57672",
+          "ac_sha256": "f1ca67efa427ef37638a41392861065e0c80ee3cb4e8ff0b1200f0322caaebec",
+          "at": "2026-12-25T10:46:38Z",
           "lenses": {
-            "spec-compliance": "2d0bc67dc02b7cf22ef8e87546b48026a1194fb2",
-            "security": "2d0bc67dc02b7cf22ef8e87546b48026a1194fb2"
+            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "security": "0795e5607d8d126212b9648a766427dd549dbed9"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }

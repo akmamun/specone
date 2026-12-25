@@ -9,14 +9,14 @@ code:
   - specs/features/ci-fast/spec.md
 tests: []
 depends_on: [CI-FAST]
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-25
 ---
 
 # Warm the pip cache on main
 
 ## Purpose
 
-CI-FAST turned on the pip cache, but CI no longer runs on `main`, so every cache is saved under a pull request or merge-queue ref that no other run can read. Each new pull request and each merge-queue entry starts cold. A small workflow on push to `main` installs the development tools once per platform, so the cache lives on `main`, where every pull request and merge-queue run can read it.
+CI-FAST turned on the pip cache, but CI then no longer ran on `main`, so every cache was saved under a pull request or merge-queue ref that no other run can read. Each new pull request and each merge-queue entry started cold. A small workflow on push to `main` installs the development tools once per platform, so the cache lives on `main`, where every pull request and merge-queue run can read it. Since CI-QUEUE-LINUX, `ci.yml` runs on a push to `main` again, and its `check` and `os-tests` jobs save the same cache keys there; this workflow still fills every key in a few minutes without running any test, also on a manual run.
 
 ## Users and scenarios
 
@@ -65,3 +65,4 @@ CI-FAST turned on the pip cache, but CI no longer runs on `main`, so every cache
 - 2026-12-24: GUARD-WINDOWS-AC03 adds a manual `workflow_dispatch` trigger to `ci.yml`; the AC01 test that pins `ci.yml`'s triggers accepts it. AC text unchanged.
 - 2026-12-25: The AC02 test reads the CI-QUEUE-LINUX `runs-on` (the macOS entry runs on `ubuntu-latest` on a pull request and in the merge queue) and still counts only `matrix.os` as the cached runner. AC text unchanged.
 - 2026-12-25: Amended by CI-QUEUE-LINUX: CI-CACHE-AC01 amended: CI-QUEUE-LINUX (owner-approved): ci.yml also runs on a push to main, for the real macOS tests.
+- 2026-12-25: Done (quick lane), amended AC01 (CI-QUEUE-LINUX); change note changes/2026-12-25-ci-cache.md.

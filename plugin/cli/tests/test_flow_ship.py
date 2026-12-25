@@ -514,6 +514,7 @@ class PrCheckInitTests(init_tests.InitTestCase):
         # FLOW-SHIP-AC03: init's commit command lists the file when written.
         with init_tests.temp_dir() as tmp:
             root = init_tests.write_files(tmp / "demo", PROJECT)
+            git(root, "init", "-q")  # E2E-FIXES-AC02: the step is printed only inside git
             for extra, listed in ((("--pr-check",), True), ((), False)):
                 with self.subTest(extra=extra):
                     code, out, err = run_cli(["--root", str(root), "init", *extra])
@@ -526,6 +527,7 @@ class PrCheckInitTests(init_tests.InitTestCase):
         for kept in ("name: our own check\non: push\n", "# written by specone 0.0.1\n"):
             with self.subTest(kept=kept), init_tests.temp_dir() as tmp:
                 root = init_tests.write_files(tmp / "demo", {**PROJECT, CHECK: kept})
+                git(root, "init", "-q")  # E2E-FIXES-AC02: the step is printed only inside git
                 code, out, err = run_cli(["--root", str(root), "init", "--pr-check"])
                 self.assertEqual(code, 0, out + err)
                 line = next(ln for ln in out.splitlines() if "commit: git add " in ln)

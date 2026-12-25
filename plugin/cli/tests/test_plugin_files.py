@@ -258,10 +258,11 @@ class PluginFilesAC01Test(unittest.TestCase):
                 self.assertNotIn("..", value.replace("\\", "/").split("/"))
         self.assertFalse((PLUGIN / "bin").exists(), "claude.ai and Cowork refuse a bin/ folder")
         self.assertFalse((PLUGIN / "CLAUDE.md").exists())
-        # HOST-SUPERPOWERS-AC04: hooks/ holds only the Superpowers companion hook.
+        # HOST-SUPERPOWERS-AC04, amended by NEXT-SUGGEST-AC05: hooks/ holds the
+        # Superpowers companion hook and the next-step suggestion hook.
         self.assertEqual(
             sorted(p.name for p in (PLUGIN / "hooks").iterdir()),
-            ["hooks.json", "superpowers-plan.sh"],
+            ["hooks.json", "next-suggest.js", "superpowers-plan.sh"],
         )
 
     @unittest.skipUnless(shutil.which("claude"), "claude CLI not on PATH")

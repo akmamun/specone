@@ -15,9 +15,7 @@ help:             ## List the make targets with one line each
 setup:            ## Create .venv with the approved dev tools
 	$(PY) -m venv $(VENV)
 	$(VENV)/bin/pip install --quiet --require-hashes -r requirements-dev.txt
-	@hp=$$(git config --get core.hooksPath); \
-	if [ -z "$$hp" ]; then git config core.hooksPath scripts/hooks; \
-	elif [ "$$hp" != scripts/hooks ]; then echo "core.hooksPath is $$hp; not changed"; fi
+	$(PY) scripts/install_hook.py
 
 # Both suites run through scripts/par_tests.py (TEST-FAST): one worker process per test
 # file, each through scripts/strict_tests.py, so a leaked resource fails its test (TEST-HYGIENE-AC04).
@@ -63,14 +61,17 @@ typecheck:        ## Strict type check
 # so a test failure in either suite skips every report. GUARD-COVERAGE: the CLI run
 # also measures child `specone` processes (patch = ["subprocess"]); they find the
 # config and data file through those absolute paths, `combine` merges (and deletes)
-# their .coverage.* files, and guard.py has its own floor.
-CLI_COV = COVERAGE_RCFILE=$(abspath $(CLI))/pyproject.toml COVERAGE_FILE="$$dir/cli/.coverage"
-REVIEW_COV = COVERAGE_FILE="$$dir/review/.coverage"
+# their .coverage.* files, and guard.py has its own floor. The data folders are
+# named after the project folders, as par_tests names them (PARALLEL-CHECK review F3).
+CLI_DIR = $(notdir $(abspath $(CLI)))
+REVIEW_DIR = $(notdir $(abspath $(REVIEW)))
+CLI_COV = COVERAGE_RCFILE=$(abspath $(CLI))/pyproject.toml COVERAGE_FILE="$$dir/$(CLI_DIR)/.coverage"
+REVIEW_COV = COVERAGE_FILE="$$dir/$(REVIEW_DIR)/.coverage"
 
 coverage:         ## Tests with branch coverage; a 90% floor in each pyproject.toml (D0025)
 	@dir=$$(mktemp -d "$${TMPDIR:-/tmp}/specone-coverage.XXXXXX") || exit 1; \
 	trap 'rm -rf "$$dir"' EXIT; trap 'rm -rf "$$dir"; exit 130' INT; trap 'rm -rf "$$dir"; exit 143' TERM; \
-	mkdir "$$dir/cli" "$$dir/review" && \
+	mkdir "$$dir/$(CLI_DIR)" "$$dir/$(REVIEW_DIR)" && \
 	cd $(abspath $(CLI)) && \
 	$(CLI_COV) $(BIN)coverage erase && \
 	cd $(abspath $(REVIEW)) && \

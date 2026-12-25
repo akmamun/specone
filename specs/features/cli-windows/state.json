@@ -235,6 +235,57 @@
       "dirty": false,
       "move_index": 20,
       "proven_by": "CI-WINDOWS-PR"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "546da7d389161dab2a790c0fc917934535d3387d",
+      "duration_s": 653.032,
+      "started_at": "2026-12-25T08:37:12Z",
+      "output_tail": "or comment contains E2E-FIXES-AC05.\nspecs/features/e2e-fixes/spec.md:190: warning untested_ac: E2E-FIXES-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC06.\nspecs/features/e2e-fixes/spec.md:204: warning untested_ac: E2E-FIXES-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC07.\nspecs/features/e2e-fixes/spec.md:217: warning untested_ac: E2E-FIXES-AC08 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC08.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/knowledge-fresh/spec.md:97: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:122: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:148: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:166: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/next-suggest/spec.md:83: warning untested_ac: NEXT-SUGGEST-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC01.\nspecs/features/next-suggest/spec.md:100: warning untested_ac: NEXT-SUGGEST-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC02.\nspecs/features/next-suggest/spec.md:116: warning untested_ac: NEXT-SUGGEST-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC03.\nspecs/features/next-suggest/spec.md:133: warning untested_ac: NEXT-SUGGEST-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC04.\nspecs/features/next-suggest/spec.md:155: warning untested_ac: NEXT-SUGGEST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC05.\nspecs/features/next-suggest/spec.md:181: warning untested_ac: NEXT-SUGGEST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC06.\nspecs/features/next-suggest/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 39 warning(s) in 230 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 20,
+      "proven_by": "CI-DOCS-FAST"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "517d160f652fe018a9dee41830db7e95016de0c8",
+      "dirty": false,
+      "duration_s": 0.097,
+      "started_at": "2026-12-25T10:16:12Z",
+      "output_tail": "missing ruff: run make setup\nmake: *** [check] Error 2\n",
+      "move_index": 20,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+      "duration_s": 685.203,
+      "started_at": "2026-12-25T10:18:44Z",
+      "output_tail": "or comment contains E2E-FIXES-AC05.\nspecs/features/e2e-fixes/spec.md:190: warning untested_ac: E2E-FIXES-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC06.\nspecs/features/e2e-fixes/spec.md:204: warning untested_ac: E2E-FIXES-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC07.\nspecs/features/e2e-fixes/spec.md:217: warning untested_ac: E2E-FIXES-AC08 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC08.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/knowledge-fresh/spec.md:97: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:122: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:148: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:166: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/next-suggest/spec.md:83: warning untested_ac: NEXT-SUGGEST-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC01.\nspecs/features/next-suggest/spec.md:100: warning untested_ac: NEXT-SUGGEST-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC02.\nspecs/features/next-suggest/spec.md:116: warning untested_ac: NEXT-SUGGEST-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC03.\nspecs/features/next-suggest/spec.md:133: warning untested_ac: NEXT-SUGGEST-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC04.\nspecs/features/next-suggest/spec.md:155: warning untested_ac: NEXT-SUGGEST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC05.\nspecs/features/next-suggest/spec.md:181: warning untested_ac: NEXT-SUGGEST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC06.\nspecs/features/next-suggest/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 39 warning(s) in 230 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 20,
+      "proven_by": "CI-CACHE"
     }
   ],
   "history": [
@@ -423,8 +474,8 @@
     }
   ],
   "last_review": {
-    "commit": "8731f97eba8065f32aabe50c782a209d38f68935",
-    "at": "2026-12-24T06:13:34Z"
+    "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+    "at": "2026-12-25T10:46:29Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:16:24Z",
@@ -440,5 +491,10 @@
     "CLI-WINDOWS-AC03": "9bbb4be51f65b530d93e8914afad332e5a9e9d73b3a44300464f0ad8d03c5feb",
     "CLI-WINDOWS-AC04": "390478f69ac543387698439382b9617c2cd485b9edcc498d0fc1c0f8a8928582"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "last_sync": {
+    "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+    "ac_sha256": "75643251da4633c3006dfec20d67d1188fadab70412d4110125e7ca1782e4ecc",
+    "at": "2026-12-25T10:18:29Z"
+  }
 }

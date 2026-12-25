@@ -831,9 +831,12 @@ class PluginFilesAC04Test(unittest.TestCase):
         # HOST-SUPERPOWERS-AC04: top-level "hooks" wrapper; one PostToolUse group
         # with matcher Write|Edit; one command handler in shell form with
         # "${CLAUDE_PLUGIN_ROOT}" in double quotes; a timeout; no Stop hook. The
-        # PreToolUse entry is SECRET-GUARD's (test_guard.py).
+        # PreToolUse entry is SECRET-GUARD's (test_guard.py). NEXT-SUGGEST-AC05:
+        # "modules" names the prompt-suggestion mod next-suggest.js
+        # (test_next_suggest_mod.py).
         data = hooks_config()
-        self.assertEqual(set(data), {"description", "hooks"})
+        self.assertEqual(set(data), {"description", "hooks", "modules"})
+        self.assertEqual(data["modules"], ["./next-suggest.js"])
         self.assertIn("HOST-SUPERPOWERS", data["description"])
         self.assertEqual(sorted(data["hooks"]), ["PostToolUse", "PreToolUse"])
         groups = data["hooks"]["PostToolUse"]
@@ -850,7 +853,7 @@ class PluginFilesAC04Test(unittest.TestCase):
         self.assertNotIn("Stop", json.dumps(data))
         self.assertEqual(
             sorted(p.name for p in HOOKS_DIR.iterdir()),
-            sorted(["hooks.json", "superpowers-plan.sh"]),
+            sorted(["hooks.json", "next-suggest.js", "superpowers-plan.sh"]),
         )
 
     def test_HOST_SUPERPOWERS_AC04_wrapper_is_posix_and_executable(self) -> None:

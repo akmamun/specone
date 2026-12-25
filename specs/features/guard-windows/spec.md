@@ -8,7 +8,7 @@ code: [plugin/cli/src/specone/guard.py, .github/workflows/ci.yml, CONTRIBUTING.m
 test: make -C ../.. test-spec SPEC=GUARD-WINDOWS
 tests: [plugin/cli/tests/]
 depends_on: [SECRET-LIST, SECRET-GUARD, HUMAN-ONLY, CLI-WINDOWS, CI-SPEED]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 ---
 
 # The secret guard reads Windows paths like POSIX ones
@@ -84,3 +84,4 @@ Expected outcome: the guard decides the same way on Windows as on Linux and macO
 - 2026-12-24: Done again after the fix (full lane); change note changes/2026-12-24-guard-windows.md.
 - 2026-12-25: Amended by CI-WINDOWS-PR: GUARD-WINDOWS-AC03 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
 - 2026-12-25: The open-question decision (a manual run instead of the Windows tests on every pull request) is reversed by CI-WINDOWS-PR (owner-approved): every pull request runs both Windows shards; the manual run stays, for the macOS tests. no AC changed.
+- 2026-12-25: Done (full lane), amended AC03 (CI-WINDOWS-PR); change note changes/2026-12-25-guard-windows.md.

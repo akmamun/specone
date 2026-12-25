@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "spec-compliance/purpose-stale-ci-on-main"
+            },
+            {
+              "id": "spec-compliance/warm-comment-stale"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/purpose-stale-ci-on-main",
+          "level": "warning",
+          "message": {
+            "text": "The Purpose says 'CI no longer runs on main', but since CI-QUEUE-LINUX ci.yml runs on a push to main and its check and os-tests jobs save the same pip cache keys on main, so the spec no longer describes the code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-cache/spec.md"
+                },
+                "region": {
+                  "startLine": 19
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "purpose-stale-ci-on-main",
+            "file": "specs/features/ci-cache/spec.md",
+            "line": 19,
+            "ac": null,
+            "summary": "The Purpose says 'CI no longer runs on main', but since CI-QUEUE-LINUX ci.yml runs on a push to main and its check and os-tests jobs save the same pip cache keys on main, so the spec no longer describes the code.",
+            "evidence": "spec.md:19 'CI-FAST turned on the pip cache, but CI no longer runs on `main`'; ci.yml:9-10 'push: branches: [main]'; ci.yml:48-52 and 113-118 setup-python with 'cache: pip'. Constraints line 45 records the amendment, but Purpose line 19 was not updated.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T09:05:24Z",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "6e7dff6a749201e5d8215686d039c693c888dfc9913e97108bfd5b3152317030"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/warm-comment-stale",
+          "level": "note",
+          "message": {
+            "text": "The header comment says ci.yml runs only on pull requests and the merge queue, which has been untrue since CI-QUEUE-LINUX added a push to main to ci.yml."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/cache-warm.yml"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "warm-comment-stale",
+            "file": ".github/workflows/cache-warm.yml",
+            "line": 3,
+            "ac": null,
+            "summary": "The header comment says ci.yml runs only on pull requests and the merge queue, which has been untrue since CI-QUEUE-LINUX added a push to main to ci.yml.",
+            "evidence": "cache-warm.yml:3-4 '# CI-CACHE: ci.yml runs only on pull requests and the merge queue'; ci.yml:7-10 'push: branches: [main]'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T09:05:24Z",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "3cedc7272cb4eaeb992fce4aaf1196194e7c1290896c5c66225f7b59dbb95a71"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "CI-CACHE",
+        "last_review": {
+          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+          "spec_sha256": "6e7dff6a749201e5d8215686d039c693c888dfc9913e97108bfd5b3152317030",
+          "ac_sha256": "32185f627af96da98c9845f287dd6ed3cf84f1eb57faafd7cd6876b1ed49bfd6",
+          "at": "2026-12-25T10:45:40Z",
+          "lenses": {
+            "security": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

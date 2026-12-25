@@ -6,8 +6,11 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
+          "version": "0.32.0",
           "rules": [
+            {
+              "id": "spec-compliance/constraints-stale-triggers"
+            },
             {
               "id": "spec-compliance/duplicated-os-tests-runs-on-helper"
             },
@@ -111,21 +114,66 @@
               "file_sha256": "49a1418666d7cf2e940de1ecb66abed03200af45eca9bab031643b350f280958"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/constraints-stale-triggers",
+          "level": "warning",
+          "message": {
+            "text": "The Constraints say ci.yml runs only on pull_request and merge_group and that the CI-FAST-AC03 and CI-CACHE-AC01 tests pin `on:` to those two; since CI-QUEUE-LINUX and GUARD-WINDOWS-AC03 ci.yml also runs on a push to main and workflow_dispatch. The Purpose (line 17) and the requirement line also still say every os-tests entry runs on ubuntu-latest on a pull request, while since CI-WINDOWS-PR the Windows entries run on windows-latest. AC text is correct; only the prose is stale."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-docs-fast/spec.md"
+                },
+                "region": {
+                  "startLine": 53
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "constraints-stale-triggers",
+            "file": "specs/features/ci-docs-fast/spec.md",
+            "line": 53,
+            "ac": null,
+            "summary": "The Constraints say ci.yml runs only on pull_request and merge_group and that the CI-FAST-AC03 and CI-CACHE-AC01 tests pin `on:` to those two; since CI-QUEUE-LINUX and GUARD-WINDOWS-AC03 ci.yml also runs on a push to main and workflow_dispatch. The Purpose (line 17) and the requirement line also still say every os-tests entry runs on ubuntu-latest on a pull request, while since CI-WINDOWS-PR the Windows entries run on windows-latest. AC text is correct; only the prose is stale.",
+            "evidence": "spec.md:53 '`ci.yml` runs only on `pull_request` and `merge_group`'; ci.yml:9-15 'push: branches: [main]' and 'workflow_dispatch:'; ci.yml:94 runs-on sends only the macOS entry to ubuntu-latest.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T10:46:25Z",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e23dc8f272a61c3ac723db07f74848e44452957c6110b7fb5b0ba7c437c0fd73"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "CI-DOCS-FAST",
         "last_review": {
-          "commit": "7ecd73d06948c0c2e58e9062de6dcefe1f2f471b",
-          "spec_sha256": "7bbcee5ac7c0fec8610b0bc7606fa80904f3fb7339316ee319081e75514eea33",
-          "ac_sha256": "9e5a5185ef1295be55f7acc2827e6d277adb0a301de03549282f41184dc1e516",
-          "at": "2026-12-24T02:48:28Z",
+          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+          "spec_sha256": "e23dc8f272a61c3ac723db07f74848e44452957c6110b7fb5b0ba7c437c0fd73",
+          "ac_sha256": "7f3e6489a927ac4d57b8090f2624ce4e288402d11059efa76941f32ec80de333",
+          "at": "2026-12-25T10:46:26Z",
           "lenses": {
-            "spec-compliance": "7ecd73d06948c0c2e58e9062de6dcefe1f2f471b",
-            "security": "7ecd73d06948c0c2e58e9062de6dcefe1f2f471b"
+            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "security": "0795e5607d8d126212b9648a766427dd549dbed9"
           },
           "base_from": "last_review",
-          "dirty_lenses": [],
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "2.1": "b4118ef617c1f5cd79f59afc17f222daa55ddb64"
           }

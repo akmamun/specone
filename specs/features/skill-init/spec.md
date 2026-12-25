@@ -60,6 +60,12 @@ last_reviewed: 2026-12-24
 - **When** the user runs `/specone:spec <idea>`, `/specone:fix <bug>` or `/specone:security` and `specone next --json` says `init`
 - **Then** that command loads this skill with the argument `auto`: it runs init, shows what it found and asks at most one question in all (the stack to confirm, with a missing test command stated as in AC01, or none; with none, the shown stack is written as confirmed); curator questions become `- TODO` lines; drafts are written only into files still identical to their init template; and the calling command goes on in the same reply
 
+### SKILL-INIT-AC06: The init evals answer only the approval question
+
+- **Given** an `evals/init/` scenario whose scripted answer approves the knowledge files, and an agent that follows the skill
+- **When** the agent's message reports the approved files as written without asking anything (for example "Wrote the 4 approved knowledge files." followed by the `Next:` line)
+- **Then** the eval runner sends no answer to that message: the `questions` check does not count it as a question, and it stays the last message for the `next_step` check; the approval answer goes only to a message with a line that asks to approve, edit or reject the knowledge files (that line holds a `?` or `Recommended:`)
+
 ## Constraints and non-goals
 
 - Read in this order: folder structure, manifests, entry points, then docs. This keeps reading small on large projects.
@@ -102,3 +108,4 @@ last_reviewed: 2026-12-24
 - 2026-12-23: SKILL-INIT-AC03 amended: FINISH-TOUCHES: a human-only next step (approve, developer review, waive) is shown and never offered, as the skill's Finish section and SKILL-FIX already say (HUMAN-ONLY).
 - 2026-12-23: SKILL-INIT-AC03 amended: FINISH-TOUCHES (2026-12-23): ACs updated to today's behavior; owner re-approval
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-skill-init.md.
+- 2026-12-25: SKILL-INIT-AC06 amended: fix: release eval init/01-confirm-stack questions check fails: the scripted approve answer fires on the final status message

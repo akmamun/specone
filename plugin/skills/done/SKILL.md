@@ -99,7 +99,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    `- <today>: Done (<lane> lane); change note changes/<file>.` These are
    not AC lines, so the approval stays valid.
    Then run `specone map --fill <ID> --json`. It adds each file the spec's
-   branch changed to the front matter `code:` or `tests:` (CLI-MAP-AC05);
+   own commits changed on its branch, or on the checked-out build branch, to
+   the front matter `code:` or `tests:` (CLI-MAP-AC05, AC06, AC07);
    never edit those two lists by hand. Show its `fill.added` list (or "no
    new files"). An approved spec's `tests:` is never changed (the approval
    covers it): show each path in `fill.tests_left_out` and say it can be
@@ -124,7 +125,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    file paths (`knowledge[].path` of step 0's context). It
    returns `items` (`action`, `file`, `text`, `old`, `source`, `updated`, `scope`) or a
    `reason` why nothing is new. Then, without asking:
-   Read [knowledge.md](knowledge.md) and follow it (app items, common
+   Follow [knowledge.md](knowledge.md) (app items, common
    items, checks, record).
 4. **Stack.** Run `specone stack detect --app <app> --json` (no `--write`).
    Show each entry of the app's `changed` list as one line
@@ -168,15 +169,13 @@ Commit only in steps 7 and 8. A blocked spec is never moved by this step.
 
 ## Blocked and handoff
 
-Read **Blocked and handoff** in [knowledge.md](knowledge.md) and follow it.
+Follow **Blocked and handoff** in [knowledge.md](knowledge.md).
 
 ## Without subagents or hooks
 
-Read the `knowledge-curator` agent file
+Follow this section in [knowledge.md](knowledge.md)
 (`${CLAUDE_PLUGIN_ROOT}/agents/knowledge-curator.md`, or
-`references/knowledge-curator.md` in this skill's folder) and draft the
-knowledge items yourself in its update mode and by its rules. The same
-write and record rules apply.
+`references/knowledge-curator.md`).
 
 ## Finish
 
@@ -190,6 +189,6 @@ When `/specone:spec` runs this step, return to it only:
 (`stopped`: the user stopped at a question or the state was not
 `verifying`).
 
-When run alone, run `specone next --json`, end with exactly that one next
-step, and offer to run it. A human-only step is only shown, as in the spec
-skill's **Tell the human the next step**.
+When run alone, show the next step from `specone next --json` per the
+spec skill's **Tell the human the next step**: any offer above the
+`Next:` line, the last line; never offer a human-only step.

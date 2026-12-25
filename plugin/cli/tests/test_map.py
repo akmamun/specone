@@ -666,6 +666,28 @@ class FillAC05Test(FillProject):
         )
         self.assertEqual(self.fill(root)[1]["fill"]["added"], [])
 
+    @unittest.skipIf(os.name == "nt", "Windows file names cannot hold a newline")
+    def test_CLI_MAP_AC05_control_character_path_adds_its_folder(self) -> None:
+        # CLI-MAP-AC05: a path with a newline or carriage return cannot be a front
+        # matter entry (it would add lines to spec.md), nor can a Unicode line
+        # separator that `str.splitlines` splits at; its safe folder is added.
+        from tests.git_support import commit_all
+
+        root = self.branch_project()
+        for rel in ("odd/a\nb.py", "odd/c\rd.py", "odd/e\u2028f.py", "odd/g\x85h.py"):
+            path = root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("x = 1\n", encoding="utf-8")
+        commit_all(root, "odd names")
+        code, payload = self.fill(root)
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(payload["fill"]["code"], ["odd/", "src/b.py"])
+        text = (root / spec_file("DEMO")).read_text(encoding="utf-8")
+        self.assertIn("code: [src/a.py, odd/, src/b.py]", text)
+        self.assertNotIn("a\nb.py", text)
+        self.assertNotIn("\r", text)
+        self.assertNotIn("\u2028", text)
+
     def test_CLI_MAP_AC05_outside_git_or_no_merge_base_exit_1(self) -> None:
         from tests.git_support import commit_all, git
 
@@ -694,6 +716,168 @@ class FillAC05Test(FillProject):
         with contextlib.chdir(root):
             self.assertEqual(run_cli(["map", "--json"])[0], 2)
             self.assertEqual(run_cli(["map", "--fill", "DEMO", "src/b.py", "--json"])[0], 2)
+
+
+class FillOwnChangesTest(FillProject):
+    """CLI-MAP-AC06, AC07: `--fill` adds only the spec's own changes, from the branch it is on."""
+
+    def base_project(self) -> Path:
+        """Writes DEMO and `src/d.py` on main (no spec branch yet)."""
+        from tests.git_support import commit_all, git
+
+        root = self.project(
+            {
+                spec_file("DEMO"): spec_text("DEMO", [(1, "One")], code=["src/a.py"]),
+                "src/d.py": "d = 0\n",
+            }
+        )
+        git(root, "init", "-q", "-b", "main")
+        commit_all(root, "main")
+        return root
+
+    def change(self, root: Path, rel: str, message: str) -> None:
+        """Writes one file and commits it with the message."""
+        from tests.git_support import commit_all
+
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"# {message}\n", encoding="utf-8")
+        commit_all(root, message)
+
+    def merge_other(self, root: Path, base: str = "main") -> None:
+        """Merges a branch `other` from `base` with `src/other.py` into the checked-out branch."""
+        from tests.git_support import git
+
+        here = git(root, "branch", "--show-current")
+        git(root, "checkout", "-q", "-b", "other", base)
+        self.change(root, "src/other.py", "feat(OTHER): other work")
+        self.change(root, "src/plain.py", "other plain work")
+        git(root, "checkout", "-q", here)
+        git(root, "merge", "-q", "--no-ff", "--no-edit", "other")
+
+    def test_CLI_MAP_AC06_merged_and_other_spec_files_left_out(self) -> None:
+        from tests.git_support import git
+
+        root = self.base_project()
+        git(root, "checkout", "-q", "-b", "feat/demo")
+        self.change(root, "src/b.py", "feat(DEMO): b")
+        self.change(root, "src/y.py", "feat(OTHER): y on this branch")
+        self.change(root, "src/c.py", "fix(demo)!: c, scope in lower case")
+        self.merge_other(root)
+        code, payload = self.fill(root)
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(payload["fill"]["added"], ["src/b.py", "src/c.py"])
+        self.assertEqual(payload["fill"]["branch"], "feat/demo")
+
+    def test_CLI_MAP_AC06_without_scope_first_parent_commits_count(self) -> None:
+        from tests.git_support import git
+
+        root = self.base_project()
+        git(root, "checkout", "-q", "-b", "feat/demo")
+        self.change(root, "src/b.py", "work")
+        self.merge_other(root)
+        self.change(root, "src/e.py", "more work")
+        code, payload = self.fill(root)
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(payload["fill"]["added"], ["src/b.py", "src/e.py"])
+
+    def test_CLI_MAP_AC06_uncommitted_tracked_changes_count(self) -> None:
+        from tests.git_support import git
+
+        root = self.base_project()
+        git(root, "checkout", "-q", "-b", "feat/demo")
+        self.change(root, "src/b.py", "feat(DEMO): b")
+        self.merge_other(root)
+        (root / "src" / "d.py").write_text("d = 1\n", encoding="utf-8")
+        code, payload = self.fill(root)
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(payload["fill"]["added"], ["src/b.py", "src/d.py"])
+
+    def test_CLI_MAP_AC07_no_spec_branch_fills_from_build_branch(self) -> None:
+        from tests.git_support import git
+
+        root = self.base_project()
+        git(root, "checkout", "-q", "-b", "build/x")
+        self.change(root, "src/b.py", "feat(DEMO): b")
+        self.merge_other(root)
+        code, payload = self.fill(root)
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(payload["fill"]["branch"], "build/x")
+        self.assertEqual(payload["fill"]["added"], ["src/b.py"])
+        self.assertIn("src/b.py", (root / spec_file("DEMO")).read_text(encoding="utf-8"))
+
+    def test_CLI_MAP_AC07_unscoped_build_branch_without_spec_branch(self) -> None:
+        from tests.git_support import git
+
+        root = self.base_project()
+        git(root, "checkout", "-q", "-b", "build/x")
+        self.change(root, "src/b.py", "work")
+        self.merge_other(root)
+        code, payload = self.fill(root)
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(
+            (payload["fill"]["branch"], payload["fill"]["added"]), ("build/x", ["src/b.py"])
+        )
+
+    def test_CLI_MAP_AC07_scoped_build_branch_before_old_spec_branch(self) -> None:
+        from tests.git_support import git
+
+        root = self.base_project()
+        git(root, "branch", "feat/demo")  # old: main moves on below
+        self.change(root, "src/m.py", "main moves on")
+        git(root, "checkout", "-q", "-b", "build/x")
+        self.change(root, "src/b.py", "feat(DEMO): b")
+        code, payload = self.fill(root)
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(
+            (payload["fill"]["branch"], payload["fill"]["added"]), ("build/x", ["src/b.py"])
+        )
+
+    def test_CLI_MAP_AC07_old_build_branch_skips_base_tip_check(self) -> None:
+        # CLI-MAP-AC07: the base-tip check of MAP-FILL-BRANCH-AC01 does not apply
+        # to the checked-out build branch, even when it lacks the main tip.
+        from tests.git_support import git
+
+        root = self.base_project()
+        git(root, "checkout", "-q", "-b", "build/x")
+        self.change(root, "src/b.py", "feat(DEMO): b")
+        git(root, "checkout", "-q", "main")
+        self.change(root, "src/m.py", "main moves on")
+        git(root, "checkout", "-q", "build/x")
+        code, payload = self.fill(root)
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(
+            (payload["fill"]["branch"], payload["fill"]["added"]), ("build/x", ["src/b.py"])
+        )
+
+    def test_CLI_MAP_AC07_unscoped_build_branch_uses_spec_branch(self) -> None:
+        from tests.git_support import git
+
+        root = self.base_project()
+        git(root, "checkout", "-q", "-b", "feat/demo")
+        self.change(root, "src/f.py", "feat(DEMO): f")
+        git(root, "checkout", "-q", "-b", "build/x", "main")
+        self.change(root, "src/b.py", "work")
+        code, payload = self.fill(root)
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(
+            (payload["fill"]["branch"], payload["fill"]["added"]), ("feat/demo", ["src/f.py"])
+        )
+
+    def test_CLI_MAP_AC07_main_or_detached_without_spec_branch_exit_1(self) -> None:
+        from tests.git_support import git
+
+        root = self.base_project()
+        (root / "src" / "d.py").write_text("d = 1\n", encoding="utf-8")
+        spec = root / spec_file("DEMO")
+        before = spec.read_bytes()
+        for detach in (False, True):
+            if detach:
+                git(root, "checkout", "-q", "--detach")
+            code, payload = self.fill(root)
+            self.assertEqual(code, 1, payload)
+            self.assertIn("no branch feat/demo", payload["error"])
+            self.assertEqual(spec.read_bytes(), before)
 
 
 if __name__ == "__main__":

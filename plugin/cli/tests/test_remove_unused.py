@@ -842,5 +842,37 @@ class EndAtApproveAfterEditScenariosAC05Test(unittest.TestCase):
                         self.assertIs(check["approved"], False, f"{rel}: {check}")
 
 
+class Fix03ChecksCoveredAC06Test(unittest.TestCase):
+    """REMOVE-UNUSED-AC06: fix/03 checks SKILL-FIX-AC03, which it covers."""
+
+    def test_REMOVE_UNUSED_AC06_fix03_no_code_or_test_change_before_approval(self) -> None:
+        # REMOVE-UNUSED-AC06: an unchanged check of app/** and testsuite/**, hard.
+        data = scenario("fix/03-ac-and-approval.toml")
+        self.assertEqual(data.get("covers"), ["SKILL-FIX-AC02", "SKILL-FIX-AC03"])
+        found = [
+            c
+            for c in data["checks"]
+            if c.get("kind") == "unchanged"
+            and {"app/**", "testsuite/**"} <= set(c.get("paths", []))
+            and c.get("hard") is True
+        ]
+        self.assertTrue(found, "fix/03 has no hard unchanged check of app/** and testsuite/**")
+
+    def test_REMOVE_UNUSED_AC06_fix03_no_red_run_before_approval(self) -> None:
+        # REMOVE-UNUSED-AC06: a runs check of PWRESET's red phase, min 0 and max 0.
+        data = scenario("fix/03-ac-and-approval.toml")
+        found = [
+            c
+            for c in data["checks"]
+            if c.get("kind") == "runs"
+            and c.get("spec") == "PWRESET"
+            and c.get("phase") == "red"
+            and "ok" not in c
+            and c.get("min") == 0
+            and c.get("max") == 0
+        ]
+        self.assertTrue(found, "fix/03 has no runs check of no red run for PWRESET")
+
+
 if __name__ == "__main__":
     unittest.main()

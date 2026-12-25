@@ -18,19 +18,21 @@ import os
 import posixpath
 import re
 import shlex
+import shutil
 import signal
 import subprocess
 import sys
 import threading
 import time
 from dataclasses import dataclass, field, replace
-from datetime import UTC, datetime
+from datetime import date
 from pathlib import Path
 from typing import IO, Any, cast
 
 from specone import secrets
+from specone.adopt import _check_app, configured_apps
 from specone.approve import ac_hash, ac_hashes, hash_version, test_field_hashes
-from specone.branch import branch_start, spec_branches
+from specone.branch import branch_start, scope_re, spec_branches
 from specone.checkout import Checkout, clean_checkout
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.project import Project, app_for, spec_test, spec_test_in_check
@@ -94,7 +96,7 @@ last_reviewed: {{DATE}}
 
 <!-- Who needs this, what changes for them, and why it matters. One paragraph
      that a developer new to the project understands. Plain words, short
-     sentences (D0024). -->
+     sentences. -->
 
 ## Users and scenarios
 
@@ -111,7 +113,7 @@ last_reviewed: {{DATE}}
 ## Acceptance criteria
 
 <!-- One "###" heading per AC: "### {{ID}}-AC01: <short title>", then
-     Given, When and Then lines. AC IDs are never reused or renumbered once approved (D0010).
+     Given, When and Then lines. AC IDs are never reused or renumbered once approved.
      Every AC must be testable and is covered by at least one test that
      mentions its ID. -->
 
@@ -146,6 +148,9 @@ DEFAULT_TIMEOUT_S = 900
 OUTPUT_TAIL_CHARS = 4000
 OUTPUT_BUFFER_BYTES = 64 * 1024  # enough bytes for the 4,000-character tail
 OUTPUT_GRACE_S = 5  # wait for the output pipe after the command ends
+WAIT_STEP_S = 0.5  # how often the run's timeout is checked (CLI-WORKFLOW-AC10)
+KILL_SWEEPS = 3  # rounds of finding and killing a timed-out run's processes (AC10)
+KILL_BUDGET_S = 4  # all sweeps share it; with OUTPUT_GRACE_S the grace stays under 10 s
 PHASES = ("red", "green", "verify")
 QUICK_STATES = ("draft", "spec_review", "approved", "planned")
 LANE_SWITCH_NOTE = "lane switch"  # the history note of `specone lane <ID> full`
@@ -377,7 +382,7 @@ def _task_trailers(
     one back-dated commit never hides the commits under it.
     """
     out = secrets.git(project.root, "log", "-n", "2000", "--format=%ct%x00%B%x1e", *rev)
-    subject_re = re.compile(rf"^[a-z]+\({re.escape(str(spec.id))}\)!?: ", re.IGNORECASE)
+    subject_re = scope_re(str(spec.id))
     found: set[str] = set()
     for record in os.fsdecode(out or b"").split("\x1e"):
         stamp, _, body = record.strip("\n").partition("\0")
@@ -1623,7 +1628,8 @@ def run_new(args: argparse.Namespace, project: Project) -> Result:
     Raises:
         UsageError: For an empty or multi-line title, or a multi-line owner
             or app, or one holding any `str.splitlines` break (CLI-HARDENING-AC05).
-        SpeconeError: For an ID that breaks D0010 or already exists.
+        SpeconeError: For an ID that breaks D0010 or already exists, or an
+            `--app` that `[[apps]]` does not list (E2E-FIXES-AC07).
     """
     spec_id: str = args.id
     title: str = args.title.strip()
@@ -1647,16 +1653,16 @@ def run_new(args: argparse.Namespace, project: Project) -> Result:
         )
     if state_path(project, spec_id).exists():
         raise SpeconeError(f"a state file for {spec_id} already exists")
+    named = configured_apps(project)
+    _check_app(args.app, named)  # E2E-FIXES-AC07, as `specone adopt --app`
     owner = args.owner or _user(project.root)
     app = args.app
-    apps = project.config.get("apps")
-    named = [a.get("name") for a in apps if isinstance(a, dict)] if isinstance(apps, list) else []
     note = ""
     if app is None:
-        app = named[0] if len(named) == 1 and isinstance(named[0], str) else ""
+        app = named[0] if len(named) == 1 else ""
         if len(named) > 1:
             note = (
-                f"\nnote: this project has several apps ({', '.join(map(str, named))}); "
+                f"\nnote: this project has several apps ({', '.join(named)}); "
                 "set `app:` in the spec (or pass --app), else no app knowledge is loaded"
             )
     # An AC ID uses the spec ID without its `.<n>` suffix (D0010, recheck round 3).
@@ -1666,7 +1672,7 @@ def run_new(args: argparse.Namespace, project: Project) -> Result:
         ("TITLE", title),
         ("OWNER", owner),
         ("APP", app),
-        ("DATE", datetime.now(UTC).strftime("%Y-%m-%d")),
+        ("DATE", date.today().isoformat()),  # local date, as `specone amend`
     ):
         text = text.replace("{{" + key + "}}", value)
     path = folder / "spec.md"
@@ -1987,15 +1993,19 @@ def _lane_result(data: dict[str, Any], code: int, text: str, size_lines: list[st
     return Result("specone.lane/1", data, code, "\n".join([text, *size_lines]))
 
 
-def _kill_group(proc: subprocess.Popen[bytes]) -> None:
-    """Kills a process and its children.
+def _kill_group(proc: subprocess.Popen[bytes], mark: str) -> None:
+    """Kills a process and every process it started.
 
-    POSIX kills the process group; Windows kills the process tree with
-    `taskkill /T`, since killing `cmd.exe` alone would leave the test command
-    running (CLI-WINDOWS-AC03).
+    POSIX stops the process group, kills every process of the run that `ps`
+    finds (a descendant, or one that carries the run's `mark` in its
+    environment after its parent exited, also in its own group or session),
+    then kills the group (CLI-WORKFLOW-AC10); Windows kills the process tree
+    with `taskkill /T`, since killing `cmd.exe` alone would leave the test
+    command running (CLI-WINDOWS-AC03).
 
     Args:
         proc: The process started by `_execute`.
+        mark: The `NAME=1` environment entry every process of the run inherits.
     """
     if sys.platform == "win32":
         taskkill = Path(os.environ.get("SYSTEMROOT", r"C:\Windows")) / "System32" / "taskkill.exe"
@@ -2010,8 +2020,131 @@ def _kill_group(proc: subprocess.Popen[bytes]) -> None:
             )
         proc.kill()
     else:
+        with contextlib.suppress(OSError):  # a stopped group starts nothing new
+            os.killpg(proc.pid, signal.SIGSTOP)
+        deadline = _run_clock() + KILL_BUDGET_S
+        for _sweep in range(KILL_SWEEPS):
+            left = deadline - _run_clock()
+            if left <= 0:
+                break
+            stray = _run_processes(proc.pid, mark, left)
+            for pid in stray:
+                with contextlib.suppress(OSError):
+                    os.kill(pid, signal.SIGKILL)
+            if not stray:
+                break
         with contextlib.suppress(OSError):
             os.killpg(proc.pid, signal.SIGKILL)
+
+
+def _run_processes(root: int, mark: str, limit: float) -> set[int]:
+    """Finds the live processes of a run (CLI-WORKFLOW-AC10).
+
+    A process counts when it is below `root` in one `ps` snapshot, or when
+    its environment has `mark` (read with `ps -E` on macOS, from
+    `/proc/<pid>/environ` on Linux), which also finds a process whose
+    parent exited.
+
+    Args:
+        root: The ID of the process `_execute` started.
+        mark: The run's `NAME=1` environment entry.
+        limit: Seconds `ps` may take.
+
+    Returns:
+        The process IDs, without specone's own; empty when `ps` cannot run.
+    """
+    ps = shutil.which("ps") or "/bin/ps"
+    argv = [ps, "-A", "-o", "pid=", "-o", "ppid="]
+    if sys.platform == "darwin":
+        argv = [ps, "-A", "-E", "-ww", "-o", "pid=", "-o", "ppid=", "-o", "command="]
+    try:
+        listing = subprocess.run(  # noqa: S603 - fixed program and arguments
+            argv,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            errors="replace",
+            timeout=limit,
+            check=False,
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        return set()
+    children: dict[int, list[int]] = {}
+    found: set[int] = set()
+    for line in listing.splitlines():
+        fields = line.split(maxsplit=2)
+        if len(fields) < 2 or not (fields[0].isdigit() and fields[1].isdigit()):
+            continue
+        children.setdefault(int(fields[1]), []).append(int(fields[0]))
+        if len(fields) == 3 and mark in fields[2].split():
+            found.add(int(fields[0]))
+    if sys.platform == "linux":
+        found |= _marked_linux(mark)
+    todo = [root]
+    while todo:
+        for child in children.get(todo.pop(), []):
+            if child not in found:
+                found.add(child)
+                todo.append(child)
+    found.discard(os.getpid())
+    return found
+
+
+def _marked_linux(mark: str) -> set[int]:
+    """Lists the Linux processes whose environment has `mark` (CLI-WORKFLOW-AC10).
+
+    Args:
+        mark: The run's `NAME=1` environment entry.
+
+    Returns:
+        The process IDs this user may read.
+    """
+    needle = mark.encode()
+    found: set[int] = set()
+    with contextlib.suppress(OSError):
+        for entry in Path("/proc").iterdir():
+            if entry.name.isdigit():
+                with contextlib.suppress(OSError):
+                    if needle in (entry / "environ").read_bytes().split(b"\0"):
+                        found.add(int(entry.name))
+    return found
+
+
+def _run_clock() -> float:
+    """Returns seconds on a clock that keeps counting while the computer sleeps.
+
+    `time.monotonic` stops during sleep on macOS (`mach_absolute_time`) and
+    Linux (`CLOCK_MONOTONIC`), so a timeout on it can last hours of real time
+    (CLI-WORKFLOW-AC10). Windows' `time.monotonic` already counts sleep.
+
+    Returns:
+        The clock reading in seconds.
+    """
+    if sys.platform == "darwin":
+        return time.clock_gettime(time.CLOCK_MONOTONIC)
+    if sys.platform == "linux":
+        return time.clock_gettime(time.CLOCK_BOOTTIME)
+    return time.monotonic()  # pragma: no cover - Windows
+
+
+def _wait(proc: subprocess.Popen[bytes], timeout: int) -> bool:
+    """Waits for a process until `timeout` seconds of real time have passed.
+
+    Args:
+        proc: The process.
+        timeout: The limit in seconds, counted on `_run_clock` (CLI-WORKFLOW-AC10).
+
+    Returns:
+        True when the limit passed first.
+    """
+    deadline = _run_clock() + timeout
+    while (left := deadline - _run_clock()) > 0:
+        try:
+            proc.wait(timeout=min(left, WAIT_STEP_S))
+        except subprocess.TimeoutExpired:
+            continue
+        return False
+    return True
 
 
 def _execute(command: str, cwd: Path, timeout: int) -> tuple[int | None, bool, str]:
@@ -2032,7 +2165,11 @@ def _execute(command: str, cwd: Path, timeout: int) -> tuple[int | None, bool, s
     Raises:
         SpeconeError: When the command cannot be started.
     """
-    kwargs: dict[str, Any] = {}
+    # CLI-WORKFLOW-AC10: every process of the run inherits this entry, so the
+    # timeout finds one that left the group and lost its parent.
+    name = f"SPECONE_TESTRUN_{os.urandom(8).hex()}"
+    mark = f"{name}=1"
+    kwargs: dict[str, Any] = {"env": {**os.environ, name: "1"}}
     if sys.platform == "win32":
         kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP  # type: ignore[attr-defined,unused-ignore]
     else:
@@ -2060,15 +2197,13 @@ def _execute(command: str, cwd: Path, timeout: int) -> tuple[int | None, bool, s
 
     reader = threading.Thread(target=pump, daemon=True)
     reader.start()
-    timed_out = False
     try:
-        proc.wait(timeout=timeout)
-    except subprocess.TimeoutExpired:
-        timed_out = True
-        _kill_group(proc)
-        proc.wait()
+        timed_out = _wait(proc, timeout)
+        if timed_out:
+            _kill_group(proc, mark)
+            proc.wait()
     except KeyboardInterrupt:
-        _kill_group(proc)
+        _kill_group(proc, mark)
         raise
     reader.join(OUTPUT_GRACE_S)
     output = bytes(tail).decode("utf-8", errors="replace")
@@ -2490,6 +2625,7 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
 
     Raises:
         UsageError: When there is no test command, or `--cmd` is blank.
+        SpeconeError: For a red or green run outside implementing (E2E-FIXES-AC07).
     """
     spec = find_spec(project, args.id)
     spec_id = cast(str, spec.id)
@@ -2500,6 +2636,11 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
         raise UsageError(
             "--cmd is empty: give a test command, or leave out --cmd to use the spec's or "
             "app's test command"
+        )
+    current = load_state(project, spec_id)["state"]
+    if args.phase in ("red", "green") and current != "implementing":  # E2E-FIXES-AC07
+        raise SpeconeError(
+            f"red and green runs count only in implementing; the spec is in {current}"
         )
     command = args.cmd or spec_test(spec) or (app.get("test") if app else None)
     scope: str | None = None
@@ -2534,7 +2675,7 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     cwd = project.root / app_path if isinstance(app_path, str) and app_path else project.root
     if not cwd.is_dir() or not cwd.resolve().is_relative_to(project.root):
         raise SpeconeError(f"app path {app_path!r} is not a folder inside the project")
-    green_reuse = green_skip and load_state(project, spec_id)["state"] == "implementing"
+    green_reuse = green_skip
     reuse_note = _reuse_check(args, project, spec, app, command, cwd, green_reuse)
     if isinstance(reuse_note, Result):
         return reuse_note
@@ -2585,7 +2726,7 @@ def _reuse_check(
     """
     spec_id = cast(str, spec.id)
     if green_reuse:
-        # GREEN-ONCE-AC01, AC02: reuse only while implementing; spoiled runs are no proof.
+        # GREEN-ONCE-AC01, AC02: green runs only in implementing; spoiled runs are no proof.
         counted, _notes = drop_spoiled(project, load_state(project, spec_id))
         return _shared_proof(project, spec, command, relative(cwd, project.root), counted, "green")
     if not args.skip_proven or args.phase != "verify":
@@ -2674,9 +2815,9 @@ def _run_and_record(
         box = stack.enter_context(clean_checkout(project.root, rel_cwd)) if clean else None
         run_cwd = box.root / rel_cwd if box is not None and box.root is not None else cwd
         started_at = now_iso()
-        clock = time.monotonic()
+        clock = _run_clock()
         exit_code, timed_out, output = _execute(command, run_cwd, args.timeout)
-        duration = round(time.monotonic() - clock, 3)
+        duration = round(_run_clock() - clock, 3)  # real time, sleep included (AC10)
         # A linked dependency folder can load uncommitted work-tree code (an
         # editable install), so such a run keeps the work tree's `dirty`.
         linked = box is not None and bool(box.links)

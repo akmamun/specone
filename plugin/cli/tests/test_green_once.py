@@ -237,15 +237,17 @@ class RefuseAC02Test(GreenCase):
                     self.assertIn(spec_rel(THIRD, "state.json"), out)
 
     def test_GREEN_ONCE_AC02_not_implementing_runs(self) -> None:
-        # GREEN-ONCE-AC02: B not in implementing: nothing is reused.
+        # GREEN-ONCE-AC02 as amended by E2E-FIXES-AC07: B not in implementing:
+        # nothing is reused, and the green run is refused before it runs.
         root = self.project_with()
         head = self.head(root)
         self.other(root, [clean_run(self.cmd, head)])
         own = clean_run(self.cmd, head, phase="green", move_index=IMPL_INDEX)
         self.verifying(root, [own])
         code, payload = self.green_cmd(root)
-        self.assertEqual(code, 0, payload)
-        self.assert_ran_green(root, 1, payload)
+        self.assertEqual(code, 1, payload)
+        self.assertFalse(self.marker.exists(), payload)
+        self.assertEqual(read_state(root, SPEC)["runs"], [own])
 
 
 class MoveAC03Test(GreenCase):

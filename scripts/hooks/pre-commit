@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Git pre-commit hook: ruff on the staged content of each staged .py file (AGENT-LOOP-AC04).
 
-`make setup` points `core.hooksPath` at scripts/hooks. For each staged `.py`
+`make setup` copies it into the git hooks folder (scripts/install_hook.py);
+run `make setup` again after a change to it. For each staged `.py`
 file the hook pipes `git show :<file>` to `ruff check --stdin-filename <file> -`
 and `ruff format --check --stdin-filename <file> -` from `.venv`, with the
 settings `make lint` uses, and stops the commit with ruff's message when either

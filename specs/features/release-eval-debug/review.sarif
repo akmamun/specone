@@ -12,6 +12,9 @@
               "id": "security/table-label-newline-not-escaped"
             },
             {
+              "id": "security/table-label-unicode-line-separator"
+            },
+            {
               "id": "spec-compliance/duplicated-cells-helper-in-tests"
             },
             {
@@ -26,7 +29,8 @@
       "results": [
         {
           "ruleId": "security/table-label-newline-not-escaped",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "failed_cell escapes only the pipe; a newline in a label would end the Markdown row early and could break or inject rows into the release Evals table."
           },
@@ -55,11 +59,16 @@
             "verified": false,
             "cwe": "CWE-116",
             "fix": "Also replace CR/LF in each label before joining, or reject labels that contain control characters.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T19:11:11Z",
             "seen_commit": "a0e4d4723210cd6eb85dc0deccbe27cb5cbc3f32",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T09:01:57Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "f86612373245c663cab73487d57fae3390199f29",
+              "at": "2026-12-25T09:01:57Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "d09fe03fb144a10bf25f00f1ffef49d8f91062c75d90d4963b90dff57d74b7a0"
@@ -209,18 +218,66 @@
               "file_sha256": "f6cfd5cee4c74484361c3b07f8c130b8229e041426347d7b557169197ac677ee"
             }
           }
+        },
+        {
+          "ruleId": "security/table-label-unicode-line-separator",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_cell_text folds only \\r\\n, \\r and \\n, but the script reads CHANGELOG.md back with str.splitlines() (lines 442 and 512), which also splits on \\v, \\f, \\x1c-\\x1e, \\x85, \\u2028 and \\u2029, so a label holding one of these would split its row when the next run or release-check reads the table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/release_eval.py"
+                },
+                "region": {
+                  "startLine": 270
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "table-label-unicode-line-separator",
+            "file": "scripts/release_eval.py",
+            "line": 270,
+            "ac": "RELEASE-EVAL-DEBUG-AC02",
+            "summary": "_cell_text folds only \\r\\n, \\r and \\n, but the script reads CHANGELOG.md back with str.splitlines() (lines 442 and 512), which also splits on \\v, \\f, \\x1c-\\x1e, \\x85, \\u2028 and \\u2029, so a label holding one of these would split its row when the next run or release-check reads the table.",
+            "evidence": "scripts/release_eval.py:270 one_line = label.replace(...); :442 and :512 lines = text.splitlines(). Inference from Python's documented splitlines boundaries. Real labels are `<n>:<kind>`, an exception type name, or `runner_error`.",
+            "verified": false,
+            "cwe": "CWE-116",
+            "fix": "Fold every boundary splitlines() knows, e.g. ' '.join(label.splitlines()).",
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:01:57Z",
+            "seen_commit": "f86612373245c663cab73487d57fae3390199f29",
+            "fixed_at": "2026-12-25T09:05:33Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+              "at": "2026-12-25T09:05:33Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "8acd5f1cb2127f4268624fd3c532f787131340721ce830e325041f6fa98dee53"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "RELEASE-EVAL-DEBUG",
         "last_review": {
-          "commit": "a0e4d4723210cd6eb85dc0deccbe27cb5cbc3f32",
-          "spec_sha256": "490d56d0ae6600700afe2b74939d599b2d8e20a5dbd7436ccae4792e1200066b",
-          "ac_sha256": "25d559c6e0cc313ea7016efb5a7258d610e1d383c113fb8c6abdfb7eff9ee1fb",
-          "at": "2026-12-24T20:13:17Z",
+          "commit": "ab7ef9c8c9b711f5c4846d800585efa1bbca9da8",
+          "spec_sha256": "ea10132972a319cee5d141ebb891f4074bc1c01d58ea2b17e8f14bc4f4c4a241",
+          "ac_sha256": "c326bf978a992bafd46066b12622175da2acdce0cba7d13de52ceac0824ba54d",
+          "at": "2026-12-25T11:44:16Z",
           "lenses": {
-            "security": "a0e4d4723210cd6eb85dc0deccbe27cb5cbc3f32",
-            "spec-compliance": "a0e4d4723210cd6eb85dc0deccbe27cb5cbc3f32"
+            "security": "ab7ef9c8c9b711f5c4846d800585efa1bbca9da8",
+            "spec-compliance": "ab7ef9c8c9b711f5c4846d800585efa1bbca9da8"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

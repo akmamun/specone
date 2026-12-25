@@ -22,8 +22,8 @@ REPO = Path(__file__).resolve().parents[3]
 CI = REPO / ".github" / "workflows" / "ci.yml"
 CLI_INIT = REPO / "plugin" / "cli" / "src" / "specone" / "__init__.py"
 EXAMPLES = REPO / "review" / "examples"
-# CLI-HARDENING-AC09 (amended by CI-SPEED-AC01): only a pull request skips the steps.
-# Still the condition of every mass step after checkout.
+# The condition of every mass step after checkout: only a pull request skips
+# them (CI-SPEED-AC01). The os-tests steps use OS_STEP_IF (CLI-HARDENING-AC09).
 STEP_IF = "github.event_name != 'pull_request'"
 # CI-QUEUE-LINUX-AC02, amended by CI-WINDOWS-PR-AC01: every os-tests step after
 # checkout skips only the macOS entry on a pull request and in the merge queue
@@ -132,7 +132,7 @@ class CiWorkflowTest(TestCase):
             "check reads the event",
         )
 
-    def test_CLI_HARDENING_AC09_os_tests_steps_skip_only_on_pull_request(self) -> None:
+    def test_CLI_HARDENING_AC09_os_tests_steps_share_the_runner_condition(self) -> None:
         # CLI-HARDENING-AC09 and CI-HYGIENE-AC02 (amended by CI-QUEUE-LINUX-AC02):
         # every step after checkout has the shared OS_STEP_IF; the job has no
         # needs and no job-level if, so its check names always report.

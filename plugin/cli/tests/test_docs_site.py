@@ -310,9 +310,14 @@ class DocsWorkflowTest(unittest.TestCase):
         self.assertRegex(" ".join(step[0]), r"id: deployment\b")
 
     def test_DOCS_SITE_AC04_concurrency_never_cancels(self) -> None:
-        # DOCS-SITE-AC04: a deploy is never cut off halfway.
-        conc = [ln.strip() for ln in block(self.text, "concurrency")]
+        # DOCS-SITE-AC04: a deploy is never cut off halfway. The group is on
+        # the deploy job (review F2): a pull-request build shares no group with
+        # a deploy, so it never replaces a waiting deploy from main.
+        self.assertEqual(block(self.text, "concurrency"), [], "concurrency is workflow-wide")
+        deploy = "\n".join(job_block(self.text, "deploy"))
+        conc = [ln.strip() for ln in block(deploy, "concurrency", 4)]
         self.assertEqual(sorted(conc), ["cancel-in-progress: false", "group: pages"])
+        self.assertEqual(block("\n".join(job_block(self.text, "build")), "concurrency", 4), [])
 
     def test_DOCS_SITE_AC04_actions_pinned_like_ci(self) -> None:
         # DOCS-SITE-AC04: 40-char SHAs with # vX.Y.Z; checkout/setup-python as in ci.yml.

@@ -1,0 +1,15 @@
+mermaid-11.17.2.min.js: mermaid 11.17.2 (MIT, see mermaid-LICENSE.txt), vendored
+for the docs site so it draws mermaid diagrams with no third-party request
+(ARCH-DOCS-AC06). Not part of the dist; updated by hand.
+
+Source: https://registry.npmjs.org/mermaid/-/mermaid-11.17.2.tgz
+        (the official npm tarball; files package/dist/mermaid.min.js and
+        package/LICENSE, copied unchanged)
+Tarball integrity (registry dist.integrity, checked):
+  sha512-V6K3C8EBdEsPFZXSKMJe6ppQOENxuHARr9GvHX4hh47lAbhMRD9qf4oEK7LoaRQxULMa80/qt5gHO73aCleBBg==
+SHA-256 of mermaid-11.17.2.min.js (pinned in plugin/cli/tests/test_arch_docs.py):
+  581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8
+
+To update: download the new version's tarball, check its dist.integrity,
+copy the two files, rename the script, and change the version and SHA-256
+here, in mkdocs.yml and in the test.

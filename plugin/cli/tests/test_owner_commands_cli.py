@@ -418,13 +418,14 @@ class NextOwnerCommandAC03Test(ApproveCase):
         self.assertNotIn("specone approve", payload["reason"])
         self.assertNotIn("bin/specone approve", payload["reason"])
 
-    def test_OWNER_COMMANDS_AC03_copied_skills_have_no_owner_command(self) -> None:
-        # OWNER-COMMANDS-AC03: the owner skills come only with the plugin; with
-        # copied Claude Code skills the step shows the CLI command instead.
+    def test_OWNER_COMMANDS_AC03_copied_skills_owner_command_is_bang_cli(self) -> None:
+        # OWNER-COMMANDS-AC03 (amended by NEXT-SUGGEST-AC04): the owner skills come
+        # only with the plugin; with copied Claude Code skills owner_command is
+        # `! ` followed by the CLI command, which runs from the Claude Code prompt.
         root = self.waiting()
         (root / ".claude" / "skills" / "specone-spec").mkdir(parents=True)
         payload = self.next(root)
-        self.assertIsNone(payload["owner_command"])
+        self.assertEqual(payload["owner_command"], "! specone approve")
         self.assertEqual(payload["cli_command"], "specone approve")
 
     def test_OWNER_COMMANDS_AC03_other_tool_copies_keep_owner_command(self) -> None:
