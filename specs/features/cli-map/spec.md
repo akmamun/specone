@@ -88,7 +88,7 @@ same every time (D0011) and no model has to guess it.
 - The glob matcher is CLI-TRACE's (`compile_glob`); map.py imports it and does not define its own, so `map` and `trace` never disagree on what a glob means.
 - Non-goal: reading `git diff` itself. The caller passes the file list. Only `--fill` (AC05) reads the branch diff.
 - Non-goal: mapping by file content or AC mentions; only front-matter globs count.
-- `--fill` (AC05) adds a path with a character a front matter list cannot hold (`[`, `]`, `,`, quotes, `#`; for example a Next.js `pages/posts/[slug].js` route) as its nearest safe parent folder `dir/`, a folder entry that covers it.
+- `--fill` (AC05) adds a path with a character a front matter list cannot hold (`[`, `]`, `,`, quotes, `#`, a control character or a Unicode line break: U+0085, U+2028, U+2029; for example a Next.js `pages/posts/[slug].js` route) as its nearest safe parent folder `dir/`, a folder entry that covers it.
 
 ## Glossary
 
