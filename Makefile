@@ -136,7 +136,7 @@ release-check:    ## check, mass, tool-check, the two stale checks, the dist siz
 # RELEASE-EVAL: owner only, after the release commit (a live run costs money; no CI
 # job, other target or skill runs it). Builds the dist from HEAD and writes the
 # eval table into the version's CHANGELOG.md section.
-release-eval:     ## Six eval scenarios once on the built dist; table into CHANGELOG.md (owner)
+release-eval:     ## Six eval scenarios on the built dist, 3 at once; a failed one runs once more, its transcripts kept in build/release-eval; table into CHANGELOG.md (owner)
 	$(PY) scripts/release_eval.py --py "$(PY)"
 
 # TOOL-LIVE: owner only, once per release (a live run costs money; no CI job, other
