@@ -4,7 +4,7 @@ title: release-eval keeps failed transcripts, names failed checks and runs scena
 status: active
 owner: akmamun
 app: cli
-code: [scripts/release_eval.py, CONTRIBUTING.md, specs/features/knowledge-fresh/spec.md, specs/features/remove-unused/spec.md]
+code: [scripts/release_eval.py, CONTRIBUTING.md]
 test: make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG
 tests: [plugin/cli/tests/]
 depends_on: [RELEASE-EVAL, QA-MASS]
