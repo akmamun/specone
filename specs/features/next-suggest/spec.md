@@ -362,3 +362,10 @@ count of replies whose suggestion equals that command.
 - 2026-12-25: NEXT-SUGGEST-AC08 amended: Owner-reported bug (2026-12-25, real use): while a build's own background agents are still running, the spec skill ends each reply with `Next: /specone:spec API-AUTH`; the prompt suggestion fills it, the owner runs it, and it does nothing ("Running /specone:spec API-AUTH again before then won't start anything new"), again and again. New AC08: a reply that only waits for the skill's own running agents ends with a plain waiting line and no Next: line, and the mod offers nothing for it. Also names the PLUGIN-BASE-AC06 amend in Constraints (review finding F7).
 - 2026-12-25: NEXT-SUGGEST-AC02, NEXT-SUGGEST-AC05 amended: Owner decision (2026-12-25): fix F2 and F3 in v0.33 inside NEXT-SUGGEST. F2: the mod/prompt fill offers only known command forms (a `/specone:<name>` skill command, `$specone-<name>`, or `! ` followed by a specone CLI command or the security `git add ... && git commit` command), never an arbitrary `! <shell>`. F3: the security skill's commit command must not stage untracked secret files: stage only tracked changes plus the files the fix round created, named explicitly (`git add -u && git add <new files> && git commit -m ...`), never `git add -A`. AC02 and AC05 changed.
 - 2026-12-25: Done (full lane); change note changes/2026-12-25-next-suggest.md.
+- 2026-12-25: Reopened (fix, gap audit): "Prompt suggestion missing" in
+  docs/troubleshooting.md also names the two causes the Constraints give
+  (Claude Code older than 2.1.287, which runs no mods, and
+  `allowManagedModsOnly` or `disableAllHooks`); docs/install.md and the
+  README name the mod's 2.1.287 minimum next to specone's own; the done
+  skill's "Without subagents or hooks" names the agent file as the file to
+  follow with that section. ACs unchanged.
