@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REMOVE-UNUSED",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -262,6 +262,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T07:07:59Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -278,7 +287,7 @@
     "at": "2026-12-25T06:57:08Z"
   },
   "last_review": {
-    "commit": "37cd30cb641ee138d751c4d34f053d8d380e60eb",
-    "at": "2026-12-25T06:57:46Z"
+    "commit": "9b6b8a0e9c7656b8e5cd7338ca3c194d174e9b9e",
+    "at": "2026-12-25T07:07:58Z"
   }
 }
