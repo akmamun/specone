@@ -283,7 +283,8 @@ class RedRunValidityAC03Test(BranchBaseCase):
         self.assertEqual(self.scope_of(root, "--full"), (main, "merge_base:main", every))
         self.assertEqual(self.max_files(root), len(every))
         self.assertEqual(self.tasks(root), {"1", "2"})
-        self.assertEqual(self.filled(root), every)
+        # CLI-MAP-AC06: of those, `map --fill` adds only the files of commits scoped (DEMO).
+        self.assertEqual(self.filled(root), sorted({**SETUP_FILES, **OWN_FILES}))
 
         own = sorted({**OWN_FILES, **TEST_FILES, **LATER_FILES, **AFTER_FILES})
         write_state(

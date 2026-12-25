@@ -6,10 +6,25 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
+          "version": "0.32.0",
           "rules": [
             {
+              "id": "security/fill-newline-in-path-frontmatter"
+            },
+            {
+              "id": "security/fill-unicode-line-separator-in-path"
+            },
+            {
+              "id": "spec-compliance/ac04-amended-clauses-untested"
+            },
+            {
+              "id": "spec-compliance/duplicate-commit-files-helper"
+            },
+            {
               "id": "spec-compliance/duplicate-git-repo-check"
+            },
+            {
+              "id": "spec-compliance/requirements-not-updated-for-build-branch"
             }
           ]
         }
@@ -61,18 +76,258 @@
               "file_sha256": "e819923969dce396e2e1fcba41c0ba27191afc0666eb2c5a55f5dc0fa3db4088"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/duplicate-commit-files-helper",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The new `_commits` helper repeats the existing `findings._commit_files`: both run `git log --no-renames --name-only -z --relative` with a subject format and split each commit into its subject and changed files. Reuse `findings._commit_files`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/map.py"
+                },
+                "region": {
+                  "startLine": 156
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "duplicate-commit-files-helper",
+            "file": "plugin/cli/src/specone/map.py",
+            "line": 156,
+            "ac": null,
+            "summary": "The new `_commits` helper repeats the existing `findings._commit_files`: both run `git log --no-renames --name-only -z --relative` with a subject format and split each commit into its subject and changed files. Reuse `findings._commit_files`.",
+            "evidence": "map.py:156-193 `_commits` runs git log --no-merges -z --name-only --no-renames --relative with a subject format and parses (subject, files); findings.py:2530-2552 `_commit_files(root, *args)` runs the same git log and returns (is_merge, subject, files), passing *args to git log.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T10:59:06Z",
+            "seen_commit": "005c4fc058f72b961dbf93cf9e00f167ea8ac8d8",
+            "fixed_at": "2026-12-25T11:03:53Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8f51fe7044013f59fc3ebf3b77a406adfa337292",
+              "at": "2026-12-25T11:03:53Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "784fd1fc204e7d18733d1bc9111e49577a3821e8f6f964d8e32de14ed869d966"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac04-amended-clauses-untested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "No test that names MAP-FILL-BRANCH-AC04 checks its amended clauses (CLI-MAP-AC07 picks the checked-out branch first; with no spec branch, fill from the checked-out branch), and no test checks the `master` case of 'on main, master or a detached HEAD it exits 1'."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_map_fill_branch.py"
+                },
+                "region": {
+                  "startLine": 341
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac04-amended-clauses-untested",
+            "file": "plugin/cli/tests/test_map_fill_branch.py",
+            "line": 341,
+            "ac": "MAP-FILL-BRANCH-AC04",
+            "summary": "No test that names MAP-FILL-BRANCH-AC04 checks its amended clauses (CLI-MAP-AC07 picks the checked-out branch first; with no spec branch, fill from the checked-out branch), and no test checks the `master` case of 'on main, master or a detached HEAD it exits 1'.",
+            "evidence": "test_map_fill_branch.py:341 test_MAP_FILL_BRANCH_AC04_no_branch_message covers only main; the amended clauses are checked only by tests named for CLI-MAP-AC07 in test_map.py.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T10:59:06Z",
+            "seen_commit": "005c4fc058f72b961dbf93cf9e00f167ea8ac8d8",
+            "fixed_at": "2026-12-25T11:03:53Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8f51fe7044013f59fc3ebf3b77a406adfa337292",
+              "at": "2026-12-25T11:03:53Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "59fdad1128335cccd41ba1183aa217d8ad29a04608c030ce0326d4d8cf75478f"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/requirements-not-updated-for-build-branch",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Requirements and Users sections still say `--fill` always exits 1 when no spec branch holds the base tip, but the code now fills from a checked-out build branch that has a commit scoped to the spec (CLI-MAP-AC07), even when an old spec branch exists."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/map-fill-branch/spec.md"
+                },
+                "region": {
+                  "startLine": 27
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "requirements-not-updated-for-build-branch",
+            "file": "specs/features/map-fill-branch/spec.md",
+            "line": 27,
+            "ac": null,
+            "summary": "The Requirements and Users sections still say `--fill` always exits 1 when no spec branch holds the base tip, but the code now fills from a checked-out build branch that has a commit scoped to the spec (CLI-MAP-AC07), even when an old spec branch exists.",
+            "evidence": "spec.md:22 and spec.md:27; map.py:419-422 returns the checked-out build branch before any spec branch is checked.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T10:59:06Z",
+            "seen_commit": "005c4fc058f72b961dbf93cf9e00f167ea8ac8d8",
+            "fixed_at": "2026-12-25T11:03:53Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8f51fe7044013f59fc3ebf3b77a406adfa337292",
+              "at": "2026-12-25T11:03:53Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "03b45f3214a52932a4c75ab004a51894a85fd221f2c33a3c8ed3d138fcfc3a82"
+            }
+          }
+        },
+        {
+          "ruleId": "security/fill-newline-in-path-frontmatter",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A committed file whose name contains a newline or carriage return passes `_left_out` and `_safe_entry`. `add_entries` then writes it as-is into the `code:`/`tests:` front matter line, so whoever names that file can add extra front matter lines to spec.md."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/map.py"
+                },
+                "region": {
+                  "startLine": 150
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "fill-newline-in-path-frontmatter",
+            "file": "plugin/cli/src/specone/map.py",
+            "line": 150,
+            "ac": null,
+            "summary": "A committed file whose name contains a newline or carriage return passes `_left_out` and `_safe_entry`. `add_entries` then writes it as-is into the `code:`/`tests:` front matter line, so whoever names that file can add extra front matter lines to spec.md.",
+            "evidence": "map.py:150 `_UNSAFE_ENTRY = frozenset(\",[]\\\"'#\")` lacks \\n and \\r; map.py:260 `rel != rel.strip()` catches only leading and trailing whitespace; paths come from git -z output.",
+            "verified": false,
+            "cwe": "CWE-93",
+            "fix": "Treat any path with a control character as unsafe.",
+            "status": "fixed",
+            "first_seen": "2026-12-25T10:59:06Z",
+            "seen_commit": "005c4fc058f72b961dbf93cf9e00f167ea8ac8d8",
+            "fixed_at": "2026-12-25T11:03:54Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "8f51fe7044013f59fc3ebf3b77a406adfa337292",
+              "at": "2026-12-25T11:03:54Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "784fd1fc204e7d18733d1bc9111e49577a3821e8f6f964d8e32de14ed869d966"
+            }
+          }
+        },
+        {
+          "ruleId": "security/fill-unicode-line-separator-in-path",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Committed paths containing U+0085, U+2028 or U+2029 pass `_UNSAFE_ENTRY` and `_left_out` and are written into spec.md front matter. On a later `--fill`, the `str.splitlines`-based writer (map.py:282-284) splits at them and can mistake part of the entry for the closing `---`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/map.py"
+                },
+                "region": {
+                  "startLine": 150
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "fill-unicode-line-separator-in-path",
+            "file": "plugin/cli/src/specone/map.py",
+            "line": 150,
+            "ac": null,
+            "summary": "Committed paths containing U+0085, U+2028 or U+2029 pass `_UNSAFE_ENTRY` and `_left_out` and are written into spec.md front matter. On a later `--fill`, the `str.splitlines`-based writer (map.py:282-284) splits at them and can mistake part of the entry for the closing `---`.",
+            "evidence": "map.py:150 `_UNSAFE_ENTRY` covers only chr(0..31) and 0x7f; map.py:282 `lines = text.splitlines(keepends=True)`; map.py:284 searches the closing `---` in those lines.",
+            "verified": false,
+            "cwe": "CWE-116",
+            "fix": "Add \"\\x85\\u2028\\u2029\" to `_UNSAFE_ENTRY`.",
+            "status": "fixed",
+            "first_seen": "2026-12-25T11:03:54Z",
+            "seen_commit": "8f51fe7044013f59fc3ebf3b77a406adfa337292",
+            "fixed_at": "2026-12-25T11:05:30Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "8a8f733f663b24a361474aac2f47d209df492e99",
+              "at": "2026-12-25T11:05:30Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "9d7dc7c172a2d928f4a3e78161e07a5e02cb4d8dc62212fe8ac56df8b3583982"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "MAP-FILL-BRANCH",
         "last_review": {
-          "commit": "b4dac305d8f9e318300d8222d9f0852f10e8749a",
-          "spec_sha256": "85987a72c1c3b37b12ac939f8f810a11d4f9ca7dcd5b1b31edc532a4a09486e3",
-          "ac_sha256": "eff0a6d09ffa7bcbda09359fe0452578ef3ad4a27f25897282df8cac85facd2d",
-          "at": "2026-12-24T03:59:24Z",
+          "commit": "8a8f733f663b24a361474aac2f47d209df492e99",
+          "spec_sha256": "507c1571dfc46ec70ffa5164c250b054d7f33a1174414e0716b1c0808e04dd65",
+          "ac_sha256": "6c35a70c971a186ef586831c1f32a71ae99b22c0f06cdd0e87f0708a8e6ba307",
+          "at": "2026-12-25T11:05:30Z",
           "lenses": {
-            "spec-compliance": "b4dac305d8f9e318300d8222d9f0852f10e8749a",
-            "security": "b4dac305d8f9e318300d8222d9f0852f10e8749a"
+            "spec-compliance": "8a8f733f663b24a361474aac2f47d209df492e99",
+            "security": "8a8f733f663b24a361474aac2f47d209df492e99"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

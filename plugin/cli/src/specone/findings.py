@@ -24,7 +24,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any, cast
 
 from specone import __version__, secrets
-from specone.branch import branch_start, spec_branches
+from specone.branch import branch_start, commit_files, scope_re, spec_branches
 from specone.command import (
     Result,
     SpeconeError,
@@ -2368,7 +2368,7 @@ def task_range(project: Project, spec: Spec, task: str) -> tuple[str, str]:
         SpeconeError: When no commit of the task is found.
     """
     out = secrets.git(project.root, "log", "-n", "2000", "--format=%H%x00%P%x00%B%x1e", "HEAD")
-    subject_re = re.compile(rf"^[a-z]+\({re.escape(str(spec.id))}\)!?: ", re.IGNORECASE)
+    subject_re = scope_re(str(spec.id))
     trailer = f"Task: {task}"
     found: list[tuple[str, str]] = []
     for record in os.fsdecode(out or b"").split("\x1e"):
@@ -2525,31 +2525,6 @@ MAX_AC_SCAN_BYTES = 8 * 1024 * 1024
 """A larger changed file is not read for AC IDs (REVIEW-SCOPE-AC02)."""
 
 _SCOPE_RE = re.compile(r"^[a-z]+\(([^)]*)\)!?: ", re.IGNORECASE)
-
-
-def _commit_files(root: Path, *args: str) -> list[tuple[bool, str, list[str]]] | None:
-    """Lists commits with their subjects and changed files (`git log`).
-
-    Args:
-        root: The project root.
-        *args: The range and options after `git log`.
-
-    Returns:
-        (is a merge, subject, root-relative files) per commit, or None when
-        git fails. With `--cc`, a merge lists only its own conflict fixes.
-    """
-    fmt = "--format=%x1e%P%x00%s"
-    out = secrets.git(root, "log", "--no-renames", "--name-only", "-z", "--relative", fmt, *args)
-    if out is None:
-        return None
-    found: list[tuple[bool, str, list[str]]] = []
-    for record in os.fsdecode(out).split("\x1e")[1:]:
-        parents, subject, *files = record.split("\0")
-        if files:  # git puts a newline between the format and the first path
-            files[0] = files[0].removeprefix("\n")
-        names = [p for p in files if p]
-        found.append((len(parents.split()) > 1, subject, names))
-    return found
 
 
 def _scope_names(subject: str) -> set[str]:
@@ -2733,7 +2708,7 @@ def _kept_files(
             return everything
     own = str(spec.id).upper()
     since = secrets.memo(
-        ("commits", str(root), base), lambda: _commit_files(root, "--cc", f"{base}..HEAD")
+        ("commits", str(root), base), lambda: commit_files(root, "--cc", f"{base}..HEAD")
     )
     if since is None:
         return everything
@@ -2752,7 +2727,7 @@ def _kept_files(
 
     if first and (hit := next((p for p in changed if direct(p)), None)) is not None:
         return [hit], len(changed) - 1  # one kept file answers `review_untouched`
-    recent = secrets.memo(("commits", str(root)), lambda: _commit_files(root, "-n", "2000", "HEAD"))
+    recent = secrets.memo(("commits", str(root)), lambda: commit_files(root, "-n", "2000", "HEAD"))
     prefix = secrets.git(root, "rev-parse", "--show-prefix")
     status = _status_paths(project, os.fsdecode(prefix or b"").strip())
     if recent is None or prefix is None or status is None:

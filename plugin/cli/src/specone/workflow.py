@@ -31,7 +31,7 @@ from typing import IO, Any, cast
 
 from specone import secrets
 from specone.approve import ac_hash, ac_hashes, hash_version, test_field_hashes
-from specone.branch import branch_start, spec_branches
+from specone.branch import branch_start, scope_re, spec_branches
 from specone.checkout import Checkout, clean_checkout
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.project import Project, app_for, spec_test, spec_test_in_check
@@ -381,7 +381,7 @@ def _task_trailers(
     one back-dated commit never hides the commits under it.
     """
     out = secrets.git(project.root, "log", "-n", "2000", "--format=%ct%x00%B%x1e", *rev)
-    subject_re = re.compile(rf"^[a-z]+\({re.escape(str(spec.id))}\)!?: ", re.IGNORECASE)
+    subject_re = scope_re(str(spec.id))
     found: set[str] = set()
     for record in os.fsdecode(out or b"").split("\x1e"):
         stamp, _, body = record.strip("\n").partition("\0")

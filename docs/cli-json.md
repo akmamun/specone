@@ -273,8 +273,14 @@ root gives exit 1 with `specone.error/1`.
 **Fill**: `specone map --fill <id>` takes the
 files changed on the spec's branch (`feat/`, `fix/` or the older `specone/<id-lower>`)
 since the spec's recorded `branch_base`, else the merge base with `main`
-(else `master`; `origin/main` instead when the local branch is behind it); when that branch is checked out, uncommitted changes to
-tracked files count too, and deleted files do not. `.specone/**`, the spec's
+(else `master`; `origin/main` instead when the local branch is behind it), but only
+those that the spec's own commits changed: the non-merge commits whose subject has
+the scope `(<id>)`, or, when none has it, the non-merge commits on the branch's
+first-parent line, so files that merges brought in stay out (CLI-MAP-AC06); when that branch is checked out, uncommitted changes to
+tracked files count too, and deleted files do not. A checked-out branch that is
+not a spec branch, `main` or `master` (a build or integration branch) is used
+first when it has a commit scoped `(<id>)` or when the spec has no spec branch
+(CLI-MAP-AC07). `.specone/**`, the spec's
 own folder, secret files and paths with `,`, `[`, `]`, quotes or `#` are
 left out. Each remaining file that no `code` or `tests` entry of the spec
 matches yet goes to `tests` when trace counts it as a test file (the default

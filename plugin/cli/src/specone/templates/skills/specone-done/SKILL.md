@@ -102,7 +102,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    `- <today>: Done (<lane> lane); change note changes/<file>.` These are
    not AC lines, so the approval stays valid.
    Then run `specone map --fill <ID> --json`. It adds each file the spec's
-   branch changed to the front matter `code:` or `tests:` (CLI-MAP-AC05);
+   own commits changed on its branch, or on the checked-out build branch, to
+   the front matter `code:` or `tests:` (CLI-MAP-AC05, AC06, AC07);
    never edit those two lists by hand. Show its `fill.added` list (or "no
    new files"). An approved spec's `tests:` is never changed (the approval
    covers it): show each path in `fill.tests_left_out` and say it can be
