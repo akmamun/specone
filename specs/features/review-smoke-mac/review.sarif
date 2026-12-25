@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/duplicate-norm-helper",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The new test file defines its own `norm` instead of reusing `norm` from test_ci_queue_linux.py:39, which design task 1.2 names; the only difference is that the new one also drops quotes."
           },
@@ -46,11 +47,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:12:30Z",
             "seen_commit": "12882e1c0a67c5819ec2ebba4ab5c3fb2b07bf41",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T09:57:21Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8333e8c34980828e7dce2b098cc0fed11a807501",
+              "at": "2026-12-25T09:57:21Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "87bc52479e2da25d5d912873384c76f65e8e106885c62b43f1d8aae5617eefba"
@@ -61,16 +67,17 @@
       "properties": {
         "spec_id": "REVIEW-SMOKE-MAC",
         "last_review": {
-          "commit": "12882e1c0a67c5819ec2ebba4ab5c3fb2b07bf41",
+          "commit": "8333e8c34980828e7dce2b098cc0fed11a807501",
           "spec_sha256": "20eb36a07e68606873e5998a5d01604bdfb5b4d73522194188a0816303cb3983",
           "ac_sha256": "1d3279910edbf0262c6333f1fc898493438886a475a28d62b497cbed4598fc1d",
-          "at": "2026-12-25T09:12:29Z",
+          "at": "2026-12-25T09:57:27Z",
           "lenses": {
-            "security": "12882e1c0a67c5819ec2ebba4ab5c3fb2b07bf41",
-            "spec-compliance": "12882e1c0a67c5819ec2ebba4ab5c3fb2b07bf41"
+            "security": "8333e8c34980828e7dce2b098cc0fed11a807501",
+            "spec-compliance": "8333e8c34980828e7dce2b098cc0fed11a807501"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [
+            "security",
             "spec-compliance"
           ]
         }

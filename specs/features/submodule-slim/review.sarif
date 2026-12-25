@@ -20,7 +20,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/dup-submodule-docs-helpers",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The new test copies the docs-section reader, `norm` and the docs-line constants that already exist in the DIST-SIZE-AC05 test (plugin/cli/tests/test_dist_size_submodule.py:25-50), so the same thing is done in two places; it should import them."
           },
@@ -49,11 +50,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:12:33Z",
             "seen_commit": "12882e1c0a67c5819ec2ebba4ab5c3fb2b07bf41",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T09:57:20Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8333e8c34980828e7dce2b098cc0fed11a807501",
+              "at": "2026-12-25T09:57:20Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "426d72a27e053d3cff6ff3f2518c6846f0a22efaa350f91c52605c55abcd45f2"
@@ -62,7 +68,8 @@
         },
         {
           "ruleId": "spec-compliance/dist-size-outcome-scenario-not-pointed",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The SUBMODULE-SLIM constraint says DIST-SIZE's outcome row and scenario point to this spec, but the Amended by History line did not say so."
           },
@@ -91,14 +98,26 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:12:33Z",
             "seen_commit": "12882e1c0a67c5819ec2ebba4ab5c3fb2b07bf41",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T09:57:20Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "8333e8c34980828e7dce2b098cc0fed11a807501",
+              "at": "2026-12-25T09:57:20Z",
+              "claim": true
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "cb23c73d07dd239ec730083798e1d983c295b10c9ff0d8780416519a7427da45"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "8333e8c34980828e7dce2b098cc0fed11a807501",
+              "evidence": "specs/features/dist-size/spec.md:240 History line now says the teammate part of the outcome row and the third scenario point to SUBMODULE-SLIM.",
+              "at": "2026-12-25T09:57:20Z"
             }
           }
         }
@@ -106,19 +125,16 @@
       "properties": {
         "spec_id": "SUBMODULE-SLIM",
         "last_review": {
-          "commit": "12882e1c0a67c5819ec2ebba4ab5c3fb2b07bf41",
+          "commit": "8333e8c34980828e7dce2b098cc0fed11a807501",
           "spec_sha256": "40f22d2c740cf77befd9702222fb07667e94ebbd037aae86f14875957b58ac91",
           "ac_sha256": "be021deeeef025b271350697cb029fda51d2ea059ee8d06d0e0b766b11018901",
-          "at": "2026-12-25T09:12:33Z",
+          "at": "2026-12-25T09:57:20Z",
           "lenses": {
-            "security": "12882e1c0a67c5819ec2ebba4ab5c3fb2b07bf41",
-            "spec-compliance": "12882e1c0a67c5819ec2ebba4ab5c3fb2b07bf41"
+            "security": "8333e8c34980828e7dce2b098cc0fed11a807501",
+            "spec-compliance": "8333e8c34980828e7dce2b098cc0fed11a807501"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "base_from": "last_review",
+          "dirty_lenses": []
         }
       }
     }

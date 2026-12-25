@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SUBMODULE-SLIM",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -170,10 +170,20 @@
       "note": "review fixes F1 F2",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-25T09:56:51Z",
+      "by": "specone",
+      "note": "review fix F1 F2, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
-    "commit": "12882e1c0a67c5819ec2ebba4ab5c3fb2b07bf41",
-    "at": "2026-12-25T09:12:33Z"
+    "commit": "8333e8c34980828e7dce2b098cc0fed11a807501",
+    "at": "2026-12-25T09:57:20Z"
   }
 }
