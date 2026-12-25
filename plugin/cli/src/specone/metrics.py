@@ -604,9 +604,11 @@ def _flaky_runs(spec_runs: Sequence[tuple[str, Sequence[dict[str, Any]]]]) -> li
     """Lists the commands that failed and then passed at one commit (AGENT-LOOP-AC03).
 
     Only `green` and `verify` runs count that are not `dirty: true` and not
-    `proven_by` copies; a failed one must not have timed out. A failed run
-    followed, in the same spec, by a passing run of the same command, commit
-    and `cwd` makes that command and commit flaky.
+    `proven_by` copies; a failed one must not have timed out. The counted
+    runs of all summarized specs are ordered by `started_at` (each spec's own
+    order breaks ties and places runs without one); a failed run followed by
+    a passing run of the same command, commit and `cwd`, in any summarized
+    spec, makes that command and commit flaky.
 
     Args:
         spec_runs: Per summarized spec: its ID and its runs, oldest first.
@@ -614,31 +616,34 @@ def _flaky_runs(spec_runs: Sequence[tuple[str, Sequence[dict[str, Any]]]]) -> li
     Returns:
         One `{command, commit, specs, failed, passed}` per flaky command and
         commit, sorted by commit then command; `specs` holds the sorted IDs
-        with such a pair, `failed` and `passed` count the failed and the
-        passing counted runs of that command and commit in every summarized spec.
+        of the specs whose runs form such a pair, `failed` and `passed` count
+        the failed and the passing counted runs of that command and commit in
+        every summarized spec.
     """
+    counted: list[tuple[str, dict[str, Any]]] = [
+        (spec_id, run)
+        for spec_id, runs in spec_runs
+        for run in runs
+        if run.get("phase") in FLAKY_PHASES
+        and run.get("dirty") is not True
+        and "proven_by" not in run
+        and isinstance(run.get("command"), str)
+        and isinstance(run.get("commit"), str)
+    ]
+    counted.sort(key=lambda row: s if isinstance(s := row[1].get("started_at"), str) else "")
     counts: dict[tuple[str, str], list[int]] = {}
     flaky: dict[tuple[str, str], set[str]] = {}
-    for spec_id, runs in spec_runs:
-        failed_at: set[tuple[str, str, object]] = set()
-        for run in runs:
-            if (
-                run.get("phase") not in FLAKY_PHASES
-                or run.get("dirty") is True
-                or "proven_by" in run
-                or not isinstance(run.get("command"), str)
-                or not isinstance(run.get("commit"), str)
-            ):
-                continue
-            key = (run["command"], run["commit"])
-            where = (*key, run.get("cwd"))
-            if run.get("matched") is True:
-                counts.setdefault(key, [0, 0])[1] += 1
-                if where in failed_at:
-                    flaky.setdefault(key, set()).add(spec_id)
-            elif run.get("matched") is False and run.get("timed_out") is False:
-                counts.setdefault(key, [0, 0])[0] += 1
-                failed_at.add(where)
+    failed_at: dict[tuple[str, str, object], set[str]] = {}
+    for spec_id, run in counted:
+        key = (run["command"], run["commit"])
+        where = (*key, run.get("cwd"))
+        if run.get("matched") is True:
+            counts.setdefault(key, [0, 0])[1] += 1
+            if where in failed_at:
+                flaky.setdefault(key, set()).update(failed_at[where], {spec_id})
+        elif run.get("matched") is False and run.get("timed_out") is False:
+            counts.setdefault(key, [0, 0])[0] += 1
+            failed_at.setdefault(where, set()).add(spec_id)
     return [
         {
             "command": command,

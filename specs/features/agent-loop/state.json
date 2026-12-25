@@ -109,6 +109,22 @@
       "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\nOK: 12 modules, 130 tests, 5 workers (load 36.1 on 10 CPUs)\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AGENT-LOOP",
+      "command_sha256": "74318eaf753dfdb388e0dfc5918e21bbec868cd70dba0543227cb6aec0918936",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "42c63c2a602b8c9ac2b507b6392cb938d58a61b3",
+      "dirty": false,
+      "duration_s": 18.43,
+      "started_at": "2026-12-25T05:13:45Z",
+      "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\n==== FAILED cli: tests.test_agent_loop_flaky (exit 1) ====\nF.....\n======================================================================\nFAIL: test_AGENT_LOOP_AC03_pair_across_specs_is_flaky (tests.test_agent_loop_flaky.FlakyRunsAC03Test.test_AGENT_LOOP_AC03_pair_across_specs_is_flaky)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_flaky.py\", line 166, in test_AGENT_LOOP_AC03_pair_across_specs_is_flaky\n    self.check_item(self.summary(root))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_agent_loop_flaky.py\", line 107, in check_item\n    self.assertEqual(len(items), 1, items)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : []\n\n----------------------------------------------------------------------\nRan 6 tests in 0.869s\n\nFAILED (failures=1)\nFAILED: 1 of 12 modules failed (12 modules, 132 tests, 5 workers (load 46.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 9,
+      "collection_error": false
     }
   ],
   "history": [

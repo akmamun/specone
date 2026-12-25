@@ -637,7 +637,7 @@
     },
     "flaky_runs": {
       "type": "array",
-      "description": "Per command and commit where a failed `green` or `verify` run (not timed out) is followed in the same spec by a passing `green` or `verify` run with the same `cwd`, both not `dirty: true`, over the summarized specs; `proven_by` copies are left out. Sorted by commit, then command (AGENT-LOOP-AC03)",
+      "description": "Per command and commit where a failed `green` or `verify` run (not timed out) is followed (by `started_at`, in any summarized spec) by a passing `green` or `verify` run with the same `cwd`, both not `dirty: true`, over the summarized specs; `proven_by` copies are left out. Sorted by commit, then command (AGENT-LOOP-AC03)",
       "items": {
         "type": "object",
         "properties": {
