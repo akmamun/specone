@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-SMOKE-MAC",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -101,6 +101,15 @@
       "at": "2026-12-25T09:05:39Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T09:09:27Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
