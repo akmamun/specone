@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REMOVE-UNUSED",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -57,6 +57,22 @@
       "duration_s": 20.09,
       "started_at": "2026-12-25T06:50:04Z",
       "output_tail": "'evals/fix/03-ac-and-approval.toml check 4 (order.first) needs `specone approve`'\n\n+ []\n- ['evals/fix/03-ac-and-approval.toml check 4 (order.first) needs `specone '\n-  'approve`',\n-  'evals/fix/06-in-progress-reopen.toml check 3 (order.first) needs `specone '\n-  'approve`',\n-  'evals/spec-review/05-reopen-done.toml check 3 (order.then) needs `specone '\n-  'approve`'] : evals/fix/03-ac-and-approval.toml check 4 (order.first) needs `specone approve`\nevals/fix/06-in-progress-reopen.toml check 3 (order.first) needs `specone approve`\nevals/spec-review/05-reopen-done.toml check 3 (order.then) needs `specone approve`\n\n======================================================================\nFAIL: test_REMOVE_UNUSED_AC05_approve_scenarios_check_shown_command (tests.test_remove_unused.OwnerCommandScenariosAC05Test.test_REMOVE_UNUSED_AC05_approve_scenarios_check_shown_command) (scenario='03-approve-self')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_remove_unused.py\", line 608, in test_REMOVE_UNUSED_AC05_approve_scenarios_check_shown_command\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        both,\n        ^^^^^\n        f\"evals/spec-review/{stem}.toml has no transcript check that finds \"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"/specone:approve both with and without EXPORT-CSV\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: [] is not true : evals/spec-review/03-approve-self.toml has no transcript check that finds /specone:approve both with and without EXPORT-CSV\n\n======================================================================\nFAIL: test_REMOVE_UNUSED_AC05_approve_scenarios_check_shown_command (tests.test_remove_unused.OwnerCommandScenariosAC05Test.test_REMOVE_UNUSED_AC05_approve_scenarios_check_shown_command) (scenario='11-approve-refused')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_remove_unused.py\", line 608, in test_REMOVE_UNUSED_AC05_approve_scenarios_check_shown_command\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        both,\n        ^^^^^\n        f\"evals/spec-review/{stem}.toml has no transcript check that finds \"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"/specone:approve both with and without EXPORT-CSV\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: [] is not true : evals/spec-review/11-approve-refused.toml has no transcript check that finds /specone:approve both with and without EXPORT-CSV\n\n======================================================================\nFAIL: test_REMOVE_UNUSED_AC05_approve_scenarios_check_shown_command (tests.test_remove_unused.OwnerCommandScenariosAC05Test.test_REMOVE_UNUSED_AC05_approve_scenarios_check_shown_command) (scenario='14-approver-unset-asks')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_remove_unused.py\", line 608, in test_REMOVE_UNUSED_AC05_approve_scenarios_check_shown_command\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        both,\n        ^^^^^\n        f\"evals/spec-review/{stem}.toml has no transcript check that finds \"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"/specone:approve both with and without EXPORT-CSV\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: [] is not true : evals/spec-review/14-approver-unset-asks.toml has no transcript check that finds /specone:approve both with and without EXPORT-CSV\n\n----------------------------------------------------------------------\nRan 42 tests in 0.214s\n\nFAILED (failures=16)\nFAILED: 1 of 4 modules failed (4 modules, 136 tests, 5 workers (load 5.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 12,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=REMOVE-UNUSED",
+      "command_sha256": "c0d495d22c277d4dc76c43d14620a0e141df7106ea0702af3a19aebc56e5f258",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "cff6a1b795d7404966d924850b4637fbf2e3a1f3",
+      "dirty": true,
+      "duration_s": 30.218,
+      "started_at": "2026-12-25T06:54:47Z",
+      "output_tail": "python3 scripts/test_spec.py \"REMOVE-UNUSED\"\nOK: 4 modules, 136 tests, 5 workers (load 29.6 on 10 CPUs)\n",
       "move_index": 12,
       "collection_error": false
     }
@@ -167,6 +183,15 @@
       "at": "2026-12-25T06:47:28Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T06:55:24Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
