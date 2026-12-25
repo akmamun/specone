@@ -137,13 +137,21 @@ class TestrunTimeoutTest(unittest.TestCase):
 
     def test_CLI_WORKFLOW_AC10_run_clock_counts_sleep(self) -> None:
         # macOS CLOCK_MONOTONIC and Linux CLOCK_BOOTTIME keep counting during
-        # sleep; time.monotonic stops there, but counts it on Windows.
+        # sleep, as Windows' time.monotonic does; elsewhere time.monotonic stops.
         expected = {"darwin": "CLOCK_MONOTONIC", "linux": "CLOCK_BOOTTIME"}.get(sys.platform)
-        before = time.clock_gettime(getattr(time, expected)) if expected else time.monotonic()
-        reading = workflow._run_clock()
-        after = time.clock_gettime(getattr(time, expected)) if expected else time.monotonic()
-        self.assertLessEqual(before, reading)
-        self.assertLessEqual(reading, after)
+        if expected is None:
+            with mock.patch("time.monotonic", return_value=123.0):
+                self.assertEqual(workflow._run_clock(), 123.0)
+            return
+        wanted = getattr(time, expected)
+        with (
+            mock.patch("time.monotonic", return_value=-1.0),
+            mock.patch(
+                "time.clock_gettime",
+                side_effect=lambda cid: 123.0 if cid == wanted else -1.0,
+            ),
+        ):
+            self.assertEqual(workflow._run_clock(), 123.0)
 
 
 if __name__ == "__main__":
