@@ -301,6 +301,8 @@ class GroundTruthAC02(unittest.TestCase):
         self.assertNotRegex(login.lower(), r"httponly\s*=\s*true|secure\s*=\s*true")
         self.assertNotRegex(login.lower(), r"regenerat|rotate|new_session|cycle")
         chat = self.planted_text("llm-prompt-injection")
+        self.assertRegex(chat, r"def \w+\([^)]*\bmessage: str")
+        self.assertRegex(chat, r"\"content\": f\"[^\"]*\{message\}")
         self.assertRegex(chat, r"tools?\s*=")
         self.assertRegex(chat, r"(?i)UPDATE |DELETE |\.delete\(|\.save\(")
         self.assertNotRegex(chat, r"\beval\(|\bexec\(|subprocess|os\.system")

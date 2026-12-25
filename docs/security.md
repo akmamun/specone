@@ -176,7 +176,8 @@ covers them yet:
 - SSRF, XXE and CSRF;
 - access checks, mass assignment, open CORS and JWT misuse;
 - input validation, redirects, XSS and file uploads;
-- CI workflows, Dockerfiles, Compose files and IaC;
+- risky CI workflow steps, and secrets written in Dockerfiles, Compose
+  files and IaC;
 - secrets in code, weak password hashing, home-made crypto and TLS checks;
 - error details shown to users, missing rate limits and personal data in
   logs;
@@ -195,11 +196,11 @@ eyes and not as proof.
 
 Bench set 1 measured 11 classes and one dependency case on 2026-12-24 (see
 [What the security check finds](#what-the-security-check-finds)). They
-are SQL injection, command injection, code injection with `eval`, path traversal,
-XSS, a broken access check, a hardcoded credential, SSRF, weak password
-hashing, a weak random token, unsafe deserialization and one
-known-vulnerable dependency. Bench set 2 (16 classes) is not measured yet,
-until the owner runs `make security-bench SET=more`.
+are SQL injection, command injection, code injection with `eval`, path
+traversal, XSS, a broken access check, a hardcoded credential, SSRF, weak
+password hashing, a weak random token, unsafe deserialization and one
+known-vulnerable dependency. Bench set 2 (16 classes) is not measured yet;
+the owner runs it with `make security-bench SET=more`.
 
 ### Not covered
 
@@ -210,8 +211,8 @@ specone does not check these. Use another tool for them:
 - dynamic testing of a running app (DAST);
 - SBOM and license checks;
 - dependencies in Maven, Cargo, RubyGems, Composer and NuGet manifests;
-- the review Action has no security lens; it reviews only spec
-  compliance.
+- a security lens in the review Action: it checks a pull request only
+  against the specs' ACs.
 
 ## Severity levels
 
