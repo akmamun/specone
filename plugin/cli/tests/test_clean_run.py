@@ -624,6 +624,46 @@ class KilledRunCleanupAC04Test(unittest.TestCase):
         self.assertEqual(list(self.temp.iterdir()), [])
 
 
+    def sweep_once(self, act: Any) -> None:
+        """Makes the run's first lock attempt meet a sweep: `act(real, path)`."""
+        from specone import checkout
+
+        real = checkout._take_lock
+        calls: list[Path] = []
+
+        def take(path: Path) -> Any:
+            calls.append(path)
+            return act(real, path) if len(calls) == 1 else real(path)
+
+        self.enterContext(mock.patch.object(checkout, "_take_lock", take))
+
+    def test_CLEAN_RUN_AC04_own_lock_tried_again_when_a_sweep_holds_it(self) -> None:
+        # CLEAN-RUN-AC04: another run's sweep may hold the new lock file for a
+        # moment; the run tries again once and still makes its checkout.
+        def busy(_real: Any, _path: Path) -> Any:
+            raise OSError("the lock file is busy")
+
+        self.sweep_once(busy)
+        seen = self.clean_run()
+        self.assertIsNotNone(seen.root, seen.reason)
+        self.assertEqual(len(self.own_held), 1, self.own_locks)
+
+    def test_CLEAN_RUN_AC04_own_lock_taken_again_when_a_sweep_deleted_it(self) -> None:
+        # CLEAN-RUN-AC04: a lock on a file a sweep deleted protects nothing; the
+        # run takes the lock again, on a file that exists.
+        def deleted(real: Any, path: Path) -> Any:
+            lock = real(path)
+            path.unlink()
+            return lock
+
+        self.sweep_once(deleted)
+        seen = self.clean_run()
+        self.assertIsNotNone(seen.root, seen.reason)
+        assert seen.path is not None
+        own = self.lock_file(seen.path.name)
+        self.assertEqual(self.own_held, [own], self.own_locks)
+
+
 class KilledRunQuietAC04Test(CleanRunCase):
     """CLEAN-RUN-AC04: the cleanup adds nothing to the text or the run record."""
 
