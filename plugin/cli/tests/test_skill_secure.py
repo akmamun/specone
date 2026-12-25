@@ -1167,7 +1167,8 @@ class AcceptedSecureTextTest(unittest.TestCase):
                 self.assertRegex(finish, r"(?i)`<new files>`[^.]{0,80}files the fix round created")
                 self.assertRegex(finish, r"(?i)each named")
                 self.assertRegex(
-                    finish, r"(?i)no new file[^.]{0,80}`git add <new files> &&\s*`[^.]{0,40}left out"
+                    finish,
+                    r"(?i)no new file[^.]{0,80}`git add <new files> &&\s*`[^.]{0,40}left out",
                 )
 
     def test_NEXT_SUGGEST_AC02_never_git_add_all(self) -> None:

@@ -143,17 +143,18 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 ## When a check fails
 
-Read **When a check fails** in [failures.md](failures.md) and follow it. It ends
+Follow **When a check fails** in [failures.md](failures.md). It ends
 with this step run again from step 1.
 
 ## Blocked and handoff
 
-Read **Blocked and handoff** in [failures.md](failures.md) and follow it.
+Follow **Blocked and handoff** in [failures.md](failures.md).
 
 ## Without subagents or hooks
 
-Follow **Without subagents or hooks** in [failures.md](failures.md)
-(`${CLAUDE_PLUGIN_ROOT}/agents/reviewer-spec-compliance.md`).
+Follow this section in [failures.md](failures.md)
+(`${CLAUDE_PLUGIN_ROOT}/agents/reviewer-spec-compliance.md`, or
+`references/reviewer-spec-compliance.md`).
 
 ## Finish
 

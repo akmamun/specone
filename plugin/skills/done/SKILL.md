@@ -124,7 +124,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    file paths (`knowledge[].path` of step 0's context). It
    returns `items` (`file`, `text`, `source`, `updated`, `scope`) or a
    `reason` why nothing is new. Then, without asking:
-   Read [knowledge.md](knowledge.md) and follow it (app items, common
+   Follow [knowledge.md](knowledge.md) (app items, common
    items, checks, record).
 4. **Stack.** Run `specone stack detect --app <app> --json` (no `--write`).
    Show each entry of the app's `changed` list as one line
@@ -168,12 +168,13 @@ Commit only in steps 7 and 8. A blocked spec is never moved by this step.
 
 ## Blocked and handoff
 
-Read **Blocked and handoff** in [knowledge.md](knowledge.md) and follow it.
+Follow **Blocked and handoff** in [knowledge.md](knowledge.md).
 
 ## Without subagents or hooks
 
-Follow **Without subagents or hooks** in [knowledge.md](knowledge.md)
-(`${CLAUDE_PLUGIN_ROOT}/agents/knowledge-curator.md`).
+Follow this section in [knowledge.md](knowledge.md)
+(`${CLAUDE_PLUGIN_ROOT}/agents/knowledge-curator.md`, or
+`references/knowledge-curator.md`).
 
 ## Finish
 

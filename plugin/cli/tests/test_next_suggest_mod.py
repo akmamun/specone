@@ -78,7 +78,10 @@ class NextSuggestModTest(unittest.TestCase):
             "$specone-spec ABC",
             "! specone approve ABC",
             "! .specone/bin/specone approve ABC",
-            '! git add -u && git add tests/test_x.py && git commit -m "fix: security fixes 20261225"',
+            (
+                "! git add -u && git add tests/test_x.py"
+                ' && git commit -m "fix: security fixes 20261225"'
+            ),
             '! git add -u && git commit -m "fix: security fixes 20261225"',
         ):
             with self.subTest(command=command):
@@ -101,7 +104,17 @@ class NextSuggestModTest(unittest.TestCase):
         # paths, never an option or a bare dot that stages everything.
         source = self.known_form()
         tail = ' && git commit -m "fix: security fixes 20261225"'
-        for paths in ("-A", ".", "-f secret.txt", "--force x", "..", "./", "./.", "tests/..", "src/../"):
+        for paths in (
+            "-A",
+            ".",
+            "-f secret.txt",
+            "--force x",
+            "..",
+            "./",
+            "./.",
+            "tests/..",
+            "src/../",
+        ):
             command = f"! git add -u && git add {paths}{tail}"
             with self.subTest(command=command):
                 self.assertIsNone(re.fullmatch(source, command))
