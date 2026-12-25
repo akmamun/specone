@@ -74,6 +74,22 @@
       "output_tail": "est_knowledge_fresh_text.py\", line 176, in test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder\n    self.assertTrue(near(text, \"`..`\", \"absolute\"), \"no limit on `..` or absolute paths\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : no limit on `..` or absolute paths\n\n======================================================================\nFAIL: test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder (tests.test_knowledge_fresh_text.FileInsideFolderAC02Test.test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder) (copy='plugin/cli/src/specone/templates/skills/specone-done/references/knowledge-curator.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_knowledge_fresh_text.py\", line 176, in test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder\n    self.assertTrue(near(text, \"`..`\", \"absolute\"), \"no limit on `..` or absolute paths\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : no limit on `..` or absolute paths\n\n======================================================================\nFAIL: test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder (tests.test_knowledge_fresh_text.FileInsideFolderAC02Test.test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder) (copy='plugin/cli/src/specone/templates/skills/specone-init/references/knowledge-curator.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_knowledge_fresh_text.py\", line 176, in test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder\n    self.assertTrue(near(text, \"`..`\", \"absolute\"), \"no limit on `..` or absolute paths\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : no limit on `..` or absolute paths\n\n======================================================================\nFAIL: test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder (tests.test_knowledge_fresh_text.FileInsideFolderAC02Test.test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder) (copy='plugin/skills/done/knowledge.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_knowledge_fresh_text.py\", line 184, in test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder\n    self.assertTrue(near(flat(rel), \"`..`\", \"skip\"), \"an outside `file` is not skipped\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : an outside `file` is not skipped\n\n======================================================================\nFAIL: test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder (tests.test_knowledge_fresh_text.FileInsideFolderAC02Test.test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder) (copy='plugin/cli/src/specone/templates/skills/specone-done/knowledge.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_knowledge_fresh_text.py\", line 184, in test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder\n    self.assertTrue(near(flat(rel), \"`..`\", \"skip\"), \"an outside `file` is not skipped\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : an outside `file` is not skipped\n\n----------------------------------------------------------------------\nRan 5 tests in 0.016s\n\nFAILED (failures=7)\nFAILED: 1 of 4 modules failed (4 modules, 34 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
       "move_index": 11,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=KNOWLEDGE-FRESH",
+      "command_sha256": "5e415862ade9e76e881bfadc545c20dafda11ef738d66d26142e18f3a9cdb24b",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f6e3107d856bba8cf3e7a4f480eee3f0b1bdc6bb",
+      "dirty": false,
+      "duration_s": 1.745,
+      "started_at": "2026-12-25T13:38:32Z",
+      "output_tail": "python3 scripts/test_spec.py \"KNOWLEDGE-FRESH\"\nOK: 4 modules, 34 tests, 3 workers\n",
+      "move_index": 11,
+      "collection_error": false
     }
   ],
   "history": [
@@ -175,6 +191,24 @@
       "note": "review fixes F7",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T13:38:40Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T13:39:53Z",
+      "by": "specone",
+      "note": "review fixes F8",
+      "rework": true,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -185,7 +219,7 @@
   },
   "previous_hash_version": 2,
   "last_review": {
-    "commit": "b01585fcad09c55ba129595ec133c2c48db9c84f",
-    "at": "2026-12-25T13:37:39Z"
+    "commit": "f6e3107d856bba8cf3e7a4f480eee3f0b1bdc6bb",
+    "at": "2026-12-25T13:39:45Z"
   }
 }

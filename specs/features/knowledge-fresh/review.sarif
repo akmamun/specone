@@ -12,6 +12,9 @@
               "id": "security/replace-drop-file-path-unbounded"
             },
             {
+              "id": "spec-compliance/replace-drop-file-limit-not-in-spec"
+            },
+            {
               "id": "task/app-patterns-folder-redundant-check"
             },
             {
@@ -329,7 +332,8 @@
         },
         {
           "ruleId": "security/replace-drop-file-path-unbounded",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The done step edits whatever file a curator `replace` or `drop` item names, and nothing says that path must stay inside the app's knowledge folder, so curator output that was steered by text in the repo could make it edit files elsewhere in the project."
           },
@@ -358,14 +362,61 @@
             "verified": false,
             "cwe": "CWE-22",
             "fix": "In the done skill (and its portable copies), apply a replace or drop item only when its `file` is a relative `.md` path with no `..` that resolves inside `.specone/knowledge/apps/<app>/`, and skip any other. State the same limit in the curator text.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T13:37:39Z",
             "seen_commit": "b01585fcad09c55ba129595ec133c2c48db9c84f",
+            "fixed_at": "2026-12-25T13:39:46Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "f6e3107d856bba8cf3e7a4f480eee3f0b1bdc6bb",
+              "at": "2026-12-25T13:39:46Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "86abcf94d9b860f9a174db0e53a91809480a4f038c32c866e8a5629fe16bd327"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/replace-drop-file-limit-not-in-spec",
+          "level": "warning",
+          "message": {
+            "text": "The done skill now skips a `replace`/`drop` item whose `file` is absolute, contains `..` or is not a `.md` file, and the curator is told the same limit, but AC02 does not describe this skip rule; the `.md`-only limit in particular is behavior the spec does not have."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/done/knowledge.md"
+                },
+                "region": {
+                  "startLine": 23
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "replace-drop-file-limit-not-in-spec",
+            "file": "plugin/skills/done/knowledge.md",
+            "line": 23,
+            "ac": "KNOWLEDGE-FRESH-AC02",
+            "summary": "The done skill now skips a `replace`/`drop` item whose `file` is absolute, contains `..` or is not a `.md` file, and the curator is told the same limit, but AC02 does not describe this skip rule; the `.md`-only limit in particular is behavior the spec does not have.",
+            "evidence": "plugin/skills/done/knowledge.md:23-24 (and its template copy): \"Skip an item whose `file` is absolute, has `..` or is not a `.md` file inside the app's knowledge folder.\" plugin/agents/knowledge-curator.md:46-47: \"a `.md` file inside that folder, never absolute and never with `..`\". AC02 And says only: \"apply `replace` and `drop` items by matching `old` exactly in the named file, and skip one whose `old` is not found\"; AC02 Then: \"`\\\"file\\\"` is the entry's file relative to the app's knowledge folder\". The skip rule (added for review F7) needs a line in the spec, for example in Constraints or as an AC02 amendment through a proposal, since approved ACs are frozen.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T13:39:45Z",
+            "seen_commit": "f6e3107d856bba8cf3e7a4f480eee3f0b1bdc6bb",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "86abcf94d9b860f9a174db0e53a91809480a4f038c32c866e8a5629fe16bd327"
+              "file_sha256": "4166f0c4e31ee46a6ee6a7b3a0e6afcc7b0cb9aa8d20b05eb613c87bb485ab23"
             }
           }
         }
@@ -373,15 +424,15 @@
       "properties": {
         "spec_id": "KNOWLEDGE-FRESH",
         "last_review": {
-          "commit": "b01585fcad09c55ba129595ec133c2c48db9c84f",
-          "spec_sha256": "4ba52438388941e0f93eb318313806b59905c865f17e1b2f56a7d068789c6db8",
+          "commit": "f6e3107d856bba8cf3e7a4f480eee3f0b1bdc6bb",
+          "spec_sha256": "18f9c4b2f4e5f92c4f366e2ca975106b70d1174f6dbe294ff177e6b3f22350ef",
           "ac_sha256": "81e9b017de6b56a5fef49e5273cb689bfb04218f8519164ae6ba46625ca72c23",
-          "at": "2026-12-25T13:37:39Z",
+          "at": "2026-12-25T13:39:45Z",
           "lenses": {
-            "spec-compliance": "b01585fcad09c55ba129595ec133c2c48db9c84f",
-            "security": "b01585fcad09c55ba129595ec133c2c48db9c84f"
+            "spec-compliance": "f6e3107d856bba8cf3e7a4f480eee3f0b1bdc6bb",
+            "security": "f6e3107d856bba8cf3e7a4f480eee3f0b1bdc6bb"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
             "1.2": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",

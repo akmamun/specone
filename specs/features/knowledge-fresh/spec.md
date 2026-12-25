@@ -211,6 +211,11 @@ at verify; the counts shown were taken on 2026-12-25 with the AC01 rule
   or minus 3 lines, holds one of the entry's backticked terms. It still
   does not check that the fact is true. Recorded in CLI-KNOWLEDGE History
   when this spec is approved.
+- The done step skips a `replace` or `drop` item whose `file` is absolute,
+  has `..` or is not a `.md` file inside the app's knowledge folder, and
+  the curator is told the same limit (review F7, CWE-22: curator output
+  steered by repo text never edits a file elsewhere). AC02 stays as
+  approved.
 - CLI-KNOWLEDGE-AC01 to AC05 stay as approved: a missing path or line is
   still the error `knowledge_source_missing`; the new codes are warnings.
 - The build fixes this repository's knowledge in every app: each moved
@@ -286,3 +291,6 @@ at verify; the counts shown were taken on 2026-12-25 with the AC01 rule
   restate an approved spec AC (AC03 Then, Constraints); counts read "at
   v0.33 build time", the Before column filled at verify (AC03 Given,
   Expected outcome).
+- 2026-12-25: End review F7 (security, minor) applied: a Constraints line
+  limits a `replace` or `drop` item's `file` to a `.md` file inside the
+  app's knowledge folder.
