@@ -1708,35 +1708,35 @@ def _app_lines(apps: Sequence[AppStack], plan: InitPlan) -> list[str]:
     return lines
 
 
-def _commit_command(plan: InitPlan, root: Path) -> str:
+def _commit_command(plan: InitPlan, root: Path) -> str | None:
     """The `git add ...` command for the files init wrote (FLOW-TRIM-AC02).
 
-    It names only paths that exist.
+    It names only paths that exist. None outside a git work tree, or when
+    `git status --porcelain` lists none of the named paths (E2E-FIXES-AC02).
     """
     # Only the specone skills: the tool folders may hold the user's own skills.
     folders = sorted(
         {f"{i.path.rsplit('/', 1)[0]}/specone-*" for i in plan.tools if i.method != "conflict"}
     )
     add = [".specone"]
+    excludes: list[str] = []
     if plan.launcher.mode == "absolute":
         # launcher_absolute says to keep the launcher out of git (it works only here).
-        add.append(f"':(exclude){LAUNCHER_PATH}'")
-        add.append(f"':(exclude){WINDOWS_LAUNCHER_PATH}'")
+        excludes = [f":(exclude){LAUNCHER_PATH}", f":(exclude){WINDOWS_LAUNCHER_PATH}"]
     add += [AGENTS_PATH]
-    # INIT-NUDGE-AC01: name the rule file when init created or updated it.
-    add += [
-        f.path
-        for f in plan.files
-        if f.path in (CLAUDE_MD_PATH, DOT_CLAUDE_MD_PATH) and f.action != "skip"
-    ]
+    written = {f.path for f in plan.files if f.action != "skip"}
+    # INIT-NUDGE-AC01, E2E-FIXES-AC02: name the rule and settings files init wrote.
+    add += [p for p in (CLAUDE_MD_PATH, DOT_CLAUDE_MD_PATH, CLAUDE_SETTINGS_PATH) if p in written]
     add += folders
     # SCHEDULED-AUDIT-AC01, FLOW-SHIP-AC03: only a workflow init wrote; a kept one is skipped.
-    written = {f.path for f in plan.files if f.action != "skip"}
     add += [p for p in (AUDIT_WORKFLOW_PATH, CHECK_WORKFLOW_PATH) if p in written]
     add += [GITATTRIBUTES_PATH] if GITATTRIBUTES_PATH in written else []  # STATE-MERGE-AC04
     if (root / ".gitmodules").is_file():
         add.append(".gitmodules")
-    return f"git add {' '.join(add)}"
+    if not git(root, "status", "--porcelain", "--", *add, *excludes):
+        return None
+    shown = [add[0], *(f"'{e}'" for e in excludes), *add[1:]]
+    return f"git add {' '.join(shown)}"
 
 
 def _next_lines(apps: Sequence[AppStack], plan: InitPlan, root: Path) -> list[str]:
@@ -1775,8 +1775,10 @@ def _next_lines(apps: Sequence[AppStack], plan: InitPlan, root: Path) -> list[st
         f"{cli} stack detect --write --confirmed",
         "fill the TODO notes in .specone/knowledge/ "
         f"({hint.format(skill='specone-init', plugin='init')})",
-        f"commit: {_commit_command(plan, root)}",
     ]
+    commit = _commit_command(plan, root)
+    if commit is not None:
+        steps.append(f"commit: {commit}")
     if any(w.get("code") == "speckit_found" for w in plan.warnings):
         steps.insert(
             0,
@@ -2142,12 +2144,9 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         },
         "tools": [item.to_dict() for item in plan.tools],
         "knowledge_templates": knowledge_templates(root, detection.apps, plan),
-        # FLOW-TRIM-AC02: the printed `git add` command; null on a dry run or outside git.
-        "commit": (
-            None
-            if dry_run or git(root, "rev-parse", "--is-inside-work-tree") is None
-            else _commit_command(plan, root)
-        ),
+        # FLOW-TRIM-AC02, E2E-FIXES-AC02: the printed `git add` command; null on a dry run,
+        # outside git or with nothing to commit.
+        "commit": None if dry_run else _commit_command(plan, root),
     }
     report = _report(
         plan,

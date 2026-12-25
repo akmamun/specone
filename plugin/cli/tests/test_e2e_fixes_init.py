@@ -128,8 +128,10 @@ class CommitStepTests(InitTestBase):
             again = self.text(root, "--tools", "claude")
             self.assertEqual(self.commit_lines(again), [], "\n".join(again))
             self.assertIsNone(self.payload(root, "--tools", "claude")["commit"])
-            # A named path changed again: the step comes back.
-            (root / "AGENTS.md").unlink()
+            # A named path differs after init: the step comes back. Init keeps
+            # the user's AGENTS.md text and adds its section, so the file differs
+            # from the commit.
+            (root / "AGENTS.md").write_text("# Team notes\n", encoding="utf-8")
             back = self.text(root, "--tools", "claude")
             self.assertEqual(len(self.commit_lines(back)), 1, "\n".join(back))
 
@@ -175,9 +177,7 @@ class ShortRerunTests(InitTestBase):
         # E2E-FIXES-AC03 Then: the merge-driver line is printed only when the
         # driver was set or kept with a warning; not when unchanged or skipped.
         def driver_lines(lines: list[str]) -> list[str]:
-            return [
-                ln for ln in lines if DRIVER_KEY in ln and not ln.startswith("warning:")
-            ]
+            return [ln for ln in lines if DRIVER_KEY in ln and not ln.startswith("warning:")]
 
         with project(in_git=True) as root:
             self.assertEqual(len(driver_lines(self.text(root))), 1)

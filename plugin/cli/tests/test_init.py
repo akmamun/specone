@@ -464,7 +464,9 @@ class AppDetectionTests(InitTestCase):
             code, out, _ = run_cli(["--root", str(root), "init", "--dry-run"])
             self.assertEqual(code, 0)
             self.assertIn("warning: speckit_found:", out)
-            # The adopt step comes first in the next list (UC3 entry).
+            # The adopt step comes first in the next list (UC3 entry). Inside
+            # git, the commit step (E2E-FIXES-AC02) ends the list.
+            git(root, "init", "-q")
             code, out, _ = run_cli(["--root", str(root), "init"])
             self.assertEqual(code, 0)
             steps = out[out.index("next:") :].splitlines()

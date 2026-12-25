@@ -72,7 +72,7 @@ None.
 
 ### 2 Init
 - [x] 2.1 Write failing tests for E2E-FIXES-AC02 and E2E-FIXES-AC03; update old init-text tests (covers: E2E-FIXES-AC02, E2E-FIXES-AC03)
-- [ ] 2.2 settings.json in git add; porcelain gate for text and JSON `commit` (covers: E2E-FIXES-AC02; reuse: `_commit_command` (plugin/cli/src/specone/init.py:1711))
+- [x] 2.2 settings.json in git add; porcelain gate for text and JSON `commit` (covers: E2E-FIXES-AC02; reuse: `_commit_command` (plugin/cli/src/specone/init.py:1711))
 - [ ] 2.3 Kept counts, driver line, guidance only on placing run (covers: E2E-FIXES-AC03; reuse: `_report` (plugin/cli/src/specone/init.py:1809), `report_lines` (plugin/cli/src/specone/tools.py:1484))
 
 ### 3 next

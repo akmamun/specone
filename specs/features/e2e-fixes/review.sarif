@@ -20,7 +20,8 @@
       "results": [
         {
           "ruleId": "task/git-alias-heredoc-bypass",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "git counts as a text reader, but `git -c alias.x='!sh' x <<'EOF'` gives the body to a shell, so a `cat .env` line in it is dropped and the call is allowed; today the guard refuses it."
           },
@@ -49,11 +50,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T06:48:51Z",
             "seen_commit": "796be7f33fb27cc2e22b86a5860110d66e2ace6a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T07:14:29Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.2",
+              "commit": "2b0f7241e2a060d79425279e5c19a4853874cfe6",
+              "at": "2026-12-25T07:14:29Z"
+            },
             "waiver": null,
             "task": "1.2",
             "baseline": {
@@ -65,7 +71,7 @@
           "ruleId": "task/write-then-run-heredoc-bypass",
           "level": "error",
           "message": {
-            "text": "A body cat or tee writes to a script that a later command in the same call runs (`cat > x.sh <<'EOF'\\ncat .env\\nEOF\\nsh x.sh`) is dropped as prose and the call is allowed; today the guard refuses it."
+            "text": "A heredoc body written to a file can still run later in the same call through builtins or wrappers the RUNNERS denylist misses (read -r c < x; $c, nohup ./x.sh, PATH=.:$PATH x, make x, a !alias written into .git/config then git x)."
           },
           "locations": [
             {
@@ -74,7 +80,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 385
+                  "startLine": 384
                 }
               }
             }
@@ -85,22 +91,22 @@
             "severity": "major",
             "slug": "write-then-run-heredoc-bypass",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 385,
+            "line": 384,
             "ac": "E2E-FIXES-AC01",
-            "summary": "A body cat or tee writes to a script that a later command in the same call runs (`cat > x.sh <<'EOF'\\ncat .env\\nEOF\\nsh x.sh`) is dropped as prose and the call is allowed; today the guard refuses it.",
-            "evidence": "guard.py:385 checks only the simple command holding the <<; the later `sh x.sh` names no secret.",
+            "summary": "A heredoc body written to a file can still run later in the same call through builtins or wrappers the RUNNERS denylist misses (read -r c < x; $c, nohup ./x.sh, PATH=.:$PATH x, make x, a !alias written into .git/config then git x).",
+            "evidence": "_runs_code (guard.py:384-389) only matches RUNNERS basenames or a first word with '/'. Suggested: allowlist, prose only when every simple command in the call is a text reader and no redirect/tee target is under .git/.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T06:48:51Z",
-            "seen_commit": "796be7f33fb27cc2e22b86a5860110d66e2ace6a",
+            "seen_commit": "2b0f7241e2a060d79425279e5c19a4853874cfe6",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "task": "1.2",
             "baseline": {
-              "file_sha256": "75f26d4c6925a0ab19632c9811797bb5639049b9937559d49e06613f3b7d7864"
+              "file_sha256": "af26fc8dc8655b0d211e017e06b6ebe7619c0320dd131b51c62f56ee63765885"
             }
           }
         }
@@ -109,13 +115,17 @@
         "spec_id": "E2E-FIXES",
         "last_review": {
           "task_reviews": {
-            "1.2": "796be7f33fb27cc2e22b86a5860110d66e2ace6a"
+            "1.2": "2b0f7241e2a060d79425279e5c19a4853874cfe6"
           },
           "task_rounds": {
             "1.2": [
               {
                 "commit": "796be7f33fb27cc2e22b86a5860110d66e2ace6a",
                 "at": "2026-12-25T06:48:51Z"
+              },
+              {
+                "commit": "2b0f7241e2a060d79425279e5c19a4853874cfe6",
+                "at": "2026-12-25T07:14:29Z"
               }
             ]
           }
