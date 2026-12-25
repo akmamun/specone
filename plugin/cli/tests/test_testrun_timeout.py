@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import os
 import signal
+import sys
 import tempfile
 import time
 import unittest
@@ -133,6 +134,16 @@ class TestrunTimeoutTest(unittest.TestCase):
         self.assertEqual(code, 1, payload)
         self.assertTrue(payload["run"]["timed_out"])
         self.assertGreaterEqual(payload["run"]["duration_s"], 1000)
+
+    def test_CLI_WORKFLOW_AC10_run_clock_counts_sleep(self) -> None:
+        # macOS CLOCK_MONOTONIC and Linux CLOCK_BOOTTIME keep counting during
+        # sleep; time.monotonic stops there, but counts it on Windows.
+        expected = {"darwin": "CLOCK_MONOTONIC", "linux": "CLOCK_BOOTTIME"}.get(sys.platform)
+        before = time.clock_gettime(getattr(time, expected)) if expected else time.monotonic()
+        reading = workflow._run_clock()
+        after = time.clock_gettime(getattr(time, expected)) if expected else time.monotonic()
+        self.assertLessEqual(before, reading)
+        self.assertLessEqual(reading, after)
 
 
 if __name__ == "__main__":

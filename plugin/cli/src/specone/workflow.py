@@ -149,6 +149,7 @@ OUTPUT_BUFFER_BYTES = 64 * 1024  # enough bytes for the 4,000-character tail
 OUTPUT_GRACE_S = 5  # wait for the output pipe after the command ends
 WAIT_STEP_S = 0.5  # how often the run's timeout is checked (CLI-WORKFLOW-AC10)
 KILL_SWEEPS = 3  # rounds of finding and killing a timed-out run's processes (AC10)
+KILL_BUDGET_S = 4  # all sweeps share it; with OUTPUT_GRACE_S the grace stays under 10 s
 PHASES = ("red", "green", "verify")
 QUICK_STATES = ("draft", "spec_review", "approved", "planned")
 LANE_SWITCH_NOTE = "lane switch"  # the history note of `specone lane <ID> full`
@@ -2019,8 +2020,12 @@ def _kill_group(proc: subprocess.Popen[bytes], mark: str) -> None:
     else:
         with contextlib.suppress(OSError):  # a stopped group starts nothing new
             os.killpg(proc.pid, signal.SIGSTOP)
+        deadline = _run_clock() + KILL_BUDGET_S
         for _sweep in range(KILL_SWEEPS):
-            stray = _run_processes(proc.pid, mark)
+            left = deadline - _run_clock()
+            if left <= 0:
+                break
+            stray = _run_processes(proc.pid, mark, left)
             for pid in stray:
                 with contextlib.suppress(OSError):
                     os.kill(pid, signal.SIGKILL)
@@ -2030,7 +2035,7 @@ def _kill_group(proc: subprocess.Popen[bytes], mark: str) -> None:
             os.killpg(proc.pid, signal.SIGKILL)
 
 
-def _run_processes(root: int, mark: str) -> set[int]:
+def _run_processes(root: int, mark: str, limit: float) -> set[int]:
     """Finds the live processes of a run (CLI-WORKFLOW-AC10).
 
     A process counts when it is below `root` in one `ps` snapshot, or when
@@ -2041,6 +2046,7 @@ def _run_processes(root: int, mark: str) -> set[int]:
     Args:
         root: The ID of the process `_execute` started.
         mark: The run's `NAME=1` environment entry.
+        limit: Seconds `ps` may take.
 
     Returns:
         The process IDs, without specone's own; empty when `ps` cannot run.
@@ -2056,7 +2062,7 @@ def _run_processes(root: int, mark: str) -> set[int]:
             capture_output=True,
             text=True,
             errors="replace",
-            timeout=10,
+            timeout=limit,
             check=False,
         ).stdout
     except (OSError, subprocess.SubprocessError):
