@@ -192,7 +192,8 @@ class Eval:
 
     The first runner call answers `results`; a second call (the re-run of
     EVAL-FLAKY-AC01) answers `rerun`, by default the failed rows failing again
-    with the same labels. `rerun_*` options make the second call fail.
+    with the same labels. `rerun_*` options make the second call fail;
+    `first_out` makes the first call answer that text instead of the report.
     """
 
     def __init__(self, test: unittest.TestCase) -> None:
@@ -219,6 +220,7 @@ class Eval:
         rerun_stop: bool = False,
         rerun_cannot_start: bool = False,
         rerun_out: str | None = None,
+        first_out: str | None = None,
     ) -> tuple[int, str, str]:
         results = results if results is not None else [outcome(True) for _ in SCENARIOS]
         second = rerun if rerun is not None else failed_rows(results)
@@ -244,6 +246,8 @@ class Eval:
                 return code, json.dumps({"scenarios": second, "rejected": []})
             if stop:
                 raise KeyboardInterrupt
+            if first_out is not None:
+                return (runner if runner is not None else 0), first_out
             report = {"scenarios": results, "rejected": []}
             code = (
                 runner if runner is not None else (0 if all(r["accepted"] for r in results) else 1)
@@ -693,6 +697,21 @@ class RerunFlakyAC01(unittest.TestCase):
         self.assertEqual(code, 0, err)
         self.assertEqual(len(run.runner_calls()), 2, "a failed scenario must run once more")
         self.assertIn("release-eval: the runner took 2 min 5 s", out + err)
+
+    def test_EVAL_FLAKY_AC01_wall_time_printed_before_a_bad_report_stops_the_run(self) -> None:
+        # RELEASE-EVAL-DEBUG-AC01: after the runner exits 0 or 1, the wall time is printed,
+        # even when its output is not the expected report.
+        for runner in (0, 1):
+            with self.subTest(runner=runner):
+                run = Eval(self)
+                run.module.CLOCK = clock(10.0, 75.0)
+                project = Project(self, changelog())
+                before = project.changelog.read_bytes()
+                code, out, err = run.main(project, runner=runner, first_out="not json")
+                self.assertEqual(len(run.runner_calls()), 1)
+                self.assertIn("release-eval: the runner took 1 min 5 s", out + err)
+                self.assertEqual(code, 2, out + err)
+                self.assertEqual(project.changelog.read_bytes(), before)
 
     def test_EVAL_FLAKY_AC01_transcript_message_names_both_folders_for_a_flaky_row(
         self,

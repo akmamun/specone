@@ -63,13 +63,20 @@
         "spec_id": "EVAL-FLAKY",
         "last_review": {
           "task_reviews": {
-            "2.1": "c0f6029c20e53570a2c2377b7870c8aa921cf846"
+            "2.1": "c0f6029c20e53570a2c2377b7870c8aa921cf846",
+            "2.2": "bddb82f09f13e3df43280d94d64f61a2b03987b0"
           },
           "task_rounds": {
             "2.1": [
               {
                 "commit": "c0f6029c20e53570a2c2377b7870c8aa921cf846",
                 "at": "2026-12-25T00:37:18Z"
+              }
+            ],
+            "2.2": [
+              {
+                "commit": "bddb82f09f13e3df43280d94d64f61a2b03987b0",
+                "at": "2026-12-25T00:41:12Z"
               }
             ]
           }
