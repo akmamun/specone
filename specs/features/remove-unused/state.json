@@ -1,32 +1,11 @@
 {
   "schema_version": 1,
   "id": "REMOVE-UNUSED",
-  "state": "blocked",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-24T19:51:35Z",
-    "hash": "ee704f458bc0e8236e36e1f9d65188bcc47ec59ced0a07f547d42c6d2aa6d110",
-    "ac_hashes": {
-      "REMOVE-UNUSED-AC01": "938442816677eb70e44b62a96753fe4aeaa8eeb78cde5aa6a9492e9d57008615",
-      "REMOVE-UNUSED-AC02": "c98a2a7b3bd0f3223d7d23c9e380c74680ae9c221bac4425cb936c09806dab3a",
-      "REMOVE-UNUSED-AC03": "c24b65b006c63f51e0f8bdcac2fceadbc370c88217a204a9670136b3f6c845c6",
-      "REMOVE-UNUSED-AC04": "45a11e91c8eac54fcd4f75bebd6ad45cfb96f4c1da73401e3903dcbb120a6707",
-      "REMOVE-UNUSED-AC05": "b30dd194fb1abdf14f360dd049ccbfca149fcf24a1377b0792838be7c8acc5dd"
-    },
-    "hash_version": 2,
-    "test_hash": "70ea867b23a1ceeb49741fc43fc280e5f3ddcb856656e371fa94079da2a18f9a",
-    "test_field_hashes": {
-      "test": "3db9ff375f91d40e3c07f39a1977fa963546ffd3119a5fec8b1e90c8872be256",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
-  "blocked_from": "implementing",
-  "question": "Owner decisions: (1) AC05 names `/specone:approve EXPORT-CSV` for 03/11/14, but with one spec in spec_review the CLI's owner_command is the bare `/specone:approve` (APPROVE-NO-ID-AC01), so a correct agent fails the check (task findings F2-F4). Amend AC05 to accept the command with or without the ID (recommended), or seed a second waiting spec in those scenarios? (2) Task 6.2 needs the one local headless run of 05-reopen-done (paid claude -p, one scenario) from the spec's Constraints before 05, fix/03 and fix/06 are rewritten; may the build run it, or should the owner run it?",
+  "approval": null,
+  "blocked_from": null,
+  "question": null,
   "runs": [
     {
       "phase": "red",
@@ -99,6 +78,23 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "blocked",
+      "to": "spec_review",
+      "at": "2026-12-25T06:24:43Z",
+      "by": "specone",
+      "note": "answer (owner, 2026-12-25): amend AC05 so the check accepts `/specone:approve` with or without `EXPORT-CSV` (e.g. `/specone:approve(\\s+EXPORT-CSV)?\\b`); the owner runs the paid headless probe of 05-reopen-done and sends the result; apply the same idea to 05, fix/03 and fix/06 only if the probe shows it is needed.",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "previous_ac_hashes": {
+    "REMOVE-UNUSED-AC01": "938442816677eb70e44b62a96753fe4aeaa8eeb78cde5aa6a9492e9d57008615",
+    "REMOVE-UNUSED-AC02": "c98a2a7b3bd0f3223d7d23c9e380c74680ae9c221bac4425cb936c09806dab3a",
+    "REMOVE-UNUSED-AC03": "c24b65b006c63f51e0f8bdcac2fceadbc370c88217a204a9670136b3f6c845c6",
+    "REMOVE-UNUSED-AC04": "45a11e91c8eac54fcd4f75bebd6ad45cfb96f4c1da73401e3903dcbb120a6707",
+    "REMOVE-UNUSED-AC05": "b30dd194fb1abdf14f360dd049ccbfca149fcf24a1377b0792838be7c8acc5dd"
+  },
+  "previous_hash_version": 2
 }
