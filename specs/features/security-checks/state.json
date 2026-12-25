@@ -190,6 +190,22 @@
       "output_tail": "python3 scripts/test_spec.py \"SECURITY-CHECKS\"\nOK: 5 modules, 228 tests, 3 workers\n",
       "move_index": 14,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-CHECKS",
+      "command_sha256": "1b8a38b1376cc931adbb90d1de9b2a835147c3d0467bf136728c1c9a1e54826e",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "862ec756566390d4c26170fe30e8268404598078",
+      "dirty": true,
+      "duration_s": 17.955,
+      "started_at": "2026-12-25T17:59:10Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-CHECKS\"\n==== FAILED cli: tests.test_more_lockfiles (exit 1) ====\n......F........F......\n======================================================================\nFAIL: test_MORE_LOCKFILES_AC02_bun_lockb_never_opened (tests.test_more_lockfiles.BunLockAC02.test_MORE_LOCKFILES_AC02_bun_lockb_never_opened)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_more_lockfiles.py\", line 355, in test_MORE_LOCKFILES_AC02_bun_lockb_never_opened\n    self.assertEqual([p for p in opened if p.endswith(\"bun.lockb\")], [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['/private/var/folders/_1/rqznkflj7qn90j3n[35 chars]ckb'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp8fpzj10q/bun.lockb'\n\n- ['/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp8fpzj10q/bun.lockb']\n+ []\n\n======================================================================\nFAIL: test_MORE_LOCKFILES_AC03_tool_lock_wins_and_named_variants_unread (tests.test_more_lockfiles.PylockAC03.test_MORE_LOCKFILES_AC03_tool_lock_wins_and_named_variants_unread)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_more_lockfiles.py\", line 540, in test_MORE_LOCKFILES_AC03_tool_lock_wins_and_named_variants_unread\n    self.assertEqual([p for p in opened if re.search(r\"pylock(\\.dev)?\\.toml$\", p)], [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['/private/var/folders/_1/rqznkflj7qn90j3n[133 chars]oml'] != []\n\nFirst list contains 2 additional elements.\nFirst extra element 0:\n'/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpiki6u0z9/api/pylock.dev.toml'\n\n+ []\n- ['/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpiki6u0z9/api/pylock.dev.toml',\n-  '/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpiki6u0z9/api/pylock.toml']\n\n----------------------------------------------------------------------\nRan 22 tests in 3.115s\n\nFAILED (failures=2)\nFAILED: 1 of 5 modules failed (5 modules, 228 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 14,
+      "collection_error": false
     }
   ],
   "history": [
