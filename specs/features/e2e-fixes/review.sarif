@@ -15,6 +15,9 @@
               "id": "security/heredoc-pathspec-flag-abbreviation"
             },
             {
+              "id": "security/heredoc-pathspec-flag-quoted"
+            },
+            {
               "id": "spec-compliance/ac01-reader-limits-not-in-spec"
             },
             {
@@ -683,7 +686,7 @@
           "ruleId": "spec-compliance/ac01-reader-limits-not-in-spec",
           "level": "warning",
           "message": {
-            "text": "The guard limits which git and gh subcommands count as text readers (TEXT_SUBCOMMANDS, PATH_FLAGS) and which redirect targets are allowed (PLAIN_TARGET), but AC01 does not describe these limits."
+            "text": "The guard limits git/gh text readers to listed subcommands, refuses -c/--config, ! and stdin-path flags (incl. prefixes); AC01 does not describe these limits."
           },
           "locations": [
             {
@@ -705,19 +708,19 @@
             "file": "plugin/cli/src/specone/guard.py",
             "line": 349,
             "ac": "E2E-FIXES-AC01",
-            "summary": "The guard limits which git and gh subcommands count as text readers (TEXT_SUBCOMMANDS, PATH_FLAGS) and which redirect targets are allowed (PLAIN_TARGET), but AC01 does not describe these limits.",
-            "evidence": "guard.py:349, :363, :366; AC01 Given (spec.md:109-112).",
+            "summary": "The guard limits git/gh text readers to listed subcommands, refuses -c/--config, ! and stdin-path flags (incl. prefixes); AC01 does not describe these limits.",
+            "evidence": "guard.py:349-352, :366, :401; AC01 Given and And clauses.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T08:40:47Z",
-            "seen_commit": "a3015285509946daa22843391583e70d131a8f04",
+            "seen_commit": "379627c9cc56606d09e65c4a85b27fcfa9327185",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "7c188fb4919d6576cef680bf1027cd970775db7873d7424f3a11203b6e178f2d"
+              "file_sha256": "828240e11db29748d4c76c642ce4e60567767396e873443635b95d1f87877a1a"
             }
           }
         },
@@ -725,7 +728,7 @@
           "ruleId": "spec-compliance/terminal-line-skips-human-step",
           "level": "warning",
           "message": {
-            "text": "The `in a terminal:` line is left out for a human step, an exception AC04 does not describe."
+            "text": "The `in a terminal:` line is held back for human steps, which AC04 does not say."
           },
           "locations": [
             {
@@ -747,14 +750,14 @@
             "file": "plugin/cli/src/specone/context.py",
             "line": 1849,
             "ac": "E2E-FIXES-AC04",
-            "summary": "The `in a terminal:` line is left out for a human step, an exception AC04 does not describe.",
-            "evidence": "context.py:1849 `... and not human_step(data) and sys.stdout.isatty()`; AC04 spec.md:160-163.",
+            "summary": "The `in a terminal:` line is held back for human steps, which AC04 does not say.",
+            "evidence": "context.py:1849 `... and not human_step(data) and sys.stdout.isatty()`.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T08:40:47Z",
-            "seen_commit": "a3015285509946daa22843391583e70d131a8f04",
+            "seen_commit": "379627c9cc56606d09e65c4a85b27fcfa9327185",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -765,7 +768,8 @@
         },
         {
           "ruleId": "security/heredoc-pathspec-flag-abbreviation",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The PATH_FLAGS check matches only the full flag name, but git accepts unique long-option prefixes, so `git commit --pathspec-from=- <<EOF` listing a bare secret file name is still stripped as prose and the call commits the file."
           },
@@ -794,14 +798,61 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Treat a `--` word as a path flag when a PATH_FLAGS entry starts with its name part (length > 2); add tests for abbreviated forms.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T08:53:14Z",
             "seen_commit": "a3015285509946daa22843391583e70d131a8f04",
+            "fixed_at": "2026-12-25T09:00:06Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "379627c9cc56606d09e65c4a85b27fcfa9327185",
+              "at": "2026-12-25T09:00:06Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "7c188fb4919d6576cef680bf1027cd970775db7873d7424f3a11203b6e178f2d"
+            }
+          }
+        },
+        {
+          "ruleId": "security/heredoc-pathspec-flag-quoted",
+          "level": "error",
+          "message": {
+            "text": "A quoted or partly quoted path flag (`\"--pathspec-from-file=-\"`, `--path\"spec\"-from-file=-`) is not seen by _path_flag because _text_reader splits on white space and keeps shell quotes, so a git commit heredoc body git reads as paths is stripped as prose."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 401
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "security",
+            "severity": "major",
+            "slug": "heredoc-pathspec-flag-quoted",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 401,
+            "ac": "E2E-FIXES-AC01",
+            "summary": "A quoted or partly quoted path flag (`\"--pathspec-from-file=-\"`, `--path\"spec\"-from-file=-`) is not seen by _path_flag because _text_reader splits on white space and keeps shell quotes, so a git commit heredoc body git reads as paths is stripped as prose.",
+            "evidence": "guard.py:393 `.split()` keeps quotes; guard.py:378-379 requires the word to start with `--`. Checked: _text_heredocs strips the body for both quoted forms.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Unquote words (shlex) before the checks, and treat a piece that cannot be split as not a text reader.",
+            "status": "open",
+            "first_seen": "2026-12-25T09:00:06Z",
+            "seen_commit": "379627c9cc56606d09e65c4a85b27fcfa9327185",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "7c188fb4919d6576cef680bf1027cd970775db7873d7424f3a11203b6e178f2d"
+              "file_sha256": "828240e11db29748d4c76c642ce4e60567767396e873443635b95d1f87877a1a"
             }
           }
         }
@@ -809,13 +860,13 @@
       "properties": {
         "spec_id": "E2E-FIXES",
         "last_review": {
-          "commit": "a3015285509946daa22843391583e70d131a8f04",
+          "commit": "379627c9cc56606d09e65c4a85b27fcfa9327185",
           "spec_sha256": "5ffdda5e80caa4c3cececd89ab3910da9a8c6c1197e79e5274a2b3b02681ec3e",
           "ac_sha256": "438948a2d6a96230789b6b98f75d32c98d2da3db97a16448a155c9d089df483c",
-          "at": "2026-12-25T08:53:14Z",
+          "at": "2026-12-25T09:00:06Z",
           "lenses": {
-            "security": "a3015285509946daa22843391583e70d131a8f04",
-            "spec-compliance": "a3015285509946daa22843391583e70d131a8f04"
+            "security": "379627c9cc56606d09e65c4a85b27fcfa9327185",
+            "spec-compliance": "379627c9cc56606d09e65c4a85b27fcfa9327185"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

@@ -126,6 +126,22 @@
       "output_tail": "python3 scripts/test_spec.py \"E2E-FIXES\"\nOK: 21 modules, 753 tests, 4 workers\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=E2E-FIXES",
+      "command_sha256": "8665ab3b36418e3cfa1286ca23e457927727bc4bb3df18ebd52b3235e6329d36",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9f5c7917fdf9104d91492086735548ebd9463d50",
+      "dirty": false,
+      "duration_s": 80.115,
+      "started_at": "2026-12-25T09:00:46Z",
+      "output_tail": "python3 scripts/test_spec.py \"E2E-FIXES\"\n==== FAILED cli: tests.test_e2e_fixes_guard (exit 1) ====\n.......FFFF....\n======================================================================\nFAIL: test_E2E_FIXES_AC01_heredoc_quoted_path_flag_stays_refused (tests.test_e2e_fixes_guard.StillRefusedTest.test_E2E_FIXES_AC01_heredoc_quoted_path_flag_stays_refused) (command='git commit \"--pathspec-from-file=-\" -m x <<\\'EOF\\'\\n.env\\nEOF')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_guard.py\", line 57, in refused\n    self.assertNotEqual(self.reason(command), \"\", f\"allowed secret read: {command!r}\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' == '' : allowed secret read: 'git commit \"--pathspec-from-file=-\" -m x <<\\'EOF\\'\\n.env\\nEOF'\n\n======================================================================\nFAIL: test_E2E_FIXES_AC01_heredoc_quoted_path_flag_stays_refused (tests.test_e2e_fixes_guard.StillRefusedTest.test_E2E_FIXES_AC01_heredoc_quoted_path_flag_stays_refused) (command='git commit --path\"spec\"-from-file=- -m x <<\\'EOF\\'\\n.env\\nEOF')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_guard.py\", line 57, in refused\n    self.assertNotEqual(self.reason(command), \"\", f\"allowed secret read: {command!r}\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' == '' : allowed secret read: 'git commit --path\"spec\"-from-file=- -m x <<\\'EOF\\'\\n.env\\nEOF'\n\n======================================================================\nFAIL: test_E2E_FIXES_AC01_heredoc_quoted_path_flag_stays_refused (tests.test_e2e_fixes_guard.StillRefusedTest.test_E2E_FIXES_AC01_heredoc_quoted_path_flag_stays_refused) (command=\"git commit '--pathspec-from=-' -m x <<'EOF'\\n.env\\nEOF\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_guard.py\", line 57, in refused\n    self.assertNotEqual(self.reason(command), \"\", f\"allowed secret read: {command!r}\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' == '' : allowed secret read: \"git commit '--pathspec-from=-' -m x <<'EOF'\\n.env\\nEOF\"\n\n======================================================================\nFAIL: test_E2E_FIXES_AC01_heredoc_quoted_path_flag_stays_refused (tests.test_e2e_fixes_guard.StillRefusedTest.test_E2E_FIXES_AC01_heredoc_quoted_path_flag_stays_refused) (command=\"git commit --pathspec\\\\-from-file=- -m x <<'EOF'\\n.env\\nEOF\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_guard.py\", line 57, in refused\n    self.assertNotEqual(self.reason(command), \"\", f\"allowed secret read: {command!r}\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' == '' : allowed secret read: \"git commit --pathspec\\\\-from-file=- -m x <<'EOF'\\n.env\\nEOF\"\n\n----------------------------------------------------------------------\nRan 12 tests in 0.264s\n\nFAILED (failures=4)\nFAILED: 1 of 21 modules failed (21 modules, 754 tests, 4 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 9,
+      "collection_error": false
     }
   ],
   "history": [
@@ -191,10 +207,28 @@
       "note": "review fixes F16",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T08:59:56Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T09:00:07Z",
+      "by": "specone",
+      "note": "review fixes F17",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "a3015285509946daa22843391583e70d131a8f04",
-    "at": "2026-12-25T08:53:14Z"
+    "commit": "379627c9cc56606d09e65c4a85b27fcfa9327185",
+    "at": "2026-12-25T09:00:06Z"
   }
 }

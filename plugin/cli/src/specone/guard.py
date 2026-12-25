@@ -390,7 +390,12 @@ def _text_reader(piece: str) -> bool:
     """
     if not all(_plain_target(target) for target in REDIRECT.findall(piece)):
         return False
-    words = REDIRECT.sub(" ", piece).split()
+    # Unquote the words as bash does, so `"--pathspec-from-file=-"` or
+    # `--path\spec-from-file=-` cannot slip past the checks (review F17).
+    try:
+        words = shlex.split(REDIRECT.sub(" ", piece))
+    except ValueError:
+        return False
     first = words[0] if words else ""
     if first == "tee":
         return all(_plain_target(word) for word in words[1:] if not word.startswith(("-", "<")))
