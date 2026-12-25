@@ -328,6 +328,8 @@ class DocsTest(unittest.TestCase):
 
     WORDS = ("pull request", "lint", "type", "linux", "merge queue", "macos", "windows")
     QUEUE = ("2 shards", "fixture", "tool check", "benchmark")
+    # Real macOS tests: every push to `main` and the manual run (CI-QUEUE-LINUX).
+    MACOS = ("push to `main`", "manual run")
 
     def test_CI_SPEED_AC05_job_comments_and_contributing_say_where(self) -> None:
         text = ci_text()
@@ -338,7 +340,7 @@ class DocsTest(unittest.TestCase):
         }
         for name, body in sources.items():
             with self.subTest(source=name):
-                for word in (*self.WORDS, *self.QUEUE, "ci-speed"):
+                for word in (*self.WORDS, *self.QUEUE, *self.MACOS, "ci-speed"):
                     self.assertIn(word, body, f"{name} does not say {word!r}")
 
     def test_CI_SPEED_AC05_contributing_names_the_required_check_swap(self) -> None:
