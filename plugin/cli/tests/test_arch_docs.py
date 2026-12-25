@@ -39,7 +39,7 @@ REFUSALS_ANCHOR = "cli-json.md#refusals-speconemove1-speconeapprove1-speconelane
 REFUSALS_HEADING = "## Refusals (`specone.move/1`, `specone.approve/1`, `specone.lane/1`)"
 # ARCH-DOCS-AC06: the vendored mermaid script, updated by hand with its hash.
 MERMAID_VERSION = "11.17.2"
-MERMAID_SHA256 = "TO-BE-PINNED"
+MERMAID_SHA256 = "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8"
 # ARCH-DOCS-AC03: `owner accept` is a removed action, not an `add_parser` call.
 HIDDEN_EXTRA = {("owner", "accept")}
 NOT_IN_MAP = {"cli"}

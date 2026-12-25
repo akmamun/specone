@@ -346,3 +346,9 @@ browser's network view.
 - 2026-12-25: Consistency review applied: built before KNOWLEDGE-FRESH
   (last in the batch); owns the ARCHITECTURE.md `DENYLIST` line (45 after
   SECURITY-HARDEN).
+- 2026-12-25: Owner answer (build): the vendored script is mermaid 11.17.2
+  from the official npm tarball
+  (`https://registry.npmjs.org/mermaid/-/mermaid-11.17.2.tgz`), checked
+  against the registry's `dist.integrity` (sha512); `mermaid.min.js`, its
+  LICENSE and a source note (URL, version, SHA-256) under `docs/assets/`,
+  the SHA-256 pinned in the test.
