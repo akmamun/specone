@@ -2274,15 +2274,6 @@ def advisory_findings(item: dict[str, Any]) -> list[dict[str, Any]]:
     return out
 
 
-CHECK_CWE = {
-    "secret-file": "CWE-798",
-    "secret-value": "CWE-798",
-    "workflow/unpinned-uses": "CWE-829",
-    "workflow/pr-target-checkout": "CWE-829",
-    "workflow/template-injection": "CWE-94",
-}
-
-
 def check_finding(item: dict[str, Any]) -> dict[str, Any]:
     """Maps a check finding to a stored finding, lens `checks` (SECURITY-CHECKS-AC05).
 
@@ -2300,7 +2291,7 @@ def check_finding(item: dict[str, Any]) -> dict[str, Any]:
         "summary": item["message"],
         "evidence": f"specone audit rule {item['rule']} at {where}",
         "verified": True,
-        "cwe": CHECK_CWE.get(item["rule"]) or CHECK_CWE.get(item["rule"].split("/")[0]),
+        "cwe": None,
         "fix": item["message"],
         "status": "open",
         "waiver": None,
@@ -2960,6 +2951,10 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         except OsvError as err:
             raise _osv_error(err) from err
         checks = pending.result()
+    # SECURITY-CHECKS-AC05: severity (critical first), file, line (none first), rule.
+    checks.findings.sort(
+        key=lambda c: (LEVELS.index(c["severity"]), c["file"], c["line"] or 0, c["rule"])
+    )
     advisories: list[dict[str, Any]] = []
     for query, items_found in found.items():
         for item in items_found:

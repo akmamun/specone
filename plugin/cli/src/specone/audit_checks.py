@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from specone.secrets import SECRET_VALUE_KINDS, git, is_secret, walk_folder
+from specone.secrets import SECRET_VALUE_KINDS, git, is_secret, read_bounded, walk_folder
 
 SCAN_CAP = 50_000_000
 """Bytes the value scan reads in all before it stops (AC05)."""
@@ -37,7 +37,6 @@ MAX_SCAN_FILE = 1_000_000
 BINARY_PROBE = 8192
 """A NUL byte in this many first bytes marks a binary file (Constraints)."""
 WORKFLOWS = ".github/workflows"
-LEVEL_ORDER = ("critical", "high", "medium", "low", "unknown")
 
 KINDS: tuple[str, ...] = tuple(dict.fromkeys(kind for kind, _pattern in SECRET_VALUE_KINDS))
 WORKFLOW_RULES = (
@@ -69,7 +68,7 @@ class Checks:
     """The result of `run_checks`.
 
     Attributes:
-        findings: The check findings, sorted (AC05).
+        findings: The check findings, one per check ID (`audit` sorts them, AC05).
         warnings: `ecosystem_unchecked` and `secret_scan_capped` warnings.
     """
 
@@ -261,44 +260,26 @@ def value_findings(rel: str, text: str) -> list[dict[str, Any]]:
 
 
 def read_text(path: str | Path) -> tuple[str | None, int]:
-    """Reads one listed file for the scan, without following a link (AC02).
+    """Reads one listed file for the scan with the shared bounded reader (AC02).
+
+    `secrets.read_bounded` refuses a secret name, a link and anything but a
+    regular file, and reads at most `MAX_SCAN_FILE + 1` bytes.
 
     Returns:
         The UTF-8 text, or None for a binary (a NUL in the first
         `BINARY_PROBE` bytes), larger than `MAX_SCAN_FILE`, non-UTF-8 or
         unreadable file; and the bytes read.
     """
-    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
-    flags |= getattr(os, "O_BINARY", 0)
     try:
-        fd = os.open(path, flags)
+        data = read_bounded(Path(path), MAX_SCAN_FILE)
     except OSError:
         return None, 0
-    chunks: list[bytes] = []
-    total = 0
+    if len(data) > MAX_SCAN_FILE or b"\0" in data[:BINARY_PROBE]:
+        return None, len(data)
     try:
-        if not stat.S_ISREG(os.fstat(fd).st_mode):
-            return None, 0
-        chunks.append(os.read(fd, BINARY_PROBE))
-        total = len(chunks[0])
-        if b"\0" in chunks[0]:
-            return None, total
-        while total <= MAX_SCAN_FILE:
-            chunk = os.read(fd, MAX_SCAN_FILE + 1 - total)
-            if not chunk:
-                break
-            chunks.append(chunk)
-            total += len(chunk)
-    except OSError:
-        return None, total
-    finally:
-        os.close(fd)
-    if total > MAX_SCAN_FILE:
-        return None, total
-    try:
-        return b"".join(chunks).decode("utf-8"), total
+        return data.decode("utf-8"), len(data)
     except UnicodeDecodeError:
-        return None, total
+        return None, len(data)
 
 
 # ---------------------------------------------------------------- workflows
@@ -308,7 +289,7 @@ _RUN_RE = re.compile(r"^(\s*(?:-\s+)?)run:(?:\s+(.*))?$")
 _REF_RE = re.compile(r"^\s*(?:-\s+)?ref:\s*(.*)$")
 _ITEM_RE = re.compile(r"^(\s*)-(?:\s|$)")
 _JOBS_RE = re.compile(r"^jobs:\s*(?:#.*)?$")
-_BLOCK_RE = re.compile(r"^(?:[|>][0-9+-]*)?\s*(?:#.*)?$")
+_BLOCK_RE = re.compile(r"^[|>][0-9+-]*\s*(?:#.*)?$")
 _SHA_RE = re.compile(r"@[0-9a-fA-F]{40}$")
 _DOCKER_PIN_RE = re.compile(r"^docker://[^@\s]+@sha256:[0-9a-fA-F]{64}$")
 _FIELD_RE = re.compile(r"\bgithub\.head_ref\b|\bgithub\.event((?:\s*\.\s*[\w*-]+|\[[^\]]*\])+)")
@@ -339,8 +320,9 @@ def _pinned(value: str) -> bool:
 def _run_lines(lines: Sequence[str]) -> dict[int, str]:
     """The text of every `run:` value by line index: one line, or a block's lines.
 
-    A value that is empty, `|` or `>` (with modifiers) continues on the next
-    lines indented past the `run:` key.
+    A `|` or `>` value (with modifiers) continues on the next lines indented
+    past the `run:` key; an empty value (such as the `defaults: run:`
+    settings mapping) is no script.
     """
     out: dict[int, str] = {}
     index = 0
@@ -350,7 +332,9 @@ def _run_lines(lines: Sequence[str]) -> dict[int, str]:
         index += 1
         if match is None or _comment(line):
             continue
-        value = match.group(2) or ""
+        value = (match.group(2) or "").strip()
+        if not value:
+            continue
         if not _BLOCK_RE.match(value):
             out[index - 1] = value
             continue
@@ -522,11 +506,6 @@ def _secret_file(rel: str, tracked: bool | None) -> dict[str, Any]:
     return finding("secret-file", "high" if tracked else "medium", rel, None, message, tracked)
 
 
-def sort_key(item: dict[str, Any]) -> tuple[int, str, int, str]:
-    """Severity (critical first), file, line (none first) and rule (AC05)."""
-    return (LEVEL_ORDER.index(item["severity"]), item["file"], item["line"] or 0, item["rule"])
-
-
 def run_checks(root: Path) -> Checks:
     """Runs the four checks on a project (AC01 to AC05).
 
@@ -534,7 +513,7 @@ def run_checks(root: Path) -> Checks:
         root: The project root.
 
     Returns:
-        The sorted findings, one per check ID, and the warnings.
+        The findings, one per check ID, and the warnings.
     """
     top = Path(os.path.abspath(root))
     base = str(top)  # plain strings: a Path per file costs more than the read
@@ -586,6 +565,5 @@ def run_checks(root: Path) -> Checks:
                 f"{skipped} file(s) not scanned",
             }
         )
-    unique = {item["id"]: item for item in result.findings}
-    result.findings = sorted(unique.values(), key=sort_key)
+    result.findings = list({item["id"]: item for item in result.findings}.values())
     return result
