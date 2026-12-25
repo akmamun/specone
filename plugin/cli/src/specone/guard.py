@@ -1920,6 +1920,7 @@ PS_SKIPS = frozenset(
         "-include",
         "-filter",
         "-credential",
+        "-stackname",
         *("-erroraction", "-ea", "-warningaction", "-wa", "-informationaction", "-ia"),
         *("-errorvariable", "-ev", "-warningvariable", "-wv", "-informationvariable", "-iv"),
         *("-outvariable", "-ov", "-outbuffer", "-ob", "-pipelinevariable", "-pv"),

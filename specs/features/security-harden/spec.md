@@ -430,3 +430,15 @@ security updates, and CodeQL default setup.
   `[secrets]` check), and PowerShell's short forms of `-Destination`
   (`-Dest`, `-Destination:<path>`) count as the destination (AC02). No AC
   changed.
+- 2026-12-25: Spec sync after the end review (owner answer: keep all): the
+  PowerShell guard also checks more than AC02 spells out, and every check
+  refuses more, never less, as Bash is checked. A backslash reads as `/`.
+  A copy into a folder counts `<folder>/<source name>`, and a copy without
+  `-Destination` counts every argument after the source. More write words
+  count (Clear-Content, clc, tee, ren, rni, erase, rd, rmdir). Folder
+  changes (Set-Location, sl, chdir, Push-Location) are followed and turn
+  off `!` entries, as Bash `cd` does. Module-qualified cmdlets, `-Name` and
+  `-NewName` joined with their folder, `-Flag:value` values and comma lists
+  are read. Common value parameters (such as `-ErrorAction`, `-StackName`)
+  are skipped. Parameter prefixes and aliases (`-LP`, `-PSPath`,
+  `-FilePath`) resolve as PowerShell resolves them. No AC changed.

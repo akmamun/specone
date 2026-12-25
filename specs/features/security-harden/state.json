@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-HARDEN",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -195,6 +195,23 @@
       "move_index": 11,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-HARDEN",
+      "command_sha256": "8d37e659ee1a09b7671ba62142f91f7f2a7e9258e715373a796424aa1b6a461c",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "51fbd89d769e7fd847f2c8e3331e062333289717",
+      "dirty": false,
+      "duration_s": 164.074,
+      "started_at": "2026-12-25T01:13:39Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-HARDEN\"\n==== FAILED cli: tests.test_security_harden_guard (exit 1) ====\n....................F............\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC02_folder_change_stack_name_skipped (tests.test_security_harden_guard.PowerShellParsingReviewTest.test_SECURITY_HARDEN_AC02_folder_change_stack_name_skipped) (command='Push-Location -StackName s specs/features/y; Set-Content state.json z')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_guard.py\", line 385, in assert_refused\n    self.assertTrue(refused, f\"PowerShell `{command}` was not refused\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : PowerShell `Push-Location -StackName s specs/features/y; Set-Content state.json z` was not refused\n\n----------------------------------------------------------------------\nRan 33 tests in 129.618s\n\nFAILED (failures=1)\nFAILED: 1 of 10 modules failed (10 modules, 335 tests, 5 workers (load 287.7 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 12,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -304,6 +321,15 @@
       "by": "specone",
       "note": "",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T04:55:17Z",
+      "by": "akmamun",
+      "note": "owner: one more review round for F19",
+      "rework": true,
       "forced": false
     }
   ],

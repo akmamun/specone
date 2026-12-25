@@ -68,6 +68,12 @@
       "value": "readability: dense Purpose and missing glossary terms",
       "step": null,
       "at": "2026-12-24T19:26:58Z"
+    },
+    {
+      "kind": "question",
+      "value": "Review round limit (3 end-review fix rounds) reached. Open: F19 minor (PowerShell -StackName value taken as the folder; failing test committed at 51fbd89d, fix is adding -stackname to PS_SKIPS) and F13 minor (PowerShell parsing beyond the AC02 text, needs a spec-sync History line). Allow one more fix round for F19, or leave it open and revert its test? Recommended: allow one more round (one-word fix, test ready). F13: keep all PowerShell parsing additions and record them as a spec sync in History? Recommended: keep (all fail closed, Bash parity).",
+      "step": "review",
+      "at": "2026-12-25T01:17:41Z"
     }
   ],
   "summary": null
