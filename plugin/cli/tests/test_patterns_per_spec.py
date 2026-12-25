@@ -108,7 +108,7 @@ class DoneSkillAC02Test(unittest.TestCase):
             flat = normalize(text)
             with self.subTest(skill=name):
                 self.assertIn("`patterns/<spec-id-lower>.md`", flat)
-                self.assertIn("never edit the app's `patterns.md`", flat)
+                self.assertIn("never add to the app's `patterns.md`", flat)
                 self.assertNotIn("into the app's `patterns.md`", flat)
                 self.assertNotIn("a re-run rewrites the file", flat)
 
