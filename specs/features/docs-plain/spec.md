@@ -315,11 +315,12 @@ as before. The reviews of AC05 check that by reading.
 - 2026-12-25: Baseline for the AC04 heading and link test: v033 commit
   63d99f2c, after NEXT-SUGGEST, ARCH-DOCS and E2E-FIXES merged. Before
   numbers, re-measured at 63d99f2c with the AC04 test's own extractor over
-  the 18 rewritten pages: AC02 phrases 5; sentences over 40 words 12; over
-  30 words 72; average 13.9 words (1,339 sentences); README 3,674 words
-  (`wc -w`). The earlier table counted with a rougher splitter. After the
-  rewrite, same script: AC02 phrases 0; over 40 words 0; over 30 words 28;
-  average 12.1 words (1,486 sentences); README 2,410 words. Repeated facts:
+  the 18 rewritten pages: AC02 phrases 3 (5 in the checked files, with
+  cli-json.md); sentences over 40 words 12; over 30 words 72; average 13.9
+  words (1,339 sentences); README 3,674 words (`wc -w`). The earlier table
+  counted with a rougher splitter. After the rewrite and the task review
+  fixes, same script: AC02 phrases 0; over 40 words 0; over 30 words 28;
+  average 12.2 words (1,494 sentences); README 2,500 words. Repeated facts:
   7, each written out in its home; the named copies are checked by the
   AC03 tests.
 - 2026-12-25: Build decisions (no AC change): (1) the tools-link test checks
