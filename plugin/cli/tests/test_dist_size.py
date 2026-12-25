@@ -189,6 +189,9 @@ class DistSizeTest(DistTestCase):
         # DIST-SIZE-AC01: no local dist-v<prev> tag: the part after `;` names the
         # `git fetch` line; the budget check still runs and nothing is fetched.
         repo, _ = self.released_repo(dist_tag=False)
+        # Move HEAD past the release: the pick rule skips a tag on HEAD.
+        (repo / "docs" / "a.md").write_text("only a dev file changed\n", encoding="utf-8")
+        commit_all(repo, "dev only")
         origin = self.tmp() / "origin"
         git(origin.parent, "init", "-q", str(origin))
         (origin / "f").write_text("x\n", encoding="utf-8")
@@ -196,7 +199,7 @@ class DistSizeTest(DistTestCase):
         git(origin, "tag", f"dist-{PREV}")
         git(repo, "remote", "add", "origin", str(origin))
         code, out = run_size(repo)
-        files, kb = tree_measure(repo, "dist")
+        files, kb = self.expected_now(repo)
         line = (
             f"dist: {files} files, {kb} KB (budget 185 files, 2250 KB); "
             f"no local dist-{PREV} tag; run git fetch origin tag dist-{PREV}"
