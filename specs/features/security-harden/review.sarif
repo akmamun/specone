@@ -27,6 +27,9 @@
               "id": "security/ps-copy-value-flag-last-arg"
             },
             {
+              "id": "security/ps-folder-unknown-flag-value-taken-as-folder"
+            },
+            {
               "id": "security/ps-name-prefix-colon-not-joined"
             },
             {
@@ -649,7 +652,7 @@
           "ruleId": "spec-compliance/powershell-rules-beyond-spec-text",
           "level": "warning",
           "message": {
-            "text": "The PowerShell guard has behavior the spec does not describe (backslash as `/`, `<target>/<source name>`, extra write words, folder-change cmdlets, module prefix, -Name/rename joins, skipped value flags, `-Flag:value`, comma lists, every plain argument after the first as a copy target, folder change turning off `!` entries). Needs an owner spec-sync History line."
+            "text": "The PowerShell guard has behavior the spec does not describe (backslash as `/`, `<target>/<source name>`, extra write words, folder-change cmdlets, module prefix, -Name/rename joins, skipped value flags, `-Flag:value`, comma lists, every plain argument after the first as a copy target, folder change turning off `!` entries). Needs an owner spec-sync History line. Now also a parameter role table (PS_PARAMS/_ps_role) resolving -LP/-PSPath/-FilePath aliases and one-role prefixes."
           },
           "locations": [
             {
@@ -671,19 +674,19 @@
             "file": "plugin/cli/src/specone/guard.py",
             "line": 1892,
             "ac": "SECURITY-HARDEN-AC02",
-            "summary": "The PowerShell guard has behavior the spec does not describe (backslash as `/`, `<target>/<source name>`, extra write words, folder-change cmdlets, module prefix, -Name/rename joins, skipped value flags, `-Flag:value`, comma lists, every plain argument after the first as a copy target, folder change turning off `!` entries). Needs an owner spec-sync History line.",
+            "summary": "The PowerShell guard has behavior the spec does not describe (backslash as `/`, `<target>/<source name>`, extra write words, folder-change cmdlets, module prefix, -Name/rename joins, skipped value flags, `-Flag:value`, comma lists, every plain argument after the first as a copy target, folder change turning off `!` entries). Needs an owner spec-sync History line. Now also a parameter role table (PS_PARAMS/_ps_role) resolving -LP/-PSPath/-FilePath aliases and one-role prefixes.",
             "evidence": "guard.py:1892-1988, 2022, 81-85, 501; spec AC02 line 133; History names only the config move and -Dest forms.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T00:54:10Z",
-            "seen_commit": "c0f50860fd6397c29471beea4082df941d08b320",
+            "seen_commit": "bcdc56d401b8d5462a94ef3faa05a45424c5c241",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "93210099f74243787e3fcde3033a9bb4a18caaf33a70a6f19eaaa72ee96e88e8"
+              "file_sha256": "a9724b64edbf0fb46b6a8544213e9aeac98cd3bcc14b7ff8fee82dea42f3dd1d"
             }
           }
         },
@@ -833,7 +836,8 @@
         },
         {
           "ruleId": "security/ps-source-alias-colon-drops-copy-target",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A prefix or alias of -Path/-LiteralPath in colon form (-LP:, -Pat:) leaves sources empty, so a copy skips its real destination plain[0] and Set-Location does not follow the folder."
           },
@@ -862,11 +866,16 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Resolve flag prefixes and aliases (-lp, -pspath) before matching; fail closed on extra values.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T01:02:42Z",
             "seen_commit": "c0f50860fd6397c29471beea4082df941d08b320",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T01:13:06Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "bcdc56d401b8d5462a94ef3faa05a45424c5c241",
+              "at": "2026-12-25T01:13:06Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "93210099f74243787e3fcde3033a9bb4a18caaf33a70a6f19eaaa72ee96e88e8"
@@ -875,7 +884,8 @@
         },
         {
           "ruleId": "security/ps-name-prefix-colon-not-joined",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A prefix of -NewName/-Name in colon form (-NewN:, -Na:) is not joined with the source folder or -Path, so a rename or create into a spec folder is not refused."
           },
@@ -904,14 +914,61 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Resolve flag prefixes before matching PS_NAMES; also join extra values with each folder.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T01:02:42Z",
             "seen_commit": "c0f50860fd6397c29471beea4082df941d08b320",
+            "fixed_at": "2026-12-25T01:13:06Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "bcdc56d401b8d5462a94ef3faa05a45424c5c241",
+              "at": "2026-12-25T01:13:06Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "93210099f74243787e3fcde3033a9bb4a18caaf33a70a6f19eaaa72ee96e88e8"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ps-folder-unknown-flag-value-taken-as-folder",
+          "level": "warning",
+          "message": {
+            "text": "Set-Location/Push-Location with an unknown value flag given separately (-StackName <s> <dir>) makes the guard follow <s> as the folder, so a later relative write to state.json is not matched."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2019
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F19",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "ps-folder-unknown-flag-value-taken-as-folder",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2019,
+            "ac": "SECURITY-HARDEN-AC02",
+            "summary": "Set-Location/Push-Location with an unknown value flag given separately (-StackName <s> <dir>) makes the guard follow <s> as the folder, so a later relative write to state.json is not matched.",
+            "evidence": "_ps_args puts the value after an unknown flag in plain (1988-1990); _ps_folder returns the first plain word (2019); -stackname is not in PS_PARAMS/PS_SKIPS.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Add -stackname to PS_SKIPS.",
+            "status": "open",
+            "first_seen": "2026-12-25T01:13:06Z",
+            "seen_commit": "bcdc56d401b8d5462a94ef3faa05a45424c5c241",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "93210099f74243787e3fcde3033a9bb4a18caaf33a70a6f19eaaa72ee96e88e8"
+              "file_sha256": "a9724b64edbf0fb46b6a8544213e9aeac98cd3bcc14b7ff8fee82dea42f3dd1d"
             }
           }
         }
@@ -919,18 +976,16 @@
       "properties": {
         "spec_id": "SECURITY-HARDEN",
         "last_review": {
-          "commit": "c0f50860fd6397c29471beea4082df941d08b320",
+          "commit": "bcdc56d401b8d5462a94ef3faa05a45424c5c241",
           "spec_sha256": "cf66571e665429c02ec0549979420431c35f925eed9e670103f754bc28cd5dca",
           "ac_sha256": "be9d0a4df5c737a3f16a1dd4187b77a7ac792c513be2519c4d64c494d7f5edb2",
-          "at": "2026-12-25T01:02:42Z",
+          "at": "2026-12-25T01:13:05Z",
           "lenses": {
-            "security": "c0f50860fd6397c29471beea4082df941d08b320",
-            "spec-compliance": "c0f50860fd6397c29471beea4082df941d08b320"
+            "security": "bcdc56d401b8d5462a94ef3faa05a45424c5c241",
+            "spec-compliance": "bcdc56d401b8d5462a94ef3faa05a45424c5c241"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "2.4": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
             "2.5": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",

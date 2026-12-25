@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-HARDEN",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -178,6 +178,23 @@
       "move_index": 11,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-HARDEN",
+      "command_sha256": "8d37e659ee1a09b7671ba62142f91f7f2a7e9258e715373a796424aa1b6a461c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bcdc56d401b8d5462a94ef3faa05a45424c5c241",
+      "dirty": false,
+      "duration_s": 190.602,
+      "started_at": "2026-12-25T01:07:46Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-HARDEN\"\nOK: 10 modules, 334 tests, 5 workers (load 277.2 on 10 CPUs)\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -279,10 +296,19 @@
       "note": "",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T01:11:15Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "c0f50860fd6397c29471beea4082df941d08b320",
-    "at": "2026-12-25T01:02:42Z"
+    "commit": "bcdc56d401b8d5462a94ef3faa05a45424c5c241",
+    "at": "2026-12-25T01:13:05Z"
   }
 }

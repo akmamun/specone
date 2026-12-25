@@ -453,6 +453,13 @@ class PowerShellParsingReviewTest(unittest.TestCase):
         command = f"Copy-Item -LP:{target} backup.json"
         self.assertTrue(silent(call("PowerShell", command=command)), command)
 
+    def test_SECURITY_HARDEN_AC02_folder_change_stack_name_skipped(self) -> None:
+        # SECURITY-HARDEN-AC02: the -StackName value of a folder change is not the folder.
+        self.assert_refused(
+            ["Push-Location -StackName s specs/features/y; Set-Content state.json z"],
+            bash_reason("cd specs/features/y; echo z > state.json"),
+        )
+
     def test_SECURITY_HARDEN_AC02_name_prefix_joined_with_folder(self) -> None:
         # SECURITY-HARDEN-AC02: prefixes of -NewName/-Name are joined with the folder.
         target = "specs/features/y/state.json"
