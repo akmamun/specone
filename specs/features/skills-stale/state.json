@@ -1,9 +1,27 @@
 {
   "schema_version": 1,
   "id": "SKILLS-STALE",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-25T11:01:21Z",
+    "hash": "1c0ecf97ff3bd5e298201b5976b93c94b79e4491bad87801a11887e87ba9d310",
+    "ac_hashes": {
+      "SKILLS-STALE-AC01": "beb977d1e02d46ceb1fb25e8b1a17a84f175039b0d537bc9a48037aa30062f63",
+      "SKILLS-STALE-AC02": "36eb8b7d16861e215c379dcf9a7d05a4b2d7d9330f39eb43b236a89664ea0116"
+    },
+    "hash_version": 2,
+    "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +41,33 @@
       "at": "2026-12-25T10:53:18Z",
       "by": "specone",
       "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T11:01:21Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-25T11:01:45Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-25T11:01:52Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
