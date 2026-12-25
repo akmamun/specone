@@ -48,7 +48,7 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T09:10:51Z",
-            "seen_commit": "19b60deb97ab6a579565b8526596405c6f295095",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -61,13 +61,13 @@
       "properties": {
         "spec_id": "CI-FETCH-TAGS",
         "last_review": {
-          "commit": "19b60deb97ab6a579565b8526596405c6f295095",
-          "spec_sha256": "81cfd80152447dfbb9646a9b679e4a265011ce0b1e9ef22bfc2c6126cc56289a",
+          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+          "spec_sha256": "4e79259896df80e8c734c4c125d9cba6234eb0dbc1ccf7ddb12c326ae8c6045a",
           "ac_sha256": "2a81c5137180c9f0b337646750bbfda95c9239603a25f4373cccce89263d7542",
-          "at": "2026-12-25T09:12:25Z",
+          "at": "2026-12-25T10:45:41Z",
           "lenses": {
-            "spec-compliance": "19b60deb97ab6a579565b8526596405c6f295095",
-            "security": "19b60deb97ab6a579565b8526596405c6f295095"
+            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "security": "0795e5607d8d126212b9648a766427dd549dbed9"
           },
           "base_from": "last_review",
           "dirty_lenses": [

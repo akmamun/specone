@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
+          "version": "0.32.0",
           "rules": [
             {
               "id": "spec-compliance/ac01-retired-skill-breaks-method-compare"
@@ -66,16 +66,19 @@
       "properties": {
         "spec_id": "UPGRADE-TEST",
         "last_review": {
-          "commit": "6ee2ca6f5697749f513931d7250ad18d3ebe985a",
-          "spec_sha256": "9e8f11f16d2b3e76bc5eadf59785e7f23543ad6588c3d5e8b4f92004b5a590ce",
-          "ac_sha256": "c3c634b3642be2f0ce02ded06516cf14343ae6fef1e9ce31c906217b67dbfeec",
-          "at": "2026-12-24T05:36:01Z",
+          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+          "spec_sha256": "960df4fa84479b03f0922aed8f712cdd3198122bd2b5cacaf83311cb2ec23bdc",
+          "ac_sha256": "dc0aa7cf7b49f587b388d1f203322d55a49894adfe4ff343403bee713c19b46b",
+          "at": "2026-12-25T10:46:32Z",
           "lenses": {
-            "spec-compliance": "6ee2ca6f5697749f513931d7250ad18d3ebe985a",
-            "security": "6ee2ca6f5697749f513931d7250ad18d3ebe985a"
+            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "security": "0795e5607d8d126212b9648a766427dd549dbed9"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }

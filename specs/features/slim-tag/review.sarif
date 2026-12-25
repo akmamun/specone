@@ -377,13 +377,13 @@
       "properties": {
         "spec_id": "SLIM-TAG",
         "last_review": {
-          "commit": "19b60deb97ab6a579565b8526596405c6f295095",
-          "spec_sha256": "0a5c5eabe05b016f12b4bc470c6a790a362a5743f56cf9159f313c7aedf80491",
+          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+          "spec_sha256": "b925ac34447defd760e8bbd2d30e8fbe79db9d32153f5875913e8bff65ab75df",
           "ac_sha256": "bd498f6cd305626223421c1f0675b7f92075951c8b8ff99ac706a450f7179108",
-          "at": "2026-12-25T09:12:28Z",
+          "at": "2026-12-25T10:45:51Z",
           "lenses": {
-            "spec-compliance": "19b60deb97ab6a579565b8526596405c6f295095",
-            "security": "19b60deb97ab6a579565b8526596405c6f295095"
+            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "security": "0795e5607d8d126212b9648a766427dd549dbed9"
           },
           "base_from": "last_review",
           "dirty_lenses": [
