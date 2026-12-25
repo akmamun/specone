@@ -308,6 +308,8 @@ class DupCheckTest(unittest.TestCase):
         proc = self.run_dup("plugin/cli/src", "review/src", "scripts", cwd=REPO)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         dups = [ln for ln in proc.stdout.splitlines() if ln.startswith("duplicate: ")]
+        # AGENT-LOOP-AC04: it prints the one known pair, and only that one.
+        self.assertEqual(len(dups), 1, proc.stdout)
         self.assertTrue(
             any(
                 ln.count("_glob_ends") == 2 and "secrets.py" in ln and "review/src" in ln

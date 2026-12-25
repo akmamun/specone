@@ -140,6 +140,19 @@ class FlakyRunsAC03Test(FlakyCase):
         self.write_runs(root)
         self.check_item(self.summary(root, "--since", "v1"))
 
+    def test_AGENT_LOOP_AC03_unreadable_spec_not_in_flaky_runs(self) -> None:
+        # AGENT-LOOP-AC03: flaky_runs covers only the specs the summary
+        # summarizes; a done spec whose metrics file is unreadable is listed in
+        # `unreadable` and its flaky pair is not counted.
+        root = self.project()
+        write_state(root, "FLAKYA", state="done", history=DONE, runs=[])
+        write_state(root, "FLAKYB", state="done", history=DONE, runs=runs_b())
+        (root / spec_rel("FLAKYB", "metrics.json")).write_text("{not json", encoding="utf-8")
+        payload = self.summary(root)
+        self.assertIn("FLAKYB", [item["id"] for item in payload.get("unreadable", [])])
+        self.assertIn("flaky_runs", payload, "metrics summary has no flaky_runs")
+        self.assertEqual(payload["flaky_runs"], [], "unreadable spec counted in flaky_runs")
+
 
 if __name__ == "__main__":
     unittest.main()
