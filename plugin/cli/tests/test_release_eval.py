@@ -7,6 +7,7 @@ AC03: a scenario that passed before and fails now is a regression (exit 1).
 AC04: a run that cannot finish leaves CHANGELOG.md unchanged (exit 2, or 130).
 AC05: `make release-check` reads the table as a sixth part.
 AC06: the release rules in CONTRIBUTING.md name the eval run.
+RELEASE-EVAL-DEBUG-AC02 amends AC02: the table gains a sixth column, `Failed checks`.
 
 No test starts a model: the dist build and the runner are stubbed, and the
 runner's own options are tested with a fake agent.
@@ -15,6 +16,7 @@ runner's own options are tested with a fake agent.
 from __future__ import annotations
 
 import contextlib
+import functools
 import importlib.util
 import io
 import json
@@ -58,7 +60,15 @@ LABELS = [
 ]
 GO_LABEL = "build/13-go-quick-lane"
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
-HEADER = "| Scenario | Result | Agent calls | Previous result | Previous calls |"
+# The table as written since RELEASE-EVAL-DEBUG-AC02 (amends RELEASE-EVAL-AC02).
+HEADER = "| Scenario | Result | Agent calls | Previous result | Previous calls | Failed checks |"
+# The table of releases before RELEASE-EVAL-DEBUG; still read as a previous table.
+OLD_HEADER = "| Scenario | Result | Agent calls | Previous result | Previous calls |"
+# The header line since EVAL-FLAKY-AC02 (amends RELEASE-EVAL-AC02).
+NEW_HEADER_LINE = (
+    f"Built dist from {COMMIT[:12]}, 1 run per scenario, a failed scenario run once more, "
+    "model main."
+)
 
 
 def load(path: Path, name: str) -> Any:
@@ -76,18 +86,40 @@ def load(path: Path, name: str) -> Any:
     return module
 
 
-def table(rows: Sequence[tuple[str, ...]], commit: str = "aaaaaaaaaaaa") -> str:
-    """An `### Evals` subsection with the given (scenario, result, calls) rows."""
+def table(
+    rows: Sequence[tuple[str, ...]], commit: str = "aaaaaaaaaaaa", failed: bool = False
+) -> str:
+    """An `### Evals` subsection with the given (scenario, result, calls) rows.
+
+    The old 5-column form by default; `failed=True` gives the 6-column form, with
+    each row's fourth item (else `-`) as its `Failed checks` cell.
+    """
+    header = HEADER if failed else OLD_HEADER
+    width = len(cells_of(header))
     body = [
         "### Evals",
         "",
         f"Built dist from {commit}, 1 run per scenario, model main.",
         "",
-        HEADER,
-        "|---|---|---|---|---|",
+        header,
+        "|" + "---|" * width,
     ]
-    body += [f"| {row[0]} | {row[1]} | {row[2]} | - | - |" for row in rows]
+    for row in rows:
+        extra = f" {row[3] if len(row) > 3 else '-'} |" if failed else ""
+        body.append(f"| {row[0]} | {row[1]} | {row[2]} | - | - |{extra}")
     return "\n".join(body) + "\n"
+
+
+@functools.cache
+def table_script() -> Any:
+    """The release-eval script, loaded once for its table helpers (unpatched copy)."""
+    return load(SCRIPT, "release_eval_table_helpers")
+
+
+def cells_of(line: str) -> list[str]:
+    """The cells of one Markdown table line, split by the script's own `cells`."""
+    cells: list[str] = table_script().cells(line)
+    return cells
 
 
 def changelog(current: str = "", older: str = "", older2: str = "") -> str:
@@ -112,7 +144,7 @@ def rows(text: str, version: str) -> dict[str, list[str]]:
     """The Evals table rows of a section: scenario -> its cells."""
     found: dict[str, list[str]] = {}
     for line in section(text, version):
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        cells = cells_of(line)
         if line.startswith("|") and cells[0] not in ("Scenario",) and not cells[0].startswith("-"):
             found[cells[0]] = cells
     return found
@@ -150,13 +182,28 @@ class Project:
         return self.changelog.read_text(encoding="utf-8")
 
 
+def failed_rows(results: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The rows a re-run gets by default (EVAL-FLAKY-AC01): each failed row fails again."""
+    return [json.loads(json.dumps(r)) for r in results if r["runs"] > 0 and r["passed"] < r["runs"]]
+
+
 class Eval:
-    """Runs `release_eval.main` in-process with a stubbed build and runner."""
+    """Runs `release_eval.main` in-process with a stubbed build and runner.
+
+    The first runner call answers `results`; a second call (the re-run of
+    EVAL-FLAKY-AC01) answers `rerun`, by default the failed rows failing again
+    with the same labels. `rerun_*` options make the second call fail;
+    `first_out` makes the first call answer that text instead of the report.
+    """
 
     def __init__(self, test: unittest.TestCase) -> None:
         self.test = test
         self.module = load(SCRIPT, "release_eval_under_test")
         self.calls: list[list[str]] = []
+
+    def runner_calls(self) -> list[list[str]]:
+        """The argv of each runner call, in order."""
+        return [c for c in self.calls if "evals/agent/runner.py" in c]
 
     def main(
         self,
@@ -166,15 +213,41 @@ class Eval:
         runner: int | None = None,
         stop: bool = False,
         argv: list[str] | None = None,
+        on_build: Any = None,
+        on_runner: Any = None,
+        rerun: list[dict[str, Any]] | None = None,
+        rerun_runner: int | None = None,
+        rerun_stop: bool = False,
+        rerun_cannot_start: bool = False,
+        rerun_out: str | None = None,
+        first_out: str | None = None,
     ) -> tuple[int, str, str]:
         results = results if results is not None else [outcome(True) for _ in SCENARIOS]
+        second = rerun if rerun is not None else failed_rows(results)
+        first_call = len(self.runner_calls())  # earlier main() calls on this stub
 
         def fake_run(command: list[str], env: Any = None, capture: bool = False) -> Any:
             self.calls.append(list(command))
             if "scripts/dist.py" in command:
+                if on_build is not None:
+                    on_build()
                 return build, ""
+            if on_runner is not None:
+                on_runner()
+            if len(self.runner_calls()) - first_call > 1:
+                if rerun_cannot_start:
+                    raise OSError(2, "No such file or directory")
+                if rerun_stop:
+                    raise KeyboardInterrupt
+                if rerun_out is not None:
+                    return (rerun_runner if rerun_runner is not None else 1), rerun_out
+                accepted = all(r["accepted"] for r in second)
+                code = rerun_runner if rerun_runner is not None else (0 if accepted else 1)
+                return code, json.dumps({"scenarios": second, "rejected": []})
             if stop:
                 raise KeyboardInterrupt
+            if first_out is not None:
+                return (runner if runner is not None else 0), first_out
             report = {"scenarios": results, "rejected": []}
             code = (
                 runner if runner is not None else (0 if all(r["accepted"] for r in results) else 1)
@@ -198,6 +271,7 @@ class OneTargetAC01(unittest.TestCase):
     """RELEASE-EVAL-AC01: one target runs the release scenarios on the built dist."""
 
     def test_RELEASE_EVAL_AC01_builds_then_runs_six_scenarios_in_order(self) -> None:
+        # RELEASE-EVAL-DEBUG-AC01 amends the command: --jobs 3 --keep-failed before the scenarios.
         run = Eval(self)
         project = Project(self, changelog())
         code, _out, err = run.main(project)
@@ -214,6 +288,10 @@ class OneTargetAC01(unittest.TestCase):
                 "--json",
                 "--plugin-dir",
                 "build/dist/plugin",
+                "--jobs",
+                "3",
+                "--keep-failed",
+                "build/release-eval",
                 *SCENARIOS,
             ],
         )
@@ -332,6 +410,8 @@ class TableAC02(unittest.TestCase):
     """RELEASE-EVAL-AC02: the result table goes into the release notes."""
 
     def test_RELEASE_EVAL_AC02_section_ends_with_evals_line_and_table(self) -> None:
+        # RELEASE-EVAL-DEBUG-AC02 amends the header: a sixth column, Failed checks.
+        # EVAL-FLAKY-AC02 amends the header line and sums both runs' calls of a FAIL row.
         run = Eval(self)
         project = Project(self, changelog())
         results = [outcome(True, calls=i + 2) for i in range(len(SCENARIOS))]
@@ -340,15 +420,13 @@ class TableAC02(unittest.TestCase):
         self.assertEqual(code, 0, err)
         lines = [line for line in section(project.text(), "0.3.0") if line.strip()]
         start = lines.index("### Evals")
-        self.assertEqual(
-            lines[start + 1], f"Built dist from {COMMIT[:12]}, 1 run per scenario, model main."
-        )
+        self.assertEqual(lines[start + 1], NEW_HEADER_LINE)
         self.assertEqual(re.sub(r"\s+", " ", lines[start + 2]), HEADER)
         body = lines[start + 4 :]
         self.assertEqual([c.split("|")[1].strip() for c in body], LABELS)
         got = rows(project.text(), "0.3.0")
         self.assertEqual(got["init/01-confirm-stack"][1:3], ["pass", "2"])
-        self.assertEqual(got["spec-review/01-po-review"][1:3], ["FAIL", "9"])
+        self.assertEqual(got["spec-review/01-po-review"][1:3], ["FAIL", "18"])
 
     def test_RELEASE_EVAL_AC02_skipped_checks_count_neither_way(self) -> None:
         run = Eval(self)
@@ -367,7 +445,8 @@ class TableAC02(unittest.TestCase):
         run.main(project, fails)
         text = project.text()
         self.assertEqual(section(text, "0.3.0").count("### Evals"), 1)
-        self.assertEqual({r[1:3][1] for r in rows(text, "0.3.0").values()}, {"7"})
+        # EVAL-FLAKY-AC02: a FAIL row's Agent calls is the sum of both runs (7 + 7).
+        self.assertEqual({r[1:3][1] for r in rows(text, "0.3.0").values()}, {"14"})
         current = section(text, "0.3.0")
         kept = current[: current.index("### Evals")]
         new_lines = text.splitlines()
@@ -435,7 +514,7 @@ class RegressionAC03(unittest.TestCase):
             {tuple(r[3:5]) for r in rows(project.text(), "0.3.0").values()}, {("-", "-")}
         )
         empty = Project(
-            self, changelog(older="### Evals\n\n" + HEADER + "\n|---|---|---|---|---|\n")
+            self, changelog(older="### Evals\n\n" + OLD_HEADER + "\n|---|---|---|---|---|\n")
         )
         code, out, err = run.main(empty, results)
         self.assertRegex(out + err, r"(?i)warning.*0\.2\.0")
@@ -469,6 +548,351 @@ class NothingWrittenAC04(unittest.TestCase):
         code, _out, _err = run.main(project, stop=True)
         self.assertEqual(code, 130)
         self.assertEqual(project.changelog.read_bytes(), before)
+
+
+KEEP_DIR = "build/release-eval"
+RERUN_DIR = "build/release-eval/rerun"
+
+
+def assert_names_both_folders(test: unittest.TestCase, output: str) -> None:
+    """EVAL-FLAKY-AC01: the transcript message names the first-run and the re-run folder."""
+    line = next((x for x in output.splitlines() if "transcripts of the failed runs" in x), "")
+    test.assertTrue(line, f"no transcript message in: {output!r}")
+    test.assertRegex(line, r"build/release-eval(?!/)", "the first-run folder is not named")
+    test.assertIn(RERUN_DIR, line, "the re-run folder is not named")
+
+
+def clock(*values: float) -> Any:
+    """A stub CLOCK that returns the given values in order, then the last one again."""
+    queue = list(values)
+
+    def now() -> float:
+        return queue.pop(0) if len(queue) > 1 else queue[0]
+
+    return now
+
+
+class KeepFailedDebugAC01(unittest.TestCase):
+    """RELEASE-EVAL-DEBUG-AC01: failed transcripts kept, old ones removed, wall time printed."""
+
+    def test_RELEASE_EVAL_DEBUG_AC01_old_transcripts_removed_after_build_before_runner(
+        self,
+    ) -> None:
+        run = Eval(self)
+        project = Project(self, changelog())
+        old = project.root / KEEP_DIR / "init-01-confirm-stack-1.json"
+        old.parent.mkdir(parents=True)
+        old.write_text("{}", encoding="utf-8")
+        seen: dict[str, bool] = {}
+        code, _out, err = run.main(
+            project,
+            on_build=lambda: seen.update(at_build=old.exists()),
+            on_runner=lambda: seen.update(at_runner=old.exists()),
+        )
+        self.assertEqual(code, 0, err)
+        self.assertTrue(seen.get("at_build"), "the old transcript was removed before the build")
+        self.assertIn("at_runner", seen, "the runner was not called")
+        self.assertFalse(seen["at_runner"], "an old transcript is still there at the runner")
+
+    def test_RELEASE_EVAL_DEBUG_AC01_folder_that_cannot_be_removed_exits_2_unchanged(
+        self,
+    ) -> None:
+        run = Eval(self)
+        project = Project(self, changelog())
+        blocker = project.root / KEEP_DIR
+        blocker.parent.mkdir(parents=True)
+        blocker.write_text("not a folder", encoding="utf-8")
+        before = project.changelog.read_bytes()
+        code, out, err = run.main(project)
+        self.assertEqual(code, 2, "a build/release-eval that cannot be removed must stop the run")
+        self.assertIn(KEEP_DIR, out + err)
+        self.assertEqual(project.changelog.read_bytes(), before)
+        self.assertEqual(len(run.calls), 1, "the runner must not start")
+
+    def test_RELEASE_EVAL_DEBUG_AC01_prints_the_runner_wall_time(self) -> None:
+        run = Eval(self)
+        run.module.CLOCK = clock(100.0, 225.0)
+        project = Project(self, changelog())
+        code, out, err = run.main(project)
+        self.assertEqual(code, 0, err)
+        self.assertIn("release-eval: the runner took 2 min 5 s", out + err)
+
+    def test_RELEASE_EVAL_DEBUG_AC01_transcript_line_unless_only_runner_error(self) -> None:
+        # EVAL-FLAKY-AC01 amends the message: it names both folders (first runs, re-runs).
+        run = Eval(self)
+        run.module.CLOCK = clock(0.0, 61.0)
+        project = Project(self, changelog())
+        results = [outcome(True) for _ in SCENARIOS]
+        results[0] = outcome(False)
+        results[0]["failed_checks"] = {"3:questions": 1}
+        code, out, err = run.main(project, results)
+        self.assertEqual(code, 0, err)
+        assert_names_both_folders(self, out + err)
+        self.assertIn("release-eval: the runner took 1 min 1 s", out + err)
+        run = Eval(self)
+        run.module.CLOCK = clock(0.0, 61.0)
+        project = Project(self, changelog())
+        results[0]["failed_checks"] = {"runner_error": 1}
+        code, out, err = run.main(project, results)
+        self.assertNotIn("transcripts of the failed runs", out + err)
+        self.assertIn("release-eval: the runner took 1 min 1 s", out + err)
+
+
+def runner_argv(keep: str, *paths: str) -> list[str]:
+    """The release runner call with the given --keep-failed folder and scenario files."""
+    return [
+        "P",
+        "evals/agent/runner.py",
+        "--runs",
+        "1",
+        "--model-main",
+        "--json",
+        "--plugin-dir",
+        "build/dist/plugin",
+        "--jobs",
+        "3",
+        "--keep-failed",
+        keep,
+        *paths,
+    ]
+
+
+class RerunFlakyAC01(unittest.TestCase):
+    """EVAL-FLAKY-AC01: a failed scenario runs once more."""
+
+    def test_EVAL_FLAKY_AC01_second_call_runs_only_failed_files_in_order(self) -> None:
+        run = Eval(self)
+        project = Project(self, changelog())
+        results = [outcome(True) for _ in SCENARIOS]
+        results[1] = outcome(False)
+        results[4] = outcome(False)
+        results[-1] = outcome(False, calls=0, runs=0, skipped=["needs go"])
+        results[-1]["accepted"] = True
+        code, _out, err = run.main(project, results)
+        self.assertIn(code, (0, 1), err)
+        calls = run.runner_calls()
+        self.assertEqual(len(calls), 2, "a failed scenario must run once more")
+        self.assertEqual(calls[0], runner_argv(KEEP_DIR, *SCENARIOS))
+        self.assertEqual(calls[1], runner_argv(RERUN_DIR, SCENARIOS[1], SCENARIOS[4]))
+
+    def test_EVAL_FLAKY_AC01_no_second_call_when_nothing_failed(self) -> None:
+        run = Eval(self)
+        project = Project(self, changelog())
+        results = [outcome(True) for _ in SCENARIOS]
+        results[-1] = outcome(False, calls=0, runs=0, skipped=["needs go"])
+        results[-1]["accepted"] = True
+        code, _out, err = run.main(project, results)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(len(run.runner_calls()), 1)
+        # The new table proves the run got through the place where a re-run would start.
+        self.assertIn(LABELS[0], rows(project.text(), "0.3.0"))
+
+    def test_EVAL_FLAKY_AC01_wall_time_is_the_sum_of_both_calls(self) -> None:
+        run = Eval(self)
+        run.module.CLOCK = clock(0.0, 61.0, 100.0, 164.0)
+        project = Project(self, changelog())
+        results = [outcome(True) for _ in SCENARIOS]
+        results[2] = outcome(False)
+        code, out, err = run.main(project, results)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(len(run.runner_calls()), 2, "a failed scenario must run once more")
+        self.assertIn("release-eval: the runner took 2 min 5 s", out + err)
+
+    def test_EVAL_FLAKY_AC01_wall_time_printed_before_a_bad_report_stops_the_run(self) -> None:
+        # RELEASE-EVAL-DEBUG-AC01: after the runner exits 0 or 1, the wall time is printed,
+        # even when its output is not the expected report.
+        for runner in (0, 1):
+            with self.subTest(runner=runner):
+                run = Eval(self)
+                run.module.CLOCK = clock(10.0, 75.0)
+                project = Project(self, changelog())
+                before = project.changelog.read_bytes()
+                code, out, err = run.main(project, runner=runner, first_out="not json")
+                self.assertEqual(len(run.runner_calls()), 1)
+                self.assertIn("release-eval: the runner took 1 min 5 s", out + err)
+                self.assertEqual(code, 2, out + err)
+                self.assertEqual(project.changelog.read_bytes(), before)
+
+    def test_EVAL_FLAKY_AC01_transcript_message_names_both_folders_for_a_flaky_row(
+        self,
+    ) -> None:
+        run = Eval(self)
+        project = Project(self, changelog())
+        results = [outcome(True) for _ in SCENARIOS]
+        results[4] = outcome(False)
+        results[4]["failed_checks"] = {"3:questions": 1}
+        code, out, err = run.main(project, results, rerun=[outcome(True)])
+        self.assertEqual(code, 0, err)
+        self.assertEqual(len(run.runner_calls()), 2, "a failed scenario must run once more")
+        assert_names_both_folders(self, out + err)
+
+    def test_EVAL_FLAKY_AC01_second_call_failure_exits_2_unchanged(self) -> None:
+        two_failed = [outcome(False), outcome(False)]
+        cases: list[tuple[str, dict[str, Any]]] = [
+            ("cannot start", {"rerun_cannot_start": True}),
+            ("exit 2", {"rerun_runner": 2}),
+            ("wrong count", {"rerun": two_failed}),
+            ("bad JSON", {"rerun_out": "not json"}),
+        ]
+        for name, kwargs in cases:
+            with self.subTest(case=name):
+                run = Eval(self)
+                project = Project(self, changelog())
+                before = project.changelog.read_bytes()
+                results = [outcome(True) for _ in SCENARIOS]
+                results[3] = outcome(False)
+                code, out, err = run.main(project, results, **kwargs)
+                self.assertEqual(len(run.runner_calls()), 2, "a failed scenario must run once more")
+                self.assertEqual(code, 2, out + err)
+                self.assertEqual(project.changelog.read_bytes(), before)
+
+    def test_EVAL_FLAKY_AC01_ctrl_c_in_second_call_exits_130_unchanged(self) -> None:
+        run = Eval(self)
+        project = Project(self, changelog())
+        before = project.changelog.read_bytes()
+        results = [outcome(True) for _ in SCENARIOS]
+        results[0] = outcome(False)
+        code, _out, _err = run.main(project, results, rerun_stop=True)
+        self.assertEqual(len(run.runner_calls()), 2, "a failed scenario must run once more")
+        self.assertEqual(code, 130)
+        self.assertEqual(project.changelog.read_bytes(), before)
+
+
+class FailedChecksDebugAC02(unittest.TestCase):
+    """RELEASE-EVAL-DEBUG-AC02: the table names the failed checks."""
+
+    def test_RELEASE_EVAL_DEBUG_AC02_sixth_column_sorted_labels_dash_for_pass_and_skipped(
+        self,
+    ) -> None:
+        run = Eval(self)
+        project = Project(self, changelog(older=table([(LABELS[1], "pass", "4")])))
+        results = [outcome(True) for _ in SCENARIOS]
+        results[0] = outcome(False)
+        results[0]["failed_checks"] = {"3:questions": 1, "1:transcript": 2}
+        results[1] = outcome(False)
+        results[1]["failed_checks"] = {"runner_error": 1}
+        results[-1] = outcome(False, calls=0, runs=0, skipped=["needs go"])
+        results[-1]["accepted"] = True
+        _code, _out, err = run.main(project, results)
+        lines = section(project.text(), "0.3.0")
+        header = next((line for line in lines if line.startswith("| Scenario")), "")
+        self.assertEqual(cells_of(header), cells_of(HEADER), err)
+        got = rows(project.text(), "0.3.0")
+        # EVAL-FLAKY-AC02: a FAIL row's Agent calls is the sum of both runs (3 + 3).
+        self.assertEqual(got[LABELS[0]][1:], ["FAIL", "6", "-", "-", "1:transcript, 3:questions"])
+        self.assertEqual(got[LABELS[1]][1], "FAIL (regression)")
+        self.assertEqual(got[LABELS[1]][5:], ["runner_error"])
+        self.assertEqual(got[LABELS[2]][1:], ["pass", "3", "-", "-", "-"])
+        self.assertEqual(got[GO_LABEL][1:], ["skipped", "0", "-", "-", "-"])
+
+    def test_RELEASE_EVAL_DEBUG_AC02_pipe_in_a_label_is_escaped(self) -> None:
+        run = Eval(self)
+        project = Project(self, changelog())
+        results = [outcome(True) for _ in SCENARIOS]
+        results[3] = outcome(False)
+        results[3]["failed_checks"] = {"2:command (a|b)": 1}
+        _code, _out, err = run.main(project, results)
+        row = rows(project.text(), "0.3.0").get(LABELS[3], [])
+        self.assertEqual(len(row), 6, err)
+        self.assertEqual(row[5], "2:command (a\\|b)")
+
+    def test_RELEASE_EVAL_DEBUG_AC02_old_five_column_previous_table_still_read(self) -> None:
+        run = Eval(self)
+        older = table(every(*["pass"] * len(LABELS)))
+        self.assertIn(OLD_HEADER, older)
+        project = Project(self, changelog(older=older))
+        results = [outcome(True) for _ in SCENARIOS]
+        results[0] = outcome(False)
+        results[0]["failed_checks"] = {"3:questions": 1}
+        code, _out, err = run.main(project, results)
+        self.assertEqual(code, 1, err)
+        got = rows(project.text(), "0.3.0")
+        # EVAL-FLAKY-AC02: a FAIL row's Agent calls is the sum of both runs (3 + 3).
+        self.assertEqual(got[LABELS[0]][1:], ["FAIL (regression)", "6", "pass", "4", "3:questions"])
+        self.assertEqual(got[LABELS[2]][1:], ["pass", "3", "pass", "4", "-"])
+
+    def test_RELEASE_EVAL_DEBUG_AC02_row_without_failed_checks_exits_2_unchanged(self) -> None:
+        for name, value in (("missing", None), ("not an object", ["3:questions"])):
+            with self.subTest(case=name):
+                run = Eval(self)
+                project = Project(self, changelog())
+                before = project.changelog.read_bytes()
+                results = [outcome(True) for _ in SCENARIOS]
+                results[2] = outcome(False)
+                if value is None:
+                    del results[2]["failed_checks"]
+                else:
+                    results[2]["failed_checks"] = value
+                code, out, err = run.main(project, results)
+                self.assertEqual(code, 2, "a row with no failed_checks object must stop the run")
+                self.assertRegex(out + err, r"(?i)not the expected JSON")
+                self.assertEqual(project.changelog.read_bytes(), before)
+
+
+class FlakyTableAC02(unittest.TestCase):
+    """EVAL-FLAKY-AC02: the table shows flaky results, which never count as regressions."""
+
+    def test_EVAL_FLAKY_AC02_header_line_says_a_failed_scenario_runs_once_more(self) -> None:
+        run = Eval(self)
+        project = Project(self, changelog())
+        code, _out, err = run.main(project)
+        self.assertEqual(code, 0, err)
+        lines = [" ".join(line.split()) for line in section(project.text(), "0.3.0")]
+        self.assertIn(NEW_HEADER_LINE, lines)
+
+    def test_EVAL_FLAKY_AC02_results_pass_flaky_fail_skipped_and_summed_calls(self) -> None:
+        run = Eval(self)
+        project = Project(self, changelog())
+        results = [outcome(True, calls=2) for _ in SCENARIOS]
+        results[1] = outcome(False, calls=3)
+        results[2] = outcome(False, calls=3)
+        results[-1] = outcome(False, calls=0, runs=0, skipped=["needs go"])
+        results[-1]["accepted"] = True
+        rerun = [outcome(True, calls=4), outcome(False, calls=5)]
+        code, _out, err = run.main(project, results, rerun=rerun)
+        self.assertEqual(code, 0, err)
+        got = rows(project.text(), "0.3.0")
+        self.assertEqual(got[LABELS[0]][1:3], ["pass", "2"])
+        self.assertEqual(got[LABELS[1]][1:3], ["flaky", "7"])
+        self.assertEqual(got[LABELS[2]][1:3], ["FAIL", "8"])
+        self.assertEqual(got[GO_LABEL][1:3], ["skipped", "0"])
+
+    def test_EVAL_FLAKY_AC02_failed_checks_first_run_for_flaky_both_runs_for_fail(self) -> None:
+        run = Eval(self)
+        project = Project(self, changelog())
+        results = [outcome(True) for _ in SCENARIOS]
+        results[1] = outcome(False)
+        results[1]["failed_checks"] = {"3:questions": 1}
+        results[2] = outcome(False)
+        results[2]["failed_checks"] = {"3:questions": 1, "1:transcript": 1}
+        second = outcome(False)
+        second["failed_checks"] = {"5:state": 1, "3:questions": 1}
+        code, _out, err = run.main(project, results, rerun=[outcome(True), second])
+        self.assertEqual(code, 0, err)
+        got = rows(project.text(), "0.3.0")
+        self.assertEqual(got[LABELS[1]][1], "flaky")
+        self.assertEqual(got[LABELS[1]][5], "3:questions")
+        self.assertEqual(got[LABELS[2]][5], "1:transcript, 3:questions, 5:state")
+
+    def test_EVAL_FLAKY_AC02_flaky_is_never_a_regression_exit_0(self) -> None:
+        run = Eval(self)
+        project = Project(self, changelog(older=table(every(*["pass"] * len(LABELS)))))
+        results = [outcome(True) for _ in SCENARIOS]
+        results[3] = outcome(False)
+        code, _out, err = run.main(project, results, rerun=[outcome(True)])
+        self.assertEqual(code, 0, err)
+        self.assertEqual(rows(project.text(), "0.3.0")[LABELS[3]][1], "flaky")
+
+    def test_EVAL_FLAKY_AC02_previous_flaky_then_two_failures_is_regression_exit_1(
+        self,
+    ) -> None:
+        run = Eval(self)
+        project = Project(self, changelog(older=table([(LABELS[3], "flaky", "6")])))
+        results = [outcome(True) for _ in SCENARIOS]
+        results[3] = outcome(False)
+        code, _out, err = run.main(project, results)
+        self.assertEqual(code, 1, err)
+        self.assertEqual(rows(project.text(), "0.3.0")[LABELS[3]][1], "FAIL (regression)")
 
 
 @unittest.skipUnless(shutil.which("git"), "git not installed")
@@ -579,6 +1003,42 @@ class ReleaseCheckPartAC05(unittest.TestCase):
         empty = self.good("pass", "FAIL (accepted: )", "pass", "pass", "pass", "pass")
         project, _head = self.repo(empty)
         self.assertEqual(self.check(project)[0], 1)
+
+    def test_RELEASE_EVAL_DEBUG_AC02_release_check_reads_the_six_column_table(self) -> None:
+        fresh = table(
+            [
+                (LABELS[0], "FAIL (accepted: flaky model)", "4", "3:questions"),
+                (LABELS[1], "FAIL", "4", "2:command (a\\|b), runner_error"),
+                *[(label, "pass", "4", "-") for label in LABELS[2:]],
+            ],
+            commit="{c}",
+            failed=True,
+        )
+        project, _head = self.repo(fresh)
+        code, out = self.check(project)
+        self.assertEqual(code, 0, out)
+        regressed = table(
+            [(LABELS[0], "FAIL (regression)", "4", "3:questions")],
+            commit="{c}",
+            failed=True,
+        )
+        project, _head = self.repo(regressed)
+        code, out = self.check(project)
+        self.assertEqual(code, 1, out)
+        self.assertIn(f"unaccepted regression: {LABELS[0]}", out)
+
+    def test_EVAL_FLAKY_AC02_release_check_passes_a_flaky_row(self) -> None:
+        fresh = table(
+            [
+                (LABELS[0], "flaky", "7", "3:questions"),
+                *[(label, "pass", "4", "-") for label in LABELS[1:]],
+            ],
+            commit="{c}",
+            failed=True,
+        )
+        project, _head = self.repo(fresh)
+        code, out = self.check(project)
+        self.assertEqual(code, 0, out)
 
     def test_GO_FIXTURE_AC05_release_check_passes_with_a_skipped_row(self) -> None:
         results = ["pass"] * (len(LABELS) - 1) + ["skipped"]

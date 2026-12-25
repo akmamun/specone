@@ -4,10 +4,15 @@
 money) reads `__version__`, finds that version's `## [X.Y.Z]` section of
 `CHANGELOG.md`, builds the dist from `HEAD` (`scripts/dist.py build`), runs
 the six release scenarios once each with the main model on
-`build/dist/plugin`, and writes a `### Evals` table at the end of that
-section, with the previous release's table beside it. A scenario that passed
-in the previous table and fails now is a regression: the table is written
-and the exit code is 1. A scenario the runner skipped (0 runs, for example
+`build/dist/plugin`, three at once (`--jobs 3`), and writes a `### Evals`
+table at the end of that section, with the previous release's table beside
+it. Its `Failed checks` column names the checks a failed scenario missed;
+the transcripts of the failed runs are kept in `build/release-eval`. A failed
+scenario runs once more, in a second runner call with its transcripts in
+`build/release-eval/rerun`. A scenario whose first run failed and second run
+passed reads `flaky`: never a regression. A scenario that passed (or was
+`flaky`) in the previous table and fails both runs now is a regression: the
+table is written and the exit code is 1. A scenario the runner skipped (0 runs, for example
 the Go scenario without `go` on PATH) reads `skipped`: neither a pass nor a
 regression (GO-FIXTURE-AC05). A run that cannot finish (no section, a failed
 build, a runner exit 2, Ctrl-C) leaves `CHANGELOG.md` unchanged and exits 2
@@ -29,10 +34,12 @@ import contextlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
-from collections.abc import Sequence
+import time
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -46,8 +53,17 @@ SCENARIOS = [
 ]
 VERSION_FILE = "plugin/cli/src/specone/__init__.py"
 DIST_PLUGIN = "build/dist/plugin"
+KEEP_DIR = "build/release-eval"
+JOBS = "3"
 MODEL = "main"
-COLUMNS = ["Scenario", "Result", "Agent calls", "Previous result", "Previous calls"]
+COLUMNS = [
+    "Scenario",
+    "Result",
+    "Agent calls",
+    "Previous result",
+    "Previous calls",
+    "Failed checks",
+]
 GIT = "git"
 STOP_SECONDS = 10
 VERSION_HEADING = re.compile(r"^## \[(?P<version>[^\]]+)\]")
@@ -55,6 +71,7 @@ EVALS_HEADING = "### Evals"
 BUILT = re.compile(r"Built dist from (?P<commit>[0-9a-f]{7,40})\b")
 ACCEPTED = re.compile(r"FAIL \(accepted: (?P<reason>.*)\)")
 CELL_SPLIT = re.compile(r"(?<!\\)\|")
+CLOCK = time.monotonic  # stubbed by the tests
 
 
 class EvalError(Exception):
@@ -217,53 +234,92 @@ def previous_table(
 # --- run mode --------------------------------------------------------------------
 
 
-def parse_report(out: str) -> list[dict[str, Any]]:
-    """The runner's scenario rows; raises EvalError when they are not as expected."""
+def parse_report(out: str, expected: int) -> list[dict[str, Any]]:
+    """The runner's `expected` scenario rows; raises EvalError when they are not as expected."""
     try:
         report = json.loads(out)
         rows = report["scenarios"]
     except (ValueError, KeyError, TypeError) as exc:
         raise EvalError("the runner's output is not the expected JSON") from exc
-    if not isinstance(rows, list) or len(rows) != len(SCENARIOS):
+    if not isinstance(rows, list) or len(rows) != expected:
         raise EvalError(
             f"the runner reported {len(rows) if isinstance(rows, list) else 0} scenarios, "
-            f"not {len(SCENARIOS)}"
+            f"not {expected}"
         )
     for row in rows:
         if not isinstance(row, dict) or not all(
             isinstance(row.get(key), int) for key in ("runs", "passed", "agent_calls")
         ):
             raise EvalError("the runner's output is not the expected JSON")
+        if not isinstance(row.get("failed_checks"), dict):
+            raise EvalError("the runner's output is not the expected JSON")
     return rows
 
 
+def failed_cell(labels: Iterable[str]) -> str:
+    """The `Failed checks` cell: labels sorted, a pipe escaped, joined by `, `; `-` when none."""
+    return ", ".join(name.replace("|", "\\|") for name in sorted(labels)) or "-"
+
+
+def passed(row: dict[str, Any]) -> bool:
+    """A row ran and every run passed."""
+    runs: int = row["runs"]
+    ok: int = row["passed"]
+    return runs > 0 and ok == runs
+
+
 def build_table(
-    commit: str, rows: list[dict[str, Any]], previous: dict[str, dict[str, str]]
+    commit: str,
+    rows: list[dict[str, Any]],
+    rerun: list[dict[str, Any]],
+    previous: dict[str, dict[str, str]],
 ) -> tuple[list[str], bool]:
-    """The new `### Evals` lines and whether a scenario regressed."""
+    """The new `### Evals` lines and whether a scenario regressed.
+
+    `rerun` holds the second runs of the failed scenarios, in SCENARIOS order.
+    """
     lines = [
         EVALS_HEADING,
         "",
-        f"Built dist from {commit[:12]}, 1 run per scenario, model {MODEL}.",
+        f"Built dist from {commit[:12]}, 1 run per scenario, "
+        f"a failed scenario run once more, model {MODEL}.",
         "",
         "| " + " | ".join(COLUMNS) + " |",
         "|" + "---|" * len(COLUMNS),
     ]
     regressed = False
+    second = iter(rerun)
     for path, row in zip(SCENARIOS, rows, strict=True):
         name = label(path)
-        passed = row["runs"] > 0 and row["passed"] == row["runs"]
         before = previous.get(name, {})
         prev_result = before.get("Result") or "-"
         prev_calls = before.get("Agent calls") or "-"
-        result = "pass" if passed else "FAIL"
+        calls: int = row["agent_calls"]
+        labels: set[str] = set(row["failed_checks"])
         if row["runs"] == 0:  # skipped by the runner: no pass, no regression (GO-FIXTURE-AC05)
             result = "skipped"
-        elif not passed and prev_result == "pass":
-            result = "FAIL (regression)"
-            regressed = True
-        lines.append(f"| {name} | {result} | {row['agent_calls']} | {prev_result} | {prev_calls} |")
+        elif passed(row):
+            result = "pass"
+        else:
+            again = next(second)
+            calls += again["agent_calls"]
+            if passed(again):
+                result = "flaky"  # never a regression (EVAL-FLAKY-AC02)
+            else:
+                labels |= set(again["failed_checks"])
+                result = "FAIL"
+                if prev_result in ("pass", "flaky"):
+                    result = "FAIL (regression)"
+                    regressed = True
+        checks = "-" if result in ("pass", "skipped") else failed_cell(labels)
+        lines.append(f"| {name} | {result} | {calls} | {prev_result} | {prev_calls} | {checks} |")
     return lines, regressed
+
+
+def has_transcript(row: dict[str, Any]) -> bool:
+    """A failed row with a check other than `runner_error` (that one keeps no transcript)."""
+    failed = row["runs"] > 0 and not passed(row)
+    return failed and any(check != "runner_error" for check in row["failed_checks"])
 
 
 def write_atomic(path: Path, text: str) -> None:
@@ -276,6 +332,52 @@ def write_atomic(path: Path, text: str) -> None:
     except BaseException:
         with contextlib.suppress(OSError):
             os.unlink(tmp)
+        raise
+
+
+def run_runner(py: str, keep: str, paths: list[str]) -> tuple[str, float]:
+    """One timed runner call on `paths`: its raw output and wall time; raises EvalError."""
+    argv = [
+        py,
+        "evals/agent/runner.py",
+        "--runs",
+        "1",
+        "--model-main",
+        "--json",
+        "--plugin-dir",
+        DIST_PLUGIN,
+        "--jobs",
+        JOBS,
+        "--keep-failed",
+        keep,
+        *paths,
+    ]
+    started = CLOCK()
+    try:
+        code, out = run(argv, capture=True)
+    except OSError as exc:
+        raise EvalError(f"the eval runner cannot start: {exc}") from exc
+    elapsed: float = CLOCK() - started
+    if code not in (0, 1):
+        raise EvalError(
+            f"the eval runner exited {code} (for example claude is not installed); "
+            "see its message above"
+        )
+    return out, elapsed
+
+
+def print_wall_time(elapsed: float) -> None:
+    """Prints the runner's wall time in minutes and seconds."""
+    minutes, seconds = divmod(round(elapsed), 60)
+    print(f"release-eval: the runner took {minutes} min {seconds} s")
+
+
+def parse_or_print(out: str, expected: int, elapsed: float) -> list[dict[str, Any]]:
+    """The report rows; on a bad report, prints the wall time so far before it stops the run."""
+    try:
+        return parse_report(out, expected)
+    except EvalError:
+        print_wall_time(elapsed)
         raise
 
 
@@ -302,27 +404,26 @@ def run_eval(root: Path, py: str) -> int:
         raise EvalError(f"the dist build cannot start: {exc}") from exc
     if code != 0:
         raise EvalError(f"the dist build failed (exit {code})")
-    argv = [
-        py,
-        "evals/agent/runner.py",
-        "--runs",
-        "1",
-        "--model-main",
-        "--json",
-        "--plugin-dir",
-        DIST_PLUGIN,
-        *SCENARIOS,
-    ]
     try:
-        code, out = run(argv, capture=True)
+        shutil.rmtree(root / KEEP_DIR)
+    except FileNotFoundError:
+        pass
     except OSError as exc:
-        raise EvalError(f"the eval runner cannot start: {exc}") from exc
-    if code not in (0, 1):
-        raise EvalError(
-            f"the eval runner exited {code} (for example claude is not installed); "
-            "see its message above"
+        raise EvalError(f"cannot remove {KEEP_DIR}: {exc.strerror or exc}") from exc
+    out, elapsed = run_runner(py, KEEP_DIR, SCENARIOS)
+    rows = parse_or_print(out, len(SCENARIOS), elapsed)
+    failed = [i for i, row in enumerate(rows) if row["runs"] > 0 and not passed(row)]
+    rerun: list[dict[str, Any]] = []
+    if failed:
+        out, more = run_runner(py, KEEP_DIR + "/rerun", [SCENARIOS[i] for i in failed])
+        elapsed += more
+        rerun = parse_or_print(out, len(failed), elapsed)
+    print_wall_time(elapsed)
+    if any(has_transcript(row) for row in [*rows, *rerun]):
+        print(
+            f"release-eval: transcripts of the failed runs are in {KEEP_DIR} "
+            f"(first runs) and {KEEP_DIR}/rerun (re-runs)"
         )
-    rows = parse_report(out)
     # Read again: the CHANGELOG is only replaced from its state after the run.
     try:
         text = path.read_text(encoding="utf-8")
@@ -334,7 +435,7 @@ def run_eval(root: Path, py: str) -> int:
     if index is None:
         raise EvalError(f"CHANGELOG.md lost its ## [{version}] section during the run")
     previous = previous_table(lines, all_sections, index)
-    new_block, regressed = build_table(commit, rows, previous)
+    new_block, regressed = build_table(commit, rows, rerun, previous)
     _version, start, end = all_sections[index]
     body = lines[start + 1 : end]
     old = evals_block(lines, start, end)

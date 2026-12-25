@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "spec-compliance/drift-release-eval-ac01"
+            },
+            {
+              "id": "spec-compliance/drift-release-eval-ac02"
+            },
+            {
+              "id": "spec-compliance/drift-release-eval-debug-ac01"
+            },
+            {
+              "id": "spec-compliance/drift-release-eval-debug-ac02"
+            },
+            {
+              "id": "task/wall-time-not-printed-on-bad-report"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/wall-time-not-printed-on-bad-report",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "run_runner calls parse_report before run_eval prints the wall time, so a runner call that exits 0 or 1 with bad JSON or the wrong scenario count stops with exit 2 and prints no wall time; the old code printed the wall time first."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/release_eval.py"
+                },
+                "region": {
+                  "startLine": 348
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "wall-time-not-printed-on-bad-report",
+            "file": "scripts/release_eval.py",
+            "line": 348,
+            "ac": "EVAL-FLAKY-AC01",
+            "summary": "run_runner calls parse_report before run_eval prints the wall time, so a runner call that exits 0 or 1 with bad JSON or the wrong scenario count stops with exit 2 and prints no wall time; the old code printed the wall time first.",
+            "evidence": "scripts/release_eval.py:348 returns parse_report(out, len(paths)) before line 387 prints the wall time.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T00:37:18Z",
+            "seen_commit": "c0f6029c20e53570a2c2377b7870c8aa921cf846",
+            "fixed_at": "2026-12-25T00:46:19Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.1",
+              "commit": "3efe0cddee0b9f4edfc22dc342f40be947949a5f",
+              "at": "2026-12-25T00:46:19Z"
+            },
+            "waiver": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "7e8b5df7546cfc4bc9c44400e046a4517ed599d71f608bbf0a173df209b2332b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/drift-release-eval-ac01",
+          "level": "warning",
+          "message": {
+            "text": "RELEASE-EVAL-AC01 says the target runs the runner once on the six scenarios; the code now makes a second runner call on the failed scenarios."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/release_eval.py"
+                },
+                "region": {
+                  "startLine": 418
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "drift-release-eval-ac01",
+            "file": "scripts/release_eval.py",
+            "line": 418,
+            "ac": null,
+            "summary": "RELEASE-EVAL-AC01 says the target runs the runner once on the six scenarios; the code now makes a second runner call on the failed scenarios.",
+            "evidence": "scripts/release_eval.py:417-418 second run_runner call on the failed scenarios; amend named in EVAL-FLAKY's Constraints.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "drift_ac": "RELEASE-EVAL-AC01",
+            "drift_ac_sha256": "68d75cba0eafac426efb5887a67f4626bf6c54f0fe98b4618124c37891f263b4",
+            "status": "open",
+            "first_seen": "2026-12-25T00:45:42Z",
+            "seen_commit": "3efe0cddee0b9f4edfc22dc342f40be947949a5f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "10b2961d136c5e5d9a470c70ea8ce0e6031cafeb66c5f0e1ed8fae845528813c"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/drift-release-eval-ac02",
+          "level": "warning",
+          "message": {
+            "text": "RELEASE-EVAL-AC02 gives the old header line and the results pass, FAIL or skipped; the code now writes ', a failed scenario run once more,' and can write `flaky`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/release_eval.py"
+                },
+                "region": {
+                  "startLine": 284
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "drift-release-eval-ac02",
+            "file": "scripts/release_eval.py",
+            "line": 284,
+            "ac": null,
+            "summary": "RELEASE-EVAL-AC02 gives the old header line and the results pass, FAIL or skipped; the code now writes ', a failed scenario run once more,' and can write `flaky`.",
+            "evidence": "scripts/release_eval.py:284-285 header text; :307 result = flaky.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "drift_ac": "RELEASE-EVAL-AC02",
+            "drift_ac_sha256": "feea8210b2018d2b28e6fa156997a4b65ac5f39845c0c8d31db5563aad1a3da8",
+            "status": "open",
+            "first_seen": "2026-12-25T00:45:42Z",
+            "seen_commit": "3efe0cddee0b9f4edfc22dc342f40be947949a5f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "10b2961d136c5e5d9a470c70ea8ce0e6031cafeb66c5f0e1ed8fae845528813c"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/drift-release-eval-debug-ac01",
+          "level": "warning",
+          "message": {
+            "text": "RELEASE-EVAL-DEBUG-AC01 names one runner call with --keep-failed build/release-eval; the second call uses build/release-eval/rerun, the wall time sums both calls and the transcript message names the rerun folder."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/release_eval.py"
+                },
+                "region": {
+                  "startLine": 418
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "drift-release-eval-debug-ac01",
+            "file": "scripts/release_eval.py",
+            "line": 418,
+            "ac": null,
+            "summary": "RELEASE-EVAL-DEBUG-AC01 names one runner call with --keep-failed build/release-eval; the second call uses build/release-eval/rerun, the wall time sums both calls and the transcript message names the rerun folder.",
+            "evidence": "scripts/release_eval.py:418-425.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "drift_ac": "RELEASE-EVAL-DEBUG-AC01",
+            "drift_ac_sha256": "5027c4946db2792be8b9032c773d3c24dae923503137f16f2a5b7af192015267",
+            "status": "open",
+            "first_seen": "2026-12-25T00:45:42Z",
+            "seen_commit": "3efe0cddee0b9f4edfc22dc342f40be947949a5f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "10b2961d136c5e5d9a470c70ea8ce0e6031cafeb66c5f0e1ed8fae845528813c"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/drift-release-eval-debug-ac02",
+          "level": "warning",
+          "message": {
+            "text": "RELEASE-EVAL-DEBUG-AC02 says a FAIL row gives its failed_checks labels; a FAIL row now gives both runs' labels and a flaky row its first run's labels."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/release_eval.py"
+                },
+                "region": {
+                  "startLine": 309
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "drift-release-eval-debug-ac02",
+            "file": "scripts/release_eval.py",
+            "line": 309,
+            "ac": null,
+            "summary": "RELEASE-EVAL-DEBUG-AC02 says a FAIL row gives its failed_checks labels; a FAIL row now gives both runs' labels and a flaky row its first run's labels.",
+            "evidence": "scripts/release_eval.py:309, :314.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "drift_ac": "RELEASE-EVAL-DEBUG-AC02",
+            "drift_ac_sha256": "6c46a29b1720710c7b95ab9fad5079295aa65830ce503a23c68e2b58dd047c86",
+            "status": "open",
+            "first_seen": "2026-12-25T00:45:42Z",
+            "seen_commit": "3efe0cddee0b9f4edfc22dc342f40be947949a5f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "10b2961d136c5e5d9a470c70ea8ce0e6031cafeb66c5f0e1ed8fae845528813c"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "EVAL-FLAKY",
+        "last_review": {
+          "commit": "3efe0cddee0b9f4edfc22dc342f40be947949a5f",
+          "spec_sha256": "c41d2d4e359cd92db158ceeaf450384d2abf37370116a739c8057154d1a6d987",
+          "ac_sha256": "8c744a4967ccc64e4bb5b9ad01e78aa6a35bd455acae54afd30d55538eb0ca00",
+          "at": "2026-12-25T00:45:42Z",
+          "lenses": {
+            "security": "3efe0cddee0b9f4edfc22dc342f40be947949a5f",
+            "spec-compliance": "3efe0cddee0b9f4edfc22dc342f40be947949a5f"
+          },
+          "base_from": "merge_base:origin/main",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "3efe0cddee0b9f4edfc22dc342f40be947949a5f",
+            "2.2": "bddb82f09f13e3df43280d94d64f61a2b03987b0"
+          },
+          "task_rounds": {
+            "2.1": [
+              {
+                "commit": "c0f6029c20e53570a2c2377b7870c8aa921cf846",
+                "at": "2026-12-25T00:37:18Z"
+              },
+              {
+                "commit": "3efe0cddee0b9f4edfc22dc342f40be947949a5f",
+                "at": "2026-12-25T00:46:19Z"
+              }
+            ],
+            "2.2": [
+              {
+                "commit": "bddb82f09f13e3df43280d94d64f61a2b03987b0",
+                "at": "2026-12-25T00:41:12Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

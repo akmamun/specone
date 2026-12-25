@@ -170,12 +170,16 @@ The full index of docs is [docs/README.md](docs/README.md).
   updated `CHANGELOG.md`. Its cost has no fixed figure yet: `python3
   evals/agent/runner.py <scenario> --dry-run` prints the minimum agent
   calls first, and the table's `Agent calls` column records the real
-  number. A scenario that passed before and fails now is a
+  number. A failed scenario runs once more; if that second run passes, its
+  result is `flaky`, which is never a regression. A scenario that passed
+  (or was `flaky`) before and fails both runs now is a
   `FAIL (regression)` and blocks the release until it is fixed and the eval
   is run again, or the owner accepts it. Only the owner accepts a regression,
   by changing its result to `FAIL (accepted: <reason>)`; an agent never
   writes that change, and `scripts/release_eval.py` has no option that
-  writes it.
+  writes it. It runs three scenarios at once (`--jobs 3`); the table's
+  `Failed checks` column names the checks a failed scenario missed, and the
+  transcripts of the failed runs are kept in `build/release-eval`.
 - The owner may also run `make tool-live` (TOOL-LIVE) once per release: one
   headless spec scenario in Gemini CLI, OpenCode, Codex, Antigravity
   (TOOL-LIVE-AGY) and Copilot CLI (TOOL-LIVE-MORE), scored from the files;
