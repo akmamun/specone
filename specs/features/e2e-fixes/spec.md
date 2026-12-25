@@ -354,3 +354,8 @@ the run; `new DEMO-ONE --app nosuchapp` exited 0 and wrote `app: nosuchapp`.
   delimiter closed by an exact line); AC04 leaves the `in a terminal:` line
   out for a human step, which already prints the owner command.
 - 2026-12-25: E2E-FIXES-AC01, E2E-FIXES-AC04 amended: owner decision on spec-sync F14 F15: AC01 states the heredoc-prose limits the guard enforces plus the exact-delimiter/no-CR rule; AC04 allows the human-step exception
+- 2026-12-25: Amended by NEXT-SUGGEST-AC04: E2E-FIXES-AC05: with copied
+  Claude Code skills `owner_command` is the prompt form `! <cli_command>`, so
+  a refusal prints `you run: <owner_command>` only for a slash command and
+  else the plain `you run: <cli_command>`, as `specone next` text does. AC
+  text unchanged.

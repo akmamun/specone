@@ -364,6 +364,10 @@ PLAIN_TARGET = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_./-]*")
 FD_TARGET = re.compile(r"&(?:\d+|-)")
 # Flags that make git read each stdin line as a path, not text (review F12).
 PATH_FLAGS = ("--stdin-paths", "--pathspec-from-file")
+# The git flags that take no value and may come before a text subcommand; any
+# other flag (`--namespace <x>`, `--exec-path=<dir>`) could hide the real
+# subcommand or program, so it keeps the body checked (review F20).
+GIT_PLAIN_FLAGS = ("-p", "-P", "--paginate", "--no-pager", "--no-optional-locks")
 
 
 def _plain_target(target: str) -> bool:
@@ -401,7 +405,10 @@ def _text_reader(piece: str) -> bool:
     prefix git accepts for it (`--pathspec-from=-`, review F16). Words are
     read unquoted, as bash runs them (review F17). Any `$` (`$'..'`, `$VAR`)
     or a quoted or escaped program name makes it not a reader: shlex does
-    not expand them as bash does (review F17, F18).
+    not expand them as bash does (review F17, F18). Before a `git`
+    subcommand only `-C <dir>` and GIT_PLAIN_FLAGS may come, and before a
+    `gh` subcommand no flag: any other flag could hide the real subcommand
+    (review F20).
     """
     if not all(_plain_target(target) for target in REDIRECT.findall(piece)):
         return False
@@ -420,11 +427,13 @@ def _text_reader(piece: str) -> bool:
         return False
     rest = iter(words[1:])
     for word in rest:
-        if word == "-C":  # `git -C <dir> commit`
+        if first == "git" and word == "-C":  # `git -C <dir> commit`
             next(rest, None)
-        elif word.startswith(("-c", "--config")):  # `git -c alias.x='!sh' x`
+        elif first == "git" and word in GIT_PLAIN_FLAGS:
+            continue
+        elif word.startswith("-"):  # `-c alias.x='!sh'`, `--namespace commit x`, `gh -R`
             return False
-        elif not word.startswith("-"):
+        else:
             return word in TEXT_SUBCOMMANDS[first]
     return False
 
