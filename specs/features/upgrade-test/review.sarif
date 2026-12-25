@@ -66,13 +66,13 @@
       "properties": {
         "spec_id": "UPGRADE-TEST",
         "last_review": {
-          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+          "commit": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
           "spec_sha256": "960df4fa84479b03f0922aed8f712cdd3198122bd2b5cacaf83311cb2ec23bdc",
           "ac_sha256": "dc0aa7cf7b49f587b388d1f203322d55a49894adfe4ff343403bee713c19b46b",
-          "at": "2026-12-25T10:46:32Z",
+          "at": "2026-12-25T19:08:04Z",
           "lenses": {
-            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9",
-            "security": "0795e5607d8d126212b9648a766427dd549dbed9"
+            "spec-compliance": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
+            "security": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab"
           },
           "base_from": "last_review",
           "dirty_lenses": [
