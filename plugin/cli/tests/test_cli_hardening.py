@@ -934,6 +934,7 @@ class MaskPathsAC08Test(HardeningCase):
         """Runs `testrun` on a script under the root with a fake home; returns the stored run."""
         script = root / "t.py"
         script.write_text(body, encoding="utf-8")
+        write_state(root, SPEC, state="implementing")  # E2E-FIXES-AC07
         command = f"{PY} {shell_quote(str(script))}"
         with mock.patch.dict(os.environ, {"HOME": str(home)}):
             _code, output = self.cli(root, "testrun", SPEC, "--phase", "red", "--cmd", command)

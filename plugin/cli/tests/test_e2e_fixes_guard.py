@@ -1,0 +1,110 @@
+"""Tests for E2E-FIXES-AC01: prose in a heredoc is not a secret file.
+
+Every test name carries the AC it covers. The hook runs in process on a
+small project in a temporary folder, as in `test_guard_round_three.py`.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+PROSE = "Never commit credentials to the repo."
+
+
+class Project(unittest.TestCase):
+    """A temporary project with a config and one spec."""
+
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name).resolve()
+        spec = self.root / "specs/features/login"
+        spec.mkdir(parents=True)
+        (spec / "spec.md").write_text("# s\n")
+        (spec / "state.json").write_text("{}\n")
+        (self.root / ".specone").mkdir()
+        (self.root / ".specone/config.toml").write_text('[project]\nname = "p"\n')
+        (self.root / "config").mkdir()
+
+    def reason(self, command: str) -> str:
+        try:
+            from specone.guard import hook_main
+        except ImportError:
+            self.fail("specone.guard.hook_main missing")
+        data = {
+            "hook_event_name": "PreToolUse",
+            "cwd": str(self.root),
+            "tool_name": "Bash",
+            "tool_input": {"command": command},
+        }
+        out = io.StringIO()
+        self.assertEqual(hook_main(io.StringIO(json.dumps(data)), out), 0)
+        text = out.getvalue()
+        return json.loads(text)["hookSpecificOutput"]["permissionDecisionReason"] if text else ""
+
+    def allowed(self, commands: list[str]) -> None:
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertEqual(self.reason(command), "", f"refused prose heredoc: {command!r}")
+
+    def refused(self, commands: list[str]) -> None:
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertNotEqual(self.reason(command), "", f"allowed secret read: {command!r}")
+
+
+class ProseHeredocTest(Project):
+    """Then: a heredoc read as text by cat/tee/git/gh/specone with prose is allowed."""
+
+    def test_E2E_FIXES_AC01_prose_in_text_heredoc_is_allowed(self) -> None:
+        self.allowed(
+            [
+                f"cat > notes.md <<'EOF'\n{PROSE}\nEOF",
+                f"git commit -F - <<'EOF'\nfix: guard\n\n{PROSE}\nEOF",
+                f"tee notes.md <<EOF\n{PROSE}\nEOF",
+                f"gh pr create --title t --body-file - <<'EOF'\n{PROSE}\nEOF",
+                f"cat <<'EOF' | tee notes.md\n{PROSE} Keep .env out too.\nEOF",
+            ]
+        )
+
+    def test_E2E_FIXES_AC01_secret_written_as_path_in_text_heredoc_counts(self) -> None:
+        self.refused(
+            [
+                "cat > notes.md <<'EOF'\nsee config/.env\nEOF",
+                "cat > notes.md <<'EOF'\nopen \"credentials\" now\nEOF",
+                "git commit -F - <<'EOF'\nread `.env` first\nEOF",
+            ]
+        )
+
+
+class StillRefusedTest(Project):
+    """And: shell-fed, other-program and piped bodies, and the command line, still count."""
+
+    def test_E2E_FIXES_AC01_bodies_fed_to_shell_or_other_program_stay_refused(self) -> None:
+        self.refused(
+            [
+                "bash <<EOF\ncat .env\nEOF",
+                "cat <<EOF | sh\ncat .env\nEOF",
+                "python3 - <<EOF\nopen('.env')\nEOF",
+                "node <<EOF\nrequire('fs').readFileSync('.env')\nEOF",
+                "cat <<EOF | xargs cat\n.env\nEOF",
+                "cat <<EOF | python3\nprint(open('.env').read())\nEOF",
+            ]
+        )
+
+    def test_E2E_FIXES_AC01_command_line_and_substitutions_stay_refused(self) -> None:
+        self.refused(
+            [
+                f"cat .env <<EOF\n{PROSE}\nEOF",
+                f"tee .env <<EOF\n{PROSE}\nEOF",
+                "cat > notes.md <<EOF\n$(cat .env)\nEOF",
+            ]
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
