@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILLS-STALE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -92,6 +92,57 @@
       "move_index": 7,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SKILLS-STALE",
+      "command_sha256": "df3ac960ee8145739d98d004eabeb21e96e16bb021979fa2dea67a2a45358ebc",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4c57b89344a48bc5ed91efc7f398bf027b5131e7",
+      "dirty": false,
+      "duration_s": 9.119,
+      "started_at": "2026-12-25T12:05:52Z",
+      "output_tail": "python3 scripts/test_spec.py \"SKILLS-STALE\"\nOK: 1 modules, 17 tests, 3 workers\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SKILLS-STALE",
+      "command_sha256": "df3ac960ee8145739d98d004eabeb21e96e16bb021979fa2dea67a2a45358ebc",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5ad422a163dadfe5469713a8b6884bda94df7455",
+      "dirty": true,
+      "duration_s": 4.202,
+      "started_at": "2026-12-25T12:10:10Z",
+      "output_tail": "python3 scripts/test_spec.py \"SKILLS-STALE\"\n==== FAILED cli: tests.test_skills_stale (exit 1) ====\n...........F.....\n======================================================================\nFAIL: test_SKILLS_STALE_AC01_folders_resolving_to_one_real_folder_count_once (tests.test_skills_stale.OldCopiesAC01Test.test_SKILLS_STALE_AC01_folders_resolving_to_one_real_folder_count_once)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skills_stale.py\", line 126, in test_SKILLS_STALE_AC01_folders_resolving_to_one_real_folder_count_once\n    self.assertEqual(payload[\"folders\"], sorted([AGENTS_DIR, \".cline/skills\"]))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['.agents/skills'] != ['.agents/skills', '.cline/skills']\n\nSecond list contains 1 additional elements.\nFirst extra element 1:\n'.cline/skills'\n\n- ['.agents/skills']\n+ ['.agents/skills', '.cline/skills']\n\n----------------------------------------------------------------------\nRan 17 tests in 3.461s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 17 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SKILLS-STALE",
+      "command_sha256": "df3ac960ee8145739d98d004eabeb21e96e16bb021979fa2dea67a2a45358ebc",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5ad422a163dadfe5469713a8b6884bda94df7455",
+      "dirty": false,
+      "duration_s": 4.596,
+      "started_at": "2026-12-25T12:10:44Z",
+      "output_tail": "python3 scripts/test_spec.py \"SKILLS-STALE\"\nOK: 1 modules, 17 tests, 3 workers\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -156,6 +207,15 @@
       "by": "specone",
       "note": "fix: review findings",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T12:10:49Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
       "forced": false
     }
   ],
