@@ -18,6 +18,12 @@
               "id": "task/gitattributes-comment-line"
             },
             {
+              "id": "task/green-reuse-state-recheck"
+            },
+            {
+              "id": "task/new-app-names-duplicate"
+            },
+            {
               "id": "task/reuse-skill-folders"
             },
             {
@@ -363,6 +369,92 @@
               "file_sha256": "23e98fa210c8c1e445d863a759fcab48fdb69018f12b44ca471fbbe3aca18e64"
             }
           }
+        },
+        {
+          "ruleId": "task/new-app-names-duplicate",
+          "level": "warning",
+          "message": {
+            "text": "run_new calls configured_apps(project) then builds the same app-name list again by hand; reuse the configured_apps result."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 1655
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "new-app-names-duplicate",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 1655,
+            "ac": "E2E-FIXES-AC07",
+            "summary": "run_new calls configured_apps(project) then builds the same app-name list again by hand; reuse the configured_apps result.",
+            "evidence": "workflow.py:1652 and workflow.py:1655-1656 repeat adopt.py:1450-1462 configured_apps.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T08:29:31Z",
+            "seen_commit": "a4f5a2aa779dface3c1fc8b7cf9a7deec70cd376",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "5.2",
+            "baseline": {
+              "file_sha256": "5deec4a2811c9694c791f0b88cee39dd6ffa9c8d7bbf32883b1bbd88c80d0ab3"
+            }
+          }
+        },
+        {
+          "ruleId": "task/green-reuse-state-recheck",
+          "level": "warning",
+          "message": {
+            "text": "With red/green refused outside implementing, green_reuse's load_state(...)['state'] == 'implementing' check is always true and reloads the state."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 2546
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "green-reuse-state-recheck",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 2546,
+            "ac": "E2E-FIXES-AC07",
+            "summary": "With red/green refused outside implementing, green_reuse's load_state(...)['state'] == 'implementing' check is always true and reloads the state.",
+            "evidence": "workflow.py:2508-2512 refuses first; workflow.py:2546 re-checks.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T08:29:31Z",
+            "seen_commit": "a4f5a2aa779dface3c1fc8b7cf9a7deec70cd376",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "5.2",
+            "baseline": {
+              "file_sha256": "5deec4a2811c9694c791f0b88cee39dd6ffa9c8d7bbf32883b1bbd88c80d0ab3"
+            }
+          }
         }
       ],
       "properties": {
@@ -379,7 +471,9 @@
             "3.3": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
             "3.4": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
             "6.2": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
-            "6.5": "7543c66a1d32e34b34fa8b919f6911605bd30a5f"
+            "6.5": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
+            "5.2": "a4f5a2aa779dface3c1fc8b7cf9a7deec70cd376",
+            "6.4": "a4f5a2aa779dface3c1fc8b7cf9a7deec70cd376"
           },
           "task_rounds": {
             "1.2": [
@@ -466,6 +560,18 @@
               {
                 "commit": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
                 "at": "2026-12-25T08:22:29Z"
+              }
+            ],
+            "5.2": [
+              {
+                "commit": "a4f5a2aa779dface3c1fc8b7cf9a7deec70cd376",
+                "at": "2026-12-25T08:29:31Z"
+              }
+            ],
+            "6.4": [
+              {
+                "commit": "a4f5a2aa779dface3c1fc8b7cf9a7deec70cd376",
+                "at": "2026-12-25T08:29:31Z"
               }
             ]
           }

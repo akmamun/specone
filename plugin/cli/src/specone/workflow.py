@@ -1649,17 +1649,16 @@ def run_new(args: argparse.Namespace, project: Project) -> Result:
         )
     if state_path(project, spec_id).exists():
         raise SpeconeError(f"a state file for {spec_id} already exists")
-    _check_app(args.app, configured_apps(project))  # E2E-FIXES-AC07, as `specone adopt --app`
+    named = configured_apps(project)
+    _check_app(args.app, named)  # E2E-FIXES-AC07, as `specone adopt --app`
     owner = args.owner or _user(project.root)
     app = args.app
-    apps = project.config.get("apps")
-    named = [a.get("name") for a in apps if isinstance(a, dict)] if isinstance(apps, list) else []
     note = ""
     if app is None:
-        app = named[0] if len(named) == 1 and isinstance(named[0], str) else ""
+        app = named[0] if len(named) == 1 else ""
         if len(named) > 1:
             note = (
-                f"\nnote: this project has several apps ({', '.join(map(str, named))}); "
+                f"\nnote: this project has several apps ({', '.join(named)}); "
                 "set `app:` in the spec (or pass --app), else no app knowledge is loaded"
             )
     # An AC ID uses the spec ID without its `.<n>` suffix (D0010, recheck round 3).
@@ -2543,7 +2542,7 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     cwd = project.root / app_path if isinstance(app_path, str) and app_path else project.root
     if not cwd.is_dir() or not cwd.resolve().is_relative_to(project.root):
         raise SpeconeError(f"app path {app_path!r} is not a folder inside the project")
-    green_reuse = green_skip and load_state(project, spec_id)["state"] == "implementing"
+    green_reuse = green_skip
     reuse_note = _reuse_check(args, project, spec, app, command, cwd, green_reuse)
     if isinstance(reuse_note, Result):
         return reuse_note
@@ -2594,7 +2593,7 @@ def _reuse_check(
     """
     spec_id = cast(str, spec.id)
     if green_reuse:
-        # GREEN-ONCE-AC01, AC02: reuse only while implementing; spoiled runs are no proof.
+        # GREEN-ONCE-AC01, AC02: green runs only in implementing; spoiled runs are no proof.
         counted, _notes = drop_spoiled(project, load_state(project, spec_id))
         return _shared_proof(project, spec, command, relative(cwd, project.root), counted, "green")
     if not args.skip_proven or args.phase != "verify":
