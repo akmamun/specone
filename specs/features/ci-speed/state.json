@@ -1,9 +1,30 @@
 {
   "schema_version": 1,
   "id": "CI-SPEED",
-  "state": "spec_review",
+  "state": "verifying",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-25T06:24:33Z",
+    "hash": "df51201ef69c0b9ab7f1181306fd66a9f73f7e56d8fd84bed4fba192dfb39804",
+    "ac_hashes": {
+      "CI-SPEED-AC01": "208fa06ee4f198f732680d0af34a0bf61cde6968599f5dbe7a83d8b465c43f20",
+      "CI-SPEED-AC02": "78267a0cea2824ac083e4b4aa902d507ffd0084d1e41979e418c8b25e5a8389a",
+      "CI-SPEED-AC03": "8b451b2fa98d328e69ccf06acff3b9524cf56cc0e8a9050e6066a38f0f6c99e1",
+      "CI-SPEED-AC04": "7f910982bf077325532b9e3459fdc14ee4b6635b741cdfb5e8ca47ac44755c95",
+      "CI-SPEED-AC05": "5ea7c9d04a8086abdc0ab3067c713a167ff4615f5b56cae880c890de8994618c"
+    },
+    "hash_version": 2,
+    "test_hash": "d7ae4082bf733f8ce3190627ae9819dce068b47a64436cddc71f1dcd4e91b917",
+    "test_field_hashes": {
+      "test": "5a577556704d3bbe3c64dbe22f5ea4a924ff8a22a1aea6fec00dbe23f9ed1a46",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -291,6 +312,23 @@
       "move_index": 15,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "ea083c79603addc7a9b340aa4460b0a26e5fb917",
+      "duration_s": 855.408,
+      "started_at": "2026-12-25T00:32:57Z",
+      "output_tail": "dd a test whose name or comment contains INSTALL-DIST-AC04.\nspecs/features/install-dist/spec.md:169: warning untested_ac: INSTALL-DIST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains INSTALL-DIST-AC05.\nspecs/features/install-dist/spec.md:183: warning untested_ac: INSTALL-DIST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains INSTALL-DIST-AC06.\nspecs/features/knowledge-fresh/spec.md:101: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:126: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:152: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:173: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/knowledge-fresh/spec.md:247: warning open_question: open question: - [ ] Default `[knowledge] patterns_token_budget`? Recommended: 8,000 tokens\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/knowledge-fresh/spec.md:250: warning open_question: open question: - [ ] May the done step replace or drop an existing `patterns.md` entry that\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/knowledge-fresh/spec.md:254: warning open_question: open question: - [ ] Build order: REMOVE-UNUSED edits `plugin/cli/src/specone/workflow.py`\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/release-eval-debug/spec.md:35: warning untested_ac: RELEASE-EVAL-DEBUG-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC01.\nspecs/features/release-eval-debug/spec.md:43: warning untested_ac: RELEASE-EVAL-DEBUG-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC02.\nspecs/features/remove-unused/spec.md:82: warning untested_ac: REMOVE-UNUSED-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC01.\nspecs/features/remove-unused/spec.md:93: warning untested_ac: REMOVE-UNUSED-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC02.\nspecs/features/remove-unused/spec.md:109: warning untested_ac: REMOVE-UNUSED-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC03.\nspecs/features/remove-unused/spec.md:119: warning untested_ac: REMOVE-UNUSED-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC04.\nspecs/features/remove-unused/spec.md:141: warning untested_ac: REMOVE-UNUSED-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC05.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 37 warning(s) in 222 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 20,
+      "proven_by": "CI-WINDOWS-PR"
     }
   ],
   "history": [
@@ -454,6 +492,25 @@
       "at": "2026-12-25T05:01:39Z",
       "by": "specone",
       "note": "CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.",
+      "rework": false,
+      "forced": false,
+      "amend_source": "CI-WINDOWS-PR"
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T06:24:33Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "verifying",
+      "at": "2026-12-25T06:24:34Z",
+      "by": "akmamun",
+      "note": "amend proof from CI-WINDOWS-PR",
       "rework": false,
       "forced": false,
       "amend_source": "CI-WINDOWS-PR"
