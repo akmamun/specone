@@ -1,6 +1,7 @@
 """Knowledge sources, the knowledge step record and patterns (spec: CLI-KNOWLEDGE).
 
-Registers a `validate` check (`knowledge_source_missing`, AC01) and a state
+Registers a `validate` check (`knowledge_source_missing`, AC01; and the
+`knowledge_source_moved` warning, KNOWLEDGE-FRESH-AC01) and a state
 guard (`knowledge_missing`, AC03), adds `specone knowledge record` (AC02), and
 parses pattern entries (`patterns.md` and the per-spec `patterns/<spec-id-lower>.md`
 files, PATTERNS-PER-SPEC) for `specone context` (AC04).
@@ -57,6 +58,9 @@ _EXT_RE = re.compile(r"\.[A-Za-z0-9]{1,8}$")
 _ID_RE = re.compile(r"^[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*(?:-AC\d{2,3})?(?:\.\d+)?$")
 _BACKTICK_RE = re.compile(r"`([^`\s]+)`")
 _HEADING_RE = re.compile(r"^##(?!#)\s+(\S.*)$")
+_TERM_RE = re.compile(r"`([^`\r\n]+)`")  # spaces allowed (`maxTurns: 80`)
+_CITATION_TERM_RE = re.compile(r"^[^:\r\n]+:\d+$")
+MOVED_WINDOW = 3  # lines around a citation that must hold a term
 
 
 # --- AC01: knowledge sources exist ------------------------------------------------
@@ -103,29 +107,45 @@ def _app_path(project: Project, rel: str) -> str | None:
     return None
 
 
-def _line_count(path: Path) -> int | None:
-    """Counts the lines of a file; None when it cannot be read."""
-    try:
-        data = read_bounded(path, MAX_BYTES)
-    except OSError:
-        return None
-    return len(data.decode("utf-8", errors="replace").splitlines())
+# A cited file's lines and whether it is over `MAX_BYTES`; None when unreadable.
+FileLines = tuple[list[str], bool] | None
 
 
-def _exists(
-    project: Project, bases: Sequence[str], value: str, counts: dict[Path, int | None] | None = None
-) -> bool:
-    """Tells whether a cited `path` or `path:line` exists from one of the bases.
+def _file_lines(path: Path, cache: dict[Path, FileLines]) -> FileLines:
+    """Reads a cited file's lines once per run (FAST-STATUS, KNOWLEDGE-FRESH-AC01).
 
-    `counts` keeps each file's line count, so a file cited many times is read once.
+    Args:
+        path: A regular, non-secret file.
+        cache: The lines read so far this run, by path.
+
+    Returns:
+        The lines (of the first `MAX_BYTES + 1` bytes) and whether the file
+        is larger than `MAX_BYTES`; None when it cannot be read.
     """
-    match = _PATH_LINE_RE.match(value)
-    if match is None:
-        return False
-    rel, line = match.group("path"), match.group("line")
+    if path not in cache:
+        try:
+            data = read_bounded(path, MAX_BYTES) if is_regular_file(path) else None
+        except OSError:
+            data = None
+        text = None if data is None else data.decode("utf-8", errors="replace")
+        cache[path] = None if text is None else (text.splitlines(), len(data or b"") > MAX_BYTES)
+    return cache[path]
+
+
+def _resolve(project: Project, bases: Sequence[str], rel: str) -> Path | None:
+    """Finds a cited file from the first base where it exists (CLI-KNOWLEDGE-AC01).
+
+    Args:
+        project: The project.
+        bases: The folders to look in, root-relative, in order.
+        rel: The cited path, without a line.
+
+    Returns:
+        The path, or None when it is outside the root or in no base.
+    """
     posix = PurePosixPath(rel)
     if posix.is_absolute() or ".." in posix.parts:
-        return False
+        return None
     root = project.root.resolve()
     for base in bases:
         full = project.root / base / rel
@@ -133,17 +153,136 @@ def _exists(
             inside = full.resolve().is_relative_to(root)
         except (OSError, RuntimeError):
             continue
-        if not inside or not full.exists():
-            continue  # never probe a file outside the root (a symlink or app path)
+        if inside and full.exists():
+            return full  # never probe a file outside the root (a symlink or app path)
+    return None
+
+
+def _exists(
+    project: Project,
+    bases: Sequence[str],
+    value: str,
+    cache: dict[Path, FileLines] | None = None,
+) -> bool:
+    """Tells whether a cited `path` or `path:line` exists from one of the bases.
+
+    `cache` keeps each file's lines, so a file cited many times is read once.
+    """
+    match = _PATH_LINE_RE.match(value)
+    if match is None:
+        return False
+    rel, line = match.group("path"), match.group("line")
+    cache = {} if cache is None else cache
+    for base in bases:
+        full = _resolve(project, [base], rel)
+        if full is None:
+            continue
         if line is None or is_secret(full) or full.is_dir():
             return True  # a secret file is never opened (CLI-PROJECT-AC03)
-        counts = {} if counts is None else counts
-        if full not in counts:
-            counts[full] = _line_count(full) if is_regular_file(full) else None
-        count = counts[full]
-        if count is not None and 1 <= int(line) <= count:
+        read = _file_lines(full, cache)
+        if read is not None and 1 <= int(line) <= len(read[0]):
             return True
     return False
+
+
+def _terms(text: str) -> set[str]:
+    """Lists an entry's terms (KNOWLEDGE-FRESH-AC01).
+
+    Args:
+        text: The entry's text.
+
+    Returns:
+        Its backticked spans of at least 3 characters that are not a
+        `path:line` citation, a path (with `/`) or a glob (with `*`).
+    """
+    return {
+        span
+        for span in _TERM_RE.findall(text)
+        if len(span) >= 3
+        and "/" not in span
+        and "*" not in span
+        and not _CITATION_TERM_RE.match(span)
+    }
+
+
+def _entry_text(lines: Sequence[str], number: int, blocks: Sequence[Pattern] | None) -> str:
+    """Returns the entry that holds a citing line (KNOWLEDGE-FRESH-AC01).
+
+    Args:
+        lines: The knowledge file's lines.
+        number: The 1-based citing line.
+        blocks: The file's pattern entries, or None when it is not a
+            pattern file.
+
+    Returns:
+        The `## ` block that holds the line in a pattern file; else the
+        citing line, plus the line above when the citing line holds only
+        a source comment.
+    """
+    for block in reversed(blocks or []):
+        if block.line <= number:
+            return block.text
+    line = lines[number - 1]
+    if number > 1 and not _SOURCE_RE.sub("", line).strip():
+        return lines[number - 2] + "\n" + line
+    return line
+
+
+def _moved_issue(
+    project: Project,
+    bases: Sequence[str],
+    rel: str,
+    number: int,
+    value: str,
+    terms: set[str],
+    cache: dict[Path, FileLines],
+) -> Issue | None:
+    """Warns when no term is near a cited line (KNOWLEDGE-FRESH-AC01).
+
+    Args:
+        project: The project.
+        bases: The folders the cited file is looked up in.
+        rel: The knowledge file, root-relative.
+        number: The citing line.
+        value: The cited `path:line`.
+        terms: The entry's terms.
+        cache: The cited files' lines, read once per run.
+
+    Returns:
+        One `knowledge_source_moved` warning, or None when the citation has
+        no line, the entry has no terms, the file is missing, secret, not
+        regular or over `MAX_BYTES`, the line is outside it, or a term is
+        within `MOVED_WINDOW` lines of it.
+    """
+    match = _PATH_LINE_RE.match(value)
+    if match is None or match.group("line") is None or not terms:
+        return None
+    full = _resolve(project, bases, match.group("path"))
+    if full is None or is_secret(full):
+        return None  # a secret file is never opened (CLI-PROJECT-AC03)
+    read = _file_lines(full, cache)
+    if read is None or read[1]:
+        return None
+    lines, cited = read[0], int(match.group("line"))
+    if not 1 <= cited <= len(lines):
+        return None
+    holding = [n for n, line in enumerate(lines, start=1) if any(t in line for t in terms)]
+    if any(abs(n - cited) <= MOVED_WINDOW for n in holding):
+        return None
+    if holding:
+        nearest = min(holding, key=lambda n: (abs(n - cited), n))
+        where = f"the nearest line that holds one is line {nearest}"
+    else:
+        where = "no line of the file holds one now"
+    return Issue(
+        "warning",
+        MOVED,
+        None,
+        rel,
+        number,
+        f"{rel} cites `{value}`, but none of the entry's terms is near that line; {where}",
+        "Check the fact, then cite the line that holds it now, or drop the entry.",
+    )
 
 
 def knowledge_paths(project: Project) -> list[Path]:
@@ -176,20 +315,23 @@ def _read(path: Path) -> str | None:
         return None
 
 
+MOVED = "knowledge_source_moved"
+
+
 @register_check
-def _sources_check(ctx: CheckContext) -> list[Issue]:
-    """Reports knowledge lines that cite a missing path or line (AC01).
+def _knowledge_check(ctx: CheckContext) -> list[Issue]:
+    """Checks the knowledge files in one pass (AC01, KNOWLEDGE-FRESH-AC01).
 
     Args:
         ctx: The check context.
 
     Returns:
-        One `knowledge_source_missing` error per missing citation; nothing
-        when spec IDs were given.
+        The `knowledge_source_missing` errors and `knowledge_source_moved`
+        warnings; nothing when spec IDs were given.
     """
     if ctx.selected_ids:
         return []
-    return source_issues(ctx.project)
+    return _knowledge_issues(ctx.project, moved=True)
 
 
 def source_issues(project: Project) -> list[Issue]:
@@ -199,10 +341,24 @@ def source_issues(project: Project) -> list[Issue]:
         project: The project.
 
     Returns:
-        One `knowledge_source_missing` error per missing citation.
+        One `knowledge_source_missing` error per missing citation (the
+        guards read only these).
+    """
+    return _knowledge_issues(project, moved=False)
+
+
+def _knowledge_issues(project: Project, *, moved: bool) -> list[Issue]:
+    """Reads each knowledge file and each cited file once, and runs the rules.
+
+    Args:
+        project: The project.
+        moved: Whether to add the `knowledge_source_moved` warnings.
+
+    Returns:
+        The issues, in file and line order per rule.
     """
     issues: list[Issue] = []
-    counts: dict[Path, int | None] = {}  # line counts, one read per file
+    cache: dict[Path, FileLines] = {}  # cited files' lines, one read per file
     for path in knowledge_paths(project):
         text = _read(path)
         if text is None:
@@ -212,21 +368,39 @@ def source_issues(project: Project) -> list[Issue]:
         app = _app_path(project, rel)
         if app:
             bases.append(app)
+        lines = text.splitlines()
+        blocks = parse_patterns(text, rel) if moved and _in_patterns_place(rel) else None
         for line, value in _citations(text):
-            if _exists(project, bases, value, counts):
-                continue
-            issues.append(
-                Issue(
-                    "error",
-                    "knowledge_source_missing",
-                    None,
-                    rel,
-                    line,
-                    f"{rel} cites `{value}`, which does not exist",
-                    "Cite a real file and line, or remove the line (no invented facts).",
+            if not _exists(project, bases, value, cache):
+                issues.append(
+                    Issue(
+                        "error",
+                        "knowledge_source_missing",
+                        None,
+                        rel,
+                        line,
+                        f"{rel} cites `{value}`, which does not exist",
+                        "Cite a real file and line, or remove the line (no invented facts).",
+                    )
                 )
-            )
+            elif moved:
+                terms = _terms(_entry_text(lines, line, blocks))
+                issue = _moved_issue(project, bases, rel, line, value, terms, cache)
+                if issue is not None:
+                    issues.append(issue)
     return issues
+
+
+def _in_patterns_place(rel: str) -> bool:
+    """Tells if a knowledge file holds pattern entries (`is_patterns_file`).
+
+    Args:
+        rel: The knowledge file, root-relative POSIX.
+
+    Returns:
+        True for a `patterns.md` file or a `.md` file in a `patterns/` folder.
+    """
+    return is_patterns_file(rel, [PurePosixPath(rel).parent.parent.as_posix()])
 
 
 # --- PATTERN-PATHS-AC01: a pattern glob that matches a whole tree --------------------
