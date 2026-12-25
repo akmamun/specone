@@ -4,7 +4,7 @@ title: Teammates' submodule clone fetches only the dist branch
 status: active
 owner: akmamun
 app: cli
-code: [docs/install.md, specs/features/dist-size/spec.md]
+code: [docs/install.md, specs/features/dist-size/spec.md, plugin/cli/src/specone/templates/launcher.tmpl]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=SUBMODULE-SLIM
 depends_on: [DIST-SIZE]
@@ -143,14 +143,17 @@ branch `main`; a superproject made with the docs lines of DIST-SIZE-AC05;
   `git submodule update --remote tools/specone` update line of
   DIST-SIZE-AC05 are unchanged; that clone is single-branch, so its later
   updates fetch only `dist` (716 KB after one update, measured).
-- No change to the launcher's hint for a missing submodule
-  (`git submodule update --init --recursive`, INSTALL-ANY-TOOL) or to the
-  CI example that checks out submodules with `actions/checkout`
-  (`submodules: recursive`); both still work, with the larger download.
+- The launcher's hint for an empty submodule
+  (`plugin/cli/src/specone/templates/launcher.tmpl`) gives the AC01
+  teammate lines (and the local-folder pair) in place of
+  `git submodule update --init --recursive` (fix, 2026-12-25). No change to
+  the CI example that checks out submodules with `actions/checkout`
+  (`submodules: recursive`); it still works, with the larger download.
 - The submodule fetches a recorded commit by its ID when it is not the tip
   of `dist`; GitHub allows this (protocol v2), as the test's local
   repository does.
-- Only docs/install.md and its test change; no CLI code, no new dependency.
+- Only docs/install.md, the launcher hint and their tests change; no new
+  dependency.
 
 ## Glossary
 
@@ -182,3 +185,7 @@ branch `main`; a superproject made with the docs lines of DIST-SIZE-AC05;
   line stated; git internals moved from Purpose to Constraints; glossary
   entries added.
 - 2026-12-25: Done (quick lane); change note changes/2026-12-25-submodule-slim.md.
+- 2026-12-25: Reopened (fix, gap audit): the launcher's hint for an empty
+  submodule still gave `git submodule update --init --recursive`, which
+  fetches every specone branch; it now gives the AC01 teammate lines and
+  the local-folder pair. Constraints and `code` updated; ACs unchanged.

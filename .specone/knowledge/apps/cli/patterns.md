@@ -146,9 +146,14 @@
 
 ## How the guard tells prose heredocs from commands
 
-- Use: `plugin/cli/src/specone/guard.py:449` (`_text_heredocs` drops a body only when every command is a `_text_reader`: bare `cat`, `tee`, `specone`, or `git`/`gh` with a `TEXT_SUBCOMMANDS` entry)
-- Helper: a `$`, `!`, quoted program, path flag, CR or odd delimiter keeps the body checked; a secret name in a dropped body counts as a path (`PATH_NAME`). Add a reader only with a bypass test
+- Use: `plugin/cli/src/specone/guard.py:478` (`_text_heredocs` drops a body only when every command is a `_text_reader`: bare `cat`, `tee`, `specone`, or `git`/`gh` with a `TEXT_SUBCOMMANDS` entry)
+- Helper: a `$`, `!`, quoted program, path flag, CR or odd delimiter keeps the body checked; a secret name in a dropped body counts as a path (`PATH_NAME`). Before the git subcommand only `-C <dir>`, `GIT_PLAIN_FLAGS` and `--name=value` (not `--config*`, `--exec-path`) may come. Add a reader only with a bypass test
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/tests/test_e2e_fixes_guard.py`
+
+## A refusal prints the step `specone next` text prints
+
+- Use: `plugin/cli/src/specone/state.py:1424` (`refusal_step`: `you run: <owner_command>` only when it starts with `/`; else the plain `cli_command`, since `! <cmd>` is not a terminal command)
+- Paths: `plugin/cli/src/specone/state.py`, `plugin/cli/tests/test_e2e_fixes_refusal.py`
 
 ## How the guard reads word forms and drive paths
 
