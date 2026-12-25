@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/mass-comment-no-manual-run",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "CI-SPEED-AC05 says each of the os-tests and mass comments and CONTRIBUTING.md says real macOS tests run on every push to main and on the manual run; the mass comment names only the push to main, not the manual run."
           },
@@ -46,11 +47,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T10:46:26Z",
             "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T19:08:01Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
+              "at": "2026-12-25T19:08:01Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "5b6d9ce3c3822bcb5908a2080b4088442e7e2dff6f8ba5af1705275137a8c2aa"
@@ -61,13 +67,13 @@
       "properties": {
         "spec_id": "CI-SPEED",
         "last_review": {
-          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+          "commit": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
           "spec_sha256": "bfc9bfe4ce07a48a7836927aaea55d07c1caa43c93cc7d314a53d41bbf16695b",
           "ac_sha256": "308edb8373e70282ddbb88d8b88b934fb33eb41744900fc132638161c7de0664",
-          "at": "2026-12-25T10:46:27Z",
+          "at": "2026-12-25T19:08:02Z",
           "lenses": {
-            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9",
-            "security": "0795e5607d8d126212b9648a766427dd549dbed9"
+            "spec-compliance": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
+            "security": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab"
           },
           "base_from": "last_review",
           "dirty_lenses": [
