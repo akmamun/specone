@@ -10,6 +10,7 @@ import json
 import os
 import re
 import tempfile
+import threading
 import time
 import urllib.request
 from collections.abc import Mapping
@@ -20,6 +21,8 @@ from specone import __version__
 
 URL = "https://api.github.com/repos/visieai/specone/releases/latest"
 TIMEOUT_S = 2
+# The whole request, DNS and a slow-drip body included (review F1).
+DEADLINE_S: float = TIMEOUT_S
 MAX_AGE_S = 24 * 3600
 MAX_RESPONSE_BYTES = 1024 * 1024
 _TAG_RE = re.compile(r"v?(\d+)\.(\d+)\.(\d+)")
@@ -122,8 +125,22 @@ def latest_release(now: float | None = None) -> str | None:
     fresh, latest = _read_cache(path, now)
     if fresh:
         return latest
-    latest = _fetch()
+    latest = _fetch_within(DEADLINE_S)
     return latest if _write_cache(path, now, latest) else None
+
+
+def _fetch_within(seconds: float) -> str | None:
+    """`_fetch` stopped after `seconds` in all (UPDATE-NOTICE-AC01, review F1).
+
+    The socket timeout bounds each read, not the name lookup or a body that
+    trickles in, so the request runs in a daemon thread and is left behind,
+    as a failure, when the time is up.
+    """
+    found: list[str | None] = []
+    worker = threading.Thread(target=lambda: found.append(_fetch()), daemon=True)
+    worker.start()
+    worker.join(seconds)
+    return found[0] if found else None
 
 
 def in_plugin(cli: Path, env: Mapping[str, str]) -> bool:
