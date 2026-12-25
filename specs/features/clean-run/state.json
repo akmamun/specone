@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLEAN-RUN",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -389,6 +389,38 @@
       "output_tail": "python3 scripts/test_spec.py \"CLEAN-RUN\"\nOK: 1 modules, 29 tests, 3 workers\n",
       "move_index": 27,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=CLEAN-RUN",
+      "command_sha256": "34c3079d5c7ccacedd4f0e289c4d6312778e4a3ca24f9ecbb8621ff9a8cedba6",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5ad422a163dadfe5469713a8b6884bda94df7455",
+      "dirty": true,
+      "duration_s": 32.068,
+      "started_at": "2026-12-25T12:09:37Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLEAN-RUN\"\n==== FAILED cli: tests.test_clean_run (exit 1) ====\n......................FF.......\n======================================================================\nFAIL: test_CLEAN_RUN_AC04_own_lock_taken_again_when_a_sweep_deleted_it (tests.test_clean_run.KilledRunCleanupAC04Test.test_CLEAN_RUN_AC04_own_lock_taken_again_when_a_sweep_deleted_it)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_clean_run.py\", line 664, in test_CLEAN_RUN_AC04_own_lock_taken_again_when_a_sweep_deleted_it\n    self.assertEqual(self.own_held, [own], self.own_locks)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != [PosixPath('/var/folders/_1/rqznkflj7qn90j[83 chars]ck')]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\nPosixPath('/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpdy9s3of8/repo/.git/specone/clean-runs/specone-run-x74r1dur.lock')\n\n- []\n+ [PosixPath('/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpdy9s3of8/repo/.git/specone/clean-runs/specone-run-x74r1dur.lock')] : []\n\n======================================================================\nFAIL: test_CLEAN_RUN_AC04_own_lock_tried_again_when_a_sweep_holds_it (tests.test_clean_run.KilledRunCleanupAC04Test.test_CLEAN_RUN_AC04_own_lock_tried_again_when_a_sweep_holds_it)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_clean_run.py\", line 648, in test_CLEAN_RUN_AC04_own_lock_tried_again_when_a_sweep_holds_it\n    self.assertIsNotNone(seen.root, seen.reason)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: unexpectedly None : cannot lock the clean checkout: the lock file is busy\n\n----------------------------------------------------------------------\nRan 31 tests in 30.425s\n\nFAILED (failures=2)\nFAILED: 1 of 1 modules failed (1 modules, 31 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 27,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLEAN-RUN",
+      "command_sha256": "34c3079d5c7ccacedd4f0e289c4d6312778e4a3ca24f9ecbb8621ff9a8cedba6",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5ad422a163dadfe5469713a8b6884bda94df7455",
+      "dirty": false,
+      "duration_s": 23.426,
+      "started_at": "2026-12-25T12:10:19Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLEAN-RUN\"\nOK: 1 modules, 31 tests, 3 workers\n",
+      "move_index": 27,
+      "collection_error": false
     }
   ],
   "history": [
@@ -634,6 +666,15 @@
       "by": "specone",
       "note": "fix: review findings",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T12:10:43Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
       "forced": false
     }
   ],
