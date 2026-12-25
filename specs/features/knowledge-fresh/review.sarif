@@ -9,6 +9,9 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "security/replace-drop-file-path-unbounded"
+            },
+            {
               "id": "task/app-patterns-folder-redundant-check"
             },
             {
@@ -323,11 +326,63 @@
               "file_sha256": "ffe16578e0d6ed80d3d93bf054f44a9fdb7a3f5ff2c941633cadf52b74d80006"
             }
           }
+        },
+        {
+          "ruleId": "security/replace-drop-file-path-unbounded",
+          "level": "warning",
+          "message": {
+            "text": "The done step edits whatever file a curator `replace` or `drop` item names, and nothing says that path must stay inside the app's knowledge folder, so curator output that was steered by text in the repo could make it edit files elsewhere in the project."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/done/knowledge.md"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "replace-drop-file-path-unbounded",
+            "file": "plugin/skills/done/knowledge.md",
+            "line": 20,
+            "ac": "KNOWLEDGE-FRESH-AC02",
+            "summary": "The done step edits whatever file a curator `replace` or `drop` item names, and nothing says that path must stay inside the app's knowledge folder, so curator output that was steered by text in the repo could make it edit files elsewhere in the project.",
+            "evidence": "plugin/skills/done/knowledge.md:20-21 says 'Apply each `replace` and `drop` item in the file it names (relative to the app's knowledge folder)'. plugin/agents/knowledge-curator.md:44-46 allows subpaths such as `patterns/pattern-paths.md`. Neither text forbids `..`, an absolute path, or a file that is not `.md`.",
+            "verified": false,
+            "cwe": "CWE-22",
+            "fix": "In the done skill (and its portable copies), apply a replace or drop item only when its `file` is a relative `.md` path with no `..` that resolves inside `.specone/knowledge/apps/<app>/`, and skip any other. State the same limit in the curator text.",
+            "status": "open",
+            "first_seen": "2026-12-25T13:37:39Z",
+            "seen_commit": "b01585fcad09c55ba129595ec133c2c48db9c84f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "86abcf94d9b860f9a174db0e53a91809480a4f038c32c866e8a5629fe16bd327"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "KNOWLEDGE-FRESH",
         "last_review": {
+          "commit": "b01585fcad09c55ba129595ec133c2c48db9c84f",
+          "spec_sha256": "4ba52438388941e0f93eb318313806b59905c865f17e1b2f56a7d068789c6db8",
+          "ac_sha256": "81e9b017de6b56a5fef49e5273cb689bfb04218f8519164ae6ba46625ca72c23",
+          "at": "2026-12-25T13:37:39Z",
+          "lenses": {
+            "spec-compliance": "b01585fcad09c55ba129595ec133c2c48db9c84f",
+            "security": "b01585fcad09c55ba129595ec133c2c48db9c84f"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [],
           "task_reviews": {
             "1.2": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",
             "2.2": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",

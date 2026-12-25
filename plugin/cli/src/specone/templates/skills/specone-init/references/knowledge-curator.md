@@ -43,8 +43,9 @@ caller gives you the app name, its path, the token budget and one mode:
   entry in `"old"`). A new item has `"action": "add"`, the default when
   `action` is missing. For `replace` and `drop`, `"file"` is the entry's
   file relative to the app's knowledge folder (for example `patterns.md`
-  or `patterns/pattern-paths.md`); for `add`, `patterns.md` still means
-  the spec's own `patterns/<spec-id-lower>.md`.
+  or `patterns/pattern-paths.md`): a `.md` file inside that folder, never
+  absolute and never with `..`. For `add`, `patterns.md` still means the
+  spec's own `patterns/<spec-id-lower>.md`.
 
   When nothing new was learned and nothing is stale, return no items and
   a one-line `reason`.

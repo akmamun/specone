@@ -20,9 +20,10 @@ AskUserQuestion tool when it is present, else as lettered text.
 - Apply each `replace` and `drop` item in the file it names (relative to
   the app's knowledge folder): match `old` exactly and put `text` in its
   place (`replace`) or remove it (`drop`); skip an item whose `old` is
-  not found. A `replace` or `drop` may change an existing entry in
-  `patterns.md`; new pattern entries still go only into
-  `patterns/<spec-id-lower>.md`.
+  not found. Skip an item whose `file` is absolute, has `..` or is not
+  a `.md` file inside the app's knowledge folder. A `replace` or `drop`
+  may change an existing entry in `patterns.md`; new pattern entries
+  still go only into `patterns/<spec-id-lower>.md`.
 
 ## Common items, checks and record
 
