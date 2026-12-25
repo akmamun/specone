@@ -190,6 +190,40 @@
       "output_tail": "python3 scripts/test_spec.py \"E2E-FIXES\"\nOK: 21 modules, 755 tests, 4 workers\n",
       "move_index": 11,
       "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "1f87d7253648844a6c398f1196e6c0584bb41b82",
+      "dirty": false,
+      "duration_s": 0.203,
+      "started_at": "2026-12-25T09:15:58Z",
+      "output_tail": "missing ruff: run make setup\nmake: *** [check] Error 2\n",
+      "move_index": 13,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "1f87d7253648844a6c398f1196e6c0584bb41b82",
+      "dirty": false,
+      "duration_s": 749.148,
+      "started_at": "2026-12-25T09:56:18Z",
+      "output_tail": "dden with --force since the last approval; check the note before merging.\n0 error(s), 31 warning(s) in 230 spec(s)\n== lint ==\n~/coding_agent/.venv/bin/ruff check plugin/cli review\nE501 Line too long (101 > 100)\n    --> plugin/cli/src/specone/audit.py:2686:101\n     |\n2684 |     if not advisories:\n2685 |         return None\n2686 |     rows = {(r[\"name\"], r[\"ecosystem\"], r[\"version\"]): r[\"upgrade_to\"] for r in packages(advisories)}\n     |                                                                                                     ^\n2687 |\n2688 |     def target(item: dict[str, Any]) -> dict[str, Any]:\n     |\n\nE501 Line too long (102 > 100)\n   --> plugin/cli/tests/test_e2e_fixes_guard.py:185:101\n    |\n183 |                 f\"git commit -F - <<'EOF'\\n{PROSE}\\nEOF\",\n184 |                 f\"gh pr create --title t --body-file - <<'EOF'\\n{PROSE}\\nEOF\",\n185 |                 f\"specone state set X blocked --by specone --question - --json <<'EOF'\\n{PROSE}\\nEOF\",\n    |                                                                                                     ^^\n186 |                 f\"cat > notes.md <<'EOF'\\n{PROSE}\\nEOF\",\n187 |                 f\"cat <<'EOF' | tee notes.md\\n{PROSE}\\nEOF\",\n    |\n\nI001 [*] Import block is un-sorted or un-formatted\n  --> plugin/cli/tests/test_e2e_fixes_refusal.py:9:1\n   |\n 7 |   \"\"\"\n 8 |\n 9 | / from __future__ import annotations\n10 | |\n11 | | import json\n12 | | import urllib.parse\n13 | | from pathlib import Path\n14 | | from typing import Any\n15 | | from unittest import mock\n16 | |\n17 | | from tests import test_audit as audit_tests\n18 | | from tests.flow_support import json_out, write_state\n19 | | from tests.osv_records import CVSS_CRITICAL, FakeOsv, _affected\n20 | | from tests.support import run_cli\n21 | | from tests.test_security_next import no_fix_first\n22 | | from tests.test_scheduled_audit import REQUESTS\n23 | | from tests.test_state import OTHER, SPEC, StateCase\n   | |___________________________________________________^\n24 |\n25 |   LAUNCHER = \".specone/bin/specone\"\n   |\nhelp: Organize imports\n   |\n20 | from tests.support import run_cli\n21 + from tests.test_scheduled_audit import REQUESTS\n22 | from tests.test_security_next import no_fix_first\n   - from tests.test_scheduled_audit import REQUESTS\n23 | from tests.test_state import OTHER, SPEC, StateCase\n   |\n\nFound 3 errors.\n[*] 1 fixable with `--fix`.\nmake[1]: *** [lint] Error 1\n== coverage ==\n==== FAILED cli: tests.test_arch_docs (exit 1) ====\n...........F.........\n======================================================================\nFAIL: test_ARCH_DOCS_AC01_cli_imports_point_down (tests.test_arch_docs.ImportRuleTest.test_ARCH_DOCS_AC01_cli_imports_point_down)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_arch_docs.py\", line 433, in test_ARCH_DOCS_AC01_cli_imports_point_down\n    self.check_doc(CLI_ARCH, CLI_SRC, \"specone\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_arch_docs.py\", line 417, in check_doc\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        sorted(f\"{a} {ARROW} {b}\" for a, b in expected - listed),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        [],\n        ^^^\n        f\"{doc.name}: in-function imports that point up but are not listed\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Lists differ: ['project \u2192 tools', 'state \u2192 context'] != []\n\nFirst list contains 2 additional elements.\nFirst extra element 0:\n'project \u2192 tools'\n\n- ['project \u2192 tools', 'state \u2192 context']\n+ [] : ARCHITECTURE.md: in-function imports that point up but are not listed\n\n----------------------------------------------------------------------\nRan 21 tests in 11.481s\n\nFAILED (failures=1)\nFAILED: 1 of 248 modules failed (248 modules, 5775 tests, 3 workers)\nmake[1]: *** [coverage] Error 1\nFAILED: lint coverage\nmake: *** [check] Error 1\n",
+      "move_index": 13,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [

@@ -114,9 +114,7 @@ class MergeDriverMissingTest(Case):
         return root
 
     def check_warning(self, root: Path, launcher: str) -> None:
-        message = (
-            f"the state.json merge driver is not set in this clone; run {launcher} init"
-        )
+        message = f"the state.json merge driver is not set in this clone; run {launcher} init"
         payload = self.next_json(root)
         self.assertEqual(check(dict(payload), load_schema("next-1")), [], payload)
         found = [w for w in payload.get("warnings", []) if w.get("code") == "merge_driver_missing"]

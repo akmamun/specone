@@ -182,7 +182,8 @@ class StillRefusedTest(Project):
             [
                 f"git commit -F - <<'EOF'\n{PROSE}\nEOF",
                 f"gh pr create --title t --body-file - <<'EOF'\n{PROSE}\nEOF",
-                f"specone state set X blocked --by specone --question - --json <<'EOF'\n{PROSE}\nEOF",
+                "specone state set X blocked --by specone --question - --json"
+                f" <<'EOF'\n{PROSE}\nEOF",
                 f"cat > notes.md <<'EOF'\n{PROSE}\nEOF",
                 f"cat <<'EOF' | tee notes.md\n{PROSE}\nEOF",
                 f"cat > notes.md <<'EOF'\n{PROSE}\nEOF\ncat notes.md",

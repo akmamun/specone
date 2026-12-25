@@ -2683,7 +2683,9 @@ def next_step(project: Project, advisories: Sequence[dict[str, Any]]) -> str | N
     """
     if not advisories:
         return None
-    rows = {(r["name"], r["ecosystem"], r["version"]): r["upgrade_to"] for r in packages(advisories)}
+    rows = {
+        (r["name"], r["ecosystem"], r["version"]): r["upgrade_to"] for r in packages(advisories)
+    }
 
     def target(item: dict[str, Any]) -> dict[str, Any]:
         key = (str(item["package"]), str(item["ecosystem"]), str(item["version"]))

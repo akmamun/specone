@@ -18,8 +18,8 @@ from tests import test_audit as audit_tests
 from tests.flow_support import json_out, write_state
 from tests.osv_records import CVSS_CRITICAL, FakeOsv, _affected
 from tests.support import run_cli
-from tests.test_security_next import no_fix_first
 from tests.test_scheduled_audit import REQUESTS
+from tests.test_security_next import no_fix_first
 from tests.test_state import OTHER, SPEC, StateCase
 
 LAUNCHER = ".specone/bin/specone"
@@ -28,9 +28,7 @@ LAUNCHER = ".specone/bin/specone"
 def step_lines(out: str) -> list[str]:
     """The `next:` and `you run:` lines of an output, stripped."""
     return [
-        line.strip()
-        for line in out.splitlines()
-        if line.strip().startswith(("next:", "you run:"))
+        line.strip() for line in out.splitlines() if line.strip().startswith(("next:", "you run:"))
     ]
 
 
