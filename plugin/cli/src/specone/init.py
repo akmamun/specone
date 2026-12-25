@@ -1820,11 +1820,7 @@ def _kept_lines(plan: InitPlan) -> list[str]:
     """
     files = sum(1 for f in plan.files if f.action == "skip")
     skills = len({i.path for i in plan.tools if i.method == "unchanged"})
-    parts = [
-        f"{n} {word}{'' if n == 1 else 's'}"
-        for n, word in ((files, "file"), (skills, "skill"))
-        if n
-    ]
+    parts = [f"{n} {word}" for n, word in ((files, "files"), (skills, "skills")) if n]
     return [f"kept {' and '.join(parts)} unchanged"] if parts else []
 
 

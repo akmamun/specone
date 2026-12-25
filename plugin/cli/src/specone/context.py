@@ -1857,7 +1857,8 @@ def _run_next(args: argparse.Namespace, project: Project) -> Result:
     return Result(NEXT_SCHEMA, data, 0, text)
 
 
-_DRIVER_SECTION_RE = re.compile(r'^\s*\[\s*merge\s+"specone-state"\s*\]', re.IGNORECASE)
+# git section names ignore case, subsection names do not (review F6).
+_DRIVER_SECTION_RE = re.compile(r'^\s*\[\s*(?i:merge)\s+"specone-state"\s*\]')
 _SECTION_RE = re.compile(r"^\s*\[")
 _DRIVER_KEY_RE = re.compile(r"^\s*driver\s*=", re.IGNORECASE)
 
@@ -1872,7 +1873,8 @@ def _merge_driver_missing(root: Path) -> bool:
         attrs = (root / ".gitattributes").read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
         return False
-    if not any("merge=specone-state" in line.split() for line in attrs.splitlines()):
+    rules = [line for line in attrs.splitlines() if not line.lstrip().startswith("#")]
+    if not any("merge=specone-state" in line.split() for line in rules):  # review F7
         return False
     config = _git_config_file(root)
     if config is None:

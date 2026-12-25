@@ -258,6 +258,20 @@ class StillRefusedTest(Project):
             ]
         )
 
+    def test_E2E_FIXES_AC01_inexact_delimiter_or_carriage_return_stays_refused(self) -> None:
+        # E2E-FIXES-AC01 And (gap audit): bash ends a body only at a line equal
+        # to the delimiter, so a CR line end or a delimiter with a space ends
+        # it where a trimmed compare would not. The text after it is a command:
+        # a body is prose only with no CR, a plain word delimiter and an exact
+        # closing line.
+        self.refused(
+            [
+                "cat <<'EOF'\r\nx\r\nEOF\r\ncat .env",
+                "cat <<EOF\r\nx\r\nEOF\r\ncat .env",
+                "cat <<'EOF '\nx\nEOF \ncat .env\nEOF",
+            ]
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

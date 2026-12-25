@@ -141,6 +141,22 @@ class MergeDriverMissingTest(Case):
         codes = [w.get("code") for w in payload.get("warnings", [])]
         self.assertNotIn("merge_driver_missing", codes)
 
+    def test_E2E_FIXES_AC04_driver_in_other_case_subsection_still_warns(self) -> None:
+        # E2E-FIXES-AC04 And (review F6): git subsection names are case
+        # sensitive, so a driver under `[merge "Specone-State"]` is not set.
+        root = self.repo({})
+        with (root / ".git/config").open("a", encoding="utf-8") as config:
+            config.write('[MERGE "Specone-State"]\n\tdriver = x %O %A %B %P\n')
+        self.check_warning(root, "specone")
+
+    def test_E2E_FIXES_AC04_commented_attributes_line_is_not_the_merge_line(self) -> None:
+        # E2E-FIXES-AC04 And (review F7): a `#` comment in `.gitattributes`
+        # names no driver, so there is nothing to warn about.
+        root = self.repo({".gitattributes": "# " + DRIVER_LINE})
+        payload = self.next_json(root)
+        codes = [w.get("code") for w in payload.get("warnings", [])]
+        self.assertNotIn("merge_driver_missing", codes)
+
 
 class ProveWithoutHostTest(Case):
     """E2E-FIXES-AC06 Then: adopted specs without a host folder get prove."""

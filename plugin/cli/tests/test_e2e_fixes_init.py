@@ -15,7 +15,8 @@ import unittest
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any
+from types import SimpleNamespace
+from typing import Any, cast
 from unittest import mock
 
 from tests.git_support import commit_all, git, git_env
@@ -23,8 +24,8 @@ from tests.support import run_cli
 
 SETTINGS = ".claude/settings.json"
 DRIVER_KEY = "merge.specone-state.driver"
-KEPT = re.compile(r"^kept (\d+) files? and (\d+) skills? unchanged$")
-KEPT_FILES = re.compile(r"^kept (\d+) files? unchanged$")
+KEPT = re.compile(r"^kept (\d+) files and (\d+) skills unchanged$")
+KEPT_FILES = re.compile(r"^kept (\d+) files unchanged$")
 KEPT_ANY = re.compile(r"^kept \d+ (files?|skills?)\b.*unchanged$")
 GUIDANCE = (
     "developers.openai.com/codex/cli",
@@ -159,6 +160,17 @@ class ShortRerunTests(InitTestBase):
             skill_paths = {i["path"] for i in data["tools"] if i["method"] == "unchanged"}
             self.assertEqual(int(kept[0].group(1)), len(data["skipped"]), report)
             self.assertEqual(int(kept[0].group(2)), len(skill_paths), report)
+
+    def test_E2E_FIXES_AC03_kept_line_uses_the_ac_wording_for_one(self) -> None:
+        # E2E-FIXES-AC03 Then (review F10): the line is
+        # `kept <n> files and <m> skills unchanged`, also when a count is 1.
+        from specone.init import InitPlan, _kept_lines
+
+        plan = SimpleNamespace(
+            files=[SimpleNamespace(action="skip")],
+            tools=[SimpleNamespace(path="a/specone-spec", method="unchanged")],
+        )
+        self.assertEqual(_kept_lines(cast(InitPlan, plan)), ["kept 1 files and 1 skills unchanged"])
 
     def test_E2E_FIXES_AC03_zero_part_left_out_and_changes_still_named(self) -> None:
         # E2E-FIXES-AC03 Then: a part with 0 is left out; a file init updates

@@ -458,15 +458,18 @@ def _text_heredocs(command: str) -> tuple[str, list[str]]:
     reader and every write target is a plain relative name; otherwise a body
     written to a file could run later in the same call (task review F2). When
     any piece writes a file, every piece must be `cat` or `tee`: `git`, `gh` or
-    the CLI could run that file (task review F4). Any other body, and the
-    command line, stay whole.
+    the CLI could run that file (task review F4). A body counts as prose only
+    when the call has no CR, its delimiter is a plain word and an exact line
+    closed it (gap audit). Any other body, and the command line, stay whole.
     """
     if "<<" not in command or len(command) > MAX_COMMAND:
         return command, []
     text, _, docs = _heredoc_scan(command)
     # Bash reads no quotes in a body: a checked body is also split on quotes
     # (`os.system('cat <name>')`, task review F4).
-    checked = [w for _, _, a, b in docs for w in re.split(r"[\s'\"]+", command[a:b]) if w]
+    checked = [w for _, _, a, b, _ in docs for w in re.split(r"[\s'\"]+", command[a:b]) if w]
+    if "\r" in command or not all(exact for *_, exact in docs):  # gap audit: bash ends a
+        return command, checked  # body only at an exact line; a trimmed compare is unsafe
     if NOT_PLAIN.search(text):
         return command, checked
     pieces = [piece for piece in PIPE_PIECES.split(text.replace("\\\n", " ")) if piece.strip()]
@@ -479,7 +482,7 @@ def _text_heredocs(command: str) -> tuple[str, list[str]]:
     kept: list[str] = []
     named: list[str] = []
     copied = 0
-    for _, _, body_start, body_end in docs:
+    for _, _, body_start, body_end, _ in docs:
         named += PATH_NAME.findall(command[body_start:body_end])
         kept.append(command[copied:body_start])
         copied = body_end
@@ -1082,6 +1085,7 @@ RAW_REDIRECT = re.compile(r">>?\s*['\"]?([^\s'\";&|<>()]+)")
 
 
 HEREDOC_WORD_END = " \t\n;&|<>()"
+PLAIN_DELIMITER = re.compile(r"[A-Za-z0-9_]+")
 
 
 def _heredocs(command: str) -> tuple[str, tuple[str, ...]]:
@@ -1093,10 +1097,13 @@ def _heredocs(command: str) -> tuple[str, tuple[str, ...]]:
 @functools.lru_cache(maxsize=32)
 def _heredoc_scan(
     command: str,
-) -> tuple[str, tuple[str, ...], tuple[tuple[int, int, int, int], ...]]:
+) -> tuple[str, tuple[str, ...], tuple[tuple[int, int, int, int, bool], ...]]:
     """The command without heredoc bodies, the bodies bash expands, and each heredoc.
 
-    Each heredoc is (`<<` index, end of its line, body start, body end).
+    Each heredoc is (`<<` index, end of its line, body start, body end,
+    exact). `exact` is True when the delimiter is a plain word
+    (`[A-Za-z0-9_]+`) and a line equal to it closed the body, as bash
+    compares it; a trimmed line, a CR or the end of input is not exact.
 
     One scan that keeps bash's quoting (final audit, third round): a `<<`
     is a heredoc only in command text, not inside quotes, a comment or
@@ -1109,7 +1116,7 @@ def _heredoc_scan(
         return command, (), ()
     kept: list[str] = []
     bodies: list[str] = []
-    docs: list[tuple[int, int, int, int]] = []
+    docs: list[tuple[int, int, int, int, bool]] = []
     starts: list[int] = []  # the `<<` index of each pending heredoc
     stack = ["c"]  # c: command, b: backticks, q: '...', d: "...", A: $((...)), a: (...) in it
     pending: list[tuple[str, bool, bool]] = []  # delimiter, quoted, `<<-`
@@ -1124,17 +1131,21 @@ def _heredoc_scan(
             for (end, quoted, tabs), start in zip(pending, starts, strict=True):
                 lines: list[str] = []
                 body_start = body_end = index
+                exact = False
                 while index < size:
                     stop = command.find("\n", index)
                     stop = size if stop < 0 else stop
                     line = command[index:stop]
                     if (line.lstrip("\t") if tabs else line).strip() == end:
+                        exact = PLAIN_DELIMITER.fullmatch(end) is not None and (
+                            (line.lstrip("\t") if tabs else line) == end
+                        )
                         body_end = index
                         index = stop
                         break
                     lines.append(line)
                     index = body_end = min(stop + 1, size)
-                docs.append((start, head_end, body_start, body_end))
+                docs.append((start, head_end, body_start, body_end, exact))
                 if not quoted:
                     bodies.append("\n".join(lines))
             pending, starts = [], []
