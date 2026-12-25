@@ -9,6 +9,9 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "security/bracket-part-text-in-message"
+            },
+            {
               "id": "security/private-key-scan-quadratic"
             },
             {
@@ -33,6 +36,9 @@
               "id": "spec-compliance/duplicate-level-order"
             },
             {
+              "id": "spec-compliance/shadowed-stop-name"
+            },
+            {
               "id": "spec-compliance/waive-skill-check-id"
             }
           ]
@@ -41,7 +47,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/waive-skill-check-id",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The /specone:waive skill text says only an advisory takes a bare reason; AC05 lets the owner type /specone:waive <check ID> <reason>."
           },
@@ -70,11 +77,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Say that an advisory or a check ID from specone audit takes only a reason; keep the tested argument-hint as is.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T17:03:40Z",
             "seen_commit": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T17:16:42Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "31792fae870d0eec1c48e6b896f344b1f28936d2",
+              "at": "2026-12-25T17:16:42Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "3fece180cd5a37ce1eb91a6529415e6784959edc42d4ea5c3220de53a82d38f1"
@@ -83,7 +95,8 @@
         },
         {
           "ruleId": "security/private-key-scan-quadratic",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The private-key search is quadratic: every BEGIN header with no END marker after it scans to the end of the file, so one committed text file stalls every specone audit run."
           },
@@ -112,11 +125,16 @@
             "verified": false,
             "cwe": "CWE-1333",
             "fix": "Search the private-key kind only up to the end of the last complete END marker, so a header with no END after it is never scanned.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T17:03:52Z",
             "seen_commit": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T17:16:42Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "31792fae870d0eec1c48e6b896f344b1f28936d2",
+              "at": "2026-12-25T17:16:42Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "c4a00267c4a030054d01d9a53de4ae6afca4371893f9608135a3d9307a86bc77"
@@ -125,7 +143,8 @@
         },
         {
           "ruleId": "security/workflow-expression-quadratic",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_EXPR_RE's lazy .*? retries from every '${{' on a long run: line with no closing '}}', so a crafted workflow file stalls the audit."
           },
@@ -154,11 +173,16 @@
             "verified": false,
             "cwe": "CWE-1333",
             "fix": "Find each '${{' and its '}}' with str.find and stop at the first opening with no closing.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T17:03:52Z",
             "seen_commit": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T17:16:42Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "31792fae870d0eec1c48e6b896f344b1f28936d2",
+              "at": "2026-12-25T17:16:42Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "c4a00267c4a030054d01d9a53de4ae6afca4371893f9608135a3d9307a86bc77"
@@ -167,7 +191,8 @@
         },
         {
           "ruleId": "security/workflow-folder-symlink",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Outside git, a symlinked .github or .github/workflows folder is followed, so workflow files outside the project are read."
           },
@@ -196,11 +221,16 @@
             "verified": false,
             "cwe": "CWE-59",
             "fix": "Return no workflows when .github or .github/workflows is a symlink.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T17:03:52Z",
             "seen_commit": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T17:16:42Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "31792fae870d0eec1c48e6b896f344b1f28936d2",
+              "at": "2026-12-25T17:16:42Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "c4a00267c4a030054d01d9a53de4ae6afca4371893f9608135a3d9307a86bc77"
@@ -209,7 +239,8 @@
         },
         {
           "ruleId": "spec-compliance/duplicate-bounded-reader",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "read_text re-implements the no-follow, non-blocking, regular-file-checked bounded read that secrets.read_bounded already does; the design says to reuse read_bounded."
           },
@@ -238,11 +269,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T17:05:32Z",
             "seen_commit": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T17:16:42Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "31792fae870d0eec1c48e6b896f344b1f28936d2",
+              "at": "2026-12-25T17:16:42Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "c4a00267c4a030054d01d9a53de4ae6afca4371893f9608135a3d9307a86bc77"
@@ -251,7 +287,8 @@
         },
         {
           "ruleId": "spec-compliance/defaults-run-read-as-script",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_run_lines treats a `defaults: run:` mapping (shell, working-directory) as a run script, so an expression there gives template-injection and pr-target-checkout findings though AC03 limits them to a run: value."
           },
@@ -280,11 +317,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T17:05:32Z",
             "seen_commit": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T17:16:42Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "31792fae870d0eec1c48e6b896f344b1f28936d2",
+              "at": "2026-12-25T17:16:42Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "c4a00267c4a030054d01d9a53de4ae6afca4371893f9608135a3d9307a86bc77"
@@ -293,7 +335,8 @@
         },
         {
           "ruleId": "spec-compliance/design-says-checks-after-osv",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "design.md says audit.run calls the checks after the OSV lookup succeeds and rejects scanning before the OSV call, but audit.py runs run_checks in a thread while OSV answers."
           },
@@ -322,11 +365,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T17:05:32Z",
             "seen_commit": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T17:16:42Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "31792fae870d0eec1c48e6b896f344b1f28936d2",
+              "at": "2026-12-25T17:16:42Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "51400d75468ba63b1410b0c69df752e9aa846a7e722dc8c38a943fdeb3fc3f34"
@@ -335,7 +383,8 @@
         },
         {
           "ruleId": "spec-compliance/check-cwe-map",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "CHECK_CWE maps each check rule to a CWE in the SARIF finding; AC05 names only rule ID and severity for SARIF results, no AC requires it."
           },
@@ -364,11 +413,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T17:05:32Z",
             "seen_commit": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T17:16:42Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "31792fae870d0eec1c48e6b896f344b1f28936d2",
+              "at": "2026-12-25T17:16:42Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "1e9c82b9090994e05a179ab4b42dae8aa21610cc44f925f77f330545003a10e4"
@@ -377,7 +431,8 @@
         },
         {
           "ruleId": "spec-compliance/duplicate-level-order",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "LEVEL_ORDER repeats audit.LEVELS word for word; two copies of the severity order can drift apart."
           },
@@ -406,14 +461,103 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T17:05:32Z",
             "seen_commit": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
+            "fixed_at": "2026-12-25T17:16:42Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "31792fae870d0eec1c48e6b896f344b1f28936d2",
+              "at": "2026-12-25T17:16:42Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c4a00267c4a030054d01d9a53de4ae6afca4371893f9608135a3d9307a86bc77"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/shadowed-stop-name",
+          "level": "note",
+          "message": {
+            "text": "find_values reuses the name `stop` for a match end in the keep loop, after it named the search end; a reader can mix the two."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit_checks.py"
+                },
+                "region": {
+                  "startLine": 232
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "shadowed-stop-name",
+            "file": "plugin/cli/src/specone/audit_checks.py",
+            "line": 232,
+            "ac": null,
+            "summary": "find_values reuses the name `stop` for a match end in the keep loop, after it named the search end; a reader can mix the two.",
+            "evidence": "audit_checks.py:214 `pos, stop = 0, len(text)` and :232 `for start, _order, stop, kind in hits`.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Name the loop value `finish`.",
+            "status": "open",
+            "first_seen": "2026-12-25T17:16:42Z",
+            "seen_commit": "31792fae870d0eec1c48e6b896f344b1f28936d2",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "c4a00267c4a030054d01d9a53de4ae6afca4371893f9608135a3d9307a86bc77"
+              "file_sha256": "0cbc9ec0e225480fbc64ef7a14cd9c644a449d1e02a7be4fe9338d4abc3d3399"
+            }
+          }
+        },
+        {
+          "ruleId": "security/bracket-part-text-in-message",
+          "level": "note",
+          "message": {
+            "text": "A bracket part of an event path (`github.event['...']`) may hold any text but a quote or `]`, and it is copied into the template-injection message and the SARIF report."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit_checks.py"
+                },
+                "region": {
+                  "startLine": 296
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "bracket-part-text-in-message",
+            "file": "plugin/cli/src/specone/audit_checks.py",
+            "line": 296,
+            "ac": "SECURITY-CHECKS-AC03",
+            "summary": "A bracket part of an event path (`github.event['...']`) may hold any text but a quote or `]`, and it is copied into the template-injection message and the SARIF report.",
+            "evidence": "audit_checks.py:296 `_PART_RE` bracket group `[^'\\\"\\]]*?`; `_untrusted` joins the parts into the message.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Accept only `[\\w*-]+` inside brackets, as for dotted parts.",
+            "status": "open",
+            "first_seen": "2026-12-25T17:16:42Z",
+            "seen_commit": "31792fae870d0eec1c48e6b896f344b1f28936d2",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0cbc9ec0e225480fbc64ef7a14cd9c644a449d1e02a7be4fe9338d4abc3d3399"
             }
           }
         }
@@ -421,19 +565,16 @@
       "properties": {
         "spec_id": "SECURITY-CHECKS",
         "last_review": {
-          "commit": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
+          "commit": "31792fae870d0eec1c48e6b896f344b1f28936d2",
           "spec_sha256": "9a01af7469eb5a1acf40066c4e3d67c7c352bad76e7f267534cf239156aabf4b",
           "ac_sha256": "64ececb908b93049ea55552c86a145a473a7a1c6a02ccb175214098bfabb9e16",
-          "at": "2026-12-25T17:05:32Z",
+          "at": "2026-12-25T17:16:42Z",
           "lenses": {
-            "spec-compliance": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
-            "security": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7"
+            "spec-compliance": "31792fae870d0eec1c48e6b896f344b1f28936d2",
+            "security": "31792fae870d0eec1c48e6b896f344b1f28936d2"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "base_from": "last_review",
+          "dirty_lenses": []
         }
       }
     }

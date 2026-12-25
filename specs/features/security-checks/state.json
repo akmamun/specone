@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-CHECKS",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -208,10 +208,19 @@
       "note": "review fixes F5 F6 F7 F8 F9",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T17:16:05Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
-    "at": "2026-12-25T17:05:32Z"
+    "commit": "31792fae870d0eec1c48e6b896f344b1f28936d2",
+    "at": "2026-12-25T17:16:42Z"
   }
 }
