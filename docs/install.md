@@ -46,9 +46,10 @@ Then start with `/specone:spec <idea>`; the first run sets the project up.
   (**Marketplaces**, **specone**; Claude Code keeps it off for non-official
   marketplaces), or follow [Upgrade](#upgrade). To uninstall: [Remove](#remove).
 - The plugin brings its own CLI, `${CLAUDE_PLUGIN_ROOT}/cli/bin/specone`.
-  It runs with the newest `python3.11` or later on PATH. Next it tries
-  `python` or `py -3` when that is 3.11 or newer, and else a `specone` on
-  PATH. Stock macOS `python3` is 3.9. For a terminal CLI too, install it
+  It runs with the first Python 3.11 or newer it finds: `python3.14` down
+  to `python3.11`, then `python3`, `python` and `py -3`. With none, it runs
+  a `specone` on PATH, else it stops and names what it found. Stock macOS
+  `python3` is 3.9. For a terminal CLI too, install it
   with uv or pipx. Leave `claude` out of `--tools`, or each skill shows twice.
 - Setup turns on prompt suggestions in Claude Code
   (`"promptSuggestionEnabled": true`, only when absent; turn off in

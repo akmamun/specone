@@ -76,7 +76,7 @@ Other agents use the same skills, copied into the project.
    specone init --tools codex
    ```
 
-   A plain `specone init` finds the agents the project already uses. Then
+   A plain `specone init` finds the agents the project uses. Then
    follow its steps: check the detected stacks and test commands, fix
    warnings, run `specone stack detect --write --confirmed`, fill the TODO
    notes in `.specone/knowledge/`, and commit what init created, skills
@@ -94,8 +94,8 @@ Other agents use the same skills, copied into the project.
    terminal.
 
 Per-agent notes are in the [tools table](docs/install.md#supported-ai-tools).
-In Codex, `$specone-help all` lists every CLI command, and plain words work
-too, also for advanced steps.
+In Codex, `$specone-help all` lists every CLI command, and plain words work,
+even for advanced steps.
 
 ### Other ways to install
 
@@ -337,8 +337,8 @@ adds checks by code: ACs frozen by hash, a test per AC seen red then green,
 and a done guard the agent cannot skip. It also works alongside Spec Kit
 and Superpowers and checks their plans by code: [docs/install.md](docs/install.md).
 
-Specs live in `specs/features/<id-lower>/`, each spec's `state.json` next to
-its `spec.md`. Settings and knowledge live in `.specone/`.
+Its layout follows theirs: specs live in `specs/features/<id-lower>/`, each
+spec's `state.json` next to its `spec.md`. Settings and knowledge live in `.specone/`.
 The spec format is open and versioned, but not an industry standard:
 [docs/spec-format.md](docs/spec-format.md). A detailed comparison:
 [docs/comparison.md](docs/comparison.md).
@@ -380,7 +380,7 @@ your LLM provider. Details, and turning the update check off:
 
 ## Versions
 
-Releases follow semantic versioning; the latest stable one is v0.32.0.
+Releases follow semantic versioning; v0.32.0 is the latest stable.
 Nothing stable breaks without a notice one release ahead
 ([what is stable](docs/contract.md)).
 
