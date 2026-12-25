@@ -81,3 +81,4 @@ Users stay on an old specone because nothing tells them a new release exists. `s
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-update-notice.md.
 - 2026-12-25: Amended by INSTALL-DIST: UPDATE-NOTICE-AC04 amended: INSTALL-DIST: the plugin update notice gives `claude plugin marketplace update specone`, then `claude plugin update specone@specone` (`--scope project` for a project install), with the way off a pinned `#dist-v...` install (INSTALL-DIST-AC03, approved by the owner)
 - 2026-12-25: Done (full lane), amended AC04 (INSTALL-DIST); change note changes/2026-12-25-update-notice.md.
+- 2026-12-25: Amended by SKILLS-STALE: UPDATE-NOTICE-AC03: when `skills_outdated` is set, its line goes between the notice line and the next step (text output) or the `Next:` line (status, spec Finish). AC text unchanged.

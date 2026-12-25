@@ -58,6 +58,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SKILLS-STALE",
+      "command_sha256": "df3ac960ee8145739d98d004eabeb21e96e16bb021979fa2dea67a2a45358ebc",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
+      "dirty": true,
+      "duration_s": 3.675,
+      "started_at": "2026-12-25T11:32:32Z",
+      "output_tail": "python3 scripts/test_spec.py \"SKILLS-STALE\"\nOK: 1 modules, 17 tests, 3 workers\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -105,6 +122,28 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T11:27:30Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T11:31:43Z",
+      "by": "specone",
+      "note": "fix: review findings",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
+    "at": "2026-12-25T11:31:09Z"
+  }
 }

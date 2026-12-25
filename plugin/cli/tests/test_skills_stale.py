@@ -180,6 +180,12 @@ class FollowsCliAC02Test(StaleCase):
                 config.write_text(text.replace(line + "\n", value), encoding="utf-8")
                 self.assert_null()
 
+    def test_SKILLS_STALE_AC02_recorded_tool_without_copies_shows_nothing(self) -> None:
+        shutil.rmtree(self.root / AGENTS_DIR)
+        self.assert_null()
+        (self.root / AGENTS_DIR).mkdir(parents=True)
+        self.assert_null()
+
     def test_SKILLS_STALE_AC02_read_error_gives_null_and_writes_nothing(self) -> None:
         self.place(ALPHA, ALPHA_V1)
         before = snapshot(self.root)

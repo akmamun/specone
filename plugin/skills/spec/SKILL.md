@@ -263,7 +263,7 @@ for an unknown ID or no `command` (`done`). For a `cancelled` spec,
 `specone next <ID>` gives `/specone:spec <idea>`: start a new spec. A human-only step (developer review too) is
 shown as in **Tell the human the next step**; never offer to run it. Show
 `update.text`, when set, right above `Next:`. Put `skills_outdated.text`, when
-set, between that line and `Next:`.
+set, directly before `Next:`, below that line.
 
 When the spec reached `done` in this run, ask "Push `<branch>` and open a
 PR? Recommended: yes". Run `specone pr <ID> --json` only on the user's yes and
