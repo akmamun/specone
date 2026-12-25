@@ -59,7 +59,6 @@ _ID_RE = re.compile(r"^[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*(?:-AC\d{2,3})?(?:\.\d+
 _BACKTICK_RE = re.compile(r"`([^`\s]+)`")
 _HEADING_RE = re.compile(r"^##(?!#)\s+(\S.*)$")
 _TERM_RE = re.compile(r"`([^`\r\n]+)`")  # spaces allowed (`maxTurns: 80`)
-_CITATION_TERM_RE = re.compile(r"^[^:\r\n]+:\d+$")
 MOVED_WINDOW = 3  # lines around a citation that must hold a term
 
 
@@ -201,7 +200,7 @@ def _terms(text: str) -> set[str]:
         if len(span) >= 3
         and "/" not in span
         and "*" not in span
-        and not _CITATION_TERM_RE.match(span)
+        and not _CITED_RE.fullmatch(f"`{span}`")
     }
 
 
