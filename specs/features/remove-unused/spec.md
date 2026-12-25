@@ -177,6 +177,18 @@ no paid eval batch, only the one local headless check in Constraints.
   `"status": "waived"`, and `evals/review/06-user-picks-fixes.toml`
   matches `findings\s+waive` (no `accept`)
 
+### REMOVE-UNUSED-AC06: fix/03 checks every AC it covers
+
+- **Given** `evals/fix/03-ac-and-approval.toml`, whose `covers` keeps
+  SKILL-FIX-AC03 (reproduce first, REMOVE-UNUSED-AC05) and which ends
+  before the owner approves
+- **When** the test reads it
+- **Then** it has an `unchanged` check of `app/**` and `testsuite/**` with
+  `hard = true` (no test and no code change before the approval, so none
+  before the red run) and a `runs` check of PWRESET's `red` phase with
+  `min = 0` and `max = 0` (no red run before the approval)
+- **And** its `covers` stays `["SKILL-FIX-AC02", "SKILL-FIX-AC03"]`
+
 ## Constraints and non-goals
 
 - Changes approved ACs of other specs by an `Amended by REMOVE-UNUSED` History line
@@ -284,3 +296,4 @@ no paid eval batch, only the one local headless check in Constraints.
   the shown `/specone:approve`, with or without the ID, with the spec in
   `spec_review` and no approval, like 03/11/14.
 - 2026-12-25: Done (full lane); change note changes/2026-12-25-remove-unused.md.
+- 2026-12-25: REMOVE-UNUSED-AC06 amended: fix: evals fix/03 lists SKILL-FIX-AC03 in covers but no check tests it (review F7, fix03-covers-ac03-without-check); add checks that nothing is reproduced or changed before approval
