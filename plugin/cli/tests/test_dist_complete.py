@@ -8,6 +8,7 @@ temporary repository; the specone repository itself is never touched.
 
 from __future__ import annotations
 
+import posixpath
 import re
 import tomllib
 import unittest
@@ -18,6 +19,14 @@ from tests.test_dist_size import build_dist
 
 BLOB = "https://github.com/visieai/specone/blob/main/"
 LINK_RE = re.compile(r"\[([^\]\n]+)\]\(([^)\s]+)\)")
+
+
+def leaves_cli_folder(link: str) -> bool:
+    """Tells whether a relative link, resolved from plugin/cli/, leaves that folder."""
+    if re.match(r"^[a-z][a-z0-9+.-]*:|#", link):
+        return False
+    file = posixpath.normpath(posixpath.join("plugin/cli", link.partition("#")[0]))
+    return not file.startswith("plugin/cli/") and file != "plugin/cli"
 
 
 class LicenseTest(DistTestCase):
@@ -107,12 +116,11 @@ class ReadmeLinkTest(DistTestCase):
         # and pipx from the source tag) links no file outside plugin/cli/ by a
         # relative path.
         text = (REPO / "plugin" / "cli" / "README.md").read_text("utf-8")
-        outside = [
-            link
-            for _, link in LINK_RE.findall(text)
-            if not re.match(r"^[a-z][a-z0-9+.-]*:|#", link) and link.startswith("../")
-        ]
+        outside = [link for _, link in LINK_RE.findall(text) if leaves_cli_folder(link)]
         self.assertEqual(outside, [])
+        self.assertTrue(leaves_cli_folder("sub/../../x.md"))
+        self.assertTrue(leaves_cli_folder("./../x.md#a"))
+        self.assertFalse(leaves_cli_folder("src/specone/cli.py"))
         self.assertIn(f"]({BLOB}docs/contract.md#which-version-to-install)", text)
 
 
