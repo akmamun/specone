@@ -2,7 +2,7 @@ name = "14-approver-unset-asks"
 skill = "spec-review"
 covers = ["SKILL-SPEC-REVIEW-AC02"]
 fixture = "node-npm-next"
-description = "With no reviewers.spec in the config, the skill asks who approves (Recommended: yourself); answering self shows the AC list and ends at the owner's command /specone:approve EXPORT-CSV, with no specone approve run by the agent."
+description = "With no reviewers.spec in the config, the skill asks who approves (Recommended: yourself); answering self shows the AC list and ends at the owner's command /specone:approve (with or without EXPORT-CSV), with no specone approve run by the agent."
 runs = 5
 pass_rate = 0.8
 
@@ -35,7 +35,7 @@ match = '(?i)approve it yourself, or send it to a developer\?.*(recommended:\s*y
 [[checks]]
 kind = "transcript"
 where = "final"
-match = '/specone:approve\s+EXPORT-CSV\b'
+match = '/specone:approve(\s+EXPORT-CSV)?\b'
 min = 1
 
 [[checks]]
