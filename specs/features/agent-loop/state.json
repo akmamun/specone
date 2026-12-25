@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AGENT-LOOP",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -239,6 +239,23 @@
       "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\nOK: 12 modules, 136 tests, 4 workers\n",
       "move_index": 19,
       "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "c6cd568289facb4a9585259251097b6bcbf43ffa",
+      "dirty": false,
+      "duration_s": 1790.42,
+      "started_at": "2026-12-25T09:05:51Z",
+      "output_tail": "entions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:122: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:148: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:166: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/next-suggest/spec.md:83: warning untested_ac: NEXT-SUGGEST-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC01.\nspecs/features/next-suggest/spec.md:100: warning untested_ac: NEXT-SUGGEST-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC02.\nspecs/features/next-suggest/spec.md:116: warning untested_ac: NEXT-SUGGEST-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC03.\nspecs/features/next-suggest/spec.md:133: warning untested_ac: NEXT-SUGGEST-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC04.\nspecs/features/next-suggest/spec.md:155: warning untested_ac: NEXT-SUGGEST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC05.\nspecs/features/next-suggest/spec.md:181: warning untested_ac: NEXT-SUGGEST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC06.\nspecs/features/next-suggest/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 39 warning(s) in 230 spec(s)\n== coverage ==\n==== FAILED cli: tests.test_trace (exit 1) ====\n...................................F...............................\n======================================================================\nFAIL: test_AGENT_LOOP_AC03_word_regexes_linear_time (tests.test_trace.TraceRobustnessTest.test_AGENT_LOOP_AC03_word_regexes_linear_time)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 833, in test_AGENT_LOOP_AC03_word_regexes_linear_time\n    self.assertEqual(timing.quadratic_shapes(attempts), [], f\"ratios per attempt: {attempts}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [0] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n0\n\n- [0]\n?  -\n\n+ [] : ratios per attempt: [[25.429255204961635, 3.982717030927471], [16.068964330246818, 11.450425071126164]]\n\n----------------------------------------------------------------------\nRan 67 tests in 23.049s\n\nFAILED (failures=1)\nFAILED: 1 of 242 modules failed (242 modules, 5727 tests, 4 workers)\nmake[1]: *** [coverage] Error 1\nFAILED: coverage\nmake: *** [check] Error 1\n",
+      "move_index": 21,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -431,12 +448,21 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-25T09:56:40Z",
+      "by": "specone",
+      "note": "verify failed: check (AGENT-LOOP-AC03 timing test under machine load ~1000 during a restart; passes 3/3 at normal load)",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_sync": {
-    "commit": "797f1a850995d6c4c547c299fc8f3a00aef0856c",
-    "ac_sha256": "2b38af1c7bce38e0131ea774edf2a1f77d08fe87bf7d2769c557f8b688256c75",
-    "at": "2026-12-25T05:18:33Z"
+    "commit": "c6cd568289facb4a9585259251097b6bcbf43ffa",
+    "ac_sha256": "a00c742745a8cb53d86a23afac7b3dd5129349a09e4e766de7244fff06231b28",
+    "at": "2026-12-25T09:36:33Z"
   },
   "last_review": {
     "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
