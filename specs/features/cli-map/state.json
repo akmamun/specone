@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-MAP",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -153,6 +153,25 @@
       "note": "review fixes F1 F2",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T09:56:59Z",
+      "by": "specone",
+      "note": "review fix F1 F2, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T09:58:01Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -164,7 +183,12 @@
   },
   "previous_hash_version": 2,
   "last_review": {
-    "commit": "77ec0c63a734d9c358cdc70ae1ccce021557d27b",
-    "at": "2026-12-25T09:03:20Z"
+    "commit": "8a58810562605807a5b7d957412dc47718c746f3",
+    "at": "2026-12-25T09:57:54Z"
+  },
+  "last_sync": {
+    "commit": "8a58810562605807a5b7d957412dc47718c746f3",
+    "ac_sha256": "2076898cb73df6d06aff7764f437676ae33bf32f0c6d2351adefdb733552b3ff",
+    "at": "2026-12-25T09:57:58Z"
   }
 }
