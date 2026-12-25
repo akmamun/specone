@@ -32,7 +32,13 @@ from unittest import mock
 from tests.test_ci_fast import ci_text
 from tests.test_ci_tool_check import job_block, steps
 from tests.test_ci_windows_fast import project
-from tests.test_guard_coverage import GUARD_FLOOR, env_value, recipe_commands
+from tests.test_guard_coverage import (
+    CLI_DATA,
+    GUARD_FLOOR,
+    REVIEW_DATA,
+    env_value,
+    recipe_commands,
+)
 from tests.test_parallel_check import (
     FAILING_TEST,
     MARKER_TEST,
@@ -46,8 +52,6 @@ from tests.test_test_fast import load
 from tests.test_test_hygiene import REPO, make_recipe
 
 HAS_COVERAGE = importlib.util.find_spec("coverage") is not None
-CLI_DATA = "$$dir/cli/.coverage"
-REVIEW_DATA = "$$dir/review/.coverage"
 RCFILE = '[tool.coverage.run]\nbranch = true\nsource = ["src"]\n'
 # Two tests that import the fixture's split module (so its coverage stays 93%).
 TWO_TESTS = """\

@@ -76,6 +76,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CHECK-SPEED-BACK",
+      "command_sha256": "f2b689226af13a4574d5e9c5995ba5fde9b25948e3555d432df42d7dc936a884",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "86886818a0f3c21cf947f7035e3201449740d565",
+      "dirty": false,
+      "duration_s": 2.533,
+      "started_at": "2026-12-25T05:26:56Z",
+      "output_tail": "python3 scripts/test_spec.py \"CHECK-SPEED-BACK\"\nOK: 5 modules, 92 tests, 5 workers (load 38.9 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -123,6 +140,33 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T05:27:05Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T05:29:03Z",
+      "by": "specone",
+      "note": "review fixes F1 F2",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "86886818a0f3c21cf947f7035e3201449740d565",
+    "at": "2026-12-25T05:29:02Z"
+  },
+  "last_sync": {
+    "commit": "86886818a0f3c21cf947f7035e3201449740d565",
+    "ac_sha256": "57f6ea12e93ebc04d3c4ccc7d91f16c8de3a1382c53e3ddf7beb5edfa6a9eb0c",
+    "at": "2026-12-25T05:29:03Z"
+  }
 }

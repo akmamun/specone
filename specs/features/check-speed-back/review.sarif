@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "spec-compliance/dup-data-path-constants"
+            },
+            {
+              "id": "spec-compliance/test-fast-miscites-ac02"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/dup-data-path-constants",
+          "level": "note",
+          "message": {
+            "text": "CLI_DATA and REVIEW_DATA repeat the constants of test_guard_coverage.py, which this file already imports from."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_check_speed_back.py"
+                },
+                "region": {
+                  "startLine": 49
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "dup-data-path-constants",
+            "file": "plugin/cli/tests/test_check_speed_back.py",
+            "line": 49,
+            "ac": "CHECK-SPEED-BACK-AC02",
+            "summary": "CLI_DATA and REVIEW_DATA repeat the constants of test_guard_coverage.py, which this file already imports from.",
+            "evidence": "test_check_speed_back.py:49-50; test_guard_coverage.py:40-41.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T05:29:02Z",
+            "seen_commit": "86886818a0f3c21cf947f7035e3201449740d565",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1d60c71de127be2f98849ed949f13031b9c71e7a2c09c474e374bec3fbb9b450"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/test-fast-miscites-ac02",
+          "level": "note",
+          "message": {
+            "text": "The no-SPEC env test cites CHECK-SPEED-BACK-AC02, which covers only the coverage target; it checks the test helper for TEST-FAST-AC01."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_test_fast.py"
+                },
+                "region": {
+                  "startLine": 331
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "test-fast-miscites-ac02",
+            "file": "plugin/cli/tests/test_test_fast.py",
+            "line": 331,
+            "ac": "CHECK-SPEED-BACK-AC02",
+            "summary": "The no-SPEC env test cites CHECK-SPEED-BACK-AC02, which covers only the coverage target; it checks the test helper for TEST-FAST-AC01.",
+            "evidence": "test_test_fast.py:331 comment; AC02 text covers erase, one par_tests call, reports, floors.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T05:29:02Z",
+            "seen_commit": "86886818a0f3c21cf947f7035e3201449740d565",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e675d3ea9ae2cd93721151173804e87c33fc95c74874dc78451b95b54a4bbab2"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "CHECK-SPEED-BACK",
+        "last_review": {
+          "commit": "86886818a0f3c21cf947f7035e3201449740d565",
+          "spec_sha256": "f679b06ec15a2288ecdbeb22495c98cadbc59ee64e7928bd6a413df97d5b0321",
+          "ac_sha256": "57f6ea12e93ebc04d3c4ccc7d91f16c8de3a1382c53e3ddf7beb5edfa6a9eb0c",
+          "at": "2026-12-25T05:29:02Z",
+          "lenses": {
+            "spec-compliance": "86886818a0f3c21cf947f7035e3201449740d565",
+            "security": "86886818a0f3c21cf947f7035e3201449740d565"
+          },
+          "base_from": "merge_base:origin/main",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

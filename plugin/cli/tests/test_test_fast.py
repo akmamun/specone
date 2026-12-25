@@ -328,8 +328,9 @@ class MakefileTest(unittest.TestCase):
         self.assertIn("SPEC", result.stdout + result.stderr)
 
     def test_TEST_FAST_AC01_no_spec_run_ignores_a_parent_spec_in_makeflags(self) -> None:
-        # TEST-FAST-AC01 (CHECK-SPEED-BACK-AC02): run inside `make test-spec SPEC=<ID>`,
-        # the no-SPEC check still exits 2 with the usage line, not the parent's spec.
+        # TEST-FAST-AC01 (fix found in the CHECK-SPEED-BACK build): run inside
+        # `make test-spec SPEC=<ID>`, the no-SPEC check still exits 2 with the
+        # usage line, not the parent's spec.
         fake = "NO-SUCH-SPEC-ID"
         with mock.patch.dict(
             os.environ,
