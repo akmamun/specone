@@ -80,6 +80,23 @@
       "move_index": 6,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLI-MAP",
+      "command_sha256": "66db14ca105b1ba63b13350b02f70aa95afbffcc6ee422f97cdf38b424b1f4c6",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3cd4d947de9764bdfd706060c1b7db3ddb0487de",
+      "dirty": false,
+      "duration_s": 19.903,
+      "started_at": "2026-12-25T09:56:13Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLI-MAP\"\nOK: 3 modules, 61 tests, 3 workers\n",
+      "move_index": 6,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
