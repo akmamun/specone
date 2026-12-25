@@ -107,7 +107,7 @@ class ParTestsCase(unittest.TestCase):
                 "argv": list(argv),
                 "cwd": Path(kwargs["cwd"]),
                 "env": env,
-                "data_folder_exists": bool(data) and Path(data).parent.is_dir(),
+                "data_folder_exists": data is not None and Path(data).parent.is_dir(),
             }
         )
         return subprocess.CompletedProcess(argv, 0, "Ran 1 test\n", "")
