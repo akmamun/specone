@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "task/app-patterns-folder-redundant-check"
+            },
+            {
+              "id": "task/cli-json-moved-window-missing"
+            },
+            {
+              "id": "task/duplicate-citation-regex"
+            },
+            {
+              "id": "task/moved-never-blocks-done-untested"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/duplicate-citation-regex",
+          "level": "error",
+          "message": {
+            "text": "The new `_CITATION_TERM_RE` repeats the backticked `path:line` rule that `_CITED_RE` already defines, so the module has two copies of what a citation is."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/knowledge.py"
+                },
+                "region": {
+                  "startLine": 62
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "major",
+            "slug": "duplicate-citation-regex",
+            "file": "plugin/cli/src/specone/knowledge.py",
+            "line": 62,
+            "ac": "KNOWLEDGE-FRESH-AC01",
+            "summary": "The new `_CITATION_TERM_RE` repeats the backticked `path:line` rule that `_CITED_RE` already defines, so the module has two copies of what a citation is.",
+            "evidence": "knowledge.py:55 `_CITED_RE` and knowledge.py:62 `_CITATION_TERM_RE`, used in `_terms`. Reuse `_CITED_RE` and drop `_CITATION_TERM_RE`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T08:39:41Z",
+            "seen_commit": "d7c165136570434aaa0306950cc9e117fc642636",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "73f70254abf81420a05e7221170419e312690a40f036752fd0c9b26f994effa5"
+            }
+          }
+        },
+        {
+          "ruleId": "task/moved-never-blocks-done-untested",
+          "level": "warning",
+          "message": {
+            "text": "The AC says the warning never blocks `knowledge record` or `done`, but only `knowledge record` is tested."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_knowledge_fresh_moved.py"
+                },
+                "region": {
+                  "startLine": 199
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "moved-never-blocks-done-untested",
+            "file": "plugin/cli/tests/test_knowledge_fresh_moved.py",
+            "line": 199,
+            "ac": "KNOWLEDGE-FRESH-AC01",
+            "summary": "The AC says the warning never blocks `knowledge record` or `done`, but only `knowledge record` is tested.",
+            "evidence": "test_KNOWLEDGE_FRESH_AC01_warning_never_blocks_knowledge_record runs only `knowledge record`; `_knowledge_guard` calls `source_issues` (moved=False).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T08:39:41Z",
+            "seen_commit": "d7c165136570434aaa0306950cc9e117fc642636",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "abcfd907be7ed2b1faf816261c1bf6fc0683c2a2ad51c957471cb849bdcd8f27"
+            }
+          }
+        },
+        {
+          "ruleId": "task/app-patterns-folder-redundant-check",
+          "level": "warning",
+          "message": {
+            "text": "The `is_patterns_file(rel, [folder.as_posix()])` part of the condition in `_app_patterns_folder` is always true there (it is called only after `_in_patterns_place(rel)` holds), so it is dead code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/knowledge.py"
+                },
+                "region": {
+                  "startLine": 449
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "app-patterns-folder-redundant-check",
+            "file": "plugin/cli/src/specone/knowledge.py",
+            "line": 449,
+            "ac": "KNOWLEDGE-FRESH-AC04",
+            "summary": "The `is_patterns_file(rel, [folder.as_posix()])` part of the condition in `_app_patterns_folder` is always true there (it is called only after `_in_patterns_place(rel)` holds), so it is dead code.",
+            "evidence": "knowledge.py:375-377 calls `_app_patterns_folder(rel)` only when `_in_patterns_place(rel)` is true; knowledge.py:448 builds `folder` so `is_patterns_file` returns True. Only the `folder.parent.parts != APPS_DIR.parts` test affects the result.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T08:41:20Z",
+            "seen_commit": "6d1255c68ef9356c3e6b51787ec6909880306dad",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "74b2ddcee403388a2efcd651ee80d2ccc7f6e2e2616b574786ad56744c088be4"
+            }
+          }
+        },
+        {
+          "ruleId": "task/cli-json-moved-window-missing",
+          "level": "warning",
+          "message": {
+            "text": "The validate/1 row describes `knowledge_source_moved` as firing when the cited line itself no longer holds a term; the code checks the cited line plus or minus 3 lines, and the message may say no line holds one."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/cli-json.md"
+                },
+                "region": {
+                  "startLine": 47
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "cli-json-moved-window-missing",
+            "file": "docs/cli-json.md",
+            "line": 47,
+            "ac": "KNOWLEDGE-FRESH-AC01",
+            "summary": "The validate/1 row describes `knowledge_source_moved` as firing when the cited line itself no longer holds a term; the code checks the cited line plus or minus 3 lines, and the message may say no line holds one.",
+            "evidence": "docs/cli-json.md:47 vs knowledge.py:269 (MOVED_WINDOW) and knowledge.py:275.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Reword the clause to name the plus-or-minus-3-line window and the case where no line holds a term.",
+            "status": "open",
+            "first_seen": "2026-12-25T08:51:53Z",
+            "seen_commit": "6d1255c68ef9356c3e6b51787ec6909880306dad",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "36264f3bb0ebd34618db36b54620fafc81f7b716fc90663123fe13f7feefa4c8"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "KNOWLEDGE-FRESH",
+        "last_review": {
+          "task_reviews": {
+            "1.2": "d7c165136570434aaa0306950cc9e117fc642636",
+            "2.2": "6d1255c68ef9356c3e6b51787ec6909880306dad",
+            "2.3": "6d1255c68ef9356c3e6b51787ec6909880306dad"
+          },
+          "task_rounds": {
+            "1.2": [
+              {
+                "commit": "d7c165136570434aaa0306950cc9e117fc642636",
+                "at": "2026-12-25T08:39:40Z"
+              }
+            ],
+            "2.2": [
+              {
+                "commit": "6d1255c68ef9356c3e6b51787ec6909880306dad",
+                "at": "2026-12-25T08:41:20Z"
+              }
+            ],
+            "2.3": [
+              {
+                "commit": "6d1255c68ef9356c3e6b51787ec6909880306dad",
+                "at": "2026-12-25T08:51:52Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

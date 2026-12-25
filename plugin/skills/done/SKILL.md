@@ -122,7 +122,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    only the app name, its path (`app.path`), the token budget (below), the spec path, the files the branch changed
    (`git diff --name-only <merge-base>..HEAD`) and the app's knowledge
    file paths (`knowledge[].path` of step 0's context). It
-   returns `items` (`file`, `text`, `source`, `updated`, `scope`) or a
+   returns `items` (`action`, `file`, `text`, `old`, `source`, `updated`, `scope`) or a
    `reason` why nothing is new. Then, without asking:
    Read [knowledge.md](knowledge.md) and follow it (app items, common
    items, checks, record).

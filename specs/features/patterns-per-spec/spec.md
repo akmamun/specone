@@ -55,3 +55,4 @@ in its own file, so two specs never edit the same file. Existing
 - 2026-12-09: Created (owner: "do all 3"; stops the patterns.md merge conflicts between parallel specs).
 - 2026-12-09: AC01 clause (owner, after verify's spec sync): per-spec pattern files are sent only as matching entries, as `patterns.md` is (CLI-KNOWLEDGE-AC04).
 - 2026-12-09: Done (full lane); change note changes/2026-12-09-patterns-per-spec.md.
+- 2026-12-25: Amended by KNOWLEDGE-FRESH: PATTERNS-PER-SPEC-AC02: the done step never adds an entry to `patterns.md`, but may replace or drop one that cites a file the spec changed; its test phrase becomes "never add to the app's `patterns.md`". AC text unchanged.
