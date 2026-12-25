@@ -487,7 +487,8 @@
         },
         {
           "ruleId": "spec-compliance/stale-hook-pattern",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The 'How we run make check and the commit hook' pattern still says `make setup` sets core.hooksPath to scripts/hooks, but AC04 and Makefile:18 now copy the hook with scripts/install_hook.py."
           },
@@ -516,11 +517,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:01:55Z",
             "seen_commit": "f86612373245c663cab73487d57fae3390199f29",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T09:05:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+              "at": "2026-12-25T09:05:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "14b277cfa563b10beec0b8dec6dbdff33bb96bb0b544835748cb9f454371576d"
@@ -529,7 +535,8 @@
         },
         {
           "ruleId": "spec-compliance/setup-test-skipped-windows",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The whole SetupInstallHookTest class is skipped on win32, so on Windows no test checks the AC04 setup behavior, even though only the executable-bit assertion needs POSIX file modes."
           },
@@ -558,11 +565,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:01:55Z",
             "seen_commit": "f86612373245c663cab73487d57fae3390199f29",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T09:05:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+              "at": "2026-12-25T09:05:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e83f30fe9068f51043c900ea4f8270f93fc7202a5f711ac7aef98794196ee8d5"
@@ -573,13 +585,13 @@
       "properties": {
         "spec_id": "AGENT-LOOP",
         "last_review": {
-          "commit": "f86612373245c663cab73487d57fae3390199f29",
+          "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
           "spec_sha256": "5ed5f2af7a663c930d0848dca5a418e075d177843c3bea45c0bebd2e7774be34",
           "ac_sha256": "a00c742745a8cb53d86a23afac7b3dd5129349a09e4e766de7244fff06231b28",
-          "at": "2026-12-25T09:01:55Z",
+          "at": "2026-12-25T09:05:32Z",
           "lenses": {
-            "security": "f86612373245c663cab73487d57fae3390199f29",
-            "spec-compliance": "f86612373245c663cab73487d57fae3390199f29"
+            "security": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+            "spec-compliance": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be"
           },
           "base_from": "last_review",
           "dirty_lenses": []

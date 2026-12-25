@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "RELEASE-EVAL-DEBUG",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -275,6 +275,54 @@
       "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL-DEBUG\"\nOK: 1 modules, 51 tests, 4 workers\n",
       "move_index": 21,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG",
+      "command_sha256": "276bc81df53af0b599d09585b171758b29b58af204ac8261031dfca4070bc0b8",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+      "dirty": false,
+      "duration_s": 14.468,
+      "started_at": "2026-12-25T09:03:04Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL-DEBUG\"\nOK: 1 modules, 51 tests, 4 workers\n",
+      "move_index": 23,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG",
+      "command_sha256": "276bc81df53af0b599d09585b171758b29b58af204ac8261031dfca4070bc0b8",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+      "dirty": true,
+      "duration_s": 9.734,
+      "started_at": "2026-12-25T09:04:42Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL-DEBUG\"\n==== FAILED cli: tests.test_release_eval (exit 1) ====\nF..................................................\n======================================================================\nFAIL: test_RELEASE_EVAL_DEBUG_AC02_line_break_in_a_label_is_one_space (tests.test_release_eval.FailedChecksDebugAC02.test_RELEASE_EVAL_DEBUG_AC02_line_break_in_a_label_is_one_space)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_eval.py\", line 808, in test_RELEASE_EVAL_DEBUG_AC02_line_break_in_a_label_is_one_space\n    self.assertEqual(row[5], \"2:a b, 3:c d e, 4:f g\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '2:a b, 3:c d e, 4:f' != '2:a b, 3:c d e, 4:f g'\n- 2:a b, 3:c d e, 4:f\n+ 2:a b, 3:c d e, 4:f g\n?                    ++\n\n\n----------------------------------------------------------------------\nRan 51 tests in 8.613s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 51 tests, 4 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 23,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG",
+      "command_sha256": "276bc81df53af0b599d09585b171758b29b58af204ac8261031dfca4070bc0b8",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+      "dirty": false,
+      "duration_s": 6.605,
+      "started_at": "2026-12-25T09:05:00Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL-DEBUG\"\nOK: 1 modules, 51 tests, 4 workers\n",
+      "move_index": 23,
+      "collection_error": false
     }
   ],
   "history": [
@@ -488,6 +536,15 @@
       "note": "review fixes F5",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-25T09:05:07Z",
+      "by": "specone",
+      "note": "review fix F5 green",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "81846b2aa56478c35e750c953ddcb559a1e50c82",
@@ -497,8 +554,8 @@
     "at": "2026-12-24T20:14:47Z"
   },
   "last_review": {
-    "commit": "f86612373245c663cab73487d57fae3390199f29",
-    "at": "2026-12-25T09:01:57Z"
+    "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+    "at": "2026-12-25T09:05:34Z"
   },
   "knowledge": {
     "at": "2026-12-25T00:30:30Z",

@@ -372,7 +372,8 @@
         },
         {
           "ruleId": "spec-compliance/ac06-tests-after-main-guard",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Fix03ChecksCoveredAC06Test is defined after the `if __name__ == \"__main__\": unittest.main()` block, so running the file directly runs the suite before the class exists and skips the AC06 tests."
           },
@@ -401,11 +402,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:01:58Z",
             "seen_commit": "f86612373245c663cab73487d57fae3390199f29",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T09:05:35Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+              "at": "2026-12-25T09:05:35Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4741e93030d0d025194e9aeec28d7a3705e67a4776564afed44753c8fdc7b197"
@@ -416,13 +422,13 @@
       "properties": {
         "spec_id": "REMOVE-UNUSED",
         "last_review": {
-          "commit": "f86612373245c663cab73487d57fae3390199f29",
+          "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
           "spec_sha256": "b9bc7ab5b5c89ea8e4c86c1d3f3416868be45568fd2c415ff073568fd5aee634",
           "ac_sha256": "dd9aa5b95548a2d4c8e488afb9b0dc3279195f6d21f6dec70fe01ec1e1245275",
-          "at": "2026-12-25T09:01:59Z",
+          "at": "2026-12-25T09:05:35Z",
           "lenses": {
-            "security": "f86612373245c663cab73487d57fae3390199f29",
-            "spec-compliance": "f86612373245c663cab73487d57fae3390199f29"
+            "security": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+            "spec-compliance": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be"
           },
           "base_from": "last_review",
           "dirty_lenses": [

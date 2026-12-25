@@ -221,7 +221,8 @@
         },
         {
           "ruleId": "security/table-label-unicode-line-separator",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_cell_text folds only \\r\\n, \\r and \\n, but the script reads CHANGELOG.md back with str.splitlines() (lines 442 and 512), which also splits on \\v, \\f, \\x1c-\\x1e, \\x85, \\u2028 and \\u2029, so a label holding one of these would split its row when the next run or release-check reads the table."
           },
@@ -250,11 +251,16 @@
             "verified": false,
             "cwe": "CWE-116",
             "fix": "Fold every boundary splitlines() knows, e.g. ' '.join(label.splitlines()).",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:01:57Z",
             "seen_commit": "f86612373245c663cab73487d57fae3390199f29",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T09:05:33Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+              "at": "2026-12-25T09:05:33Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "8acd5f1cb2127f4268624fd3c532f787131340721ce830e325041f6fa98dee53"
@@ -265,13 +271,13 @@
       "properties": {
         "spec_id": "RELEASE-EVAL-DEBUG",
         "last_review": {
-          "commit": "f86612373245c663cab73487d57fae3390199f29",
+          "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
           "spec_sha256": "ea10132972a319cee5d141ebb891f4074bc1c01d58ea2b17e8f14bc4f4c4a241",
           "ac_sha256": "c326bf978a992bafd46066b12622175da2acdce0cba7d13de52ceac0824ba54d",
-          "at": "2026-12-25T09:01:57Z",
+          "at": "2026-12-25T09:05:34Z",
           "lenses": {
-            "security": "f86612373245c663cab73487d57fae3390199f29",
-            "spec-compliance": "f86612373245c663cab73487d57fae3390199f29"
+            "security": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+            "spec-compliance": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be"
           },
           "base_from": "last_review",
           "dirty_lenses": [
