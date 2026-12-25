@@ -77,7 +77,7 @@ None.
 
 ### 3 next
 - [x] 3.1 Write failing tests for E2E-FIXES-AC04 and E2E-FIXES-AC06; update old next/prove/adopt-text tests (covers: E2E-FIXES-AC04, E2E-FIXES-AC06)
-- [ ] 3.2 skill_ref checks every tools.TOOLS folder (covers: E2E-FIXES-AC04; reuse: `skill_ref` (plugin/cli/src/specone/project.py:157), `TOOLS` (plugin/cli/src/specone/tools.py:83))
+- [x] 3.2 skill_ref checks every tools.TOOLS folder (covers: E2E-FIXES-AC04; reuse: `skill_ref` (plugin/cli/src/specone/project.py:157), `TOOLS` (plugin/cli/src/specone/tools.py:83))
 - [ ] 3.3 Terminal line and merge_driver_missing in `_run_next`; schema enum; cli-json row (covers: E2E-FIXES-AC04; reuse: `warning_lines` (plugin/cli/src/specone/state.py:324), `cli_launcher` (plugin/cli/src/specone/state.py:219); new pattern: small local git-config read in context.py, because importing init would break fast start)
 - [ ] 3.4 Prove without host folder; adopt next line via launcher (covers: E2E-FIXES-AC06; reuse: `prove_step` (plugin/cli/src/specone/context.py:862), `cli_launcher` (plugin/cli/src/specone/state.py:219))
 
