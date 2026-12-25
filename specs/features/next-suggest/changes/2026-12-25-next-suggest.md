@@ -35,6 +35,7 @@
 - Owner (2026-12-25): fixed review findings F2 (the mod suggested any `! <shell>` text) and F3 (`git add -A` could stage secrets) by amending AC02 and AC05.
 - Approved ACs of other specs are amended by History lines only: SKILL-SECURE, SECURE-VIA-SPEC, OWNER-COMMANDS, HUMAN-COMMANDS, OWNER-NEXT, NEXT-HINT, NEXT-ONE-STEP, HOST-SUPERPOWERS, PLUGIN-BASE, HUMAN-NEXT-STEP.
 - No waivers, no forced moves.
+- Verify failed once: three test lines over the length limit, and the done and verify skills had lost the `references/` file names that INSTALL-ANY-TOOL-AC02 checks. Fixed with no behavior change; the route skills stay under the size limit.
 
 ## Follow-ups
 

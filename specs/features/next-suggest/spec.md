@@ -1,7 +1,7 @@
 ---
 id: NEXT-SUGGEST
 title: The next command shows as Claude Code's prompt suggestion
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/skills/spec/SKILL.md, plugin/skills/spec/review-and-approval.md, plugin/skills/status/SKILL.md, plugin/skills/fix/SKILL.md, plugin/skills/init/SKILL.md, plugin/skills/security/SKILL.md, plugin/skills/done/SKILL.md, plugin/skills/implement/SKILL.md, plugin/skills/plan/SKILL.md, plugin/skills/review/SKILL.md, plugin/skills/verify/SKILL.md, plugin/hooks/hooks.json, plugin/hooks/next-suggest.js, plugin/cli/tests/test_host_superpowers.py, plugin/cli/src/specone/context.py, docs/cli-json.md, docs/schemas/next-1.schema.json, docs/troubleshooting.md, docs/guide.md, docs/install.md, .specone/knowledge/apps/cli/patterns/rules-guard.md, CONTRIBUTING.md]
@@ -361,3 +361,4 @@ count of replies whose suggestion equals that command.
 - 2026-12-25: Owner answered the open questions: keep git add -A; mod in the terminal only for v0.33.
 - 2026-12-25: NEXT-SUGGEST-AC08 amended: Owner-reported bug (2026-12-25, real use): while a build's own background agents are still running, the spec skill ends each reply with `Next: /specone:spec API-AUTH`; the prompt suggestion fills it, the owner runs it, and it does nothing ("Running /specone:spec API-AUTH again before then won't start anything new"), again and again. New AC08: a reply that only waits for the skill's own running agents ends with a plain waiting line and no Next: line, and the mod offers nothing for it. Also names the PLUGIN-BASE-AC06 amend in Constraints (review finding F7).
 - 2026-12-25: NEXT-SUGGEST-AC02, NEXT-SUGGEST-AC05 amended: Owner decision (2026-12-25): fix F2 and F3 in v0.33 inside NEXT-SUGGEST. F2: the mod/prompt fill offers only known command forms (a `/specone:<name>` skill command, `$specone-<name>`, or `! ` followed by a specone CLI command or the security `git add ... && git commit` command), never an arbitrary `! <shell>`. F3: the security skill's commit command must not stage untracked secret files: stage only tracked changes plus the files the fix round created, named explicitly (`git add -u && git add <new files> && git commit -m ...`), never `git add -A`. AC02 and AC05 changed.
+- 2026-12-25: Done (full lane); change note changes/2026-12-25-next-suggest.md.
