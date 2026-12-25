@@ -86,7 +86,7 @@
           "ruleId": "security/suggest-any-shell-command",
           "level": "warning",
           "message": {
-            "text": "The mod turns any code span on the reply's last `Next:` line into the prompt suggestion, `! <shell>` commands included. A prompt-injected model reply can put an arbitrary shell command one Tab plus Enter away from running in the user's shell, outside the PreToolUse guard."
+            "text": "The mod offers any code span on the last Next: line as the prompt suggestion, `! <shell>` commands included, so a reply shaped by injected repo text could set up a shell command for the user to accept with one key."
           },
           "locations": [
             {
@@ -108,14 +108,14 @@
             "file": "plugin/hooks/next-suggest.js",
             "line": 6,
             "ac": "NEXT-SUGGEST-AC05",
-            "summary": "The mod turns any code span on the reply's last `Next:` line into the prompt suggestion, `! <shell>` commands included. A prompt-injected model reply can put an arbitrary shell command one Tab plus Enter away from running in the user's shell, outside the PreToolUse guard.",
-            "evidence": "const NEXT_LINE = /(?:^|\\n)Next: `([^`\\n]+)`\\s*$/; ... pending = match[1]; ... $.prompt.suggest({ text: pending }) with no check on what the command is",
+            "summary": "The mod offers any code span on the last Next: line as the prompt suggestion, `! <shell>` commands included, so a reply shaped by injected repo text could set up a shell command for the user to accept with one key.",
+            "evidence": "const NEXT_LINE = /(?:^|\\n)Next: `([^`\\n]+)`\\s*$/; ... pending = match[1]; ... $.prompt.suggest({ text: pending })",
             "verified": false,
             "cwe": "CWE-77",
-            "fix": "Suggest only the forms specone produces: `/specone:...`, `$specone-...`, `! specone ...`, `! .specone/bin/specone ...` or the security-skill commit form.",
+            "fix": "Only suggest known forms, or leave `!`-prefixed commands out unless they start with the specone launcher.",
             "status": "open",
             "first_seen": "2026-12-25T07:00:42Z",
-            "seen_commit": "4590c1bb181f58579e39f056bc3c39614dfdfe54",
+            "seen_commit": "e92f7f5826046faca81820cecf3ac86b7b4ff189",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -128,7 +128,7 @@
           "ruleId": "security/git-add-all-may-stage-secrets",
           "level": "warning",
           "message": {
-            "text": "The suggested commit command after security fixes uses `git add -A`, which stages every untracked file, including secret files not covered by .gitignore."
+            "text": "The security skill's suggested next command stages every file with `git add -A`, which can commit untracked secret files with the security fixes."
           },
           "locations": [
             {
@@ -150,14 +150,14 @@
             "file": "plugin/skills/security/SKILL.md",
             "line": 510,
             "ac": "NEXT-SUGGEST-AC02",
-            "summary": "The suggested commit command after security fixes uses `git add -A`, which stages every untracked file, including secret files not covered by .gitignore.",
-            "evidence": "``Next: `! git add -A && git commit -m \"fix: security fixes <YYYYMMDD>\"` `` (same in the portable copy)",
+            "summary": "The security skill's suggested next command stages every file with `git add -A`, which can commit untracked secret files with the security fixes.",
+            "evidence": "``Next: `! git add -A && git commit -m \"fix: security fixes <YYYYMMDD>\"` ``",
             "verified": false,
             "cwe": "CWE-538",
-            "fix": "Stage only the files the fix flow changed, or check `git status --porcelain` for untracked files before showing the line.",
+            "fix": "Stage only the files the fixes changed.",
             "status": "open",
             "first_seen": "2026-12-25T07:00:42Z",
-            "seen_commit": "4590c1bb181f58579e39f056bc3c39614dfdfe54",
+            "seen_commit": "e92f7f5826046faca81820cecf3ac86b7b4ff189",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -168,7 +168,8 @@
         },
         {
           "ruleId": "spec-compliance/dup-hooks-json-reader",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The new test defines its own HOOKS_JSON constant and json.loads call to read hooks.json, but the existing helper hooks_config() in test_host_superpowers.py already does this."
           },
@@ -197,11 +198,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T07:03:17Z",
             "seen_commit": "4590c1bb181f58579e39f056bc3c39614dfdfe54",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T07:48:03Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e92f7f5826046faca81820cecf3ac86b7b4ff189",
+              "at": "2026-12-25T07:48:03Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e4b7004cfaa59e15fc3cf681aa7ce19c401ee81ccfeb3e3f34e443c42be756bb"
@@ -210,7 +216,8 @@
         },
         {
           "ruleId": "spec-compliance/dup-flat-normalize",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The new helper flat() is the same as normalize() in test_plugin_files.py, which the sibling test_next_suggest.py already imports."
           },
@@ -239,11 +246,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T07:03:17Z",
             "seen_commit": "4590c1bb181f58579e39f056bc3c39614dfdfe54",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T07:48:03Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e92f7f5826046faca81820cecf3ac86b7b4ff189",
+              "at": "2026-12-25T07:48:03Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "700256c9b24c59576db2f9276febfbca0fefcb98bdd9e63288fab032c161b5e8"
@@ -252,7 +264,8 @@
         },
         {
           "ruleId": "spec-compliance/plugin-check-hooks-line-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "No test checks AC06's 'its hooks: line lists turn.complete and prompt.suggest'; an existing claude-gated validate test could assert it."
           },
@@ -281,11 +294,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T07:03:17Z",
             "seen_commit": "4590c1bb181f58579e39f056bc3c39614dfdfe54",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T07:48:03Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e92f7f5826046faca81820cecf3ac86b7b4ff189",
+              "at": "2026-12-25T07:48:03Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e4b7004cfaa59e15fc3cf681aa7ce19c401ee81ccfeb3e3f34e443c42be756bb"
@@ -296,7 +314,7 @@
           "ruleId": "spec-compliance/constraints-miss-plugin-base-amend",
           "level": "warning",
           "message": {
-            "text": "The build amended PLUGIN-BASE-AC06 (shared finish blocks, History line in plugin-base), but this spec's Constraints list of amended ACs does not name PLUGIN-BASE-AC06."
+            "text": "The Constraints list of other specs' amended ACs still does not name PLUGIN-BASE-AC06, which this build amended."
           },
           "locations": [
             {
@@ -318,14 +336,14 @@
             "file": "specs/features/next-suggest/spec.md",
             "line": 226,
             "ac": "NEXT-SUGGEST-AC01",
-            "summary": "The build amended PLUGIN-BASE-AC06 (shared finish blocks, History line in plugin-base), but this spec's Constraints list of amended ACs does not name PLUGIN-BASE-AC06.",
-            "evidence": "specs/features/plugin-base/spec.md History '2026-12-25: Amended by NEXT-SUGGEST-AC01: PLUGIN-BASE-AC06 ...'; next-suggest spec.md:226-243 does not list it.",
+            "summary": "The Constraints list of other specs' amended ACs still does not name PLUGIN-BASE-AC06, which this build amended.",
+            "evidence": "spec.md:226-243 lists SKILL-SECURE-AC01 ... HOST-SUPERPOWERS-AC04 but not PLUGIN-BASE-AC06; plugin-base History has 'Amended by NEXT-SUGGEST-AC01: PLUGIN-BASE-AC06'.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T07:03:17Z",
-            "seen_commit": "4590c1bb181f58579e39f056bc3c39614dfdfe54",
+            "seen_commit": "e92f7f5826046faca81820cecf3ac86b7b4ff189",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -338,15 +356,15 @@
       "properties": {
         "spec_id": "NEXT-SUGGEST",
         "last_review": {
-          "commit": "4590c1bb181f58579e39f056bc3c39614dfdfe54",
+          "commit": "e92f7f5826046faca81820cecf3ac86b7b4ff189",
           "spec_sha256": "01993b8f46af4f22a1c6358acd4e9c8b7f6eeff1099db1f022caf3113dcc2848",
           "ac_sha256": "c9faa99040094d562c55662bd67fb27e3d624858b88d9e75eedfb99dc090c40a",
-          "at": "2026-12-25T07:03:17Z",
+          "at": "2026-12-25T07:48:04Z",
           "lenses": {
-            "security": "4590c1bb181f58579e39f056bc3c39614dfdfe54",
-            "spec-compliance": "4590c1bb181f58579e39f056bc3c39614dfdfe54"
+            "security": "e92f7f5826046faca81820cecf3ac86b7b4ff189",
+            "spec-compliance": "e92f7f5826046faca81820cecf3ac86b7b4ff189"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
             "2.4.3": "166e6a0b996e2d72f0082bfb103634c51dea2719",
