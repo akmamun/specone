@@ -271,7 +271,8 @@
         },
         {
           "ruleId": "security/fill-unicode-line-separator-in-path",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Committed paths containing U+0085, U+2028 or U+2029 pass `_UNSAFE_ENTRY` and `_left_out` and are written into spec.md front matter. On a later `--fill`, the `str.splitlines`-based writer (map.py:282-284) splits at them and can mistake part of the entry for the closing `---`."
           },
@@ -300,11 +301,16 @@
             "verified": false,
             "cwe": "CWE-116",
             "fix": "Add \"\\x85\\u2028\\u2029\" to `_UNSAFE_ENTRY`.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T11:03:54Z",
             "seen_commit": "8f51fe7044013f59fc3ebf3b77a406adfa337292",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T11:05:30Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "8a8f733f663b24a361474aac2f47d209df492e99",
+              "at": "2026-12-25T11:05:30Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "9d7dc7c172a2d928f4a3e78161e07a5e02cb4d8dc62212fe8ac56df8b3583982"
@@ -315,13 +321,13 @@
       "properties": {
         "spec_id": "MAP-FILL-BRANCH",
         "last_review": {
-          "commit": "8f51fe7044013f59fc3ebf3b77a406adfa337292",
+          "commit": "8a8f733f663b24a361474aac2f47d209df492e99",
           "spec_sha256": "507c1571dfc46ec70ffa5164c250b054d7f33a1174414e0716b1c0808e04dd65",
           "ac_sha256": "6c35a70c971a186ef586831c1f32a71ae99b22c0f06cdd0e87f0708a8e6ba307",
-          "at": "2026-12-25T11:03:54Z",
+          "at": "2026-12-25T11:05:30Z",
           "lenses": {
-            "spec-compliance": "8f51fe7044013f59fc3ebf3b77a406adfa337292",
-            "security": "8f51fe7044013f59fc3ebf3b77a406adfa337292"
+            "spec-compliance": "8a8f733f663b24a361474aac2f47d209df492e99",
+            "security": "8a8f733f663b24a361474aac2f47d209df492e99"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
