@@ -51,4 +51,4 @@ None.
 - [x] 2.3 Add the env and comment to ci.yml; update CONTRIBUTING.md (covers: CHECK-SPEED-BACK-AC02, CHECK-SPEED-BACK-AC03; reuse: the Windows 8-worker precedent (.github/workflows/ci.yml os-tests))
 
 ### Phase 3: amends
-- [ ] 3.1 Amend PARALLEL-CHECK-AC03 via `specone amend`; edit the TEST-WORKERS Constraint and scenario line for the `check` job, with a History line; edit the SLOW-TESTS "One list per suite" Constraint with a History line (covers: CHECK-SPEED-BACK-AC02, CHECK-SPEED-BACK-AC03; reuse: specone amend (plugin/cli/src/specone/amend.py:1))
+- [x] 3.1 Amend PARALLEL-CHECK-AC03 via `specone amend`; edit the TEST-WORKERS Constraint and scenario line for the `check` job, with a History line; edit the SLOW-TESTS "One list per suite" Constraint with a History line (covers: CHECK-SPEED-BACK-AC02, CHECK-SPEED-BACK-AC03; reuse: specone amend (plugin/cli/src/specone/amend.py:1))
