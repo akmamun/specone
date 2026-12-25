@@ -1,4 +1,4 @@
-"""Tests for NEXT-SUGGEST: skill text and `Next:` examples (AC01-AC03).
+"""Tests for NEXT-SUGGEST: skill text and `Next:` examples (NEXT-SUGGEST-AC01 to NEXT-SUGGEST-AC03).
 
 The `Next:` line is what Claude Code offers as the prompt suggestion, so the
 offer to run a step goes above it and every literal example is one typeable
