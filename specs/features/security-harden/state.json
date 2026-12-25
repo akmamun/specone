@@ -161,6 +161,23 @@
       "move_index": 9,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-HARDEN",
+      "command_sha256": "8d37e659ee1a09b7671ba62142f91f7f2a7e9258e715373a796424aa1b6a461c",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5c1f966c6ee0c1c028e998fec2cd5a3c746668ce",
+      "dirty": false,
+      "duration_s": 88.9,
+      "started_at": "2026-12-25T01:03:12Z",
+      "output_tail": "test_security_harden_guard.PowerShellParsingReviewTest.test_SECURITY_HARDEN_AC02_name_prefix_joined_with_folder) (command='New-Item -Path specs/features/y -Na:state.json')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_guard.py\", line 466, in test_SECURITY_HARDEN_AC02_name_prefix_joined_with_folder\n    self.assertTrue(refused, f\"PowerShell `{command}` was not refused\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : PowerShell `New-Item -Path specs/features/y -Na:state.json` was not refused\n\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC02_path_prefix_and_alias_bind_source (tests.test_security_harden_guard.PowerShellParsingReviewTest.test_SECURITY_HARDEN_AC02_path_prefix_and_alias_bind_source) (command='Copy-Item -LP:x specs/features/y/state.json')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_guard.py\", line 385, in assert_refused\n    self.assertTrue(refused, f\"PowerShell `{command}` was not refused\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : PowerShell `Copy-Item -LP:x specs/features/y/state.json` was not refused\n\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC02_path_prefix_and_alias_bind_source (tests.test_security_harden_guard.PowerShellParsingReviewTest.test_SECURITY_HARDEN_AC02_path_prefix_and_alias_bind_source) (command='Copy-Item -Pat:x specs/features/y/state.json')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_guard.py\", line 385, in assert_refused\n    self.assertTrue(refused, f\"PowerShell `{command}` was not refused\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : PowerShell `Copy-Item -Pat:x specs/features/y/state.json` was not refused\n\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC02_path_prefix_and_alias_bind_source (tests.test_security_harden_guard.PowerShellParsingReviewTest.test_SECURITY_HARDEN_AC02_path_prefix_and_alias_bind_source) (command='Set-Location -LP:specs/features/y; Set-Content state.json z')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_guard.py\", line 385, in assert_refused\n    self.assertTrue(refused, f\"PowerShell `{command}` was not refused\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : PowerShell `Set-Location -LP:specs/features/y; Set-Content state.json z` was not refused\n\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC02_path_prefix_and_alias_bind_source (tests.test_security_harden_guard.PowerShellParsingReviewTest.test_SECURITY_HARDEN_AC02_path_prefix_and_alias_bind_source)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_guard.py\", line 454, in test_SECURITY_HARDEN_AC02_path_prefix_and_alias_bind_source\n    self.assertTrue(silent(call(\"PowerShell\", command=command)), command)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : Copy-Item -LP:specs/features/y/state.json backup.json\n\n----------------------------------------------------------------------\nRan 32 tests in 58.631s\n\nFAILED (failures=6)\nFAILED: 1 of 10 modules failed (10 modules, 334 tests, 5 workers (load 243.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

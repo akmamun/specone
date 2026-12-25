@@ -1913,9 +1913,6 @@ PS_WRITES = frozenset(
 )
 PS_FOLDERS = frozenset({"set-location", "sl", "chdir", "push-location", "cd", "pushd"})
 PS_WORDS = PS_COPIES | PS_WRITES | PS_FOLDERS
-# Values that are sources (never a copy's target) or, for the other write words, files.
-PS_SOURCES = frozenset({"-path", "-literalpath", "-filepath"})
-PS_NAMES = frozenset({"-name", "-newname"})
 # Flags whose value is no path: their value is consumed, the common parameters included.
 PS_SKIPS = frozenset(
     {
@@ -1928,7 +1925,17 @@ PS_SKIPS = frozenset(
         *("-outvariable", "-ov", "-outbuffer", "-ob", "-pipelinevariable", "-pv"),
     }
 )
-DESTINATION = "-destination"
+# Switches take no value; they are listed so a short prefix (`-D`) stays ambiguous.
+PS_SWITCHES = frozenset({"-force", "-confirm", "-whatif", "-debug", "-verbose", "-recurse"})
+# The role of each known parameter and alias: a source (never a copy's target), a
+# name, the destination, a skipped value or a switch.
+PS_PARAMS = {
+    **dict.fromkeys(("-path", "-literalpath", "-filepath", "-lp", "-pspath"), "source"),
+    **dict.fromkeys(("-name", "-newname"), "name"),
+    "-destination": "destination",
+    **dict.fromkeys(PS_SKIPS, "skip"),
+    **dict.fromkeys(PS_SWITCHES, "switch"),
+}
 
 
 def powershell_command(command: str) -> str:
@@ -1945,16 +1952,30 @@ def _ps_tool(words: list[str]) -> str:
     return words[0].rsplit("/", 1)[-1].lower() if words else ""
 
 
+def _ps_role(flag: str) -> str:
+    """The role of a lower-case flag as PowerShell binds it ("" when unknown).
+
+    A flag is a known name or alias, or a prefix of known names that all have
+    the same role (`-Dest`, `-Pat`, `-NewN`); a prefix of names with different
+    roles (`-P`) or of no name stays unknown.
+    """
+    if flag in PS_PARAMS:
+        return PS_PARAMS[flag]
+    roles = {role for name, role in PS_PARAMS.items() if name.startswith(flag)}
+    return roles.pop() if len(roles) == 1 else ""
+
+
 def _ps_args(
     args: list[str],
 ) -> tuple[list[str], list[str], dict[str, list[str]], list[str]]:
     """The plain arguments, the source values, the named values and the extra values.
 
-    A flag takes `-Name value` or `-Name:value`; `-Destination` matches as a
-    prefix PowerShell accepts, `-Dest`. Each value is split on `,`, as a
-    PowerShell list. The value of an unknown `-Flag:value` (`-Confirm:$false`)
-    is an extra value, never a plain argument; `-Exclude`-like values and the
-    common parameters' values (`-ErrorAction Stop`) are skipped.
+    A flag takes `-Name value` or `-Name:value` and is resolved by `_ps_role`;
+    the named values are keyed by role ("name", "destination"). Each value is
+    split on `,`, as a PowerShell list. The value of an unknown `-Flag:value`
+    (`-Confirm:$false`) is an extra value, never a plain argument;
+    `-Exclude`-like values and the common parameters' values (`-ErrorAction
+    Stop`) are skipped.
     """
     plain: list[str] = []
     sources: list[str] = []
@@ -1964,20 +1985,18 @@ def _ps_args(
     while index < len(args):
         word = args[index]
         flag, colon, value = word.partition(":")
-        flag = flag.lower()
-        if len(flag) > 3 and DESTINATION.startswith(flag):
-            flag = DESTINATION
+        role = _ps_role(flag.lower()) if word.startswith("-") else ""
         if not word.startswith("-"):
             plain += _ps_list(word)
-        elif flag in PS_SOURCES | PS_NAMES | PS_SKIPS or flag == DESTINATION:
+        elif role in ("source", "name", "destination", "skip"):
             if not colon:
                 index += 1
                 value = args[index] if index < len(args) else ""
-            if flag in PS_SOURCES:
+            if role == "source":
                 sources += _ps_list(value)
-            elif flag not in PS_SKIPS:
-                named.setdefault(flag, []).extend(_ps_list(value))
-        elif colon:
+            elif role != "skip":
+                named.setdefault(role, []).extend(_ps_list(value))
+        elif colon and role != "switch":
             extra += _ps_list(value)
         index += 1
     return plain, sources, named, extra
@@ -1989,11 +2008,15 @@ def _ps_list(value: str) -> list[str]:
 
 
 def _ps_folder(words: list[str]) -> str:
-    """The folder a PowerShell folder change goes to ("" for another command)."""
+    """The folder a PowerShell folder change goes to ("" for another command).
+
+    An unknown `-Flag:value` value counts, failing closed, only when no other
+    folder argument is given.
+    """
     if _ps_tool(words) not in PS_FOLDERS:
         return ""
-    plain, sources, _, _ = _ps_args(words[1:])
-    return next(iter([*sources, *plain]), "")
+    plain, sources, _, extra = _ps_args(words[1:])
+    return next(iter([*sources, *plain] or extra), "")
 
 
 def _powershell_writes(words: list[str]) -> list[str]:
@@ -2014,12 +2037,12 @@ def _powershell_targets(words: list[str]) -> list[str]:
     folder target. A rename writes each plain argument after the source as a
     new name in the source's folder, and New-Item its `-Name` in each `-Path`;
     the other write words count every argument. Extra `-Flag:value` values
-    always count as targets too.
+    always count as targets too, and as names in each folder.
     """
     tool = _ps_tool(words)
     plain, sources, named, extra = _ps_args(words[1:])
     if tool in PS_COPIES:
-        targets = named.get(DESTINATION) or (plain if sources else plain[1:])
+        targets = named.get("destination") or (plain if sources else plain[1:])
         froms = [*sources, *plain]
         joined = [
             posixpath.join(t, posixpath.basename(f)) for t in targets for f in froms if f != t
@@ -2028,7 +2051,7 @@ def _powershell_targets(words: list[str]) -> list[str]:
     if tool not in PS_WRITES:
         return []
     files = [*sources, *plain]
-    names = [name for flag in PS_NAMES for name in named.get(flag, [])]
+    names = [*named.get("name", []), *extra]
     if tool in PS_RENAMES:
         names += files[1:]
         files = files[:1]
@@ -2036,7 +2059,7 @@ def _powershell_targets(words: list[str]) -> list[str]:
     else:
         folders = files
     joined = [posixpath.join(f, n) for f in folders for n in names]
-    return [*files, *names, *joined, *extra]
+    return [*files, *names, *joined]
 
 
 def _powershell_changes(words: list[str]) -> list[str]:
