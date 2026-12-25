@@ -1151,13 +1151,13 @@
       "properties": {
         "spec_id": "E2E-FIXES",
         "last_review": {
-          "commit": "13c0d60462872e2563e5fc9663acd20c2fceccca",
-          "spec_sha256": "a01e485797970a2e1985a42881111f055426cc5a32772316dcb607265b5a872b",
+          "commit": "bdcab485f6a44b341e2f6780645e3562e4c3a924",
+          "spec_sha256": "b20d256fd79c534ef5305b43fc40b5e8fbc4c8e6114701834128fd29ac6c34ca",
           "ac_sha256": "539c4abdb001999076b4afdb66621f28801ed4d7d05cf92de7b9dd00417d79c3",
-          "at": "2026-12-25T13:59:46Z",
+          "at": "2026-12-25T14:18:19Z",
           "lenses": {
-            "security": "13c0d60462872e2563e5fc9663acd20c2fceccca",
-            "spec-compliance": "13c0d60462872e2563e5fc9663acd20c2fceccca"
+            "security": "bdcab485f6a44b341e2f6780645e3562e4c3a924",
+            "spec-compliance": "bdcab485f6a44b341e2f6780645e3562e4c3a924"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
