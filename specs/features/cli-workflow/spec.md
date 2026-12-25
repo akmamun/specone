@@ -7,7 +7,7 @@ app: cli
 code: [plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/status.py]
 tests: [plugin/cli/tests/test_workflow.py]
 depends_on: [CLI-STATE, CLI-APPROVE, CLI-TRACE, CLI-FINDINGS]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 ---
 
 # Workflow commands: new, lane, testrun, guards, status
@@ -164,3 +164,4 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-workflow.md.
 - 2026-12-25: Amended by AGENT-LOOP-AC05: CLI-WORKFLOW-AC03: the done guard does not need a run of the spec's front matter `test` when it equals the app's `test` and `check` is set. AC text unchanged.
 - 2026-12-25: CLI-WORKFLOW-AC10 amended: fix: testrun --timeout did not stop a run: the timeout clock paused while the Mac slept and processes in their own session escaped the group kill
+- 2026-12-25: Done (quick lane); change note changes/2026-12-25-cli-workflow.md.
