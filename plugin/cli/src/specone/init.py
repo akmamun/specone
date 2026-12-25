@@ -660,13 +660,18 @@ def _agents_appended(root: Path, section: str) -> str | None:
         The whole new text: the old bytes unchanged, a newline when the file did
         not end with one, a blank line (none for an empty file), then the block
         in the file's own line ending (CRLF when its first line ends in CRLF).
-        None for a link or a file that cannot be read as UTF-8.
+        None for a link, a file the bounded reader refuses (over
+        `MAX_TEXT_BYTES`, not a regular file; CLI-HARDENING) or one that
+        cannot be read as UTF-8.
     """
     path = root / AGENTS_PATH
     if path.is_symlink() or not path.is_file():
         return None
     try:
-        text = path.read_bytes().decode("utf-8")
+        data = read_bounded(path, MAX_TEXT_BYTES)
+        if len(data) > MAX_TEXT_BYTES:
+            return None
+        text = data.decode("utf-8")
     except (OSError, UnicodeDecodeError):
         return None
     first = text.split("\n", 1)[0] + "\n" if "\n" in text else ""
@@ -1659,30 +1664,48 @@ def _append_agents(path: Path, content: str) -> bool:
     Only the new bytes are written, in append mode, so the team's bytes are never
     rewritten; a write or flush that fails half way is cut back to the old length
     by path, after the handle is closed (a buffered `truncate` flushes first, so
-    it fails too after a failed flush).
+    it fails too after a failed flush). The old bytes are read with the bounded
+    reader, and the file is opened without following a final link and checked
+    to be the same regular file, so a file swapped for a link after the plan is
+    left alone (CLI-HARDENING review F4).
 
     Args:
         path: The AGENTS.md path.
         content: The whole planned text (the old text plus the block).
 
     Returns:
-        False when the file changed since the plan or cannot be written (it is
-        then left as it was).
+        False when the file changed since the plan, is now a link or not a
+        regular file, or cannot be written (it is then left as it was).
     """
     try:
-        old = path.read_bytes()
+        old = read_bounded(path, MAX_TEXT_BYTES)
     except OSError:
         return False
     new = content.encode("utf-8")
-    if not new.startswith(old):
+    if len(old) > MAX_TEXT_BYTES or not new.startswith(old):
         return False
+
+    def no_follow(name: str, flags: int) -> int:
+        extra = getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        fd = os.open(name, flags | extra)
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_size != len(old):
+            os.close(fd)
+            raise OSError(f"{name} changed since the plan")
+        return fd
+
+    if path.is_symlink():
+        return False
+    started = False
     try:
-        with open(path, "ab") as handle:
+        with open(path, "ab", opener=no_follow) as handle:
+            started = True
             handle.write(new[len(old) :])
             handle.flush()
     except OSError:
-        with contextlib.suppress(OSError):
-            os.truncate(path, len(old))
+        if started:  # never cut a file this call did not write to
+            with contextlib.suppress(OSError):
+                os.truncate(path, len(old))
         return False
     return True
 
