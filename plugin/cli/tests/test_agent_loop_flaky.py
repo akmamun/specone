@@ -153,6 +153,30 @@ class FlakyRunsAC03Test(FlakyCase):
         self.assertIn("flaky_runs", payload, "metrics summary has no flaky_runs")
         self.assertEqual(payload["flaky_runs"], [], "unreadable spec counted in flaky_runs")
 
+    def test_AGENT_LOOP_AC03_pair_across_specs_is_flaky(self) -> None:
+        # AGENT-LOOP-AC03: flaky_runs pairs runs "over the specs it summarizes":
+        # a failed verify run in one done spec followed (later started_at) by a
+        # passing verify run in another done spec, same command, commit and cwd,
+        # both clean, gives one item naming both specs.
+        root = self.project()
+        failed = a_run("verify", FLAKY_CMD, matched=False, started_at=at("10:03"))
+        passed = a_run("verify", FLAKY_CMD, matched=True, started_at=at("10:04"))
+        write_state(root, "FLAKYA", state="done", history=DONE, runs=[failed])
+        write_state(root, "FLAKYB", state="done", history=DONE, runs=[passed])
+        self.check_item(self.summary(root))
+
+    def test_AGENT_LOOP_AC03_pass_before_fail_across_specs_not_flaky(self) -> None:
+        # AGENT-LOOP-AC03: a passing run in one spec that comes before a failed
+        # run in another spec, with no later pass, is not a flaky pair.
+        root = self.project()
+        passed = a_run("verify", FLAKY_CMD, matched=True, started_at=at("10:03"))
+        failed = a_run("verify", FLAKY_CMD, matched=False, started_at=at("10:04"))
+        write_state(root, "FLAKYA", state="done", history=DONE, runs=[passed])
+        write_state(root, "FLAKYB", state="done", history=DONE, runs=[failed])
+        payload = self.summary(root)
+        self.assertIn("flaky_runs", payload, "metrics summary has no flaky_runs")
+        self.assertEqual(payload["flaky_runs"], [], "pass-then-fail counted as flaky")
+
 
 if __name__ == "__main__":
     unittest.main()

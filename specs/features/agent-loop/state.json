@@ -93,6 +93,22 @@
       "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\n==== FAILED cli: tests.test_agent_loop_flaky (exit 1) ====\n...F\n======================================================================\nFAIL: test_AGENT_LOOP_AC03_unreadable_spec_not_in_flaky_runs (tests.test_agent_loop_flaky.FlakyRunsAC03Test.test_AGENT_LOOP_AC03_unreadable_spec_not_in_flaky_runs)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_flaky.py\", line 154, in test_AGENT_LOOP_AC03_unreadable_spec_not_in_flaky_runs\n    self.assertEqual(payload[\"flaky_runs\"], [], \"unreadable spec counted in flaky_runs\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [{'command': 'python -m unittest tests.tes[106 chars]: 1}] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n{'command': 'python -m unittest tests.test_flaky', 'commit': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'specs': ['FLAKYB'], 'failed': 1, 'passed': 1}\n\n+ []\n- [{'command': 'python -m unittest tests.test_flaky',\n-   'commit': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',\n-   'failed': 1,\n-   'passed': 1,\n-   'specs': ['FLAKYB']}] : unreadable spec counted in flaky_runs\n\n----------------------------------------------------------------------\nRan 4 tests in 0.484s\n\nFAILED (failures=1)\nFAILED: 1 of 12 modules failed (12 modules, 130 tests, 5 workers (load 32.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AGENT-LOOP",
+      "command_sha256": "74318eaf753dfdb388e0dfc5918e21bbec868cd70dba0543227cb6aec0918936",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ac17b2ac63d48639a45ff801e0e48816840dfc91",
+      "dirty": false,
+      "duration_s": 11.214,
+      "started_at": "2026-12-25T05:09:57Z",
+      "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\nOK: 12 modules, 130 tests, 5 workers (load 36.1 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
@@ -158,6 +174,24 @@
       "note": "review fixes F2 F3 F4; drift F5 F6 F7 F8 amended (Amended by lines, owner decision 2026-12-25)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T05:10:09Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T05:12:15Z",
+      "by": "specone",
+      "note": "review fixes F9; spec sync: flaky_runs pairs runs across the summarized specs (AGENT-LOOP-AC03)",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_sync": {
@@ -166,7 +200,7 @@
     "at": "2026-12-25T05:05:23Z"
   },
   "last_review": {
-    "commit": "1e6b3c7724ccb3b048935db6d4464da506d0cb0f",
-    "at": "2026-12-25T05:06:59Z"
+    "commit": "ac17b2ac63d48639a45ff801e0e48816840dfc91",
+    "at": "2026-12-25T05:12:03Z"
   }
 }

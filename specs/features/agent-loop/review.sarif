@@ -12,6 +12,9 @@
               "id": "security/tracked-hooks-path"
             },
             {
+              "id": "spec-compliance/constraints-miss-new-amends"
+            },
+            {
               "id": "spec-compliance/drift-cli-workflow-ac03"
             },
             {
@@ -61,15 +64,15 @@
             "slug": "tracked-hooks-path",
             "file": "Makefile",
             "line": 19,
-            "ac": "AGENT-LOOP-AC04",
+            "ac": null,
             "summary": "make setup points core.hooksPath at the tracked scripts/hooks folder, so whatever hook code is checked out (including from another person's branch) runs automatically on every commit.",
-            "evidence": "if [ -z \"$$hp\" ]; then git config core.hooksPath scripts/hooks; (the hook is scripts/hooks/pre-commit, a committed Python script run by git at commit time)",
+            "evidence": "Makefile:18-20: hp=$$(git config --get core.hooksPath); if [ -z \"$$hp\" ]; then git config core.hooksPath scripts/hooks; ...",
             "verified": false,
             "cwe": "CWE-829",
-            "fix": "Mention the risk in CONTRIBUTING next to the hook note, or make enabling the hook an explicit opt-in step.",
+            "fix": "Document in CONTRIBUTING that checked-out hook code runs on commit, or make it opt-in.",
             "status": "open",
             "first_seen": "2026-12-25T05:05:24Z",
-            "seen_commit": "1e6b3c7724ccb3b048935db6d4464da506d0cb0f",
+            "seen_commit": "ac17b2ac63d48639a45ff801e0e48816840dfc91",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -80,7 +83,8 @@
         },
         {
           "ruleId": "spec-compliance/flaky-includes-unreadable-specs",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "project_summary adds a spec's runs to spec_runs before load_metrics and the summary checks, so a spec that then lands in `unreadable` (and is left out) still counts in flaky_runs."
           },
@@ -109,11 +113,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T05:06:59Z",
             "seen_commit": "1e6b3c7724ccb3b048935db6d4464da506d0cb0f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T05:12:03Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ac17b2ac63d48639a45ff801e0e48816840dfc91",
+              "at": "2026-12-25T05:12:03Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e807ed2c2200b6ed4608515e865fa10be07907a35981572c30df7b05b536c8b8"
@@ -122,7 +131,8 @@
         },
         {
           "ruleId": "spec-compliance/dup-check-repo-test-allows-extra-pairs",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The real-repository dup_check test only checks that some line names the `_glob_ends` pair, so it still passes if the check prints more pairs; AC04 says it prints the one known pair."
           },
@@ -151,11 +161,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T05:06:59Z",
             "seen_commit": "1e6b3c7724ccb3b048935db6d4464da506d0cb0f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T05:12:03Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ac17b2ac63d48639a45ff801e0e48816840dfc91",
+              "at": "2026-12-25T05:12:03Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "03bac80e53f51d7156d4cb100d737cbb590ab2b9f96284e5782190209966484e"
@@ -164,7 +179,8 @@
         },
         {
           "ruleId": "spec-compliance/run-and-record-docstring-bare-ac04",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The new `_run_and_record` docstring cites a bare '(AC04)' with no spec ID; readers will take it as AGENT-LOOP-AC04."
           },
@@ -193,11 +209,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T05:06:59Z",
             "seen_commit": "1e6b3c7724ccb3b048935db6d4464da506d0cb0f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T05:12:03Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ac17b2ac63d48639a45ff801e0e48816840dfc91",
+              "at": "2026-12-25T05:12:03Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "27abe3daa6ffeecf6277eb6b8f5a7873084dde5ced65117957c0955d5c3e1db1"
@@ -206,7 +227,8 @@
         },
         {
           "ruleId": "spec-compliance/drift-findings-close-ac01",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "FINDINGS-CLOSE-AC01 names only the AC-text change as the drift_ac close exception; a drift_ac finding now also closes on an `Amended by` line naming that AC."
           },
@@ -237,11 +259,16 @@
             "fix": null,
             "drift_ac": "FINDINGS-CLOSE-AC01",
             "drift_ac_sha256": "bb2fad3ecdf39247fc69fc75757b511bf1faf5f4d8e3a3a77032aa488c1e680e",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T05:06:59Z",
             "seen_commit": "1e6b3c7724ccb3b048935db6d4464da506d0cb0f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T05:12:03Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ac17b2ac63d48639a45ff801e0e48816840dfc91",
+              "at": "2026-12-25T05:12:03Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "3cdb4bfe6d537c983b97701b42d658ad12224ef16dc82a29c1b0ce58fc9ae2fb"
@@ -250,7 +277,8 @@
         },
         {
           "ruleId": "spec-compliance/drift-done-lean-ac02",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "DONE-LEAN-AC02 says verify runs the spec's front matter `test` when no passing run of it is at the commit; when it equals the app's `test` and `check` is set, verify no longer runs it."
           },
@@ -281,11 +309,16 @@
             "fix": null,
             "drift_ac": "DONE-LEAN-AC02",
             "drift_ac_sha256": "e648692791d12b19a83361f2040ed9ba3cca229120d1c8268692c4615579ce8a",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T05:06:59Z",
             "seen_commit": "1e6b3c7724ccb3b048935db6d4464da506d0cb0f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T05:12:03Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ac17b2ac63d48639a45ff801e0e48816840dfc91",
+              "at": "2026-12-25T05:12:03Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "27abe3daa6ffeecf6277eb6b8f5a7873084dde5ced65117957c0955d5c3e1db1"
@@ -294,7 +327,8 @@
         },
         {
           "ruleId": "spec-compliance/drift-cli-workflow-ac03",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "CLI-WORKFLOW-AC03's done guard needs the last run of the spec's front matter `test` (when set) passing; with spec_test_in_check true that test is no longer checked."
           },
@@ -325,11 +359,16 @@
             "fix": null,
             "drift_ac": "CLI-WORKFLOW-AC03",
             "drift_ac_sha256": "2e8b78e94efa9cdf6997a6ebb0bc174346807d9f8741af09916966211304a069",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T05:06:59Z",
             "seen_commit": "1e6b3c7724ccb3b048935db6d4464da506d0cb0f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T05:12:03Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ac17b2ac63d48639a45ff801e0e48816840dfc91",
+              "at": "2026-12-25T05:12:03Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "27abe3daa6ffeecf6277eb6b8f5a7873084dde5ced65117957c0955d5c3e1db1"
@@ -338,7 +377,8 @@
         },
         {
           "ruleId": "spec-compliance/drift-metrics-baseline-ac03",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "METRICS-BASELINE-AC03 says the text output is one line per lane (plus one with --since); it now adds a `flaky: <n> commands` line when flaky_runs is not empty."
           },
@@ -369,14 +409,61 @@
             "fix": null,
             "drift_ac": "METRICS-BASELINE-AC03",
             "drift_ac_sha256": "225cb121496e0c5692ef987c2b4f8c8cd5f582f93f54695b617d9cc1d598db77",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T05:06:59Z",
             "seen_commit": "1e6b3c7724ccb3b048935db6d4464da506d0cb0f",
+            "fixed_at": "2026-12-25T05:12:03Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ac17b2ac63d48639a45ff801e0e48816840dfc91",
+              "at": "2026-12-25T05:12:03Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e807ed2c2200b6ed4608515e865fa10be07907a35981572c30df7b05b536c8b8"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/constraints-miss-new-amends",
+          "level": "warning",
+          "message": {
+            "text": "AGENT-LOOP's Constraints list of other specs' ACs it changes names only TRACE-TIMING-AC01, VERIFY-CHECK-AC02/AC03, CLI-STATE-AC06 and DRIFT-CHECK-AC03, but the build also added Amended by AGENT-LOOP lines to FINDINGS-CLOSE-AC01, DONE-LEAN-AC02, CLI-WORKFLOW-AC03 and METRICS-BASELINE-AC03."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/agent-loop/spec.md"
+                },
+                "region": {
+                  "startLine": 308
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "constraints-miss-new-amends",
+            "file": "specs/features/agent-loop/spec.md",
+            "line": 308,
+            "ac": "AGENT-LOOP-AC07",
+            "summary": "AGENT-LOOP's Constraints list of other specs' ACs it changes names only TRACE-TIMING-AC01, VERIFY-CHECK-AC02/AC03, CLI-STATE-AC06 and DRIFT-CHECK-AC03, but the build also added Amended by AGENT-LOOP lines to FINDINGS-CLOSE-AC01, DONE-LEAN-AC02, CLI-WORKFLOW-AC03 and METRICS-BASELINE-AC03.",
+            "evidence": "spec.md:308-319 lists four entries; the new History lines are in findings-close, done-lean, cli-workflow and metrics-baseline spec.md.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T05:12:03Z",
+            "seen_commit": "ac17b2ac63d48639a45ff801e0e48816840dfc91",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "e807ed2c2200b6ed4608515e865fa10be07907a35981572c30df7b05b536c8b8"
+              "file_sha256": "c416dbadcad350caf312d340a23951b57f6ac73166ece0e52c91d865ada5e797"
             }
           }
         }
@@ -384,15 +471,15 @@
       "properties": {
         "spec_id": "AGENT-LOOP",
         "last_review": {
-          "commit": "1e6b3c7724ccb3b048935db6d4464da506d0cb0f",
+          "commit": "ac17b2ac63d48639a45ff801e0e48816840dfc91",
           "spec_sha256": "c416dbadcad350caf312d340a23951b57f6ac73166ece0e52c91d865ada5e797",
           "ac_sha256": "2b38af1c7bce38e0131ea774edf2a1f77d08fe87bf7d2769c557f8b688256c75",
-          "at": "2026-12-25T05:06:59Z",
+          "at": "2026-12-25T05:12:03Z",
           "lenses": {
-            "security": "1e6b3c7724ccb3b048935db6d4464da506d0cb0f",
-            "spec-compliance": "1e6b3c7724ccb3b048935db6d4464da506d0cb0f"
+            "security": "ac17b2ac63d48639a45ff801e0e48816840dfc91",
+            "spec-compliance": "ac17b2ac63d48639a45ff801e0e48816840dfc91"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }

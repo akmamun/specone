@@ -391,3 +391,4 @@ None.
   `spec_test_same_as_app` in the cli-json validate/1 row; the hook
   Constraint matches AC04 (on after `make setup`); targets for the ruff and
   copied-helper rows.
+- 2026-12-25: Build review: the drift answer "amend" (owner decision 2026-12-25) also gave FINDINGS-CLOSE-AC01 (AC07 close rule), DONE-LEAN-AC02 and CLI-WORKFLOW-AC03 (AC05) and METRICS-BASELINE-AC03 (AC03 text line) an `Amended by AGENT-LOOP` History line, beside the four named in Constraints. No AC text changed.
