@@ -160,6 +160,23 @@
       "move_index": 9,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SKILLS-STALE",
+      "command_sha256": "df3ac960ee8145739d98d004eabeb21e96e16bb021979fa2dea67a2a45358ebc",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3e2e560b1b19623e7cac40f3d9ce221715a7add9",
+      "dirty": false,
+      "duration_s": 2.643,
+      "started_at": "2026-12-25T18:32:37Z",
+      "output_tail": "python3 scripts/test_spec.py \"SKILLS-STALE\"\nOK: 1 modules, 17 tests, 3 workers\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -241,6 +258,25 @@
       "at": "2026-12-25T18:27:24Z",
       "by": "specone",
       "note": "fix: final review nit, skills_outdated line placement wording, no behavior change",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T18:32:52Z",
+      "by": "specone",
+      "note": "skill wording fix (F4, final review item 11), no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T18:33:25Z",
+      "by": "specone",
+      "note": "fix: skills line says right above Next: (AC01 directly before)",
       "rework": true,
       "forced": false
     }
