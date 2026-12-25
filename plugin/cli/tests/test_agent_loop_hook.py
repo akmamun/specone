@@ -192,7 +192,6 @@ class HookTest(unittest.TestCase):
         self.assertEqual(len(lines), 1, f"one line that says why, got {lines!r}")
 
 
-@unittest.skipIf(sys.platform == "win32", "the setup test checks POSIX file modes")
 class SetupInstallHookTest(unittest.TestCase):
     """`make setup` copies the hook into the git hooks folder (AGENT-LOOP-AC04, fix F1)."""
 
@@ -240,7 +239,8 @@ class SetupInstallHookTest(unittest.TestCase):
         proc = self.install()
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertEqual(self.installed.read_bytes(), HOOK.read_bytes())
-        self.assertTrue(self.installed.stat().st_mode & stat.S_IXUSR, "the copy is executable")
+        if sys.platform != "win32":  # Windows has no executable bit
+            self.assertTrue(self.installed.stat().st_mode & stat.S_IXUSR, "the copy is executable")
         self.assertEqual(self.hooks_path(), "")
         (self.tmp / "scripts" / "hooks" / "pre-commit").write_text(
             "#!/bin/sh\necho changed\n", encoding="utf-8"
