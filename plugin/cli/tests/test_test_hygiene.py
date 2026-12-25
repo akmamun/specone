@@ -427,10 +427,13 @@ class StrictTestRunTest(unittest.TestCase):
         self.assert_parallel_runner_is_strict()
         text = " ".join(line.rstrip("\\") for line in make_recipe("coverage"))
         runs = [c for c in re.split(r"&&|;", text) if "par_tests.py" in c]
-        self.assertEqual(len(runs), 2, "each suite runs once through the strict runner")
+        # CHECK-SPEED-BACK-AC02: both suites run once, in one strict runner call.
+        self.assertEqual(len(runs), 1, "both suites run once through the strict runner")
         for line in runs:
             with self.subTest(line=line):
                 self.assertIn("--coverage", line, "coverage target no longer measures coverage")
+                self.assertIn("$(CLI)", line)
+                self.assertIn("$(REVIEW)", line)
 
     def test_TEST_HYGIENE_AC04_runner_fails_a_test_leaking_a_file_in_a_cycle(self) -> None:
         # TEST-HYGIENE-AC04: a leak only a forced gc finds fails the leaking test.
