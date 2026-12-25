@@ -327,3 +327,10 @@ the run; `new DEMO-ONE --app nosuchapp` exited 0 and wrote `app: nosuchapp`.
   replaced by Amended by lines (owner decision); AC05 shows `owner_command`
   for a human-only step when set; re-record DOCS-SITE-MORE's examples and
   Quick start blocks.
+- 2026-12-25: Owner answer (task 1.2 fix-round limit, F4): one more fix
+  round, with a coarser rule inside AC01: when any piece of the call writes
+  a heredoc to a file (a redirect, or `tee` to a target other than stdout),
+  every other piece must be plain `cat` or `tee` (no `git`, `gh` or
+  specone); otherwise the whole body stays checked. Still prose:
+  `git commit -F - <<EOF`, `gh pr create --body-file -`, `specone ... -`
+  with stdin, `cat > notes.md <<EOF`, `cat <<EOF | tee notes.md`.

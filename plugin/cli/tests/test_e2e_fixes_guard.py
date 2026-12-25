@@ -158,6 +158,37 @@ class StillRefusedTest(Project):
         )
         self.allowed(["cat <<'EOF' | tee docs/x.md >/dev/null\nNever commit credentials.\nEOF"])
 
+    def test_E2E_FIXES_AC01_written_body_with_git_gh_or_specone_piece_stays_refused(
+        self,
+    ) -> None:
+        # E2E-FIXES-AC01 (owner rule, F4): when a piece writes a heredoc to a
+        # file, every other piece must be plain cat or tee; a later git, gh or
+        # specone piece can run the file (hook, conftest), so the body counts.
+        self.refused(
+            [
+                "cat > conftest.py <<'EOF'\nimport os; os.system('cat .env')\nEOF\n"
+                "specone testrun X --phase red",
+                "cat > scripts/hooks/pre-commit <<'EOF'\ncat .env\nEOF\ngit commit -m x",
+                "tee run.sh <<'EOF'\ncat .env\nEOF\ngh pr create --fill",
+            ]
+        )
+
+    def test_E2E_FIXES_AC01_prose_text_heredoc_alone_or_with_plain_cat_is_allowed(
+        self,
+    ) -> None:
+        # E2E-FIXES-AC01: a text heredoc read by git/gh/specone (not written to
+        # a file), or a written file followed only by plain cat/tee, stays prose.
+        self.allowed(
+            [
+                f"git commit -F - <<'EOF'\n{PROSE}\nEOF",
+                f"gh pr create --title t --body-file - <<'EOF'\n{PROSE}\nEOF",
+                f"specone state set X blocked --by specone --question - --json <<'EOF'\n{PROSE}\nEOF",
+                f"cat > notes.md <<'EOF'\n{PROSE}\nEOF",
+                f"cat <<'EOF' | tee notes.md\n{PROSE}\nEOF",
+                f"cat > notes.md <<'EOF'\n{PROSE}\nEOF\ncat notes.md",
+            ]
+        )
+
     def test_E2E_FIXES_AC01_command_line_and_substitutions_stay_refused(self) -> None:
         self.refused(
             [
