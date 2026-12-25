@@ -41,6 +41,6 @@ None.
 - [x] 1.3 Write failing tests for AC01 by renaming `test_SMOKE_DOCS_AC01_check_fails_the_job_on_both_systems` (plugin/cli/tests/test_smoke_docs.py:306) to say Linux; same checks (covers: REVIEW-SMOKE-MAC-AC01; reuse: same test body)
 
 ### Phase 2: change
-- [ ] 2.1 Edit `review-smoke` in ci.yml (lines 174-181): remove strategy/matrix, set runs-on ubuntu-latest (covers: REVIEW-SMOKE-MAC-AC01; reuse: Linux-only job shape of `mass` (.github/workflows/ci.yml:150))
-- [ ] 2.2 Rewrite ci.yml comment (lines 170-173) and review/README.md:247-249 (covers: REVIEW-SMOKE-MAC-AC02; reuse: existing comment wording)
-- [ ] 2.3 Add `Amended by REVIEW-SMOKE-MAC` History lines to smoke-docs and cli-windows specs, with no AC text change (covers: REVIEW-SMOKE-MAC-AC01; reuse: History line form at specs/features/cli-windows/spec.md:135)
+- [x] 2.1 Edit `review-smoke` in ci.yml (lines 174-181): remove strategy/matrix, set runs-on ubuntu-latest (covers: REVIEW-SMOKE-MAC-AC01; reuse: Linux-only job shape of `mass` (.github/workflows/ci.yml:150))
+- [x] 2.2 Rewrite ci.yml comment (lines 170-173) and review/README.md:247-249 (covers: REVIEW-SMOKE-MAC-AC02; reuse: existing comment wording)
+- [x] 2.3 Add `Amended by REVIEW-SMOKE-MAC` History lines to smoke-docs and cli-windows specs, with no AC text change (covers: REVIEW-SMOKE-MAC-AC01; reuse: History line form at specs/features/cli-windows/spec.md:135)
