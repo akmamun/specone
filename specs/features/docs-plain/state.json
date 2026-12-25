@@ -91,6 +91,22 @@
       "output_tail": "python3 scripts/test_spec.py \"DOCS-PLAIN\"\nOK: 2 modules, 42 tests, 3 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DOCS-PLAIN",
+      "command_sha256": "6f3daaac57b361bba87c632dda52713894744554e20b5b2ef63c2629a2bb174a",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "11cca8a563c1a919cad4a67a02041df3ef984a9b",
+      "dirty": false,
+      "duration_s": 1.069,
+      "started_at": "2026-12-25T18:58:05Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-PLAIN\"\nOK: 2 modules, 42 tests, 3 workers\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
