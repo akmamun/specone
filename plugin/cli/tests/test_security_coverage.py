@@ -12,6 +12,7 @@ import re
 import tomllib
 import unittest
 from pathlib import Path
+from typing import Any
 
 from tests.test_security_bench import Case, code
 from tests.test_security_harden_bench import (
@@ -48,7 +49,7 @@ OLD_CLASSES = [
     "unpinned-action",
     "container-secret",
 ]
-NEW_CLASSES = [
+NEW_CLASSES: list[dict[str, Any]] = [
     {
         "id": "session-hygiene",
         "name": "Weak login or session handling",
