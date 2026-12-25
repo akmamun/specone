@@ -345,8 +345,9 @@ def _bash_secret_words(command: str, rules: SecretRules, depth: int = 0) -> list
 TEXT_READERS = ("cat", "tee", "git", "gh", "specone")
 # The `git` and `gh` subcommands that read a body as text. Any other one could be
 # an alias, and a `!` alias hands the body to a shell (task review F1).
+# `hash-object` is left out: `--stdin-paths` reads each body line as a path (review F12).
 TEXT_SUBCOMMANDS = {
-    "git": ("commit", "tag", "notes", "hash-object", "interpret-trailers", "stripspace"),
+    "git": ("commit", "tag", "notes", "interpret-trailers", "stripspace"),
     "gh": ("pr", "issue", "release", "gist", "api"),
 }
 PIPE_PIECES = re.compile(r"\|\||&&|[;&|\n]")
@@ -361,6 +362,8 @@ REDIRECT = re.compile(r">>?\|?\s*(\S*)")
 # any case), checked as written (task review F2).
 PLAIN_TARGET = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_./-]*")
 FD_TARGET = re.compile(r"&(?:\d+|-)")
+# Flags that make git read each stdin line as a path, not text (review F12).
+PATH_FLAGS = ("--stdin-paths", "--pathspec-from-file")
 
 
 def _plain_target(target: str) -> bool:
@@ -375,6 +378,8 @@ def _text_reader(piece: str) -> bool:
 
     Only the bare word `specone` counts, not a path to a launcher the same
     call could write (task review F3). Every write target must be plain.
+    A flag that reads paths from stdin (`--pathspec-from-file=-`) makes the
+    body a list of paths, not text (review F12).
     """
     if not all(_plain_target(target) for target in REDIRECT.findall(piece)):
         return False
@@ -385,6 +390,8 @@ def _text_reader(piece: str) -> bool:
     if first in ("cat", "specone"):
         return True
     if first not in TEXT_SUBCOMMANDS or "!" in piece:
+        return False
+    if any(word.split("=", 1)[0] in PATH_FLAGS for word in words):
         return False
     rest = iter(words[1:])
     for word in rest:

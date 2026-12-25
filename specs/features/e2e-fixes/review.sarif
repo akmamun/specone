@@ -9,6 +9,9 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "security/heredoc-hash-object-stdin-paths"
+            },
+            {
               "id": "task/driver-subsection-case"
             },
             {
@@ -519,7 +522,8 @@
         },
         {
           "ruleId": "task/quickstart-next-terminal-line",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The example says it is real terminal output, but its draft-step `specone next` block lacks the `  in a terminal: <cli_command>` line AC04 prints in a terminal."
           },
@@ -548,15 +552,62 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T08:36:42Z",
             "seen_commit": "5853faba4bfe9ce8e8600f36995b63dbf5537870",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T08:38:10Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "7.1",
+              "commit": "866038fad71e57929813632cab8871d57245dc45",
+              "at": "2026-12-25T08:38:10Z"
+            },
             "waiver": null,
             "task": "7.1",
             "baseline": {
               "file_sha256": "dbbcb322a53e6c685b0bb463b5a9407fd3bf6541a5a33b51d32727dbb2763583"
+            }
+          }
+        },
+        {
+          "ruleId": "security/heredoc-hash-object-stdin-paths",
+          "level": "error",
+          "message": {
+            "text": "`git hash-object` counts as a text reader, but with `--stdin-paths` it reads each heredoc body line as a file path. A bare secret file name in the body is dropped as prose, so the guard lets git hash the file and, with `-w`, store its contents for a later call to print by object id without naming it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 349
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "security",
+            "severity": "major",
+            "slug": "heredoc-hash-object-stdin-paths",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 349,
+            "ac": "E2E-FIXES-AC01",
+            "summary": "`git hash-object` counts as a text reader, but with `--stdin-paths` it reads each heredoc body line as a file path. A bare secret file name in the body is dropped as prose, so the guard lets git hash the file and, with `-w`, store its contents for a later call to print by object id without naming it.",
+            "evidence": "guard.py:349 lists hash-object in TEXT_SUBCOMMANDS; guard.py:395-396 skips flags like --stdin-paths, -w, --pathspec-from-file=-; guard.py:444-445 removes the body and keeps only PATH_NAME names; guard.py:354 PATH_NAME needs a leading /, quote or backtick. Same path for `git commit --pathspec-from-file=-`.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Take hash-object out of TEXT_SUBCOMMANDS, or make _text_reader return False when a piece has a flag that makes git read paths from stdin (--stdin-paths, --pathspec-from-file).",
+            "status": "open",
+            "first_seen": "2026-12-25T08:38:11Z",
+            "seen_commit": "866038fad71e57929813632cab8871d57245dc45",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "8ca5c861f7c7bc2c361410959ba14ffb731aafc5476ea09eab96d29af2f35eb5"
             }
           }
         }
@@ -564,6 +615,15 @@
       "properties": {
         "spec_id": "E2E-FIXES",
         "last_review": {
+          "commit": "866038fad71e57929813632cab8871d57245dc45",
+          "spec_sha256": "5ffdda5e80caa4c3cececd89ab3910da9a8c6c1197e79e5274a2b3b02681ec3e",
+          "ac_sha256": "438948a2d6a96230789b6b98f75d32c98d2da3db97a16448a155c9d089df483c",
+          "at": "2026-12-25T08:38:11Z",
+          "lenses": {
+            "security": "866038fad71e57929813632cab8871d57245dc45"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [],
           "task_reviews": {
             "1.2": "02019781711cad02dcebb4d5b1477256729eae1b",
             "2.2": "eace5bd62648ab91345200c5af270872e1d7e8ef",
@@ -579,7 +639,7 @@
             "5.2": "24f42646548bf5b609ceac47dac861f19ce1a9e4",
             "6.4": "a4f5a2aa779dface3c1fc8b7cf9a7deec70cd376",
             "2.3": "24f42646548bf5b609ceac47dac861f19ce1a9e4",
-            "7.1": "5853faba4bfe9ce8e8600f36995b63dbf5537870"
+            "7.1": "866038fad71e57929813632cab8871d57245dc45"
           },
           "task_rounds": {
             "1.2": [
@@ -694,6 +754,10 @@
               {
                 "commit": "5853faba4bfe9ce8e8600f36995b63dbf5537870",
                 "at": "2026-12-25T08:36:41Z"
+              },
+              {
+                "commit": "866038fad71e57929813632cab8871d57245dc45",
+                "at": "2026-12-25T08:38:10Z"
               }
             ]
           }
