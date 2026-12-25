@@ -84,3 +84,4 @@ last_reviewed: 2026-12-24
 - 2026-12-23: To be amended by WAIVER-HUMAN (draft): CLI-AUDIT-AC02's report run no longer stores advisory waivers; the owner stores them with `specone audit waive`. AC text unchanged until `specone amend` and the owner's approval.
 - 2026-12-23: CLI-AUDIT-AC02 amended: WAIVER-HUMAN: the report run no longer stores advisory waivers; the owner stores them with specone audit waive (AC02)
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-audit.md.
+- 2026-12-25: Amended by SECURITY-CHECKS: CLI-AUDIT-AC01: the payload gains `checks` and the warnings `ecosystem_unchecked` and `secret_scan_capped`; a `MAL-` advisory is listed as critical. AC text unchanged.

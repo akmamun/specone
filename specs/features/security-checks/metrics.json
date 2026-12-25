@@ -1,0 +1,38 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SECURITY-CHECKS",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC01 names the walker of specone stack detect for non-git folders, but that walker drops secret names, so it can never list a secret-named file",
+      "step": null,
+      "at": "2026-12-25T14:40:07Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC03 does not say how a text rule decides that pull_request_target is a trigger",
+      "step": null,
+      "at": "2026-12-25T14:40:08Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC05 sort order by severity is not defined, and the check ID path grammar is not in the Glossary (paths with spaces)",
+      "step": null,
+      "at": "2026-12-25T14:40:09Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC07 'stays within its size budget' has no number or named check",
+      "step": null,
+      "at": "2026-12-25T14:40:10Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: no corner case for the Deterministic checks subsection not existing yet, and for fake tokens in a project's own tests (dogfooding noise)",
+      "step": null,
+      "at": "2026-12-25T14:40:11Z"
+    }
+  ],
+  "summary": null
+}
