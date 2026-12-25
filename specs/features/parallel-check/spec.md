@@ -7,7 +7,7 @@ app: cli
 code: []
 tests: []
 depends_on: [GUARD-COVERAGE, TEST-FAST, CI-DEDUP]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 ---
 
 # Two make check runs in one folder both pass
@@ -87,3 +87,4 @@ last_reviewed: 2026-12-24
 - 2026-12-22: PARALLEL-CHECK-AC01, PARALLEL-CHECK-AC02, PARALLEL-CHECK-AC03 amended: Owner decision 2026-12-22: Makefile mktemp -d and shell trap, no Python script
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-parallel-check.md.
 - 2026-12-25: Amended by CHECK-SPEED-BACK: PARALLEL-CHECK-AC03 amended: CHECK-SPEED-BACK (owner-approved): make coverage runs the CLI and review tests in one par_tests.py queue, so a test failure in either suite skips every report; a CLI failure no longer skips only the review part.
+- 2026-12-25: Done (full lane), amended AC03 (CHECK-SPEED-BACK); change note changes/2026-12-25-parallel-check.md.

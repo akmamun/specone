@@ -12,6 +12,15 @@
               "id": "security/drive-form-skips-link"
             },
             {
+              "id": "security/powershell-backtick-escape"
+            },
+            {
+              "id": "spec-compliance/ac03-pr-clause-untested-under-own-id"
+            },
+            {
+              "id": "spec-compliance/ac03-step-check-ignores-matrix-os"
+            },
+            {
               "id": "task/links-first-drops-drive-at-root"
             },
             {
@@ -270,21 +279,150 @@
               "file_sha256": "9b77de1b7585180715074b88fd0eb21ed235a6c337f9c33c9c35324ee5697574"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/ac03-step-check-ignores-matrix-os",
+          "level": "warning",
+          "message": {
+            "text": "The AC03 manual-run test checks each os-tests step condition with context(\"workflow_dispatch\"), which has no matrix entry, so matrix.os is '' and `matrix.os != 'macos-latest' || (...)` is true for any event; this test does not prove that the macOS steps run on a manual run. CI-SPEED-AC01's test covers it, so this is minor. Fix: evaluate each os-tests step once per OS_ENTRIES entry."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_guard_windows.py"
+                },
+                "region": {
+                  "startLine": 245
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac03-step-check-ignores-matrix-os",
+            "file": "plugin/cli/tests/test_guard_windows.py",
+            "line": 245,
+            "ac": "GUARD-WINDOWS-AC03",
+            "summary": "The AC03 manual-run test checks each os-tests step condition with context(\"workflow_dispatch\"), which has no matrix entry, so matrix.os is '' and `matrix.os != 'macos-latest' || (...)` is true for any event; this test does not prove that the macOS steps run on a manual run. CI-SPEED-AC01's test covers it, so this is minor. Fix: evaluate each os-tests step once per OS_ENTRIES entry.",
+            "evidence": "test_guard_windows.py:245 `self.assertTrue(not cond or evaluate(cond, context(\"workflow_dispatch\")))`; test_ci_speed.py:56 `\"matrix.os\": entry.get(\"os\", \"\")`; covered at test_ci_speed.py:151-161.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T09:12:39Z",
+            "seen_commit": "19b60deb97ab6a579565b8526596405c6f295095",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2a6604982914b24961ad5eb6946335d8caeca8a4fbfbaabf8ae647adc56da71e"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac03-pr-clause-untested-under-own-id",
+          "level": "warning",
+          "message": {
+            "text": "The amended AC03 'And' clause (a pull request still skips the macOS and mass steps and runs the Windows tests) has no test that names GUARD-WINDOWS-AC03; only CI-WINDOWS-PR and CI-SPEED tests check it, so the spec's own test command does not cover it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_guard_windows.py"
+                },
+                "region": {
+                  "startLine": 225
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac03-pr-clause-untested-under-own-id",
+            "file": "plugin/cli/tests/test_guard_windows.py",
+            "line": 225,
+            "ac": "GUARD-WINDOWS-AC03",
+            "summary": "The amended AC03 'And' clause (a pull request still skips the macOS and mass steps and runs the Windows tests) has no test that names GUARD-WINDOWS-AC03; only CI-WINDOWS-PR and CI-SPEED tests check it, so the spec's own test command does not cover it.",
+            "evidence": "Only test_guard_windows.py:231 and :247 name GUARD_WINDOWS_AC03; the pull-request behavior is tested at test_ci_windows_pr.py:59, :91 and :116 under CI-WINDOWS-PR-AC01.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T09:12:39Z",
+            "seen_commit": "19b60deb97ab6a579565b8526596405c6f295095",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2a6604982914b24961ad5eb6946335d8caeca8a4fbfbaabf8ae647adc56da71e"
+            }
+          }
+        },
+        {
+          "ruleId": "security/powershell-backtick-escape",
+          "level": "warning",
+          "message": {
+            "text": "PowerShell commands go through the POSIX splitter without removing PowerShell's backtick escape, so a backtick inside a secret or proof file name may get past the named-secret, proof-file and config-write checks, while PowerShell still opens the real file."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 497
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "powershell-backtick-escape",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 497,
+            "ac": null,
+            "summary": "PowerShell commands go through the POSIX splitter without removing PowerShell's backtick escape, so a backtick inside a secret or proof file name may get past the named-secret, proof-file and config-write checks, while PowerShell still opens the real file.",
+            "evidence": "named_secret splits the raw PowerShell command with shlex (lines 495-497), which keeps a backtick; powershell_command (lines 1942-1948) only replaces backslashes before _bash_writes; no backtick test in test_security_harden_guard.py.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "For PowerShell, also check a copy of each word with every backtick removed, in named_secret and powershell_command, and add a SECURITY-HARDEN test.",
+            "status": "open",
+            "first_seen": "2026-12-25T09:12:41Z",
+            "seen_commit": "19b60deb97ab6a579565b8526596405c6f295095",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "3f797f03113aa072f49966188f46f8675b53601186fe6ee7ed7c3d7de1aac8ac"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "GUARD-WINDOWS",
         "last_review": {
-          "commit": "2d7f361a149468a3474617d1badabcd9ecc772c7",
-          "spec_sha256": "4e1e08618b57b4bdd3e54a551c176ead5054e878fad38fd2f122914d88642add",
-          "ac_sha256": "504e26cb1313a51fd780cc0bc98ad6bd6263a0125f9bf9c6754b2cdba450aa67",
-          "at": "2026-12-24T15:39:21Z",
+          "commit": "19b60deb97ab6a579565b8526596405c6f295095",
+          "spec_sha256": "3062caad1946f501a416370901c68842a7e35824cef3fba74b639f7b1b2e46c8",
+          "ac_sha256": "540cd12de31d44328966b9c509c36ed745503f6c353e3e9dc58f5f56368f930f",
+          "at": "2026-12-25T09:12:40Z",
           "lenses": {
-            "spec-compliance": "2d7f361a149468a3474617d1badabcd9ecc772c7",
-            "security": "2d7f361a149468a3474617d1badabcd9ecc772c7"
+            "spec-compliance": "19b60deb97ab6a579565b8526596405c6f295095",
+            "security": "19b60deb97ab6a579565b8526596405c6f295095"
           },
           "base_from": "last_review",
-          "dirty_lenses": [],
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "5.1": "11a98eaa3d0f4fb4170a15f069678d8155347841",
             "5.2": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
