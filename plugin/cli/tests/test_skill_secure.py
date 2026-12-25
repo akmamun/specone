@@ -1140,8 +1140,11 @@ class AcceptedSecureTextTest(unittest.TestCase):
         # SKILL-SECURE-AC01 (item 36): after fixes the one next step is to review
         # and commit the branch; otherwise `specone next`.
         # NEXT-SUGGEST-AC02: the review advice (SECURE-VIA-SPEC-AC03: each spec
-        # branch) goes above the `Next:` line, which is one commit command.
-        commit = 'git add -A && git commit -m "fix: security fixes <YYYYMMDD>"'
+        # branch) goes above the `Next:` line, which is one commit command that
+        # stages tracked changes and the named new files, never `git add -A`.
+        commit = (
+            'git add -u && git add <new files> && git commit -m "fix: security fixes <YYYYMMDD>"'
+        )
         for label, path in skill_copies("security").items():
             with self.subTest(copy=label):
                 finish = normalize(section(read(path), "Finish"))
@@ -1154,6 +1157,27 @@ class AcceptedSecureTextTest(unittest.TestCase):
                 self.assertNotIn("then commit the branch", finish)
                 self.assertIn("do not run `specone next`", finish)
                 self.assertIn("Run `specone next --json`", finish)
+
+    def test_NEXT_SUGGEST_AC02_new_files_named_or_left_out(self) -> None:
+        # NEXT-SUGGEST-AC02: `<new files>` are the files the fix round created,
+        # each named; with no new file the `git add <new files> && ` part is left out.
+        for label, path in skill_copies("security").items():
+            with self.subTest(copy=label):
+                finish = normalize(section(read(path), "Finish"))
+                self.assertRegex(finish, r"(?i)`<new files>`[^.]{0,80}files the fix round created")
+                self.assertRegex(finish, r"(?i)each named")
+                self.assertRegex(
+                    finish, r"(?i)no new file[^.]{0,80}`git add <new files> &&\s*`[^.]{0,40}left out"
+                )
+
+    def test_NEXT_SUGGEST_AC02_never_git_add_all(self) -> None:
+        # NEXT-SUGGEST-AC02: neither copy suggests `git add -A` or `git add .`, so
+        # an untracked secret file is never staged.
+        for label, path in skill_copies("security").items():
+            with self.subTest(copy=label):
+                text = normalize(with_linked_parts(path))
+                self.assertNotRegex(text, r"git add (-A|--all)\b")
+                self.assertNotRegex(text, r"git add \.(?![\w/])")
 
     def test_SKILL_SECURE_AC05_one_reason_for_a_named_group(self) -> None:
         # SKILL-SECURE-AC05 (item 37): one typed reason may cover a named group.

@@ -198,7 +198,7 @@ class CheckerFixtureTest(unittest.TestCase):
         text = (
             "Rule: `Next: <text>` as the last line.\n\n"
             "   Done.\n   Next: `/specone:spec ABC`\n\n"
-            "End with\n``Next: `! git add -A && git commit -m\n"
+            "End with\n``Next: `! git add -u && git commit -m\n"
             '"fix: security fixes 20991231"` ``\nin Claude Code.\n\n'
             "```\nAll green.\nNext: `! .specone/bin/specone approve ABC`\n\n```\n"
         )
