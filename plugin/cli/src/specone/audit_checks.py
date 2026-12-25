@@ -229,10 +229,10 @@ def find_values(text: str) -> list[tuple[str, int]]:
     hits.sort()
     kept: list[tuple[str, int]] = []
     end = 0
-    for start, _order, stop, kind in hits:
+    for start, _order, finish, kind in hits:
         if start >= end:
             kept.append((kind, start))
-            end = stop
+            end = finish
     return kept
 
 
@@ -293,7 +293,7 @@ _BLOCK_RE = re.compile(r"^[|>][0-9+-]*\s*(?:#.*)?$")
 _SHA_RE = re.compile(r"@[0-9a-fA-F]{40}$")
 _DOCKER_PIN_RE = re.compile(r"^docker://[^@\s]+@sha256:[0-9a-fA-F]{64}$")
 _FIELD_RE = re.compile(r"\bgithub\.head_ref\b|\bgithub\.event((?:\s*\.\s*[\w*-]+|\[[^\]]*\])+)")
-_PART_RE = re.compile(r"\.\s*([\w*-]+)|\[\s*['\"]?([^'\"\]]*?)['\"]?\s*\]")
+_PART_RE = re.compile(r"\.\s*([\w*-]+)|\[\s*['\"]?([\w*-]+)['\"]?\s*\]")
 HEAD_MARKERS = ("github.event.pull_request.head.", "github.head_ref", "refs/pull/")
 UNTRUSTED_LAST = frozenset(
     {"title", "body", "message", "label", "page_name", "email", "head_branch", "default_branch"}
@@ -363,6 +363,8 @@ def _untrusted(text: str) -> str | None:
             if match.group(1) is None:
                 return "github.head_ref"
             parts = [a or b for a, b in _PART_RE.findall(match.group(1))]
+            if not parts:  # only odd bracket text: no field to name
+                continue
             last, before = parts[-1], parts[-2] if len(parts) > 1 else ""
             if (
                 last in UNTRUSTED_LAST
