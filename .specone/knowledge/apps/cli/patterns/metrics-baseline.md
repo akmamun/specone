@@ -18,8 +18,8 @@
 
 ## How we count failed verify rounds
 
-- Use: `plugin/cli/src/specone/metrics.py:262` (lifetime `verify_rounds_total`; also `plugin/cli/src/specone/state.py:814` for the rounds not yet answered)
-- Helper: `is_verify_failure` in `plugin/cli/src/specone/state.py` (a `verifying -> implementing` move whose note starts with `verify failed:`). Never write this test again inline.
+- Use: `plugin/cli/src/specone/metrics.py:323` (lifetime `verify_rounds_total`; also `plugin/cli/src/specone/state.py:1133` `verify_rounds` for the rounds not yet answered)
+- Helper: `failed_verify_stays` in `plugin/cli/src/specone/state.py`: one entry per stay in `verifying` that holds a failed or timed-out `verify` run (not a `proven_by` copy) or ended with a move to `implementing` noted `verify failed:`; a stay counts once. Never count verify rounds inline.
 - Paths: `plugin/cli/src/specone/state.py`, `plugin/cli/src/specone/metrics.py`
 
-<!-- source: plugin/cli/src/specone/state.py:766, updated: 2026-12-12 -->
+<!-- source: plugin/cli/src/specone/state.py:1082, updated: 2026-12-25 -->

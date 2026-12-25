@@ -32,7 +32,7 @@ class DriftCloseAC07Test(DriftCase):
         return root
 
     def test_AGENT_LOOP_AC07_amended_by_line_closes_drift_finding(self) -> None:
-        # AGENT-LOOP-AC07: A has `Amended by B: A-AC02 ... AC text unchanged.`;
+        # AGENT-LOOP-AC07: A has an `Amended by B` line naming its AC 2;
         # a new spec-compliance run of B without the finding closes it.
         root = self.opened()
         path = root / spec_rel(OTHER)

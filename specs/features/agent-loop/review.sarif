@@ -64,15 +64,15 @@
             "slug": "tracked-hooks-path",
             "file": "Makefile",
             "line": 19,
-            "ac": null,
+            "ac": "AGENT-LOOP-AC04",
             "summary": "make setup points core.hooksPath at the tracked scripts/hooks folder, so whatever hook code is checked out (including from another person's branch) runs automatically on every commit.",
             "evidence": "Makefile:18-20: hp=$$(git config --get core.hooksPath); if [ -z \"$$hp\" ]; then git config core.hooksPath scripts/hooks; ...",
             "verified": false,
             "cwe": "CWE-829",
-            "fix": "Document in CONTRIBUTING that checked-out hook code runs on commit, or make it opt-in.",
+            "fix": "Document that the hooks run checked-out code, or make setting hooksPath opt-in.",
             "status": "open",
             "first_seen": "2026-12-25T05:05:24Z",
-            "seen_commit": "ac17b2ac63d48639a45ff801e0e48816840dfc91",
+            "seen_commit": "797f1a850995d6c4c547c299fc8f3a00aef0856c",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -427,7 +427,8 @@
         },
         {
           "ruleId": "spec-compliance/constraints-miss-new-amends",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "AGENT-LOOP's Constraints list of other specs' ACs it changes names only TRACE-TIMING-AC01, VERIFY-CHECK-AC02/AC03, CLI-STATE-AC06 and DRIFT-CHECK-AC03, but the build also added Amended by AGENT-LOOP lines to FINDINGS-CLOSE-AC01, DONE-LEAN-AC02, CLI-WORKFLOW-AC03 and METRICS-BASELINE-AC03."
           },
@@ -456,11 +457,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T05:12:03Z",
             "seen_commit": "ac17b2ac63d48639a45ff801e0e48816840dfc91",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T05:17:25Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "797f1a850995d6c4c547c299fc8f3a00aef0856c",
+              "at": "2026-12-25T05:17:25Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "c416dbadcad350caf312d340a23951b57f6ac73166ece0e52c91d865ada5e797"
@@ -471,13 +477,13 @@
       "properties": {
         "spec_id": "AGENT-LOOP",
         "last_review": {
-          "commit": "ac17b2ac63d48639a45ff801e0e48816840dfc91",
-          "spec_sha256": "c416dbadcad350caf312d340a23951b57f6ac73166ece0e52c91d865ada5e797",
+          "commit": "797f1a850995d6c4c547c299fc8f3a00aef0856c",
+          "spec_sha256": "1468f0e79b442c870aa72417f8d3c9f334d28edb6010f7ca95d14c39e49218ab",
           "ac_sha256": "2b38af1c7bce38e0131ea774edf2a1f77d08fe87bf7d2769c557f8b688256c75",
-          "at": "2026-12-25T05:12:03Z",
+          "at": "2026-12-25T05:17:25Z",
           "lenses": {
-            "security": "ac17b2ac63d48639a45ff801e0e48816840dfc91",
-            "spec-compliance": "ac17b2ac63d48639a45ff801e0e48816840dfc91"
+            "security": "797f1a850995d6c4c547c299fc8f3a00aef0856c",
+            "spec-compliance": "797f1a850995d6c4c547c299fc8f3a00aef0856c"
           },
           "base_from": "last_review",
           "dirty_lenses": []

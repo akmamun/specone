@@ -1,7 +1,7 @@
 ---
 id: AGENT-LOOP
 title: Faster, steadier and measurable build loops
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [Makefile, scripts/check_jobs.py, scripts/hooks/pre-commit, scripts/dup_check.py, CONTRIBUTING.md, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/findings.py, plugin/cli/tests/timing.py, plugin/skills/verify/SKILL.md, plugin/skills/verify/failures.md, plugin/skills/spec/new-spec.md, plugin/skills/spec/reopen.md, plugin/skills/review/findings.md, plugin/cli/src/specone/templates/skills/, docs/cli-json.md, docs/schemas/context-1.schema.json, docs/schemas/metrics-summary-1.schema.json, docs/schemas/state-1.schema.json]
@@ -392,3 +392,4 @@ None.
   Constraint matches AC04 (on after `make setup`); targets for the ruff and
   copied-helper rows.
 - 2026-12-25: Build review: the drift answer "amend" (owner decision 2026-12-25) also gave FINDINGS-CLOSE-AC01 (AC07 close rule), DONE-LEAN-AC02 and CLI-WORKFLOW-AC03 (AC05) and METRICS-BASELINE-AC03 (AC03 text line) an `Amended by AGENT-LOOP` History line, beside the four named in Constraints. No AC text changed.
+- 2026-12-25: Done (full lane); change note changes/2026-12-25-agent-loop.md.

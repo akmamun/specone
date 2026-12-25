@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AGENT-LOOP",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -249,15 +249,32 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T05:18:33Z",
+      "by": "specone",
+      "note": "review clean: F1 nit open",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_sync": {
-    "commit": "1e6b3c7724ccb3b048935db6d4464da506d0cb0f",
+    "commit": "797f1a850995d6c4c547c299fc8f3a00aef0856c",
     "ac_sha256": "2b38af1c7bce38e0131ea774edf2a1f77d08fe87bf7d2769c557f8b688256c75",
-    "at": "2026-12-25T05:05:23Z"
+    "at": "2026-12-25T05:18:33Z"
   },
   "last_review": {
-    "commit": "ac17b2ac63d48639a45ff801e0e48816840dfc91",
-    "at": "2026-12-25T05:12:03Z"
+    "commit": "797f1a850995d6c4c547c299fc8f3a00aef0856c",
+    "at": "2026-12-25T05:17:25Z"
+  },
+  "knowledge": {
+    "at": "2026-12-25T05:20:53Z",
+    "by": "specone",
+    "summary": "patterns/agent-loop.md: How we keep the same testrun from running twice at once\npatterns/agent-loop.md: How we tell whether `check` already runs a spec's test\npatterns/agent-loop.md: How we run make check and the commit hook\npatterns/metrics-baseline.md: How we count failed verify rounds (now failed_verify_stays)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 11
   }
 }
