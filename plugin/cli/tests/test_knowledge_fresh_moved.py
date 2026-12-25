@@ -11,9 +11,16 @@ import re
 from pathlib import Path
 from typing import Any
 
+from tests.flow_support import write_state
 from tests.schema_check import check, load_schema
 from tests.test_fast_status import ReadCounter
-from tests.test_knowledge import LESSONS, PATTERNS, SPEC, KnowledgeCase
+from tests.test_knowledge import (
+    LESSONS,
+    PATH_TO_VERIFYING,
+    PATTERNS,
+    SPEC,
+    KnowledgeCase,
+)
 from tests.test_map import refuse_opening
 
 MOVED = "knowledge_source_moved"
@@ -201,3 +208,25 @@ class MovedSkipsAC01Test(MovedCase):
         self.assertEqual(self.lines_of(root), [(LESSONS, 1)])
         code, payload = self.cli(root, "knowledge", "record", SPEC, "--summary", "rounding rule")
         self.assertEqual(code, 0, payload)
+
+    def test_KNOWLEDGE_FRESH_AC01_warning_never_blocks_done(self) -> None:
+        # KNOWLEDGE-FRESH-AC01: the done guard reads `source_issues`, which holds
+        # no moved warning, so a recorded spec gets no `knowledge_missing`.
+        from specone.knowledge import source_issues
+        from specone.project import load_project
+
+        root = self.project(self.files(""))
+        record = {
+            "at": "2026-12-01T09:00:00Z",
+            "by": "specone",
+            "summary": "x",
+            "nothing_new": False,
+            "reason": None,
+            "move_index": len(PATH_TO_VERIFYING),
+        }
+        write_state(root, SPEC, state="verifying", history=PATH_TO_VERIFYING, knowledge=record)
+        self.assertEqual(self.lines_of(root), [(LESSONS, 1)])
+        guard_input = source_issues(load_project(str(root)))
+        self.assertNotIn(MOVED, [i.code for i in guard_input], guard_input)
+        _code, payload = self.cli(root, "state", "set", SPEC, "done")
+        self.assertNotIn("knowledge_missing", [r["code"] for r in payload["refusals"]], payload)
