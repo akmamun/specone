@@ -14,6 +14,8 @@ import unittest
 from pathlib import Path
 from typing import Any
 
+from tests.test_docs_site_more import section
+
 REPO = Path(__file__).resolve().parents[3]
 WORKFLOW = REPO / "plugin" / "cli" / "src" / "specone" / "workflow.py"
 EVALS = REPO / "evals"
@@ -349,30 +351,6 @@ TOOLS_ANCHOR = "#supported-ai-tools"
 TOOLS_COLUMNS = ["Tool", "--tools name", "Skills folder", "How to start", "Support", "Status"]
 
 
-def h2_section(text: str, title: str) -> str:
-    """Returns the body under `## title` up to the next `## ` heading.
-
-    Lines inside fenced code blocks are never read as headings. A missing
-    heading fails the test.
-    """
-    lines = text.splitlines()
-    start = None
-    fenced = False
-    for i, line in enumerate(lines):
-        if line.lstrip().startswith("```"):
-            fenced = not fenced
-            continue
-        if fenced or not re.match(r"^##\s", line):
-            continue
-        if start is not None:
-            return "\n".join(lines[start:i])
-        if line[2:].strip().lower() == title.lower():
-            start = i + 1
-    if start is None:
-        raise AssertionError(f"no ## {title!r} heading")
-    return "\n".join(lines[start:])
-
-
 def table_rows(text: str) -> list[list[list[str]]]:
     """Returns each Markdown table as rows of cells (separator rows dropped)."""
     tables: list[list[list[str]]] = []
@@ -411,10 +389,10 @@ class ToolsTableAC04Test(unittest.TestCase):
     """REMOVE-UNUSED-AC04: one Supported AI tools table, in docs/install.md."""
 
     def readme_section(self) -> str:
-        return h2_section(README.read_text(encoding="utf-8"), "Supported AI tools")
+        return section(README.read_text(encoding="utf-8"), "Supported AI tools")
 
     def install_section(self) -> str:
-        return h2_section(INSTALL.read_text(encoding="utf-8"), "Supported AI tools")
+        return section(INSTALL.read_text(encoding="utf-8"), "Supported AI tools")
 
     def tools_table(self) -> list[list[str]]:
         found = [t for t in table_rows(self.install_section()) if t and t[0] == TOOLS_COLUMNS]
@@ -477,7 +455,7 @@ class ToolsTableAC04Test(unittest.TestCase):
 
     def test_REMOVE_UNUSED_AC04_contract_not_covered_links_install(self) -> None:
         # REMOVE-UNUSED-AC04: relative or absolute link to install.md's anchor.
-        body = h2_section(CONTRACT.read_text(encoding="utf-8"), "Not covered")
+        body = section(CONTRACT.read_text(encoding="utf-8"), "Not covered")
         bullets = [p for p in re.split(r"\n(?=- )", body) if "compatible" in p.lower()]
         self.assertEqual(len(bullets), 1, "no single Not covered bullet about compatible tools")
         self.assertTrue(
@@ -755,7 +733,6 @@ class OwnerCommandScenariosAC05Test(unittest.TestCase):
             self.assertIn(r"findings\s+waive", match)
             self.assertNotIn("accept", match, "06-user-picks-fixes still matches accept")
             self.assertTrue(forbids_call(check, "specone findings waive TODO-IMPORTANT R001"))
-
 
 
 # REMOVE-UNUSED-AC05: 05-reopen-done, fix/03 and fix/06 also end at the

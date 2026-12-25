@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REMOVE-UNUSED",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -194,6 +194,15 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T06:58:10Z",
+      "by": "specone",
+      "note": "review fixes F5 F6",
+      "rework": true,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -203,5 +212,14 @@
     "REMOVE-UNUSED-AC04": "45a11e91c8eac54fcd4f75bebd6ad45cfb96f4c1da73401e3903dcbb120a6707",
     "REMOVE-UNUSED-AC05": "7994145276f994eb801da53dfd73ebc53598f3e8e9e6a5a4b6e9a08e244bea33"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "last_sync": {
+    "commit": "37cd30cb641ee138d751c4d34f053d8d380e60eb",
+    "ac_sha256": "14cadb55283c5c93fa52549322bc1f17537156b4ed7fd5bae307c60233461418",
+    "at": "2026-12-25T06:57:08Z"
+  },
+  "last_review": {
+    "commit": "37cd30cb641ee138d751c4d34f053d8d380e60eb",
+    "at": "2026-12-25T06:57:46Z"
+  }
 }
