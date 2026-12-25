@@ -623,7 +623,6 @@ class KilledRunCleanupAC04Test(unittest.TestCase):
         self.assertEqual(len(self.inside), 1, self.inside)
         self.assertEqual(list(self.temp.iterdir()), [])
 
-
     def sweep_once(self, act: Any) -> None:
         """Makes the run's first lock attempt meet a sweep: `act(real, path)`."""
         from specone import checkout
