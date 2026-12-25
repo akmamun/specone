@@ -1,7 +1,7 @@
 ---
 id: DIST-SIZE
 title: A small install that stays small: a size budget, fewer shipped bytes, a shallow submodule
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [scripts/dist.py, scripts/release_check.py, Makefile, docs/install.md, CONTRIBUTING.md]
@@ -235,3 +235,4 @@ one commit per branch tip, not one commit in all); and this spec's tests.
 - 2026-12-25: Owner decision after the spec sync: AC01 gets an And clause
   for an unreadable version file or a `__version__` that is not `X.Y.Z`
   (exit 1 with the reason, no size line, like the no-commit case).
+- 2026-12-25: Done (full lane); change note changes/2026-12-25-dist-size.md.

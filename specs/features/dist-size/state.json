@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DIST-SIZE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -72,6 +72,38 @@
       "started_at": "2026-12-25T02:05:28Z",
       "output_tail": "python3 scripts/test_spec.py \"DIST-SIZE\"\nOK: 3 modules, 29 tests, 5 workers (load 296.3 on 10 CPUs)\n",
       "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DIST-SIZE",
+      "command_sha256": "e3a0ec6c543d009d334986d61156618335cf012a81ed5c5567deb67faa4fc90d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": false,
+      "commit": "d345c2a6197eb35cccc4c96f78605e3fee60f5fe",
+      "dirty": false,
+      "duration_s": 34.309,
+      "started_at": "2026-12-25T05:04:34Z",
+      "output_tail": "python3 scripts/test_spec.py \"DIST-SIZE\"\nOK: 3 modules, 31 tests, 5 workers (load 160.5 on 10 CPUs)\n",
+      "move_index": 16,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DIST-SIZE",
+      "command_sha256": "e3a0ec6c543d009d334986d61156618335cf012a81ed5c5567deb67faa4fc90d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d345c2a6197eb35cccc4c96f78605e3fee60f5fe",
+      "dirty": false,
+      "duration_s": 32.912,
+      "started_at": "2026-12-25T05:05:19Z",
+      "output_tail": "python3 scripts/test_spec.py \"DIST-SIZE\"\nOK: 3 modules, 31 tests, 5 workers (load 133.0 on 10 CPUs)\n",
+      "move_index": 16,
       "collection_error": false
     }
   ],
@@ -219,6 +251,16 @@
       "note": "AC01 clause added",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T05:06:02Z",
+      "by": "specone",
+      "note": "AC01 clause added after the spec sync describes behavior the code already had (exit 1 on an unreadable version file or a non-X.Y.Z __version__); the two new tests pass on red, so no code changed this round. Green passed at d345c2a6.",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "0b061d2396ab94b0c614d3056ffd316e00f8377d",
@@ -231,5 +273,13 @@
   "last_review": {
     "commit": "e05d049aeb772b188177e8e899f3fc7af2c81054",
     "at": "2026-12-25T04:55:02Z"
+  },
+  "knowledge": {
+    "at": "2026-12-25T05:06:09Z",
+    "by": "specone",
+    "summary": "integrations.md: make dist drops DROP_FILES (plugin/README.md); dist.py size checks the 185 files / 2250 KB budget, local dist-v tags only; release-check part dist-size (scripts/dist.py:105)\nintegrations.md: the team submodule is a shallow clone of dist that git submodule add adopts, plus shallow = true; why --depth with -b fails (docs/install.md:87)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 17
   }
 }
