@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/stale-code-if-comment",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The comment on CODE_IF says a pull request skips the fetch step, but under amended AC01 (CI-WINDOWS-PR) a pull request runs it on Windows and skips it only on the macOS entry."
           },
@@ -46,11 +47,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:10:51Z",
             "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T19:08:00Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
+              "at": "2026-12-25T19:08:00Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "90a6e0d1b34ee0d8153b4a0202d657e020ecec9e06774a8859b6c4579ff9a7da"
@@ -61,13 +67,13 @@
       "properties": {
         "spec_id": "CI-FETCH-TAGS",
         "last_review": {
-          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+          "commit": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
           "spec_sha256": "4e79259896df80e8c734c4c125d9cba6234eb0dbc1ccf7ddb12c326ae8c6045a",
           "ac_sha256": "2a81c5137180c9f0b337646750bbfda95c9239603a25f4373cccce89263d7542",
-          "at": "2026-12-25T10:45:41Z",
+          "at": "2026-12-25T19:08:00Z",
           "lenses": {
-            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9",
-            "security": "0795e5607d8d126212b9648a766427dd549dbed9"
+            "spec-compliance": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
+            "security": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab"
           },
           "base_from": "last_review",
           "dirty_lenses": [
