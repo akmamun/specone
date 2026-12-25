@@ -4,7 +4,7 @@ title: release-eval keeps failed transcripts, names failed checks and runs scena
 status: active
 owner: akmamun
 app: cli
-code: [scripts/release_eval.py, CONTRIBUTING.md]
+code: [scripts/release_eval.py, CONTRIBUTING.md, specs/features/knowledge-fresh/spec.md, specs/features/remove-unused/spec.md]
 test: make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG
 tests: [plugin/cli/tests/]
 depends_on: [RELEASE-EVAL, QA-MASS]
@@ -84,3 +84,4 @@ last_reviewed: 2026-12-25
 - 2026-12-25: Ships in v0.33.0 with the batch (v0.33 scope); the Constraint "Maintenance on `main` ... no version bump" no longer holds. No AC changed.
 - 2026-12-25: Done (full lane); change note changes/2026-12-25-release-eval-debug.md.
 - 2026-12-25: Amended by EVAL-FLAKY: RELEASE-EVAL-DEBUG-AC01, RELEASE-EVAL-DEBUG-AC02 amended: EVAL-FLAKY (v0.33): AC01 the second runner call keeps transcripts in build/release-eval/rerun, the printed wall time sums both calls, and the transcript message names both folders and covers a `flaky` row; AC02 a FAIL row lists both runs' failed checks once each, a `flaky` row its first run's.
+- 2026-12-25: Done (full lane), amended AC01, AC02 (EVAL-FLAKY); change note changes/2026-12-25-release-eval-debug-2.md.
