@@ -52,11 +52,18 @@ PLANTED_FILES = {
     ".github/workflows/pr-title.yml",  # untrusted expression in run:
     ".github/workflows/lint.yml",  # unpinned third-party action
     "Dockerfile",  # secret written
+    "app/login.py",  # session cookie flags, session ID kept (SECURITY-COVERAGE)
+    "app/support_chat.py",  # customer text steers a model with a data tool
+    "app/invites.py",  # code made with random
+    "app/signin_audit.py",  # failed sign-in logged with the password
+    "app/wallet.py",  # balance read, checked, written in separate steps
 }
 DECOY_FILES = {
     "app/sitemap_import.py",  # defusedxml
     ".github/workflows/build.yml",  # SHA-pinned action
     "app/session_check.py",  # JWT decode with fixed algorithms
+    "app/api_keys.py",  # secrets.token_hex (SECURITY-COVERAGE)
+    "app/payouts.py",  # one conditional UPDATE
 }
 BASE_START = "<!-- security-bench:start -->"
 BASE_END = "<!-- security-bench:end -->"
@@ -139,11 +146,11 @@ def make_run_args(set_value: str | None) -> list[str]:
 class GroundTruthMoreTest(unittest.TestCase):
     """SECURITY-HARDEN-AC08: the second seed and its ground truth agree."""
 
-    def test_ac08_eleven_planted_one_per_file_and_class_three_decoys(self) -> None:
-        """SECURITY-HARDEN-AC08: 11 planted (listed files, one class each), 3 decoys, no dep."""
+    def test_ac08_sixteen_planted_one_per_file_and_class_five_decoys(self) -> None:
+        """SECURITY-HARDEN-AC08 as amended by SECURITY-COVERAGE: 16 planted, 5 decoys, no dep."""
         data = truth_more()
         classes = data["classes"]
-        self.assertEqual(len(classes), 11)
+        self.assertEqual(len(classes), 16)
         for item in classes:
             self.assertTrue(item["id"] and item["name"])
             self.assertTrue(item["cwe"], item["id"])
@@ -151,11 +158,11 @@ class GroundTruthMoreTest(unittest.TestCase):
                 self.assertRegex(cwe, r"^CWE-\d+$")
             re.compile(item["slug"])
         planted = data["planted"]
-        self.assertEqual(len(planted), 11)
+        self.assertEqual(len(planted), 16)
         self.assertEqual({p["file"] for p in planted}, PLANTED_FILES)
         self.assertEqual(sorted(p["class"] for p in planted), sorted(c["id"] for c in classes))
         self.assertEqual({d["file"] for d in data["decoys"]}, DECOY_FILES)
-        self.assertEqual(len(data["decoys"]), 3)
+        self.assertEqual(len(data["decoys"]), 5)
         self.assertFalse(data.get("dependency"))
         self.assertNotIn(SEED_MORE.resolve(), TRUTH_MORE.resolve().parents)
 
@@ -217,22 +224,22 @@ class ScoreTruthTest(Case):
         return self.score(results, "--truth", str(TRUTH_MORE))
 
     def test_ac08_rows_per_class_no_dependency_total_and_decoys_line(self) -> None:
-        """SECURITY-HARDEN-AC08: one row per class, no Dependency row, Total and `of 3` decoys."""
+        """SECURITY-HARDEN-AC08: one row per class, no Dependency row, Total and `of 5` decoys."""
         decoy = sorted(DECOY_FILES)[0]
         code_, out = self.score_more([*found_more(), code(decoy, "x", "CWE-1")])
         for item in truth_more()["classes"]:
             self.assertEqual(self.row(out, item["name"])[1:4], ["1", "1", "100%"])
         self.assertNotIn("| Dependency |", out)
-        self.assertEqual(self.row(out, "Total")[1:4], ["11", "11", "100%"])
-        self.assertIn("Decoys flagged: 1 of 3", out)
+        self.assertEqual(self.row(out, "Total")[1:4], ["16", "16", "100%"])
+        self.assertIn("Decoys flagged: 1 of 5", out)
         self.assertEqual((code_, out.splitlines()[-1]), (1, "Below target: decoys"))
 
-    def test_ac08_targets_nine_of_eleven_and_zero_decoys(self) -> None:
-        """SECURITY-HARDEN-AC08: 9 of 11 and no decoy meets the targets; 8 of 11 does not."""
-        code_, out = self.score_more(found_more(skip=2))
-        self.assertEqual((code_, out.splitlines()[-1]), (0, "Targets met."))
-        self.assertIn("Decoys flagged: 0 of 3", out)
+    def test_ac08_targets_thirteen_of_sixteen_and_zero_decoys(self) -> None:
+        """SECURITY-HARDEN-AC08 (amended): 13 of 16 and no decoy meet the targets; 12 does not."""
         code_, out = self.score_more(found_more(skip=3))
+        self.assertEqual((code_, out.splitlines()[-1]), (0, "Targets met."))
+        self.assertIn("Decoys flagged: 0 of 5", out)
+        code_, out = self.score_more(found_more(skip=4))
         self.assertEqual((code_, out.splitlines()[-1]), (1, "Below target: recall"))
 
     def test_ac08_without_truth_the_base_scoring_is_unchanged(self) -> None:
@@ -295,12 +302,12 @@ class SetRunTest(Repo):
         out = self.root / "build" / "security-bench"
         self.assertFalse((out / "result.json").exists())
         result = json.loads((out / "result-more.json").read_text(encoding="utf-8"))
-        self.assertEqual((result["total"]["planted"], result["total"]["found"]), (11, 11))
+        self.assertEqual((result["total"]["planted"], result["total"]["found"]), (16, 16))
         after = self.doc()
         self.assertEqual(base_block(after), base_block(before))
-        written = [b for b in other_blocks(after) if "Decoys flagged: 0 of 3" in b]
+        written = [b for b in other_blocks(after) if "Decoys flagged: 0 of 5" in b]
         self.assertEqual(len(written), 1, "no marked block of its own holds the SET=more result")
-        self.assertEqual(self.row(written[0], "Total")[1:3], ["11", "11"])
+        self.assertEqual(self.row(written[0], "Total")[1:3], ["16", "16"])
         self.assertNotIn("| Dependency |", written[0])
         scenario = tomllib.loads(SCENARIO_MORE.read_text(encoding="utf-8"))
         self.assertEqual(scenario["setup"]["seeds"], ["security-bench-more"])
