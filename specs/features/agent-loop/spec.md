@@ -4,7 +4,7 @@ title: Faster, steadier and measurable build loops
 status: active
 owner: akmamun
 app: cli
-code: [Makefile, scripts/check_jobs.py, scripts/hooks/pre-commit, scripts/dup_check.py, CONTRIBUTING.md, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/findings.py, plugin/cli/tests/timing.py, plugin/skills/verify/SKILL.md, plugin/skills/verify/failures.md, plugin/skills/spec/new-spec.md, plugin/skills/spec/reopen.md, plugin/skills/review/findings.md, plugin/cli/src/specone/templates/skills/, docs/cli-json.md, docs/schemas/context-1.schema.json, docs/schemas/metrics-summary-1.schema.json, docs/schemas/state-1.schema.json]
+code: [Makefile, scripts/check_jobs.py, scripts/hooks/pre-commit, scripts/install_hook.py, scripts/dup_check.py, CONTRIBUTING.md, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/findings.py, plugin/cli/tests/timing.py, plugin/skills/verify/SKILL.md, plugin/skills/verify/failures.md, plugin/skills/spec/new-spec.md, plugin/skills/spec/reopen.md, plugin/skills/review/findings.md, plugin/cli/src/specone/templates/skills/, docs/cli-json.md, docs/schemas/context-1.schema.json, docs/schemas/metrics-summary-1.schema.json, docs/schemas/state-1.schema.json]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=AGENT-LOOP
 depends_on: [VERIFY-CHECK, VERIFY-ONCE, TRACE-TIMING, CLI-STATE, CLI-METRICS, AMENDED-BY, DRIFT-CHECK]

@@ -1,4 +1,4 @@
-"""Tests for the pre-commit hook, `make setup` hooksPath and dup_check (AGENT-LOOP-AC04).
+"""Tests for the pre-commit hook, `make setup` hook install and dup_check (AGENT-LOOP-AC04).
 
 Every git command runs in a temporary repository with no global or system
 config (`tests.git_support.git_env`); the real repository's config is never
@@ -21,6 +21,7 @@ from tests.git_support import REPO, git, git_env
 
 HOOK = REPO / "scripts" / "hooks" / "pre-commit"
 DUP_CHECK = REPO / "scripts" / "dup_check.py"
+INSTALL = REPO / "scripts" / "install_hook.py"
 RUFF = REPO / ".venv" / "bin" / "ruff"
 GOOD = '"""Good module."""\n\nVALUE = 1\n'
 BAD_LINT = '"""Bad module."""\n\nimport os\n'
@@ -59,11 +60,6 @@ def small(items):
     print(total)
     return total
 """
-
-
-def _logical_lines(text: str) -> list[str]:
-    """Joins shell lines that end in a backslash into one line each."""
-    return text.replace("\\\n", " ").splitlines()
 
 
 def _recipe(target: str) -> str:
@@ -196,66 +192,93 @@ class HookTest(unittest.TestCase):
         self.assertEqual(len(lines), 1, f"one line that says why, got {lines!r}")
 
 
-class SetupHooksPathTest(unittest.TestCase):
-    """`make setup` sets core.hooksPath only when it is unset (AGENT-LOOP-AC04)."""
+@unittest.skipIf(sys.platform == "win32", "the setup test checks POSIX file modes")
+class SetupInstallHookTest(unittest.TestCase):
+    """`make setup` copies the hook into the git hooks folder (AGENT-LOOP-AC04, fix F1)."""
 
-    def snippet(self) -> str:
-        proc = subprocess.run(
-            ["make", "-n", "--no-print-directory", "setup"],
-            cwd=REPO,
+    def setUp(self) -> None:
+        if not INSTALL.is_file():
+            self.fail("scripts/install_hook.py missing")
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        hooks = self.tmp / "scripts" / "hooks"
+        hooks.mkdir(parents=True)
+        shutil.copy(INSTALL, self.tmp / "scripts" / "install_hook.py")
+        shutil.copy(HOOK, hooks / "pre-commit")
+        self.env = git_env()
+        git(self.tmp, "init", "-q", env=self.env)
+        self.installed = self.tmp / ".git" / "hooks" / "pre-commit"
+
+    def install(self) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, "scripts/install_hook.py"],
+            cwd=self.tmp,
+            env=self.env,
             capture_output=True,
             text=True,
             timeout=60,
             check=False,
         )
-        found = [line for line in _logical_lines(proc.stdout) if "hooksPath" in line]
-        if not found:
-            self.fail("make setup has no core.hooksPath step")
-        text = "\n".join(found)
-        self.assertNotIn(str(REPO), text, "the hooksPath step must act on the current repo")
-        return text
 
-    def run_in_tmp(self, preset: str | None) -> tuple[subprocess.CompletedProcess[str], str]:
-        script = self.snippet()
-        tmp = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
-        env = git_env()
-        git(tmp, "init", "-q", env=env)
-        if preset is not None:
-            git(tmp, "config", "core.hooksPath", preset, env=env)
-        # GIT_DIR pins every git call in the snippet to the temporary repository.
-        env["GIT_DIR"] = str(tmp / ".git")
-        env["GIT_WORK_TREE"] = str(tmp)
-        proc = subprocess.run(
-            ["sh", "-c", script],
-            cwd=tmp,
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=60,
-            check=False,
-        )
-        value = subprocess.run(
+    def hooks_path(self) -> str:
+        return subprocess.run(
             ["git", "config", "--get", "core.hooksPath"],
-            cwd=tmp,
-            env=env,
+            cwd=self.tmp,
+            env=self.env,
             capture_output=True,
             text=True,
             timeout=60,
             check=False,
         ).stdout.strip()
-        return proc, value
 
-    def test_AGENT_LOOP_AC04_setup_sets_hooks_path_when_unset(self) -> None:
-        proc, value = self.run_in_tmp(None)
-        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertEqual(value, "scripts/hooks")
+    def test_AGENT_LOOP_AC04_make_setup_runs_install_hook_not_hooks_path(self) -> None:
+        recipe = " ".join(_recipe("setup").split())
+        self.assertIn("scripts/install_hook.py", recipe)
+        self.assertNotIn("core.hooksPath scripts/hooks", recipe)
 
-    def test_AGENT_LOOP_AC04_setup_keeps_set_hooks_path(self) -> None:
-        proc, value = self.run_in_tmp(".githooks")
+    def test_AGENT_LOOP_AC04_setup_copies_hook_and_later_edit_not_picked_up(self) -> None:
+        proc = self.install()
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertEqual(value, ".githooks")
+        self.assertEqual(self.installed.read_bytes(), HOOK.read_bytes())
+        self.assertTrue(self.installed.stat().st_mode & stat.S_IXUSR, "the copy is executable")
+        self.assertEqual(self.hooks_path(), "")
+        (self.tmp / "scripts" / "hooks" / "pre-commit").write_text(
+            "#!/bin/sh\necho changed\n", encoding="utf-8"
+        )
+        self.assertEqual(self.installed.read_bytes(), HOOK.read_bytes())
+
+    def test_AGENT_LOOP_AC04_setup_unsets_old_hooks_path(self) -> None:
+        git(self.tmp, "config", "core.hooksPath", "scripts/hooks", env=self.env)
+        proc = self.install()
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(self.hooks_path(), "")
+        self.assertEqual(self.installed.read_bytes(), HOOK.read_bytes())
+
+    def test_AGENT_LOOP_AC04_setup_keeps_other_hooks_path(self) -> None:
+        git(self.tmp, "config", "core.hooksPath", ".githooks", env=self.env)
+        proc = self.install()
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(self.hooks_path(), ".githooks")
         self.assertIn("core.hooksPath is .githooks; not changed", proc.stdout + proc.stderr)
+        self.assertFalse(self.installed.exists())
+        self.assertFalse((self.tmp / ".githooks" / "pre-commit").exists())
+
+    def test_AGENT_LOOP_AC04_setup_keeps_other_pre_commit(self) -> None:
+        self.installed.parent.mkdir(parents=True, exist_ok=True)
+        self.installed.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        proc = self.install()
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(self.installed.read_text(encoding="utf-8"), "#!/bin/sh\nexit 0\n")
+        self.assertRegex(proc.stdout + proc.stderr, r"pre-commit exists; not changed")
+
+    def test_AGENT_LOOP_AC04_setup_replaces_older_copy(self) -> None:
+        self.installed.parent.mkdir(parents=True, exist_ok=True)
+        self.installed.write_text(
+            '#!/usr/bin/env python3\n"""old hook (AGENT-LOOP-AC04)."""\n', encoding="utf-8"
+        )
+        proc = self.install()
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(self.installed.read_bytes(), HOOK.read_bytes())
 
 
 class DocsAndLintTest(unittest.TestCase):
@@ -268,6 +291,7 @@ class DocsAndLintTest(unittest.TestCase):
         self.assertIn("git commit --no-verify", section)
         self.assertRegex(section, r"(?i)pre-commit|hook")
         self.assertIn("ruff", section)
+        self.assertRegex(section, r"(?i)changed hook.{0,80}make setup|make setup.{0,80}again")
 
     def test_AGENT_LOOP_AC04_make_lint_runs_dup_check(self) -> None:
         recipe = " ".join(_recipe("lint").split())

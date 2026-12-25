@@ -32,10 +32,11 @@ proves it.
 | File | Change | ACs |
 |---|---|---|
 | scripts/check_jobs.py | New: parallel jobs, ordered logs, FAILED line, tool check (exit 2) | AGENT-LOOP-AC01 |
-| Makefile | `check` calls check_jobs.py; `setup` sets core.hooksPath; `lint` runs dup_check.py | AGENT-LOOP-AC01, AGENT-LOOP-AC04 |
+| Makefile | `check` calls check_jobs.py; `setup` runs install_hook.py (fix: was core.hooksPath); `lint` runs dup_check.py | AGENT-LOOP-AC01, AGENT-LOOP-AC04 |
 | scripts/hooks/pre-commit | New: ruff check and ruff format --check on staged .py content | AGENT-LOOP-AC04 |
+| scripts/install_hook.py | New (fix F1): copy the hook into `git rev-parse --git-path hooks`, unset an old `core.hooksPath=scripts/hooks`, keep another hooksPath or a foreign hook | AGENT-LOOP-AC04 |
 | scripts/dup_check.py | New: ast duplicate-body warning, always exit 0 | AGENT-LOOP-AC04 |
-| CONTRIBUTING.md | Setup section: the hook and `--no-verify` | AGENT-LOOP-AC04 |
+| CONTRIBUTING.md | Setup section: the hook, `make setup` again after a hook change, and `--no-verify` | AGENT-LOOP-AC04 |
 | plugin/cli/src/specone/workflow.py | Run lock and re-check in run_testrun; `_check_problems` skips the spec test when it is in check | AGENT-LOOP-AC02, AGENT-LOOP-AC05 |
 | plugin/cli/src/specone/project.py | `spec_test_in_check(project, spec)` | AGENT-LOOP-AC05 |
 | plugin/cli/src/specone/context.py | app object adds `spec_test_in_check` | AGENT-LOOP-AC05 |
@@ -91,6 +92,7 @@ None.
 - [x] 1.6.2 Write failing tests for per-stay verify_rounds_total and the docs (covers: AGENT-LOOP-AC06)
 - [x] 1.7.1 Write failing tests for the skill texts (covers: AGENT-LOOP-AC07)
 - [x] 1.7.2 Write failing tests for the drift_ac Amended by close rule (covers: AGENT-LOOP-AC07)
+- [x] 1.8 Write failing tests for install_hook.py on a temp repo: copy, later edit not picked up, old hooksPath unset, other hooksPath and foreign hook kept, CONTRIBUTING line (covers: AGENT-LOOP-AC04)
 - [x] 2.1 scripts/check_jobs.py and the Makefile `check` line (covers: AGENT-LOOP-AC01; new pattern: make shell cannot order logs by result)
 - [x] 2.2 Run lock and re-check in run_testrun, held until the record is appended (covers: AGENT-LOOP-AC02; reuse: locked (plugin/cli/src/specone/state.py:705), _shared_proof (plugin/cli/src/specone/workflow.py:2735))
 - [x] 2.3 Counting timer, trace test rewrite, regex timed test; flaky_runs in project_summary, schema and docs (covers: AGENT-LOOP-AC03; reuse: size_ratios (plugin/cli/tests/timing.py:72), project_summary (plugin/cli/src/specone/metrics.py:600))
@@ -98,3 +100,4 @@ None.
 - [x] 2.5 spec_test_in_check in project.py; context, _check_problems, validate warning, verify skill, cli-json, context schema (covers: AGENT-LOOP-AC05; reuse: spec_test (plugin/cli/src/specone/project.py:206), _check_problems (plugin/cli/src/specone/workflow.py:931))
 - [x] 2.6 Per-stay verify rounds in state.py and metrics.py; failures.md, cli-json, state schema (covers: AGENT-LOOP-AC06; reuse: asked_at (plugin/cli/src/specone/state.py:1025), is_verify_failure (plugin/cli/src/specone/state.py:1009))
 - [x] 2.7 Amended by close rule in _keep_open; new-spec.md, reopen.md, review findings.md and copies; Amended by lines in four specs (covers: AGENT-LOOP-AC03, AGENT-LOOP-AC05, AGENT-LOOP-AC06, AGENT-LOOP-AC07; reuse: _keep_open (plugin/cli/src/specone/findings.py:1660), amend_lines (plugin/cli/src/specone/spec.py:434))
+- [ ] 2.8 scripts/install_hook.py, Makefile `setup` line, hook docstring, CONTRIBUTING (covers: AGENT-LOOP-AC04; fix F1 tracked-hooks-path; new pattern: none, replaces the hooksPath step)

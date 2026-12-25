@@ -1,9 +1,32 @@
 {
   "schema_version": 1,
   "id": "AGENT-LOOP",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-25T08:51:40Z",
+    "hash": "accef3a951aa284922e4f9eed4aeb2f149f7e3b1ea0c41cda38a2869cfec5e66",
+    "ac_hashes": {
+      "AGENT-LOOP-AC01": "d661cf7bc083d97fe172e44c6e768c7878cecb295e15a5c9c62b11a532cc0cae",
+      "AGENT-LOOP-AC02": "636295333e900a1158f69f229c97b79200934b382c5b421200f0912f9b48e9fa",
+      "AGENT-LOOP-AC03": "20043165dad7564834c6eadb55b273a8901127a8b0c20be72ab28778bcbcd525",
+      "AGENT-LOOP-AC04": "80bf19e98f22b35f55649da8ec59ef29214fc9e9a9afc7c64db1efa855d66790",
+      "AGENT-LOOP-AC05": "8af2e7a14d6963827b3d94ca86bede2e20c77e2e5119aa797f647037f0b39a96",
+      "AGENT-LOOP-AC06": "d6abc52c674cbe09b25beb2b1846c294725851f349ee35b6375c12b69a827cbe",
+      "AGENT-LOOP-AC07": "eede6f42acdef96e7207af987e6a93bf6e699bc315b73949c02fd34fb6e120f7"
+    },
+    "hash_version": 2,
+    "test_hash": "f33497f69cfa138ab2fdce344fb8b4551d8a527c5c162a9a12e24c247a9be3e0",
+    "test_field_hashes": {
+      "test": "2e0ccd601095082c05cbdd1e8302df518842727dcc3ed2ff653c54431077fc46",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -168,6 +191,22 @@
       "move_index": 11,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AGENT-LOOP",
+      "command_sha256": "74318eaf753dfdb388e0dfc5918e21bbec868cd70dba0543227cb6aec0918936",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "73db776ebd789506ffb4c344e1b6e36e2fbb88e2",
+      "dirty": true,
+      "duration_s": 39.472,
+      "started_at": "2026-12-25T08:53:17Z",
+      "output_tail": "n (needs `claude` on PATH) | | `make tool-check` | `init` plus a spec plus `validate` for each AI tool (no model) | | `make bench` | Speed benchmark (slow results warn, never fail) | | `make dist` | Build the slim `dist` branch from `HEAD` (never pushes); then `python scripts/dist_smoke.py --version X.Y.Z` tries the built package as the release job does |\"\n\n======================================================================\nFAIL: test_AGENT_LOOP_AC04_make_setup_runs_install_hook_not_hooks_path (tests.test_agent_loop_hook.SetupInstallHookTest.test_AGENT_LOOP_AC04_make_setup_runs_install_hook_not_hooks_path)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_hook.py\", line 201, in setUp\n    self.fail(\"scripts/install_hook.py missing\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: scripts/install_hook.py missing\n\n======================================================================\nFAIL: test_AGENT_LOOP_AC04_setup_copies_hook_and_later_edit_not_picked_up (tests.test_agent_loop_hook.SetupInstallHookTest.test_AGENT_LOOP_AC04_setup_copies_hook_and_later_edit_not_picked_up)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_hook.py\", line 201, in setUp\n    self.fail(\"scripts/install_hook.py missing\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: scripts/install_hook.py missing\n\n======================================================================\nFAIL: test_AGENT_LOOP_AC04_setup_keeps_other_hooks_path (tests.test_agent_loop_hook.SetupInstallHookTest.test_AGENT_LOOP_AC04_setup_keeps_other_hooks_path)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_hook.py\", line 201, in setUp\n    self.fail(\"scripts/install_hook.py missing\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: scripts/install_hook.py missing\n\n======================================================================\nFAIL: test_AGENT_LOOP_AC04_setup_keeps_other_pre_commit (tests.test_agent_loop_hook.SetupInstallHookTest.test_AGENT_LOOP_AC04_setup_keeps_other_pre_commit)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_hook.py\", line 201, in setUp\n    self.fail(\"scripts/install_hook.py missing\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: scripts/install_hook.py missing\n\n======================================================================\nFAIL: test_AGENT_LOOP_AC04_setup_replaces_older_copy (tests.test_agent_loop_hook.SetupInstallHookTest.test_AGENT_LOOP_AC04_setup_replaces_older_copy)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_hook.py\", line 201, in setUp\n    self.fail(\"scripts/install_hook.py missing\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: scripts/install_hook.py missing\n\n======================================================================\nFAIL: test_AGENT_LOOP_AC04_setup_unsets_old_hooks_path (tests.test_agent_loop_hook.SetupInstallHookTest.test_AGENT_LOOP_AC04_setup_unsets_old_hooks_path)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_hook.py\", line 201, in setUp\n    self.fail(\"scripts/install_hook.py missing\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: scripts/install_hook.py missing\n\n----------------------------------------------------------------------\nRan 16 tests in 8.129s\n\nFAILED (failures=7, skipped=6)\nFAILED: 1 of 12 modules failed (12 modules, 136 tests, 4 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 17,
+      "collection_error": false
     }
   ],
   "history": [
@@ -294,6 +333,33 @@
       "at": "2026-12-25T08:37:51Z",
       "by": "specone",
       "note": "fix: make setup points core.hooksPath at the tracked scripts/hooks folder, so a checked-out change to the hook runs on the next commit (review F1, tracked-hooks-path); copy the hook into the git hooks folder instead",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T08:51:40Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-25T08:52:12Z",
+      "by": "specone",
+      "note": "plan: fix task 1.8 and 2.8",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-25T08:52:22Z",
+      "by": "specone",
+      "note": "start fix",
       "rework": false,
       "forced": false
     }
