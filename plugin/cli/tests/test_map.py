@@ -793,7 +793,9 @@ class FillOwnChangesTest(FillProject):
         self.merge_other(root)
         code, payload = self.fill(root)
         self.assertEqual(code, 0, payload)
-        self.assertEqual((payload["fill"]["branch"], payload["fill"]["added"]), ("build/x", ["src/b.py"]))
+        self.assertEqual(
+            (payload["fill"]["branch"], payload["fill"]["added"]), ("build/x", ["src/b.py"])
+        )
 
     def test_CLI_MAP_AC07_scoped_build_branch_before_old_spec_branch(self) -> None:
         from tests.git_support import git
@@ -805,7 +807,9 @@ class FillOwnChangesTest(FillProject):
         self.change(root, "src/b.py", "feat(DEMO): b")
         code, payload = self.fill(root)
         self.assertEqual(code, 0, payload)
-        self.assertEqual((payload["fill"]["branch"], payload["fill"]["added"]), ("build/x", ["src/b.py"]))
+        self.assertEqual(
+            (payload["fill"]["branch"], payload["fill"]["added"]), ("build/x", ["src/b.py"])
+        )
 
     def test_CLI_MAP_AC07_unscoped_build_branch_uses_spec_branch(self) -> None:
         from tests.git_support import git
@@ -817,7 +821,9 @@ class FillOwnChangesTest(FillProject):
         self.change(root, "src/b.py", "work")
         code, payload = self.fill(root)
         self.assertEqual(code, 0, payload)
-        self.assertEqual((payload["fill"]["branch"], payload["fill"]["added"]), ("feat/demo", ["src/f.py"]))
+        self.assertEqual(
+            (payload["fill"]["branch"], payload["fill"]["added"]), ("feat/demo", ["src/f.py"])
+        )
 
     def test_CLI_MAP_AC07_main_or_detached_without_spec_branch_exit_1(self) -> None:
         from tests.git_support import git
