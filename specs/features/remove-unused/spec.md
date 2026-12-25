@@ -297,3 +297,4 @@ no paid eval batch, only the one local headless check in Constraints.
   `spec_review` and no approval, like 03/11/14.
 - 2026-12-25: Done (full lane); change note changes/2026-12-25-remove-unused.md.
 - 2026-12-25: REMOVE-UNUSED-AC06 amended: fix: evals fix/03 lists SKILL-FIX-AC03 in covers but no check tests it (review F7, fix03-covers-ac03-without-check); add checks that nothing is reproduced or changed before approval
+- 2026-12-25: Done (quick lane); change note changes/2026-12-25-remove-unused-2.md.

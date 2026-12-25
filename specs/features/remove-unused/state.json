@@ -309,6 +309,40 @@
       "output_tail": "python3 scripts/test_spec.py \"REMOVE-UNUSED\"\nOK: 4 modules, 138 tests, 4 workers\n",
       "move_index": 27,
       "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=REMOVE-UNUSED",
+      "command_sha256": "c0d495d22c277d4dc76c43d14620a0e141df7106ea0702af3a19aebc56e5f258",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f467226cc4d1e095130d9a78f824122ac99fffc8",
+      "dirty": false,
+      "duration_s": 29.448,
+      "started_at": "2026-12-25T10:32:51Z",
+      "output_tail": "python3 scripts/test_spec.py \"REMOVE-UNUSED\"\nOK: 4 modules, 138 tests, 3 workers\n",
+      "move_index": 28,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f467226cc4d1e095130d9a78f824122ac99fffc8",
+      "dirty": false,
+      "duration_s": 685.048,
+      "started_at": "2026-12-25T10:44:13Z",
+      "output_tail": "or comment contains E2E-FIXES-AC05.\nspecs/features/e2e-fixes/spec.md:190: warning untested_ac: E2E-FIXES-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC06.\nspecs/features/e2e-fixes/spec.md:204: warning untested_ac: E2E-FIXES-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC07.\nspecs/features/e2e-fixes/spec.md:217: warning untested_ac: E2E-FIXES-AC08 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC08.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/knowledge-fresh/spec.md:97: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:122: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:148: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:166: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/next-suggest/spec.md:83: warning untested_ac: NEXT-SUGGEST-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC01.\nspecs/features/next-suggest/spec.md:100: warning untested_ac: NEXT-SUGGEST-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC02.\nspecs/features/next-suggest/spec.md:116: warning untested_ac: NEXT-SUGGEST-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC03.\nspecs/features/next-suggest/spec.md:133: warning untested_ac: NEXT-SUGGEST-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC04.\nspecs/features/next-suggest/spec.md:155: warning untested_ac: NEXT-SUGGEST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC05.\nspecs/features/next-suggest/spec.md:181: warning untested_ac: NEXT-SUGGEST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC06.\nspecs/features/next-suggest/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 39 warning(s) in 230 spec(s)\n",
+      "move_index": 28,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -577,20 +611,20 @@
   },
   "previous_hash_version": 2,
   "last_sync": {
-    "commit": "c6cd568289facb4a9585259251097b6bcbf43ffa",
+    "commit": "f467226cc4d1e095130d9a78f824122ac99fffc8",
     "ac_sha256": "dd9aa5b95548a2d4c8e488afb9b0dc3279195f6d21f6dec70fe01ec1e1245275",
-    "at": "2026-12-25T09:36:36Z"
+    "at": "2026-12-25T11:04:57Z"
   },
   "last_review": {
     "commit": "3a0e3880eac1a09c721bcb44500c4bea5fecbf86",
     "at": "2026-12-25T10:00:22Z"
   },
   "knowledge": {
-    "at": "2026-12-25T08:09:59Z",
+    "at": "2026-12-25T11:05:36Z",
     "by": "specone",
-    "summary": "architecture.md: counted green run checked only by green_missing_note\narchitecture.md: evals never expect the agent to run a human-only command\narchitecture.md: one Supported AI tools table in docs/install.md",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 19
+    "summary": null,
+    "nothing_new": true,
+    "reason": "Fix only adds an eval check to fix/03 and its test; no new stack, convention, integration or reusable pattern.",
+    "move_index": 28
   }
 }
