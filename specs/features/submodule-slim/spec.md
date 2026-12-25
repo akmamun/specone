@@ -1,7 +1,7 @@
 ---
 id: SUBMODULE-SLIM
 title: Teammates' submodule clone fetches only the dist branch
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [docs/install.md, specs/features/dist-size/spec.md]
@@ -181,3 +181,4 @@ branch `main`; a superproject made with the docs lines of DIST-SIZE-AC05;
   the replaced teammate bullet and `--depth 1` on every teammate update
   line stated; git internals moved from Purpose to Constraints; glossary
   entries added.
+- 2026-12-25: Done (quick lane); change note changes/2026-12-25-submodule-slim.md.
