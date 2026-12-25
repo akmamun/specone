@@ -585,13 +585,13 @@
       "properties": {
         "spec_id": "AGENT-LOOP",
         "last_review": {
-          "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+          "commit": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
           "spec_sha256": "5ed5f2af7a663c930d0848dca5a418e075d177843c3bea45c0bebd2e7774be34",
           "ac_sha256": "a00c742745a8cb53d86a23afac7b3dd5129349a09e4e766de7244fff06231b28",
-          "at": "2026-12-25T09:05:32Z",
+          "at": "2026-12-25T19:07:57Z",
           "lenses": {
-            "security": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
-            "spec-compliance": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be"
+            "security": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
+            "spec-compliance": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab"
           },
           "base_from": "last_review",
           "dirty_lenses": []
