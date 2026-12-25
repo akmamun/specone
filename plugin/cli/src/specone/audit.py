@@ -872,11 +872,6 @@ def _used_lock(app: AppStack, deps: Sequence[Dependency]) -> str | None:
     return root_rel(app.path, used[0]) if used else None
 
 
-def _never_opened(name: str) -> bool:
-    """A lockfile name the audit never opens (AUDIT-SAFE-INSTALL-AC01), for the value scan."""
-    return name in locks.UNREAD_NODE_LOCKS or bool(locks.PYLOCK_RE.match(name))
-
-
 def _unread_locks(files: frozenset[str], app_path: str, names: Sequence[str]) -> list[str]:
     """Finds each unread lockfile name with `find_up`, by name only (never opened)."""
     found = (find_up(files, app_path, [name]) for name in names)
@@ -2959,7 +2954,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     # SECURITY-CHECKS: the checks read local files while OSV answers; on an OSV
     # error they are not shown (Constraints).
     with ThreadPoolExecutor(max_workers=1) as pool:
-        pending = pool.submit(run_checks, project.root, _never_opened)
+        pending = pool.submit(run_checks, project.root)
         try:
             found = lookup(list(queries))
         except OsvError as err:

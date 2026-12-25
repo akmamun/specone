@@ -14,7 +14,9 @@ import re
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
+from specone import audit_checks
 from tests.flow_support import with_linked_parts
 from tests.schema_check import check, load_schema
 from tests.test_audit import (
@@ -177,7 +179,9 @@ class UnreadLockfilesAC01(AuditCase):
         with temp_dir() as tmp:
             root = write(tmp, named(self.FILES))
             (root / "bunb/bun.lockb").write_bytes(b"\xff\xfe\x00bun\x80binary")
-            with open_spy() as opened:
+            # SECURITY-CHECKS-AC02 (amend): the secret value scan reads every listed
+            # text file; with no scan budget left, only the lockfile code could open them.
+            with open_spy() as opened, mock.patch.object(audit_checks, "SCAN_CAP", 0):
                 code, out, err = self.cli(root, "--json", fake=fake_for({LODASH, REQUESTS}))
         self.assertEqual(code, 0, err)
         unread = re.compile(r"(bun\.lockb|pylock\.[^./]+\.toml)$")

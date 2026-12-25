@@ -23,7 +23,7 @@ import os
 import posixpath
 import re
 import stat
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -133,7 +133,12 @@ def _workflow_name(rel: str) -> bool:
 
 
 def _folder_workflows(root: Path) -> list[str]:
-    """Outside git: the workflow files read from the folder itself (Constraints)."""
+    """Outside git: the workflow files read from the folder itself (Constraints).
+
+    A linked `.github` or `.github/workflows` folder is never followed.
+    """
+    if any(os.path.islink(root / part) for part in (".github", WORKFLOWS)):
+        return []
     try:
         entries = sorted(os.scandir(root / WORKFLOWS), key=lambda e: e.name)
     except OSError:
@@ -151,7 +156,10 @@ class _Kind:
 
     A leading word boundary or character class turns off the regex engine's literal
     prefix search, so `find` is the pattern without them: a leading class
-    is checked one character back (`back`), the word boundary by hand.
+    is checked one character back (`back`), the word boundary by hand. A
+    pattern with a lazy `.*?` (the private key block) has its `tail`, the
+    part after it, with its literal start `tail_text`: the search ends at the
+    last complete tail, so a header with no end after it is never scanned.
     """
 
     kind: str
@@ -159,6 +167,8 @@ class _Kind:
     full: re.Pattern[str]
     back: int
     boundary: bool
+    tail: re.Pattern[str] | None = None
+    tail_text: str = ""
 
 
 def _compile_kinds() -> tuple[_Kind, ...]:
@@ -169,7 +179,11 @@ def _compile_kinds() -> tuple[_Kind, ...]:
         full = re.compile(body, re.DOTALL)
         lead = re.match(r"\[[^\]\\]*\]", body)
         find = re.compile(body[lead.end() :], re.DOTALL) if lead else full
-        kinds.append(_Kind(kind, find, full, 1 if lead else 0, boundary))
+        tail_src = body.split(".*?", 1)[1] if ".*?" in body else None
+        tail = re.compile(tail_src) if tail_src is not None else None
+        tail_text = re.match(r"[^\\\[\](){}*+?.|^$]*", tail_src or "")
+        literal = tail_text.group() if tail_text else ""
+        kinds.append(_Kind(kind, find, full, 1 if lead else 0, boundary, tail, literal))
     return tuple(kinds)
 
 
@@ -179,6 +193,15 @@ _KINDS = _compile_kinds()
 def _word(char: str) -> bool:
     """Whether a regex word boundary counts `char` as a word character."""
     return char.isalnum() or char == "_"
+
+
+def _last_tail(text: str, tail: re.Pattern[str], literal: str) -> int:
+    """Where the last complete `tail` ends (0 with none): a lazy match never passes it."""
+    at = len(text)
+    while literal and (at := text.rfind(literal, 0, at)) >= 0:
+        if (found := tail.match(text, at)) is not None:
+            return found.end()
+    return 0
 
 
 def find_values(text: str) -> list[tuple[str, int]]:
@@ -192,8 +215,10 @@ def find_values(text: str) -> list[tuple[str, int]]:
     """
     hits: list[tuple[int, int, int, str]] = []
     for order, item in enumerate(_KINDS):
-        pos = 0
-        while (match := item.find.search(text, pos)) is not None:
+        pos, stop = 0, len(text)
+        if item.tail is not None:
+            stop = _last_tail(text, item.tail, item.tail_text)
+        while (match := item.find.search(text, pos, stop)) is not None:
             start = match.start() - item.back
             ok = start >= 0 and not (item.boundary and start > 0 and _word(text[start - 1]))
             found = (match if not item.back else item.full.match(text, start)) if ok else None
@@ -286,7 +311,6 @@ _JOBS_RE = re.compile(r"^jobs:\s*(?:#.*)?$")
 _BLOCK_RE = re.compile(r"^(?:[|>][0-9+-]*)?\s*(?:#.*)?$")
 _SHA_RE = re.compile(r"@[0-9a-fA-F]{40}$")
 _DOCKER_PIN_RE = re.compile(r"^docker://[^@\s]+@sha256:[0-9a-fA-F]{64}$")
-_EXPR_RE = re.compile(r"\$\{\{(.*?)\}\}")
 _FIELD_RE = re.compile(r"\bgithub\.head_ref\b|\bgithub\.event((?:\s*\.\s*[\w*-]+|\[[^\]]*\])+)")
 _PART_RE = re.compile(r"\.\s*([\w*-]+)|\[\s*['\"]?([^'\"\]]*?)['\"]?\s*\]")
 HEAD_MARKERS = ("github.event.pull_request.head.", "github.head_ref", "refs/pull/")
@@ -337,10 +361,21 @@ def _run_lines(lines: Sequence[str]) -> dict[int, str]:
     return out
 
 
+def _expressions(text: str) -> Iterator[str]:
+    """The inside of each `${{ ... }}`, in one pass: an opening with no closing ends it."""
+    pos = 0
+    while (start := text.find("${{", pos)) >= 0:
+        end = text.find("}}", start + 3)
+        if end < 0:
+            return
+        yield text[start + 3 : end]
+        pos = end + 2
+
+
 def _untrusted(text: str) -> str | None:
     """The first untrusted event field named in a `${{ ... }}` expression, or None."""
-    for expr in _EXPR_RE.finditer(text):
-        for match in _FIELD_RE.finditer(expr.group(1)):
+    for expr in _expressions(text):
+        for match in _FIELD_RE.finditer(expr):
             if match.group(1) is None:
                 return "github.head_ref"
             parts = [a or b for a, b in _PART_RE.findall(match.group(1))]
@@ -492,14 +527,11 @@ def sort_key(item: dict[str, Any]) -> tuple[int, str, int, str]:
     return (LEVEL_ORDER.index(item["severity"]), item["file"], item["line"] or 0, item["rule"])
 
 
-def run_checks(root: Path, unread: Callable[[str], bool] = lambda _name: False) -> Checks:
+def run_checks(root: Path) -> Checks:
     """Runs the four checks on a project (AC01 to AC05).
 
     Args:
         root: The project root.
-        unread: Tells whether a file name is one the audit promises never
-            to open (AUDIT-SAFE-INSTALL-AC01: `bun.lockb`, `pylock.<name>.toml`);
-            the value scan leaves such files out.
 
     Returns:
         The sorted findings, one per check ID, and the warnings.
@@ -527,7 +559,7 @@ def run_checks(root: Path, unread: Callable[[str], bool] = lambda _name: False) 
     texts: dict[str, str] = {}
     total = skipped = 0
     for rel, size in plain:
-        if size > MAX_SCAN_FILE or unread(rel.rsplit("/", 1)[-1]):
+        if size > MAX_SCAN_FILE:
             continue
         if total >= SCAN_CAP:
             skipped += 1

@@ -16,7 +16,9 @@ A new shared module `audit_checks.py` (no `register`, imports only `secrets`) ho
 - MAL- (AC06): `advisory()` sets `severity` to `{"level": "critical", "source": "malicious", "vectors": ...}` when the ID or an alias starts with `MAL-`.
 - Docs and skill (AC07): `docs/cli-json.md`, the schema, a new "Deterministic checks" subsection of `docs/security.md`, step 4 and step 9 of the security skill, `make skills`.
 
-Older promises kept: the value scan never opens the lockfiles AUDIT-SAFE-INSTALL-AC01 says are never opened (`bun.lockb`, `pylock.<name>.toml`; `audit` passes the name test). SECRET-LIST-AC07's "result without them" now leaves out the `secret-file` findings that name them (History amend line).
+Older ACs amended (History lines, AC text unchanged): SECRET-LIST-AC07's "result without them" leaves out the `secret-file` findings that name them, and AUDIT-SAFE-INSTALL-AC01's unread lockfiles are still never opened by the lockfile code but are read by the value scan like every listed file.
+
+Review fixes: the private-key search ends at the last complete END marker (no quadratic scan of headers with no end); `${{ ... }}` expressions are found with `str.find` in one pass; outside git a linked `.github` or `.github/workflows` folder is not followed; the waive skill names check IDs.
 
 Rejected: a YAML parser (stdlib has none; text rules, Constraints); one joined regex (19 s on this repository); scanning before the OSV call (the checks are not shown on an OSV error anyway); a second `git ls-files` call for tracked files (`-t` gives both in one call).
 
@@ -39,6 +41,9 @@ Risks: false positives from the text workflow rules (waivable); a moved line cha
 | specs/features/{cli-audit,waiver-store,waiver-human}/spec.md | History amend lines | SECURITY-CHECKS-AC05, SECURITY-CHECKS-AC06 |
 | specs/features/secret-list/spec.md | History amend line: the audit lists secret files as `secret-file` findings and reads `.env.example` | SECURITY-CHECKS-AC01, SECURITY-CHECKS-AC02 |
 | plugin/cli/tests/test_secret_list.py | SECRET-LIST-AC07 comparisons leave `secret-file` findings out; `.env.example` may be read | SECURITY-CHECKS-AC01, SECURITY-CHECKS-AC02 |
+| specs/features/audit-safe-install/spec.md | History amend line: the value scan reads the unread lockfiles | SECURITY-CHECKS-AC02 |
+| plugin/cli/tests/test_audit_safe_install.py | the never-opened check runs with no scan budget | SECURITY-CHECKS-AC02 |
+| plugin/skills/waive/SKILL.md | names check IDs | SECURITY-CHECKS-AC05 |
 | plugin/cli/tests/test_audit.py | `report.checks` in the CLI-AUDIT-AC02 report dict | SECURITY-CHECKS-AC05 |
 | plugin/cli/tests/test_security_checks.py | New: AC tests | SECURITY-CHECKS-AC01, SECURITY-CHECKS-AC02, SECURITY-CHECKS-AC03, SECURITY-CHECKS-AC04, SECURITY-CHECKS-AC05, SECURITY-CHECKS-AC06, SECURITY-CHECKS-AC07 |
 
