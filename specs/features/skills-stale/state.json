@@ -24,7 +24,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SKILLS-STALE",
+      "command_sha256": "df3ac960ee8145739d98d004eabeb21e96e16bb021979fa2dea67a2a45358ebc",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8737c4fa39483015d607a36696a284e6327f8824",
+      "dirty": true,
+      "duration_s": 2.459,
+      "started_at": "2026-12-25T11:03:48Z",
+      "output_tail": "'plugin/skills/status/SKILL.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skills_stale.py\", line 139, in test_SKILLS_STALE_AC01_status_and_spec_finish_show_the_line\n    self.assertTrue(\"`skills_outdated`\" in flat(path), \"no skills_outdated line\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : no skills_outdated line\n\n======================================================================\nFAIL: test_SKILLS_STALE_AC01_status_and_spec_finish_show_the_line (tests.test_skills_stale.OldCopiesAC01Test.test_SKILLS_STALE_AC01_status_and_spec_finish_show_the_line) (path='plugin/cli/src/specone/templates/skills/specone-status/SKILL.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skills_stale.py\", line 139, in test_SKILLS_STALE_AC01_status_and_spec_finish_show_the_line\n    self.assertTrue(\"`skills_outdated`\" in flat(path), \"no skills_outdated line\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : no skills_outdated line\n\n======================================================================\nFAIL: test_SKILLS_STALE_AC01_status_and_spec_finish_show_the_line (tests.test_skills_stale.OldCopiesAC01Test.test_SKILLS_STALE_AC01_status_and_spec_finish_show_the_line) (path='plugin/skills/spec/SKILL.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skills_stale.py\", line 143, in test_SKILLS_STALE_AC01_status_and_spec_finish_show_the_line\n    self.assertTrue(\"`skills_outdated.text`\" in finish, \"no skills_outdated line\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : no skills_outdated line\n\n======================================================================\nFAIL: test_SKILLS_STALE_AC01_status_and_spec_finish_show_the_line (tests.test_skills_stale.OldCopiesAC01Test.test_SKILLS_STALE_AC01_status_and_spec_finish_show_the_line) (path='plugin/cli/src/specone/templates/skills/specone-spec/SKILL.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skills_stale.py\", line 143, in test_SKILLS_STALE_AC01_status_and_spec_finish_show_the_line\n    self.assertTrue(\"`skills_outdated.text`\" in finish, \"no skills_outdated line\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : no skills_outdated line\n\n======================================================================\nFAIL: test_SKILLS_STALE_AC01_update_remove_and_missing_all_count (tests.test_skills_stale.OldCopiesAC01Test.test_SKILLS_STALE_AC01_update_remove_and_missing_all_count)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skills_stale.py\", line 98, in test_SKILLS_STALE_AC01_update_remove_and_missing_all_count\n    payload = self.next_json()\n  File \"<project>/plugin/cli/tests/test_skills_stale.py\", line 54, in next_json\n    self.assertIn(\"skills_outdated\", payload)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'skills_outdated' not found in {'schema': 'specone.next/1', 'ok': True, 'spec_id': None, 'action': 'spec', 'reason': 'no specs yet; write the first one', 'command': '/specone:spec <idea>', 'cli_command': '.specone/bin/specone new <ID> --title \"<title>\"', 'step': None, 'owner_command': None, 'update': None}\n\n----------------------------------------------------------------------\nRan 16 tests in 1.882s\n\nFAILED (failures=22)\nFAILED: 1 of 1 modules failed (1 modules, 16 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
