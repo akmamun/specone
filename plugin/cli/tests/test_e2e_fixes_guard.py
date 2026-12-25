@@ -209,6 +209,18 @@ class StillRefusedTest(Project):
             ]
         )
 
+    def test_E2E_FIXES_AC01_heredoc_abbreviated_path_flag_stays_refused(self) -> None:
+        # E2E-FIXES-AC01 And (review F16): git accepts unique long-option
+        # prefixes, so an abbreviated --pathspec-from-file still reads each
+        # body line as a path and must not be stripped as prose.
+        self.refused(
+            [
+                "git commit --pathspec-from=- -m x <<'EOF'\n.env\nEOF",
+                "git commit --pathspec-fr=- -m x <<'EOF'\n.env\nEOF",
+                "git commit -m x --pathspec-from-f - <<'EOF'\n.env\nEOF",
+            ]
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
