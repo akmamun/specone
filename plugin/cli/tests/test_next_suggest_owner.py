@@ -76,7 +76,8 @@ class OwnerCommandApproveAC04Test(ApproveCase):
 
     def test_NEXT_SUGGEST_AC04_approve_without_launcher_is_bang_cli(self) -> None:
         # NEXT-SUGGEST-AC04: no launcher, so `! specone approve <ID>`; every other
-        # field is the same as in a project without copied skills.
+        # field is the same as in a project without copied skills, except
+        # `command`, which differs by design with copied skills (CLI-CONTEXT-AC02).
         plain = self.next(self.waiting(other=True), DEMO)
         root = self.waiting(other=True)
         copy_skills(root)
@@ -84,8 +85,10 @@ class OwnerCommandApproveAC04Test(ApproveCase):
         self.assertEqual(payload["owner_command"], f"! specone approve {DEMO}")
         self.assertEqual(payload["owner_command"], "! " + payload["cli_command"])
         self.assertEqual(plain["owner_command"], f"/specone:approve {DEMO}")
-        others = {k: v for k, v in payload.items() if k != "owner_command"}
-        self.assertEqual(others, {k: v for k, v in plain.items() if k != "owner_command"})
+        self.assertEqual(payload["command"], f"/specone-spec {DEMO}")
+        skip = {"owner_command", "command"}
+        others = {k: v for k, v in payload.items() if k not in skip}
+        self.assertEqual(others, {k: v for k, v in plain.items() if k not in skip})
 
     def test_NEXT_SUGGEST_AC04_approve_with_launcher_names_it(self) -> None:
         # NEXT-SUGGEST-AC04: with the launcher, `! .specone/bin/specone approve <ID>`.

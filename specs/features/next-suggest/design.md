@@ -29,6 +29,7 @@ Skill text: the offer goes above `Next:` (the 5 Finish texts and the 5 run-alone
 | docs/troubleshooting.md, docs/guide.md, docs/install.md | section + links | AC07 |
 | .specone/knowledge/apps/cli/patterns/rules-guard.md | owner forms | AC04 |
 | CONTRIBUTING.md | release live-check line | AC06 |
+| specs/features/plugin-base/spec.md | shared `finish-command` and `finish-step` blocks (Constraints) follow AC01; Amended-by History line | AC01 |
 | specs/features/{skill-secure,secure-via-spec,owner-commands,human-commands,owner-next,next-hint,next-one-step,host-superpowers}/spec.md | Amended by NEXT-SUGGEST History line | AC01, AC02, AC04, AC05 |
 
 ## Stack check
@@ -50,8 +51,12 @@ None.
 - [x] 1.4 Write failing tests for the troubleshooting section, the two links and no variable in project settings in plugin/cli/tests/test_next_suggest_docs.py (covers: NEXT-SUGGEST-AC07; reuse: link_problems (plugin/cli/tests/test_docs_site.py), section (plugin/cli/tests/test_docs_site_more.py))
 - [ ] 2.1.1 Edit the route skills spec, done, implement, review, verify (offer above Next, whole rule for run alone, `then` in the rule) and spec/review-and-approval.md (owner_command else cli_command, no specone-spec rule); move text to the on-demand parts to stay within SKILL-TRIM (covers: NEXT-SUGGEST-AC01, NEXT-SUGGEST-AC03, NEXT-SUGGEST-AC04; reuse: skill-trim parts pattern (plugin/skills/implement/full-lane.md))
 - [ ] 2.1.2 Edit the status, fix, init, security and plan skills (offer above Next, whole rule, `then`; security Finish commit line), then `make skills` (covers: NEXT-SUGGEST-AC01, NEXT-SUGGEST-AC02, NEXT-SUGGEST-AC03; reuse: render_portable (plugin/cli/src/specone/tools.py))
-- [ ] 2.2 Change owner_ref/with_launcher in context.py; docs/cli-json.md, the next-1 schema description and rules-guard.md (covers: NEXT-SUGGEST-AC04; reuse: with_launcher (plugin/cli/src/specone/context.py:1840))
+- [x] 2.2 Change owner_ref/with_launcher in context.py; docs/cli-json.md, the next-1 schema description and rules-guard.md (covers: NEXT-SUGGEST-AC04; reuse: with_launcher (plugin/cli/src/specone/context.py:1840))
 - [x] 2.3 Write plugin/hooks/next-suggest.js and the hooks.json `modules`, and the CONTRIBUTING release live-check line (covers: NEXT-SUGGEST-AC05, NEXT-SUGGEST-AC06; new pattern: first plugin mod)
 - [x] 2.4.1 Write the docs/troubleshooting.md section "Prompt suggestion missing" and the guide.md and install.md links (covers: NEXT-SUGGEST-AC07; reuse: link_problems (plugin/cli/tests/test_docs_site.py))
 - [x] 2.4.2 Add the Amended-by NEXT-SUGGEST History lines to skill-secure, secure-via-spec, owner-commands and human-commands (covers: NEXT-SUGGEST-AC02, NEXT-SUGGEST-AC04; reuse: Amended-by History form (docs/spec-format.md))
 - [x] 2.4.3 Add the Amended-by NEXT-SUGGEST History lines to owner-next, next-hint, next-one-step and host-superpowers (covers: NEXT-SUGGEST-AC01, NEXT-SUGGEST-AC04, NEXT-SUGGEST-AC05; reuse: Amended-by History form (docs/spec-format.md))
+
+## Auto-replans
+
+- specs/features/plugin-base/spec.md

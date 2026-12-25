@@ -797,7 +797,7 @@ def _step(
         cli: The plain CLI command for the same step, for any AI tool or a
             terminal; defaults to `command` when that is already a CLI command.
         step: The build step `/specone:spec <ID>` starts with (CLI-CONTEXT-AC06), or None.
-        owner: The owner's slash command for an owner step (OWNER-COMMANDS-AC03), or None.
+        owner: The owner's command for an owner step (OWNER-COMMANDS-AC03), or None.
 
     Returns:
         The payload fields.
@@ -815,16 +815,16 @@ def _step(
     }
 
 
-def owner_ref(project: Project, command: str) -> str | None:
-    """The owner's slash command, or None with copied Claude Code skills (OWNER-COMMANDS-AC03).
+def owner_ref(project: Project, command: str, cli: str) -> str:
+    """The owner's command for an owner step (OWNER-COMMANDS-AC03, NEXT-SUGGEST-AC04).
 
-    The owner skills come only with the Claude Code plugin. Only Claude Code
-    skills read `owner_command`, so it is None only when copied Claude Code
-    skills (`.claude/skills/specone-spec`) exist; copies for other tools
-    (`.agents/skills`) leave the plugin's slash command in place.
+    The owner skills come only with the Claude Code plugin. With copied Claude
+    Code skills (`.claude/skills/specone-spec`) it is `! ` followed by the
+    step's CLI command, which runs from the Claude Code prompt; copies for
+    other tools (`.agents/skills`) leave the plugin's slash command in place.
     """
     copied = (project.root / ".claude" / "skills" / "specone-spec").is_dir()
-    return None if copied else command
+    return f"! {cli}" if copied else command
 
 
 def start_step(project: Project, spec: Spec, state: StateData) -> str | None:
@@ -927,15 +927,16 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
     if current in ACTIVE or current == "done":  # AC02: done specs report blockers too
         blockers = open_blockers(spec)
         if blockers:
+            # WAIVE-ONE-AC01, OWNER-COMMANDS-AC03: the waive names its reason type.
+            waive = f"specone findings waive {spec_id} {blockers[0]} --type <type> --reason <text>"
             return _step(
                 spec_id,
                 "fix blockers",
                 f"open review blockers: {', '.join(blockers)}",
                 build,
-                # WAIVE-ONE-AC01, OWNER-COMMANDS-AC03: the waive names its reason type.
-                f"specone findings waive {spec_id} {blockers[0]} --type <type> --reason <text>",
+                waive,
                 owner=owner_ref(
-                    project, f"{SLASH['waive']} {spec_id} {blockers[0]} <type> <reason>"
+                    project, f"{SLASH['waive']} {spec_id} {blockers[0]} <type> <reason>", waive
                 ),
             )
     if current not in ("spec_review", "draft", "cancelled") and is_stale(spec, state):
@@ -963,7 +964,7 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
         approve = "specone approve" if bare else approve
         # OWNER-COMMANDS-AC03: the owner's slash command; the reason names no CLI command.
         slash = SLASH["approve"]
-        owner = owner_ref(project, slash if bare else f"{slash} {spec_id}")
+        owner = owner_ref(project, slash if bare else f"{slash} {spec_id}", approve)
         if (spec.path.parent / "review-request.md").exists():
             return _step(
                 spec_id,
@@ -1847,10 +1848,11 @@ def with_launcher(data: Mapping[str, Any], launcher: str) -> dict[str, Any]:
         launcher: The launcher path relative to the project root.
 
     Returns:
-        A copy with `reason`, `command` and `cli_command` rewritten.
+        A copy with `reason`, `command`, `cli_command` and `owner_command`
+        rewritten (NEXT-SUGGEST-AC04: `! specone ...` names the launcher too).
     """
     out = dict(data)
-    for key in ("reason", "command", "cli_command"):
+    for key in ("reason", "command", "cli_command", "owner_command"):
         value = out.get(key)
         if isinstance(value, str):
             out[key] = _BARE_SPECONE_RE.sub(launcher, value)
