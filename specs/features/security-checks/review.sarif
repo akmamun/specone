@@ -479,7 +479,8 @@
         },
         {
           "ruleId": "spec-compliance/shadowed-stop-name",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "find_values reuses the name `stop` for a match end in the keep loop, after it named the search end; a reader can mix the two."
           },
@@ -508,11 +509,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Name the loop value `finish`.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T17:16:42Z",
             "seen_commit": "31792fae870d0eec1c48e6b896f344b1f28936d2",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T17:18:42Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1afb4109ad9b38a9228834af5367a34e0fbb2469",
+              "at": "2026-12-25T17:18:42Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0cbc9ec0e225480fbc64ef7a14cd9c644a449d1e02a7be4fe9338d4abc3d3399"
@@ -521,7 +527,8 @@
         },
         {
           "ruleId": "security/bracket-part-text-in-message",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A bracket part of an event path (`github.event['...']`) may hold any text but a quote or `]`, and it is copied into the template-injection message and the SARIF report."
           },
@@ -550,11 +557,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Accept only `[\\w*-]+` inside brackets, as for dotted parts.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T17:16:42Z",
             "seen_commit": "31792fae870d0eec1c48e6b896f344b1f28936d2",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T17:18:43Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "1afb4109ad9b38a9228834af5367a34e0fbb2469",
+              "at": "2026-12-25T17:18:43Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0cbc9ec0e225480fbc64ef7a14cd9c644a449d1e02a7be4fe9338d4abc3d3399"
@@ -565,13 +577,13 @@
       "properties": {
         "spec_id": "SECURITY-CHECKS",
         "last_review": {
-          "commit": "31792fae870d0eec1c48e6b896f344b1f28936d2",
+          "commit": "1afb4109ad9b38a9228834af5367a34e0fbb2469",
           "spec_sha256": "9a01af7469eb5a1acf40066c4e3d67c7c352bad76e7f267534cf239156aabf4b",
           "ac_sha256": "64ececb908b93049ea55552c86a145a473a7a1c6a02ccb175214098bfabb9e16",
-          "at": "2026-12-25T17:16:42Z",
+          "at": "2026-12-25T17:18:42Z",
           "lenses": {
-            "spec-compliance": "31792fae870d0eec1c48e6b896f344b1f28936d2",
-            "security": "31792fae870d0eec1c48e6b896f344b1f28936d2"
+            "spec-compliance": "1afb4109ad9b38a9228834af5367a34e0fbb2469",
+            "security": "1afb4109ad9b38a9228834af5367a34e0fbb2469"
           },
           "base_from": "last_review",
           "dirty_lenses": []

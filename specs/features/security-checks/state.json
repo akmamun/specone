@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-CHECKS",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -258,10 +258,33 @@
       "note": "review fixes F10 F11",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T17:18:25Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T17:18:53Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "31792fae870d0eec1c48e6b896f344b1f28936d2",
-    "at": "2026-12-25T17:16:42Z"
+    "commit": "1afb4109ad9b38a9228834af5367a34e0fbb2469",
+    "at": "2026-12-25T17:18:42Z"
+  },
+  "last_sync": {
+    "commit": "1afb4109ad9b38a9228834af5367a34e0fbb2469",
+    "ac_sha256": "64ececb908b93049ea55552c86a145a473a7a1c6a02ccb175214098bfabb9e16",
+    "at": "2026-12-25T17:18:52Z"
   }
 }
