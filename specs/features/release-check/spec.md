@@ -105,3 +105,4 @@ The release pull request of v0.31.0 failed its first CI run on stale eval data t
 - 2026-12-23: Amended by RELEASE-EVAL-AC05: RELEASE-CHECK-AC01, RELEASE-CHECK-AC02: a sixth part `release-eval` reads the release's eval table and runs last, after `releases-stale`. AC text unchanged.
 - 2026-12-23: RELEASE-CHECK-AC01, RELEASE-CHECK-AC02 amended: AC01, AC02: audit 2026-12-23 (owner decision): a changelog part fails when a spec added since the previous tag and past implementing is not named in CHANGELOG [Unreleased] (or the current version's section); the summary lists it before release-eval.
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-release-check.md.
+- 2026-12-25: Amended by DIST-SIZE-AC01: RELEASE-CHECK-AC01, RELEASE-CHECK-AC02: a part `dist-size` (scripts/dist.py size: the dist size budget) runs after `releases-stale` and before `changelog`, in the run order and the summary order. AC text unchanged.
