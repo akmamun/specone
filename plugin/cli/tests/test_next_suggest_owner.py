@@ -172,7 +172,8 @@ class OwnerCommandDocsAC04Test(ApproveCase):
         self.assertIn("copied Claude Code skills", description)
 
     def test_NEXT_SUGGEST_AC04_rules_guard_names_three_owner_forms(self) -> None:
-        path = REPO / ".specone" / "knowledge" / "apps" / "cli" / "patterns" / "rules-guard.md"
+        # KNOWLEDGE-FRESH-AC03 merged the per-spec rules-guard file into patterns.md.
+        path = REPO / ".specone" / "knowledge" / "apps" / "cli" / "patterns.md"
         text = normalize(path.read_text("utf-8"))
         self.assertIn("slash command", text)
         self.assertRegex(text, r"`! <launcher> \.\.\.`[^.]*copied Claude Code skills")

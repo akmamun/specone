@@ -312,3 +312,23 @@ as before. The reviews of AC05 check that by reading.
   SECURITY-HARDEN-AC04/AC05/AC08/AC09 and every earlier v0.33 spec's text
   pins; SLIM-TAG-AC02/AC04 pinned as amended by INSTALL-DIST.
 - 2026-12-25: Owner answered the open questions: README 2,500 words or fewer; guide in CONTRIBUTING; decision D0061 at done.
+- 2026-12-25: Baseline for the AC04 heading and link test: v033 commit
+  63d99f2c, after NEXT-SUGGEST, ARCH-DOCS and E2E-FIXES merged. Before
+  numbers, re-measured at 63d99f2c with the AC04 test's own extractor over
+  the 18 rewritten pages: AC02 phrases 3 (5 in the checked files, with
+  cli-json.md); sentences over 40 words 12; over 30 words 72; average 13.9
+  words (1,339 sentences); README 3,674 words (`wc -w`). The earlier table
+  counted with a rougher splitter. After the rewrite and the task review
+  fixes, same script: AC02 phrases 0; over 40 words 0; over 30 words 28;
+  average 12.2 words (1,494 sentences); README 2,500 words. Repeated facts:
+  7, each written out in its home; the named copies are checked by the
+  AC03 tests.
+- 2026-12-25: Build decisions (no AC change): (1) the tools-link test checks
+  that every `#supported-ai-tools` link in the checked files resolves, not
+  fixed line numbers; (2) both README copies of the lowest Claude Code
+  version stay, each checked equal to install.md; (3) the before numbers are
+  re-measured with the AC04 test's extractor at the baseline commit; (4) the
+  baseline is the v033 commit after NEXT-SUGGEST, ARCH-DOCS and E2E-FIXES
+  merged (63d99f2c). AC05's fresh review is the end review's
+  spec-compliance lens and the final review is recorded as task 3.2; a test
+  checks both from `verifying` on.

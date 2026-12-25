@@ -12,11 +12,18 @@ AskUserQuestion tool when it is present, else as lettered text.
   mode a module file may be the target), each entry with its line
   `<!-- source: <source>, updated: <today> -->`. A `patterns.md` item
   goes into `patterns/<spec-id-lower>.md` in that folder (make the
-  folder and file when needed, same `## ` entry format); never edit
+  folder and file when needed, same `## ` entry format); never add to
   the app's `patterns.md`. In each entry,
   `Paths` lists only the files the pattern is about, never a whole
   folder tree (`specone validate` warns `pattern_paths_broad` above 10
   files).
+- Apply each `replace` and `drop` item in the file it names (relative to
+  the app's knowledge folder): match `old` exactly and put `text` in its
+  place (`replace`) or remove it (`drop`); skip an item whose `old` is
+  not found. Skip an item whose `file` is absolute, has `..` or is not
+  a `.md` file inside the app's knowledge folder. A `replace` or `drop`
+  may change an existing entry in `patterns.md`; new pattern entries
+  still go only into `patterns/<spec-id-lower>.md`.
 
 ## Common items, checks and record
 
@@ -25,12 +32,14 @@ AskUserQuestion tool when it is present, else as lettered text.
   Write nothing in `.specone/knowledge/common`.
 - Run `specone validate --json`. For each `knowledge_source_missing`,
   correct the source from the code or drop the entry: the CLI refuses
-  the knowledge record and done while one is open.
+  the knowledge record and done while one is open. For each
+  `knowledge_source_moved` whose citation names a file the spec changed,
+  check the fact and cite the checked line, or drop the entry.
   After writing the knowledge files, run `specone context <ID> --json`
   once; for each file it flags `file_over_budget` (1,500 tokens unless
   `[knowledge] file_token_budget` says otherwise), shorten that file.
 - Record the step: `specone knowledge record <ID> --summary - --json`
-  with one line per entry written; with no items,
+  with one line per entry written, replaced or dropped; with no items,
   `specone knowledge record <ID> --nothing-new --reason - --json` with
   the curator's reason, and print exactly "no knowledge updates". The
   CLI refuses done without this record.

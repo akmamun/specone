@@ -1,10 +1,10 @@
 ---
 id: KNOWLEDGE-FRESH
 title: Knowledge stays true after a feature is done
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/knowledge.py, plugin/cli/src/specone/context.py, plugin/agents/knowledge-curator.md, plugin/skills/done/SKILL.md, plugin/skills/done/knowledge.md, docs/cli-json.md, docs/guide.md, .specone/knowledge/]
+code: [plugin/cli/src/specone/knowledge.py, plugin/cli/src/specone/context.py, plugin/agents/knowledge-curator.md, plugin/skills/done/SKILL.md, plugin/skills/done/knowledge.md, docs/cli-json.md, docs/guide.md, .specone/knowledge/, plugin/cli/src/specone/templates/skills/specone-done/SKILL.md, plugin/cli/src/specone/templates/skills/specone-done/knowledge.md, plugin/cli/src/specone/templates/skills/specone-done/references/knowledge-curator.md, plugin/cli/src/specone/templates/skills/specone-init/references/knowledge-curator.md, specs/features/cli-knowledge/spec.md, specs/features/patterns-per-spec/spec.md, specs/features/skill-done/spec.md]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=KNOWLEDGE-FRESH
 depends_on: [CLI-KNOWLEDGE, PATTERNS-PER-SPEC, SKILL-DONE]
@@ -45,13 +45,13 @@ own.
 
 ## Expected outcome
 
-| Measure | Before (at v0.33 build time, filled at verify; 2026-12-25 count shown) | After |
+| Measure | Before (at v0.33 build time, v033 tip 63d99f2c, counted at verify) | After |
 |---|---|---|
-| Cited lines that no longer show the entry's term (AC01 rule), cli app | 0 reported; 156 by the rule (architecture.md 14 of 26, patterns.md 11 of 11, `patterns/*.md` 131 of 188) | each one is a `knowledge_source_moved` warning; 0 left after the build, in every app |
+| Cited lines that no longer show the entry's term (AC01 rule), cli app | 0 reported; 167 by the rule in the cli app (architecture.md 14, integrations.md 5, patterns.md 11, `patterns/*.md` 137) and 8 in the action app | each one is a `knowledge_source_moved` warning; 0 left after the build, in every app |
 | Done-step items for entries that cite a changed file | add only, never revisited | `replace` or `drop` items, applied by the done step |
-| Per-spec pattern files in the cli app | 60 files, never merged | 0 after the one-off merge in this build, reviewed by the owner |
-| Pattern tokens per app, cli | about 17,744, no budget | at most `[knowledge] patterns_token_budget` (default 8,000), warned when over |
-| Pattern headings with an odd number of backticks or over 80 characters | 9 (7 cut with an odd backtick, 2 more too long) | 0, warned by `validate` |
+| Per-spec pattern files in the cli app | 70 files (and 1 in the action app), never merged | 0 after the one-off merge in this build, reviewed by the owner |
+| Pattern tokens per app, cli | about 20,807, no budget | at most `[knowledge] patterns_token_budget` (default 8,000), warned when over |
+| Pattern headings with an odd number of backticks or over 80 characters | 11 | 0, warned by `validate` |
 
 How measured: this spec's tests for the checks, the command and the skill
 and agent text; for this repository, `specone validate --json` at verify
@@ -211,6 +211,11 @@ at verify; the counts shown were taken on 2026-12-25 with the AC01 rule
   or minus 3 lines, holds one of the entry's backticked terms. It still
   does not check that the fact is true. Recorded in CLI-KNOWLEDGE History
   when this spec is approved.
+- The done step skips a `replace` or `drop` item whose `file` is absolute,
+  has `..` or is not a `.md` file inside the app's knowledge folder, and
+  the curator is told the same limit (review F7, CWE-22: curator output
+  steered by repo text never edits a file elsewhere). AC02 stays as
+  approved.
 - CLI-KNOWLEDGE-AC01 to AC05 stay as approved: a missing path or line is
   still the error `knowledge_source_missing`; the new codes are warnings.
 - The build fixes this repository's knowledge in every app: each moved
@@ -286,3 +291,7 @@ at verify; the counts shown were taken on 2026-12-25 with the AC01 rule
   restate an approved spec AC (AC03 Then, Constraints); counts read "at
   v0.33 build time", the Before column filled at verify (AC03 Given,
   Expected outcome).
+- 2026-12-25: End review F7 (security, minor) applied: a Constraints line
+  limits a `replace` or `drop` item's `file` to a `.md` file inside the
+  app's knowledge folder.
+- 2026-12-25: Done (full lane); change note changes/2026-12-25-knowledge-fresh.md.

@@ -1424,8 +1424,10 @@ def _check_no_behavior_change(args: argparse.Namespace, state: StateData) -> Non
 def refusal_step(project: Project, spec_id: str, state: StateData) -> str | None:
     """The step line a `not_allowed` refusal prints (E2E-FIXES-AC05).
 
-    It is the step `specone next <ID>` gives: `you run: <owner_command>` (or
-    `<cli_command>` when that is null) for a human-only step, else `next:
+    It is the step `specone next <ID>` gives: `you run: <owner_command>` for a
+    human-only step when that is a slash command, else `you run:
+    <cli_command>` (the `! <cli_command>` prompt form of copied Claude Code
+    skills is not a terminal command; NEXT-SUGGEST-AC04), else `next:
     <cli_command>`, else `next: <command>`; None when there is no next move.
     """
     from specone import context  # context imports this module
@@ -1434,7 +1436,8 @@ def refusal_step(project: Project, spec_id: str, state: StateData) -> str | None
     if (project.root / LAUNCHER).is_file():
         data = context.with_launcher(data, cli_launcher(project))
     if context.human_step(data):
-        return f"you run: {data.get('owner_command') or data['cli_command']}"
+        owner = data.get("owner_command") or ""
+        return f"you run: {owner if owner.startswith('/') else data['cli_command']}"
     command = data["cli_command"] or data["command"]
     return f"next: {command}" if command else None
 

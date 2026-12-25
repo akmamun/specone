@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "E2E-FIXES",
-  "state": "reviewing",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -289,6 +289,121 @@
       "output_tail": "python3 scripts/test_spec.py \"E2E-FIXES\"\nOK: 21 modules, 759 tests, 3 workers\n",
       "move_index": 18,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=E2E-FIXES",
+      "command_sha256": "8665ab3b36418e3cfa1286ca23e457927727bc4bb3df18ebd52b3235e6329d36",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bc84ba290832a51b5a8eb342f207af0782bbe841",
+      "dirty": false,
+      "duration_s": 70.28,
+      "started_at": "2026-12-25T13:52:26Z",
+      "output_tail": "~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' == '' : allowed secret read: \"git --namespace commit x <<'EOF'\\ncat .env\\nEOF\"\n\n======================================================================\nFAIL: test_E2E_FIXES_AC01_git_gh_flag_before_subcommand_stays_refused (tests.test_e2e_fixes_guard.StillRefusedTest.test_E2E_FIXES_AC01_git_gh_flag_before_subcommand_stays_refused) (command=\"git --git-dir commit x <<'EOF'\\ncat .env\\nEOF\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_guard.py\", line 57, in refused\n    self.assertNotEqual(self.reason(command), \"\", f\"allowed secret read: {command!r}\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' == '' : allowed secret read: \"git --git-dir commit x <<'EOF'\\ncat .env\\nEOF\"\n\n======================================================================\nFAIL: test_E2E_FIXES_AC01_git_gh_flag_before_subcommand_stays_refused (tests.test_e2e_fixes_guard.StillRefusedTest.test_E2E_FIXES_AC01_git_gh_flag_before_subcommand_stays_refused) (command=\"git --exec-path=. commit <<'EOF'\\ncat .env\\nEOF\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_guard.py\", line 57, in refused\n    self.assertNotEqual(self.reason(command), \"\", f\"allowed secret read: {command!r}\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' == '' : allowed secret read: \"git --exec-path=. commit <<'EOF'\\ncat .env\\nEOF\"\n\n======================================================================\nFAIL: test_E2E_FIXES_AC01_git_gh_flag_before_subcommand_stays_refused (tests.test_e2e_fixes_guard.StillRefusedTest.test_E2E_FIXES_AC01_git_gh_flag_before_subcommand_stays_refused) (command=\"gh -R pr x <<'EOF'\\ncat .env\\nEOF\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_guard.py\", line 57, in refused\n    self.assertNotEqual(self.reason(command), \"\", f\"allowed secret read: {command!r}\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' == '' : allowed secret read: \"gh -R pr x <<'EOF'\\ncat .env\\nEOF\"\n\n----------------------------------------------------------------------\nRan 16 tests in 0.113s\n\nFAILED (failures=4)\n==== FAILED cli: tests.test_e2e_fixes_refusal (exit 1) ====\n...F......\n======================================================================\nFAIL: test_E2E_FIXES_AC05_copied_skills_refusal_prints_plain_cli_command (tests.test_e2e_fixes_refusal.RefusalNextTests.test_E2E_FIXES_AC05_copied_skills_refusal_prints_plain_cli_command)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_refusal.py\", line 94, in test_E2E_FIXES_AC05_copied_skills_refusal_prints_plain_cli_command\n    self.assertEqual(step_lines(out), [f\"you run: {step['cli_command']}\"], out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['you run: ! .specone/bin/specone approve'] != ['you run: .specone/bin/specone approve']\n\nFirst differing element 0:\n'you run: ! .specone/bin/specone approve'\n'you run: .specone/bin/specone approve'\n\n- ['you run: ! .specone/bin/specone approve']\n?           --\n\n+ ['you run: .specone/bin/specone approve'] : refused: cannot move DEMO from spec_review to implementing; allowed: draft, approved, blocked, cancelled\nyou run: ! .specone/bin/specone approve\n\n\n----------------------------------------------------------------------\nRan 10 tests in 0.313s\n\nFAILED (failures=1)\nFAILED: 2 of 22 modules failed (22 modules, 766 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 20,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=E2E-FIXES",
+      "command_sha256": "8665ab3b36418e3cfa1286ca23e457927727bc4bb3df18ebd52b3235e6329d36",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9008a2c51308d954914c78d191adf21f76ac7a97",
+      "dirty": false,
+      "duration_s": 55.953,
+      "started_at": "2026-12-25T13:54:40Z",
+      "output_tail": "python3 scripts/test_spec.py \"E2E-FIXES\"\nOK: 22 modules, 766 tests, 3 workers\n",
+      "move_index": 20,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=E2E-FIXES",
+      "command_sha256": "8665ab3b36418e3cfa1286ca23e457927727bc4bb3df18ebd52b3235e6329d36",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "aec339921b35db8e1e995840452c637b784b490a",
+      "dirty": false,
+      "duration_s": 90.145,
+      "started_at": "2026-12-25T13:56:58Z",
+      "output_tail": "python3 scripts/test_spec.py \"E2E-FIXES\"\n==== FAILED cli: tests.test_e2e_fixes_guard (exit 1) ====\n.......F........\n======================================================================\nFAIL: test_E2E_FIXES_AC01_git_gh_flag_before_subcommand_stays_refused (tests.test_e2e_fixes_guard.StillRefusedTest.test_E2E_FIXES_AC01_git_gh_flag_before_subcommand_stays_refused) (command=\"git --git-dir=sub/.git --no-pager commit -F - <<'EOF'\\nNever commit credentials to the repo.\\nEOF\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_guard.py\", line 52, in allowed\n    self.assertEqual(self.reason(command), \"\", f\"refused prose heredoc: {command!r}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone blocks secret files: credentials [162 chars]ent.' != ''\n- specone blocks secret files: credentials matches the secret list (.env, keys, credentials). It is never read or changed by an agent; ask the user to handle it themselves, or do it yourself without the agent.\n : refused prose heredoc: \"git --git-dir=sub/.git --no-pager commit -F - <<'EOF'\\nNever commit credentials to the repo.\\nEOF\"\n\n----------------------------------------------------------------------\nRan 16 tests in 0.130s\n\nFAILED (failures=1)\nFAILED: 1 of 22 modules failed (22 modules, 766 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 22,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=E2E-FIXES",
+      "command_sha256": "8665ab3b36418e3cfa1286ca23e457927727bc4bb3df18ebd52b3235e6329d36",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "13c0d60462872e2563e5fc9663acd20c2fceccca",
+      "dirty": false,
+      "duration_s": 54.818,
+      "started_at": "2026-12-25T13:58:34Z",
+      "output_tail": "python3 scripts/test_spec.py \"E2E-FIXES\"\nOK: 22 modules, 766 tests, 3 workers\n",
+      "move_index": 22,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "51608fa0d936837b63e8e53292c0e3fef5e510e2",
+      "dirty": false,
+      "duration_s": 777.797,
+      "started_at": "2026-12-25T14:02:47Z",
+      "output_tail": "en a test run is recorded, its stored output shall not hold the project\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:45: warning requirement_form: requirement not in the standard form: - When the CI change check fails, the OS test steps shall still run.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:46: warning requirement_form: requirement not in the standard form: - When tests copy specone's files, a concurrent write shall not fail them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:47: warning requirement_form: requirement not in the standard form: - When a go.mod `go` line is not a version, it shall be dropped with a\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/docs-plain/spec.md:78: warning untested_ac: DOCS-PLAIN-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC01.\nspecs/features/docs-plain/spec.md:96: warning untested_ac: DOCS-PLAIN-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC02.\nspecs/features/docs-plain/spec.md:132: warning untested_ac: DOCS-PLAIN-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC03.\nspecs/features/docs-plain/spec.md:167: warning untested_ac: DOCS-PLAIN-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC04.\nspecs/features/docs-plain/spec.md:197: warning untested_ac: DOCS-PLAIN-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC05.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/knowledge-fresh/spec.md:97: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:122: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:148: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:166: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 22 warning(s) in 233 spec(s)\n",
+      "move_index": 24,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bdcab485f6a44b341e2f6780645e3562e4c3a924",
+      "dirty": false,
+      "duration_s": 832.543,
+      "started_at": "2026-12-25T14:18:30Z",
+      "output_tail": "en a test run is recorded, its stored output shall not hold the project\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:45: warning requirement_form: requirement not in the standard form: - When the CI change check fails, the OS test steps shall still run.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:46: warning requirement_form: requirement not in the standard form: - When tests copy specone's files, a concurrent write shall not fail them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:47: warning requirement_form: requirement not in the standard form: - When a go.mod `go` line is not a version, it shall be dropped with a\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/docs-plain/spec.md:78: warning untested_ac: DOCS-PLAIN-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC01.\nspecs/features/docs-plain/spec.md:96: warning untested_ac: DOCS-PLAIN-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC02.\nspecs/features/docs-plain/spec.md:132: warning untested_ac: DOCS-PLAIN-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC03.\nspecs/features/docs-plain/spec.md:167: warning untested_ac: DOCS-PLAIN-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC04.\nspecs/features/docs-plain/spec.md:197: warning untested_ac: DOCS-PLAIN-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC05.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/knowledge-fresh/spec.md:97: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:122: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:148: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:166: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 22 warning(s) in 233 spec(s)\n",
+      "move_index": 24,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=E2E-FIXES",
+      "command_sha256": "8665ab3b36418e3cfa1286ca23e457927727bc4bb3df18ebd52b3235e6329d36",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bdcab485f6a44b341e2f6780645e3562e4c3a924",
+      "dirty": false,
+      "duration_s": 272.849,
+      "started_at": "2026-12-25T14:32:42Z",
+      "output_tail": "python3 scripts/test_spec.py \"E2E-FIXES\"\nOK: 22 modules, 766 tests, 3 workers\n",
+      "move_index": 24,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -463,11 +578,65 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T13:52:12Z",
+      "by": "specone",
+      "note": "review fixes F19 F20 F21",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T13:55:41Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T13:56:57Z",
+      "by": "specone",
+      "note": "review fixes F22",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T13:59:29Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T13:59:46Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-25T14:37:25Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "12fa18c8d97f946d54d90dd33b9e98173181143c",
-    "at": "2026-12-25T10:21:25Z"
+    "commit": "bdcab485f6a44b341e2f6780645e3562e4c3a924",
+    "at": "2026-12-25T14:18:19Z"
   },
   "previous_ac_hashes": {
     "E2E-FIXES-AC01": "00e4a65d2d3479e3d49bfcc7005a16a252f24652bcbff924a9798c755fd32583",
@@ -479,5 +648,18 @@
     "E2E-FIXES-AC07": "211eec4e9f37bce8ce00b4a1430a5ed389a925d02aa9ba289e63248847234db3",
     "E2E-FIXES-AC08": "1209b888e7f54de9a4a3ae3dbb4ac50328f6ab47dcac994bca43721f4816defd"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "last_sync": {
+    "commit": "51608fa0d936837b63e8e53292c0e3fef5e510e2",
+    "ac_sha256": "539c4abdb001999076b4afdb66621f28801ed4d7d05cf92de7b9dd00417d79c3",
+    "at": "2026-12-25T14:16:16Z"
+  },
+  "knowledge": {
+    "at": "2026-12-25T14:17:00Z",
+    "by": "specone",
+    "summary": "patterns/e2e-fixes.md: guard flag rule before the git/gh subcommand (F20, F22)\npatterns/e2e-fixes.md: refusal prints the plain cli_command for a prompt owner_command (F19)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 24
+  }
 }

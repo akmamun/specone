@@ -370,8 +370,12 @@ def knowledge_files(
             warnings += module_warnings
     budget = table.get("file_token_budget") if isinstance(table, dict) else None
     budget = budget if isinstance(budget, int) and not isinstance(budget, bool) else 1500
+    # KNOWLEDGE-FRESH-AC04: pattern files are bounded by `patterns_token_budget` only.
+    folders = [*knowledge_folders(app), PurePosixPath(_common_path(project)).as_posix()]
     for row in rows:
-        if row is not None and row["tokens"] > budget:
+        if row is None or is_patterns_file(str(row["path"]), folders):
+            continue
+        if row["tokens"] > budget:
             message = (
                 f"{row['path']} is {row['tokens']} tokens, over [knowledge] "
                 f"file_token_budget = {budget}; shorten it"

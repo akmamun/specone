@@ -1,0 +1,448 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "task/readme-cache-paths-lost"
+            },
+            {
+              "id": "task/readme-go-stdlib-fact-lost"
+            },
+            {
+              "id": "task/readme-init-steps-lost"
+            },
+            {
+              "id": "task/readme-plain-words-trigger-lost"
+            },
+            {
+              "id": "task/readme-pr-check-wrong-command"
+            },
+            {
+              "id": "task/readme-security-fixes-yes-dropped"
+            },
+            {
+              "id": "task/readme-security-limits-meaning-changed"
+            },
+            {
+              "id": "task/readme-team-approver-meaning"
+            },
+            {
+              "id": "task/readme-unlisted-sections-shrunk"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/readme-pr-check-wrong-command",
+          "level": "error",
+          "message": {
+            "text": "The README now says `specone init --pr-check` adds `specone validate --require-tests --from-state implementing`, but the workflow it writes runs `specone validate --require-tests` with no `--from-state`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 351
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "major",
+            "slug": "readme-pr-check-wrong-command",
+            "file": "README.md",
+            "line": 351,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "The README now says `specone init --pr-check` adds `specone validate --require-tests --from-state implementing`, but the workflow it writes runs `specone validate --require-tests` with no `--from-state`.",
+            "evidence": "README.md:350-351: \"`specone validate --require-tests --from-state implementing` fails on ... `specone init --pr-check` adds it\". plugin/cli/src/specone/templates/specone-check.yml.tmpl:36: `run: specone validate --require-tests`. The old README said \"adds a GitHub Actions workflow that runs `specone validate --require-tests` on each pull request\". AC04: \"no page says more or less than before\"; AC05 lists \"a claim that does not match the code (a command, flag ...)\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T13:31:54Z",
+            "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.4",
+            "baseline": {
+              "file_sha256": "bfa6beafbacf5aa79184bab1e5c63f13f26c4925e72e296646cb9e4366802ce7"
+            }
+          }
+        },
+        {
+          "ruleId": "task/readme-security-limits-meaning-changed",
+          "level": "error",
+          "message": {
+            "text": "The Security check Limits line dropped one of the two exceptions. It now says an unrecorded-registry package is sent unless `[audit] private_packages` covers it. Both the old text and security.md say a private registry or index setting also keeps it from being sent."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 296
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "major",
+            "slug": "readme-security-limits-meaning-changed",
+            "file": "README.md",
+            "line": 296,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "The Security check Limits line dropped one of the two exceptions. It now says an unrecorded-registry package is sent unless `[audit] private_packages` covers it. Both the old text and security.md say a private registry or index setting also keeps it from being sent.",
+            "evidence": "Old: \"is sent to OSV unless a private setting or `[audit] private_packages` covers it\". New README.md:296: \"is sent to OSV, unless `[audit] private_packages` covers it.\" docs/security.md (Limits): \"Such a package is still sent when the app has no private registry or index setting in a file specone reads, unless `[audit] private_packages` names it.\" Security check is not one of the sections AC04 lets shrink, and README-SECURITY pins it.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T13:31:54Z",
+            "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.4",
+            "baseline": {
+              "file_sha256": "bfa6beafbacf5aa79184bab1e5c63f13f26c4925e72e296646cb9e4366802ce7"
+            }
+          }
+        },
+        {
+          "ruleId": "task/readme-unlisted-sections-shrunk",
+          "level": "error",
+          "message": {
+            "text": "AC04 lists only five README sections that may shrink to a summary and a link. How it works, Why spec-driven, How specone fits and In a team were cut anyway, and their facts were not moved anywhere with a link left behind."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 185
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "task",
+            "severity": "major",
+            "slug": "readme-unlisted-sections-shrunk",
+            "file": "README.md",
+            "line": 185,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "AC04 lists only five README sections that may shrink to a summary and a link. How it works, Why spec-driven, How specone fits and In a team were cut anyway, and their facts were not moved anywhere with a link left behind.",
+            "evidence": "How it works (README.md:185-198) lost the table's \"What happens\" column and the line \"The spec says **what** ...; the plan says **how**\". Why spec-driven (README.md:323) lost the bullet \"The work moves in steps (spec, plan, tests, code) instead of one prompt and one large answer\" and \"reviews compare the code with the approved criteria\". How specone fits (README.md:336) lost \"each spec's `state.json` sits next to its `spec.md`\" and \"checks their plans by code\". AC04: \"these sections shrink to a short summary and a link: 'Optional settings' ..., 'Check every pull request' ..., 'Security and performance' and 'Privacy' ..., 'Commands' ...\" and \"every ... fact stays, or moves to the page that owns it ... with a link left behind\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T13:31:54Z",
+            "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.4",
+            "baseline": {
+              "file_sha256": "bfa6beafbacf5aa79184bab1e5c63f13f26c4925e72e296646cb9e4366802ce7"
+            }
+          }
+        },
+        {
+          "ruleId": "task/readme-init-steps-lost",
+          "level": "warning",
+          "message": {
+            "text": "The 'Any other agent' setup step lost its concrete steps, and no other user doc has them: confirm the stack with `specone stack detect --write --confirmed`, fill the TODO notes in `.specone/knowledge/`, and commit the skills folder."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 78
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "readme-init-steps-lost",
+            "file": "README.md",
+            "line": 78,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "The 'Any other agent' setup step lost its concrete steps, and no other user doc has them: confirm the stack with `specone stack detect --write --confirmed`, fill the TODO notes in `.specone/knowledge/`, and commit the skills folder.",
+            "evidence": "Old README: \"confirm the stack with `specone stack detect --write --confirmed`, fill the TODO notes in `.specone/knowledge/`, and commit the files init created, including the skills folder\". New README.md:78-79: \"Follow the steps init prints, then commit the files it created.\" A search for `--confirmed|TODO|skills folder` in docs/{install,quickstart,guide,troubleshooting}.md finds nothing.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T13:31:54Z",
+            "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.4",
+            "baseline": {
+              "file_sha256": "bfa6beafbacf5aa79184bab1e5c63f13f26c4925e72e296646cb9e4366802ce7"
+            }
+          }
+        },
+        {
+          "ruleId": "task/readme-go-stdlib-fact-lost",
+          "level": "warning",
+          "message": {
+            "text": "The Security check Dependencies bullet dropped two facts. One says the Go standard library is checked at the `toolchain` or `go` version in `go.mod`, and security.md does not state it. The other says private-registry packages are listed by name only."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 293
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "readme-go-stdlib-fact-lost",
+            "file": "README.md",
+            "line": 293,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "The Security check Dependencies bullet dropped two facts. One says the Go standard library is checked at the `toolchain` or `go` version in `go.mod`, and security.md does not state it. The other says private-registry packages are listed by name only.",
+            "evidence": "Old: \"For Go, the standard library is checked at the `toolchain` or `go` version in `go.mod`. A package a lockfile resolves from a private registry is not sent and is listed by name only\". New README.md:293: \"Packages from a private registry are not sent.\" A search for `standard library|stdlib` in docs/security.md finds nothing; only cli-json.md:604 and guide.md:297 touch it.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T13:31:54Z",
+            "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.4",
+            "baseline": {
+              "file_sha256": "bfa6beafbacf5aa79184bab1e5c63f13f26c4925e72e296646cb9e4366802ce7"
+            }
+          }
+        },
+        {
+          "ruleId": "task/readme-security-fixes-yes-dropped",
+          "level": "warning",
+          "message": {
+            "text": "The Fixes bullet no longer says that each upgrade waits for your yes, or that each open item gets one `/specone:fix` command."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 294
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "readme-security-fixes-yes-dropped",
+            "file": "README.md",
+            "line": 294,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "The Fixes bullet no longer says that each upgrade waits for your yes, or that each open item gets one `/specone:fix` command.",
+            "evidence": "Old: \"other picked items and upgrades (each after your yes) are changed on a `fix/secure-<date>` branch ... Each open item gets one `/specone:fix` command\". New README.md:294: \"Other fixes go on a `fix/secure-<date>` branch, not committed, for your review.\"",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T13:31:54Z",
+            "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.4",
+            "baseline": {
+              "file_sha256": "bfa6beafbacf5aa79184bab1e5c63f13f26c4925e72e296646cb9e4366802ce7"
+            }
+          }
+        },
+        {
+          "ruleId": "task/readme-cache-paths-lost",
+          "level": "warning",
+          "message": {
+            "text": "The per-OS cache folder paths were dropped from Security and performance and were not moved to security.md, the section's home under AC04."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 368
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "readme-cache-paths-lost",
+            "file": "README.md",
+            "line": 368,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "The per-OS cache folder paths were dropped from Security and performance and were not moved to security.md, the section's home under AC04.",
+            "evidence": "Old: \"(`~/Library/Caches/specone` on macOS, `$XDG_CACHE_HOME/specone` or `~/.cache/specone` on Linux, `%LOCALAPPDATA%\\specone\\Cache` on Windows) ... the next call fills it again\". New README.md:368-369: \"Compiled code is cached in your user cache folder, never in the project; you can delete it.\" A search for `Library/Caches|XDG_CACHE_HOME|cache folder` in docs/security.md and install.md finds nothing.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T13:31:54Z",
+            "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.4",
+            "baseline": {
+              "file_sha256": "bfa6beafbacf5aa79184bab1e5c63f13f26c4925e72e296646cb9e4366802ce7"
+            }
+          }
+        },
+        {
+          "ruleId": "task/readme-plain-words-trigger-lost",
+          "level": "warning",
+          "message": {
+            "text": "Quick start dropped the fact that you can describe a feature in plain words and specone usually picks it up. No other user page says this."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 57
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "readme-plain-words-trigger-lost",
+            "file": "README.md",
+            "line": 57,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "Quick start dropped the fact that you can describe a feature in plain words and specone usually picks it up. No other user page says this.",
+            "evidence": "Old: \"You can also describe the feature in plain words; specone usually picks it up (use `/specone:spec` to be sure).\" New README.md:57: \"The first run sets up the project, with at most one question.\" A search for `plain words|picks it up` in docs finds nothing. The Codex note \"you can also describe a feature or an advanced Specone operation in plain words\" was removed as well.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T13:31:54Z",
+            "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.4",
+            "baseline": {
+              "file_sha256": "bfa6beafbacf5aa79184bab1e5c63f13f26c4925e72e296646cb9e4366802ce7"
+            }
+          }
+        },
+        {
+          "ruleId": "task/readme-team-approver-meaning",
+          "level": "warning",
+          "message": {
+            "text": "In a team now says a team can 'approve each spec in one pull request' and no longer says that another person approves. It also dropped the spec-reviewer check that happens before self-approval."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 344
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "readme-team-approver-meaning",
+            "file": "README.md",
+            "line": 344,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "In a team now says a team can 'approve each spec in one pull request' and no longer says that another person approves. It also dropped the spec-reviewer check that happens before self-approval.",
+            "evidence": "Old: \"after specone's spec-reviewer agent has checked the draft. A team can have another person approve each spec in a normal pull request instead\". New README.md:343-344: \"By default, the person who runs `/specone:spec` approves the ACs. A team can instead approve each spec in one pull request and build it in a second\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T13:31:54Z",
+            "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.4",
+            "baseline": {
+              "file_sha256": "bfa6beafbacf5aa79184bab1e5c63f13f26c4925e72e296646cb9e4366802ce7"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "DOCS-PLAIN",
+        "last_review": {
+          "task_reviews": {
+            "2.4": "6793299d6ad4b509e416f672b7b15e580d80b5fc"
+          },
+          "task_rounds": {
+            "2.4": [
+              {
+                "commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
+                "at": "2026-12-25T13:31:54Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

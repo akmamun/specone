@@ -33,7 +33,22 @@ caller gives you the app name, its path, the token budget and one mode:
   glob sends the pattern to every spec (`specone validate` warns
   `pattern_paths_broad` above 10 files).
 
-  When nothing new was learned, return no items and a one-line `reason`.
+  A pattern heading is a short "how we do X here" title of at most 80
+  characters with balanced backticks.
+
+  Also read the app's knowledge entries that cite a file in the branch's
+  changed files. For each whose fact the code no longer shows, return an
+  item with `"action": "replace"` (the old entry text in `"old"`, the new
+  entry with a real source in `"text"`) or `"action": "drop"` (the old
+  entry in `"old"`). A new item has `"action": "add"`, the default when
+  `action` is missing. For `replace` and `drop`, `"file"` is the entry's
+  file relative to the app's knowledge folder (for example `patterns.md`
+  or `patterns/pattern-paths.md`): a `.md` file inside that folder, never
+  absolute and never with `..`. For `add`, `patterns.md` still means the
+  spec's own `patterns/<spec-id-lower>.md`.
+
+  When nothing new was learned and nothing is stale, return no items and
+  a one-line `reason`.
 
 ## Rules
 
@@ -95,14 +110,16 @@ most about 300 words; the content is in `draft` or `items`.
  "mode": "draft" | "update",
  "file": "<path of the file, draft mode only>",
  "draft": "<the whole file as markdown (draft mode only)>",
- "items": [{"file": "<name>.md", "text": "<one entry>",
+ "items": [{"action": "add" | "replace" | "drop",
+            "file": "<name>.md", "text": "<one entry>",
+            "old": "<old entry, replace and drop only>",
             "source": "<path or ID-ACnn>", "updated": "<date>",
             "scope": "app" | "common"}],
  "questions": ["<only what the files cannot answer>"]}
 ```
 
-In update mode, `items` are the additions or changes (`file` may be
-`patterns.md`); with nothing new, return an empty list and add
+In update mode, `items` are the additions, replacements and drops; with
+nothing new, return an empty list and add
 `"reason": "<why nothing is new>"`.
 
 - `"blocked"`: add `"reason"` and `"question"`.

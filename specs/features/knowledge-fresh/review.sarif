@@ -1,0 +1,513 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "security/replace-drop-file-path-unbounded"
+            },
+            {
+              "id": "spec-compliance/replace-drop-file-limit-not-in-spec"
+            },
+            {
+              "id": "task/app-patterns-folder-redundant-check"
+            },
+            {
+              "id": "task/base-diff-entry-lost-facts"
+            },
+            {
+              "id": "task/cli-json-moved-window-missing"
+            },
+            {
+              "id": "task/duplicate-citation-regex"
+            },
+            {
+              "id": "task/moved-never-blocks-done-untested"
+            },
+            {
+              "id": "task/spec-test-in-check-cite-line"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/duplicate-citation-regex",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The new `_CITATION_TERM_RE` repeats the backticked `path:line` rule that `_CITED_RE` already defines, so the module has two copies of what a citation is."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/knowledge.py"
+                },
+                "region": {
+                  "startLine": 62
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "major",
+            "slug": "duplicate-citation-regex",
+            "file": "plugin/cli/src/specone/knowledge.py",
+            "line": 62,
+            "ac": "KNOWLEDGE-FRESH-AC01",
+            "summary": "The new `_CITATION_TERM_RE` repeats the backticked `path:line` rule that `_CITED_RE` already defines, so the module has two copies of what a citation is.",
+            "evidence": "knowledge.py:55 `_CITED_RE` and knowledge.py:62 `_CITATION_TERM_RE`, used in `_terms`. Reuse `_CITED_RE` and drop `_CITATION_TERM_RE`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T08:39:41Z",
+            "seen_commit": "d7c165136570434aaa0306950cc9e117fc642636",
+            "fixed_at": "2026-12-25T08:52:09Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.2",
+              "commit": "40983b9cbc21a2d48eb356681bc31611fcf27182",
+              "at": "2026-12-25T08:52:09Z"
+            },
+            "waiver": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "73f70254abf81420a05e7221170419e312690a40f036752fd0c9b26f994effa5"
+            }
+          }
+        },
+        {
+          "ruleId": "task/moved-never-blocks-done-untested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "No test proves that a `knowledge_source_moved` warning never blocks `done`; only `knowledge record` is tested."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_knowledge_fresh_moved.py"
+                },
+                "region": {
+                  "startLine": 199
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "moved-never-blocks-done-untested",
+            "file": "plugin/cli/tests/test_knowledge_fresh_moved.py",
+            "line": 199,
+            "ac": "KNOWLEDGE-FRESH-AC01",
+            "summary": "No test proves that a `knowledge_source_moved` warning never blocks `done`; only `knowledge record` is tested.",
+            "evidence": "test_KNOWLEDGE_FRESH_AC01_warning_never_blocks_knowledge_record (lines 199-203) runs only `knowledge record`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T08:39:41Z",
+            "seen_commit": "40983b9cbc21a2d48eb356681bc31611fcf27182",
+            "fixed_at": "2026-12-25T08:59:06Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.2",
+              "commit": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",
+              "at": "2026-12-25T08:59:06Z"
+            },
+            "waiver": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "abcfd907be7ed2b1faf816261c1bf6fc0683c2a2ad51c957471cb849bdcd8f27"
+            }
+          }
+        },
+        {
+          "ruleId": "task/app-patterns-folder-redundant-check",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The `is_patterns_file(rel, [folder.as_posix()])` part of the condition in `_app_patterns_folder` is always true there (it is called only after `_in_patterns_place(rel)` holds), so it is dead code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/knowledge.py"
+                },
+                "region": {
+                  "startLine": 449
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "app-patterns-folder-redundant-check",
+            "file": "plugin/cli/src/specone/knowledge.py",
+            "line": 449,
+            "ac": "KNOWLEDGE-FRESH-AC04",
+            "summary": "The `is_patterns_file(rel, [folder.as_posix()])` part of the condition in `_app_patterns_folder` is always true there (it is called only after `_in_patterns_place(rel)` holds), so it is dead code.",
+            "evidence": "knowledge.py:375-377 calls `_app_patterns_folder(rel)` only when `_in_patterns_place(rel)` is true; knowledge.py:448 builds `folder` so `is_patterns_file` returns True. Only the `folder.parent.parts != APPS_DIR.parts` test affects the result.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T08:41:20Z",
+            "seen_commit": "6d1255c68ef9356c3e6b51787ec6909880306dad",
+            "fixed_at": "2026-12-25T08:59:07Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.2",
+              "commit": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",
+              "at": "2026-12-25T08:59:07Z"
+            },
+            "waiver": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "74b2ddcee403388a2efcd651ee80d2ccc7f6e2e2616b574786ad56744c088be4"
+            }
+          }
+        },
+        {
+          "ruleId": "task/cli-json-moved-window-missing",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The validate/1 row describes `knowledge_source_moved` as firing when the cited line itself no longer holds a term; the code checks the cited line plus or minus 3 lines, and the message may say no line holds one."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/cli-json.md"
+                },
+                "region": {
+                  "startLine": 47
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "cli-json-moved-window-missing",
+            "file": "docs/cli-json.md",
+            "line": 47,
+            "ac": "KNOWLEDGE-FRESH-AC01",
+            "summary": "The validate/1 row describes `knowledge_source_moved` as firing when the cited line itself no longer holds a term; the code checks the cited line plus or minus 3 lines, and the message may say no line holds one.",
+            "evidence": "docs/cli-json.md:47 vs knowledge.py:269 (MOVED_WINDOW) and knowledge.py:275.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Reword the clause to name the plus-or-minus-3-line window and the case where no line holds a term.",
+            "status": "fixed",
+            "first_seen": "2026-12-25T08:51:53Z",
+            "seen_commit": "6d1255c68ef9356c3e6b51787ec6909880306dad",
+            "fixed_at": "2026-12-25T08:59:08Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",
+              "at": "2026-12-25T08:59:08Z"
+            },
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "36264f3bb0ebd34618db36b54620fafc81f7b716fc90663123fe13f7feefa4c8"
+            }
+          }
+        },
+        {
+          "ruleId": "task/spec-test-in-check-cite-line",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Helper cites `spec_test_in_check` at `plugin/cli/src/specone/project.py:219`, but that line is in the function before it; `spec_test_in_check` is defined at project.py:223."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".specone/knowledge/apps/cli/patterns.md"
+                },
+                "region": {
+                  "startLine": 36
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "spec-test-in-check-cite-line",
+            "file": ".specone/knowledge/apps/cli/patterns.md",
+            "line": 36,
+            "ac": "KNOWLEDGE-FRESH-AC03",
+            "summary": "The Helper cites `spec_test_in_check` at `plugin/cli/src/specone/project.py:219`, but that line is in the function before it; `spec_test_in_check` is defined at project.py:223.",
+            "evidence": "patterns.md:36: \"`spec_test_in_check` (`plugin/cli/src/specone/project.py:219`)\"; project.py:219 is `value = spec.frontmatter.values.get(\"test\") ...` (the body of the function above), project.py:223 is `def spec_test_in_check(project: Project, spec: Spec) -> bool:`. Design merge procedure step 3: 'open the cited file and cite the line that shows the fact now'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T13:33:09Z",
+            "seen_commit": "2d4117a0c75015a929a8da0cf98df77c41f69581",
+            "fixed_at": "2026-12-25T13:35:33Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "4.2",
+              "commit": "3594ec59343c194b5b31e11cb883422abb830871",
+              "at": "2026-12-25T13:35:33Z"
+            },
+            "waiver": null,
+            "task": "4.2",
+            "baseline": {
+              "file_sha256": "ffe16578e0d6ed80d3d93bf054f44a9fdb7a3f5ff2c941633cadf52b74d80006"
+            }
+          }
+        },
+        {
+          "ruleId": "task/base-diff-entry-lost-facts",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Target entry 2 ('How we pick a spec's base and diff') should hold rules-review's 'review diffs renames and secrets' and 'verify spec sync diff' entries, but it drops three facts: renames and copies that touch a secret file keep both paths out of review diffs, verify's sync diff comes from `findings scope <ID> --full`, and runs list git-ignored test-loader files."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".specone/knowledge/apps/cli/patterns.md"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "base-diff-entry-lost-facts",
+            "file": ".specone/knowledge/apps/cli/patterns.md",
+            "line": 12,
+            "ac": "KNOWLEDGE-FRESH-AC03",
+            "summary": "Target entry 2 ('How we pick a spec's base and diff') should hold rules-review's 'review diffs renames and secrets' and 'verify spec sync diff' entries, but it drops three facts: renames and copies that touch a secret file keep both paths out of review diffs, verify's sync diff comes from `findings scope <ID> --full`, and runs list git-ignored test-loader files.",
+            "evidence": "Removed (diff lines 1491, 1503): 'Verify's spec sync diff comes from `specone findings scope <ID> --full` ...'; 'renames and copies touching a secret file (by git copy detection or by stored blob IDs, never reading the secret) keep both paths out of review diffs; ... runs list git-ignored test-loader files.' New patterns.md:12 keeps only '`findings scope` ... adds `--base` and the last review. Agents never build review diffs with `git diff`'. The `ac_sha256` part was moved to line 114. Design starting map row 2 lists these sources as merged, not dropped.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T13:33:09Z",
+            "seen_commit": "2d4117a0c75015a929a8da0cf98df77c41f69581",
+            "fixed_at": "2026-12-25T13:35:33Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "4.2",
+              "commit": "3594ec59343c194b5b31e11cb883422abb830871",
+              "at": "2026-12-25T13:35:33Z"
+            },
+            "waiver": null,
+            "task": "4.2",
+            "baseline": {
+              "file_sha256": "ffe16578e0d6ed80d3d93bf054f44a9fdb7a3f5ff2c941633cadf52b74d80006"
+            }
+          }
+        },
+        {
+          "ruleId": "security/replace-drop-file-path-unbounded",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The done step edits whatever file a curator `replace` or `drop` item names, and nothing says that path must stay inside the app's knowledge folder, so curator output that was steered by text in the repo could make it edit files elsewhere in the project."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/done/knowledge.md"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "replace-drop-file-path-unbounded",
+            "file": "plugin/skills/done/knowledge.md",
+            "line": 20,
+            "ac": "KNOWLEDGE-FRESH-AC02",
+            "summary": "The done step edits whatever file a curator `replace` or `drop` item names, and nothing says that path must stay inside the app's knowledge folder, so curator output that was steered by text in the repo could make it edit files elsewhere in the project.",
+            "evidence": "plugin/skills/done/knowledge.md:20-21 says 'Apply each `replace` and `drop` item in the file it names (relative to the app's knowledge folder)'. plugin/agents/knowledge-curator.md:44-46 allows subpaths such as `patterns/pattern-paths.md`. Neither text forbids `..`, an absolute path, or a file that is not `.md`.",
+            "verified": false,
+            "cwe": "CWE-22",
+            "fix": "In the done skill (and its portable copies), apply a replace or drop item only when its `file` is a relative `.md` path with no `..` that resolves inside `.specone/knowledge/apps/<app>/`, and skip any other. State the same limit in the curator text.",
+            "status": "fixed",
+            "first_seen": "2026-12-25T13:37:39Z",
+            "seen_commit": "b01585fcad09c55ba129595ec133c2c48db9c84f",
+            "fixed_at": "2026-12-25T13:39:46Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "f6e3107d856bba8cf3e7a4f480eee3f0b1bdc6bb",
+              "at": "2026-12-25T13:39:46Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "86abcf94d9b860f9a174db0e53a91809480a4f038c32c866e8a5629fe16bd327"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/replace-drop-file-limit-not-in-spec",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The done skill now skips a `replace`/`drop` item whose `file` is absolute, contains `..` or is not a `.md` file, and the curator is told the same limit, but AC02 does not describe this skip rule; the `.md`-only limit in particular is behavior the spec does not have."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/done/knowledge.md"
+                },
+                "region": {
+                  "startLine": 23
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "replace-drop-file-limit-not-in-spec",
+            "file": "plugin/skills/done/knowledge.md",
+            "line": 23,
+            "ac": "KNOWLEDGE-FRESH-AC02",
+            "summary": "The done skill now skips a `replace`/`drop` item whose `file` is absolute, contains `..` or is not a `.md` file, and the curator is told the same limit, but AC02 does not describe this skip rule; the `.md`-only limit in particular is behavior the spec does not have.",
+            "evidence": "plugin/skills/done/knowledge.md:23-24 (and its template copy): \"Skip an item whose `file` is absolute, has `..` or is not a `.md` file inside the app's knowledge folder.\" plugin/agents/knowledge-curator.md:46-47: \"a `.md` file inside that folder, never absolute and never with `..`\". AC02 And says only: \"apply `replace` and `drop` items by matching `old` exactly in the named file, and skip one whose `old` is not found\"; AC02 Then: \"`\\\"file\\\"` is the entry's file relative to the app's knowledge folder\". The skip rule (added for review F7) needs a line in the spec, for example in Constraints or as an AC02 amendment through a proposal, since approved ACs are frozen.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T13:39:45Z",
+            "seen_commit": "f6e3107d856bba8cf3e7a4f480eee3f0b1bdc6bb",
+            "fixed_at": "2026-12-25T13:49:37Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "50fdd5459b10dc5d4d36a61125163cc49d5644ad",
+              "at": "2026-12-25T13:49:37Z",
+              "claim": true
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4166f0c4e31ee46a6ee6a7b3a0e6afcc7b0cb9aa8d20b05eb613c87bb485ab23"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "50fdd5459b10dc5d4d36a61125163cc49d5644ad",
+              "evidence": "specs/features/knowledge-fresh/spec.md Constraints now has the line 'The done step skips a replace or drop item whose file is absolute, has .. or is not a .md file inside the app's knowledge folder ... AC02 stays as approved', matching plugin/skills/done/knowledge.md:22-24; the skip rule is now described in the spec.",
+              "at": "2026-12-25T13:49:37Z"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "KNOWLEDGE-FRESH",
+        "last_review": {
+          "commit": "9910896188039f95a2304a04c38efaa32883a783",
+          "spec_sha256": "18f9c4b2f4e5f92c4f366e2ca975106b70d1174f6dbe294ff177e6b3f22350ef",
+          "ac_sha256": "81e9b017de6b56a5fef49e5273cb689bfb04218f8519164ae6ba46625ca72c23",
+          "at": "2026-12-25T14:11:00Z",
+          "lenses": {
+            "spec-compliance": "9910896188039f95a2304a04c38efaa32883a783",
+            "security": "9910896188039f95a2304a04c38efaa32883a783"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "1.2": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",
+            "2.2": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",
+            "2.3": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",
+            "3.2": "f323a0af6d60e5f760c7106365660e4426146508",
+            "4.2": "3594ec59343c194b5b31e11cb883422abb830871"
+          },
+          "task_rounds": {
+            "1.2": [
+              {
+                "commit": "d7c165136570434aaa0306950cc9e117fc642636",
+                "at": "2026-12-25T08:39:40Z"
+              },
+              {
+                "commit": "40983b9cbc21a2d48eb356681bc31611fcf27182",
+                "at": "2026-12-25T08:52:09Z"
+              },
+              {
+                "commit": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",
+                "at": "2026-12-25T08:59:06Z"
+              }
+            ],
+            "2.2": [
+              {
+                "commit": "6d1255c68ef9356c3e6b51787ec6909880306dad",
+                "at": "2026-12-25T08:41:20Z"
+              },
+              {
+                "commit": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",
+                "at": "2026-12-25T08:59:07Z"
+              }
+            ],
+            "2.3": [
+              {
+                "commit": "6d1255c68ef9356c3e6b51787ec6909880306dad",
+                "at": "2026-12-25T08:51:52Z"
+              },
+              {
+                "commit": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",
+                "at": "2026-12-25T08:59:08Z"
+              }
+            ],
+            "3.2": [
+              {
+                "commit": "f323a0af6d60e5f760c7106365660e4426146508",
+                "at": "2026-12-25T08:53:12Z"
+              }
+            ],
+            "4.2": [
+              {
+                "commit": "2d4117a0c75015a929a8da0cf98df77c41f69581",
+                "at": "2026-12-25T13:33:08Z"
+              },
+              {
+                "commit": "3594ec59343c194b5b31e11cb883422abb830871",
+                "at": "2026-12-25T13:35:33Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
