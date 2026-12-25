@@ -78,8 +78,8 @@ None.
 ### 3 next
 - [x] 3.1 Write failing tests for E2E-FIXES-AC04 and E2E-FIXES-AC06; update old next/prove/adopt-text tests (covers: E2E-FIXES-AC04, E2E-FIXES-AC06)
 - [x] 3.2 skill_ref checks every tools.TOOLS folder (covers: E2E-FIXES-AC04; reuse: `skill_ref` (plugin/cli/src/specone/project.py:157), `TOOLS` (plugin/cli/src/specone/tools.py:83))
-- [ ] 3.3 Terminal line and merge_driver_missing in `_run_next`; schema enum; cli-json row (covers: E2E-FIXES-AC04; reuse: `warning_lines` (plugin/cli/src/specone/state.py:324), `cli_launcher` (plugin/cli/src/specone/state.py:219); new pattern: small local git-config read in context.py, because importing init would break fast start)
-- [ ] 3.4 Prove without host folder; adopt next line via launcher (covers: E2E-FIXES-AC06; reuse: `prove_step` (plugin/cli/src/specone/context.py:862), `cli_launcher` (plugin/cli/src/specone/state.py:219))
+- [x] 3.3 Terminal line and merge_driver_missing in `_run_next`; schema enum; cli-json row (covers: E2E-FIXES-AC04; reuse: `warning_lines` (plugin/cli/src/specone/state.py:324), `cli_launcher` (plugin/cli/src/specone/state.py:219); new pattern: small local git-config read in context.py, because importing init would break fast start)
+- [x] 3.4 Prove without host folder; adopt next line via launcher (covers: E2E-FIXES-AC06; reuse: `prove_step` (plugin/cli/src/specone/context.py:862), `cli_launcher` (plugin/cli/src/specone/state.py:219))
 
 ### 4 Refusals and audit
 - [x] 4.1 Write failing tests for E2E-FIXES-AC05; update old refusal/audit-text tests (covers: E2E-FIXES-AC05)
@@ -92,10 +92,10 @@ None.
 
 ### 6 Text
 - [x] 6.1 Write failing tests for E2E-FIXES-AC08; update old help/stack/template/status-text tests and the fast_status goldens (covers: E2E-FIXES-AC08)
-- [ ] 6.2 help alias in main; cli-json.md --help note (covers: E2E-FIXES-AC08; reuse: `main` (plugin/cli/src/specone/cli.py:369))
+- [x] 6.2 help alias in main; cli-json.md --help note (covers: E2E-FIXES-AC08; reuse: `main` (plugin/cli/src/specone/cli.py:369))
 - [x] 6.3 Framework constraint or unpinned; singular dependency (covers: E2E-FIXES-AC08; reuse: `cell` (plugin/cli/src/specone/stack/stackmd.py:28))
 - [ ] 6.4 Template without D-refs; local date (covers: E2E-FIXES-AC08; reuse: date as plugin/cli/src/specone/amend.py:142)
-- [ ] 6.5 Drop SPEC STATUS; cli-json status row (covers: E2E-FIXES-AC08; reuse: `spec_status` (plugin/cli/src/specone/status.py:56))
+- [x] 6.5 Drop SPEC STATUS; cli-json status row (covers: E2E-FIXES-AC08; reuse: `spec_status` (plugin/cli/src/specone/status.py:56))
 
 ### 7 Docs and amendments
 - [ ] 7.1 Re-record docs/examples/quickstart-run.txt and docs/quickstart.md blocks; refresh stack.md (covers: E2E-FIXES-AC03, E2E-FIXES-AC04, E2E-FIXES-AC08; new pattern: re-run the commands, no helper)
