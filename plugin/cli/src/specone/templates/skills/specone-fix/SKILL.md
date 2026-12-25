@@ -284,7 +284,7 @@ its `owner_command` in Claude Code (`command` for an open blocker) and
 elsewhere the exact `cli_command` from `specone next`, bare, never your own
 full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
 and nothing else on the line. Put prerequisites, the offer to run the step
-and any question above that line.
+and any question above that line. Never offer to run a human-only step.
 Ask for at most one command per reply, in that `Next:` line; ask for the next
 one in a later reply. Batched questions (D0023) stay allowed.
 
