@@ -9,7 +9,7 @@
 ## How we pick a spec's base and diff
 
 - Use: `plugin/cli/src/specone/branch.py:104` (`branch_start`: a valid recorded `branch_base`, else the merge base with `main`/`master`, or `origin/<name>` when the local one is a strict ancestor; refs are only read, never fetched)
-- Helper: lane count, review scope, task commits and `map --fill` all call `branch_start`; `findings scope` (`plugin/cli/src/specone/findings.py:2174`, `_branch_merge_base`, `_strictly_older`) adds `--base` and the last review. Agents never build review diffs with `git diff`
+- Helper: lane count, review scope, task commits and `map --fill` all call `branch_start`; `findings scope` (`plugin/cli/src/specone/findings.py:2174`, `_branch_merge_base`, `_strictly_older`) adds `--base` and the last review; `--full` gives verify's sync diff; `secret_renames` (`context.py`) keeps both paths of a rename that touches a secret file out. Agents never build review diffs with `git diff`
 - Paths: `plugin/cli/src/specone/branch.py`, `plugin/cli/src/specone/findings.py`
 
 ## How we find a spec's own commits and their files
@@ -33,7 +33,7 @@
 ## How we read an app's check command
 
 - Use: `plugin/cli/src/specone/workflow.py:447` (`app_check`)
-- Helper: `spec_test_in_check` (`plugin/cli/src/specone/project.py:219`): true when `check` is set and the spec's `test` equals the app's `test` after trimming; then the done gate leaves the spec `test` out
+- Helper: `spec_test_in_check` (`plugin/cli/src/specone/project.py:223`): true when `check` is set and the spec's `test` equals the app's `test` after trimming; then the done gate leaves the spec `test` out
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/src/specone/project.py`
 
 ## How a validate check reads a spec's state
@@ -99,7 +99,7 @@
 ## How a test run is recorded and counted
 
 - Use: `plugin/cli/src/specone/workflow.py:2689` (`_run_lock_path`: one OS lock per commit, command and folder via `locked`, held until the run record is written)
-- Helper: a shell "not found" counts only with a non-zero exit and no `RUNNER_SUMMARY_RE` line; `failed_verify_stays` counts verify rounds; `Claims.move` follows `specone branch`
+- Helper: a shell "not found" counts only with a non-zero exit and no `RUNNER_SUMMARY_RE` line; `failed_verify_stays` counts verify rounds; `Claims.move` follows `specone branch`; `ignored_loaders` lists git-ignored files a test runner loads
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/src/specone/state.py`, `plugin/cli/src/specone/claims.py`
 
 ## How testrun times out and stops a whole run
