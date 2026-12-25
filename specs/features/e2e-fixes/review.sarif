@@ -689,7 +689,7 @@
           "ruleId": "spec-compliance/ac01-reader-limits-not-in-spec",
           "level": "warning",
           "message": {
-            "text": "The code counts a heredoc as prose only for listed git/gh subcommands and never with a path-reading flag; AC01 does not describe these limits."
+            "text": "The guard limits which reader commands count (listed git/gh subcommands, path flags, any `$` on the command line, a quoted program name); AC01 does not describe these limits."
           },
           "locations": [
             {
@@ -711,19 +711,19 @@
             "file": "plugin/cli/src/specone/guard.py",
             "line": 349,
             "ac": "E2E-FIXES-AC01",
-            "summary": "The code counts a heredoc as prose only for listed git/gh subcommands and never with a path-reading flag; AC01 does not describe these limits.",
-            "evidence": "guard.py:349-352, :366, :393-398, :406; spec.md:109-111.",
+            "summary": "The guard limits which reader commands count (listed git/gh subcommands, path flags, any `$` on the command line, a quoted program name); AC01 does not describe these limits.",
+            "evidence": "guard.py:349, :366, :410; AC01 Given and And.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T08:40:47Z",
-            "seen_commit": "84eebe2a3186c1f7dcc727df824a42ec305ce718",
+            "seen_commit": "78e0289b3bfa6fafe3d4feaafa4555db4fe1ef2a",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "cc3211a481ad5632e3c166be4df2d8a0b9164771b97337f3143551b56f887ba7"
+              "file_sha256": "4c4f68f5101930f68a6c870dc8bc2bfb215b934145fbe0ae086895b5102766f2"
             }
           }
         },
@@ -731,7 +731,7 @@
           "ruleId": "spec-compliance/terminal-line-skips-human-step",
           "level": "warning",
           "message": {
-            "text": "For a human-only step the `in a terminal:` line is left out; AC04 does not describe this exception."
+            "text": "The `in a terminal:` line is left out for a human step; AC04 allows no such exception."
           },
           "locations": [
             {
@@ -753,14 +753,14 @@
             "file": "plugin/cli/src/specone/context.py",
             "line": 1849,
             "ac": "E2E-FIXES-AC04",
-            "summary": "For a human-only step the `in a terminal:` line is left out; AC04 does not describe this exception.",
-            "evidence": "context.py:1849; spec.md:160-163.",
+            "summary": "The `in a terminal:` line is left out for a human step; AC04 allows no such exception.",
+            "evidence": "context.py:1849.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T08:40:47Z",
-            "seen_commit": "84eebe2a3186c1f7dcc727df824a42ec305ce718",
+            "seen_commit": "78e0289b3bfa6fafe3d4feaafa4555db4fe1ef2a",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -819,7 +819,8 @@
         },
         {
           "ruleId": "security/heredoc-pathspec-flag-quoted",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "shlex.split does not do bash's $'...' ANSI-C quoting or variable expansion, so a path flag written as $'--pathspec-from-file=-' or --pathspec-from$E=- still gets past _path_flag and the heredoc body is treated as prose."
           },
@@ -848,11 +849,16 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Refuse text-reader status for a git/gh piece with a word that still contains `$` after unquoting.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:00:06Z",
             "seen_commit": "84eebe2a3186c1f7dcc727df824a42ec305ce718",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T09:15:34Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "78e0289b3bfa6fafe3d4feaafa4555db4fe1ef2a",
+              "at": "2026-12-25T09:15:34Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "cc3211a481ad5632e3c166be4df2d8a0b9164771b97337f3143551b56f887ba7"
@@ -861,7 +867,8 @@
         },
         {
           "ruleId": "security/heredoc-quoted-tee-skips-write-check",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_text_reader accepts a quoted or escaped first word (\"tee\", \\tee), but _writes_file matches the raw word `tee`, so the F4 rule is skipped and a heredoc written by a quoted tee and run by a later specone/git piece is stripped as prose."
           },
@@ -890,11 +897,16 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Use one shared unquoted word split in _text_reader, _writes_file and the cat/tee-only check, or refuse a piece whose raw first word differs from its unquoted first word.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:07:14Z",
             "seen_commit": "84eebe2a3186c1f7dcc727df824a42ec305ce718",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T09:15:34Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "78e0289b3bfa6fafe3d4feaafa4555db4fe1ef2a",
+              "at": "2026-12-25T09:15:34Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "cc3211a481ad5632e3c166be4df2d8a0b9164771b97337f3143551b56f887ba7"
@@ -905,13 +917,13 @@
       "properties": {
         "spec_id": "E2E-FIXES",
         "last_review": {
-          "commit": "84eebe2a3186c1f7dcc727df824a42ec305ce718",
+          "commit": "78e0289b3bfa6fafe3d4feaafa4555db4fe1ef2a",
           "spec_sha256": "5ffdda5e80caa4c3cececd89ab3910da9a8c6c1197e79e5274a2b3b02681ec3e",
           "ac_sha256": "438948a2d6a96230789b6b98f75d32c98d2da3db97a16448a155c9d089df483c",
-          "at": "2026-12-25T09:07:14Z",
+          "at": "2026-12-25T09:15:34Z",
           "lenses": {
-            "security": "84eebe2a3186c1f7dcc727df824a42ec305ce718",
-            "spec-compliance": "84eebe2a3186c1f7dcc727df824a42ec305ce718"
+            "security": "78e0289b3bfa6fafe3d4feaafa4555db4fe1ef2a",
+            "spec-compliance": "78e0289b3bfa6fafe3d4feaafa4555db4fe1ef2a"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

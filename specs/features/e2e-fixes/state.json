@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "E2E-FIXES",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -291,10 +291,28 @@
       "note": "review fixes F17 F18",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T09:15:30Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T09:15:35Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "84eebe2a3186c1f7dcc727df824a42ec305ce718",
-    "at": "2026-12-25T09:07:14Z"
+    "commit": "78e0289b3bfa6fafe3d4feaafa4555db4fe1ef2a",
+    "at": "2026-12-25T09:15:34Z"
   }
 }
