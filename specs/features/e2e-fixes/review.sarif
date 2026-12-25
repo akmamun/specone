@@ -9,7 +9,16 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "task/driver-subsection-case"
+            },
+            {
               "id": "task/git-alias-heredoc-bypass"
+            },
+            {
+              "id": "task/gitattributes-comment-line"
+            },
+            {
+              "id": "task/reuse-skill-folders"
             },
             {
               "id": "task/specone-basename-runs-written-file"
@@ -173,7 +182,8 @@
         },
         {
           "ruleId": "task/specone-testrun-runs-written-file",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Bare specone counts as a text reader in any piece, so a body written to a plain-named file the test command loads (conftest.py) and then run by `specone testrun` in the same call is stripped as prose."
           },
@@ -202,15 +212,155 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T07:55:52Z",
             "seen_commit": "4a4fc8ec153fed1ab2282b6ca6d91c720a76067d",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T08:20:17Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.2",
+              "commit": "02019781711cad02dcebb4d5b1477256729eae1b",
+              "at": "2026-12-25T08:20:17Z"
+            },
             "waiver": null,
             "task": "1.2",
             "baseline": {
               "file_sha256": "b72448eb31fb0120df4b4aee1acf231a364d95c41e6682cd6675265e5d5319c3"
+            }
+          }
+        },
+        {
+          "ruleId": "task/reuse-skill-folders",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "skill_ref builds the set of TOOLS folders again with `{t.folder for t in TOOLS}` instead of reusing tools.SKILL_FOLDERS, which already holds that exact set."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/project.py"
+                },
+                "region": {
+                  "startLine": 177
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "task",
+            "severity": "major",
+            "slug": "reuse-skill-folders",
+            "file": "plugin/cli/src/specone/project.py",
+            "line": 177,
+            "ac": "E2E-FIXES-AC04",
+            "summary": "skill_ref builds the set of TOOLS folders again with `{t.folder for t in TOOLS}` instead of reusing tools.SKILL_FOLDERS, which already holds that exact set.",
+            "evidence": "plugin/cli/src/specone/project.py:177 duplicates plugin/cli/src/specone/tools.py:241 `SKILL_FOLDERS: frozenset[str] = frozenset(t.folder for t in TOOLS)`.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Use `SKILL_FOLDERS - {\".claude/skills\"}`, importing SKILL_FOLDERS inside the function instead of TOOLS.",
+            "status": "fixed",
+            "first_seen": "2026-12-25T08:18:58Z",
+            "seen_commit": "3ad6a47db6314b2e7e1ec545debe485ee35c9da8",
+            "fixed_at": "2026-12-25T08:20:05Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.2",
+              "commit": "02019781711cad02dcebb4d5b1477256729eae1b",
+              "at": "2026-12-25T08:20:05Z"
+            },
+            "waiver": null,
+            "task": "3.2",
+            "baseline": {
+              "file_sha256": "cb55122bf03d9d0c391e492d214392c0ea89c686acf2c2ad38605d5546074c62"
+            }
+          }
+        },
+        {
+          "ruleId": "task/driver-subsection-case",
+          "level": "note",
+          "message": {
+            "text": "_DRIVER_SECTION_RE matches the merge \"specone-state\" section case-insensitively; git subsection names are case-sensitive, so a differently cased driver counts as set while git does not see it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/context.py"
+                },
+                "region": {
+                  "startLine": 1860
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "driver-subsection-case",
+            "file": "plugin/cli/src/specone/context.py",
+            "line": 1860,
+            "ac": "E2E-FIXES-AC04",
+            "summary": "_DRIVER_SECTION_RE matches the merge \"specone-state\" section case-insensitively; git subsection names are case-sensitive, so a differently cased driver counts as set while git does not see it.",
+            "evidence": "context.py:1860 uses re.IGNORECASE on the subsection name.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T08:22:26Z",
+            "seen_commit": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "3.3",
+            "baseline": {
+              "file_sha256": "23e98fa210c8c1e445d863a759fcab48fdb69018f12b44ca471fbbe3aca18e64"
+            }
+          }
+        },
+        {
+          "ruleId": "task/gitattributes-comment-line",
+          "level": "note",
+          "message": {
+            "text": "A commented-out .gitattributes line with merge=specone-state counts as naming the driver, because comment lines are not skipped."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/context.py"
+                },
+                "region": {
+                  "startLine": 1875
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "gitattributes-comment-line",
+            "file": "plugin/cli/src/specone/context.py",
+            "line": 1875,
+            "ac": "E2E-FIXES-AC04",
+            "summary": "A commented-out .gitattributes line with merge=specone-state counts as naming the driver, because comment lines are not skipped.",
+            "evidence": "context.py:1875 splits every line without skipping # comments.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T08:22:26Z",
+            "seen_commit": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "3.3",
+            "baseline": {
+              "file_sha256": "23e98fa210c8c1e445d863a759fcab48fdb69018f12b44ca471fbbe3aca18e64"
             }
           }
         }
@@ -219,8 +369,17 @@
         "spec_id": "E2E-FIXES",
         "last_review": {
           "task_reviews": {
-            "1.2": "4a4fc8ec153fed1ab2282b6ca6d91c720a76067d",
-            "2.2": "eace5bd62648ab91345200c5af270872e1d7e8ef"
+            "1.2": "02019781711cad02dcebb4d5b1477256729eae1b",
+            "2.2": "eace5bd62648ab91345200c5af270872e1d7e8ef",
+            "7.2": "bc318342be5d76b555bf20bb081cf9b3c8e18a59",
+            "6.3": "bc318342be5d76b555bf20bb081cf9b3c8e18a59",
+            "4.3": "bc318342be5d76b555bf20bb081cf9b3c8e18a59",
+            "3.2": "02019781711cad02dcebb4d5b1477256729eae1b",
+            "4.2": "02019781711cad02dcebb4d5b1477256729eae1b",
+            "3.3": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
+            "3.4": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
+            "6.2": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
+            "6.5": "7543c66a1d32e34b34fa8b919f6911605bd30a5f"
           },
           "task_rounds": {
             "1.2": [
@@ -239,12 +398,74 @@
               {
                 "commit": "4a4fc8ec153fed1ab2282b6ca6d91c720a76067d",
                 "at": "2026-12-25T07:55:52Z"
+              },
+              {
+                "commit": "02019781711cad02dcebb4d5b1477256729eae1b",
+                "at": "2026-12-25T08:20:17Z"
               }
             ],
             "2.2": [
               {
                 "commit": "eace5bd62648ab91345200c5af270872e1d7e8ef",
                 "at": "2026-12-25T07:18:44Z"
+              }
+            ],
+            "7.2": [
+              {
+                "commit": "bc318342be5d76b555bf20bb081cf9b3c8e18a59",
+                "at": "2026-12-25T08:17:41Z"
+              }
+            ],
+            "6.3": [
+              {
+                "commit": "bc318342be5d76b555bf20bb081cf9b3c8e18a59",
+                "at": "2026-12-25T08:17:42Z"
+              }
+            ],
+            "4.3": [
+              {
+                "commit": "bc318342be5d76b555bf20bb081cf9b3c8e18a59",
+                "at": "2026-12-25T08:17:45Z"
+              }
+            ],
+            "3.2": [
+              {
+                "commit": "3ad6a47db6314b2e7e1ec545debe485ee35c9da8",
+                "at": "2026-12-25T08:18:58Z"
+              },
+              {
+                "commit": "02019781711cad02dcebb4d5b1477256729eae1b",
+                "at": "2026-12-25T08:20:04Z"
+              }
+            ],
+            "4.2": [
+              {
+                "commit": "02019781711cad02dcebb4d5b1477256729eae1b",
+                "at": "2026-12-25T08:19:41Z"
+              }
+            ],
+            "3.3": [
+              {
+                "commit": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
+                "at": "2026-12-25T08:22:26Z"
+              }
+            ],
+            "3.4": [
+              {
+                "commit": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
+                "at": "2026-12-25T08:22:27Z"
+              }
+            ],
+            "6.2": [
+              {
+                "commit": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
+                "at": "2026-12-25T08:22:28Z"
+              }
+            ],
+            "6.5": [
+              {
+                "commit": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
+                "at": "2026-12-25T08:22:29Z"
               }
             ]
           }

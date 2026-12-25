@@ -88,13 +88,13 @@ None.
 
 ### 5 Input checks
 - [x] 5.1 Write failing tests for E2E-FIXES-AC07; update old testrun/new tests (covers: E2E-FIXES-AC07)
-- [ ] 5.2 testrun red/green state check; new --app check (covers: E2E-FIXES-AC07; reuse: `_check_app` wording (plugin/cli/src/specone/adopt.py:1465))
+- [x] 5.2 testrun red/green state check; new --app check (covers: E2E-FIXES-AC07; reuse: `_check_app` wording (plugin/cli/src/specone/adopt.py:1465))
 
 ### 6 Text
 - [x] 6.1 Write failing tests for E2E-FIXES-AC08; update old help/stack/template/status-text tests and the fast_status goldens (covers: E2E-FIXES-AC08)
 - [x] 6.2 help alias in main; cli-json.md --help note (covers: E2E-FIXES-AC08; reuse: `main` (plugin/cli/src/specone/cli.py:369))
 - [x] 6.3 Framework constraint or unpinned; singular dependency (covers: E2E-FIXES-AC08; reuse: `cell` (plugin/cli/src/specone/stack/stackmd.py:28))
-- [ ] 6.4 Template without D-refs; local date (covers: E2E-FIXES-AC08; reuse: date as plugin/cli/src/specone/amend.py:142)
+- [x] 6.4 Template without D-refs; local date (covers: E2E-FIXES-AC08; reuse: date as plugin/cli/src/specone/amend.py:142)
 - [x] 6.5 Drop SPEC STATUS; cli-json status row (covers: E2E-FIXES-AC08; reuse: `spec_status` (plugin/cli/src/specone/status.py:56))
 
 ### 7 Docs and amendments
