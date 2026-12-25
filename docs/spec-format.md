@@ -1,25 +1,25 @@
 # The specone spec format, version 1
 
-An open, plain-text format for feature specs that people and AI agents both
-read and check. Any tool may read or write it; it is defined by specone,
-not by a standards body. `specone validate` checks it, and
+This is an open, plain-text format for feature specs. Both people and AI
+agents read and check it. Any tool may read or write it. specone defines
+it; no standards body does. `specone validate` checks it, and
 [`schemas/spec-format-1.schema.json`](schemas/spec-format-1.schema.json)
 describes the front matter as JSON Schema. A test keeps this page, the
-schema and the validator in agreement.
+schema and the validator in step.
 
 Format version: **1**. A change that breaks a valid v1 spec needs version 2.
 
 ## File and folder
 
-One feature, one file: `specs/features/<id-lower>/spec.md` (the folder name
-is the lower-case ID; the base folder is `specs_dir` in
-`.specone/config.toml`). The plan sits next to it as `design.md`.
+Each feature has one file: `specs/features/<id-lower>/spec.md`. The folder
+name is the ID in lower case. The base folder is `specs_dir` in
+`.specone/config.toml`. The plan sits next to the spec as `design.md`.
 
 ## Front matter
 
 The file starts with a `---` block. Only this YAML subset is allowed:
 `key: value`, `key: [a, b]`, `key: []`, and `key:` followed by `- item`
-lines. Values are text; matching outer quotes are removed.
+lines. Values are text. Matching outer quotes are removed.
 
 | Field | Required | Value |
 |---|---|---|
@@ -41,8 +41,8 @@ Other keys are allowed and kept.
 
 ## Sections
 
-`## ` headings, in this order. Purpose, Acceptance criteria and Constraints
-and non-goals are required; the others are recommended.
+Use `## ` headings, in this order. Purpose, Acceptance criteria and
+Constraints and non-goals are required. The others are recommended.
 
 1. `## Purpose`: who needs it and why, one paragraph.
 2. `## Users and scenarios`
@@ -74,7 +74,7 @@ Each AC is a `### ` heading under Acceptance criteria:
   never reused or renumbered once approved; a removed AC leaves a gap.
 - Every AC has a Given, a When and a Then line (`And` and `But` lines may
   follow each).
-- An approved AC is frozen. A change goes through a new approval and gets a
+- An approved AC is frozen. To change it, you need a new approval and a
   History line.
 
 ## History
@@ -82,9 +82,9 @@ Each AC is a `### ` heading under Acceptance criteria:
 One line per change, newest last: `- YYYY-MM-DD: <what changed and why>`.
 A change to an approved AC names who decided it.
 
-When a later spec changes how an approved AC works, the AC text stays and
-the older spec gets an amend line (AMENDED-BY; this is the one place that
-defines the form):
+A later spec may change how an approved AC works. Then the AC text stays,
+and the older spec gets an amend line. This page is the one place that
+defines the form (AMENDED-BY):
 
 `- YYYY-MM-DD: Amended by <SPEC>[-ACnn]: <ID>-ACnn[, <ID>-ACnn]: <what changed>. AC text unchanged.`
 
@@ -102,15 +102,15 @@ defines the form):
 
 ## How tests cite AC IDs
 
-A test is linked to an AC by naming its ID in the test file: in a test name
-(`test_LOGIN_AC03_rejects_expired_token`, with `_` for `-`) or in a comment
-(`# LOGIN-AC03`). An underscore or hyphen counts as a word boundary;
-`LOGIN-AC031` is not `LOGIN-AC03`. Test files are found by the default
+A test links to an AC when the test file names the AC's ID. Put the ID in
+a test name (`test_LOGIN_AC03_rejects_expired_token`, with `_` for `-`) or
+in a comment (`# LOGIN-AC03`). An underscore or hyphen counts as a word
+boundary, so `LOGIN-AC031` is not `LOGIN-AC03`. Test files are found by the default
 patterns (`**/test_*.py`, `**/*_test.py`, `**/tests/**/*.py`,
 `**/*.test.{js,ts,jsx,tsx}`, `**/*.spec.{js,ts,jsx,tsx}`, `**/*_test.go`)
 and the spec's `tests` globs. A leading `Test` is also a boundary
-(`TestLOGIN_AC03_...` proves LOGIN-AC03). `specone validate --require-tests` makes an untested AC an
-error, and `specone trace` lists the tests per AC.
+(`TestLOGIN_AC03_...` proves LOGIN-AC03). `specone validate --require-tests`
+makes an untested AC an error. `specone trace` lists the tests per AC.
 
 ## Commits and pull requests
 

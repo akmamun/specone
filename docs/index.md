@@ -1,13 +1,13 @@
 # specone documentation
 
-specone is spec-driven development for AI coding agents: you approve a
-short spec, and the CLI, not the AI, checks that every acceptance criterion
+specone brings spec-driven development to AI coding agents. You approve a
+short spec. Then the CLI, not the AI, checks that every acceptance criterion
 has a test that failed first and passes now.
 
-New here? Start with the [Quick start](quickstart.md): it takes you from
+New here? Start with the [Quick start](quickstart.md). It takes you from
 an installed specone to your first done spec.
 
-For the overview of what specone is and why, see the
+For an overview of what specone is and why it exists, read the
 [README on GitHub](https://github.com/visieai/specone#readme).
 
 ## On this site
@@ -28,5 +28,5 @@ For the overview of what specone is and why, see the
 - [Comparison](comparison.md): specone next to similar tools
 - [Changelog](https://github.com/visieai/specone/blob/main/CHANGELOG.md)
 
-These pages are built from the `docs/` folder of the repository. To change
-a page, edit it there in a pull request.
+This site is built from the `docs/` folder of the repository. To change a
+page, edit the file there and open a pull request.

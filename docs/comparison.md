@@ -1,9 +1,9 @@
 # Comparison
 
-How specone compares with GitHub Spec Kit, OpenSpec and Kiro, as of
+This page compares specone with GitHub Spec Kit, OpenSpec and Kiro, as of
 2026-12-25. Facts about the other tools come only from their own docs (see
-[Sources](#sources)); where their docs do not say, the table says so. The
-short version is in the README section
+[Sources](#sources)). Where their docs say nothing, the table says so. For a
+short version, read the README section
 [How specone fits with other spec tools](https://github.com/visieai/specone#how-specone-fits-with-other-spec-tools).
 
 | | specone | Spec Kit | OpenSpec | Kiro |

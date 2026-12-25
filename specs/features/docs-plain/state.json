@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-PLAIN",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -27,7 +27,56 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DOCS-PLAIN",
+      "command_sha256": "6f3daaac57b361bba87c632dda52713894744554e20b5b2ef63c2629a2bb174a",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "75ed3d3e904f3460cd0ec8bf48df91bbfc895548",
+      "dirty": true,
+      "duration_s": 0.991,
+      "started_at": "2026-12-25T08:35:22Z",
+      "output_tail": "as 3674 words\n\n======================================================================\nFAIL: test_DOCS_PLAIN_AC02_checked_files_have_no_banned_phrase (tests.test_docs_plain.WordCheckTest.test_DOCS_PLAIN_AC02_checked_files_have_no_banned_phrase)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_plain.py\", line 405, in test_DOCS_PLAIN_AC02_checked_files_have_no_banned_phrase\n    self.assertEqual(problems, [], \"\\n\" + \"\\n\".join(problems))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['docs/guide.md:85: behaviour -> behavior'[189 chars]ize'] != []\n\nFirst list contains 5 additional elements.\nFirst extra element 0:\n'docs/guide.md:85: behaviour -> behavior'\n\n+ []\n- ['docs/guide.md:85: behaviour -> behavior',\n-  'docs/guide.md:320: labelled -> labeled',\n-  'docs/cli-json.md:75: behaviour -> behavior',\n-  'docs/cli-json.md:407: recognised -> recognized',\n-  'docs/troubleshooting.md:166: customise -> customize'] : \ndocs/guide.md:85: behaviour -> behavior\ndocs/guide.md:320: labelled -> labeled\ndocs/cli-json.md:75: behaviour -> behavior\ndocs/cli-json.md:407: recognised -> recognized\ndocs/troubleshooting.md:166: customise -> customize\n\n======================================================================\nFAIL: test_DOCS_PLAIN_AC01_names_the_checks_and_failure_line (tests.test_docs_plain.WritingGuideTest.test_DOCS_PLAIN_AC01_names_the_checks_and_failure_line)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_plain.py\", line 389, in test_DOCS_PLAIN_AC01_names_the_checks_and_failure_line\n    _, body = self.section()\n              ~~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_docs_plain.py\", line 350, in section\n    self.assertIsNotNone(match, \"CONTRIBUTING.md has no `## Writing docs` section\")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: unexpectedly None : CONTRIBUTING.md has no `## Writing docs` section\n\n======================================================================\nFAIL: test_DOCS_PLAIN_AC01_next_to_code_style_with_both_links (tests.test_docs_plain.WritingGuideTest.test_DOCS_PLAIN_AC01_next_to_code_style_with_both_links)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_plain.py\", line 356, in test_DOCS_PLAIN_AC01_next_to_code_style_with_both_links\n    order, body = self.section()\n                  ~~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_docs_plain.py\", line 350, in section\n    self.assertIsNotNone(match, \"CONTRIBUTING.md has no `## Writing docs` section\")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: unexpectedly None : CONTRIBUTING.md has no `## Writing docs` section\n\n======================================================================\nFAIL: test_DOCS_PLAIN_AC01_rules_in_25_lines (tests.test_docs_plain.WritingGuideTest.test_DOCS_PLAIN_AC01_rules_in_25_lines)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_plain.py\", line 366, in test_DOCS_PLAIN_AC01_rules_in_25_lines\n    _, body = self.section()\n              ~~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_docs_plain.py\", line 350, in section\n    self.assertIsNotNone(match, \"CONTRIBUTING.md has no `## Writing docs` section\")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: unexpectedly None : CONTRIBUTING.md has no `## Writing docs` section\n\n----------------------------------------------------------------------\nRan 18 tests in 0.458s\n\nFAILED (failures=6)\nFAILED: 1 of 1 modules failed (1 modules, 18 tests, 4 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DOCS-PLAIN",
+      "command_sha256": "6f3daaac57b361bba87c632dda52713894744554e20b5b2ef63c2629a2bb174a",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c3baa936897b5c0e4949f7304e6f562c4fc5ecf4",
+      "dirty": false,
+      "duration_s": 1.008,
+      "started_at": "2026-12-25T13:29:12Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-PLAIN\"\nOK: 1 modules, 21 tests, 3 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DOCS-PLAIN",
+      "command_sha256": "6f3daaac57b361bba87c632dda52713894744554e20b5b2ef63c2629a2bb174a",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "78158201e6f6b5222131142594e21acbb85e80fa",
+      "dirty": false,
+      "duration_s": 1.205,
+      "started_at": "2026-12-25T13:50:41Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-PLAIN\"\nOK: 1 modules, 21 tests, 3 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -53,6 +102,24 @@
       "at": "2026-12-24T19:51:46Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-25T08:32:40Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-25T08:32:47Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }

@@ -91,22 +91,22 @@ an AC-level finding, its AC text) is unchanged.
 Dependabot pull requests get no secrets, and you may not have added the
 key yet. Then the Action makes no LLM call. It still runs the checks that
 need no LLM (`ac-tested`, and `spec-drift` for an approved AC changed
-without re-approval), the summary says "LLM checks skipped: no API key",
+without re-approval). The summary says "LLM checks skipped: no API key",
 and the job fails only if those findings reach `fail-on`. The model
 variable is not needed either.
 
 ## What the model sees
 
 A request to your LLM provider holds one AC's text, its spec's changed
-hunks, the linked test files and the stack summary; files whose name is on
-specone's secret denylist (such as `.env` or `*.pem`) are left out, and
-secret values such as keys, tokens and passwords become `***`.
+hunks, the linked test files and the stack summary. Files whose name is on
+specone's secret denylist (such as `.env` or `*.pem`) are left out. Secret
+values such as keys, tokens and passwords become `***`.
 
 ## Cost
 
 You pay your LLM provider per run. `budget-usd` (default `1.00`) caps the
-spend of one run for a model with a known price; for any other model the
-cost shows "unknown" and only `max-input-tokens` limits spend. The Action
+spend of one run for a model with a known price. For any other model the
+cost shows "unknown", and only `max-input-tokens` limits spend. The Action
 reuses an earlier review when nothing it reads changed.
 
 Known prices (official pages, checked 2026-12-02): `claude-fable-5-2`,
@@ -172,8 +172,8 @@ What to know:
 
 - **Gate limit:** on a fork pull request only the checks that need no LLM
   (`ac-tested`, and `spec-drift` for an approved AC changed without
-  re-approval) can fail the check; LLM findings are posted by the publish
-  job and never fail a fork pull request. The analyze job reads review
+  re-approval) can fail the check. The publish job posts LLM findings, and
+  they never fail a fork pull request. The analyze job reads review
   threads (`pull-requests: read`), so a finding waived in a thread does not
   fail it.
 - **Re-approval from a fork:** a fork controls its own
