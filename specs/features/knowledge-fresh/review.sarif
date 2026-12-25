@@ -437,13 +437,13 @@
       "properties": {
         "spec_id": "KNOWLEDGE-FRESH",
         "last_review": {
-          "commit": "50fdd5459b10dc5d4d36a61125163cc49d5644ad",
+          "commit": "9910896188039f95a2304a04c38efaa32883a783",
           "spec_sha256": "18f9c4b2f4e5f92c4f366e2ca975106b70d1174f6dbe294ff177e6b3f22350ef",
           "ac_sha256": "81e9b017de6b56a5fef49e5273cb689bfb04218f8519164ae6ba46625ca72c23",
-          "at": "2026-12-25T13:49:37Z",
+          "at": "2026-12-25T14:11:00Z",
           "lenses": {
-            "spec-compliance": "50fdd5459b10dc5d4d36a61125163cc49d5644ad",
-            "security": "50fdd5459b10dc5d4d36a61125163cc49d5644ad"
+            "spec-compliance": "9910896188039f95a2304a04c38efaa32883a783",
+            "security": "9910896188039f95a2304a04c38efaa32883a783"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
