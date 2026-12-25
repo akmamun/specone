@@ -59,6 +59,9 @@ the file system and follows symlinks); reading `git diff` (non-goal).
 | `docs/schemas/map-1.schema.json` | New JSON schema `specone.map/1` | CLI-MAP-AC03 |
 | `docs/cli-json.md` | Schema table row and `specone.map/1` example | CLI-MAP-AC03 |
 | `plugin/cli/ARCHITECTURE.md` | Module map row for `map.py` | CLI-MAP-AC01, CLI-MAP-AC02, CLI-MAP-AC03, CLI-MAP-AC04 |
+| `plugin/cli/src/specone/map.py` | Fix: own-commit file filter and checked-out branch pick for `--fill` | CLI-MAP-AC05, CLI-MAP-AC06, CLI-MAP-AC07 |
+| `plugin/cli/tests/test_map.py` | Fix tests in real temp git repos | CLI-MAP-AC05, CLI-MAP-AC06, CLI-MAP-AC07 |
+| `plugin/skills/done/SKILL.md` | Say which files and branch `--fill` uses | CLI-MAP-AC06, CLI-MAP-AC07 |
 
 ## Stack check
 
@@ -88,6 +91,12 @@ None.
 - [x] 2.3 Write failing tests: `../x.py` and an absolute path outside the root → exit 1 with `specone.error/1` naming the path; a snapshot of the project tree (paths, sizes, mtimes) is unchanged after runs, and the given files are never opened (patch `open`/`Path.read_bytes` to fail on them) (covers: CLI-MAP-AC04)
 - [x] 2.4 Implement `_relative_paths`, `register` and `run` (covers: CLI-MAP-AC03, CLI-MAP-AC04)
 - [x] 2.5 Run `make check` (covers: CLI-MAP-AC01, CLI-MAP-AC02, CLI-MAP-AC03, CLI-MAP-AC04)
+
+
+### Phase 3: Fill only the spec's own changes (fix)
+
+- [ ] 3.1 Write failing tests in real temp git repos: a branch that merged another branch and has commits for another spec adds only the files of commits scoped `(<id>)`; with no scoped commit, only first-parent non-merge commits count; uncommitted tracked changes count on the checked-out branch; a build branch with a scoped commit fills before an existing spec branch; no spec branch fills from the checked-out branch; on `main` or a detached HEAD with no spec branch it exits 1 "no branch" (covers: CLI-MAP-AC05, CLI-MAP-AC06, CLI-MAP-AC07)
+- [ ] 3.2 In `map.py`: `_own_commit_files(root, start, tip, spec_id)` lists the files of non-merge scoped commits in `start..tip` (regex as `findings.task_range`), else of `--first-parent --no-merges` commits; `_branch_files` keeps the net diff intersected with those plus uncommitted tracked changes; `_usable_branch` returns the checked-out non-spec branch (not `main`/`master`) when it has a scoped commit or no spec branch exists; update `done` skill text; reuse: plugin/cli/src/specone/findings.py:2371 (scope regex), plugin/cli/src/specone/branch.py:65 (`branch_start`) (covers: CLI-MAP-AC05, CLI-MAP-AC06, CLI-MAP-AC07)
 
 ## Risks
 
@@ -143,3 +152,5 @@ Edge and failure cases covered beyond the ACs' main path:
 - An absolute path inside the root is accepted.
 - An absolute path through a symlinked prefix of the root is refused (exit 1).
 - An argument naming the root itself (`.`, `src/..`, empty) is refused (exit 1).
+- A file both a scoped commit and a merge changed is added (the spec did change it).
+- A branch whose commits are all unscoped falls back to first-parent history, so files that arrived through merges stay out (CLI-MAP-AC06).
