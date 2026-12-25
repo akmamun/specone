@@ -266,35 +266,50 @@ def passed(row: dict[str, Any]) -> bool:
 
 
 def build_table(
-    commit: str, rows: list[dict[str, Any]], previous: dict[str, dict[str, str]]
+    commit: str,
+    rows: list[dict[str, Any]],
+    rerun: list[dict[str, Any]],
+    previous: dict[str, dict[str, str]],
 ) -> tuple[list[str], bool]:
-    """The new `### Evals` lines and whether a scenario regressed."""
+    """The new `### Evals` lines and whether a scenario regressed.
+
+    `rerun` holds the second runs of the failed scenarios, in SCENARIOS order.
+    """
     lines = [
         EVALS_HEADING,
         "",
-        f"Built dist from {commit[:12]}, 1 run per scenario, model {MODEL}.",
+        f"Built dist from {commit[:12]}, 1 run per scenario, "
+        f"a failed scenario run once more, model {MODEL}.",
         "",
         "| " + " | ".join(COLUMNS) + " |",
         "|" + "---|" * len(COLUMNS),
     ]
     regressed = False
+    second = iter(rerun)
     for path, row in zip(SCENARIOS, rows, strict=True):
         name = label(path)
-        ok = passed(row)
         before = previous.get(name, {})
         prev_result = before.get("Result") or "-"
         prev_calls = before.get("Agent calls") or "-"
-        result = "pass" if ok else "FAIL"
+        calls: int = row["agent_calls"]
+        labels: set[str] = set(row["failed_checks"])
         if row["runs"] == 0:  # skipped by the runner: no pass, no regression (GO-FIXTURE-AC05)
             result = "skipped"
-        elif not ok and prev_result == "pass":
-            result = "FAIL (regression)"
-            regressed = True
-        checks = "-" if result in ("pass", "skipped") else failed_cell(row["failed_checks"])
-        lines.append(
-            f"| {name} | {result} | {row['agent_calls']} | {prev_result} | {prev_calls} "
-            f"| {checks} |"
-        )
+        elif passed(row):
+            result = "pass"
+        else:
+            again = next(second)
+            calls += again["agent_calls"]
+            if passed(again):
+                result = "flaky"  # never a regression (EVAL-FLAKY-AC02)
+            else:
+                labels |= set(again["failed_checks"])
+                result = "FAIL"
+                if prev_result in ("pass", "flaky"):
+                    result = "FAIL (regression)"
+                    regressed = True
+        checks = "-" if result in ("pass", "skipped") else failed_cell(labels)
+        lines.append(f"| {name} | {result} | {calls} | {prev_result} | {prev_calls} | {checks} |")
     return lines, regressed
 
 
@@ -401,7 +416,7 @@ def run_eval(root: Path, py: str) -> int:
     if index is None:
         raise EvalError(f"CHANGELOG.md lost its ## [{version}] section during the run")
     previous = previous_table(lines, all_sections, index)
-    new_block, regressed = build_table(commit, rows, previous)
+    new_block, regressed = build_table(commit, rows, rerun, previous)
     _version, start, end = all_sections[index]
     body = lines[start + 1 : end]
     old = evals_block(lines, start, end)

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "task/wall-time-not-printed-on-bad-report"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/wall-time-not-printed-on-bad-report",
+          "level": "warning",
+          "message": {
+            "text": "run_runner calls parse_report before run_eval prints the wall time, so a runner call that exits 0 or 1 with bad JSON or the wrong scenario count stops with exit 2 and prints no wall time; the old code printed the wall time first."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/release_eval.py"
+                },
+                "region": {
+                  "startLine": 348
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "wall-time-not-printed-on-bad-report",
+            "file": "scripts/release_eval.py",
+            "line": 348,
+            "ac": "EVAL-FLAKY-AC01",
+            "summary": "run_runner calls parse_report before run_eval prints the wall time, so a runner call that exits 0 or 1 with bad JSON or the wrong scenario count stops with exit 2 and prints no wall time; the old code printed the wall time first.",
+            "evidence": "scripts/release_eval.py:348 returns parse_report(out, len(paths)) before line 387 prints the wall time.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T00:37:18Z",
+            "seen_commit": "c0f6029c20e53570a2c2377b7870c8aa921cf846",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "7e8b5df7546cfc4bc9c44400e046a4517ed599d71f608bbf0a173df209b2332b"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "EVAL-FLAKY",
+        "last_review": {
+          "task_reviews": {
+            "2.1": "c0f6029c20e53570a2c2377b7870c8aa921cf846"
+          },
+          "task_rounds": {
+            "2.1": [
+              {
+                "commit": "c0f6029c20e53570a2c2377b7870c8aa921cf846",
+                "at": "2026-12-25T00:37:18Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
