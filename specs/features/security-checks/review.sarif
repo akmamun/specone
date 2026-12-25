@@ -1,0 +1,441 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "security/private-key-scan-quadratic"
+            },
+            {
+              "id": "security/workflow-expression-quadratic"
+            },
+            {
+              "id": "security/workflow-folder-symlink"
+            },
+            {
+              "id": "spec-compliance/check-cwe-map"
+            },
+            {
+              "id": "spec-compliance/defaults-run-read-as-script"
+            },
+            {
+              "id": "spec-compliance/design-says-checks-after-osv"
+            },
+            {
+              "id": "spec-compliance/duplicate-bounded-reader"
+            },
+            {
+              "id": "spec-compliance/duplicate-level-order"
+            },
+            {
+              "id": "spec-compliance/waive-skill-check-id"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/waive-skill-check-id",
+          "level": "warning",
+          "message": {
+            "text": "The /specone:waive skill text says only an advisory takes a bare reason; AC05 lets the owner type /specone:waive <check ID> <reason>."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/waive/SKILL.md"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "waive-skill-check-id",
+            "file": "plugin/skills/waive/SKILL.md",
+            "line": 17,
+            "ac": "SECURITY-CHECKS-AC05",
+            "summary": "The /specone:waive skill text says only an advisory takes a bare reason; AC05 lets the owner type /specone:waive <check ID> <reason>.",
+            "evidence": "plugin/skills/waive/SKILL.md:17 'An advisory takes only a reason and is kept for 30 days.' while owner.py waive_argv now accepts CHECK_ID_RE.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Say that an advisory or a check ID from specone audit takes only a reason; keep the tested argument-hint as is.",
+            "status": "open",
+            "first_seen": "2026-12-25T17:03:40Z",
+            "seen_commit": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "3fece180cd5a37ce1eb91a6529415e6784959edc42d4ea5c3220de53a82d38f1"
+            }
+          }
+        },
+        {
+          "ruleId": "security/private-key-scan-quadratic",
+          "level": "error",
+          "message": {
+            "text": "The private-key search is quadratic: every BEGIN header with no END marker after it scans to the end of the file, so one committed text file stalls every specone audit run."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit_checks.py"
+                },
+                "region": {
+                  "startLine": 184
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "security",
+            "severity": "major",
+            "slug": "private-key-scan-quadratic",
+            "file": "plugin/cli/src/specone/audit_checks.py",
+            "line": 184,
+            "ac": "SECURITY-CHECKS-AC05",
+            "summary": "The private-key search is quadratic: every BEGIN header with no END marker after it scans to the end of the file, so one committed text file stalls every specone audit run.",
+            "evidence": "find_values on 4,000 repeated '-----BEGIN RSA PRIVATE KEY-----' lines (128 KB) took 1.8 s, 2,000 lines 0.44 s; a 1 MB file would take minutes.",
+            "verified": false,
+            "cwe": "CWE-1333",
+            "fix": "Search the private-key kind only up to the end of the last complete END marker, so a header with no END after it is never scanned.",
+            "status": "open",
+            "first_seen": "2026-12-25T17:03:52Z",
+            "seen_commit": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c4a00267c4a030054d01d9a53de4ae6afca4371893f9608135a3d9307a86bc77"
+            }
+          }
+        },
+        {
+          "ruleId": "security/workflow-expression-quadratic",
+          "level": "warning",
+          "message": {
+            "text": "_EXPR_RE's lazy .*? retries from every '${{' on a long run: line with no closing '}}', so a crafted workflow file stalls the audit."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit_checks.py"
+                },
+                "region": {
+                  "startLine": 289
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "workflow-expression-quadratic",
+            "file": "plugin/cli/src/specone/audit_checks.py",
+            "line": 289,
+            "ac": "SECURITY-CHECKS-AC03",
+            "summary": "_EXPR_RE's lazy .*? retries from every '${{' on a long run: line with no closing '}}', so a crafted workflow file stalls the audit.",
+            "evidence": "_untrusted on 40,000 repeated '${{ ' took 97 s (20,000: 5.4 s).",
+            "verified": false,
+            "cwe": "CWE-1333",
+            "fix": "Find each '${{' and its '}}' with str.find and stop at the first opening with no closing.",
+            "status": "open",
+            "first_seen": "2026-12-25T17:03:52Z",
+            "seen_commit": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c4a00267c4a030054d01d9a53de4ae6afca4371893f9608135a3d9307a86bc77"
+            }
+          }
+        },
+        {
+          "ruleId": "security/workflow-folder-symlink",
+          "level": "warning",
+          "message": {
+            "text": "Outside git, a symlinked .github or .github/workflows folder is followed, so workflow files outside the project are read."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit_checks.py"
+                },
+                "region": {
+                  "startLine": 135
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "workflow-folder-symlink",
+            "file": "plugin/cli/src/specone/audit_checks.py",
+            "line": 135,
+            "ac": "SECURITY-CHECKS-AC03",
+            "summary": "Outside git, a symlinked .github or .github/workflows folder is followed, so workflow files outside the project are read.",
+            "evidence": "_folder_workflows calls os.scandir(root / '.github/workflows'), which follows a folder link; only the entries themselves are checked with follow_symlinks=False.",
+            "verified": false,
+            "cwe": "CWE-59",
+            "fix": "Return no workflows when .github or .github/workflows is a symlink.",
+            "status": "open",
+            "first_seen": "2026-12-25T17:03:52Z",
+            "seen_commit": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c4a00267c4a030054d01d9a53de4ae6afca4371893f9608135a3d9307a86bc77"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/duplicate-bounded-reader",
+          "level": "error",
+          "message": {
+            "text": "read_text re-implements the no-follow, non-blocking, regular-file-checked bounded read that secrets.read_bounded already does; the design says to reuse read_bounded."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit_checks.py"
+                },
+                "region": {
+                  "startLine": 238
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "duplicate-bounded-reader",
+            "file": "plugin/cli/src/specone/audit_checks.py",
+            "line": 238,
+            "ac": "SECURITY-CHECKS-AC02",
+            "summary": "read_text re-implements the no-follow, non-blocking, regular-file-checked bounded read that secrets.read_bounded already does; the design says to reuse read_bounded.",
+            "evidence": "audit_checks.py:246-270 (O_NOFOLLOW|O_NONBLOCK|O_BINARY open, fstat S_ISREG, bounded os.read loop) duplicates secrets.py:*** design.md Approach: 'read once with secrets.read_bounded'. Reuse one shared low-level reader in secrets.py.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T17:05:32Z",
+            "seen_commit": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c4a00267c4a030054d01d9a53de4ae6afca4371893f9608135a3d9307a86bc77"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/defaults-run-read-as-script",
+          "level": "warning",
+          "message": {
+            "text": "_run_lines treats a `defaults: run:` mapping (shell, working-directory) as a run script, so an expression there gives template-injection and pr-target-checkout findings though AC03 limits them to a run: value."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit_checks.py"
+                },
+                "region": {
+                  "startLine": 315
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "defaults-run-read-as-script",
+            "file": "plugin/cli/src/specone/audit_checks.py",
+            "line": 315,
+            "ac": "SECURITY-CHECKS-AC03",
+            "summary": "_run_lines treats a `defaults: run:` mapping (shell, working-directory) as a run script, so an expression there gives template-injection and pr-target-checkout findings though AC03 limits them to a run: value.",
+            "evidence": "A workflow with `defaults:\\n  run:\\n    working-directory: ${{ github.head_ref }}` under pull_request_target gives pr-target-checkout and template-injection at line 4 (probe run on workflow_findings).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T17:05:32Z",
+            "seen_commit": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c4a00267c4a030054d01d9a53de4ae6afca4371893f9608135a3d9307a86bc77"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/design-says-checks-after-osv",
+          "level": "warning",
+          "message": {
+            "text": "design.md says audit.run calls the checks after the OSV lookup succeeds and rejects scanning before the OSV call, but audit.py runs run_checks in a thread while OSV answers."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/security-checks/design.md"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "design-says-checks-after-osv",
+            "file": "specs/features/security-checks/design.md",
+            "line": 7,
+            "ac": null,
+            "summary": "design.md says audit.run calls the checks after the OSV lookup succeeds and rejects scanning before the OSV call, but audit.py runs run_checks in a thread while OSV answers.",
+            "evidence": "audit.py:2957-2967 ThreadPoolExecutor submits run_checks before lookup; design.md Approach and Rejected lines say otherwise; ARCHITECTURE.md already says 'runs it while OSV answers'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T17:05:32Z",
+            "seen_commit": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "51400d75468ba63b1410b0c69df752e9aa846a7e722dc8c38a943fdeb3fc3f34"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/check-cwe-map",
+          "level": "warning",
+          "message": {
+            "text": "CHECK_CWE maps each check rule to a CWE in the SARIF finding; AC05 names only rule ID and severity for SARIF results, no AC requires it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit.py"
+                },
+                "region": {
+                  "startLine": 2282
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "check-cwe-map",
+            "file": "plugin/cli/src/specone/audit.py",
+            "line": 2282,
+            "ac": "SECURITY-CHECKS-AC05",
+            "summary": "CHECK_CWE maps each check rule to a CWE in the SARIF finding; AC05 names only rule ID and severity for SARIF results, no AC requires it.",
+            "evidence": "audit.py:2282-2288 CHECK_CWE and check_finding 'cwe': CHECK_CWE.get(...); AC05: 'one result per finding, rule ID checks/<rule>, severity mapped as for advisories'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T17:05:32Z",
+            "seen_commit": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1e9c82b9090994e05a179ab4b42dae8aa21610cc44f925f77f330545003a10e4"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/duplicate-level-order",
+          "level": "note",
+          "message": {
+            "text": "LEVEL_ORDER repeats audit.LEVELS word for word; two copies of the severity order can drift apart."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit_checks.py"
+                },
+                "region": {
+                  "startLine": 40
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "duplicate-level-order",
+            "file": "plugin/cli/src/specone/audit_checks.py",
+            "line": 40,
+            "ac": "SECURITY-CHECKS-AC05",
+            "summary": "LEVEL_ORDER repeats audit.LEVELS word for word; two copies of the severity order can drift apart.",
+            "evidence": "audit_checks.py:40 LEVEL_ORDER = ('critical','high','medium','low','unknown'); audit.py:97 LEVELS = the same tuple; design says sorted by LEVELS index.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T17:05:32Z",
+            "seen_commit": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c4a00267c4a030054d01d9a53de4ae6afca4371893f9608135a3d9307a86bc77"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "SECURITY-CHECKS",
+        "last_review": {
+          "commit": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
+          "spec_sha256": "9a01af7469eb5a1acf40066c4e3d67c7c352bad76e7f267534cf239156aabf4b",
+          "ac_sha256": "64ececb908b93049ea55552c86a145a473a7a1c6a02ccb175214098bfabb9e16",
+          "at": "2026-12-25T17:05:32Z",
+          "lenses": {
+            "spec-compliance": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7",
+            "security": "c70c4c32e0e81b4e5be624e7ce65da5aa746a4e7"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}

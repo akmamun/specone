@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+import time
 import tomllib
 import unittest
 from collections.abc import Iterator, Mapping
@@ -244,6 +245,27 @@ class SecretValuesAC02(ChecksCase):
             self.assertNotIn(name, shown)
         self.assertEqual([p for p in opened if p.endswith(".env.production")], [])
 
+    def test_SECURITY_CHECKS_AC02_headers_without_an_end_stay_fast(self) -> None:
+        # Review F2: private key headers with no END marker after them are not
+        # each scanned to the end of the file.
+        header = "-----BEGIN " + "RSA PRIVATE KEY-----\n"
+        text = PRIVATE_KEY + "\n" + header * 20_000
+        start = time.monotonic()
+        found = checks_module().find_values(text)
+        self.assertLess(time.monotonic() - start, 5)
+        self.assertEqual(found, [("private-key", 0)])
+
+    def test_SECURITY_CHECKS_AC02_named_lockfiles_are_listed_files_too(self) -> None:
+        # AC02 covers every listed text file, `pylock.<name>.toml` included
+        # (AUDIT-SAFE-INSTALL-AC01 amended: its lockfile reader still never opens it).
+        token = FAKE["github-token"]
+        files = {"api/pylock.dev.toml": f'index = "https://u:{token}@pkgs.invalid"\n'}
+        with self.project(files) as root:
+            data = self.data(root)
+        self.assertEqual(
+            rules(data, "secret-value"), [("secret-value/github-token", "api/pylock.dev.toml", 1)]
+        )
+
     def test_SECURITY_CHECKS_AC02_no_output_holds_the_value_or_a_part(self) -> None:
         token = FAKE["github-token"]
         middle = token[len(token) // 3 : 2 * len(token) // 3]
@@ -386,6 +408,26 @@ class WorkflowRulesAC03(ChecksCase):
                 ("medium", "workflow/unpinned-uses:.github/workflows/ci.yaml:5"),
             )
 
+    def test_SECURITY_CHECKS_AC03_long_unclosed_expressions_stay_fast(self) -> None:
+        # Review F3: a run: line with many `${{` and no `}}` is read in one pass.
+        line = "      - run: echo " + "${{ " * 30_000 + "\n"
+        start = time.monotonic()
+        self.assertEqual(self.found("on: push\njobs:\n  a:\n    steps:\n" + line), [])
+        self.assertLess(time.monotonic() - start, 5)
+
+    def test_SECURITY_CHECKS_AC03_symlinked_workflow_folder_not_followed(self) -> None:
+        # Review F4: outside git, a linked `.github` or `.github/workflows` is not read.
+        if sys.platform == "win32":
+            self.skipTest("symlinks need extra rights on Windows")
+        outside = {".github/workflows/ci.yml": "on: push\n" + STEP.format(action="checkout")}
+        with self.project(outside, repo=False) as elsewhere:
+            for link in (".github", ".github/workflows"):
+                with self.subTest(link=link), self.project({"a.py": "x = 1\n"}, repo=False) as root:
+                    target = elsewhere / link
+                    (root / link).parent.mkdir(parents=True, exist_ok=True)
+                    (root / link).symlink_to(target, target_is_directory=True)
+                    self.assertEqual(rules(self.data(root), "workflow/"), [])
+
 
 class EcosystemsAC04(ChecksCase):
     """SECURITY-CHECKS-AC04: unchecked ecosystems are named."""
@@ -499,6 +541,11 @@ class ReportAC05(ChecksCase):
         )
         self.assertIn("high secret-file deploy/.env.production", lines)
         self.assertIn("high workflow/template-injection .github/workflows/ci.yml:6", lines)
+
+    def test_SECURITY_CHECKS_AC05_waive_skill_names_check_ids(self) -> None:
+        # Review F1: the owner's waive skill says a check ID takes a reason only.
+        text = squash((REPO / "plugin" / "skills" / "waive" / "SKILL.md").read_text("utf-8"))
+        self.assertIn("a check ID from `specone audit`", text)
 
     def test_SECURITY_CHECKS_AC05_owner_words_and_bad_check_ids(self) -> None:
         from specone.owner import waive_argv
