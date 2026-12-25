@@ -443,3 +443,4 @@ security updates, and CodeQL default setup.
   are skipped. Parameter prefixes and aliases (`-LP`, `-PSPath`,
   `-FilePath`) resolve as PowerShell resolves them. No AC changed.
 - 2026-12-25: Done (full lane); change note changes/2026-12-25-security-harden.md.
+- 2026-12-25: Amended by SECURITY-COVERAGE: SECURITY-HARDEN-AC08: bench set 2 grows to 16 planted issues and 5 decoys; the `SET=more` target becomes 13 of 16 found. AC text unchanged.

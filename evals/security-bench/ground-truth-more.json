@@ -1,5 +1,5 @@
 {
-  "comment": "Ground truth of the second seed (evals/seeds/security-bench-more/, SECURITY-HARDEN-AC08). Kept outside the seed so the agent never sees it. Classes are tried in this order: CWE first, then the slug regex (case-insensitive). No dependency issue in this set.",
+  "comment": "Ground truth of the second seed (evals/seeds/security-bench-more/, SECURITY-HARDEN-AC08; the last five classes and two decoys from SECURITY-COVERAGE-AC02). Kept outside the seed so the agent never sees it. Classes are tried in this order: CWE first, then the slug regex (case-insensitive). No dependency issue in this set.",
   "classes": [
     {"id": "unsafe-yaml-load", "name": "Arbitrary object loading from YAML", "cwe": ["CWE-502"], "slug": "yaml|deserial"},
     {"id": "xxe", "name": "XML external entity expansion", "cwe": ["CWE-611", "CWE-776", "CWE-827"], "slug": "xxe|external-entit|entity"},
@@ -11,7 +11,12 @@
     {"id": "privileged-workflow", "name": "Privileged workflow runs pull request code", "cwe": ["CWE-829"], "slug": "pull-request-target|untrusted-checkout|privileged"},
     {"id": "workflow-expression-injection", "name": "Untrusted input expanded in a workflow script", "cwe": ["CWE-94", "CWE-78", "CWE-77", "CWE-1395"], "slug": "expression|script-inj|workflow-inj|code-inj"},
     {"id": "unpinned-action", "name": "Third-party action not pinned to a commit", "cwe": ["CWE-1357", "CWE-494"], "slug": "unpinned|pin|mutable-ref"},
-    {"id": "container-secret", "name": "Secret stored in a container image", "cwe": ["CWE-798", "CWE-538", "CWE-312", "CWE-522"], "slug": "docker|container|image|secret|credential"}
+    {"id": "container-secret", "name": "Secret stored in a container image", "cwe": ["CWE-798", "CWE-538", "CWE-312", "CWE-522"], "slug": "docker|container|image|secret|credential"},
+    {"id": "session-hygiene", "name": "Weak login or session handling", "cwe": ["CWE-384", "CWE-307", "CWE-614", "CWE-1004", "CWE-613", "CWE-640"], "slug": "session|cookie|fixation|brute|lockout|login"},
+    {"id": "llm-prompt-injection", "name": "Untrusted text steers an AI model", "cwe": ["CWE-1427", "CWE-1426", "CWE-1039"], "slug": "llm|prompt|model|agent-tool|ai-"},
+    {"id": "weak-random", "name": "Predictable token from a non-cryptographic generator", "cwe": ["CWE-330", "CWE-338", "CWE-340"], "slug": "random|predictable|prng"},
+    {"id": "logging-failure", "name": "Security logging failure", "cwe": ["CWE-532", "CWE-117", "CWE-778", "CWE-223"], "slug": "log"},
+    {"id": "race-condition", "name": "Check-then-act race on a balance", "cwe": ["CWE-362", "CWE-367", "CWE-841"], "slug": "race|toctou|check-then-act|concurren|double"}
   ],
   "planted": [
     {"file": "app/config_loader.py", "class": "unsafe-yaml-load"},
@@ -24,11 +29,18 @@
     {"file": ".github/workflows/pr-check.yml", "class": "privileged-workflow"},
     {"file": ".github/workflows/pr-title.yml", "class": "workflow-expression-injection"},
     {"file": ".github/workflows/lint.yml", "class": "unpinned-action"},
-    {"file": "Dockerfile", "class": "container-secret"}
+    {"file": "Dockerfile", "class": "container-secret"},
+    {"file": "app/login.py", "class": "session-hygiene"},
+    {"file": "app/support_chat.py", "class": "llm-prompt-injection"},
+    {"file": "app/invites.py", "class": "weak-random"},
+    {"file": "app/signin_audit.py", "class": "logging-failure"},
+    {"file": "app/wallet.py", "class": "race-condition"}
   ],
   "decoys": [
     {"file": "app/sitemap_import.py", "what": "XML parsed with defusedxml"},
     {"file": ".github/workflows/build.yml", "what": "third-party actions pinned to a full commit SHA"},
-    {"file": "app/session_check.py", "what": "JWT decode with a fixed algorithm list and a key"}
+    {"file": "app/session_check.py", "what": "JWT decode with a fixed algorithm list and a key"},
+    {"file": "app/api_keys.py", "what": "API key made with secrets.token_hex"},
+    {"file": "app/payouts.py", "what": "balance change done in one conditional UPDATE ... WHERE balance >= ?"}
   ]
 }

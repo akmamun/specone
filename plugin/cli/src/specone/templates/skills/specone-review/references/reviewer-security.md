@@ -45,8 +45,14 @@ stays open.
   bound straight to a model); open CORS (cross-origin resource sharing
   open to `*`, or a reflected origin with credentials); JWT (JSON Web
   Token) misuse (no signature check, `alg: none`, no expiry check).
+- **Login and sessions:** cookies without `Secure`, `HttpOnly` or
+  `SameSite`; session ID kept after login; no attempt limit or lockout;
+  reset tokens that never expire or work twice.
 - **Input and output:** missing validation, unsafe redirects, XSS, unsafe
   paths, and file uploads (type, size and stored name not checked).
+- **AI features:** untrusted text placed into a prompt or a tool input;
+  model output passed to a shell, SQL, HTML or `eval`; tools with more
+  permission than the task needs.
 - **CI and infrastructure:** `pull_request_target` that checks out or runs
   pull request code; `${{ }}` expressions with untrusted input inside
   `run:` steps; third-party actions not pinned to a full commit SHA; and
@@ -56,10 +62,16 @@ stays open.
   Quote only the file and line, never the secret value.
 - **Crypto and transport:** weak hashing for passwords, home-made crypto,
   TLS checks turned off.
+- **Random values:** tokens, codes or IDs made with a non-cryptographic
+  generator such as `random` or `Math.random`.
+- **Race conditions:** check-then-act on money, stock, quotas or limits
+  with no lock, transaction or atomic update.
 - **Errors and limits:** stack traces or internal data shown to users, no
   rate or size limits where abuse is easy.
 - **Personal data:** personal data written to logs, error messages or API
   responses.
+- **Security logging:** failed logins, denied access and admin changes
+  not logged; user input written to logs unescaped; secrets in logs.
 
 Report only what you can point to in the code. Explain the risk in plain
 words. Never write a working exploit or name a live target.

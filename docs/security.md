@@ -155,6 +155,69 @@ Opus 5.5 at list price. `make security-bench DRY=1` prints the plan and the
 cost without starting anything. `make security-bench-audit` scores only the
 dependency part with `specone audit`: no model, only the network for OSV.
 
+## What specone checks and what it does not
+
+Use this list to see what specone covers and which other tools to add.
+
+### Deterministic checks
+
+These run without a model, so they give the same result every time:
+
+- `specone audit` checks your PyPI, npm and Go dependencies against OSV
+  (see [What the audit checks](#what-the-audit-checks)).
+- In Claude Code, the plugin's hook blocks agents from reading or editing
+  secret files (see [Secret files](#secret-files)).
+
+The CLI checks that SECURITY-CHECKS adds are listed in this subsection.
+
+### Reviewer-only checks
+
+The AI security reviewer checks these classes, and no deterministic check
+covers them yet:
+
+- injection (SQL, shell, template, path, LDAP and `eval`) and unsafe
+  deserialization;
+- SSRF, XXE and CSRF;
+- access checks, mass assignment, open CORS and JWT misuse;
+- input validation, redirects, XSS and file uploads;
+- risky CI workflow steps, and secrets written in Dockerfiles, Compose
+  files and IaC;
+- secrets in code, weak password hashing, home-made crypto and TLS checks;
+- error details shown to users, missing rate limits and personal data in
+  logs;
+- login and session handling: cookie flags, session ID kept after login,
+  no attempt limit and reset tokens;
+- AI features: untrusted text in a prompt, model output passed to a shell
+  or `eval`, and tools with too much permission;
+- random values for tokens, codes or IDs;
+- security logging: missing logs, unescaped input and secrets in logs;
+- race conditions on money, stock, quotas or limits.
+
+An AI review can miss problems, so treat these checks as a second pair of
+eyes and not as proof.
+
+### Bench-proven classes
+
+Bench set 1 measured 11 classes and one dependency case on 2026-12-24 (see
+[What the security check finds](#what-the-security-check-finds)). They
+are SQL injection, command injection, code injection with `eval`, path
+traversal, XSS, a broken access check, a hardcoded credential, SSRF, weak
+password hashing, a weak random token, unsafe deserialization and one
+known-vulnerable dependency. Bench set 2 (16 classes) is not measured yet;
+the owner runs it with `make security-bench SET=more`.
+
+### Not covered
+
+specone does not check these. Use another tool for them:
+
+- secrets in git history: use GitHub secret scanning or gitleaks;
+- misconfiguration in IaC and container files;
+- dynamic testing of a running app (DAST);
+- SBOM and license checks;
+- dependencies in Maven, Cargo, RubyGems, Composer and NuGet manifests;
+- a security lens in the review Action: it checks a pull request only
+  against the specs' ACs.
+
 ## Severity levels
 
 specone uses two severity scales and one fixed mapping between them:
