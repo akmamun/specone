@@ -75,6 +75,39 @@
       "output_tail": "python3 scripts/test_spec.py \"REMOVE-UNUSED\"\nOK: 4 modules, 136 tests, 5 workers (load 29.6 on 10 CPUs)\n",
       "move_index": 12,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "784d596b3d4db45812559d88729860af83e06037",
+      "dirty": false,
+      "duration_s": 229.243,
+      "started_at": "2026-12-25T06:59:31Z",
+      "output_tail": "--------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_input.py\", line 92, in test_E2E_FIXES_AC07_new_app_without_apps_is_refused\n    self.assertEqual(code, 1, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : {'schema': 'specone.new/1', 'ok': True, 'id': 'LOGIN', 'file': 'specs/features/login/spec.md', 'state_file': 'specs/features/login/state.json', 'state': 'draft', 'lane': 'full'}\n\n======================================================================\nFAIL: test_E2E_FIXES_AC07_new_unknown_app_lists_known_apps (tests.test_e2e_fixes_input.NewAppAC07Test.test_E2E_FIXES_AC07_new_unknown_app_lists_known_apps)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_input.py\", line 79, in test_E2E_FIXES_AC07_new_unknown_app_lists_known_apps\n    self.assertEqual(code, 1, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : {'schema': 'specone.new/1', 'ok': True, 'id': 'LOGIN', 'file': 'specs/features/login/spec.md', 'state_file': 'specs/features/login/state.json', 'state': 'draft', 'lane': 'full'}\n\n======================================================================\nFAIL: test_E2E_FIXES_AC07_red_green_outside_implementing_refused (tests.test_e2e_fixes_input.TestrunStateAC07Test.test_E2E_FIXES_AC07_red_green_outside_implementing_refused) (phase='red', state='approved')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_input.py\", line 40, in test_E2E_FIXES_AC07_red_green_outside_implementing_refused\n    self.assertFalse(marker.exists(), \"the test command ran\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not false : the test command ran\n\n======================================================================\nFAIL: test_E2E_FIXES_AC07_red_green_outside_implementing_refused (tests.test_e2e_fixes_input.TestrunStateAC07Test.test_E2E_FIXES_AC07_red_green_outside_implementing_refused) (phase='green', state='reviewing')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_input.py\", line 39, in test_E2E_FIXES_AC07_red_green_outside_implementing_refused\n    self.assertEqual(code, 1, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : {'schema': 'specone.testrun/1', 'ok': True, 'id': 'DEMO', 'run': {'phase': 'green', 'command': '/opt/homebrew/opt/python@3.15/bin/python3.15 -c \"open(r\\'/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpjvqntrv_/ran.txt\\', \\'w\\').close()\"', 'command_sha256': '00bba4e29f207618779dd0220bbec11aacfc6199587b7e6da341e85818f43587', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': None, 'dirty': None, 'duration_s': 0.024, 'started_at': '2026-12-25T07:03:09Z', 'output_tail': '', 'move_index': 6, 'collection_error': False}}\n\n======================================================================\nFAIL: test_E2E_FIXES_AC07_red_green_outside_implementing_refused (tests.test_e2e_fixes_input.TestrunStateAC07Test.test_E2E_FIXES_AC07_red_green_outside_implementing_refused) (phase='red', state='planned')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_input.py\", line 40, in test_E2E_FIXES_AC07_red_green_outside_implementing_refused\n    self.assertFalse(marker.exists(), \"the test command ran\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not false : the test command ran\n\n----------------------------------------------------------------------\nRan 5 tests in 0.695s\n\nFAILED (failures=5)\nFAILED: 13 of 246 modules failed (246 modules, 5738 tests, 6 workers (load 4.7 on 10 CPUs))\nmake: *** [test] Error 1\n",
+      "move_index": 14,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=REMOVE-UNUSED",
+      "command_sha256": "c0d495d22c277d4dc76c43d14620a0e141df7106ea0702af3a19aebc56e5f258",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "784d596b3d4db45812559d88729860af83e06037",
+      "dirty": true,
+      "duration_s": 25.939,
+      "started_at": "2026-12-25T07:05:23Z",
+      "output_tail": "python3 scripts/test_spec.py \"REMOVE-UNUSED\"\nOK: 4 modules, 136 tests, 5 workers (load 13.8 on 10 CPUs)\n",
+      "move_index": 14,
+      "collection_error": false
     }
   ],
   "history": [
