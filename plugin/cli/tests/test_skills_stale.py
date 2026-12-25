@@ -121,7 +121,9 @@ class OldCopiesAC01Test(StaleCase):
             self.skipTest("no symlinks")
         self.init_ok(self.root, "--tools", "codex,cline")
         self.place(ALPHA, ALPHA_V1)
-        self.assertEqual(self.next_json()["skills_outdated"]["count"], 1)
+        payload = self.next_json()["skills_outdated"]
+        self.assertEqual(payload["count"], 1)
+        self.assertEqual(payload["folders"], sorted([AGENTS_DIR, ".cline/skills"]))
 
     def test_SKILLS_STALE_AC01_launcher_and_spec_id(self) -> None:
         self.assertTrue((self.root / ".specone" / "bin" / "specone").is_file())

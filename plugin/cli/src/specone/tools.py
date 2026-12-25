@@ -1030,7 +1030,8 @@ def outdated_copies(root: Path, names: Sequence[str], skills_dir: Path) -> tuple
     for item in items:
         if os.path.lexists(base / item.path):
             present.add((base / item.path).parent.resolve())
-    old: dict[Path, str] = {}
+    old: set[Path] = set()
+    folders: set[str] = set()
     for item in items:
         target = base / item.path
         real_parent = target.parent.resolve()
@@ -1040,8 +1041,9 @@ def outdated_copies(root: Path, names: Sequence[str], skills_dir: Path) -> tuple
             continue  # current, edited, or a link file init would rewrite (AC02)
         elif real_parent not in present:
             continue
-        old.setdefault(real_parent / target.name, Path(item.path).parent.as_posix())
-    return len(old), sorted(set(old.values()))
+        old.add(real_parent / target.name)
+        folders.add(Path(item.path).parent.as_posix())  # every tool folder, also a shared one
+    return len(old), sorted(folders)
 
 
 def _inside_parent(root: Path, item: ToolItem) -> Path:
