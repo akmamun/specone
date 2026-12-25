@@ -53,10 +53,13 @@ typecheck:        ## Strict type check
 # PARALLEL-CHECK: one shell command. Each run keeps its coverage data in its own
 # `mktemp -d` folder, which the trap deletes on every exit (INT and TERM included),
 # so two runs in one folder do not touch each other. The `&&` chain stops at the
-# first failing step, whose status is the target's. GUARD-COVERAGE: the CLI run also
-# measures child `specone` processes (patch = ["subprocess"]); they find the config
-# and data file through absolute paths, `combine` merges (and deletes) their
-# .coverage.* files, and guard.py has its own floor.
+# first failing step, whose status is the target's. CHECK-SPEED-BACK: one par_tests
+# call runs both suites in one queue; `--coverage-dir` gives each worker its
+# project's data file ($$dir/<folder name>/.coverage) and absolute pyproject.toml,
+# so a test failure in either suite skips every report. GUARD-COVERAGE: the CLI run
+# also measures child `specone` processes (patch = ["subprocess"]); they find the
+# config and data file through those absolute paths, `combine` merges (and deletes)
+# their .coverage.* files, and guard.py has its own floor.
 CLI_COV = COVERAGE_RCFILE=$(abspath $(CLI))/pyproject.toml COVERAGE_FILE="$$dir/cli/.coverage"
 REVIEW_COV = COVERAGE_FILE="$$dir/review/.coverage"
 
@@ -66,13 +69,15 @@ coverage:         ## Tests with branch coverage; a 90% floor in each pyproject.t
 	mkdir "$$dir/cli" "$$dir/review" && \
 	cd $(abspath $(CLI)) && \
 	$(CLI_COV) $(BIN)coverage erase && \
-	$(CLI_COV) $(BIN)python $(CURDIR)/scripts/par_tests.py --coverage . && \
+	cd $(abspath $(REVIEW)) && \
+	$(REVIEW_COV) $(BIN)coverage erase && \
+	cd $(CURDIR) && \
+	$(BIN)python $(CURDIR)/scripts/par_tests.py --coverage --coverage-dir "$$dir" $(abspath $(CLI)) $(abspath $(REVIEW)) && \
+	cd $(abspath $(CLI)) && \
 	$(CLI_COV) $(BIN)coverage combine -q && \
 	$(CLI_COV) $(BIN)coverage report && \
 	$(CLI_COV) $(BIN)coverage report --include=*/guard.py --fail-under=90 && \
 	cd $(abspath $(REVIEW)) && \
-	$(REVIEW_COV) $(BIN)coverage erase && \
-	$(REVIEW_COV) $(BIN)python $(CURDIR)/scripts/par_tests.py --coverage . && \
 	$(REVIEW_COV) $(BIN)coverage combine -q && \
 	$(REVIEW_COV) $(BIN)coverage report
 

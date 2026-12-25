@@ -30,6 +30,10 @@ jobs:
     # of both with a 90% branch coverage floor each.
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # The tests mostly wait on child processes, so 8 workers on the 4-core
+    # runner, as the Windows jobs run (CI-WINDOWS-FAST-AC02; CHECK-SPEED-BACK).
+    env:
+      SPECONE_TEST_JOBS: "8"
     strategy:
       fail-fast: false
       matrix:

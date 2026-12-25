@@ -21,7 +21,7 @@ make help         # list every make target with one line each
 
 | Command | What it does |
 |---|---|
-| `make check` | Lint, `mypy --strict`, tests of the CLI and of `review/`, each with a 90% branch coverage floor (D0025), plus `make validate-specs`; the steps run at the same time. CI runs this. |
+| `make check` | Lint, `mypy --strict`, tests of the CLI and of `review/`, each with a 90% branch coverage floor (D0025), plus `make validate-specs`; the steps run at the same time. `make coverage` runs both test suites in one queue. CI runs this; its `check` job uses 8 workers. |
 | `make test` | Tests only, CLI and review tests in parallel; needs nothing but Python 3.11+. Workers: `SPECONE_TEST_JOBS=N`, else one per CPU minus the 1-minute load, at least half the CPUs (one per CPU in CI); also for `make check` and `make test-spec` |
 | `make test-spec SPEC=<ID>` | Only the tests that name one spec's ACs (the fast loop while building) |
 | `make format` | Apply formatting |
