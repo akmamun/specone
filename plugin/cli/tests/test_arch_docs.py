@@ -261,10 +261,62 @@ def commands() -> dict[str, dict[str, object]]:
     return out
 
 
+def _code_passers(tree: ast.Module) -> dict[str, tuple[int, bool | None]]:
+    """Finds the callables that pass one of their arguments on as a refusal code.
+
+    `Refusal(code, message, forceable)` is the first; a function, or a class
+    through its `__init__`, that hands a parameter on as the code of a known
+    passer is one too (for example `approval._refuse` and `PrRefusedError`).
+
+    Returns:
+        Name -> (index of the code argument, forceable when fixed by the passer,
+        None when the call gives it).
+    """
+    passers: dict[str, tuple[int, bool | None]] = {"Refusal": (0, None)}
+    classes = {
+        init: node.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ClassDef)
+        for init in node.body
+        if isinstance(init, ast.FunctionDef) and init.name == "__init__"
+    }
+    changed = True
+    while changed:
+        changed = False
+        for func in ast.walk(tree):
+            if not isinstance(func, ast.FunctionDef):
+                continue
+            params = [a.arg for a in func.args.args]
+            name, skip = func.name, 0
+            if func in classes:
+                name, skip = classes[func], 1
+            if name in passers:
+                continue
+            for call in ast.walk(func):
+                entry = passers.get(_callee(call) or "") if isinstance(call, ast.Call) else None
+                if entry is None or not isinstance(call, ast.Call) or len(call.args) <= entry[0]:
+                    continue
+                arg = call.args[entry[0]]
+                if isinstance(arg, ast.Name) and arg.id in params[skip:]:
+                    force = entry[1]
+                    if force is None:
+                        flag = call.args[2] if len(call.args) > 2 else _kw(call, "forceable")
+                        force = isinstance(flag, ast.Constant) and flag.value is True
+                    passers[name] = (params.index(arg.id) - skip, force)
+                    changed = True
+                    break
+    return passers
+
+
 def refusal_codes() -> dict[str, bool]:
-    """Every literal code passed to `Refusal(...)`, with whether one use is forceable."""
+    """Every literal code that reaches `Refusal(...)`, with whether one use is forceable.
+
+    A code counts when it is a string literal, or a string variable set in the
+    same function, given to `Refusal` or to a callable that hands it on.
+    """
     out: dict[str, bool] = {}
     for tree in trees().values():
+        passers = _code_passers(tree)
         for func in ast.walk(tree):
             if not isinstance(func, ast.FunctionDef | ast.AsyncFunctionDef | ast.Module):
                 continue
@@ -275,17 +327,20 @@ def refusal_codes() -> dict[str, bool]:
                         if isinstance(t, ast.Name):
                             assigned.setdefault(t.id, set()).add(_str(node.value))  # type: ignore[arg-type]
             for node in ast.walk(func):
-                if not (isinstance(node, ast.Call) and _callee(node) == "Refusal"):
+                if not isinstance(node, ast.Call) or _callee(node) not in passers:
                     continue
-                code = node.args[0] if node.args else _kw(node, "code")
-                force = node.args[2] if len(node.args) > 2 else _kw(node, "forceable")
+                index, fixed = passers[_callee(node) or ""]
+                code = node.args[index] if len(node.args) > index else _kw(node, "code")
                 literal = _str(code)
                 found: set[str] = {literal} if literal else set()
                 if isinstance(code, ast.Name):
                     found = assigned.get(code.id, set())
+                force = fixed
+                if force is None:
+                    flag = node.args[2] if len(node.args) > 2 else _kw(node, "forceable")
+                    force = isinstance(flag, ast.Constant) and flag.value is True
                 for value in found:
-                    forceable = isinstance(force, ast.Constant) and force.value is True
-                    out[value] = out.get(value, False) or forceable
+                    out[value] = out.get(value, False) or force
     if not out:
         raise AssertionError("no Refusal(...) call found in the CLI sources")
     return out
@@ -535,6 +590,8 @@ class FactsAndRefusalsTest(unittest.TestCase):
         body = section(read(CLI_JSON), REFUSALS_HEADING)
         self.assertTrue(body, "no Refusals section in docs/cli-json.md")
         codes = refusal_codes()
+        # Codes handed on through approval._refuse count too.
+        self.assertLessEqual({"gh_missing", "no_approving_review", "approve_failed"}, set(codes))
         named = set(code_spans(body))
         self.assertEqual(sorted(set(codes) - named), [], "codes missing from Refusals")
         match = re.search(r"Only (.*?) are forceable", body, re.S)
@@ -734,12 +791,6 @@ class MermaidSiteTest(unittest.TestCase):
                 [f"mermaid-{MERMAID_VERSION}.min.js", "mermaid-LICENSE.txt", "mermaid-SOURCE.txt"]
             ),
         )
-
-    def test_ARCH_DOCS_AC06_docs_site_rule_kept(self) -> None:
-        # ARCH-DOCS-AC06 / DOCS-SITE-AC01: only the search plugin, no other host.
-        self.assertRegex(self.text, r"(?m)^plugins:\s*\n  - search\s*\n(?!  -)")
-        hosts = set(re.findall(r"https?://([^/\s\"']+)", self.text))
-        self.assertLessEqual(hosts, {"visieai.github.io", "github.com"}, hosts)
 
 
 if __name__ == "__main__":

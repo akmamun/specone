@@ -105,7 +105,7 @@ flowchart TD
 | `tools.py` | Tool table and `init --tools`: plan, link or copy the portable `specone-*` skills, `unchanged`/`update`/`conflict` (no `register`) | INSTALL-ANY-TOOL, SKILL-UPGRADE |
 | `trace.py` | Test discovery, AC mentions, `specone trace`, trace checks for validate; `compile_glob` and `globs_overlap` | CLI-TRACE |
 | `validate.py` | `specone validate`, `Issue`, check registry | CLI-VALIDATE |
-| `adopt.py` | `specone adopt`: Spec Kit scenarios and Superpowers plan tasks to stable AC IDs in `.specone/adopted.json`, one generated spec each in `specs_dir` (see "ADOPT" below). Imports `state`, `spec`, `secrets`, `frontmatter`; nothing imports it | ADOPT |
+| `adopt.py` | `specone adopt`: Spec Kit scenarios and Superpowers plan tasks to stable AC IDs in `.specone/adopted.json`, one generated spec each in `specs_dir` (see "ADOPT" below). Imports `state`, `spec`, `secrets`, `frontmatter`, `project`, `command`; imported by `validate` (`generated_tool`) and `superpowers` | ADOPT |
 | `state.py` | State file, transition table, lock, atomic write, `apply_move`, `specone state get|set|list|merge` (`merge` is the merge driver git runs, see `state_merge.py`) | CLI-STATE |
 | `spec.py` | `Spec` and `AC` data classes, parse, discover, select; `amend_lines` and `amended_by` read History amend lines once for context, trace and validate | CLI-VALIDATE, AMENDED-BY |
 | `frontmatter.py` | Front matter subset parser (D0008) | CLI-VALIDATE |
@@ -134,7 +134,8 @@ a provider registers its checks or guards. The check providers, which call
 `register_check`, are `approve`, `knowledge`, `stack/` and `trace`. The guard
 providers, which call `register_guard`, are `approve`, `findings`,
 `knowledge`, `state` and `workflow`. `validate.py` and `state.py` import
-providers only inside functions, never at the top. `init.py` imports
+the other providers only inside functions (`validate.py` imports `state`
+itself at the top). `init.py` imports
 `modules`, `tools` and `stack`; `modules.py` imports only `stack.model`;
 `tools.py` imports only `command`.
 
