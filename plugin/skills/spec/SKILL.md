@@ -250,6 +250,11 @@ and any question above that line.
 Ask for at most one command per reply, in that `Next:` line; ask for the next
 one in a later reply. Batched questions (D0023) stay allowed.
 
+When only your own agents are still running and the owner has nothing to
+run, approve or answer, end the reply with one plain line saying you are
+waiting for them and will go on by yourself, and no `Next:` line. Add a
+`Next:` line again only with a real step for the owner.
+
 ## Without subagents or hooks
 
 Read **Without subagents or hooks** in [build-exceptions.md](build-exceptions.md) and follow it (it uses `${CLAUDE_PLUGIN_ROOT}/agents/spec-reviewer.md`, in other tools `references/spec-reviewer.md`).

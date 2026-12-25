@@ -201,3 +201,8 @@ When `/specone:spec` runs this step, return to it only:
 When run alone, show the next step from `specone next --json` per the
 spec skill's **Tell the human the next step**: any offer above the
 `Next:` line, the last line; never offer a human-only step.
+
+When only your own agents are still running and the owner has nothing to
+run, approve or answer, end the reply with one plain line saying you are
+waiting for them and will go on by yourself, and no `Next:` line. Add a
+`Next:` line again only with a real step for the owner.

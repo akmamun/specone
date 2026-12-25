@@ -149,10 +149,8 @@ Read **Blocked and handoff** in [failures.md](failures.md) and follow it.
 
 ## Without subagents or hooks
 
-Run the three checks one after the other, and do the spec sync yourself
-by the sync mode of `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-spec-compliance.md`
-(in other tools, `references/reviewer-spec-compliance.md` in this skill's
-folder). Everything else is the same.
+Follow **Without subagents or hooks** in [failures.md](failures.md)
+(`${CLAUDE_PLUGIN_ROOT}/agents/reviewer-spec-compliance.md`).
 
 ## Finish
 

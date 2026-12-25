@@ -172,11 +172,8 @@ Read **Blocked and handoff** in [knowledge.md](knowledge.md) and follow it.
 
 ## Without subagents or hooks
 
-Read the `knowledge-curator` agent file
-(`${CLAUDE_PLUGIN_ROOT}/agents/knowledge-curator.md`, or
-`references/knowledge-curator.md` in this skill's folder) and draft the
-knowledge items yourself in its update mode and by its rules. The same
-write and record rules apply.
+Follow **Without subagents or hooks** in [knowledge.md](knowledge.md)
+(`${CLAUDE_PLUGIN_ROOT}/agents/knowledge-curator.md`).
 
 ## Finish
 

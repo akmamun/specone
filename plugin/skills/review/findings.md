@@ -134,3 +134,10 @@ Never force past `review_round_limit`.
 
 Run both lenses yourself, inline, spec-compliance first, then security, as
 in step 2, as a stranger to the code. Do the second pass the same way.
+
+## While agents are still running
+
+When only your own agents are still running and the owner has nothing to
+run, approve or answer, end the reply with one plain line saying you are
+waiting for them and will go on by yourself, and no `Next:` line. Add a
+`Next:` line again only with a real step for the owner.
