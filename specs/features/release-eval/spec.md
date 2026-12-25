@@ -8,7 +8,7 @@ code: [scripts/release_eval.py, scripts/release_check.py, evals/agent/runner.py,
 tests: [plugin/cli/tests/, evals/agent/tests/]
 test: make -C ../.. test-spec SPEC=RELEASE-EVAL
 depends_on: [QA-MASS, RELEASE-CHECK, MAKE-RELEASE, INSTALL-ANY-TOOL]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 ---
 
 # One paid eval run per release on the built dist, compared with the previous release
@@ -135,3 +135,4 @@ A skill can break while every unit test passes, because only a live agent run sh
 - 2026-12-24: Amended by RELEASE-EVAL-DEBUG: RELEASE-EVAL-AC01, RELEASE-EVAL-AC02: the runner command adds `--jobs 3 --keep-failed build/release-eval`, and the table gains a `Failed checks` column; the non-goal "`--jobs` stays 1" no longer holds. Applies only through `specone amend` after the owner approves RELEASE-EVAL-DEBUG. AC text unchanged.
 - 2026-12-24: Amended by EVAL-FLAKY: RELEASE-EVAL-AC01, RELEASE-EVAL-AC02, RELEASE-EVAL-AC03, RELEASE-EVAL-AC04: a failed scenario runs once more; the result `flaky` (failed, then passed) is never a regression and a previous `flaky` counts as a pass; the second call's failures leave `CHANGELOG.md` unchanged; the Glossary entry Regression also counts a previous `flaky` as a pass. Applies only through `specone amend` after the owner approves EVAL-FLAKY. AC text unchanged.
 - 2026-12-25: Amended by EVAL-FLAKY: RELEASE-EVAL-AC01, RELEASE-EVAL-AC02, RELEASE-EVAL-AC03, RELEASE-EVAL-AC04 amended: EVAL-FLAKY (with RELEASE-EVAL-DEBUG, v0.33): AC01 adds `--jobs 3 --keep-failed build/release-eval` and a second runner call on the failed scenarios only (`--keep-failed build/release-eval/rerun`); AC02 header names the re-run, adds the `Failed checks` column and the result `flaky`, and sums agent calls of re-run scenarios; AC03 `flaky` is never a regression and a previous `flaky` counts as a pass; AC04 either runner call's failures (cannot start, bad exit, wrong row count, not the expected JSON) leave CHANGELOG.md unchanged. Constraint and Glossary Regression updated; the non-goal "--jobs stays 1" removed.
+- 2026-12-25: Done (full lane), amended AC01, AC02, AC03, AC04 (EVAL-FLAKY); change note changes/2026-12-25-release-eval.md.

@@ -2,34 +2,23 @@ feat(UPGRADE-TEST): CI proves an upgrade from the previous release keeps skills,
 
 ## What changed
 
-CI now builds a project with the previous release's own CLI and upgrades it with the CLI at `HEAD`: every untouched skill copy is updated (or removed when the release no longer ships it), never a conflict; old specs and `state.json` still read; an edited copy stays a conflict and stays untouched. The previous release tag is fetched alone (`scripts/fetch_release_tag.py`) and the test fails closed without it. It runs on Linux in every CI run and on macOS and Windows in the merge queue.
+CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved, v0.33) amended UPGRADE-TEST-AC04. CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
 
 ## Acceptance criteria
 
-| AC | Title | Tests |
+| AC | Status | Tests |
 |---|---|---|
-| UPGRADE-TEST-AC01 | The previous release's project upgrades with update, never conflict | plugin/cli/tests/test_upgrade_release.py |
-| UPGRADE-TEST-AC02 | Old specs and state.json still read | plugin/cli/tests/test_upgrade_release.py |
-| UPGRADE-TEST-AC03 | An edited copy stays a conflict and stays untouched | plugin/cli/tests/test_upgrade_release.py |
-| UPGRADE-TEST-AC04 | It runs on every OS and fails closed without the tag | plugin/cli/tests/test_fetch_release_tag.py, plugin/cli/tests/test_upgrade_release.py |
+| UPGRADE-TEST-AC01 | unchanged | plugin/cli/tests/test_upgrade_release.py |
+| UPGRADE-TEST-AC02 | unchanged | plugin/cli/tests/test_upgrade_release.py |
+| UPGRADE-TEST-AC03 | unchanged | - |
+| UPGRADE-TEST-AC04 | changed | plugin/cli/tests/test_upgrade_release.py |
 
 ## Red and green
 
-| Phase | Command | Exit | Time (UTC) |
+| Phase | Command | Exit code | Time |
 |---|---|---|---|
-| red | `cd plugin/cli && PYTHONPATH=src ../../.venv/bin/python -m unittest tests.test_upgrade_release` (in `plugin/cli`) | 1 | 2026-12-22T16:35:36Z |
-| red | `PYTHONPATH=src ../../.venv/bin/python -m unittest tests.test_upgrade_release` (in `plugin/cli`) | 1 | 2026-12-22T16:35:40Z |
-| green | `PYTHONPATH=src ../../.venv/bin/python -m unittest tests.test_upgrade_release` (in `plugin/cli`) | 0 | 2026-12-22T16:36:26Z |
-| green | `PYTHONPATH=src ../../.venv/bin/python -m unittest tests.test_upgrade_release` (in `plugin/cli`) | 0 | 2026-12-22T16:38:26Z |
-| green | `make -C ../.. test` (in `plugin/cli`) | 0 | 2026-12-22T16:39:06Z |
-| red | `make -C ../.. test` (in `plugin/cli`) | 2 | 2026-12-22T23:55:34Z |
-| green | `make -C ../.. test` (in `plugin/cli`) | 0 | 2026-12-23T00:16:03Z |
-| green | `make -C ../.. test` (in `plugin/cli`) | 0 | 2026-12-23T08:44:46Z |
-| green | `make -C ../.. test-spec SPEC=UPGRADE-TEST` (in `plugin/cli`) | 0 | 2026-12-23T11:40:15Z |
-| green | `make -C ../.. test-spec SPEC=UPGRADE-TEST` (in `plugin/cli`) | 0 | 2026-12-23T18:08:50Z |
-| verify | `make -C ../.. check` (in `plugin/cli`) | 0 | 2026-12-24T00:45:07Z |
-
-The red run at 16:35:36Z failed to start (`cd plugin/cli` from `plugin/cli`); the valid red run is the next one.
+| red | `make -C ../.. test` | 2 | 2026-12-22T23:55:34Z |
+| green | `make -C ../.. check` | 0 | 2026-12-25T00:32:57Z (proven by CI-WINDOWS-PR) |
 
 ## Review
 
@@ -41,4 +30,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-24-upgrade-test.md](changes/2026-12-24-upgrade-test.md)
+[changes/2026-12-25-upgrade-test.md](changes/2026-12-25-upgrade-test.md)
