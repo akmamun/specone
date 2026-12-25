@@ -259,6 +259,22 @@
       "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL-DEBUG\"\n==== FAILED cli: tests.test_release_eval (exit 1) ====\nF..................................................\n======================================================================\nFAIL: test_RELEASE_EVAL_DEBUG_AC02_line_break_in_a_label_is_one_space (tests.test_release_eval.FailedChecksDebugAC02.test_RELEASE_EVAL_DEBUG_AC02_line_break_in_a_label_is_one_space)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_eval.py\", line 808, in test_RELEASE_EVAL_DEBUG_AC02_line_break_in_a_label_is_one_space\n    self.assertEqual(row[5], \"2:a b, 3:c d e\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '2:a' != '2:a b, 3:c d e'\n- 2:a\n+ 2:a b, 3:c d e\n\n\n----------------------------------------------------------------------\nRan 51 tests in 14.140s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 51 tests, 4 workers)\nmake: *** [test-spec] Error 1\n",
       "move_index": 21,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG",
+      "command_sha256": "276bc81df53af0b599d09585b171758b29b58af204ac8261031dfca4070bc0b8",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d67419309d353c393f91a39f0c4e225d4b148bea",
+      "dirty": true,
+      "duration_s": 16.49,
+      "started_at": "2026-12-25T08:55:54Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL-DEBUG\"\nOK: 1 modules, 51 tests, 4 workers\n",
+      "move_index": 21,
+      "collection_error": false
     }
   ],
   "history": [
