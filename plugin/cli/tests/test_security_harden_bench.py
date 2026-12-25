@@ -326,5 +326,27 @@ class SetRunTest(Repo):
             self.assertIn("Decoys flagged: 0 of 5", base_block(after))
 
 
+class CollectMoreTest(Repo):
+    """SECURITY-HARDEN-AC08: the second scenario's copy step feeds `run --set more`."""
+
+    def test_ac08_collect_set_more_writes_the_report_run_set_more_reads(self) -> None:
+        """SECURITY-HARDEN-AC08: `collect --set more` writes SETS['more']['report']."""
+        project = self.tmp / "project"
+        reports = project / ".specone" / "reports"
+        reports.mkdir(parents=True)
+        (reports / "secure-20261223-100000.sarif").write_text("more", encoding="utf-8")
+        argv = ["collect", "--set", "more", "--project", str(project)]
+        code_, _out, _err = self.main(argv, root=self.root)
+        self.assertEqual(code_, 0)
+        self.assertEqual(load().SETS["more"]["report"], "report-more.sarif")
+        copied = self.root / "build" / "security-bench" / "report-more.sarif"
+        self.assertEqual(copied.read_text(encoding="utf-8"), "more")
+        self.assertFalse((self.root / "build" / "security-bench" / "report.sarif").exists())
+        last = tomllib.loads(SCENARIO_MORE.read_text(encoding="utf-8"))["checks"][-1]
+        self.assertEqual(last["kind"], "command")
+        self.assertIn("collect", shlex.split(last["run"]))
+        self.assertRegex(last["run"], r"collect\b.*--set\s+more\b")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -195,6 +195,35 @@ class PowerShellWritesAC02Test(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertTrue(silent(call("PowerShell", command=command)))
 
+    def test_SECURITY_HARDEN_AC02_destination_flag_overrides_last_argument(self) -> None:
+        # SECURITY-HARDEN-AC02: with `-Destination`, only its value counts as written.
+        for command in (
+            f"cp -Destination backup.json {STATE}",
+            f"mv -Destination backup.json {STATE}",
+        ):
+            with self.subTest(command=command):
+                self.assertTrue(silent(call("PowerShell", command=command)))
+        # Without `-Destination` the last argument is still the written file.
+        refused, _ = denied(call("PowerShell", command=f"cp a.json {STATE}"))
+        self.assertTrue(refused, "PowerShell `cp a.json <state>` was not refused")
+        refused, _ = denied(call("Bash", command=f"cp a.json {STATE}"))
+        self.assertTrue(refused, "Bash `cp a.json <state>` was not refused")
+
+    def test_SECURITY_HARDEN_AC01_powershell_move_of_config_gets_secrets_reason(self) -> None:
+        # SECURITY-HARDEN-AC01: a PowerShell move of the config gets the same
+        # `[secrets]` refusal as Bash `mv .specone/config.toml x.toml`.
+        expected = bash_reason(f"mv {CONFIG} x.toml")
+        for command in (
+            f"Move-Item {CONFIG} x.toml",
+            f"mi {CONFIG} x.toml",
+            f"move {CONFIG} x.toml",
+        ):
+            with self.subTest(command=command):
+                refused, reason = denied(call("PowerShell", command=command))
+                self.assertTrue(refused, f"`{command}` was not refused")
+                self.assertIn("[secrets]", reason)
+                self.assertEqual(reason, expected)
+
 
 if __name__ == "__main__":
     unittest.main()

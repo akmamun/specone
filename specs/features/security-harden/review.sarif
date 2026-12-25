@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "task/collect-set-more-untested"
+            },
+            {
+              "id": "task/ps-cp-mv-alias-bash-last-arg"
+            },
+            {
+              "id": "task/ps-move-item-config-source-allowed"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/collect-set-more-untested",
+          "level": "warning",
+          "message": {
+            "text": "No test checks the paid-run hand-off for SET=more: the fake runner writes both report.sarif and report-more.sarif, and no test runs `collect --set more` or checks that 02-audit-more.toml's last check passes `--set more`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_security_harden_bench.py"
+                },
+                "region": {
+                  "startLine": 267
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "collect-set-more-untested",
+            "file": "plugin/cli/tests/test_security_harden_bench.py",
+            "line": 267,
+            "ac": "SECURITY-HARDEN-AC08",
+            "summary": "No test checks the paid-run hand-off for SET=more: the fake runner writes both report.sarif and report-more.sarif, and no test runs `collect --set more` or checks that 02-audit-more.toml's last check passes `--set more`.",
+            "evidence": "test_security_harden_bench.py:267 writes both report names; the only collect test is the base one (test_security_bench.py:604-611).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T00:05:04Z",
+            "seen_commit": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.6",
+            "baseline": {
+              "file_sha256": "e65cdb1b0c64585845342ac02bf438520aa59b91b037648f4b66a66d4035e0bd"
+            }
+          }
+        },
+        {
+          "ruleId": "task/ps-cp-mv-alias-bash-last-arg",
+          "level": "error",
+          "message": {
+            "text": "For the PowerShell aliases cp and mv, the Bash rules in _write_targets still run, so the last argument counts as written even when -Destination names another file; `cp -Destination backup.json specs/features/x/state.json` is refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1774
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "major",
+            "slug": "ps-cp-mv-alias-bash-last-arg",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1774,
+            "ac": "SECURITY-HARDEN-AC02",
+            "summary": "For the PowerShell aliases cp and mv, the Bash rules in _write_targets still run, so the last argument counts as written even when -Destination names another file; `cp -Destination backup.json specs/features/x/state.json` is refused.",
+            "evidence": "guard.py:1857 checks [*writes, *_write_targets(words), *extra]; guard.py:1774-1775 sends cp/mv to _copy_targets, which keeps backup.json as a file and returns the last argument. AC02: only the -Destination value, else the last argument, counts as written.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T00:12:17Z",
+            "seen_commit": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "d2d9ca247f539f2f3bf07c42f97fb9a74f4329877bd450343b8e0aa082df4c49"
+            }
+          }
+        },
+        {
+          "ruleId": "task/ps-move-item-config-source-allowed",
+          "level": "warning",
+          "message": {
+            "text": "Moving .specone/config.toml away is refused with mv (Bash and PowerShell) but allowed with Move-Item, mi or move; AC01 asks for the same [secrets] check as Bash."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1923
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "ps-move-item-config-source-allowed",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1923,
+            "ac": "SECURITY-HARDEN-AC01",
+            "summary": "Moving .specone/config.toml away is refused with mv (Bash and PowerShell) but allowed with Move-Item, mi or move; AC01 asks for the same [secrets] check as Bash.",
+            "evidence": "_powershell_changes returns _config_changes(words) plus _powershell_targets(words); _config_changes matches only 'mv' (CONFIG_CHANGERS guard.py:1940); _powershell_targets returns only the destination for Move-Item/mi/move.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T00:12:17Z",
+            "seen_commit": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "d2d9ca247f539f2f3bf07c42f97fb9a74f4329877bd450343b8e0aa082df4c49"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "SECURITY-HARDEN",
+        "last_review": {
+          "task_reviews": {
+            "2.4": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
+            "2.5": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
+            "2.2": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
+            "2.3": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
+            "2.6": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
+            "2.1": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea"
+          },
+          "task_rounds": {
+            "2.4": [
+              {
+                "commit": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
+                "at": "2026-12-25T00:03:56Z"
+              }
+            ],
+            "2.5": [
+              {
+                "commit": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
+                "at": "2026-12-25T00:04:00Z"
+              }
+            ],
+            "2.2": [
+              {
+                "commit": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
+                "at": "2026-12-25T00:04:08Z"
+              }
+            ],
+            "2.3": [
+              {
+                "commit": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
+                "at": "2026-12-25T00:04:45Z"
+              }
+            ],
+            "2.6": [
+              {
+                "commit": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
+                "at": "2026-12-25T00:05:03Z"
+              }
+            ],
+            "2.1": [
+              {
+                "commit": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
+                "at": "2026-12-25T00:12:16Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
