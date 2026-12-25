@@ -9,6 +9,9 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "spec-compliance/ac06-tests-after-main-guard"
+            },
+            {
               "id": "spec-compliance/fix03-covers-ac03-without-check"
             },
             {
@@ -321,7 +324,8 @@
         },
         {
           "ruleId": "spec-compliance/fix03-covers-ac03-without-check",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "fix/03 still lists SKILL-FIX-AC03 in covers (AC05 requires the covers kept) with no check for it."
           },
@@ -350,14 +354,67 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T06:57:46Z",
             "seen_commit": "9b6b8a0e9c7656b8e5cd7338ca3c194d174e9b9e",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T09:01:58Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f86612373245c663cab73487d57fae3390199f29",
+              "at": "2026-12-25T09:01:58Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "c42bc3671ae77163dba8af7da6911639e04ca3924ee93a04f6486ed84fb1d363"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac06-tests-after-main-guard",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Fix03ChecksCoveredAC06Test is defined after the `if __name__ == \"__main__\": unittest.main()` block, so running the file directly runs the suite before the class exists and skips the AC06 tests."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_remove_unused.py"
+                },
+                "region": {
+                  "startLine": 849
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac06-tests-after-main-guard",
+            "file": "plugin/cli/tests/test_remove_unused.py",
+            "line": 849,
+            "ac": "REMOVE-UNUSED-AC06",
+            "summary": "Fix03ChecksCoveredAC06Test is defined after the `if __name__ == \"__main__\": unittest.main()` block, so running the file directly runs the suite before the class exists and skips the AC06 tests.",
+            "evidence": "test_remove_unused.py:845-846 has the main guard and line 849 then defines the class; discover still collects it.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:01:58Z",
+            "seen_commit": "f86612373245c663cab73487d57fae3390199f29",
+            "fixed_at": "2026-12-25T09:05:35Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+              "at": "2026-12-25T09:05:35Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4741e93030d0d025194e9aeec28d7a3705e67a4776564afed44753c8fdc7b197"
             }
           }
         }
@@ -365,13 +422,13 @@
       "properties": {
         "spec_id": "REMOVE-UNUSED",
         "last_review": {
-          "commit": "a89fab471ddd836e73b3a4f570f31675314fd49a",
-          "spec_sha256": "b6cfb82b8d09d9c832b075c4e85aef3302e7953473bdd70eaa97a7a611248fd8",
-          "ac_sha256": "14cadb55283c5c93fa52549322bc1f17537156b4ed7fd5bae307c60233461418",
-          "at": "2026-12-25T07:57:44Z",
+          "commit": "3a0e3880eac1a09c721bcb44500c4bea5fecbf86",
+          "spec_sha256": "b9bc7ab5b5c89ea8e4c86c1d3f3416868be45568fd2c415ff073568fd5aee634",
+          "ac_sha256": "dd9aa5b95548a2d4c8e488afb9b0dc3279195f6d21f6dec70fe01ec1e1245275",
+          "at": "2026-12-25T10:00:22Z",
           "lenses": {
-            "security": "a89fab471ddd836e73b3a4f570f31675314fd49a",
-            "spec-compliance": "a89fab471ddd836e73b3a4f570f31675314fd49a"
+            "security": "3a0e3880eac1a09c721bcb44500c4bea5fecbf86",
+            "spec-compliance": "3a0e3880eac1a09c721bcb44500c4bea5fecbf86"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

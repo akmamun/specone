@@ -17,7 +17,7 @@
 ## How we run make check and the commit hook
 
 - Use: `Makefile:84` (`make check` calls `scripts/check_jobs.py`: jobs run at once, failing logs print last, then `FAILED: <jobs>`, so testrun's 4000-character `output_tail` keeps the failure)
-- Helper: `scripts/check_jobs.py`; `make setup` sets `core.hooksPath` to `scripts/hooks` only when unset (`Makefile:18`), and `scripts/hooks/pre-commit` runs ruff on staged `.py` content; `make lint` runs `scripts/dup_check.py` as a warning only
-- Paths: `Makefile`, `scripts/check_jobs.py`, `scripts/hooks/pre-commit`, `scripts/dup_check.py`
+- Helper: `scripts/check_jobs.py`; `make setup` runs `scripts/install_hook.py` (`Makefile:18`), which copies the hook into the git hooks folder (a snapshot: a changed hook needs `make setup` again) and keeps another `core.hooksPath` or a foreign `pre-commit`, and `scripts/hooks/pre-commit` runs ruff on staged `.py` content; `make lint` runs `scripts/dup_check.py` as a warning only
+- Paths: `Makefile`, `scripts/check_jobs.py`, `scripts/hooks/pre-commit`, `scripts/install_hook.py`, `scripts/dup_check.py`
 
 <!-- source: Makefile:84, updated: 2026-12-25 -->

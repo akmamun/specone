@@ -34,6 +34,12 @@
             },
             {
               "id": "spec-compliance/run-and-record-docstring-bare-ac04"
+            },
+            {
+              "id": "spec-compliance/setup-test-skipped-windows"
+            },
+            {
+              "id": "spec-compliance/stale-hook-pattern"
             }
           ]
         }
@@ -41,7 +47,8 @@
       "results": [
         {
           "ruleId": "security/tracked-hooks-path",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "make setup points core.hooksPath at the tracked scripts/hooks folder, so hook code that comes in with a checkout runs on every commit."
           },
@@ -70,11 +77,16 @@
             "verified": false,
             "cwe": "CWE-829",
             "fix": "Print a notice that tracked hooks will run, or copy the hook into .git/hooks once.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T05:05:24Z",
             "seen_commit": "0f3ba262cdc7bd56c01e035cd162cab6c6b8c094",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T09:01:54Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "f86612373245c663cab73487d57fae3390199f29",
+              "at": "2026-12-25T09:01:54Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "a9ce45fe949dff843c37dbe8f105040d93d256f8d3e21a9da0dec6ab95f001ea"
@@ -472,18 +484,114 @@
               "file_sha256": "c416dbadcad350caf312d340a23951b57f6ac73166ece0e52c91d865ada5e797"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/stale-hook-pattern",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The 'How we run make check and the commit hook' pattern still says `make setup` sets core.hooksPath to scripts/hooks, but AC04 and Makefile:18 now copy the hook with scripts/install_hook.py."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".specone/knowledge/apps/cli/patterns/agent-loop.md"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "stale-hook-pattern",
+            "file": ".specone/knowledge/apps/cli/patterns/agent-loop.md",
+            "line": 20,
+            "ac": "AGENT-LOOP-AC04",
+            "summary": "The 'How we run make check and the commit hook' pattern still says `make setup` sets core.hooksPath to scripts/hooks, but AC04 and Makefile:18 now copy the hook with scripts/install_hook.py.",
+            "evidence": "agent-loop.md:20: \"`make setup` sets `core.hooksPath` to `scripts/hooks` only when unset (`Makefile:18`)\"; Makefile:18 is now `$(PY) scripts/install_hook.py`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:01:55Z",
+            "seen_commit": "f86612373245c663cab73487d57fae3390199f29",
+            "fixed_at": "2026-12-25T09:05:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+              "at": "2026-12-25T09:05:31Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "14b277cfa563b10beec0b8dec6dbdff33bb96bb0b544835748cb9f454371576d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/setup-test-skipped-windows",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The whole SetupInstallHookTest class is skipped on win32, so on Windows no test checks the AC04 setup behavior, even though only the executable-bit assertion needs POSIX file modes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_agent_loop_hook.py"
+                },
+                "region": {
+                  "startLine": 195
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "setup-test-skipped-windows",
+            "file": "plugin/cli/tests/test_agent_loop_hook.py",
+            "line": 195,
+            "ac": "AGENT-LOOP-AC04",
+            "summary": "The whole SetupInstallHookTest class is skipped on win32, so on Windows no test checks the AC04 setup behavior, even though only the executable-bit assertion needs POSIX file modes.",
+            "evidence": "`@unittest.skipIf(sys.platform == \"win32\", \"the setup test checks POSIX file modes\")` on `class SetupInstallHookTest`; the only POSIX-specific check is the S_IXUSR assertion.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:01:55Z",
+            "seen_commit": "f86612373245c663cab73487d57fae3390199f29",
+            "fixed_at": "2026-12-25T09:05:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+              "at": "2026-12-25T09:05:31Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e83f30fe9068f51043c900ea4f8270f93fc7202a5f711ac7aef98794196ee8d5"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "AGENT-LOOP",
         "last_review": {
-          "commit": "0f3ba262cdc7bd56c01e035cd162cab6c6b8c094",
-          "spec_sha256": "e85f2e31c443b40ae1d32cff149d42dd5ce4235d854df84c89794050a334bdab",
-          "ac_sha256": "2b38af1c7bce38e0131ea774edf2a1f77d08fe87bf7d2769c557f8b688256c75",
-          "at": "2026-12-25T05:22:36Z",
+          "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+          "spec_sha256": "5ed5f2af7a663c930d0848dca5a418e075d177843c3bea45c0bebd2e7774be34",
+          "ac_sha256": "a00c742745a8cb53d86a23afac7b3dd5129349a09e4e766de7244fff06231b28",
+          "at": "2026-12-25T09:05:32Z",
           "lenses": {
-            "security": "0f3ba262cdc7bd56c01e035cd162cab6c6b8c094",
-            "spec-compliance": "0f3ba262cdc7bd56c01e035cd162cab6c6b8c094"
+            "security": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+            "spec-compliance": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be"
           },
           "base_from": "last_review",
           "dirty_lenses": []

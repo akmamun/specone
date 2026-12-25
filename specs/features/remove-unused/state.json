@@ -2,17 +2,18 @@
   "schema_version": 1,
   "id": "REMOVE-UNUSED",
   "state": "done",
-  "lane": "full",
+  "lane": "quick",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-25T06:43:13Z",
-    "hash": "f8a411ecf4436691c460ac5fd4f4ba735428f6fbdba2c46abe8c7e51d23a3888",
+    "at": "2026-12-25T08:51:41Z",
+    "hash": "15e8098abf58c1cf43ff0d5a093519e12298a2bee7b584a17a9482c9255c6b74",
     "ac_hashes": {
       "REMOVE-UNUSED-AC01": "938442816677eb70e44b62a96753fe4aeaa8eeb78cde5aa6a9492e9d57008615",
       "REMOVE-UNUSED-AC02": "c98a2a7b3bd0f3223d7d23c9e380c74680ae9c221bac4425cb936c09806dab3a",
       "REMOVE-UNUSED-AC03": "c24b65b006c63f51e0f8bdcac2fceadbc370c88217a204a9670136b3f6c845c6",
       "REMOVE-UNUSED-AC04": "45a11e91c8eac54fcd4f75bebd6ad45cfb96f4c1da73401e3903dcbb120a6707",
-      "REMOVE-UNUSED-AC05": "9ac46a3a778af2c2020c9556700352a7d938a359d4da78365d0d5588ae023f53"
+      "REMOVE-UNUSED-AC05": "9ac46a3a778af2c2020c9556700352a7d938a359d4da78365d0d5588ae023f53",
+      "REMOVE-UNUSED-AC06": "45e7743fece80aaeeb2d74b4f3f8578277ddf5ad11db8536297a4c845c8dac93"
     },
     "hash_version": 2,
     "test_hash": "70ea867b23a1ceeb49741fc43fc280e5f3ddcb856656e371fa94079da2a18f9a",
@@ -260,6 +261,122 @@
       "move_index": 19,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=REMOVE-UNUSED",
+      "command_sha256": "c0d495d22c277d4dc76c43d14620a0e141df7106ea0702af3a19aebc56e5f258",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "73db776ebd789506ffb4c344e1b6e36e2fbb88e2",
+      "dirty": true,
+      "duration_s": 73.412,
+      "started_at": "2026-12-25T08:53:17Z",
+      "output_tail": "python3 scripts/test_spec.py \"REMOVE-UNUSED\"\n==== FAILED cli: tests.test_remove_unused (exit 1) ====\n.................FF.........................\n======================================================================\nFAIL: test_REMOVE_UNUSED_AC06_fix03_no_code_or_test_change_before_approval (tests.test_remove_unused.Fix03ChecksCoveredAC06Test.test_REMOVE_UNUSED_AC06_fix03_no_code_or_test_change_before_approval)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_remove_unused.py\", line 863, in test_REMOVE_UNUSED_AC06_fix03_no_code_or_test_change_before_approval\n    self.assertTrue(found, \"fix/03 has no hard unchanged check of app/** and testsuite/**\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: [] is not true : fix/03 has no hard unchanged check of app/** and testsuite/**\n\n======================================================================\nFAIL: test_REMOVE_UNUSED_AC06_fix03_no_red_run_before_approval (tests.test_remove_unused.Fix03ChecksCoveredAC06Test.test_REMOVE_UNUSED_AC06_fix03_no_red_run_before_approval)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_remove_unused.py\", line 878, in test_REMOVE_UNUSED_AC06_fix03_no_red_run_before_approval\n    self.assertTrue(found, \"fix/03 has no runs check of no red run for PWRESET\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: [] is not true : fix/03 has no runs check of no red run for PWRESET\n\n----------------------------------------------------------------------\nRan 44 tests in 1.387s\n\nFAILED (failures=2)\nFAILED: 1 of 4 modules failed (4 modules, 138 tests, 4 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 25,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=REMOVE-UNUSED",
+      "command_sha256": "c0d495d22c277d4dc76c43d14620a0e141df7106ea0702af3a19aebc56e5f258",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d67419309d353c393f91a39f0c4e225d4b148bea",
+      "dirty": true,
+      "duration_s": 89.056,
+      "started_at": "2026-12-25T08:55:54Z",
+      "output_tail": "python3 scripts/test_spec.py \"REMOVE-UNUSED\"\nOK: 4 modules, 138 tests, 4 workers\n",
+      "move_index": 25,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=REMOVE-UNUSED",
+      "command_sha256": "c0d495d22c277d4dc76c43d14620a0e141df7106ea0702af3a19aebc56e5f258",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+      "dirty": false,
+      "duration_s": 56.259,
+      "started_at": "2026-12-25T09:03:04Z",
+      "output_tail": "python3 scripts/test_spec.py \"REMOVE-UNUSED\"\nOK: 4 modules, 138 tests, 4 workers\n",
+      "move_index": 27,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=REMOVE-UNUSED",
+      "command_sha256": "c0d495d22c277d4dc76c43d14620a0e141df7106ea0702af3a19aebc56e5f258",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f467226cc4d1e095130d9a78f824122ac99fffc8",
+      "dirty": false,
+      "duration_s": 29.448,
+      "started_at": "2026-12-25T10:32:51Z",
+      "output_tail": "python3 scripts/test_spec.py \"REMOVE-UNUSED\"\nOK: 4 modules, 138 tests, 3 workers\n",
+      "move_index": 28,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f467226cc4d1e095130d9a78f824122ac99fffc8",
+      "dirty": false,
+      "duration_s": 685.048,
+      "started_at": "2026-12-25T10:44:13Z",
+      "output_tail": "or comment contains E2E-FIXES-AC05.\nspecs/features/e2e-fixes/spec.md:190: warning untested_ac: E2E-FIXES-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC06.\nspecs/features/e2e-fixes/spec.md:204: warning untested_ac: E2E-FIXES-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC07.\nspecs/features/e2e-fixes/spec.md:217: warning untested_ac: E2E-FIXES-AC08 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC08.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/knowledge-fresh/spec.md:97: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:122: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:148: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:166: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/next-suggest/spec.md:83: warning untested_ac: NEXT-SUGGEST-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC01.\nspecs/features/next-suggest/spec.md:100: warning untested_ac: NEXT-SUGGEST-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC02.\nspecs/features/next-suggest/spec.md:116: warning untested_ac: NEXT-SUGGEST-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC03.\nspecs/features/next-suggest/spec.md:133: warning untested_ac: NEXT-SUGGEST-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC04.\nspecs/features/next-suggest/spec.md:155: warning untested_ac: NEXT-SUGGEST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC05.\nspecs/features/next-suggest/spec.md:181: warning untested_ac: NEXT-SUGGEST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC06.\nspecs/features/next-suggest/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 39 warning(s) in 230 spec(s)\n",
+      "move_index": 28,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=REMOVE-UNUSED",
+      "command_sha256": "c0d495d22c277d4dc76c43d14620a0e141df7106ea0702af3a19aebc56e5f258",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "995562b74346c66f218d58eea0c1ed246aa777d5",
+      "dirty": false,
+      "duration_s": 41.581,
+      "started_at": "2026-12-25T11:24:01Z",
+      "output_tail": "python3 scripts/test_spec.py \"REMOVE-UNUSED\"\nOK: 4 modules, 138 tests, 3 workers\n",
+      "move_index": 28,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "995562b74346c66f218d58eea0c1ed246aa777d5",
+      "dirty": false,
+      "duration_s": 720.487,
+      "started_at": "2026-12-25T11:24:45Z",
+      "output_tail": "or comment contains E2E-FIXES-AC05.\nspecs/features/e2e-fixes/spec.md:190: warning untested_ac: E2E-FIXES-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC06.\nspecs/features/e2e-fixes/spec.md:204: warning untested_ac: E2E-FIXES-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC07.\nspecs/features/e2e-fixes/spec.md:217: warning untested_ac: E2E-FIXES-AC08 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC08.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/knowledge-fresh/spec.md:97: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:122: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:148: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:166: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/next-suggest/spec.md:83: warning untested_ac: NEXT-SUGGEST-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC01.\nspecs/features/next-suggest/spec.md:100: warning untested_ac: NEXT-SUGGEST-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC02.\nspecs/features/next-suggest/spec.md:116: warning untested_ac: NEXT-SUGGEST-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC03.\nspecs/features/next-suggest/spec.md:133: warning untested_ac: NEXT-SUGGEST-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC04.\nspecs/features/next-suggest/spec.md:155: warning untested_ac: NEXT-SUGGEST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC05.\nspecs/features/next-suggest/spec.md:181: warning untested_ac: NEXT-SUGGEST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC06.\nspecs/features/next-suggest/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 39 warning(s) in 230 spec(s)\n",
+      "move_index": 28,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -444,6 +561,88 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-25T08:38:15Z",
+      "by": "specone",
+      "note": "fix: evals fix/03 lists SKILL-FIX-AC03 in covers but no check tests it (review F7, fix03-covers-ac03-without-check); add checks that nothing is reproduced or changed before approval",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-25T08:38:16Z",
+      "by": "specone",
+      "note": "fix: evals fix/03 lists SKILL-FIX-AC03 in covers but no check tests it (review F7, fix03-covers-ac03-without-check); add checks that nothing is reproduced or changed before approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "spec_review",
+      "at": "2026-12-25T08:38:22Z",
+      "by": "specone",
+      "note": "lane quick",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T08:51:41Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-25T08:52:23Z",
+      "by": "specone",
+      "note": "start fix",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-25T08:59:18Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-25T09:02:09Z",
+      "by": "specone",
+      "note": "review fixes F8",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-25T09:05:08Z",
+      "by": "specone",
+      "note": "review fix F8, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-25T11:43:56Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -451,24 +650,24 @@
     "REMOVE-UNUSED-AC02": "c98a2a7b3bd0f3223d7d23c9e380c74680ae9c221bac4425cb936c09806dab3a",
     "REMOVE-UNUSED-AC03": "c24b65b006c63f51e0f8bdcac2fceadbc370c88217a204a9670136b3f6c845c6",
     "REMOVE-UNUSED-AC04": "45a11e91c8eac54fcd4f75bebd6ad45cfb96f4c1da73401e3903dcbb120a6707",
-    "REMOVE-UNUSED-AC05": "7994145276f994eb801da53dfd73ebc53598f3e8e9e6a5a4b6e9a08e244bea33"
+    "REMOVE-UNUSED-AC05": "9ac46a3a778af2c2020c9556700352a7d938a359d4da78365d0d5588ae023f53"
   },
   "previous_hash_version": 2,
   "last_sync": {
-    "commit": "a89fab471ddd836e73b3a4f570f31675314fd49a",
-    "ac_sha256": "14cadb55283c5c93fa52549322bc1f17537156b4ed7fd5bae307c60233461418",
-    "at": "2026-12-25T07:59:04Z"
+    "commit": "f467226cc4d1e095130d9a78f824122ac99fffc8",
+    "ac_sha256": "dd9aa5b95548a2d4c8e488afb9b0dc3279195f6d21f6dec70fe01ec1e1245275",
+    "at": "2026-12-25T11:04:57Z"
   },
   "last_review": {
-    "commit": "a89fab471ddd836e73b3a4f570f31675314fd49a",
-    "at": "2026-12-25T07:57:44Z"
+    "commit": "3a0e3880eac1a09c721bcb44500c4bea5fecbf86",
+    "at": "2026-12-25T10:00:22Z"
   },
   "knowledge": {
-    "at": "2026-12-25T08:09:59Z",
+    "at": "2026-12-25T11:05:36Z",
     "by": "specone",
-    "summary": "architecture.md: counted green run checked only by green_missing_note\narchitecture.md: evals never expect the agent to run a human-only command\narchitecture.md: one Supported AI tools table in docs/install.md",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 19
+    "summary": null,
+    "nothing_new": true,
+    "reason": "Fix only adds an eval check to fix/03 and its test; no new stack, convention, integration or reusable pattern.",
+    "move_index": 28
   }
 }
