@@ -60,7 +60,7 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 ### UPGRADE-TEST-AC04: It runs on every OS and fails closed without the tag
 
 - **Given** `.github/workflows/ci.yml`
-- **When** the `check` job (Linux) runs the CLI test suite on a code pull request and in the merge queue, and the `os-tests` job (macOS, Windows) runs it in the merge queue (on a pull request its steps are skipped, CI-SPEED)
+- **When** the `check` job (Linux) runs the CLI test suite on a code pull request and in the merge queue, and the `os-tests` job runs it on Windows on every event and on macOS on a push to `main` and a manual run (the macOS entry's steps are skipped on a pull request and in the merge queue; CI-SPEED, CI-QUEUE-LINUX, CI-WINDOWS-PR)
 - **Then** the upgrade tests run in both (they live in `plugin/cli/tests/`), and both jobs fetch the previous release tag with `python scripts/fetch_release_tag.py` (CI-FETCH-TAGS-AC01) whenever they run the suite
 - **And** when no previous release tag is found, the tests fail with `no previous v* release tag (run python scripts/fetch_release_tag.py)`
 - **And** when `git` is missing, they fail with `git not found`
@@ -120,3 +120,4 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 - 2026-12-23: UPGRADE-TEST-AC04 amended: v0.32 final audit: CI-SPEED skips the os-tests steps on a pull request, so macOS and Windows run the upgrade tests in the merge queue; a test checks the `if:` condition.
 - 2026-12-23: UPGRADE-TEST-AC04 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-upgrade-test.md.
+- 2026-12-25: Amended by CI-WINDOWS-PR: UPGRADE-TEST-AC04 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.

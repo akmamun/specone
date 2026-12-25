@@ -55,8 +55,8 @@ Expected outcome: the guard decides the same way on Windows as on Linux and macO
 
 - **Given** the `ci` workflow
 - **When** a maintainer starts it by hand (`workflow_dispatch`) on any branch
-- **Then** every step of `check`, `os-tests` and `mass` runs on its own runner OS, as in the merge queue: the macOS and Windows tests, the matrix, the tool check and the benchmark; `review-smoke` is unchanged
-- **And** pull request runs are unchanged (CI-SPEED-AC01): they still skip those steps
+- **Then** every step of `check`, `os-tests` and `mass` runs on its own runner OS: the macOS and Windows tests, the matrix, the tool check and the benchmark; `review-smoke` is unchanged
+- **And** a pull request run still skips the macOS steps and the `mass` steps (CI-SPEED-AC01); it runs the Windows tests (CI-WINDOWS-PR)
 - **And** CONTRIBUTING's batch notes say to run it once on the integration branch before queueing a release pull request
 
 ## Constraints and non-goals
@@ -82,3 +82,5 @@ Expected outcome: the guard decides the same way on Windows as on Linux and macO
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-guard-windows.md.
 - 2026-12-24: Reopened (fix): the manual CI run showed a write to `dl/../login/state.json` (`dl` a link to a spec folder) allowed on Windows; the guard also resolves links before `..`, as bash does (AC02 unchanged).
 - 2026-12-24: Done again after the fix (full lane); change note changes/2026-12-24-guard-windows.md.
+- 2026-12-25: Amended by CI-WINDOWS-PR: GUARD-WINDOWS-AC03 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
+- 2026-12-25: The open-question decision (a manual run instead of the Windows tests on every pull request) is reversed by CI-WINDOWS-PR (owner-approved): every pull request runs both Windows shards; the manual run stays, for the macOS tests. no AC changed.

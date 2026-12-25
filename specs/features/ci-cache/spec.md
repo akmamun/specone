@@ -32,7 +32,7 @@ CI-FAST turned on the pip cache, but CI no longer runs on `main`, so every cache
 
 - **Given** `.github/workflows/cache-warm.yml`
 - **When** it is read
-- **Then** it runs only on push to `main` and on manual dispatch; it has `permissions: contents: read`; it has one job with a matrix of exactly the Python setups `ci.yml` caches (`ubuntu-latest` with 3.11 and 3.15, `macos-latest` and `windows-latest` with 3.11); each entry checks out with `persist-credentials: false`, runs the same SHA-pinned `actions/setup-python` with `cache: pip` and `cache-dependency-path: requirements-dev.txt`, and runs only `python -m pip install --require-hashes -r requirements-dev.txt`; it runs no tests and `ci.yml` is unchanged
+- **Then** it runs only on push to `main` and on manual dispatch; it has `permissions: contents: read`; it has one job with a matrix of exactly the Python setups `ci.yml` caches (`ubuntu-latest` with 3.11 and 3.15, `macos-latest` and `windows-latest` with 3.11); each entry checks out with `persist-credentials: false`, runs the same SHA-pinned `actions/setup-python` with `cache: pip` and `cache-dependency-path: requirements-dev.txt`, and runs only `python -m pip install --require-hashes -r requirements-dev.txt`; it runs no tests; `ci.yml` keeps its own triggers, which since CI-QUEUE-LINUX include a push to `main`
 
 ### CI-CACHE-AC02: The warm job saves the keys CI restores
 
@@ -42,7 +42,7 @@ CI-FAST turned on the pip cache, but CI no longer runs on `main`, so every cache
 
 ## Constraints and non-goals
 
-- Owner decision 2026-12-19: this replaces the part of CI-FAST-AC03 that meant "no workflow runs on push to main" for cache warming only; `ci.yml` itself keeps `on:` with only `pull_request` and `merge_group`.
+- Owner decision 2026-12-19: this replaces the part of CI-FAST-AC03 that meant "no workflow runs on push to main" for cache warming only; `ci.yml` itself keeps `on:` with only `pull_request` and `merge_group`. Superseded by CI-QUEUE-LINUX (owner, 2026-12-25): `ci.yml` also runs on a push to `main`, for the real macOS tests; `cache-warm.yml` stays unchanged.
 - The warm job runs no tests, lint or builds, so it is not a duplicate CI run; each entry takes about a minute.
 - The matrix must change whenever `ci.yml` caches another Python setup; the AC02 test compares the two files.
 - After the merge, the first pull request's `check` and `os-tests` logs are checked for a pip cache hit and the result is noted in `docs/PROGRESS.md` (owner decision 2026-12-19; not an AC, because it can only be seen after the merge).
@@ -64,3 +64,4 @@ CI-FAST turned on the pip cache, but CI no longer runs on `main`, so every cache
 - 2026-12-22: The AC02 test reads the CI-DOCS-FAST `runs-on` as both runners the macOS entry uses (`macos-latest` and `ubuntu-latest`) and rejects any other `runs-on` with `github.` or `needs.`. AC text unchanged.
 - 2026-12-24: GUARD-WINDOWS-AC03 adds a manual `workflow_dispatch` trigger to `ci.yml`; the AC01 test that pins `ci.yml`'s triggers accepts it. AC text unchanged.
 - 2026-12-25: The AC02 test reads the CI-QUEUE-LINUX `runs-on` (the macOS entry runs on `ubuntu-latest` on a pull request and in the merge queue) and still counts only `matrix.os` as the cached runner. AC text unchanged.
+- 2026-12-25: Amended by CI-QUEUE-LINUX: CI-CACHE-AC01 amended: CI-QUEUE-LINUX (owner-approved): ci.yml also runs on a push to main, for the real macOS tests.

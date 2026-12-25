@@ -62,16 +62,18 @@ It ends the Windows waiver (D0041).
 
 ### CLI-WINDOWS-AC03: macOS and Windows in CI
 
-- **Given** a pull request to `main` in the merge queue (`merge_group`)
+- **Given** a push to `main` or a manual run (`workflow_dispatch`)
 - **When** CI runs
 - **Then** a job on `macos-latest` and 2 jobs on `windows-latest` (2
-  shards, CI-SPEED-AC03), each with Python 3.11 (the oldest supported
+  shards, CI-SPEED-AC03; CI-QUEUE-LINUX), each with Python 3.11 (the oldest supported
   version) and the dev tools from `requirements-dev.txt` installed with
   `--require-hashes`, run the CLI tests and the review Action tests with
   `python -m unittest` workers (no `make` needed), and the workflow run
   fails when any job fails
-- **And** on a `pull_request` run these checks report from `ubuntu-latest`
-  with their steps skipped (CI-SPEED-AC01)
+- **And** on a `pull_request` or `merge_group` run the 2 Windows jobs run
+  the same way on `windows-latest`, and `os-tests (macos-latest)` reports
+  from `ubuntu-latest` with its steps skipped (CI-QUEUE-LINUX,
+  CI-WINDOWS-PR)
 
 ### CLI-WINDOWS-AC04: git missing, slow or loud
 
@@ -130,3 +132,4 @@ It ends the Windows waiver (D0041).
 - 2026-12-23: CLI-WINDOWS-AC03 amended by CI-SPEED-AC01/AC02: the macOS and Windows tests run in the merge queue; a pull request reports their checks with the steps skipped.
 - 2026-12-23: CLI-WINDOWS-AC03 amended: CI-SPEED-AC01/AC02: the macOS and Windows tests run in the merge queue; a pull request reports their checks with the steps skipped
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-windows.md.
+- 2026-12-25: Amended by CI-WINDOWS-PR: CLI-WINDOWS-AC03 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
