@@ -7,16 +7,65 @@
         "driver": {
           "name": "specone",
           "version": "0.32.0",
-          "rules": []
+          "rules": [
+            {
+              "id": "task/run-alone-drops-human-only"
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "task/run-alone-drops-human-only",
+          "level": "error",
+          "message": {
+            "text": "The new run-alone text in done, implement, review and verify, and the shared finish-step block, drops 'A human-only step is only shown'. It points only to the Tell section, which does not say a human-only step is never offered to run (that rule is in the spec skill's Finish), so the human-only part of the whole rule is lost."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/done/SKILL.md"
+                },
+                "region": {
+                  "startLine": 193
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "major",
+            "slug": "run-alone-drops-human-only",
+            "file": "plugin/skills/done/SKILL.md",
+            "line": 193,
+            "ac": "NEXT-SUGGEST-AC01",
+            "summary": "The new run-alone text in done, implement, review and verify, and the shared finish-step block, drops 'A human-only step is only shown'. It points only to the Tell section, which does not say a human-only step is never offered to run (that rule is in the spec skill's Finish), so the human-only part of the whole rule is lost.",
+            "evidence": "spec/SKILL.md Tell section (237-251) says which command to show for a human-only step but not that it is never offered; 'never offer to run it' is in ## Finish (265-266). AC01 requires the whole rule including the human-only steps.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T06:43:19Z",
+            "seen_commit": "a32f3e005158925e5440c30c5775db23a2b74af9",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.1.1",
+            "baseline": {
+              "file_sha256": "5832c3330785a2076d0a5fa258e8e936383e24879aebe554ed19d27e8808cdfa"
+            }
+          }
+        }
+      ],
       "properties": {
         "spec_id": "NEXT-SUGGEST",
         "last_review": {
           "task_reviews": {
             "2.4.3": "166e6a0b996e2d72f0082bfb103634c51dea2719",
-            "2.2": "62b53c94dfb43fe8604c772c5a99d3a91a2c22d4"
+            "2.2": "62b53c94dfb43fe8604c772c5a99d3a91a2c22d4",
+            "2.1.1": "a32f3e005158925e5440c30c5775db23a2b74af9"
           },
           "task_rounds": {
             "2.4.3": [
@@ -29,6 +78,12 @@
               {
                 "commit": "62b53c94dfb43fe8604c772c5a99d3a91a2c22d4",
                 "at": "2026-12-25T06:41:41Z"
+              }
+            ],
+            "2.1.1": [
+              {
+                "commit": "a32f3e005158925e5440c30c5775db23a2b74af9",
+                "at": "2026-12-25T06:43:19Z"
               }
             ]
           }

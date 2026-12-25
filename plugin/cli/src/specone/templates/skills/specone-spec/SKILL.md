@@ -247,8 +247,9 @@ using exactly what the user types: show its `command` (the skill
 `specone-<name>`, one `$` prefix in Codex) or, only for a human-only step,
 its `owner_command` in Claude Code (`command` for an open blocker) and
 elsewhere the exact `cli_command` from `specone next`, bare, never your own
-full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after")
-and nothing else on the line. Put prerequisites above that line.
+full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
+and nothing else on the line. Put prerequisites, the offer to run the step
+and any question above that line.
 Ask for at most one command per reply, in that `Next:` line; ask for the next
 one in a later reply. Batched questions (D0023) stay allowed.
 
@@ -258,8 +259,9 @@ Read **Without subagents or hooks** in [build-exceptions.md](build-exceptions.md
 
 ## Finish
 
-Run `specone next --json`. End with exactly one next step: its reason and its
-command. Offer to run it. Never make up a different step.
+Run `specone next --json`. Give exactly one next step: its reason, the offer
+to run it above the `Next:` line, and its command as the last line. Never make
+up a different step.
 
 For an existing spec run `specone next <ID> --json` instead. Use global next
 for an unknown ID or no `command` (`done`). For a `cancelled` spec,

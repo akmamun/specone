@@ -167,6 +167,6 @@ failed round or a "change the code" answer; `stopped` with `spec` after
 `specone-spec` reopens it); `stopped` when no test command is configured or
 the user cancelled.
 
-When run alone, run `specone next --json`, end with exactly that one next
-step, and offer to run it. A human-only step is only shown, as in the spec
-skill's **Tell the human the next step**.
+When run alone, show the next step from `specone next --json` by the
+whole rule in the spec skill's **Tell the human the next step**: any offer
+above the `Next:` line, the last line.

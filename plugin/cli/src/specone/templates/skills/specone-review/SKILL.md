@@ -203,6 +203,6 @@ Follow **Without subagents or hooks** in [findings.md](findings.md).
 When `specone-spec` runs this step, return to it only:
 `{"step": "review", "status": "ok" | "fixes" | "blocked" | "stopped", "summary": "<= 300 words", "next": "verify" | "implement" | "spec"}`.
 
-When run alone, run `specone next --json`, end with exactly that one next
-step, and offer to run it. A human-only step is only shown, as in the spec
-skill's **Tell the human the next step**.
+When run alone, show the next step from `specone next --json` by the
+whole rule in the spec skill's **Tell the human the next step**: any offer
+above the `Next:` line, the last line.
