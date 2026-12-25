@@ -7,7 +7,7 @@ app: cli
 code: [.github/workflows/ci.yml, README.md, specs/features/ci-hygiene/spec.md, specs/features/cli-windows/spec.md]
 tests: []
 depends_on: [CI-HYGIENE, CLI-WINDOWS, TEST-FAST]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 ---
 
 # Faster CI with no duplicate runs
@@ -136,3 +136,4 @@ run on `main`.
 - 2026-12-24: Done (full lane), amended AC03; change note changes/2026-12-24-ci-fast.md.
 - 2026-12-25: The AC01 tests read the CI-QUEUE-LINUX `runs-on` and the shared os-tests step condition (`OS_STEP_IF`): the macOS entry also runs on Linux, steps skipped, in the merge queue. AC text unchanged.
 - 2026-12-25: Amended by CI-QUEUE-LINUX: CI-FAST-AC03 amended: CI-QUEUE-LINUX (owner-approved): ci.yml also runs on a push to main, for the real macOS tests.
+- 2026-12-25: Done (full lane), amended AC03 (CI-QUEUE-LINUX); change note changes/2026-12-25-ci-fast.md.

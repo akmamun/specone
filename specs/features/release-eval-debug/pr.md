@@ -30,4 +30,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-25-release-eval-debug-2.md](changes/2026-12-25-release-eval-debug-2.md)
+[changes/2026-12-25-release-eval-debug-3.md](changes/2026-12-25-release-eval-debug-3.md)

@@ -7,7 +7,7 @@ app: cli
 code: []
 tests: []
 depends_on: [CLI-CONTEXT, COMMAND-CONSISTENCY]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 ---
 
 # specone tells the user when a newer release is out
@@ -80,3 +80,4 @@ Users stay on an old specone because nothing tells them a new release exists. `s
 - 2026-12-23: UPDATE-NOTICE-AC03 amended: v0.32 next-step check (2026-12-23): AC follows WAIVE-ONE; owner re-approval
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-update-notice.md.
 - 2026-12-25: Amended by INSTALL-DIST: UPDATE-NOTICE-AC04 amended: INSTALL-DIST: the plugin update notice gives `claude plugin marketplace update specone`, then `claude plugin update specone@specone` (`--scope project` for a project install), with the way off a pinned `#dist-v...` install (INSTALL-DIST-AC03, approved by the owner)
+- 2026-12-25: Done (full lane), amended AC04 (INSTALL-DIST); change note changes/2026-12-25-update-notice.md.

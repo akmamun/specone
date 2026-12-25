@@ -6,13 +6,19 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
+          "version": "0.32.0",
           "rules": [
+            {
+              "id": "spec-compliance/coverage-dir-name-coupling"
+            },
             {
               "id": "spec-compliance/rmtree-swallows-errors"
             },
             {
               "id": "spec-compliance/signal-window-leaves-folder"
+            },
+            {
+              "id": "spec-compliance/stale-test-wording"
             }
           ]
         }
@@ -111,21 +117,108 @@
               "file_sha256": "b9d36209343b695e7e5a54b014d76da9f47035857e83a6d229cf2fe1dad42d61"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/coverage-dir-name-coupling",
+          "level": "warning",
+          "message": {
+            "text": "CLI_COV and REVIEW_COV hard-code `$dir/cli/.coverage` and `$dir/review/.coverage`, but par_tests writes worker data to `$dir/<project folder name>/.coverage`, so `make coverage` with a CLI or REVIEW folder not named `cli` or `review` writes the data where `coverage combine` does not look."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Makefile"
+                },
+                "region": {
+                  "startLine": 67
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "coverage-dir-name-coupling",
+            "file": "Makefile",
+            "line": 67,
+            "ac": "PARALLEL-CHECK-AC01",
+            "summary": "CLI_COV and REVIEW_COV hard-code `$dir/cli/.coverage` and `$dir/review/.coverage`, but par_tests writes worker data to `$dir/<project folder name>/.coverage`, so `make coverage` with a CLI or REVIEW folder not named `cli` or `review` writes the data where `coverage combine` does not look.",
+            "evidence": "Makefile:67-68; scripts/par_tests.py:178 `env[\"COVERAGE_FILE\"] = str(cov_dir / project.name / \".coverage\")`. Holds for the default CLI=plugin/cli and REVIEW=review.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T09:11:49Z",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "8c029212328ffe14f7286c7a741d3bde14557ded986386c5cd560425353bcb02"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/stale-test-wording",
+          "level": "note",
+          "message": {
+            "text": "Test text still describes the old shape: the floor-miss comment says 'the review part does not run', and docstrings (lines 5, 316) say 'on one project', but the review tests now run in the same queue and AC02 uses two fixture projects."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_parallel_check.py"
+                },
+                "region": {
+                  "startLine": 373
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "stale-test-wording",
+            "file": "plugin/cli/tests/test_parallel_check.py",
+            "line": 373,
+            "ac": "PARALLEL-CHECK-AC03",
+            "summary": "Test text still describes the old shape: the floor-miss comment says 'the review part does not run', and docstrings (lines 5, 316) say 'on one project', but the review tests now run in the same queue and AC02 uses two fixture projects.",
+            "evidence": "test_parallel_check.py:373-374, line 5, line 316.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T09:11:49Z",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "fbce647d79549c6e7368df1a2d8097756a4c4d6b9bb6579c2af1ff82330fce19"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "PARALLEL-CHECK",
         "last_review": {
-          "commit": "250386ef75a7a73c2f891f83d92d01a7ae815962",
-          "spec_sha256": "1f63371081a972fffca6eeca3017524534e8a1251eb41062d360e4ef7405b3dc",
-          "ac_sha256": "b1216d534c7c6a35de7b1a010df5bd4df978a69d2fc15458351a68784ecd19da",
-          "at": "2026-12-24T03:59:25Z",
+          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+          "spec_sha256": "c1779238b57c15a7ca3a536e10164bf90d5dd96e2793e746ce3ee95f31cf92d1",
+          "ac_sha256": "e9547c008df3b1d3c1ab1294ad16fcfb5b64f6f841afd90e36c79fb3337f8f2d",
+          "at": "2026-12-25T10:45:50Z",
           "lenses": {
-            "security": "250386ef75a7a73c2f891f83d92d01a7ae815962",
-            "spec-compliance": "250386ef75a7a73c2f891f83d92d01a7ae815962"
+            "security": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9"
           },
           "base_from": "last_review",
-          "dirty_lenses": [],
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "2.2": "7cc9537e892a7480c61a2012518cdeb94abc3720"
           }
