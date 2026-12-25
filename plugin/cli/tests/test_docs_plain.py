@@ -8,11 +8,13 @@ length, README size, headings and link targets kept).
 
 from __future__ import annotations
 
+import json
 import re
 import shutil
 import subprocess
 import unittest
 from pathlib import Path
+from typing import Any
 
 from specone.state import STATES
 from tests.test_docs_site import anchors, nav, read, slugify
@@ -23,7 +25,7 @@ MKDOCS = REPO / "mkdocs.yml"
 PYPROJECT = REPO / "plugin" / "cli" / "pyproject.toml"
 
 # The commit before the rewrite (DOCS-PLAIN-AC04); recorded in the spec's History.
-BASELINE = "1ad44f6c"
+BASELINE = "63d99f2c"
 
 ROOT_FILES = ["README.md", "CONTRIBUTING.md", "SECURITY.md", "review/README.md", "docs/README.md"]
 NOT_REWRITTEN = {"docs/cli-json.md"}
@@ -341,6 +343,39 @@ def is_tools_table(header: str) -> bool:
     return bool(cells) and cells[0] == "tool" and "`--tools` name" in cells
 
 
+# --- DOCS-PLAIN-AC05: the two review rounds ---------------------------------------
+
+SPEC_DIR = REPO / "specs" / "features" / "docs-plain"
+# The plan tasks of the two reviews: 3.1 the fresh review, 3.2 the final review.
+REVIEW_TASKS = ("3.1", "3.2")
+AFTER_REVIEW = ("verifying", "done")
+
+
+def review_problems(state: str, sarif: dict[str, Any] | None) -> list[str]:
+    """DOCS-PLAIN-AC05: what is missing from review.sarif once the spec is past review.
+
+    Before `verifying` nothing is required. From `verifying` on, the fresh review
+    (the end review's spec-compliance lens) and the final review (task 3.2) are
+    both recorded, and no finding is open.
+    """
+    if state not in AFTER_REVIEW:
+        return []
+    if sarif is None:
+        return ["review.sarif is missing"]
+    run = (sarif.get("runs") or [{}])[0]
+    last = (run.get("properties") or {}).get("last_review") or {}
+    problems: list[str] = []
+    if "spec-compliance" not in (last.get("lenses") or {}):
+        problems.append("no fresh review: the spec-compliance lens is not recorded")
+    if not (last.get("task_rounds") or {}).get(REVIEW_TASKS[1]):
+        problems.append(f"no final review: task {REVIEW_TASKS[1]} has no review round")
+    for result in run.get("results") or []:
+        props = result.get("properties") or {}
+        if props.get("status") == "open":
+            problems.append(f"finding {props.get('id')} is open")
+    return problems
+
+
 # --- Tests -----------------------------------------------------------------------
 
 
@@ -604,6 +639,59 @@ class PlainRewriteTest(unittest.TestCase):
                     problems.append(f"{page}: {item!r} moved to {moved}, which lacks it")
         self.assertGreater(compared, 0)
         self.assertEqual(problems, [], "\n" + "\n".join(problems))
+
+
+class ReviewRoundsTest(unittest.TestCase):
+    """DOCS-PLAIN-AC05: a fresh review, then a final review."""
+
+    def test_DOCS_PLAIN_AC05_plan_has_both_reviews(self) -> None:
+        # DOCS-PLAIN-AC05: design.md plans the fresh review (3.1) and the final review (3.2).
+        design = read(SPEC_DIR / "design.md")
+        for task in REVIEW_TASKS:
+            line = re.search(rf"(?m)^- \[[ x]\] {re.escape(task)} .*$", design)
+            self.assertIsNotNone(line, f"design.md has no task {task}")
+            self.assertIn("DOCS-PLAIN-AC05", line.group(0))  # type: ignore[union-attr]
+
+    def test_DOCS_PLAIN_AC05_review_rounds_rule(self) -> None:
+        # DOCS-PLAIN-AC05: from verifying on, both reviews are recorded and nothing is open.
+        both = {
+            "runs": [
+                {
+                    "properties": {
+                        "last_review": {
+                            "lenses": {"spec-compliance": "c1", "security": "c1"},
+                            "task_rounds": {"3.2": [{"commit": "c2"}]},
+                        }
+                    },
+                    "results": [{"properties": {"id": "F1", "status": "fixed"}}],
+                }
+            ]
+        }
+        self.assertEqual(review_problems("reviewing", None), [])
+        self.assertEqual(review_problems("verifying", both), [])
+        self.assertEqual(review_problems("done", None), ["review.sarif is missing"])
+        no_final = json.loads(json.dumps(both))
+        no_final["runs"][0]["properties"]["last_review"]["task_rounds"] = {}
+        self.assertEqual(
+            review_problems("verifying", no_final),
+            ["no final review: task 3.2 has no review round"],
+        )
+        no_fresh = json.loads(json.dumps(both))
+        no_fresh["runs"][0]["properties"]["last_review"]["lenses"] = {"security": "c1"}
+        self.assertEqual(
+            review_problems("done", no_fresh),
+            ["no fresh review: the spec-compliance lens is not recorded"],
+        )
+        still_open = json.loads(json.dumps(both))
+        still_open["runs"][0]["results"][0]["properties"]["status"] = "open"
+        self.assertEqual(review_problems("done", still_open), ["finding F1 is open"])
+
+    def test_DOCS_PLAIN_AC05_this_spec_has_both_reviews(self) -> None:
+        # DOCS-PLAIN-AC05: this spec's own review.sarif follows the rule.
+        state = json.loads(read(SPEC_DIR / "state.json")).get("state", "")
+        path = SPEC_DIR / "review.sarif"
+        sarif = json.loads(read(path)) if path.is_file() else None
+        self.assertEqual(review_problems(state, sarif), [])
 
 
 if __name__ == "__main__":  # pragma: no cover
