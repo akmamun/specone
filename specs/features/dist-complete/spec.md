@@ -1,7 +1,7 @@
 ---
 id: DIST-COMPLETE
 title: Both install units carry the license, and dist READMEs keep their links
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [scripts/dist.py, plugin/LICENSE, plugin/cli/LICENSE, plugin/cli/pyproject.toml]
@@ -141,3 +141,4 @@ verify.
   source tag) gets its one outside link as a GitHub link in the repository;
   missing paths and folder links stated; Purpose scoped to the two
   READMEs; Glossary terms added.
+- 2026-12-25: Done (full lane); change note changes/2026-12-25-dist-complete.md.
