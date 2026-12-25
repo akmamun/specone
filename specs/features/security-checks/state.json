@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-CHECKS",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -272,6 +272,38 @@
       "output_tail": "python3 scripts/test_spec.py \"SECURITY-CHECKS\"\n==== FAILED cli: tests.test_security_checks (exit 1) ====\n.F............................\n======================================================================\nFAIL: test_SECURITY_CHECKS_AC07_security_doc_subsection (tests.test_security_checks.DocsAC07.test_SECURITY_CHECKS_AC07_security_doc_subsection)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_checks.py\", line 715, in test_SECURITY_CHECKS_AC07_security_doc_subsection\n    self.assertEqual(text.count(\"### Deterministic checks\"), 1)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 1\n\n----------------------------------------------------------------------\nRan 30 tests in 1.596s\n\nFAILED (failures=1)\nFAILED: 1 of 5 modules failed (5 modules, 228 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
       "move_index": 17,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-CHECKS",
+      "command_sha256": "1b8a38b1376cc931adbb90d1de9b2a835147c3d0467bf136728c1c9a1e54826e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "cddb60b606f6381edcde63e0e842ec1281bcf85b",
+      "dirty": false,
+      "duration_s": 8.432,
+      "started_at": "2026-12-25T18:26:41Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-CHECKS\"\nOK: 5 modules, 228 tests, 3 workers\n",
+      "move_index": 17,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-CHECKS",
+      "command_sha256": "1b8a38b1376cc931adbb90d1de9b2a835147c3d0467bf136728c1c9a1e54826e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3e2e560b1b19623e7cac40f3d9ce221715a7add9",
+      "dirty": false,
+      "duration_s": 7.491,
+      "started_at": "2026-12-25T18:32:40Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-CHECKS\"\nOK: 5 modules, 228 tests, 3 workers\n",
+      "move_index": 17,
+      "collection_error": false
     }
   ],
   "history": [
@@ -427,11 +459,21 @@
       "note": "fix: final review wording (waive line for specone-security, waiver question text), no behavior change",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T18:32:53Z",
+      "by": "specone",
+      "note": "fix: wording, one Deterministic checks subsection after the merge, changelog line; no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
-    "commit": "cb894e007a247bcaaed4418882675475fd4ea89e",
-    "at": "2026-12-25T18:00:09Z"
+    "commit": "44fedcb54a021ac5cded2ff57da9f72c096762df",
+    "at": "2026-12-25T18:34:37Z"
   },
   "last_sync": {
     "commit": "cb894e007a247bcaaed4418882675475fd4ea89e",

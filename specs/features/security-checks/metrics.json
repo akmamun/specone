@@ -32,6 +32,12 @@
       "value": "edge-case: no corner case for the Deterministic checks subsection not existing yet, and for fake tokens in a project's own tests (dogfooding noise)",
       "step": null,
       "at": "2026-12-25T14:40:11Z"
+    },
+    {
+      "kind": "question",
+      "value": "SECURITY-CHECKS hit the 3-round end-review limit with F12 open (minor: the open check finding line in the security skill gives only the Claude Code waiver; add \"in Claude Code, else `specone audit waive '<check ID>' --reason '<reason>'`\"). Allow one more fix round for F12? Recommended: yes.",
+      "step": "review",
+      "at": "2026-12-25T18:34:31Z"
     }
   ],
   "summary": {

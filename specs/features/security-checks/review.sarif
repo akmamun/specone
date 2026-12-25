@@ -24,6 +24,9 @@
               "id": "spec-compliance/check-cwe-map"
             },
             {
+              "id": "spec-compliance/check-waiver-other-tools"
+            },
+            {
               "id": "spec-compliance/defaults-run-read-as-script"
             },
             {
@@ -572,21 +575,66 @@
               "file_sha256": "0cbc9ec0e225480fbc64ef7a14cd9c644a449d1e02a7be4fe9338d4abc3d3399"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/check-waiver-other-tools",
+          "level": "warning",
+          "message": {
+            "text": "The open check finding line gives only the Claude Code waiver `/specone:waive <check ID> <reason>`; in other tools (and the specone-security copy) there is no `/specone:waive`, so the owner gets no command they can type. The advisory waiver lines just above give both forms."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/security/SKILL.md"
+                },
+                "region": {
+                  "startLine": 459
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "check-waiver-other-tools",
+            "file": "plugin/skills/security/SKILL.md",
+            "line": 459,
+            "ac": "SECURITY-CHECKS-AC05",
+            "summary": "The open check finding line gives only the Claude Code waiver `/specone:waive <check ID> <reason>`; in other tools (and the specone-security copy) there is no `/specone:waive`, so the owner gets no command they can type. The advisory waiver lines just above give both forms.",
+            "evidence": "plugin/skills/security/SKILL.md:452-459: advisories get `/specone:waive` in Claude Code and `specone audit waive <ID> --reason '<their reason>'` elsewhere; the check-finding line names only `/specone:waive <check ID> <reason>`. AC05 says `specone audit waive <check ID> --reason <reason>` stores such a waiver.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T18:34:15Z",
+            "seen_commit": "44fedcb54a021ac5cded2ff57da9f72c096762df",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "3246eb36275ac72703ad755c78537538fdcd33dc0160a6a34365aed281f6ab73"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "SECURITY-CHECKS",
         "last_review": {
-          "commit": "cb894e007a247bcaaed4418882675475fd4ea89e",
-          "spec_sha256": "9a01af7469eb5a1acf40066c4e3d67c7c352bad76e7f267534cf239156aabf4b",
+          "commit": "44fedcb54a021ac5cded2ff57da9f72c096762df",
+          "spec_sha256": "e1628e3b53058548b023b6e01d06dc69dd868c0ad874ffcfce329e7ecb4b1191",
           "ac_sha256": "64ececb908b93049ea55552c86a145a473a7a1c6a02ccb175214098bfabb9e16",
-          "at": "2026-12-25T18:00:09Z",
+          "at": "2026-12-25T18:34:37Z",
           "lenses": {
-            "spec-compliance": "cb894e007a247bcaaed4418882675475fd4ea89e",
-            "security": "cb894e007a247bcaaed4418882675475fd4ea89e"
+            "spec-compliance": "44fedcb54a021ac5cded2ff57da9f72c096762df",
+            "security": "44fedcb54a021ac5cded2ff57da9f72c096762df"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
