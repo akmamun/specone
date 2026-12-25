@@ -1,7 +1,7 @@
 ---
 id: REVIEW-SMOKE-MAC
 title: The review smoke job runs on Linux only
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [.github/workflows/ci.yml, review/README.md, specs/features/smoke-docs/spec.md]
@@ -143,3 +143,4 @@ How measured: the workflow tests for AC01 and AC02; after the merge,
   comments, ignoring case; AC02 keeps the ACTION-IO-AC01 reference and the
   variable sentence and bans fixed phrases; residual risk for the
   composite action on macOS stated; glossary entries added.
+- 2026-12-25: Done (full lane); change note changes/2026-12-25-review-smoke-mac.md.

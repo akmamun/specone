@@ -67,19 +67,16 @@
       "properties": {
         "spec_id": "REVIEW-SMOKE-MAC",
         "last_review": {
-          "commit": "7adf0588eb38cf56b6b0882cb7907fcae9d48151",
+          "commit": "386d02b2664a827d15ff05482f355daba69a3939",
           "spec_sha256": "20eb36a07e68606873e5998a5d01604bdfb5b4d73522194188a0816303cb3983",
           "ac_sha256": "1d3279910edbf0262c6333f1fc898493438886a475a28d62b497cbed4598fc1d",
-          "at": "2026-12-25T10:54:58Z",
+          "at": "2026-12-25T10:55:19Z",
           "lenses": {
-            "security": "7adf0588eb38cf56b6b0882cb7907fcae9d48151",
-            "spec-compliance": "7adf0588eb38cf56b6b0882cb7907fcae9d48151"
+            "security": "386d02b2664a827d15ff05482f355daba69a3939",
+            "spec-compliance": "386d02b2664a827d15ff05482f355daba69a3939"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
