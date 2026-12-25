@@ -2,15 +2,20 @@
 
 A fixed time limit measures the machine, not the code. `size_ratios` times a
 function on a small and a 4 times larger line instead: linear code gives a
-ratio of about 4, quadratic code about 16, on any machine speed. Test code
-only, never shipped in the CLI.
+ratio of about 4, quadratic code about 16, on any machine speed.
+`line_counter` gives a timer that counts work instead of time (AGENT-LOOP-AC03).
+Test code only, never shipped in the CLI.
 """
 
 from __future__ import annotations
 
 import gc
+import sys
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
+from pathlib import Path
+from types import FrameType
 from typing import Any
 
 START_N = 25_000
@@ -25,6 +30,40 @@ LINE_SHAPES: tuple[Callable[[int], str], ...] = (
     lambda n: "A_" * n,
     lambda n: "A-" * n + "x",
 )
+
+
+@contextmanager
+def line_counter(path: Path) -> Iterator[Callable[[], float]]:
+    """Counts the Python line events in one file while the block runs (AGENT-LOOP-AC03).
+
+    Sets `sys.settrace` and counts only `line` events of frames whose
+    `co_filename` is `str(path)`. The tracer that was set before (for example
+    a coverage run's) is put back on exit.
+
+    Args:
+        path: The source file whose lines count.
+
+    Yields:
+        A timer for `size_ratios`: it returns the count so far, as a float.
+    """
+    target = str(path)
+    count = 0
+
+    def local(_frame: FrameType, event: str, _arg: object) -> Any:
+        nonlocal count
+        if event == "line":
+            count += 1
+        return local
+
+    def global_(frame: FrameType, _event: str, _arg: object) -> Any:
+        return local if frame.f_code.co_filename == target else None
+
+    previous = sys.gettrace()
+    sys.settrace(global_)
+    try:
+        yield lambda: float(count)
+    finally:
+        sys.settrace(previous)
 
 
 def _attempt(

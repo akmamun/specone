@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AGENT-LOOP",
-  "state": "approved",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -29,7 +29,170 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AGENT-LOOP",
+      "command_sha256": "74318eaf753dfdb388e0dfc5918e21bbec868cd70dba0543227cb6aec0918936",
+      "cwd": "plugin/cli",
+      "exit_code": null,
+      "timed_out": true,
+      "matched": false,
+      "commit": "1c8e94118025a716c745b2445d488c106ec6203a",
+      "dirty": false,
+      "duration_s": 900.132,
+      "started_at": "2026-12-25T01:01:14Z",
+      "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AGENT-LOOP",
+      "command_sha256": "74318eaf753dfdb388e0dfc5918e21bbec868cd70dba0543227cb6aec0918936",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9093382cea164eeebdf97b0901da9589d6db74e9",
+      "dirty": false,
+      "duration_s": 10.485,
+      "started_at": "2026-12-25T03:14:16Z",
+      "output_tail": "--------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_validate.py\", line 68, in test_AGENT_LOOP_AC05_warning_in_early_states_never_error\n    self.assertEqual(len(found), 1, f\"no {CODE} warning in {state}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : no spec_test_same_as_app warning in draft\n\n======================================================================\nFAIL: test_AGENT_LOOP_AC05_warning_in_early_states_never_error (tests.test_agent_loop_validate.SpecTestSameAsAppTest.test_AGENT_LOOP_AC05_warning_in_early_states_never_error) (state='spec_review')\nAGENT-LOOP-AC05: draft, spec_review and approved get one warning.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_validate.py\", line 68, in test_AGENT_LOOP_AC05_warning_in_early_states_never_error\n    self.assertEqual(len(found), 1, f\"no {CODE} warning in {state}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : no spec_test_same_as_app warning in spec_review\n\n======================================================================\nFAIL: test_AGENT_LOOP_AC05_warning_in_early_states_never_error (tests.test_agent_loop_validate.SpecTestSameAsAppTest.test_AGENT_LOOP_AC05_warning_in_early_states_never_error) (state='approved')\nAGENT-LOOP-AC05: draft, spec_review and approved get one warning.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_validate.py\", line 68, in test_AGENT_LOOP_AC05_warning_in_early_states_never_error\n    self.assertEqual(len(found), 1, f\"no {CODE} warning in {state}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : no spec_test_same_as_app warning in approved\n\n----------------------------------------------------------------------\nRan 3 tests in 0.252s\n\nFAILED (failures=4)\n==== FAILED cli: tests.test_agent_loop_drift_close (exit 1) ====\nF.\n======================================================================\nFAIL: test_AGENT_LOOP_AC07_amended_by_line_closes_drift_finding (tests.test_agent_loop_drift_close.DriftCloseAC07Test.test_AGENT_LOOP_AC07_amended_by_line_closes_drift_finding)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_drift_close.py\", line 44, in test_AGENT_LOOP_AC07_amended_by_line_closes_drift_finding\n    self.assertEqual(payload.get(\"fixed\"), [\"F1\"], payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != ['F1']\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n'F1'\n\n- []\n+ ['F1'] : {'schema': 'specone.findings/1', 'ok': True, 'id': 'DEMO', 'file': 'specs/features/demo/review.sarif', 'errors': [], 'added': [], 'fixed': [], 'kept_open': [{'id': 'F1', 'reason': 'file unchanged'}], 'findings': [{'id': 'F1', 'lens': 'spec-compliance', 'severity': 'minor', 'slug': 'drift-other-ac02', 'file': 'src/x.py', 'line': 1, 'ac': None, 'summary': 'OTHER-AC02 drifted.', 'evidence': 'x = 1', 'verified': False, 'cwe': None, 'fix': None, 'drift_ac': 'OTHER-AC02', 'drift_ac_sha256': 'e7b94cdfc05c2b7f1a44808a093b71c6553e6b802181dc4e0310edefa61b9313', 'status': 'open', 'first_seen': '2026-12-25T03:14:18Z', 'seen_commit': '69de3efea8d73a36e581d1f9e770dead26ca5ef9', 'fixed_at': None, 'fixed_by': None, 'waiver': None, 'baseline': {'file_sha256': '9e26bf369911c45c243c684147b23fc9e1dcfcf257d299a1c632016a6fcd33f4'}}], 'open_blockers': []}\n\n----------------------------------------------------------------------\nRan 2 tests in 1.367s\n\nFAILED (failures=1)\nFAILED: 12 of 12 modules failed (12 modules, 129 tests, 5 workers (load 218.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AGENT-LOOP",
+      "command_sha256": "74318eaf753dfdb388e0dfc5918e21bbec868cd70dba0543227cb6aec0918936",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9093382cea164eeebdf97b0901da9589d6db74e9",
+      "dirty": true,
+      "duration_s": 18.695,
+      "started_at": "2026-12-25T05:03:01Z",
+      "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\nOK: 12 modules, 129 tests, 5 workers (load 99.4 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AGENT-LOOP",
+      "command_sha256": "74318eaf753dfdb388e0dfc5918e21bbec868cd70dba0543227cb6aec0918936",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "89c7ea1e593ec62feba353040cb6573405f88814",
+      "dirty": true,
+      "duration_s": 13.188,
+      "started_at": "2026-12-25T05:08:21Z",
+      "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\n==== FAILED cli: tests.test_agent_loop_flaky (exit 1) ====\n...F\n======================================================================\nFAIL: test_AGENT_LOOP_AC03_unreadable_spec_not_in_flaky_runs (tests.test_agent_loop_flaky.FlakyRunsAC03Test.test_AGENT_LOOP_AC03_unreadable_spec_not_in_flaky_runs)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_flaky.py\", line 154, in test_AGENT_LOOP_AC03_unreadable_spec_not_in_flaky_runs\n    self.assertEqual(payload[\"flaky_runs\"], [], \"unreadable spec counted in flaky_runs\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [{'command': 'python -m unittest tests.tes[106 chars]: 1}] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n{'command': 'python -m unittest tests.test_flaky', 'commit': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'specs': ['FLAKYB'], 'failed': 1, 'passed': 1}\n\n+ []\n- [{'command': 'python -m unittest tests.test_flaky',\n-   'commit': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',\n-   'failed': 1,\n-   'passed': 1,\n-   'specs': ['FLAKYB']}] : unreadable spec counted in flaky_runs\n\n----------------------------------------------------------------------\nRan 4 tests in 0.484s\n\nFAILED (failures=1)\nFAILED: 1 of 12 modules failed (12 modules, 130 tests, 5 workers (load 32.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AGENT-LOOP",
+      "command_sha256": "74318eaf753dfdb388e0dfc5918e21bbec868cd70dba0543227cb6aec0918936",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ac17b2ac63d48639a45ff801e0e48816840dfc91",
+      "dirty": false,
+      "duration_s": 11.214,
+      "started_at": "2026-12-25T05:09:57Z",
+      "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\nOK: 12 modules, 130 tests, 5 workers (load 36.1 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AGENT-LOOP",
+      "command_sha256": "74318eaf753dfdb388e0dfc5918e21bbec868cd70dba0543227cb6aec0918936",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "42c63c2a602b8c9ac2b507b6392cb938d58a61b3",
+      "dirty": false,
+      "duration_s": 18.43,
+      "started_at": "2026-12-25T05:13:45Z",
+      "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\n==== FAILED cli: tests.test_agent_loop_flaky (exit 1) ====\nF.....\n======================================================================\nFAIL: test_AGENT_LOOP_AC03_pair_across_specs_is_flaky (tests.test_agent_loop_flaky.FlakyRunsAC03Test.test_AGENT_LOOP_AC03_pair_across_specs_is_flaky)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_flaky.py\", line 166, in test_AGENT_LOOP_AC03_pair_across_specs_is_flaky\n    self.check_item(self.summary(root))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_agent_loop_flaky.py\", line 107, in check_item\n    self.assertEqual(len(items), 1, items)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : []\n\n----------------------------------------------------------------------\nRan 6 tests in 0.869s\n\nFAILED (failures=1)\nFAILED: 1 of 12 modules failed (12 modules, 132 tests, 5 workers (load 46.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AGENT-LOOP",
+      "command_sha256": "74318eaf753dfdb388e0dfc5918e21bbec868cd70dba0543227cb6aec0918936",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "d1a1edefe773542882680cff9db79f4781e75216",
+      "dirty": false,
+      "duration_s": 19.071,
+      "started_at": "2026-12-25T05:15:27Z",
+      "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\n==== FAILED cli: tests.test_trace (exit 1) ====\n...................................F...............................\n======================================================================\nFAIL: test_AGENT_LOOP_AC03_word_regexes_linear_time (tests.test_trace.TraceRobustnessTest.test_AGENT_LOOP_AC03_word_regexes_linear_time)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 833, in test_AGENT_LOOP_AC03_word_regexes_linear_time\n    self.assertEqual(timing.quadratic_shapes(attempts), [], f\"ratios per attempt: {attempts}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [0] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n0\n\n- [0]\n?  -\n\n+ [] : ratios per attempt: [[9.487571206230696, 4.151398501054766], [9.805563368957408, 4.937637994818707]]\n\n----------------------------------------------------------------------\nRan 67 tests in 14.894s\n\nFAILED (failures=1)\nFAILED: 1 of 12 modules failed (12 modules, 132 tests, 5 workers (load 22.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AGENT-LOOP",
+      "command_sha256": "74318eaf753dfdb388e0dfc5918e21bbec868cd70dba0543227cb6aec0918936",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d1a1edefe773542882680cff9db79f4781e75216",
+      "dirty": false,
+      "duration_s": 13.958,
+      "started_at": "2026-12-25T05:16:16Z",
+      "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\nOK: 12 modules, 132 tests, 5 workers (load 31.4 on 10 CPUs)\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=AGENT-LOOP",
+      "command_sha256": "74318eaf753dfdb388e0dfc5918e21bbec868cd70dba0543227cb6aec0918936",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0f3ba262cdc7bd56c01e035cd162cab6c6b8c094",
+      "dirty": false,
+      "duration_s": 21.569,
+      "started_at": "2026-12-25T05:21:18Z",
+      "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\nOK: 12 modules, 132 tests, 5 workers (load 48.0 on 10 CPUs)\n",
+      "move_index": 11,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0f3ba262cdc7bd56c01e035cd162cab6c6b8c094",
+      "dirty": false,
+      "duration_s": 491.561,
+      "started_at": "2026-12-25T05:22:43Z",
+      "output_tail": "t/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/release-eval-debug/spec.md:35: warning untested_ac: RELEASE-EVAL-DEBUG-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC01.\nspecs/features/release-eval-debug/spec.md:43: warning untested_ac: RELEASE-EVAL-DEBUG-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC02.\nspecs/features/remove-unused/spec.md:84: warning untested_ac: REMOVE-UNUSED-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC01.\nspecs/features/remove-unused/spec.md:95: warning untested_ac: REMOVE-UNUSED-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC02.\nspecs/features/remove-unused/spec.md:111: warning untested_ac: REMOVE-UNUSED-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC03.\nspecs/features/remove-unused/spec.md:123: warning untested_ac: REMOVE-UNUSED-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC04.\nspecs/features/remove-unused/spec.md:145: warning untested_ac: REMOVE-UNUSED-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC05.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/security-harden/spec.md:100: warning untested_ac: SECURITY-HARDEN-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC01.\nspecs/features/security-harden/spec.md:120: warning untested_ac: SECURITY-HARDEN-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC02.\nspecs/features/security-harden/spec.md:139: warning untested_ac: SECURITY-HARDEN-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC03.\nspecs/features/security-harden/spec.md:168: warning untested_ac: SECURITY-HARDEN-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC04.\nspecs/features/security-harden/spec.md:182: warning untested_ac: SECURITY-HARDEN-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC05.\nspecs/features/security-harden/spec.md:204: warning untested_ac: SECURITY-HARDEN-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC06.\nspecs/features/security-harden/spec.md:212: warning untested_ac: SECURITY-HARDEN-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC07.\nspecs/features/security-harden/spec.md:243: warning untested_ac: SECURITY-HARDEN-AC08 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC08.\nspecs/features/security-harden/spec.md:276: warning untested_ac: SECURITY-HARDEN-AC09 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC09.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 77 warning(s) in 229 spec(s)\n",
+      "move_index": 11,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -57,6 +220,104 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-24T20:19:09Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-24T20:19:14Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T05:03:28Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T05:07:15Z",
+      "by": "specone",
+      "note": "review fixes F2 F3 F4; drift F5 F6 F7 F8 amended (Amended by lines, owner decision 2026-12-25)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T05:10:09Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T05:12:15Z",
+      "by": "specone",
+      "note": "review fixes F9; spec sync: flaky_runs pairs runs across the summarized specs (AGENT-LOOP-AC03)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T05:16:36Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T05:18:33Z",
+      "by": "specone",
+      "note": "review clean: F1 nit open",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-25T05:31:15Z",
+      "by": "specone",
+      "note": "verify passed at 0f3ba262",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_sync": {
+    "commit": "797f1a850995d6c4c547c299fc8f3a00aef0856c",
+    "ac_sha256": "2b38af1c7bce38e0131ea774edf2a1f77d08fe87bf7d2769c557f8b688256c75",
+    "at": "2026-12-25T05:18:33Z"
+  },
+  "last_review": {
+    "commit": "0f3ba262cdc7bd56c01e035cd162cab6c6b8c094",
+    "at": "2026-12-25T05:22:36Z"
+  },
+  "knowledge": {
+    "at": "2026-12-25T05:20:53Z",
+    "by": "specone",
+    "summary": "patterns/agent-loop.md: How we keep the same testrun from running twice at once\npatterns/agent-loop.md: How we tell whether `check` already runs a spec's test\npatterns/agent-loop.md: How we run make check and the commit hook\npatterns/metrics-baseline.md: How we count failed verify rounds (now failed_verify_stays)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 11
+  }
 }

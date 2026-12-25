@@ -15,6 +15,9 @@ help:             ## List the make targets with one line each
 setup:            ## Create .venv with the approved dev tools
 	$(PY) -m venv $(VENV)
 	$(VENV)/bin/pip install --quiet --require-hashes -r requirements-dev.txt
+	@hp=$$(git config --get core.hooksPath); \
+	if [ -z "$$hp" ]; then git config core.hooksPath scripts/hooks; \
+	elif [ "$$hp" != scripts/hooks ]; then echo "core.hooksPath is $$hp; not changed"; fi
 
 # Both suites run through scripts/par_tests.py (TEST-FAST): one worker process per test
 # file, each through scripts/strict_tests.py, so a leaked resource fails its test (TEST-HYGIENE-AC04).
@@ -37,6 +40,7 @@ lint:             ## Lint and check formatting
 	$(BIN)ruff format --check $(RUFF_SCRIPTS)
 	$(BIN)ruff check --select E,F $(RUFF_EVALS)
 	$(BIN)ruff format --check $(RUFF_EVALS)
+	$(PY) scripts/dup_check.py plugin/cli/src review/src scripts
 
 format:           ## Apply formatting
 	$(BIN)ruff format $(CLI) $(REVIEW)
@@ -76,17 +80,15 @@ coverage:         ## Tests with branch coverage; a 90% floor in each pyproject.t
 	$(REVIEW_COV) $(BIN)coverage combine -q && \
 	$(REVIEW_COV) $(BIN)coverage report
 
-# TEST-FAST-AC02: lint, type checks, the tests and the spec check run at the same time
-# (portable sh jobs); each log is printed when its job ends and the target fails if any job failed.
+# TEST-FAST-AC02: lint, type checks, the tests and the spec check run at the same time.
+# AGENT-LOOP-AC01: scripts/check_jobs.py runs them, prints the failing logs last and ends
+# with `FAILED: <job>...`; a missing dev tool stops it before any job starts.
 check:            ## Everything CI runs (lint, typecheck, coverage and validate-specs at the same time)
-	@dir=$$(mktemp -d); status=0; \
-	$(MAKE) --no-print-directory lint > $$dir/lint.log 2>&1 & lint=$$!; \
-	$(MAKE) --no-print-directory typecheck > $$dir/typecheck.log 2>&1 & types=$$!; \
-	$(MAKE) --no-print-directory coverage > $$dir/coverage.log 2>&1 & cov=$$!; \
-	$(MAKE) --no-print-directory validate-specs > $$dir/validate-specs.log 2>&1 & specs=$$!; \
-	wait $$lint || status=1; wait $$types || status=1; wait $$cov || status=1; wait $$specs || status=1; \
-	for name in lint typecheck coverage validate-specs; do echo "== $$name =="; cat $$dir/$$name.log; done; \
-	rm -f $$dir/*.log; rmdir $$dir; exit $$status
+	@$(PY) scripts/check_jobs.py --bin "$(BIN)" \
+		lint="$(MAKE) --no-print-directory lint" \
+		typecheck="$(MAKE) --no-print-directory typecheck" \
+		coverage="$(MAKE) --no-print-directory coverage" \
+		validate-specs="$(MAKE) --no-print-directory validate-specs"
 
 validate-specs:   ## This repo's own specs, as docs/install.md tells users to check theirs in CI
 	PYTHONDONTWRITEBYTECODE=1 $(CLI)/bin/specone validate --require-tests --from-state implementing

@@ -164,3 +164,4 @@ D0051, item 2).
 - 2026-12-23: FINDINGS-CLOSE-AC04 amended: WAIVE-ONE: findings accept removed; old accepted findings read as waived
 - 2026-12-23: FINDINGS-CLOSE-AC04 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-findings-close.md.
+- 2026-12-25: Amended by AGENT-LOOP-AC07: FINDINGS-CLOSE-AC01: a `drift_ac` finding whose file is unchanged also closes when the other spec has an `Amended by` line from this spec naming that AC. AC text unchanged.

@@ -1657,21 +1657,45 @@ def _other_ac_hashes(project: Project, spec: Spec) -> dict[str, str]:
     }
 
 
+def _amended_acs(project: Project, spec: Spec) -> set[str]:
+    """The other specs' ACs named on an `Amended by <this spec>` line (AGENT-LOOP-AC07)."""
+    from specone.spec import amend_lines, load_specs
+
+    own = str(spec.id).upper()
+    others = [o for o in load_specs(project)[0] if o.id and str(o.id).upper() != own]
+    ids = [str(o.id) for o in others] + [str(spec.id)]
+    return {
+        ac
+        for other in others
+        for line in amend_lines(other, ids)
+        if own in (s.upper() for s in line.source_specs)
+        for ac in line.acs
+    }
+
+
 def _keep_open(project: Project, spec: Spec, baseline_of: Baseline) -> KeepOpen:
     """Returns the close rule of one run (FINDINGS-CLOSE-AC01 to AC03, AC06).
 
     A `drift_ac` finding also closes when that AC's text changed since the
-    report that stored `drift_ac_sha256` (DRIFT-CHECK-AC03).
+    report that stored `drift_ac_sha256` (DRIFT-CHECK-AC03), or when the spec
+    owning that AC has an `Amended by <this spec>` line naming it
+    (AGENT-LOOP-AC07).
     """
     hashes: dict[str, str] | None = None
+    amended: set[str] | None = None
 
     def keep_open(finding: dict[str, Any]) -> str | None:
-        nonlocal hashes
+        nonlocal hashes, amended
         drift, stored = finding.get("drift_ac"), finding.get("drift_ac_sha256")
         if isinstance(drift, str) and isinstance(stored, str):
             if hashes is None:
                 hashes = _other_ac_hashes(project, spec)
             if hashes.get(drift) != stored:
+                return None
+        if isinstance(drift, str):
+            if amended is None:
+                amended = _amended_acs(project, spec)
+            if drift in amended:
                 return None
         has_file = isinstance(finding.get("file"), str) and bool(finding.get("file"))
         unchanged = "file unchanged" if has_file else "no feature file changed"

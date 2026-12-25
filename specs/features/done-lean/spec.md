@@ -103,3 +103,4 @@ removes both repeats without weakening the proof.
 - 2026-12-23: To be amended by GREEN-ONCE (GREEN-ONCE-AC01): DONE-LEAN-AC02's `--skip-proven` also works with `--phase green`. Applies only through `specone amend` after the owner approves GREEN-ONCE; AC text unchanged now.
 - 2026-12-23: Amended by GREEN-ONCE (GREEN-ONCE-AC01): AC02's `--skip-proven` works with `--phase green` as GREEN-ONCE-AC01 says; only `--phase red` stays a usage error (owner approval of GREEN-ONCE, D0034).
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-done-lean.md.
+- 2026-12-25: Amended by AGENT-LOOP-AC05: DONE-LEAN-AC02: when the app sets `check` and the spec's front matter `test` equals the app's `test`, verify does not run that `test` (`check` already runs it). AC text unchanged.

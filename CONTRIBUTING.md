@@ -19,6 +19,12 @@ make help         # list every make target with one line each
 ./specone --help  # run the CLI from the checkout, no install needed
 ```
 
+`make setup` also turns on the pre-commit hook in `scripts/hooks` (it sets
+`core.hooksPath` only when it is unset). Before each commit, the hook runs
+`ruff check` and `ruff format --check` from `.venv` on the staged content of
+each staged `.py` file and stops the commit when either fails. To skip it
+once, run `git commit --no-verify`.
+
 | Command | What it does |
 |---|---|
 | `make check` | Lint, `mypy --strict`, tests of the CLI and of `review/`, each with a 90% branch coverage floor (D0025), plus `make validate-specs`; the steps run at the same time. CI runs this. |

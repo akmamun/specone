@@ -444,6 +444,9 @@
             "string",
             "null"
           ]
+        },
+        "spec_test_in_check": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -452,7 +455,8 @@
         "test",
         "lint",
         "typecheck",
-        "check"
+        "check",
+        "spec_test_in_check"
       ],
       "additionalProperties": false
     },

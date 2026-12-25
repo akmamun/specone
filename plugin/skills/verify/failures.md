@@ -57,11 +57,15 @@ Neither the spec's front matter `test` nor the app's `test` is set (and
    from `output_tail`. A run over the 900 s timeout fails as `timed_out`.
 2. **Round count.** After the move in step 3, read once `verify_rounds`
    from `specone context <ID> --brief --json`; never count rounds yourself. The CLI counts the
-   `verifying -> implementing` moves whose note starts `verify failed:`,
-   after the last move into `approved` and after the latest verify question
-   recorded with `specone metrics add ... --step verify` (the user's last
-   decision). Spec sync questions are not rounds, and other moves (review,
-   fixes with no behavior change) do not reset the count.
+   stays in `verifying` (from a move into `verifying` to the next move out
+   of it) that hold a failed or timed-out `verify` run (not a `proven_by`
+   copy), or that ended with a move to `implementing` whose note starts
+   `verify failed:`. One stay counts once, however many runs failed in it.
+   It counts only stays after the last move into `approved` and after the
+   latest verify question recorded with `specone metrics add ... --step
+   verify` (the user's last decision). Spec sync questions are not rounds,
+   and other moves (review, fixes with no behavior change) do not reset the
+   count.
 3. **Move:** `specone state set <ID> implementing --by specone --note -
    --json` (stdin: verify failed: <check>[, <check>]) (rework; `<check>` is `check`,
    `test`, `lint`, `typecheck` or `validate`). With `app.check`, a failed

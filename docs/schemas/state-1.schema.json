@@ -363,7 +363,7 @@
     "verify_rounds": {
       "type": "integer",
       "minimum": 0,
-      "description": "Failed verify rounds since the last approval and the last verify question (CLI-STATE-AC06); `state get` only"
+      "description": "Failed verify rounds (AGENT-LOOP-AC06): the stays in `verifying` that hold a failed or timed-out `verify` run that is not a `proven_by` copy, or that ended with a move to `implementing` whose note starts `verify failed:`; each stay counts once; only stays that began after the last move into `approved` and whose latest counted event is after the latest verify question count; `state get` only"
     },
     "review_fix_rounds": {
       "type": "integer",

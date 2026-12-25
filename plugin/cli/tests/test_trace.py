@@ -16,6 +16,7 @@ import gc
 import io
 import json
 import os
+import sys
 import tempfile
 import unittest
 from collections.abc import Callable, Mapping, Sequence
@@ -785,17 +786,51 @@ class TraceRobustnessTest(TraceCase):
                     self.assertEqual(is_test_file(path, glob_set), want)
 
     def test_CLI_TRACE_AC02_long_line_linear_time(self) -> None:
-        # CLI-TRACE-AC02, TRACE-TIMING-AC01: a 4 times longer line takes under
-        # 8 times as long (linear is about 4, quadratic about 16), so the test
-        # measures the code, not the machine.
+        # CLI-TRACE-AC02, TRACE-TIMING-AC01, AGENT-LOOP-AC03: the work is counted,
+        # not timed: the timer is the number of Python line events in
+        # specone/trace.py while find_ac_refs runs, at a fixed n = 2_000 (cap
+        # equal), so the ratio for 4 * n is the same on every machine; a 4 times
+        # longer line costs under 8 times the work (linear is about 4).
+        import specone.trace
         from specone.trace import find_ac_refs
 
-        attempts = timing.size_ratios(find_ac_refs)
-        self.assertEqual(timing.quadratic_shapes(attempts), [], f"ratios per attempt: {attempts}")
+        line_counter = getattr(timing, "line_counter", None)
+        if line_counter is None:
+            self.fail("tests/timing.py has no line_counter(path) counting timer")
+        trace_file = Path(specone.trace.__file__)
+        tracer_before = sys.gettrace()
+        with line_counter(trace_file) as count:
+            start = count()
+            find_ac_refs("A_" * 10)
+            self.assertGreater(count(), start, "line events in trace.py are not counted")
+            start = count()
+            timing.quadratic_shapes([[1.0]])
+            self.assertEqual(count(), start, "lines outside trace.py are counted")
+            attempts = timing.size_ratios(find_ac_refs, start_n=2_000, cap_n=2_000, timer=count)
+        self.assertIs(sys.gettrace(), tracer_before, "tracing is not stopped after the count")
+        self.assertEqual(len(attempts), 1, f"a counted run needs no retry: {attempts}")
+        for ratio in attempts[0]:
+            self.assertLess(ratio, timing.RATIO_LIMIT, f"ratios per attempt: {attempts}")
         self.assertEqual(find_ac_refs("A_" * 500_000), [])
         self.assertEqual(find_ac_refs("A-" * 500_000 + "x"), [])
         login3 = ac_id("LOGIN", 3)
         self.assertEqual(find_ac_refs("A_" * 1000 + login3), ["A-" * 1000 + login3])
+
+    def test_AGENT_LOOP_AC03_word_regexes_linear_time(self) -> None:
+        # AGENT-LOOP-AC03: the only timed test; _WORD_CHAIN_RE.finditer and
+        # _WORD_RE.finditer alone on "A_" * 4n and "A-" * 4n + "x" with the timed
+        # size_ratios (fastest of 3, retry once as TRACE-TIMING-AC01), ratio limit 8,
+        # so a backtracking regular expression still fails.
+        from specone.trace import _WORD_CHAIN_RE, _WORD_RE
+
+        def scan(line: str) -> None:
+            for _ in _WORD_CHAIN_RE.finditer(line):
+                pass
+            for _ in _WORD_RE.finditer(line):
+                pass
+
+        attempts = timing.size_ratios(scan)
+        self.assertEqual(timing.quadratic_shapes(attempts), [], f"ratios per attempt: {attempts}")
 
     def test_CLI_TRACE_AC02_pattern_only_matching(self) -> None:
         from specone.trace import find_ac_refs

@@ -28,12 +28,15 @@ A finding with `drift_ac` (another spec's AC that the change makes untrue,
 DRIFT-CHECK) is never fixed without asking. Ask "<id>: <drift_ac> no
 longer matches. Amend <drift_ac>, or revert the change? Recommended: <one,
 with a reason>".
-- "amend": edit that AC's text in the other spec's `spec.md` to match the
-  code, then run `specone amend <other ID> --note - --json` (stdin: the
-  reason); it sends that spec to its owner for approval again.
+- "amend": add one line to the History of the other spec A:
+  `- <today>: Amended by <ID>: <drift_ac>: <what changed>. AC text unchanged.`
+  Leave A's AC text, state and approval as they are; do not run any
+  `specone` command on A. `specone context A` then lists this spec under
+  that AC.
 - "revert": the finding goes to fix mode as any fix (step 5).
 A later spec-compliance run that does not report it closes it when its
-file or that AC's text changed; otherwise it stays open.
+file or that AC's text changed, or A has that `Amended by` line; otherwise
+it stays open.
 
 Ask the owner only about a finding that needs their choice: its fix
 would change an approved AC, or it needs a product decision. Ask "<id>:

@@ -129,3 +129,4 @@ flow (D0050).
 - 2026-12-22: Amended by VERIFY-ONCE: AC02 the verify skill passes `--skip-proven` with `check` (owner approval of VERIFY-ONCE, D0034). AC text unchanged.
 - 2026-12-23: AC02 and AC03 amended by DONE-LEAN (owner-approved with that spec). AC text unchanged.
 - 2026-12-23: Constraints line amended by RUN-SCOPE: red and green may also be the app's `test` narrowed to the spec's own test files (`scope: "spec"`). The owner re-approves with RUN-SCOPE (D0034).
+- 2026-12-25: Amended by AGENT-LOOP-AC05: VERIFY-CHECK-AC02, VERIFY-CHECK-AC03: the spec's front matter `test` is not run or needed when it equals the app's `test` and `check` is set. AC text unchanged.

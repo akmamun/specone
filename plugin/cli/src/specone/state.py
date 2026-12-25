@@ -1069,12 +1069,73 @@ def _rounds_after(
     return count
 
 
-def verify_rounds(project: Project, state: StateData) -> int:
-    """Counts the failed verify rounds the user has not answered yet (CLI-STATE-AC06).
+def _is_failed_verify_run(run: object) -> bool:
+    """Tells whether a run is a failed or timed-out `verify` run, not a `proven_by` copy."""
+    return (
+        isinstance(run, dict)
+        and run.get("phase") == "verify"
+        and "proven_by" not in run
+        and (run.get("timed_out") is True or run.get("exit_code") != 0)
+    )
 
-    Counts `verifying -> implementing` moves whose note starts `verify failed:`
-    after the last move into `approved` and after the latest metrics
-    `question` entry with step `verify`.
+
+def failed_verify_stays(state: StateData) -> list[tuple[int, datetime | None]]:
+    """Lists the stays in `verifying` that count as a failed verify round (AGENT-LOOP-AC06).
+
+    A stay runs from a move into `verifying` to the next move out of it, or
+    to now (with no recorded move into it, from the previous move out of
+    `verifying`). A run belongs to it by its `move_index` (the run came after
+    `history[move_index - 1]`). A stay counts once when it holds a failed or
+    timed-out `verify` run that is not a `proven_by` copy, or when it ended
+    with a move to `implementing` whose note starts `verify failed:`.
+
+    Args:
+        state: The state data.
+
+    Returns:
+        One `(end, time)` pair per counted stay: `end` is the index of the
+        move out of `verifying`, or `len(history)` for a stay still open;
+        the time is the latest counted event of the stay (a failed run's
+        `started_at` or the `verify failed:` move's `at`), or None.
+    """
+    history = state.get("history", [])
+    runs = [
+        r
+        for r in state.get("runs", [])
+        if _is_failed_verify_run(r)
+        and isinstance(r.get("move_index"), int)
+        and not isinstance(r.get("move_index"), bool)
+    ]
+    bounds: list[tuple[int, int]] = []
+    start = -1
+    for index, item in enumerate(history):
+        if not isinstance(item, dict):
+            continue
+        if item.get("from") == "verifying":
+            bounds.append((start, index))
+            start = index
+        if item.get("to") == "verifying":
+            start = index
+    last = history[-1] if history else None
+    if isinstance(last, dict) and last.get("to") == "verifying":
+        bounds.append((len(history) - 1, len(history)))
+    stays: list[tuple[int, datetime | None]] = []
+    for begin, end in bounds:
+        times = [parse_time(r.get("started_at")) for r in runs if begin < r["move_index"] <= end]
+        if end < len(history) and is_verify_failure(history[end]):
+            times.append(parse_time(history[end].get("at")))
+        if times:
+            known = [t for t in times if t is not None]
+            stays.append((end, max(known) if known else None))
+    return stays
+
+
+def verify_rounds(project: Project, state: StateData) -> int:
+    """Counts the failed verify rounds the user has not answered yet (AGENT-LOOP-AC06).
+
+    Counts the stays of `failed_verify_stays` that ended (or are still open)
+    after the last move into `approved` and whose latest counted event is after the latest
+    metrics `question` entry with step `verify`.
 
     Args:
         project: The project.
@@ -1086,7 +1147,17 @@ def verify_rounds(project: Project, state: StateData) -> int:
     Raises:
         SpeconeError: When metrics.json is damaged or refused (CLI-HARDENING-AC02).
     """
-    return _rounds_after(state, asked_at(project, state, "verify"), is_verify_failure)
+    history = state.get("history", [])
+    approved = max(
+        (i for i, h in enumerate(history) if isinstance(h, dict) and h.get("to") == "approved"),
+        default=-1,
+    )
+    cutoff = asked_at(project, state, "verify")
+    return sum(
+        1
+        for end, when in failed_verify_stays(state)
+        if end > approved and (cutoff is None or (when is not None and when > cutoff))
+    )
 
 
 REVIEW_ROUND_LIMIT = 3

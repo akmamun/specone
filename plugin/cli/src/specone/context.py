@@ -22,7 +22,7 @@ from specone.findings import open_blockers
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.knowledge import is_patterns_file, matching_patterns
 from specone.owner import SLASH
-from specone.project import Project, app_for, skill_ref
+from specone.project import Project, app_for, skill_ref, spec_test_in_check
 from specone.secrets import (
     COMMIT_RE,
     git,
@@ -405,7 +405,8 @@ def _app_entry(project: Project, spec: Spec) -> dict[str, Any] | None:
         spec: The spec.
 
     Returns:
-        `{"name", "path", "test", "lint", "typecheck", "check"}`, or None.
+        `{"name", "path", "test", "lint", "typecheck", "check",
+        "spec_test_in_check"}`, or None.
     """
     app = app_for(project, spec)
     if app is None:
@@ -422,6 +423,7 @@ def _app_entry(project: Project, spec: Spec) -> dict[str, Any] | None:
         "lint": text("lint"),
         "typecheck": text("typecheck"),
         "check": app_check(project, spec),
+        "spec_test_in_check": spec_test_in_check(project, spec),
     }
 
 

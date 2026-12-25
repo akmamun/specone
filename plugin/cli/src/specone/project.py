@@ -214,3 +214,24 @@ def spec_test(spec: Spec) -> str | None:
     """
     value = spec.frontmatter.values.get("test") if spec.frontmatter else None
     return value.strip() if isinstance(value, str) and value.strip() else None
+
+
+def spec_test_in_check(project: Project, spec: Spec) -> bool:
+    """Tells whether the app's `check` already runs the spec's `test` (AGENT-LOOP-AC05).
+
+    Args:
+        project: The project.
+        spec: The spec.
+
+    Returns:
+        True when the app sets a non-blank `check` and the spec's front matter
+        `test` equals the app's `test` after trimming spaces; else False.
+    """
+    app = app_for(project, spec)
+    if app is None:
+        return False
+    check, test = app.get("check"), app.get("test")
+    if not (isinstance(check, str) and check.strip() and isinstance(test, str)):
+        return False
+    own = spec_test(spec)
+    return own is not None and own == test.strip()

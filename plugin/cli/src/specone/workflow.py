@@ -33,7 +33,7 @@ from specone.approve import ac_hash, ac_hashes, hash_version, test_field_hashes
 from specone.branch import branch_start, spec_branches
 from specone.checkout import Checkout, clean_checkout
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
-from specone.project import Project, app_for, spec_test
+from specone.project import Project, app_for, spec_test, spec_test_in_check
 from specone.secrets import read_text_bounded
 from specone.shared_proof import (
     all_runs,
@@ -65,6 +65,7 @@ from specone.state import (
     create_state,
     find_spec,
     load_state,
+    locked,
     now_iso,
     parse_time,
     register_guard,
@@ -941,6 +942,8 @@ def _check_problems(
     `check` run at HEAD (or with only runtime files changed since), and the
     latest run of each of the two must have passed. A `test_proven` run
     stands in for a verify run of the spec's `test` (DONE-LEAN-AC02).
+    The spec's `test` is not needed when `check` already runs it
+    (AGENT-LOOP-AC05).
 
     Args:
         project: The project.
@@ -953,7 +956,8 @@ def _check_problems(
         One short text per missing item; empty when verify passed.
     """
     masked, digest = _command_pairs([check])[0]
-    own = _command_pairs([spec_test(spec)])
+    # AGENT-LOOP-AC05: `check` already runs a spec `test` equal to the app's.
+    own = [] if spec_test_in_check(project, spec) else _command_pairs([spec_test(spec)])
     counted = [(masked, digest), *own]
     problems = _failed_latest(
         [item for item in runs if any(same_command(item, m, s) for m, s in counted)], counted
@@ -2547,41 +2551,132 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     cwd = project.root / app_path if isinstance(app_path, str) and app_path else project.root
     if not cwd.is_dir() or not cwd.resolve().is_relative_to(project.root):
         raise SpeconeError(f"app path {app_path!r} is not a folder inside the project")
-    reuse_note: str | None = None
-    current = load_state(project, spec_id) if green_skip else None
-    if current is not None and current["state"] == "implementing":
-        # GREEN-ONCE-AC01, AC02: reuse only while implementing; spoiled runs are no proof.
-        counted, _notes = drop_spoiled(project, current)
-        shared = _shared_proof(
-            project, spec, command, relative(cwd, project.root), counted, "green"
-        )
-        if isinstance(shared, Result):
-            return shared
-        reuse_note = shared
-    elif args.skip_proven and not green_skip:
-        # VERIFY-ONCE-AC03: a spoiled `proven_by` run is no proof here either.
-        counted, _notes = drop_spoiled(project, load_state(project, spec_id))
-        # FLOW-TRIM-AC04: the spec's `test`, else the app's, with or without `check`.
-        own = spec_test(spec) or (app.get("test") if app else None)
-        proof = (
-            test_proven(project, spec, counted, own)
-            if isinstance(own, str) and command_sha256(command) == command_sha256(own)
-            else None
-        )
-        if proof is not None:
-            data = {"id": spec_id, "skipped": "proven", "proof": proof}
-            text = (
-                f"{spec_id}: verify run skipped: a passing {proof.get('phase')} run of "
-                f"`{proof.get('command')}` is at the current commit"
-            )
-            return Result("specone.testrun/1", data, 0, text)
-        shared = _shared_proof(project, spec, command, relative(cwd, project.root), counted)
-        if isinstance(shared, Result):
-            return shared
-        reuse_note = shared
+    green_reuse = green_skip and load_state(project, spec_id)["state"] == "implementing"
+    reuse_note = _reuse_check(args, project, spec, app, command, cwd, green_reuse)
+    if isinstance(reuse_note, Result):
+        return reuse_note
     commit = secrets.git_text(project.root, "rev-parse", "HEAD")
     # specone's own runtime files are left out, so `dirty` reflects the code only.
     dirty = dirty_feature_files(project, spec)
+    with contextlib.ExitStack() as run_lock:
+        if dirty == [] and (green_reuse or (args.skip_proven and not green_skip)):
+            # AGENT-LOOP-AC02: one run of a command per commit and folder at a time;
+            # the lock is held until the run record is written.
+            lock = _run_lock_path(project, commit, command, relative(cwd, project.root))
+            try:
+                run_lock.enter_context(locked(lock, wait=False))
+            except SpeconeError:
+                print("waiting for the same run in another process", file=sys.stderr, flush=True)
+                run_lock.enter_context(locked(lock, wait=True))
+            reuse_note = _reuse_check(args, project, spec, app, command, cwd, green_reuse)
+            if isinstance(reuse_note, Result):
+                return reuse_note
+        return _run_and_record(
+            args, project, spec, app, command, cwd, scope, green_skip, commit, dirty, reuse_note
+        )
+
+
+def _reuse_check(
+    args: argparse.Namespace,
+    project: Project,
+    spec: Spec,
+    app: dict[str, Any] | None,
+    command: str,
+    cwd: Path,
+    green_reuse: bool,
+) -> Result | str | None:
+    """Reuses an earlier passing run instead of running (GREEN-ONCE, VERIFY-ONCE).
+
+    Args:
+        args: The parsed arguments.
+        project: The project.
+        spec: The spec.
+        app: The spec's app, or None.
+        command: The raw command.
+        cwd: The folder the command runs in.
+        green_reuse: A green `--skip-proven` run while implementing.
+
+    Returns:
+        The `specone.testrun/1` result when nothing needs to run; else why
+        reuse was refused, for a note (or None).
+    """
+    spec_id = cast(str, spec.id)
+    if green_reuse:
+        # GREEN-ONCE-AC01, AC02: reuse only while implementing; spoiled runs are no proof.
+        counted, _notes = drop_spoiled(project, load_state(project, spec_id))
+        return _shared_proof(project, spec, command, relative(cwd, project.root), counted, "green")
+    if not args.skip_proven or args.phase != "verify":
+        return None
+    # VERIFY-ONCE-AC03: a spoiled `proven_by` run is no proof here either.
+    counted, _notes = drop_spoiled(project, load_state(project, spec_id))
+    # FLOW-TRIM-AC04: the spec's `test`, else the app's, with or without `check`.
+    own = spec_test(spec) or (app.get("test") if app else None)
+    proof = (
+        test_proven(project, spec, counted, own)
+        if isinstance(own, str) and command_sha256(command) == command_sha256(own)
+        else None
+    )
+    if proof is not None:
+        data = {"id": spec_id, "skipped": "proven", "proof": proof}
+        text = (
+            f"{spec_id}: verify run skipped: a passing {proof.get('phase')} run of "
+            f"`{proof.get('command')}` is at the current commit"
+        )
+        return Result("specone.testrun/1", data, 0, text)
+    return _shared_proof(project, spec, command, relative(cwd, project.root), counted)
+
+
+def _run_lock_path(project: Project, commit: str | None, command: str, cwd: str) -> Path:
+    """Returns the run lock path `<git dir>/specone/runs/<sha256>` (AGENT-LOOP-AC02).
+
+    Args:
+        project: The project.
+        commit: The HEAD commit.
+        command: The raw command.
+        cwd: The root-relative folder the command runs in.
+
+    Returns:
+        The path `state.locked` locks as `<path>.lock`, in this worktree's git dir.
+    """
+    git_dir = Path(secrets.git_text(project.root, "rev-parse", "--git-dir") or ".git")
+    if not git_dir.is_absolute():
+        git_dir = project.root / git_dir
+    key = f"{commit or ''}\n{command_sha256(command)}\n{cwd}"
+    return git_dir / "specone" / "runs" / hashlib.sha256(key.encode("utf-8")).hexdigest()
+
+
+def _run_and_record(
+    args: argparse.Namespace,
+    project: Project,
+    spec: Spec,
+    app: dict[str, Any] | None,
+    command: str,
+    cwd: Path,
+    scope: str | None,
+    green_skip: bool,
+    commit: str | None,
+    dirty: list[str] | None,
+    reuse_note: str | None,
+) -> Result:
+    """Runs the command and appends the run record (CLI-WORKFLOW-AC04).
+
+    Args:
+        args: The parsed arguments.
+        project: The project.
+        spec: The spec.
+        app: The spec's app, or None.
+        command: The raw command.
+        cwd: The folder the command runs in.
+        scope: `spec` for the spec's own tests, else None.
+        green_skip: A green `--skip-proven` run.
+        commit: The HEAD commit.
+        dirty: The uncommitted feature files, or None when unknown.
+        reuse_note: Why reuse was refused, for a note.
+
+    Returns:
+        The `specone.testrun/1` result.
+    """
+    spec_id = cast(str, spec.id)
     before = load_state(project, spec_id)
     move_index = len(before["history"])
     from specone.claims import Claims
