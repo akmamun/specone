@@ -1,7 +1,7 @@
 ---
 id: ARCH-DOCS
 title: Architecture docs and diagrams that match the code, kept true by tests
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md, docs/PROJECT_BRIEF.md, docs/cli-json.md, mkdocs.yml, docs/assets/]
@@ -358,3 +358,4 @@ browser's network view.
   importers (review fix), and the hand-written review flow stays (as
   Constraints ask); the state diagram now has one note for the moves to
   `blocked` and `cancelled` (AC05). No AC changed.
+- 2026-12-25: Done (full lane); change note changes/2026-12-25-arch-docs.md.
