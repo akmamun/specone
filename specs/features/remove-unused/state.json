@@ -522,6 +522,24 @@
       "note": "start fix",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-25T08:59:18Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-25T09:02:09Z",
+      "by": "specone",
+      "note": "review fixes F8",
+      "rework": true,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -538,8 +556,8 @@
     "at": "2026-12-25T07:59:04Z"
   },
   "last_review": {
-    "commit": "a89fab471ddd836e73b3a4f570f31675314fd49a",
-    "at": "2026-12-25T07:57:44Z"
+    "commit": "f86612373245c663cab73487d57fae3390199f29",
+    "at": "2026-12-25T09:01:59Z"
   },
   "knowledge": {
     "at": "2026-12-25T08:09:59Z",

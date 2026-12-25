@@ -842,10 +842,6 @@ class EndAtApproveAfterEditScenariosAC05Test(unittest.TestCase):
                         self.assertIs(check["approved"], False, f"{rel}: {check}")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class Fix03ChecksCoveredAC06Test(unittest.TestCase):
     """REMOVE-UNUSED-AC06: fix/03 checks SKILL-FIX-AC03, which it covers."""
 
@@ -876,3 +872,7 @@ class Fix03ChecksCoveredAC06Test(unittest.TestCase):
             and c.get("max") == 0
         ]
         self.assertTrue(found, "fix/03 has no runs check of no red run for PWRESET")
+
+
+if __name__ == "__main__":
+    unittest.main()
