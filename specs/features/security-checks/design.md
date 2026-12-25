@@ -16,6 +16,8 @@ A new shared module `audit_checks.py` (no `register`, imports only `secrets`) ho
 - MAL- (AC06): `advisory()` sets `severity` to `{"level": "critical", "source": "malicious", "vectors": ...}` when the ID or an alias starts with `MAL-`.
 - Docs and skill (AC07): `docs/cli-json.md`, the schema, a new "Deterministic checks" subsection of `docs/security.md`, step 4 and step 9 of the security skill, `make skills`.
 
+Older promises kept: the value scan never opens the lockfiles AUDIT-SAFE-INSTALL-AC01 says are never opened (`bun.lockb`, `pylock.<name>.toml`; `audit` passes the name test). SECRET-LIST-AC07's "result without them" now leaves out the `secret-file` findings that name them (History amend line).
+
 Rejected: a YAML parser (stdlib has none; text rules, Constraints); one joined regex (19 s on this repository); scanning before the OSV call (the checks are not shown on an OSV error anyway); a second `git ls-files` call for tracked files (`-t` gives both in one call).
 
 Risks: false positives from the text workflow rules (waivable); a moved line changes the check ID (Constraints accept this).
@@ -35,6 +37,9 @@ Risks: false positives from the text workflow rules (waivable); a moved line cha
 | plugin/skills/security/SKILL.md | steps 4 and 9 show open check findings | SECURITY-CHECKS-AC07 |
 | plugin/cli/src/specone/templates/skills/specone-security/ | rendered by `make skills` | SECURITY-CHECKS-AC07 |
 | specs/features/{cli-audit,waiver-store,waiver-human}/spec.md | History amend lines | SECURITY-CHECKS-AC05, SECURITY-CHECKS-AC06 |
+| specs/features/secret-list/spec.md | History amend line: the audit lists secret files as `secret-file` findings and reads `.env.example` | SECURITY-CHECKS-AC01, SECURITY-CHECKS-AC02 |
+| plugin/cli/tests/test_secret_list.py | SECRET-LIST-AC07 comparisons leave `secret-file` findings out; `.env.example` may be read | SECURITY-CHECKS-AC01, SECURITY-CHECKS-AC02 |
+| plugin/cli/tests/test_audit.py | `report.checks` in the CLI-AUDIT-AC02 report dict | SECURITY-CHECKS-AC05 |
 | plugin/cli/tests/test_security_checks.py | New: AC tests | SECURITY-CHECKS-AC01, SECURITY-CHECKS-AC02, SECURITY-CHECKS-AC03, SECURITY-CHECKS-AC04, SECURITY-CHECKS-AC05, SECURITY-CHECKS-AC06, SECURITY-CHECKS-AC07 |
 
 ## Stack check
@@ -62,8 +67,8 @@ None.
 
 ### 2. Code
 
-- [ ] 2.1 `secrets.SECRET_VALUE_KINDS` and the checks module (covers: SECURITY-CHECKS-AC01, SECURITY-CHECKS-AC02, SECURITY-CHECKS-AC03, SECURITY-CHECKS-AC04; reuse: git (plugin/cli/src/specone/secrets.py:1094), walk_folder (plugin/cli/src/specone/secrets.py:1205), read_bounded (plugin/cli/src/specone/secrets.py:1317))
-- [ ] 2.2 Audit payload, text, SARIF, waivers and the cap warning (covers: SECURITY-CHECKS-AC05; reuse: mark_waived (plugin/cli/src/specone/audit.py:2033), report (plugin/cli/src/specone/audit.py:2255))
-- [ ] 2.3 `audit waive` and `owner waive` take a check ID (covers: SECURITY-CHECKS-AC05; reuse: waive_argv (plugin/cli/src/specone/owner.py:109))
-- [ ] 2.4 MAL- severity (covers: SECURITY-CHECKS-AC06; reuse: advisory (plugin/cli/src/specone/audit.py:1676))
-- [ ] 2.5 Schema, cli-json, security docs, skill, ARCHITECTURE.md, amend lines (covers: SECURITY-CHECKS-AC07; reuse: the WAIVER-HUMAN doc layout (docs/cli-json.md:79))
+- [x] 2.1 `secrets.SECRET_VALUE_KINDS` and the checks module (covers: SECURITY-CHECKS-AC01, SECURITY-CHECKS-AC02, SECURITY-CHECKS-AC03, SECURITY-CHECKS-AC04; reuse: git (plugin/cli/src/specone/secrets.py:1094), walk_folder (plugin/cli/src/specone/secrets.py:1205), read_bounded (plugin/cli/src/specone/secrets.py:1317))
+- [x] 2.2 Audit payload, text, SARIF, waivers and the cap warning (covers: SECURITY-CHECKS-AC05; reuse: mark_waived (plugin/cli/src/specone/audit.py:2033), report (plugin/cli/src/specone/audit.py:2255))
+- [x] 2.3 `audit waive` and `owner waive` take a check ID (covers: SECURITY-CHECKS-AC05; reuse: waive_argv (plugin/cli/src/specone/owner.py:109))
+- [x] 2.4 MAL- severity (covers: SECURITY-CHECKS-AC06; reuse: advisory (plugin/cli/src/specone/audit.py:1676))
+- [x] 2.5 Schema, cli-json, security docs, skill, ARCHITECTURE.md, amend lines (covers: SECURITY-CHECKS-AC07; reuse: the WAIVER-HUMAN doc layout (docs/cli-json.md:79))

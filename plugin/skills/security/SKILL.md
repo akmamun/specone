@@ -180,6 +180,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    filter by path.
    Never add, drop or change an advisory, never compare versions yourself,
    and never use WebFetch or WebSearch for an advisory.
+   Also collect `checks[]` (the CLI's deterministic check findings: secret
+   files, secret values, workflow rules); never open the file a `secret-file`
+   finding names, and never look up a `secret-value` finding's value.
    - Exit 1 with `specone.error/1`: `specone audit` exits 1 for any reason
      (offline, a bad `[audit] public_registries` or `GOPRIVATE` value, an
      unexpected OSV answer). First show the summary line "<n> code issues
@@ -450,6 +453,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    in other tools `specone audit waive <ID> --reason '<their reason>'`, the
    reason being the user's typed words in single quotes, each `'` in it
    written as `'\''`. The `Next:` line follows its own rules.
+   Then list each open check finding (`checks[]` with `waiver` null), one
+   line each: `<severity> <rule> <file>[:<line>] <message>`; a waived one
+   counts as waived. Its owner waiver is `/specone:waive <check ID> <reason>`.
 
 ## Blocked and handoff
 

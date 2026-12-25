@@ -120,7 +120,8 @@ class ChecksCase(audit_tests.AuditTestCase):
     def data(self, root: Path, *args: str, fake: Any = None) -> dict[str, Any]:
         code, out, err = self.audit(root, "--json", *args, fake=fake)
         self.assertEqual(code, 0, (out, err))
-        return json.loads(out)
+        data: dict[str, Any] = json.loads(out)
+        return data
 
 
 class SecretFilesAC01(ChecksCase):
