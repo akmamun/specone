@@ -24,7 +24,7 @@ feat(CHECK-SPEED-BACK): one coverage queue for both suites and 8 workers in chec
 
 ## Review
 
-Review: 2 findings; by severity: blocker 0, major 0, minor 0, nit 2; by lens: spec-compliance 2; open 0, fixed 2, waived 0.
+Review: 3 findings; by severity: blocker 0, major 0, minor 1, nit 2; by lens: spec-compliance 3; open 0, fixed 3, waived 0.
 
 ## Waivers
 
