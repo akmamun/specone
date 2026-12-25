@@ -9,9 +9,11 @@ that write a proof file or the project config are refused.
 from __future__ import annotations
 
 import json
+import tempfile
 import unittest
+from pathlib import Path
 
-from tests.test_guard import HOOKS, call
+from tests.test_guard import HOOKS, call, guard
 from tests.test_human_only import denied, silent
 
 COMMAND_TOOLS = ("Bash", "Monitor", "PowerShell")
@@ -223,6 +225,133 @@ class PowerShellWritesAC02Test(unittest.TestCase):
                 self.assertTrue(refused, f"`{command}` was not refused")
                 self.assertIn("[secrets]", reason)
                 self.assertEqual(reason, expected)
+
+
+def project_denied(tool: str, command: str) -> tuple[bool, str]:
+    """Runs the hook in a temp project that has `.specone/config.toml`."""
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp) / ".specone"
+        folder.mkdir()
+        (folder / "config.toml").write_text("[secrets]\nfiles = []\n", encoding="utf-8")
+        payload = call(tool, command=command)
+        payload["cwd"] = tmp
+        code, out, err = guard(payload, Path(tmp))
+    assert code == 0, err
+    if not out.strip():
+        return False, ""
+    data = json.loads(out)["hookSpecificOutput"]
+    return data["permissionDecision"] == "deny", data["permissionDecisionReason"]
+
+
+class PowerShellEndReviewTest(unittest.TestCase):
+    """SECURITY-HARDEN-AC01/AC02: end-review gaps in the PowerShell checks."""
+
+    def assert_refused(self, commands: list[str], expected: str | set[str]) -> None:
+        allowed = {expected} if isinstance(expected, str) else expected
+        for command in commands:
+            with self.subTest(command=command):
+                refused, reason = denied(call("PowerShell", command=command))
+                self.assertTrue(refused, f"PowerShell `{command}` was not refused")
+                self.assertIn(reason, allowed)
+
+    def test_SECURITY_HARDEN_AC01_backslash_paths(self) -> None:
+        # SECURITY-HARDEN-AC01: Windows `\` paths get the Bash reason.
+        self.assert_refused(
+            [".specone\\bin\\specone.cmd approve X"], bash_reason("specone approve X")
+        )
+        self.assert_refused(
+            ["Set-Content specs\\features\\x\\state.json y"], bash_reason(f"echo x > {STATE}")
+        )
+        self.assert_refused(
+            ["Set-Content .specone\\config.toml y"], bash_reason(f"echo x > {CONFIG}")
+        )
+
+    def test_SECURITY_HARDEN_AC02_folder_destination(self) -> None:
+        # SECURITY-HARDEN-AC02: a copy into a folder writes <folder>/<name>.
+        self.assert_refused(
+            [
+                "Copy-Item a/state.json specs/features/x",
+                "Copy-Item a/state.json -Destination specs/features/x",
+            ],
+            bash_reason("cp a/state.json specs/features/x"),
+        )
+        self.assert_refused(
+            ["Copy-Item b/config.toml .specone"], bash_reason("cp b/config.toml .specone")
+        )
+
+    def test_SECURITY_HARDEN_AC02_colon_parameter_form(self) -> None:
+        # SECURITY-HARDEN-AC02: `-Path:<file>` names the written file too.
+        self.assert_refused(
+            [
+                f"Set-Content -Path:{STATE} y",
+                f"'x' | Out-File -FilePath:{STATE}",
+            ],
+            bash_reason(f"echo x > {STATE}"),
+        )
+        self.assert_refused([f"Remove-Item -LiteralPath:{SARIF}"], bash_reason(f"echo x > {SARIF}"))
+
+    def test_SECURITY_HARDEN_AC02_value_flag_after_target(self) -> None:
+        # SECURITY-HARDEN-AC02: a value flag after the target does not hide it.
+        self.assert_refused(
+            [f"Copy-Item a.json {STATE} -Exclude z"], bash_reason(f"echo x > {STATE}")
+        )
+        self.assertTrue(
+            silent(call("PowerShell", command=f"Copy-Item {STATE} backup.json -Filter z"))
+        )
+
+    def test_SECURITY_HARDEN_AC02_folder_change(self) -> None:
+        # SECURITY-HARDEN-AC02: a write after a folder change counts in that folder.
+        expected = bash_reason("cd specs/features/x; echo y > state.json")
+        self.assert_refused(
+            [
+                f"{word} specs/features/x; Set-Content state.json y"
+                for word in ("Set-Location", "sl", "Push-Location", "CD")
+            ],
+            expected,
+        )
+
+    def test_SECURITY_HARDEN_AC01_specone_folder_removed_or_renamed(self) -> None:
+        # SECURITY-HARDEN-AC01: removing or renaming `.specone` gets the
+        # `[secrets]` reason Bash gives for `rm -r .specone`.
+        refused, expected = project_denied("Bash", "rm -r .specone")
+        self.assertTrue(refused, "Bash `rm -r .specone` was not refused")
+        for command in (
+            "Remove-Item -Recurse .specone",
+            "ri .specone",
+            "del .specone",
+            "Rename-Item .specone x",
+            "RM -r .specone",
+        ):
+            with self.subTest(command=command):
+                refused, reason = project_denied("PowerShell", command)
+                self.assertTrue(refused, f"PowerShell `{command}` was not refused")
+                self.assertEqual(reason, expected)
+
+    def test_SECURITY_HARDEN_AC02_new_item_name_and_rename_target(self) -> None:
+        # SECURITY-HARDEN-AC02: `-Path <folder> -Name <file>` and a rename's new
+        # name (in the old file's folder) are the written file.
+        expected = {
+            bash_reason(f"echo x > {STATE}"),
+            bash_reason(f"echo x > {STATE}").replace(STATE, "state.json"),
+        }
+        self.assert_refused(
+            [
+                "New-Item -Path specs/features/x -Name state.json -Value y -Force",
+                "Rename-Item specs/features/x/a.json state.json",
+            ],
+            expected,
+        )
+
+    def test_SECURITY_HARDEN_AC02_clear_content_and_module_qualified(self) -> None:
+        # SECURITY-HARDEN-AC02: Clear-Content, `clc` and a module-qualified cmdlet.
+        self.assert_refused(
+            [
+                f"Clear-Content {STATE}",
+                f"clc {STATE}",
+                f"Microsoft.PowerShell.Management\\Set-Content {STATE} y",
+            ],
+            bash_reason(f"echo x > {STATE}"),
+        )
 
 
 if __name__ == "__main__":

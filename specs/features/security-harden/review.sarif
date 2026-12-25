@@ -9,6 +9,33 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "security/powershell-backslash-path-bypass"
+            },
+            {
+              "id": "security/ps-colon-parameter-skipped"
+            },
+            {
+              "id": "security/ps-copy-folder-destination"
+            },
+            {
+              "id": "security/ps-copy-value-flag-last-arg"
+            },
+            {
+              "id": "security/ps-new-item-name-relative"
+            },
+            {
+              "id": "security/ps-qualified-cmdlet-and-clear-content"
+            },
+            {
+              "id": "security/ps-set-location-not-followed"
+            },
+            {
+              "id": "spec-compliance/powershell-copy-into-folder-not-checked"
+            },
+            {
+              "id": "spec-compliance/powershell-specone-folder-delete-allowed"
+            },
+            {
               "id": "task/collect-set-more-untested"
             },
             {
@@ -161,11 +188,401 @@
               "file_sha256": "d2d9ca247f539f2f3bf07c42f97fb9a74f4329877bd450343b8e0aa082df4c49"
             }
           }
+        },
+        {
+          "ruleId": "security/powershell-backslash-path-bypass",
+          "level": "error",
+          "message": {
+            "text": "On the PowerShell tool, an unquoted Windows path with backslashes gets past the human-only, proof-file and config-write checks: posix shlex drops the backslashes (`.specone\\bin\\specone.cmd approve X`, `Set-Content specs\\features\\x\\state.json y`, `Set-Content .specone\\config.toml y` are allowed)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1200
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "security",
+            "severity": "major",
+            "slug": "powershell-backslash-path-bypass",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1200,
+            "ac": "SECURITY-HARDEN-AC01",
+            "summary": "On the PowerShell tool, an unquoted Windows path with backslashes gets past the human-only, proof-file and config-write checks: posix shlex drops the backslashes (`.specone\\bin\\specone.cmd approve X`, `Set-Content specs\\features\\x\\state.json y`, `Set-Content .specone\\config.toml y` are allowed).",
+            "evidence": "guard.py:1200 shlex.split(posix=True) in _segments feeds _human_only and _bash_writes for PowerShell; backslashes become '/' only later, when already gone. hook_main gave no decision for the three payloads.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "For PowerShell, turn '\\' into '/' before splitting (backtick is PowerShell's escape) and add tests.",
+            "status": "open",
+            "first_seen": "2026-12-25T00:33:53Z",
+            "seen_commit": "2d078c1ae1387123e638e83aa50045adfafee360",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0e07c893a761633edafec3ea1f6a41b23a33a27fc0399611d47da0cdd70e481d"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ps-copy-folder-destination",
+          "level": "error",
+          "message": {
+            "text": "A PowerShell Copy-Item/Move-Item into a folder is checked only as the folder, not as <folder>/<source name>, so copying a state.json into a spec folder, or a config.toml into .specone, is not refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1942
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "security",
+            "severity": "major",
+            "slug": "ps-copy-folder-destination",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1942,
+            "ac": "SECURITY-HARDEN-AC02",
+            "summary": "A PowerShell Copy-Item/Move-Item into a folder is checked only as the folder, not as <folder>/<source name>, so copying a state.json into a spec folder, or a config.toml into .specone, is not refused.",
+            "evidence": "guard.py:1942-1945 return the destination or files[-1:] without joining the source name, unlike _copy_targets (guard.py:1699-1700).",
+            "verified": false,
+            "cwe": "CWE-863",
+            "fix": "Also return join(dest, basename(source)) for each source, as _copy_targets does.",
+            "status": "open",
+            "first_seen": "2026-12-25T00:33:53Z",
+            "seen_commit": "2d078c1ae1387123e638e83aa50045adfafee360",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0e07c893a761633edafec3ea1f6a41b23a33a27fc0399611d47da0cdd70e481d"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ps-colon-parameter-skipped",
+          "level": "error",
+          "message": {
+            "text": "PowerShell parameters written with a colon (-Path:<file>, -LiteralPath:<file>, -FilePath:<file>) are dropped as flags, so Set-Content/Out-File/Remove-Item in that form are not refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1938
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "security",
+            "severity": "major",
+            "slug": "ps-colon-parameter-skipped",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1938,
+            "ac": "SECURITY-HARDEN-AC02",
+            "summary": "PowerShell parameters written with a colon (-Path:<file>, -LiteralPath:<file>, -FilePath:<file>) are dropped as flags, so Set-Content/Out-File/Remove-Item in that form are not refused.",
+            "evidence": "guard.py:1938 and 1944 drop every word starting with '-'; only _destination splits on ':'.",
+            "verified": false,
+            "cwe": "CWE-863",
+            "fix": "Count the part after the first ':' of a -Name:value word.",
+            "status": "open",
+            "first_seen": "2026-12-25T00:33:53Z",
+            "seen_commit": "2d078c1ae1387123e638e83aa50045adfafee360",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0e07c893a761633edafec3ea1f6a41b23a33a27fc0399611d47da0cdd70e481d"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ps-copy-value-flag-last-arg",
+          "level": "error",
+          "message": {
+            "text": "Without -Destination, a trailing value flag (-Exclude z) makes its value the last argument, so `Copy-Item a.json specs/features/x/state.json -Exclude z` is not refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1944
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "security",
+            "severity": "major",
+            "slug": "ps-copy-value-flag-last-arg",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1944,
+            "ac": "SECURITY-HARDEN-AC02",
+            "summary": "Without -Destination, a trailing value flag (-Exclude z) makes its value the last argument, so `Copy-Item a.json specs/features/x/state.json -Exclude z` is not refused.",
+            "evidence": "guard.py:1944-1945 take files[-1:] with value-flag values left in.",
+            "verified": false,
+            "cwe": "CWE-863",
+            "fix": "Skip the values of PowerShell value flags before taking the target.",
+            "status": "open",
+            "first_seen": "2026-12-25T00:33:53Z",
+            "seen_commit": "2d078c1ae1387123e638e83aa50045adfafee360",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0e07c893a761633edafec3ea1f6a41b23a33a27fc0399611d47da0cdd70e481d"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ps-set-location-not-followed",
+          "level": "error",
+          "message": {
+            "text": "Only lower-case cd/pushd change the working folder, so `Set-Location specs/features/x; Set-Content state.json y` (or sl, chdir, Push-Location, CD) is not refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1854
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "security",
+            "severity": "major",
+            "slug": "ps-set-location-not-followed",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1854,
+            "ac": "SECURITY-HARDEN-AC02",
+            "summary": "Only lower-case cd/pushd change the working folder, so `Set-Location specs/features/x; Set-Content state.json y` (or sl, chdir, Push-Location, CD) is not refused.",
+            "evidence": "guard.py:1854 matches the exact words cd/pushd only.",
+            "verified": false,
+            "cwe": "CWE-863",
+            "fix": "For PowerShell, match set-location, sl, chdir, push-location, cd and pushd in any case.",
+            "status": "open",
+            "first_seen": "2026-12-25T00:33:53Z",
+            "seen_commit": "2d078c1ae1387123e638e83aa50045adfafee360",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0e07c893a761633edafec3ea1f6a41b23a33a27fc0399611d47da0cdd70e481d"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ps-new-item-name-relative",
+          "level": "warning",
+          "message": {
+            "text": "`New-Item -Path specs/features/x -Name state.json -Value y -Force` and `Rename-Item specs/features/x/a.json state.json` write a proof file, but the guard checks the bare name against the working folder."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1938
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "ps-new-item-name-relative",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1938,
+            "ac": "SECURITY-HARDEN-AC02",
+            "summary": "`New-Item -Path specs/features/x -Name state.json -Value y -Force` and `Rename-Item specs/features/x/a.json state.json` write a proof file, but the guard checks the bare name against the working folder.",
+            "evidence": "PS_WRITES words count each non-flag argument on its own; no join of -Name/-NewName with the -Path or source folder.",
+            "verified": false,
+            "cwe": "CWE-863",
+            "fix": "Join -Name with -Path for New-Item, and the new name with the source folder for Rename-Item.",
+            "status": "open",
+            "first_seen": "2026-12-25T00:33:53Z",
+            "seen_commit": "2d078c1ae1387123e638e83aa50045adfafee360",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0e07c893a761633edafec3ea1f6a41b23a33a27fc0399611d47da0cdd70e481d"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ps-qualified-cmdlet-and-clear-content",
+          "level": "warning",
+          "message": {
+            "text": "A module-qualified cmdlet (`Microsoft.PowerShell.Management\\Set-Content`) or Clear-Content/clc writes a proof file without a refusal."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1935
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "ps-qualified-cmdlet-and-clear-content",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1935,
+            "ac": "SECURITY-HARDEN-AC02",
+            "summary": "A module-qualified cmdlet (`Microsoft.PowerShell.Management\\Set-Content`) or Clear-Content/clc writes a proof file without a refusal.",
+            "evidence": "The cmdlet word is compared with PS_WRITES without stripping a module prefix; PS_WRITES has no clear-content/clc.",
+            "verified": false,
+            "cwe": "CWE-863",
+            "fix": "Strip a leading module prefix and add clear-content, clc, ren and rni.",
+            "status": "open",
+            "first_seen": "2026-12-25T00:33:53Z",
+            "seen_commit": "2d078c1ae1387123e638e83aa50045adfafee360",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0e07c893a761633edafec3ea1f6a41b23a33a27fc0399611d47da0cdd70e481d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/powershell-specone-folder-delete-allowed",
+          "level": "error",
+          "message": {
+            "text": "The [secrets] check does not refuse a PowerShell command that removes or renames the `.specone` folder (`Remove-Item -Recurse .specone`, `ri`, `del`, `Rename-Item .specone x`, `RM -r .specone`), but it refuses Bash `rm -r .specone` and `mv .specone x`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1948
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "powershell-specone-folder-delete-allowed",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1948,
+            "ac": "SECURITY-HARDEN-AC01",
+            "summary": "The [secrets] check does not refuse a PowerShell command that removes or renames the `.specone` folder (`Remove-Item -Recurse .specone`, `ri`, `del`, `Rename-Item .specone x`, `RM -r .specone`), but it refuses Bash `rm -r .specone` and `mv .specone x`.",
+            "evidence": "guard.py:1953 maps only PS_MOVES to mv; _config_changes adds HOLDS only for a case-sensitive CONFIG_CHANGERS set (guard.py:1969), so Remove-Item, ri, del, Rename-Item and RM get no HOLDS mark and `.specone` passes config().",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T00:40:47Z",
+            "seen_commit": "19b14c3e315d3724b669158cb6f19ed1aa821f52",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0e07c893a761633edafec3ea1f6a41b23a33a27fc0399611d47da0cdd70e481d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/powershell-copy-into-folder-not-checked",
+          "level": "error",
+          "message": {
+            "text": "A PowerShell Copy-Item/cpi/copy/Move-Item/mi/move checks only the bare destination word, never the destination taken as a folder, so `Copy-Item a/state.json specs/features/y` goes on while Bash `cp a/state.json specs/features/y` is refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1928
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "powershell-copy-into-folder-not-checked",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1928,
+            "ac": "SECURITY-HARDEN-AC02",
+            "summary": "A PowerShell Copy-Item/cpi/copy/Move-Item/mi/move checks only the bare destination word, never the destination taken as a folder, so `Copy-Item a/state.json specs/features/y` goes on while Bash `cp a/state.json specs/features/y` is refused.",
+            "evidence": "_powershell_targets returns destination or files[-1:]; Bash _copy_targets (guard.py:1695-1700) also checks join(last, basename(source)).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T00:40:47Z",
+            "seen_commit": "19b14c3e315d3724b669158cb6f19ed1aa821f52",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0e07c893a761633edafec3ea1f6a41b23a33a27fc0399611d47da0cdd70e481d"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "SECURITY-HARDEN",
         "last_review": {
+          "commit": "19b14c3e315d3724b669158cb6f19ed1aa821f52",
+          "spec_sha256": "9111c0c6191cecef8219b242f8779d0202c1c63a0edc207d70722dac1b36d5d8",
+          "ac_sha256": "be9d0a4df5c737a3f16a1dd4187b77a7ac792c513be2519c4d64c494d7f5edb2",
+          "at": "2026-12-25T00:40:47Z",
+          "lenses": {
+            "security": "2d078c1ae1387123e638e83aa50045adfafee360",
+            "spec-compliance": "19b14c3e315d3724b669158cb6f19ed1aa821f52"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "spec-compliance"
+          ],
           "task_reviews": {
             "2.4": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
             "2.5": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",

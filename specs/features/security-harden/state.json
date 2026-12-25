@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-HARDEN",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -151,6 +151,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T00:40:55Z",
+      "by": "specone",
+      "note": "review fixes F4 F5 F6 F7 F8 F9 F10 F11 F12",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "19b14c3e315d3724b669158cb6f19ed1aa821f52",
+    "at": "2026-12-25T00:40:47Z"
+  }
 }
