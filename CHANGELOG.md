@@ -73,6 +73,12 @@ The detailed log of how 0.1.0 was built is in
   logging and race conditions. Bench set 2 has one seeded case for each,
   and `docs/security.md` says what specone checks and what it does not
   (SECURITY-COVERAGE).
+- `specone audit` makes four checks with no AI: secret files git tracks or
+  does not ignore (by name only), secret values in text files (value
+  hidden), risky GitHub workflow steps, and manifests of ecosystems it
+  does not check. Results are in a new `checks` list, and the owner can
+  waive one by its check ID. A `MAL-` (malicious package) advisory is
+  `critical` (SECURITY-CHECKS).
 
 ### Changed
 
