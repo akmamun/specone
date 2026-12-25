@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "NEXT-SUGGEST",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -176,6 +176,22 @@
       "output_tail": " spec branch whose spec reached `done` in this run, ask \"Push `<branch>` and open a PR? Recommended: yes\" and run `specone pr <ID> --json` only on the user\\'s yes and show its output; on a no, say \"Branch `<branch>` is ready: push it and open a PR titled with the first line of `specs/features/<id-lower>/pr.md`, the rest as the description.\" Then, only with the branch `fix/secure-<YYYYMMDD>` when step 6 made it, write \"Look over each spec branch and the changes on `fix/secure-<YYYYMMDD>`\" (each spec branch named) above the `Next:` line, and end with the command to commit the branch, ``Next: `! git add -A && git commit -m \"fix: security fixes <YYYYMMDD>\"` `` in Claude Code and the same command without `! ` in other tools (the branch\\'s real date). Otherwise: A human-only step (approve, developer review, a waive) is shown as in **Tell the human the next step**; never offer to run it. Run `specone next --json`. Give exactly one next step: its reason, the offer to run it above the `Next:` line, and its command as the last line. Never make up a different step.'\n\n----------------------------------------------------------------------\nRan 62 tests in 19.445s\n\nFAILED (failures=6)\n==== FAILED cli: tests.test_next_suggest_mod (exit 1) ====\nF.FF.....\n======================================================================\nFAIL: test_NEXT_SUGGEST_AC05_hooks_check_known_form (tests.test_next_suggest_mod.NextSuggestModTest.test_NEXT_SUGGEST_AC05_hooks_check_known_form)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_next_suggest_mod.py\", line 102, in test_NEXT_SUGGEST_AC05_hooks_check_known_form\n    self.known_form()\n    ~~~~~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_next_suggest_mod.py\", line 65, in known_form\n    self.fail(\"next-suggest.js needs exactly one line `const KNOWN_FORM = /<source>/`\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: next-suggest.js needs exactly one line `const KNOWN_FORM = /<source>/`\n\n======================================================================\nFAIL: test_NEXT_SUGGEST_AC05_known_form_refuses_other_text (tests.test_next_suggest_mod.NextSuggestModTest.test_NEXT_SUGGEST_AC05_known_form_refuses_other_text)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_next_suggest_mod.py\", line 89, in test_NEXT_SUGGEST_AC05_known_form_refuses_other_text\n    source = self.known_form()\n  File \"<project>/plugin/cli/tests/test_next_suggest_mod.py\", line 65, in known_form\n    self.fail(\"next-suggest.js needs exactly one line `const KNOWN_FORM = /<source>/`\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: next-suggest.js needs exactly one line `const KNOWN_FORM = /<source>/`\n\n======================================================================\nFAIL: test_NEXT_SUGGEST_AC05_known_form_takes_known_commands (tests.test_next_suggest_mod.NextSuggestModTest.test_NEXT_SUGGEST_AC05_known_form_takes_known_commands)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_next_suggest_mod.py\", line 75, in test_NEXT_SUGGEST_AC05_known_form_takes_known_commands\n    source = self.known_form()\n  File \"<project>/plugin/cli/tests/test_next_suggest_mod.py\", line 65, in known_form\n    self.fail(\"next-suggest.js needs exactly one line `const KNOWN_FORM = /<source>/`\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: next-suggest.js needs exactly one line `const KNOWN_FORM = /<source>/`\n\n----------------------------------------------------------------------\nRan 9 tests in 1.349s\n\nFAILED (failures=3)\nFAILED: 2 of 9 modules failed (9 modules, 200 tests, 4 workers)\nmake: *** [test-spec] Error 1\n",
       "move_index": 17,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=NEXT-SUGGEST",
+      "command_sha256": "77304e1a2cbbd97d190e402a59e5f6fb1272bf88d6381b300464ccdf08c7d184",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e963a91ff1bb0ee661ea905944ddbf12fa718cac",
+      "dirty": false,
+      "duration_s": 35.309,
+      "started_at": "2026-12-25T09:09:04Z",
+      "output_tail": "python3 scripts/test_spec.py \"NEXT-SUGGEST\"\nOK: 9 modules, 200 tests, 4 workers\n",
+      "move_index": 17,
+      "collection_error": false
     }
   ],
   "history": [
@@ -330,6 +346,15 @@
       "at": "2026-12-25T09:04:14Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T09:09:41Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
