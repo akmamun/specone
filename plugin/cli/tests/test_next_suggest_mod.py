@@ -96,6 +96,52 @@ class NextSuggestModTest(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertIsNone(re.fullmatch(source, command))
 
+    def test_NEXT_SUGGEST_AC05_commit_form_refuses_option_and_dot_paths(self) -> None:
+        # NEXT-SUGGEST-AC05 (F8): the security commit form takes only real
+        # paths, never an option or a bare dot that stages everything.
+        source = self.known_form()
+        tail = ' && git commit -m "fix: security fixes 20261225"'
+        for paths in ("-A", ".", "-f secret.txt", "--force x", ".."):
+            command = f"! git add -u && git add {paths}{tail}"
+            with self.subTest(command=command):
+                self.assertIsNone(re.fullmatch(source, command))
+        for paths in ("tests/test_x.py src/a.py", "./tests/test_x.py"):
+            command = f"! git add -u && git add {paths}{tail}"
+            with self.subTest(command=command):
+                self.assertIsNotNone(re.fullmatch(source, command))
+
+    def test_NEXT_SUGGEST_AC05_skill_forms_take_free_text(self) -> None:
+        # NEXT-SUGGEST-AC05 (F9): skill commands are not shell, so they take
+        # any argument text without a backtick or a line break.
+        source = self.known_form()
+        for command in (
+            "/specone:spec Let users export (CSV)?",
+            "/specone:spec it's done",
+            "/specone:waive ABC F1 <type> <reason>",
+            '$specone-spec add a "dark mode"',
+        ):
+            with self.subTest(command=command):
+                self.assertIsNotNone(re.fullmatch(source, command))
+        for command in (
+            "/specone:spec a `b`",
+            "/specone:spec a\nb",
+            "$specone-spec a `b`",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNone(re.fullmatch(source, command))
+
+    def test_NEXT_SUGGEST_AC05_shell_forms_stay_strict(self) -> None:
+        # NEXT-SUGGEST-AC05 (F9): `! ` forms still refuse shell redirection.
+        source = self.known_form()
+        for command in (
+            "! specone approve <ID>",
+            "! specone findings waive ABC F1 --type <type> --reason <text>",
+            "! rm -rf ~",
+            "! specone approve ABC && rm -rf ~",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNone(re.fullmatch(source, command))
+
     def test_NEXT_SUGGEST_AC05_hooks_check_known_form(self) -> None:
         # NEXT-SUGGEST-AC05: the form is checked before suggesting and before
         # rewriting: KNOWN_FORM is used at least twice beyond its definition.

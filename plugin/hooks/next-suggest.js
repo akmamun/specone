@@ -7,7 +7,7 @@ const NEXT_LINE = /(?:^|\n)Next: `([^`\n]+)`\s*$/;
 
 // Only a known form is offered: a specone skill or CLI command, or the
 // security skill's commit command; no shell tail (same source in Python re).
-const KNOWN_FORM = /^(?:\/specone:[a-z][a-z0-9-]*(?: [A-Za-z0-9_.,:=@\/-]+)*|\$specone-[a-z][a-z0-9-]*(?: [A-Za-z0-9_.,:=@\/-]+)*|! (?:\.specone\/bin\/)?specone(?: [A-Za-z0-9_.,:=@\/-]+)+|! git add -u(?: && git add [A-Za-z0-9_.,:=@\/-]+(?: [A-Za-z0-9_.,:=@\/-]+)*)? && git commit -m "fix: security fixes [0-9]{8}")$/;
+const KNOWN_FORM = /^(?:\/specone:[a-z][a-z0-9-]*(?: [^`\r\n]+)?|\$specone-[a-z][a-z0-9-]*(?: [^`\r\n]+)?|! (?:\.specone\/bin\/)?specone(?: [A-Za-z0-9_.,:=@\/-]+)+|! git add -u(?: && git add (?!\.\.?(?: |$))[A-Za-z0-9_.@][A-Za-z0-9_.,:=@\/-]*(?: (?!\.\.?(?: |$))[A-Za-z0-9_.@][A-Za-z0-9_.,:=@\/-]*)*)? && git commit -m "fix: security fixes [0-9]{8}")$/;
 
 let pending = null;
 

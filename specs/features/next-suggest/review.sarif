@@ -12,16 +12,28 @@
               "id": "security/git-add-all-may-stage-secrets"
             },
             {
+              "id": "security/known-form-git-add-allows-options"
+            },
+            {
               "id": "security/suggest-any-shell-command"
             },
             {
+              "id": "spec-compliance/ac08-amend-history-missing"
+            },
+            {
               "id": "spec-compliance/constraints-miss-plugin-base-amend"
+            },
+            {
+              "id": "spec-compliance/drift-human-next-step-ac03"
             },
             {
               "id": "spec-compliance/dup-flat-normalize"
             },
             {
               "id": "spec-compliance/dup-hooks-json-reader"
+            },
+            {
+              "id": "spec-compliance/known-form-refuses-free-text-args"
             },
             {
               "id": "spec-compliance/plugin-check-hooks-line-untested"
@@ -84,7 +96,8 @@
         },
         {
           "ruleId": "security/suggest-any-shell-command",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The mod offers any code span on the last Next: line as the prompt suggestion, `! <shell>` commands included, so a reply shaped by injected repo text could set up a shell command for the user to accept with one key."
           },
@@ -113,11 +126,16 @@
             "verified": false,
             "cwe": "CWE-77",
             "fix": "Only suggest known forms, or leave `!`-prefixed commands out unless they start with the specone launcher.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T07:00:42Z",
             "seen_commit": "e92f7f5826046faca81820cecf3ac86b7b4ff189",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T09:12:04Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "255ab18931026237836a84819ebdb423fa78bc51",
+              "at": "2026-12-25T09:12:04Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "440f2b68bcd7ced6dda980287c2865dccff734175a15db9bace4d197184c0f82"
@@ -126,7 +144,8 @@
         },
         {
           "ruleId": "security/git-add-all-may-stage-secrets",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The security skill's suggested next command stages every file with `git add -A`, which can commit untracked secret files with the security fixes."
           },
@@ -155,11 +174,16 @@
             "verified": false,
             "cwe": "CWE-538",
             "fix": "Stage only the files the fixes changed.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T07:00:42Z",
             "seen_commit": "e92f7f5826046faca81820cecf3ac86b7b4ff189",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T09:12:04Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "255ab18931026237836a84819ebdb423fa78bc51",
+              "at": "2026-12-25T09:12:04Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "29b9768ad5022b2c5e72a7f1a0198df9f3365d0db46fc2c65b7a5bf829a5c8e1"
@@ -312,7 +336,8 @@
         },
         {
           "ruleId": "spec-compliance/constraints-miss-plugin-base-amend",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The Constraints list of other specs' amended ACs still does not name PLUGIN-BASE-AC06, which this build amended."
           },
@@ -341,14 +366,189 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T07:03:17Z",
             "seen_commit": "e92f7f5826046faca81820cecf3ac86b7b4ff189",
+            "fixed_at": "2026-12-25T09:12:07Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "255ab18931026237836a84819ebdb423fa78bc51",
+              "at": "2026-12-25T09:12:07Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "01993b8f46af4f22a1c6358acd4e9c8b7f6eeff1099db1f022caf3113dcc2848"
+            }
+          }
+        },
+        {
+          "ruleId": "security/known-form-git-add-allows-options",
+          "level": "warning",
+          "message": {
+            "text": "In the commit form, the KNOWN_FORM path tokens after `git add` allow `-` and `.`, so `git add -A`, `git add .` or `git add -f <ignored file>` pass the filter."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/hooks/next-suggest.js"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "known-form-git-add-allows-options",
+            "file": "plugin/hooks/next-suggest.js",
+            "line": 10,
+            "ac": "NEXT-SUGGEST-AC05",
+            "summary": "In the commit form, the KNOWN_FORM path tokens after `git add` allow `-` and `.`, so `git add -A`, `git add .` or `git add -f <ignored file>` pass the filter.",
+            "evidence": "the path token class [A-Za-z0-9_.,:=@\\/-]+ lets a token start with `-` or be only `.`",
+            "verified": false,
+            "cwe": "CWE-20",
+            "fix": "Path tokens must not start with `-` and must not be only `.` or `..`; test that `git add -A` and `git add -f x` are refused.",
+            "status": "open",
+            "first_seen": "2026-12-25T09:12:04Z",
+            "seen_commit": "255ab18931026237836a84819ebdb423fa78bc51",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "01993b8f46af4f22a1c6358acd4e9c8b7f6eeff1099db1f022caf3113dcc2848"
+              "file_sha256": "63db332f21b71cfdcf2b5032637465f4f98574c2c8448c33d3a875d06f41d8b6"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/known-form-refuses-free-text-args",
+          "level": "warning",
+          "message": {
+            "text": "KNOWN_FORM only allows [A-Za-z0-9_.,:=@/-] in arguments, so a `/specone:<name>` or `$specone-<name>` command whose free-text argument has `'`, `?`, `(` or `<placeholder>` gets no suggestion, although AC05 counts any skill command as a known form."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/hooks/next-suggest.js"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "known-form-refuses-free-text-args",
+            "file": "plugin/hooks/next-suggest.js",
+            "line": 10,
+            "ac": "NEXT-SUGGEST-AC05",
+            "summary": "KNOWN_FORM only allows [A-Za-z0-9_.,:=@/-] in arguments, so a `/specone:<name>` or `$specone-<name>` command whose free-text argument has `'`, `?`, `(` or `<placeholder>` gets no suggestion, although AC05 counts any skill command as a known form.",
+            "evidence": "next-suggest.js:10; plugin/skills/status/SKILL.md:54 shows `/specone:spec <idea>`; the plugin waive owner_command `/specone:waive <ID> F1 <type> <reason>`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T09:12:07Z",
+            "seen_commit": "255ab18931026237836a84819ebdb423fa78bc51",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "63db332f21b71cfdcf2b5032637465f4f98574c2c8448c33d3a875d06f41d8b6"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac08-amend-history-missing",
+          "level": "warning",
+          "message": {
+            "text": "Constraints say NEXT-HINT-AC01 and NEXT-ONE-STEP-AC03 are amended for AC08, but both History lines name only AC01/AC03/AC04."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/next-hint/spec.md"
+                },
+                "region": {
+                  "startLine": 83
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac08-amend-history-missing",
+            "file": "specs/features/next-hint/spec.md",
+            "line": 83,
+            "ac": "NEXT-SUGGEST-AC08",
+            "summary": "Constraints say NEXT-HINT-AC01 and NEXT-ONE-STEP-AC03 are amended for AC08, but both History lines name only AC01/AC03/AC04.",
+            "evidence": "next-hint/spec.md:83 and next-one-step/spec.md:66 do not mention AC08.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T09:12:07Z",
+            "seen_commit": "255ab18931026237836a84819ebdb423fa78bc51",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ded0fd734afd33856eeef600c9682655a45b8a311f0cc5162d7412b4743be9d5"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/drift-human-next-step-ac03",
+          "level": "warning",
+          "message": {
+            "text": "HUMAN-NEXT-STEP-AC03 says each skill ends a reply with one `Next:` line; the skills now end a reply that only waits for the skill's own running agents with a plain waiting line and no `Next:` line."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/spec/SKILL.md"
+                },
+                "region": {
+                  "startLine": 253
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "drift-human-next-step-ac03",
+            "file": "plugin/skills/spec/SKILL.md",
+            "line": 253,
+            "ac": "NEXT-SUGGEST-AC08",
+            "summary": "HUMAN-NEXT-STEP-AC03 says each skill ends a reply with one `Next:` line; the skills now end a reply that only waits for the skill's own running agents with a plain waiting line and no `Next:` line.",
+            "evidence": "specs/features/human-next-step/spec.md:44-50; plugin/skills/spec/SKILL.md:253-256 and the same paragraph in the other skills.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "drift_ac": "HUMAN-NEXT-STEP-AC03",
+            "drift_ac_sha256": "a902c543963a8d126f35cd3806576030b1a174390f82409ed7f408329dac26e4",
+            "status": "open",
+            "first_seen": "2026-12-25T09:12:07Z",
+            "seen_commit": "255ab18931026237836a84819ebdb423fa78bc51",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "fdfe1a94d858b77cede5cd87f66939534e08f2272456d6d511d2a5ee75c52e42"
             }
           }
         }
@@ -356,13 +556,13 @@
       "properties": {
         "spec_id": "NEXT-SUGGEST",
         "last_review": {
-          "commit": "e92f7f5826046faca81820cecf3ac86b7b4ff189",
-          "spec_sha256": "01993b8f46af4f22a1c6358acd4e9c8b7f6eeff1099db1f022caf3113dcc2848",
-          "ac_sha256": "c9faa99040094d562c55662bd67fb27e3d624858b88d9e75eedfb99dc090c40a",
-          "at": "2026-12-25T07:48:04Z",
+          "commit": "255ab18931026237836a84819ebdb423fa78bc51",
+          "spec_sha256": "2c308073ca5d323cf61461ee939517ea147b9e57a576086c43dc5c867f541d83",
+          "ac_sha256": "4e980f0c65641d9df80d111875ba9a338fff46f3d11de7ef66e59ebb7fd1e6a8",
+          "at": "2026-12-25T09:12:06Z",
           "lenses": {
-            "security": "e92f7f5826046faca81820cecf3ac86b7b4ff189",
-            "spec-compliance": "e92f7f5826046faca81820cecf3ac86b7b4ff189"
+            "security": "255ab18931026237836a84819ebdb423fa78bc51",
+            "spec-compliance": "255ab18931026237836a84819ebdb423fa78bc51"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

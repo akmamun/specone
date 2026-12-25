@@ -81,3 +81,4 @@ exact, unconditional text to type.
 - 2026-12-18: Done (full lane); change note changes/2026-12-18-next-hint.md.
 - 2026-12-23: Amended by OWNER-COMMANDS-AC04 (owner-approved with that spec): NEXT-HINT-AC01: owner steps show `owner_command` (the slash form in Claude Code), no `! `. AC text unchanged.
 - 2026-12-25: Amended by NEXT-SUGGEST-AC01/AC03 and NEXT-SUGGEST-AC04: NEXT-HINT-AC01: the owner's human command in Claude Code is the slash form in the plugin and `! <launcher> ...` with copied Claude Code skills; `then` is also a condition word; the offer goes above the `Next:` line. AC text unchanged.
+- 2026-12-25: Amended by NEXT-SUGGEST-AC08: NEXT-HINT-AC01: a reply that only waits for the skill's own running agents, with nothing for the owner to run, approve or answer, ends with one plain waiting line and no Next: line. AC text unchanged.
