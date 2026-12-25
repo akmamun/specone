@@ -129,7 +129,8 @@
         },
         {
           "ruleId": "spec-compliance/adopt-row-nothing-imports-it",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The adopt.py row says it is 'imported by validate (generated_tool) and superpowers', but approve, context, status and stack/stackmd import it as well, so the list of importers is still not true."
           },
@@ -158,11 +159,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T06:48:05Z",
             "seen_commit": "3abd376eebe9dbb5043dc6f506cfcc8faae559c3",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T06:57:57Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "7952fe7cb0038bcb04de941e9d80492e99a741c3",
+              "at": "2026-12-25T06:57:57Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "5e22dcc1c190139fcd90cafd6ef00d97a9dea8b69caa5bb8730382e5cce29583"
@@ -221,13 +227,13 @@
       "properties": {
         "spec_id": "ARCH-DOCS",
         "last_review": {
-          "commit": "3abd376eebe9dbb5043dc6f506cfcc8faae559c3",
+          "commit": "7952fe7cb0038bcb04de941e9d80492e99a741c3",
           "spec_sha256": "599daee3502e13fd56606906299929d6b73a09d8e402f7e245b26839de4d9102",
           "ac_sha256": "44564398975caf2a21b78c61a4595bae7ea918a107ab2a5ed8056e698c8a96ed",
-          "at": "2026-12-25T06:50:32Z",
+          "at": "2026-12-25T06:57:57Z",
           "lenses": {
-            "security": "3abd376eebe9dbb5043dc6f506cfcc8faae559c3",
-            "spec-compliance": "3abd376eebe9dbb5043dc6f506cfcc8faae559c3"
+            "security": "7952fe7cb0038bcb04de941e9d80492e99a741c3",
+            "spec-compliance": "7952fe7cb0038bcb04de941e9d80492e99a741c3"
           },
           "base_from": "last_review",
           "dirty_lenses": []
