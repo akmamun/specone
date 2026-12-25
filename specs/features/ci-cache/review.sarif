@@ -51,12 +51,12 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T09:05:24Z",
-            "seen_commit": "546da7d389161dab2a790c0fc917934535d3387d",
+            "seen_commit": "46941e41ed254796acd975d28a2c23361ffcc752",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "5b1d51a1332d73acfc7c814f416e461b5341d9b97281a18c483e5b5e306e6023"
+              "file_sha256": "6e7dff6a749201e5d8215686d039c693c888dfc9913e97108bfd5b3152317030"
             }
           }
         },
@@ -93,7 +93,7 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T09:05:24Z",
-            "seen_commit": "546da7d389161dab2a790c0fc917934535d3387d",
+            "seen_commit": "46941e41ed254796acd975d28a2c23361ffcc752",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -106,15 +106,15 @@
       "properties": {
         "spec_id": "CI-CACHE",
         "last_review": {
-          "commit": "546da7d389161dab2a790c0fc917934535d3387d",
-          "spec_sha256": "5b1d51a1332d73acfc7c814f416e461b5341d9b97281a18c483e5b5e306e6023",
+          "commit": "46941e41ed254796acd975d28a2c23361ffcc752",
+          "spec_sha256": "6e7dff6a749201e5d8215686d039c693c888dfc9913e97108bfd5b3152317030",
           "ac_sha256": "32185f627af96da98c9845f287dd6ed3cf84f1eb57faafd7cd6876b1ed49bfd6",
-          "at": "2026-12-25T09:05:24Z",
+          "at": "2026-12-25T09:14:23Z",
           "lenses": {
-            "security": "546da7d389161dab2a790c0fc917934535d3387d",
-            "spec-compliance": "546da7d389161dab2a790c0fc917934535d3387d"
+            "security": "46941e41ed254796acd975d28a2c23361ffcc752",
+            "spec-compliance": "46941e41ed254796acd975d28a2c23361ffcc752"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }

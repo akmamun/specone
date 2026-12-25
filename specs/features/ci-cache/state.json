@@ -295,16 +295,16 @@
     "CI-CACHE-AC02": "892c9b5e1c45db90566e536d67c1b83f78a3becd88fc9375472535581226e0b4"
   },
   "last_review": {
-    "commit": "546da7d389161dab2a790c0fc917934535d3387d",
-    "at": "2026-12-25T09:05:24Z"
+    "commit": "46941e41ed254796acd975d28a2c23361ffcc752",
+    "at": "2026-12-25T09:14:23Z"
   },
   "knowledge": {
-    "at": "2026-12-19T08:53:49Z",
+    "at": "2026-12-25T09:14:27Z",
     "by": "specone",
-    "summary": "patterns/ci-cache.md: How CI fills the pip cache on main (cache-warm.yml, test helpers, keep the matrix equal to ci.yml)",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 11
+    "summary": null,
+    "nothing_new": true,
+    "reason": "Nothing new: the amended CI-CACHE-AC01 only adds ci.yml's push-to-main trigger, built and recorded by CI-QUEUE-LINUX (its knowledge record covers the CI triggers); patterns/ci-cache.md still describes cache-warm.yml as it is.",
+    "move_index": 16
   },
   "last_sync": {
     "commit": "546da7d389161dab2a790c0fc917934535d3387d",
