@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "UPDATE-NOTICE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -322,6 +322,23 @@
       "move_index": 31,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPDATE-NOTICE",
+      "command_sha256": "53e34681385ac498ce314c2b6017a3336b12244620242f228ebed08dad641f0c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7e650689bb66555c5c2e9dc6082691f35e4ba65e",
+      "dirty": false,
+      "duration_s": 1.595,
+      "started_at": "2026-12-25T11:28:26Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPDATE-NOTICE\"\nOK: 2 modules, 24 tests, 3 workers\n",
+      "move_index": 31,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -605,6 +622,15 @@
       "by": "specone",
       "note": "review fixes F1 F2",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T11:31:14Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
       "forced": false
     }
   ],
