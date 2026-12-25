@@ -147,7 +147,9 @@ def register(subparsers: Subparsers) -> None:
     parser.set_defaults(run=run)
 
 
-_UNSAFE_ENTRY = frozenset(",[]\"'#" + "".join(map(chr, range(32))) + "\x7f")
+# Control characters and the Unicode line breaks `str.splitlines` splits at
+# would add lines to spec.md (CLI-MAP-AC05).
+_UNSAFE_ENTRY = frozenset(",[]\"'#" + "".join(map(chr, range(32))) + "\x7f\x85\u2028\u2029")
 
 
 def _commits(root: Path, start: str, tip: str, *flags: str) -> list[tuple[str, set[str]]]:
