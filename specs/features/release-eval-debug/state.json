@@ -1,27 +1,9 @@
 {
   "schema_version": 1,
   "id": "RELEASE-EVAL-DEBUG",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-24T18:57:09Z",
-    "hash": "e5309e2a4dbd79a2290372cbfd7f849f4c64831cc8255467bb8b82d0ee39f2d4",
-    "ac_hashes": {
-      "RELEASE-EVAL-DEBUG-AC01": "5027c4946db2792be8b9032c773d3c24dae923503137f16f2a5b7af192015267",
-      "RELEASE-EVAL-DEBUG-AC02": "6c46a29b1720710c7b95ab9fad5079295aa65830ce503a23c68e2b58dd047c86"
-    },
-    "hash_version": 2,
-    "test_hash": "7b47a692f3c583ecd90e309c45146fa04a95f9660a219adb965e9b2770d53721",
-    "test_field_hashes": {
-      "test": "ce667b1cbb888bc229491133807b045d880f266bb88cea6b7c2cd0de26ea4bac",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -347,6 +329,25 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-25T01:00:30Z",
+      "by": "specone",
+      "note": "EVAL-FLAKY (v0.33): AC01 the second runner call keeps transcripts in build/release-eval/rerun, the printed wall time sums both calls, and the transcript message names both folders and covers a `flaky` row; AC02 a FAIL row lists both runs' failed checks once each, a `flaky` row its first run's.",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-25T01:00:31Z",
+      "by": "specone",
+      "note": "EVAL-FLAKY (v0.33): AC01 the second runner call keeps transcripts in build/release-eval/rerun, the printed wall time sums both calls, and the transcript message names both folders and covers a `flaky` row; AC02 a FAIL row lists both runs' failed checks once each, a `flaky` row its first run's.",
+      "rework": false,
+      "forced": false,
+      "amend_source": "EVAL-FLAKY"
     }
   ],
   "branch_base": "81846b2aa56478c35e750c953ddcb559a1e50c82",
@@ -366,5 +367,10 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 12
-  }
+  },
+  "previous_ac_hashes": {
+    "RELEASE-EVAL-DEBUG-AC01": "5027c4946db2792be8b9032c773d3c24dae923503137f16f2a5b7af192015267",
+    "RELEASE-EVAL-DEBUG-AC02": "6c46a29b1720710c7b95ab9fad5079295aa65830ce503a23c68e2b58dd047c86"
+  },
+  "previous_hash_version": 2
 }

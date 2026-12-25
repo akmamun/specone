@@ -38,13 +38,14 @@ last_reviewed: 2026-12-25
 - **When** `make release-eval PY=<p>` runs
 - **Then** the runner command is RELEASE-EVAL-AC01's command with `--jobs 3 --keep-failed build/release-eval` added before the scenario files, the scenarios and their order unchanged (RELEASE-EVAL-AC01, amended)
 - **And** `build/release-eval` is removed after the dist build and before the runner starts, so after the run it holds only the transcripts the runner wrote for this run's failed runs; if it cannot be removed, the run stops as in RELEASE-EVAL-AC04 (exit 2, `CHANGELOG.md` unchanged) and the message names the folder
-- **And** after the runner exits 0 or 1, the run prints `release-eval: the runner took <m> min <s> s`, and when a `FAIL` row has a failed check other than `runner_error`, it also prints `release-eval: transcripts of the failed runs are in build/release-eval`; a `runner_error` has no transcript, and its cause is the runner's `runner_error <name>: ...` line on stderr
+- **And** a second runner call of RELEASE-EVAL-AC01 (the failed scenarios, run once more) uses `--keep-failed build/release-eval/rerun`, a folder removed with `build/release-eval`
+- **And** after the runner calls exit 0 or 1, the run prints `release-eval: the runner took <m> min <s> s`, the sum of both calls, and when a `FAIL` or `flaky` row has a failed check other than `runner_error`, it also prints `release-eval: transcripts of the failed runs are in build/release-eval (first runs) and build/release-eval/rerun (re-runs)`; a `runner_error` has no transcript, and its cause is the runner's `runner_error <name>: ...` line on stderr
 
 ### RELEASE-EVAL-DEBUG-AC02: The table names the failed checks
 
 - **Given** a finished run whose runner JSON gives `failed_checks` (check label to count) for each scenario, for example `{"3:questions": 1}` for `init/01-confirm-stack`
 - **When** `make release-eval` writes the table of RELEASE-EVAL-AC02
-- **Then** the table has a sixth column, `Failed checks`, after `Previous calls` (RELEASE-EVAL-AC02, amended); a `FAIL` or `FAIL (regression)` row gives the labels of its `failed_checks`, sorted and joined by `, ` (for example `3:questions`), with a `|` in a label written `\|`; a `pass` or `skipped` row gives `-`
+- **Then** the table has a sixth column, `Failed checks`, after `Previous calls` (RELEASE-EVAL-AC02, amended); a `FAIL` or `FAIL (regression)` row gives the labels of both runs' `failed_checks`, each once, sorted and joined by `, ` (for example `3:questions`), with a `|` in a label written `\|`; a `flaky` row gives its first run's labels; a `pass` or `skipped` row gives `-`
 - **And** a previous table without the `Failed checks` column is still read as before (RELEASE-EVAL-AC03), and `make release-check` (RELEASE-EVAL-AC05) reads the new table the same as before
 - **And** a runner row with no `failed_checks` object counts as runner output that is not the expected JSON: exit 2, `CHANGELOG.md` unchanged (RELEASE-EVAL-AC04)
 
@@ -82,3 +83,4 @@ last_reviewed: 2026-12-25
 - 2026-12-24: Amended by EVAL-FLAKY: RELEASE-EVAL-DEBUG-AC01, RELEASE-EVAL-DEBUG-AC02: the printed wall time sums both runner calls, the transcript message also names `build/release-eval/rerun`, and a `flaky` row lists its first run's failed checks. Applies only through `specone amend` after the owner approves EVAL-FLAKY. AC text unchanged.
 - 2026-12-25: Ships in v0.33.0 with the batch (v0.33 scope); the Constraint "Maintenance on `main` ... no version bump" no longer holds. No AC changed.
 - 2026-12-25: Done (full lane); change note changes/2026-12-25-release-eval-debug.md.
+- 2026-12-25: Amended by EVAL-FLAKY: RELEASE-EVAL-DEBUG-AC01, RELEASE-EVAL-DEBUG-AC02 amended: EVAL-FLAKY (v0.33): AC01 the second runner call keeps transcripts in build/release-eval/rerun, the printed wall time sums both calls, and the transcript message names both folders and covers a `flaky` row; AC02 a FAIL row lists both runs' failed checks once each, a `flaky` row its first run's.
