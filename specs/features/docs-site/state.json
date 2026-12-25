@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-SITE",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -249,6 +249,23 @@
       "dirty": false,
       "move_index": 14,
       "proven_by": "CI-CACHE"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DOCS-SITE",
+      "command_sha256": "c71eaeb579d5262a60734da96bd0defdd4c0d2dfad7f79ad0c6c222a5459601c",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "00b22b61526d3ab98bc37ee4cc46ba85587c4762",
+      "dirty": true,
+      "duration_s": 81.484,
+      "started_at": "2026-12-25T11:22:58Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-SITE\"\n==== FAILED cli: tests.test_docs_site (exit 1) ====\n.F..................\n======================================================================\nFAIL: test_DOCS_SITE_AC04_concurrency_never_cancels (tests.test_docs_site.DocsWorkflowTest.test_DOCS_SITE_AC04_concurrency_never_cancels)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_site.py\", line 316, in test_DOCS_SITE_AC04_concurrency_never_cancels\n    self.assertEqual(block(self.text, \"concurrency\"), [], \"concurrency is workflow-wide\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['  group: pages', '  cancel-in-progress: false'] != []\n\nFirst list contains 2 additional elements.\nFirst extra element 0:\n'  group: pages'\n\n- ['  group: pages', '  cancel-in-progress: false']\n+ [] : concurrency is workflow-wide\n\n----------------------------------------------------------------------\nRan 20 tests in 1.683s\n\nFAILED (failures=1)\nFAILED: 1 of 3 modules failed (3 modules, 95 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 15,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -380,6 +397,15 @@
       "rework": false,
       "forced": false,
       "amend_source": "DOCS-SITE-MORE"
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-25T11:12:33Z",
+      "by": "specone",
+      "note": "review fixes F2",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
