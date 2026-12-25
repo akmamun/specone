@@ -12,6 +12,15 @@
               "id": "security/heredoc-hash-object-stdin-paths"
             },
             {
+              "id": "spec-compliance/ac01-reader-limits-not-in-spec"
+            },
+            {
+              "id": "spec-compliance/drift-green-once-ac01"
+            },
+            {
+              "id": "spec-compliance/terminal-line-skips-human-step"
+            },
+            {
               "id": "task/driver-subsection-case"
             },
             {
@@ -610,20 +619,151 @@
               "file_sha256": "8ca5c861f7c7bc2c361410959ba14ffb731aafc5476ea09eab96d29af2f35eb5"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/drift-green-once-ac01",
+          "level": "warning",
+          "message": {
+            "text": "GREEN-ONCE-AC02 says 'when B is not in `implementing`, nothing is reused and the command runs', but `testrun --phase green` outside implementing now exits 1 and never runs the command."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 2508
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "drift-green-once-ac01",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 2508,
+            "ac": null,
+            "summary": "GREEN-ONCE-AC02 says 'when B is not in `implementing`, nothing is reused and the command runs', but `testrun --phase green` outside implementing now exits 1 and never runs the command.",
+            "evidence": "workflow.py:2508-2511 refuses red/green outside implementing; specs/features/green-once/spec.md:61. The E2E-FIXES amend list names only CLI-WORKFLOW-AC04 for this change.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "drift_ac": "GREEN-ONCE-AC02",
+            "drift_ac_sha256": "5b61298d09a3c6231198fa529d59a1218966265a53df7c828e81ad8a8cfc019e",
+            "status": "open",
+            "first_seen": "2026-12-25T08:40:47Z",
+            "seen_commit": "c67c48d46c157ae9d6ae2d3fdc73ae458328296b",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f6475de9fabb224d7fd27a7562ab5d7e305334b5ac91ed4a7b5e6bac4dc5448a"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac01-reader-limits-not-in-spec",
+          "level": "warning",
+          "message": {
+            "text": "The guard limits prose bodies in two ways the spec does not describe: git/gh count as readers only for TEXT_SUBCOMMANDS, and every write target must match PLAIN_TARGET, so `cat > /tmp/notes.md <<'EOF'` with prose only is refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 363
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac01-reader-limits-not-in-spec",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 363,
+            "ac": "E2E-FIXES-AC01",
+            "summary": "The guard limits prose bodies in two ways the spec does not describe: git/gh count as readers only for TEXT_SUBCOMMANDS, and every write target must match PLAIN_TARGET, so `cat > /tmp/notes.md <<'EOF'` with prose only is refused.",
+            "evidence": "guard.py:349 TEXT_SUBCOMMANDS; guard.py:363 PLAIN_TARGET; guard.py:376 _text_reader returns False for a non-plain target.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T08:40:47Z",
+            "seen_commit": "c67c48d46c157ae9d6ae2d3fdc73ae458328296b",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "7c188fb4919d6576cef680bf1027cd970775db7873d7424f3a11203b6e178f2d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/terminal-line-skips-human-step",
+          "level": "note",
+          "message": {
+            "text": "The 'in a terminal:' line is also left out for a human step, which AC04 does not state."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/context.py"
+                },
+                "region": {
+                  "startLine": 1849
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "terminal-line-skips-human-step",
+            "file": "plugin/cli/src/specone/context.py",
+            "line": 1849,
+            "ac": "E2E-FIXES-AC04",
+            "summary": "The 'in a terminal:' line is also left out for a human step, which AC04 does not state.",
+            "evidence": "context.py:1849 `... and not human_step(data) and sys.stdout.isatty()`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T08:40:47Z",
+            "seen_commit": "c67c48d46c157ae9d6ae2d3fdc73ae458328296b",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "23e98fa210c8c1e445d863a759fcab48fdb69018f12b44ca471fbbe3aca18e64"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "E2E-FIXES",
         "last_review": {
-          "commit": "866038fad71e57929813632cab8871d57245dc45",
+          "commit": "c67c48d46c157ae9d6ae2d3fdc73ae458328296b",
           "spec_sha256": "5ffdda5e80caa4c3cececd89ab3910da9a8c6c1197e79e5274a2b3b02681ec3e",
           "ac_sha256": "438948a2d6a96230789b6b98f75d32c98d2da3db97a16448a155c9d089df483c",
-          "at": "2026-12-25T08:38:11Z",
+          "at": "2026-12-25T08:40:47Z",
           "lenses": {
-            "security": "866038fad71e57929813632cab8871d57245dc45"
+            "security": "866038fad71e57929813632cab8871d57245dc45",
+            "spec-compliance": "c67c48d46c157ae9d6ae2d3fdc73ae458328296b"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": [],
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "spec-compliance"
+          ],
           "task_reviews": {
             "1.2": "02019781711cad02dcebb4d5b1477256729eae1b",
             "2.2": "eace5bd62648ab91345200c5af270872e1d7e8ef",
