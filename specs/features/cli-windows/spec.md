@@ -33,8 +33,9 @@ It ends the Windows waiver (D0041).
 
 - When the CLI runs `git` on Windows, the system shall read its output and
   return the same result as on Linux.
-- When a pull request to `main` is opened, CI shall run the CLI tests and
-  the review Action tests on macOS and Windows.
+- When a change to `main` is tested in CI, the system shall run the CLI
+  tests and the review Action tests on Windows (pull request and merge
+  queue) and on macOS (push to `main` and manual run, CI-QUEUE-LINUX).
 
 ## Acceptance criteria
 
@@ -127,7 +128,7 @@ It ends the Windows waiver (D0041).
   names), new AC04 (git missing, slow or loud), AC02 keeps CRLF for `*.cmd`,
   AC03 names Python 3.11 and `unittest`; the opens-no-file rule kept.
 - 2026-12-12: Changed by CI-HYGIENE (owner-approved): AC03 runs on a pull request that changes more than docs (CI-HYGIENE-AC01); for a docs-only pull request the macOS and Windows jobs still run and report but skip their test steps.
-- 2026-12-18: Changed by CI-FAST (owner-approved with CI-FAST): the macOS and Windows jobs run both suites with `python scripts/par_tests.py plugin/cli review` instead of `python -m unittest` (CI-FAST-AC01), and CI no longer runs on a push to `main` (CI-FAST-AC03); AC text kept.
+- 2026-12-18: Changed by CI-FAST (owner-approved with CI-FAST): CLI-WINDOWS-AC03: the macOS and Windows jobs run both suites with `python scripts/par_tests.py plugin/cli review` instead of `python -m unittest` (CI-FAST-AC01), and CI no longer runs on a push to `main` (CI-FAST-AC03); AC text kept.
 - 2026-12-23: Amended by CI-SPEED-AC01/AC02: CLI-WINDOWS-AC03: the macOS and Windows tests run in the merge queue; a pull request reports their checks with the steps skipped. Applies only through `specone amend` after the owner approves CI-SPEED. AC text unchanged.
 - 2026-12-23: CLI-WINDOWS-AC03 amended by CI-SPEED-AC01/AC02: the macOS and Windows tests run in the merge queue; a pull request reports their checks with the steps skipped.
 - 2026-12-23: CLI-WINDOWS-AC03 amended: CI-SPEED-AC01/AC02: the macOS and Windows tests run in the merge queue; a pull request reports their checks with the steps skipped
