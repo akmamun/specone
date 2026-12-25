@@ -26,7 +26,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/reviewer-only-iac-overlap",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Reviewer-only checks lists 'CI workflows, Dockerfiles, Compose files and IaC' while Not covered says IaC and container misconfiguration are not checked; the reviewer only looks for secrets in those files, so the two lists read as a contradiction."
           },
@@ -55,11 +56,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Say 'risky CI workflow steps, and secrets written in Dockerfiles, Compose files and IaC'.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T14:50:41Z",
             "seen_commit": "b8923ef4878c9bd56ff3060a31a7f0ac3b14786c",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T15:07:18Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8d602f400bf09f468b40b895783e6251ba66c191",
+              "at": "2026-12-25T15:07:18Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "dec541d021e173322eac84fae3db865cadc81a5c622dcbf01cff68e555c8e055"
@@ -68,7 +74,8 @@
         },
         {
           "ruleId": "spec-compliance/ai-case-test-misses-prompt",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The AI planted-case test checks the tool and the data change but not that customer text is placed into the prompt, which is the AC02 Then for this case."
           },
@@ -97,11 +104,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Assert the message parameter is interpolated into the content sent to the model.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T14:50:41Z",
             "seen_commit": "b8923ef4878c9bd56ff3060a31a7f0ac3b14786c",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T15:07:18Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8d602f400bf09f468b40b895783e6251ba66c191",
+              "at": "2026-12-25T15:07:18Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "a81c323002ef00c44428dacb375eb8dfdd39d273126788e190d8b6a8dfb6c9fd"
@@ -110,7 +122,8 @@
         },
         {
           "ruleId": "spec-compliance/bench-paragraph-wording",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The Bench-proven paragraph has an over-long source line and the clause 'is not measured yet, until the owner runs' reads awkwardly."
           },
@@ -139,11 +152,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Rewrap and say 'is not measured yet; the owner runs it with make security-bench SET=more.'",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T14:50:41Z",
             "seen_commit": "b8923ef4878c9bd56ff3060a31a7f0ac3b14786c",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T15:07:18Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8d602f400bf09f468b40b895783e6251ba66c191",
+              "at": "2026-12-25T15:07:18Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "dec541d021e173322eac84fae3db865cadc81a5c622dcbf01cff68e555c8e055"
@@ -152,7 +170,8 @@
         },
         {
           "ruleId": "spec-compliance/review-action-wording",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "'security in the review Action' is vague, and docs/security.md:213 says the Action 'reviews only spec compliance' where its README says it reviews a pull request against the ACs."
           },
@@ -181,11 +200,16 @@
             "verified": false,
             "cwe": null,
             "fix": "README: 'and a security review in the review Action'; docs: 'it checks a pull request only against the specs' ACs.'",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T14:50:41Z",
             "seen_commit": "b8923ef4878c9bd56ff3060a31a7f0ac3b14786c",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T15:07:18Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8d602f400bf09f468b40b895783e6251ba66c191",
+              "at": "2026-12-25T15:07:18Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "8493c62f472beda41565856e5b7282d205721635805aaa9fd94eb68f93a2b27f"
@@ -196,15 +220,15 @@
       "properties": {
         "spec_id": "SECURITY-COVERAGE",
         "last_review": {
-          "commit": "b8923ef4878c9bd56ff3060a31a7f0ac3b14786c",
+          "commit": "8d602f400bf09f468b40b895783e6251ba66c191",
           "spec_sha256": "29347cda33cdcc5e79f2b11959c9a537bdec1b67c3bd6eb7ce01271460bda9d2",
           "ac_sha256": "e11998eecfa30466be5484ea73d33093b01d72a8658594561ab4bd6729507db9",
-          "at": "2026-12-25T14:50:43Z",
+          "at": "2026-12-25T15:07:20Z",
           "lenses": {
-            "spec-compliance": "b8923ef4878c9bd56ff3060a31a7f0ac3b14786c",
-            "security": "b8923ef4878c9bd56ff3060a31a7f0ac3b14786c"
+            "spec-compliance": "8d602f400bf09f468b40b895783e6251ba66c191",
+            "security": "8d602f400bf09f468b40b895783e6251ba66c191"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }
