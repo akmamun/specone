@@ -6,24 +6,119 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
-          "rules": []
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "security/update-timeout-per-op"
+            },
+            {
+              "id": "spec-compliance/skills-test-docstring-names-help"
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "security/update-timeout-per-op",
+          "level": "note",
+          "message": {
+            "text": "The 2-second timeout limits each socket operation, not the whole request, so a slow-drip response (or slow DNS, which this timeout does not cover) could keep `specone next` waiting far longer than the 2 seconds the module docstring promises."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/update.py"
+                },
+                "region": {
+                  "startLine": 100
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "update-timeout-per-op",
+            "file": "plugin/cli/src/specone/update.py",
+            "line": 100,
+            "ac": "UPDATE-NOTICE-AC01",
+            "summary": "The 2-second timeout limits each socket operation, not the whole request, so a slow-drip response (or slow DNS, which this timeout does not cover) could keep `specone next` waiting far longer than the 2 seconds the module docstring promises.",
+            "evidence": "with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response: body = response.read(MAX_RESPONSE_BYTES + 1)",
+            "verified": false,
+            "cwe": "CWE-400",
+            "fix": "Read in chunks and stop once time.monotonic() is more than TIMEOUT_S past the start, or run the fetch in a daemon thread joined with TIMEOUT_S.",
+            "status": "open",
+            "first_seen": "2026-12-25T09:10:49Z",
+            "seen_commit": "19b60deb97ab6a579565b8526596405c6f295095",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e9ac0b2b8a93df42e7ef8933b9944355be1834d22d7179a3e737b91a12542451"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/skills-test-docstring-names-help",
+          "level": "note",
+          "message": {
+            "text": "The module docstring says help, status and spec show the notice. Since the AC03 change (WAIVE-ONE-AC06), help does not, and the test checks only status (line 24)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_update_notice_skills.py"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "skills-test-docstring-names-help",
+            "file": "plugin/cli/tests/test_update_notice_skills.py",
+            "line": 1,
+            "ac": "UPDATE-NOTICE-AC03",
+            "summary": "The module docstring says help, status and spec show the notice. Since the AC03 change (WAIVE-ONE-AC06), help does not, and the test checks only status (line 24).",
+            "evidence": "Line 1: \"UPDATE-NOTICE-AC03: help, status and spec show the notice before the Next line.\" Line 24 loops only over (\"status\",).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T09:11:43Z",
+            "seen_commit": "19b60deb97ab6a579565b8526596405c6f295095",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "434b62310f5922dfbfdf6ca9abe2c72536defeb0d7c86d890f3579127ab4add1"
+            }
+          }
+        }
+      ],
       "properties": {
         "spec_id": "UPDATE-NOTICE",
         "last_review": {
-          "commit": "f29d643d5e520b0bac51782fa80df764267edb3a",
-          "spec_sha256": "3e8b7f1f9e19cc7f2b10ae43ec3080ddf2416772780415ebb239ba5829819ace",
-          "ac_sha256": "49353d432d876bd5216eb9ae2e0ff6f02af3393da04ebeef5d31bf8c81f30aad",
-          "at": "2026-12-24T02:06:37Z",
+          "commit": "19b60deb97ab6a579565b8526596405c6f295095",
+          "spec_sha256": "9757f122f0c4125cacb8aa094b59d8df52570c520681f61af6aa4bb7ab469355",
+          "ac_sha256": "f2b086ab0139db2feb0a518d5436a48b7e8d695f20676b2a4a3a5a9074da869c",
+          "at": "2026-12-25T09:11:42Z",
           "lenses": {
-            "spec-compliance": "f29d643d5e520b0bac51782fa80df764267edb3a",
-            "security": "f29d643d5e520b0bac51782fa80df764267edb3a"
+            "spec-compliance": "19b60deb97ab6a579565b8526596405c6f295095",
+            "security": "19b60deb97ab6a579565b8526596405c6f295095"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
