@@ -7,7 +7,7 @@ app: cli
 code: []
 tests: []
 depends_on: []
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 ---
 
 # Docs site on GitHub Pages
@@ -249,3 +249,4 @@ docs workflow's deploy job reports the URL `https://visieai.github.io/specone/`;
   site, no custom domain, MkDocs Material approved for docs CI only).
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-docs-site.md.
 - 2026-12-25: Amended by DOCS-SITE-MORE: DOCS-SITE-AC02 amended: DOCS-SITE-AC02 menu list gains Quick start, Concepts, Commands, FAQ and Comparison (DOCS-SITE-MORE-AC01).
+- 2026-12-25: Done (full lane), amended AC02 (DOCS-SITE-MORE); change note changes/2026-12-25-docs-site.md.

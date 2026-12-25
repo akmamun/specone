@@ -542,12 +542,12 @@
     "at": "2026-12-25T09:12:37Z"
   },
   "knowledge": {
-    "at": "2026-12-24T01:13:29Z",
+    "at": "2026-12-25T09:16:52Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
-    "move_index": 23
+    "reason": "Nothing new: the amended AC text only follows code that CI-WINDOWS-PR built, reviewed and recorded in the knowledge base in v0.33; CLI-HARDENING adds no code of its own in this close, and the existing knowledge entries for its files still hold.",
+    "move_index": 28
   },
   "previous_ac_hashes": {
     "CLI-HARDENING-AC01": "f7b4f76f6c3c88dc6dfa52898ed665d5d98543d34f8e0b1a50932b9068b4ff47",

@@ -559,12 +559,12 @@
     "at": "2026-12-25T09:11:42Z"
   },
   "knowledge": {
-    "at": "2026-12-24T01:13:31Z",
+    "at": "2026-12-25T09:17:53Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
-    "move_index": 25
+    "reason": "Nothing new: the amended AC text only follows code that INSTALL-DIST built, reviewed and recorded in the knowledge base in v0.33; UPDATE-NOTICE adds no code of its own in this close, and the existing knowledge entries for its files still hold.",
+    "move_index": 30
   },
   "previous_hash_version": 2,
   "last_sync": {

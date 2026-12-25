@@ -480,12 +480,12 @@
     "at": "2026-12-25T09:12:30Z"
   },
   "knowledge": {
-    "at": "2026-12-24T01:15:26Z",
+    "at": "2026-12-25T09:16:30Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
-    "move_index": 17
+    "reason": "Nothing new: the amended AC text only follows code that CI-WINDOWS-PR built, reviewed and recorded in the knowledge base in v0.33; CI-HYGIENE adds no code of its own in this close, and the existing knowledge entries for its files still hold.",
+    "move_index": 22
   },
   "previous_ac_hashes": {
     "CI-HYGIENE-AC01": "e33ba3fae2e90644a48a495c6fcaf75e5969d9c77ed84c0bc7882019d6193dec",

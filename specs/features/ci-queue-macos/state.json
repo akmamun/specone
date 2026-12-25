@@ -532,12 +532,12 @@
     "CI-QUEUE-MACOS-AC01": "fbfbc2711b56a08e053f47602d1910a4a5b94719da8dd0afb65f57db3a4184e8"
   },
   "knowledge": {
-    "at": "2026-12-24T01:13:29Z",
+    "at": "2026-12-25T09:16:41Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
-    "move_index": 24
+    "reason": "Nothing new: the amended AC text only follows code that CI-WINDOWS-PR built, reviewed and recorded in the knowledge base in v0.33; CI-QUEUE-MACOS adds no code of its own in this close, and the existing knowledge entries for its files still hold.",
+    "move_index": 29
   },
   "previous_hash_version": 2,
   "last_sync": {

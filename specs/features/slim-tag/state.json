@@ -383,12 +383,12 @@
     "SLIM-TAG-AC04": "7af9c03244762ddd6ae7d561231783c0239d27ba77ddf5be4613d5a7b2547947"
   },
   "knowledge": {
-    "at": "2026-12-21T11:49:18Z",
+    "at": "2026-12-25T09:17:44Z",
     "by": "specone",
-    "summary": "patterns/slim-tag.md: release-workflow step logic in a tested script",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 11
+    "summary": null,
+    "nothing_new": true,
+    "reason": "Nothing new: the amended AC text only follows code that INSTALL-DIST built, reviewed and recorded in the knowledge base in v0.33; SLIM-TAG adds no code of its own in this close, and the existing knowledge entries for its files still hold.",
+    "move_index": 16
   },
   "last_sync": {
     "commit": "546da7d389161dab2a790c0fc917934535d3387d",

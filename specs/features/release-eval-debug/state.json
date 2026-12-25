@@ -449,12 +449,12 @@
     "at": "2026-12-25T09:12:34Z"
   },
   "knowledge": {
-    "at": "2026-12-25T00:30:30Z",
+    "at": "2026-12-25T09:17:34Z",
     "by": "specone",
-    "summary": "integrations.md: make release-eval runs the runner with --jobs 3 --keep-failed build/release-eval after removing the folder; the Evals table is read by header (scripts/release_eval.py:342)",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 12
+    "summary": null,
+    "nothing_new": true,
+    "reason": "Nothing new: the amended AC text only follows code that EVAL-FLAKY built, reviewed and recorded in the knowledge base in v0.33; RELEASE-EVAL-DEBUG adds no code of its own in this close, and the existing knowledge entries for its files still hold.",
+    "move_index": 17
   },
   "previous_ac_hashes": {
     "RELEASE-EVAL-DEBUG-AC01": "5027c4946db2792be8b9032c773d3c24dae923503137f16f2a5b7af192015267",

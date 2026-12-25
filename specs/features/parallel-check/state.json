@@ -576,12 +576,12 @@
     "PARALLEL-CHECK-AC03": "4d73cb400612b9cbad32cc88c0e66d3f2f62d631187cb74ae34f8bb8eaff2593"
   },
   "knowledge": {
-    "at": "2026-12-24T01:15:05Z",
+    "at": "2026-12-25T09:17:23Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
-    "move_index": 18
+    "reason": "Nothing new: the amended AC text only follows code that CHECK-SPEED-BACK built, reviewed and recorded in the knowledge base in v0.33; PARALLEL-CHECK adds no code of its own in this close, and the existing knowledge entries for its files still hold.",
+    "move_index": 23
   },
   "last_sync": {
     "commit": "546da7d389161dab2a790c0fc917934535d3387d",
