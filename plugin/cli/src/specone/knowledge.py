@@ -326,8 +326,9 @@ def _knowledge_check(ctx: CheckContext) -> list[Issue]:
         ctx: The check context.
 
     Returns:
-        The `knowledge_source_missing` errors and `knowledge_source_moved`
-        warnings; nothing when spec IDs were given.
+        The `knowledge_source_missing` errors and the `knowledge_source_moved`,
+        `pattern_heading_bad` and `patterns_over_budget` warnings
+        (KNOWLEDGE-FRESH-AC04); nothing when spec IDs were given.
     """
     if ctx.selected_ids:
         return []
@@ -359,6 +360,7 @@ def _knowledge_issues(project: Project, *, moved: bool) -> list[Issue]:
     """
     issues: list[Issue] = []
     cache: dict[Path, FileLines] = {}  # cited files' lines, one read per file
+    sizes: dict[str, tuple[int, bool]] = {}  # app folder: pattern chars, has per-spec files
     for path in knowledge_paths(project):
         text = _read(path)
         if text is None:
@@ -369,7 +371,14 @@ def _knowledge_issues(project: Project, *, moved: bool) -> list[Issue]:
         if app:
             bases.append(app)
         lines = text.splitlines()
-        blocks = parse_patterns(text, rel) if moved and _in_patterns_place(rel) else None
+        in_patterns = moved and _in_patterns_place(rel)
+        blocks = parse_patterns(text, rel) if in_patterns else None
+        if in_patterns:
+            issues += _heading_issues(rel, lines)
+            folder = _app_patterns_folder(rel)
+            if folder is not None:
+                chars, per_spec = sizes.get(folder, (0, False))
+                sizes[folder] = (chars + len(text), per_spec or not rel.endswith(PATTERNS_FILE))
         for line, value in _citations(text):
             if not _exists(project, bases, value, cache):
                 issues.append(
@@ -388,6 +397,98 @@ def _knowledge_issues(project: Project, *, moved: bool) -> list[Issue]:
                 issue = _moved_issue(project, bases, rel, line, value, terms, cache)
                 if issue is not None:
                     issues.append(issue)
+    if moved:
+        issues += _budget_issues(project, sizes)
+    return issues
+
+
+MAX_HEADING_CHARS = 80
+DEFAULT_PATTERNS_BUDGET = 8000
+
+
+def _heading_issues(rel: str, lines: Sequence[str]) -> list[Issue]:
+    """Warns about pattern headings with odd backticks or over 80 characters (KNOWLEDGE-FRESH-AC04).
+
+    Args:
+        rel: The pattern file, root-relative POSIX.
+        lines: Its lines.
+
+    Returns:
+        One `pattern_heading_bad` warning per bad heading; the starter's
+        `<...>` placeholder is skipped, as in `parse_patterns`.
+    """
+    issues: list[Issue] = []
+    for number, line in enumerate(lines, 1):
+        match = _HEADING_RE.match(line)
+        if match is None or match.group(1).strip().startswith("<"):
+            continue
+        title = match.group(1)  # the text after `## `
+        problems = []
+        if title.count("`") % 2:
+            problems.append("an odd number of backticks")
+        if len(title) > MAX_HEADING_CHARS:
+            problems.append(f"{len(title)} characters (more than {MAX_HEADING_CHARS})")
+        if problems:
+            issues.append(
+                Issue(
+                    "warning",
+                    "pattern_heading_bad",
+                    None,
+                    rel,
+                    number,
+                    f"{rel}:{number}: the pattern heading has {' and '.join(problems)}",
+                    f"Close every backtick and keep the heading to {MAX_HEADING_CHARS} characters.",
+                )
+            )
+    return issues
+
+
+def _app_patterns_folder(rel: str) -> str | None:
+    """Returns the app folder of an app's `patterns.md` or `patterns/*.md`, else None."""
+    path = PurePosixPath(rel)
+    folder = path.parent if path.name == PATTERNS_FILE else path.parent.parent
+    if folder.parent.parts != APPS_DIR.parts or not is_patterns_file(rel, [folder.as_posix()]):
+        return None
+    return folder.as_posix()
+
+
+def _budget_issues(project: Project, sizes: dict[str, tuple[int, bool]]) -> list[Issue]:
+    """Warns about each app whose pattern files are over the budget (KNOWLEDGE-FRESH-AC04).
+
+    Args:
+        project: The project, for `[knowledge] patterns_token_budget`.
+        sizes: Per app folder, the pattern files' characters together and
+            whether any `patterns/*.md` file exists.
+
+    Returns:
+        One `patterns_over_budget` warning per app folder over the budget.
+    """
+    table = project.config.get("knowledge")
+    budget = table.get("patterns_token_budget") if isinstance(table, dict) else None
+    if not isinstance(budget, int) or isinstance(budget, bool) or budget <= 0:
+        budget = DEFAULT_PATTERNS_BUDGET
+    issues: list[Issue] = []
+    for folder, (chars, per_spec) in sorted(sizes.items()):
+        tokens = (chars + 3) // 4  # CLI-CONTEXT-AC01: the formula of `context.tokens`
+        if tokens <= budget:
+            continue
+        merge = (
+            "Merge the per-spec files in patterns/ into patterns.md, then shorten "
+            if per_spec
+            else "Shorten "
+        )
+        issues.append(
+            Issue(
+                "warning",
+                "patterns_over_budget",
+                None,
+                folder,
+                None,
+                f"{folder} pattern files hold {tokens} tokens, over [knowledge] "
+                f"patterns_token_budget = {budget}",
+                merge + "or drop entries until they fit.",
+            )
+        )
     return issues
 
 
