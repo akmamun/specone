@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "CI-FAST",
-  "state": "spec_review",
+  "state": "verifying",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-25T12:03:10Z",
+    "hash": "2977548faa15a1c64aa9a39602787633f7d846df6f2412a368dcdc543b6eceb5",
+    "ac_hashes": {
+      "CI-FAST-AC01": "d2f840337e11fb5302439069ec2e7326dc202ff9b8f43a436dcff8a2c6e0de14",
+      "CI-FAST-AC02": "61859d33232217c99f9b5fa181aca85fc3fec7d394187e18b1cfe1b4b1ef1f64",
+      "CI-FAST-AC03": "6dd973e5eec24e15a505d52c4e80da75de3da5218ecb58fabcb890cc80299033"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -223,6 +242,23 @@
       "dirty": false,
       "move_index": 20,
       "proven_by": "CI-CACHE"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "b7da641496b4cace73628e43b945df695d32e486",
+      "duration_s": 398.349,
+      "started_at": "2026-12-24T12:24:36Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 215 modules, 5325 tests, 5 workers (load 128.6 on 10 CPUs)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 23,
+      "proven_by": "CI-SPEED"
     }
   ],
   "history": [
@@ -416,6 +452,25 @@
       "by": "specone",
       "note": "CI-SPEED-AC01 removed the changes job: AC01 now names the shared os-tests step condition and AC02 no longer names the changes job. Behavior unchanged (owner-approved, review finding CI-FAST F1).",
       "rework": true,
+      "forced": false,
+      "amend_source": "CI-SPEED"
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T12:03:10Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "verifying",
+      "at": "2026-12-25T12:03:10Z",
+      "by": "akmamun",
+      "note": "amend proof from CI-SPEED",
+      "rework": false,
       "forced": false,
       "amend_source": "CI-SPEED"
     }
