@@ -99,7 +99,7 @@
             "fix": "Use a group that tells the events apart, or move the concurrency block onto the deploy job only.",
             "status": "open",
             "first_seen": "2026-12-25T09:11:47Z",
-            "seen_commit": "19b60deb97ab6a579565b8526596405c6f295095",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -112,13 +112,13 @@
       "properties": {
         "spec_id": "DOCS-SITE",
         "last_review": {
-          "commit": "19b60deb97ab6a579565b8526596405c6f295095",
-          "spec_sha256": "39ca24842746f6d8676a9ff362653e5d45d736c72da54358fa99317809ca400f",
+          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+          "spec_sha256": "2b5650c15e83c80731cba69b0d925f6d123adda1160c08d98305d1e4dc137859",
           "ac_sha256": "b3481b7ca9f4c508127d75a74aac0fc5bdc7e7f8e5b9829960cf74cf662f98c8",
-          "at": "2026-12-25T09:12:32Z",
+          "at": "2026-12-25T10:45:47Z",
           "lenses": {
-            "spec-compliance": "19b60deb97ab6a579565b8526596405c6f295095",
-            "security": "19b60deb97ab6a579565b8526596405c6f295095"
+            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "security": "0795e5607d8d126212b9648a766427dd549dbed9"
           },
           "base_from": "last_review",
           "dirty_lenses": [

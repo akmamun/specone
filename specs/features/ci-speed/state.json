@@ -346,6 +346,57 @@
       "dirty": false,
       "move_index": 20,
       "proven_by": "CI-DOCS-FAST"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "517d160f652fe018a9dee41830db7e95016de0c8",
+      "dirty": false,
+      "duration_s": 0.097,
+      "started_at": "2026-12-25T10:16:06Z",
+      "output_tail": "missing ruff: run make setup\nmake: *** [check] Error 2\n",
+      "move_index": 20,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+      "duration_s": 685.203,
+      "started_at": "2026-12-25T10:18:44Z",
+      "output_tail": "or comment contains E2E-FIXES-AC05.\nspecs/features/e2e-fixes/spec.md:190: warning untested_ac: E2E-FIXES-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC06.\nspecs/features/e2e-fixes/spec.md:204: warning untested_ac: E2E-FIXES-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC07.\nspecs/features/e2e-fixes/spec.md:217: warning untested_ac: E2E-FIXES-AC08 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC08.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/knowledge-fresh/spec.md:97: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:122: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:148: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:166: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/next-suggest/spec.md:83: warning untested_ac: NEXT-SUGGEST-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC01.\nspecs/features/next-suggest/spec.md:100: warning untested_ac: NEXT-SUGGEST-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC02.\nspecs/features/next-suggest/spec.md:116: warning untested_ac: NEXT-SUGGEST-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC03.\nspecs/features/next-suggest/spec.md:133: warning untested_ac: NEXT-SUGGEST-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC04.\nspecs/features/next-suggest/spec.md:155: warning untested_ac: NEXT-SUGGEST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC05.\nspecs/features/next-suggest/spec.md:181: warning untested_ac: NEXT-SUGGEST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC06.\nspecs/features/next-suggest/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 39 warning(s) in 230 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 20,
+      "proven_by": "CI-CACHE"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=CI-SPEED",
+      "command_sha256": "311ede653d87f3519f8d8f6a88e99634348a84ed76b5c79e1069d5ac42bc4a46",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+      "dirty": false,
+      "duration_s": 33.592,
+      "started_at": "2026-12-25T10:40:49Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-SPEED\"\nOK: 14 modules, 171 tests, 3 workers\n",
+      "move_index": 20,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -534,8 +585,8 @@
     }
   ],
   "last_review": {
-    "commit": "28f03f2aa0c29517c603e88e4d9df030eecfa4c6",
-    "at": "2026-12-24T13:36:15Z"
+    "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+    "at": "2026-12-25T10:46:27Z"
   },
   "knowledge": {
     "at": "2026-12-24T12:33:42Z",
@@ -554,8 +605,8 @@
   },
   "previous_hash_version": 2,
   "last_sync": {
-    "commit": "1a1bf57b1c45b54d67d05fc8729ff8682db505e8",
-    "ac_sha256": "e030369023698cfa4cb7166033f38eca058c1f05903da3751879300ebce79af4",
-    "at": "2026-12-24T13:35:38Z"
+    "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+    "ac_sha256": "308edb8373e70282ddbb88d8b88b934fb33eb41744900fc132638161c7de0664",
+    "at": "2026-12-25T10:18:29Z"
   }
 }

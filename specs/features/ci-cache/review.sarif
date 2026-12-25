@@ -51,7 +51,7 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T09:05:24Z",
-            "seen_commit": "46941e41ed254796acd975d28a2c23361ffcc752",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -93,7 +93,7 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T09:05:24Z",
-            "seen_commit": "46941e41ed254796acd975d28a2c23361ffcc752",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -106,13 +106,13 @@
       "properties": {
         "spec_id": "CI-CACHE",
         "last_review": {
-          "commit": "46941e41ed254796acd975d28a2c23361ffcc752",
+          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
           "spec_sha256": "6e7dff6a749201e5d8215686d039c693c888dfc9913e97108bfd5b3152317030",
           "ac_sha256": "32185f627af96da98c9845f287dd6ed3cf84f1eb57faafd7cd6876b1ed49bfd6",
-          "at": "2026-12-25T09:14:23Z",
+          "at": "2026-12-25T10:45:40Z",
           "lenses": {
-            "security": "46941e41ed254796acd975d28a2c23361ffcc752",
-            "spec-compliance": "46941e41ed254796acd975d28a2c23361ffcc752"
+            "security": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9"
           },
           "base_from": "last_review",
           "dirty_lenses": []

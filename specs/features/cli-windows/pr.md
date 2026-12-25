@@ -2,23 +2,23 @@ feat(CLI-WINDOWS): specone runs and is tested on Windows and macOS
 
 ## What changed
 
-Amended only in v0.32, no new behavior in this spec. AC03 follows CI-SPEED-AC01/AC02: the macOS and Windows tests run in the merge queue, and a pull request reports their checks with the steps skipped. The behavior was built and tested by CI-SPEED.
+CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved, v0.33) amended CLI-WINDOWS-AC03. CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
 
 ## Acceptance criteria
 
-| AC | Title | Tests |
+| AC | Status | Tests |
 |---|---|---|
-| CLI-WINDOWS-AC01 | Commands that use git work on Windows | `plugin/cli/tests/test_windows.py` |
-| CLI-WINDOWS-AC02 | Same bytes on every checkout | `plugin/cli/tests/__init__.py`, `plugin/cli/tests/test_windows.py`, `review/tests/__init__.py` |
-| CLI-WINDOWS-AC03 | macOS and Windows in CI | `plugin/cli/tests/support.py`, `plugin/cli/tests/test_windows.py`, `review/tests/support/real_specone.py` |
-| CLI-WINDOWS-AC04 | git missing, slow or loud | `plugin/cli/tests/test_windows.py` |
+| CLI-WINDOWS-AC01 | unchanged | - |
+| CLI-WINDOWS-AC02 | unchanged | plugin/cli/tests/__init__.py, plugin/cli/tests/test_remove_unused.py, review/tests/__init__.py |
+| CLI-WINDOWS-AC03 | changed | plugin/cli/tests/support.py, review/tests/support/real_specone.py |
+| CLI-WINDOWS-AC04 | unchanged | - |
 
 ## Red and green
 
 | Phase | Command | Exit code | Time |
 |---|---|---|---|
 | red | `PYTHONPATH=src python3 -m unittest tests.test_windows` | 1 | 2026-12-06T20:05:44Z |
-| green | `make -C ../.. test-spec SPEC=CLI-WINDOWS` | 0 | 2026-12-23T11:23:33Z |
+| green | `make -C ../.. check` | 0 | 2026-12-25T00:32:57Z (proven by CI-WINDOWS-PR) |
 
 ## Review
 
@@ -30,4 +30,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-24-cli-windows.md](changes/2026-12-24-cli-windows.md)
+[changes/2026-12-25-cli-windows.md](changes/2026-12-25-cli-windows.md)

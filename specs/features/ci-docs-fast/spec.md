@@ -7,7 +7,7 @@ app: cli
 code: []
 tests: []
 depends_on: [CI-QUEUE-MACOS, CI-HYGIENE, CI-DEDUP, CI-FAST, CI-CACHE]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 ---
 
 # A docs-only pull request runs the macOS check on Linux
@@ -81,3 +81,4 @@ Branch protection requires the `os-tests (macos-latest)` check in `.github/workf
 - 2026-12-23: Purpose, scenarios, Requirements and Constraints updated to the amended ACs (v0.32 final audit): no `changes` job or `scripts/ci_changes.py`; every pull request runs the OS entries on Linux with steps skipped. AC text unchanged.
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-ci-docs-fast.md.
 - 2026-12-25: Amended by CI-WINDOWS-PR: CI-DOCS-FAST-AC01, CI-DOCS-FAST-AC02 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
+- 2026-12-25: Done (full lane), amended AC01, AC02 (CI-WINDOWS-PR); change note changes/2026-12-25-ci-docs-fast.md.

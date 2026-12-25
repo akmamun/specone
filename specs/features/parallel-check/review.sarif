@@ -151,7 +151,7 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T09:11:49Z",
-            "seen_commit": "19b60deb97ab6a579565b8526596405c6f295095",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -193,7 +193,7 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T09:11:49Z",
-            "seen_commit": "19b60deb97ab6a579565b8526596405c6f295095",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -206,13 +206,13 @@
       "properties": {
         "spec_id": "PARALLEL-CHECK",
         "last_review": {
-          "commit": "19b60deb97ab6a579565b8526596405c6f295095",
-          "spec_sha256": "f1f51dc20c0d1aabfacca617768fe7f5a3e64496c4e41a788e1cc7a35306c860",
+          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+          "spec_sha256": "c1779238b57c15a7ca3a536e10164bf90d5dd96e2793e746ce3ee95f31cf92d1",
           "ac_sha256": "e9547c008df3b1d3c1ab1294ad16fcfb5b64f6f841afd90e36c79fb3337f8f2d",
-          "at": "2026-12-25T09:12:27Z",
+          "at": "2026-12-25T10:45:50Z",
           "lenses": {
-            "security": "19b60deb97ab6a579565b8526596405c6f295095",
-            "spec-compliance": "19b60deb97ab6a579565b8526596405c6f295095"
+            "security": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9"
           },
           "base_from": "last_review",
           "dirty_lenses": [

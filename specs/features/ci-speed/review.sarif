@@ -7,23 +7,73 @@
         "driver": {
           "name": "specone",
           "version": "0.32.0",
-          "rules": []
+          "rules": [
+            {
+              "id": "spec-compliance/mass-comment-no-manual-run"
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "spec-compliance/mass-comment-no-manual-run",
+          "level": "warning",
+          "message": {
+            "text": "CI-SPEED-AC05 says each of the os-tests and mass comments and CONTRIBUTING.md says real macOS tests run on every push to main and on the manual run; the mass comment names only the push to main, not the manual run."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/ci.yml"
+                },
+                "region": {
+                  "startLine": 146
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "mass-comment-no-manual-run",
+            "file": ".github/workflows/ci.yml",
+            "line": 146,
+            "ac": "CI-SPEED-AC05",
+            "summary": "CI-SPEED-AC05 says each of the os-tests and mass comments and CONTRIBUTING.md says real macOS tests run on every push to main and on the manual run; the mass comment names only the push to main, not the manual run.",
+            "evidence": "ci.yml:146 '# skipped (CI-QUEUE-LINUX); real macOS tests run on every push to `main`.' with no manual-run mention in the mass block (ci.yml:139-150); os-tests comment ci.yml:89-90 and CONTRIBUTING.md:263-264 do name the manual run.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T10:46:26Z",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5b6d9ce3c3822bcb5908a2080b4088442e7e2dff6f8ba5af1705275137a8c2aa"
+            }
+          }
+        }
+      ],
       "properties": {
         "spec_id": "CI-SPEED",
         "last_review": {
-          "commit": "28f03f2aa0c29517c603e88e4d9df030eecfa4c6",
-          "spec_sha256": "6055d5532a85a0db50666f7d1ef10506a2d3e6dd79bc4a03c4f9f0103ee80d2d",
-          "ac_sha256": "e030369023698cfa4cb7166033f38eca058c1f05903da3751879300ebce79af4",
-          "at": "2026-12-24T13:36:15Z",
+          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+          "spec_sha256": "bfc9bfe4ce07a48a7836927aaea55d07c1caa43c93cc7d314a53d41bbf16695b",
+          "ac_sha256": "308edb8373e70282ddbb88d8b88b934fb33eb41744900fc132638161c7de0664",
+          "at": "2026-12-25T10:46:27Z",
           "lenses": {
-            "spec-compliance": "28f03f2aa0c29517c603e88e4d9df030eecfa4c6",
-            "security": "28f03f2aa0c29517c603e88e4d9df030eecfa4c6"
+            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "security": "0795e5607d8d126212b9648a766427dd549dbed9"
           },
           "base_from": "last_review",
-          "dirty_lenses": [],
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "2.1": "40a1e393b35704035cd7fd2f2be194ef37a4f2fe",
             "2.2": "40a1e393b35704035cd7fd2f2be194ef37a4f2fe",
