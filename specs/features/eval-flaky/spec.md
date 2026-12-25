@@ -80,3 +80,4 @@ last_reviewed: 2026-12-24
 
 - 2026-12-24: Created from plan item P13 (docs/proposals/2026-12-24-v033-plan.md).
 - 2026-12-24: Spec review applied: RELEASE-EVAL-DEBUG-AC01 and AC02 marked amended (wall time sum, rerun transcript folder, `flaky` labels); re-run count compared with the failed scenarios given; `skipped` kept; RELEASE-EVAL Glossary Regression named.
+- 2026-12-25: Ships in v0.33.0 with the batch (v0.33 scope); the Constraint "Maintenance on `main` ... no version bump" no longer holds. No AC changed.
