@@ -1,9 +1,31 @@
 {
   "schema_version": 1,
   "id": "REMOVE-UNUSED",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "quick",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-25T08:51:41Z",
+    "hash": "15e8098abf58c1cf43ff0d5a093519e12298a2bee7b584a17a9482c9255c6b74",
+    "ac_hashes": {
+      "REMOVE-UNUSED-AC01": "938442816677eb70e44b62a96753fe4aeaa8eeb78cde5aa6a9492e9d57008615",
+      "REMOVE-UNUSED-AC02": "c98a2a7b3bd0f3223d7d23c9e380c74680ae9c221bac4425cb936c09806dab3a",
+      "REMOVE-UNUSED-AC03": "c24b65b006c63f51e0f8bdcac2fceadbc370c88217a204a9670136b3f6c845c6",
+      "REMOVE-UNUSED-AC04": "45a11e91c8eac54fcd4f75bebd6ad45cfb96f4c1da73401e3903dcbb120a6707",
+      "REMOVE-UNUSED-AC05": "9ac46a3a778af2c2020c9556700352a7d938a359d4da78365d0d5588ae023f53",
+      "REMOVE-UNUSED-AC06": "45e7743fece80aaeeb2d74b4f3f8578277ddf5ad11db8536297a4c845c8dac93"
+    },
+    "hash_version": 2,
+    "test_hash": "70ea867b23a1ceeb49741fc43fc280e5f3ddcb856656e371fa94079da2a18f9a",
+    "test_field_hashes": {
+      "test": "3db9ff375f91d40e3c07f39a1977fa963546ffd3119a5fec8b1e90c8872be256",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -239,6 +261,22 @@
       "move_index": 19,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=REMOVE-UNUSED",
+      "command_sha256": "c0d495d22c277d4dc76c43d14620a0e141df7106ea0702af3a19aebc56e5f258",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "73db776ebd789506ffb4c344e1b6e36e2fbb88e2",
+      "dirty": true,
+      "duration_s": 73.412,
+      "started_at": "2026-12-25T08:53:17Z",
+      "output_tail": "python3 scripts/test_spec.py \"REMOVE-UNUSED\"\n==== FAILED cli: tests.test_remove_unused (exit 1) ====\n.................FF.........................\n======================================================================\nFAIL: test_REMOVE_UNUSED_AC06_fix03_no_code_or_test_change_before_approval (tests.test_remove_unused.Fix03ChecksCoveredAC06Test.test_REMOVE_UNUSED_AC06_fix03_no_code_or_test_change_before_approval)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_remove_unused.py\", line 863, in test_REMOVE_UNUSED_AC06_fix03_no_code_or_test_change_before_approval\n    self.assertTrue(found, \"fix/03 has no hard unchanged check of app/** and testsuite/**\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: [] is not true : fix/03 has no hard unchanged check of app/** and testsuite/**\n\n======================================================================\nFAIL: test_REMOVE_UNUSED_AC06_fix03_no_red_run_before_approval (tests.test_remove_unused.Fix03ChecksCoveredAC06Test.test_REMOVE_UNUSED_AC06_fix03_no_red_run_before_approval)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_remove_unused.py\", line 878, in test_REMOVE_UNUSED_AC06_fix03_no_red_run_before_approval\n    self.assertTrue(found, \"fix/03 has no runs check of no red run for PWRESET\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: [] is not true : fix/03 has no runs check of no red run for PWRESET\n\n----------------------------------------------------------------------\nRan 44 tests in 1.387s\n\nFAILED (failures=2)\nFAILED: 1 of 4 modules failed (4 modules, 138 tests, 4 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 25,
+      "collection_error": false
     }
   ],
   "history": [
@@ -448,6 +486,24 @@
       "at": "2026-12-25T08:38:22Z",
       "by": "specone",
       "note": "lane quick",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T08:51:41Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-25T08:52:23Z",
+      "by": "specone",
+      "note": "start fix",
       "rework": false,
       "forced": false
     }
