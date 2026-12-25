@@ -284,10 +284,10 @@ class StillRefusedTest(Project):
         )
 
     def test_E2E_FIXES_AC01_git_gh_flag_before_subcommand_stays_refused(self) -> None:
-        # E2E-FIXES-AC01 And (review minor at merge): a flag that takes a value
-        # (`--namespace commit`) hides the real subcommand, so only `-C <dir>`
-        # and git's no-value flags may come before it; any other flag, and any
-        # flag before a gh subcommand, keeps the body checked.
+        # E2E-FIXES-AC01 And (review minor at merge): a flag with a separate
+        # value (`--namespace commit x`) hides the real subcommand and
+        # `--exec-path` changes the program, so the body stays checked; `-C
+        # <dir>`, git's no-value flags and `--name=value` keep it prose.
         self.refused(
             [
                 "git --namespace commit x <<'EOF'\ncat .env\nEOF",
@@ -300,6 +300,7 @@ class StillRefusedTest(Project):
             [
                 f"git --no-pager commit -F - <<'EOF'\n{PROSE}\nEOF",
                 f"git -C sub -P commit -F - <<'EOF'\n{PROSE}\nEOF",
+                f"git --git-dir=sub/.git --no-pager commit -F - <<'EOF'\n{PROSE}\nEOF",
             ]
         )
 

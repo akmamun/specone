@@ -33,6 +33,9 @@
               "id": "spec-compliance/drift-green-once-ac01"
             },
             {
+              "id": "spec-compliance/flag-limit-too-strict"
+            },
+            {
               "id": "spec-compliance/refusal-prints-prompt-form"
             },
             {
@@ -954,7 +957,8 @@
         },
         {
           "ruleId": "spec-compliance/refusal-prints-prompt-form",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "With copied Claude Code skills owner_command is now the prompt form `! <cli_command>` (NEXT-SUGGEST-AC04), so a refused move prints `you run: ! .specone/bin/specone approve`, a line no terminal can run; `specone next` text prints the plain cli_command for the same step."
           },
@@ -983,11 +987,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Use owner_command only when it starts with `/`, else cli_command; restore the test to expect the plain cli_command.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T13:51:50Z",
             "seen_commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T13:56:48Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9008a2c51308d954914c78d191adf21f76ac7a97",
+              "at": "2026-12-25T13:56:48Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "524d6c0aee62ad13e5dc7f7833321bd86c365b8a319ac105368a20e58e0d36c7"
@@ -996,7 +1005,8 @@
         },
         {
           "ruleId": "security/git-flag-hides-subcommand",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_text_reader skips every git/gh flag before the subcommand except `-C <dir>`, so a flag that takes a separate value (`git --namespace commit x`, `git --git-dir commit x`, `gh -R pr x`) makes the guard read `commit`/`pr` as the subcommand while git runs `x` (possibly a `!` shell alias from the user's config); the heredoc body is then dropped from the check. `--exec-path=.` also changes which program runs."
           },
@@ -1025,11 +1035,16 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Before the subcommand allow only `-C <dir>` and git's no-value flags (`-p`, `-P`, `--paginate`, `--no-pager`, ...); any other flag, and any flag before a gh subcommand, keeps the body checked.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T13:51:51Z",
             "seen_commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T13:56:48Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "9008a2c51308d954914c78d191adf21f76ac7a97",
+              "at": "2026-12-25T13:56:48Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e536588c224ebcc9469b7a7fe1aabd341d8298f102d978f27a91e1b64fc6f4aa"
@@ -1077,24 +1092,63 @@
               "file_sha256": "86f687ef45a94bbd12fc643906fe1d9ef41944c25a3d97b7c969cd0c8124cbce"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/flag-limit-too-strict",
+          "level": "warning",
+          "message": {
+            "text": "The F20 fix refuses every flag before a git subcommand except `-C` and a few no-value flags, so `git --git-dir=sub/.git commit -F - <<EOF` with prose is now checked whole and refused; AC01 Given allows it (it is none of `$`, `!`, quoted name, `-c`/`--config`, path flag or non-plain target). Only a separate-value flag (which hides the subcommand) and `--exec-path` (which changes the program) fall under the And clause."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 448
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F22",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "flag-limit-too-strict",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 448,
+            "ac": "E2E-FIXES-AC01",
+            "summary": "The F20 fix refuses every flag before a git subcommand except `-C` and a few no-value flags, so `git --git-dir=sub/.git commit -F - <<EOF` with prose is now checked whole and refused; AC01 Given allows it (it is none of `$`, `!`, quoted name, `-c`/`--config`, path flag or non-plain target). Only a separate-value flag (which hides the subcommand) and `--exec-path` (which changes the program) fall under the And clause.",
+            "evidence": "guard.py _text_reader: `elif word.startswith(\"-\"): return False` after GIT_PLAIN_FLAGS (5 entries); AC01 Given limits in specs/features/e2e-fixes/spec.md.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Also allow `--name=value` flags other than `--config*` and `--exec-path`, and git's full no-value top-level flag list; test `git --git-dir=<dir> --no-pager commit` prose stays allowed.",
+            "status": "open",
+            "first_seen": "2026-12-25T13:56:48Z",
+            "seen_commit": "9008a2c51308d954914c78d191adf21f76ac7a97",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2ec156ad6be6ff6487a6154fcad2750c1aa4bea356912226d3ceadadeddf275c"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "E2E-FIXES",
         "last_review": {
-          "commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
-          "spec_sha256": "adea9c25fbce219f03c4cf59a46fd5bf1122f85527994b229be75816910d1e52",
+          "commit": "9008a2c51308d954914c78d191adf21f76ac7a97",
+          "spec_sha256": "a01e485797970a2e1985a42881111f055426cc5a32772316dcb607265b5a872b",
           "ac_sha256": "539c4abdb001999076b4afdb66621f28801ed4d7d05cf92de7b9dd00417d79c3",
-          "at": "2026-12-25T13:51:51Z",
+          "at": "2026-12-25T13:56:48Z",
           "lenses": {
-            "security": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
-            "spec-compliance": "63d99f2c5905efa6446bacce908e90bcbcd70a02"
+            "security": "9008a2c51308d954914c78d191adf21f76ac7a97",
+            "spec-compliance": "9008a2c51308d954914c78d191adf21f76ac7a97"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "1.2": "02019781711cad02dcebb4d5b1477256729eae1b",
             "2.2": "eace5bd62648ab91345200c5af270872e1d7e8ef",
