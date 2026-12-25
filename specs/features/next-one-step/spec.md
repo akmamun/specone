@@ -63,3 +63,4 @@ spec skill; and one reply cut a command mid-line (`!.specone/bin/specone new
 - 2026-12-23: NEXT-ONE-STEP-AC02 amended: help shows no next step (WAIVE-ONE-AC06) (v0.32 consistency pass).
 - 2026-12-23: NEXT-ONE-STEP-AC02 amended: v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-next-one-step.md.
+- 2026-12-25: Amended by NEXT-SUGGEST-AC01/AC03 and NEXT-SUGGEST-AC04: NEXT-ONE-STEP-AC03: the owner's human command in Claude Code is the slash form in the plugin and `! <launcher> ...` with copied Claude Code skills; `then` is also a condition word; the offer goes above the `Next:` line. AC text unchanged.

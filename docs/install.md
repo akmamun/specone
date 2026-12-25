@@ -53,7 +53,8 @@ Then start with `/specone:spec <idea>`; the first run sets the project up.
 - Setup turns on prompt suggestions in Claude Code
   (`"promptSuggestionEnabled": true`, only when absent; turn off in
   `/config`), so the `Next:` step can show as grey text
-  ([guide](guide.md)).
+  ([guide](guide.md); none showing:
+  [troubleshooting](troubleshooting.md#prompt-suggestion-missing)).
 
 ### Share the plugin with a team
 

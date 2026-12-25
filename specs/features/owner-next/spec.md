@@ -90,3 +90,4 @@ although the owner typed a Claude Code slash command. This change makes the
 - 2026-12-23: OWNER-NEXT-AC01 amended: WAIVE-ONE: owner accept removed; waive takes a reason type; waive takes several findings
 - 2026-12-23: OWNER-NEXT-AC01 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-owner-next.md.
+- 2026-12-25: Amended by NEXT-SUGGEST-AC04: OWNER-NEXT-AC02: an `owner_command` is still shown as it is; it can now be `! <cli_command>`. AC text unchanged.

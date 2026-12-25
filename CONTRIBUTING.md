@@ -194,6 +194,9 @@ The full index of docs is [docs/README.md](docs/README.md).
   premium requests), so only the owner starts
   it, after signing in to the tools; then commit the updated
   `docs/install.md`. It is not a release gate: a FAIL is information.
+- Once per release, the owner checks the prompt suggestion live
+  (NEXT-SUGGEST): in a terminal session with the plugin, at least 5 replies
+  that end with a `Next:` line each show that command as the suggestion.
 - The owner also runs `make install-check` before running `make release`
   (INSTALL-DIST, free, needs `claude` and the network): it checks the
   published release the docs name (the `@v<version>` and `#dist-v<version>`

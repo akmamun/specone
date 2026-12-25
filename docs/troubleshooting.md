@@ -166,6 +166,27 @@ refusal code says why:
 - A linked skill is specone's own file. To customise one, replace the link
   with a copy first.
 
+## Prompt suggestion missing
+
+The `Next:` step can show as grey text in the Claude Code prompt. When it
+does not:
+
+- Check that **Prompt suggestions** is on in `/config`.
+- Some sessions fetch no feature flags: Amazon Bedrock, Google Cloud's
+  Agent Platform, Microsoft Foundry, a Claude apps gateway, or
+  `DISABLE_TELEMETRY` or `DO_NOT_TRACK` set. There, Claude Code's own
+  suggestions are off by default. specone's suggestion still shows. To turn
+  Claude Code's on too, set `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=true` in
+  your own shell before you start `claude`. Do not put it in a project's
+  `.claude/settings.json`: that turns it on for every teammate.
+- The first session after an install or upgrade can have none.
+- Claude Code skips a suggestion in plan mode, after an error, with a cold
+  prompt cache and in agent-team teammates' sessions.
+- The notice "Showing fewer prompt suggestions" goes away when you use one.
+- The VS Code extension and the Desktop app show no specone suggestion.
+
+The `Next:` line is still the command to type.
+
 ## Is my email stored?
 
 When you approve a spec, specone records the approver name in the spec's

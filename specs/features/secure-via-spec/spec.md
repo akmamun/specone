@@ -74,3 +74,4 @@ last_reviewed: 2026-12-22
 - 2026-12-22: Spec review: owner chose direct untested fixes for untestable findings, stop ends one finding, never pick an owner's choice.
 - 2026-12-22: SECURE-VIA-SPEC-AC02 amended: verify spec sync: the AC now names behavior the code already has (owner, v0.31)
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-secure-via-spec.md.
+- 2026-12-25: Amended by NEXT-SUGGEST-AC02: SECURE-VIA-SPEC-AC03: the last step after fixes is a commit command; the advice and the spec branches go above it. AC text unchanged.
