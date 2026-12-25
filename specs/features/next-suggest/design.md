@@ -57,7 +57,7 @@ None.
 - [x] 2.4.2 Add the Amended-by NEXT-SUGGEST History lines to skill-secure, secure-via-spec, owner-commands and human-commands (covers: NEXT-SUGGEST-AC02, NEXT-SUGGEST-AC04; reuse: Amended-by History form (docs/spec-format.md))
 - [x] 2.4.3 Add the Amended-by NEXT-SUGGEST History lines to owner-next, next-hint, next-one-step and host-superpowers (covers: NEXT-SUGGEST-AC01, NEXT-SUGGEST-AC04, NEXT-SUGGEST-AC05; reuse: Amended-by History form (docs/spec-format.md))
 
-- [ ] 3.1 Write failing tests for AC08 in plugin/cli/tests/test_next_suggest.py: each skill that starts background agents (spec Build and plan, implement, review, verify, done; fix; security; init) names the waiting case and says to end with one plain waiting line and no `Next:` line, in both copies; the mod's NEXT_LINE finds no command in a sample waiting reply (covers: NEXT-SUGGEST-AC08; reuse: copy_paths, with_parts (plugin/cli/tests/test_next_suggest.py), NEXT_LINE source reader (plugin/cli/tests/test_next_suggest_mod.py))
+- [x] 3.1 Write failing tests for AC08 in plugin/cli/tests/test_next_suggest.py: each skill that starts background agents (spec Build and plan, implement, review, verify, done; fix; security; init) names the waiting case and says to end with one plain waiting line and no `Next:` line, in both copies; the mod's NEXT_LINE finds no command in a sample waiting reply (covers: NEXT-SUGGEST-AC08; reuse: copy_paths, with_parts (plugin/cli/tests/test_next_suggest.py), NEXT_LINE source reader (plugin/cli/tests/test_next_suggest_mod.py))
 - [ ] 3.2 Add the waiting rule to those skills (route skills within SKILL-TRIM, overflow to their parts), then `make skills` (covers: NEXT-SUGGEST-AC08; reuse: shared Tell rule (plugin/skills/spec/SKILL.md))
 
 ## Auto-replans

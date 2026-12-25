@@ -320,5 +320,80 @@ class OfferAboveNextTest(unittest.TestCase):
                     )
 
 
+# --- NEXT-SUGGEST-AC08: a reply that only waits for running agents ---------------
+
+WAIT_SKILLS = ("spec", "plan", "implement", "review", "verify", "done", "fix", "security", "init")
+AGENTS_RUNNING = re.compile(
+    r"(?i)\bagents?\b[^.]*\b(still run|running)|\b(still run|running)\w*\b[^.]*\bagents?\b"
+)
+OWNER_IDLE = re.compile(r"(?i)\bnothing\b[^.]*\b(run|approve|answer|do)\b")
+WAIT_WORD = re.compile(r"(?i)\bwait")
+GO_ON = re.compile(
+    r"(?i)\b(go(es)? on|continue|carr(y|ies) on|resume)\w*\b[^.]*"
+    r"\b(by (it|my|your)self|on (its|my|your) own|itself|automatically)"
+)
+NO_NEXT = re.compile(
+    r"(?i)\b(no|without( a)?|never( add)?( a)?|not( add| end with)?( a)?|omit( the)?|skip( the)?)"
+    r"\s+`Next:`"
+)
+SAMPLE_WAIT = "Review agents are still running.\nWaiting for them; I will go on by myself."
+
+
+def waiting_paragraphs(path: Path) -> list[str]:
+    """Normalized paragraphs of a skill copy (with its parts) that name agents still running."""
+    return [
+        flat
+        for block in with_parts(path).split("\n\n")
+        if AGENTS_RUNNING.search(flat := normalize(block))
+    ]
+
+
+def waiting_texts() -> dict[str, list[str]]:
+    """The 18 texts of AC08: nine skills, each in its plugin and portable copy."""
+    out: dict[str, list[str]] = {}
+    for skill in WAIT_SKILLS:
+        for name, path in copy_paths(skill).items():
+            out[name] = waiting_paragraphs(path)
+    return out
+
+
+class WaitingReplyTest(unittest.TestCase):
+    """NEXT-SUGGEST-AC08: a reply that only waits for running agents has no `Next:` line."""
+
+    def test_NEXT_SUGGEST_AC08_skills_name_the_waiting_case(self) -> None:
+        # covers: NEXT-SUGGEST-AC08 (each skill text in both copies names the case where
+        # only its own agents are still running and the owner has nothing to run,
+        # approve or answer)
+        texts = waiting_texts()
+        self.assertEqual(len(texts), 18)
+        for name, paragraphs in texts.items():
+            with self.subTest(text=name):
+                self.assertTrue(
+                    any(OWNER_IDLE.search(p) and WAIT_WORD.search(p) for p in paragraphs),
+                    "no paragraph names the case: agents still running, owner has nothing to do",
+                )
+
+    def test_NEXT_SUGGEST_AC08_skills_end_with_plain_waiting_line_no_next(self) -> None:
+        # covers: NEXT-SUGGEST-AC08 (the reply ends with one plain line that says it is
+        # waiting and will go on by itself, and it has no `Next:` line)
+        for name, paragraphs in waiting_texts().items():
+            with self.subTest(text=name):
+                found = [p for p in paragraphs if WAIT_WORD.search(p) and NO_NEXT.search(p)]
+                self.assertTrue(found, "no waiting-case text says to leave out the `Next:` line")
+                self.assertTrue(
+                    any(GO_ON.search(p) and re.search(r"(?i)\bline\b", p) for p in found),
+                    f"waiting text does not say to end with a go-on-by-itself line: {found}",
+                )
+
+    def test_NEXT_SUGGEST_AC08_mod_finds_no_command_in_waiting_reply(self) -> None:
+        # covers: NEXT-SUGGEST-AC08 (the mod's parser, AC06, finds no command in a
+        # sample waiting reply, so the stored suggestion is cleared as AC05 says)
+        from tests.test_next_suggest_mod import NextSuggestModTest
+
+        mod = NextSuggestModTest("test_NEXT_SUGGEST_AC06_parser_takes_last_line_command")
+        self.assertIsNone(mod.command(SAMPLE_WAIT))
+        self.assertIsNone(mod.command("Done.\n\nNext: `/specone:spec ABC`\n" + SAMPLE_WAIT))
+
+
 if __name__ == "__main__":
     unittest.main()
