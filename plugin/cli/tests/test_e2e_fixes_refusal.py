@@ -77,16 +77,33 @@ class RefusalNextTests(StateCase):
         out = self.refuse(root, "implementing")
         self.assertEqual(step_lines(out), [f"you run: /specone:approve {SPEC}"], out)
 
-    def test_E2E_FIXES_AC05_human_step_without_owner_command_names_cli(self) -> None:
-        # E2E-FIXES-AC05: with copied Claude Code skills owner_command is null, so the
-        # human-only step prints `you run: <cli_command>`.
+    def test_E2E_FIXES_AC05_copied_skills_owner_command_is_printed(self) -> None:
+        # E2E-FIXES-AC05: with copied Claude Code skills owner_command is `! <cli_command>`
+        # (NEXT-SUGGEST-AC04), and the human-only step prints `you run: <owner_command>`.
         root = self.project()
         (root / ".claude" / "skills" / "specone-spec").mkdir(parents=True)
         write_state(root, SPEC, state="spec_review")
         step = self.next_step(root)
-        self.assertIsNone(step["owner_command"])
+        self.assertEqual(step["owner_command"], f"! {step['cli_command']}")
         out = self.refuse(root, "implementing")
-        self.assertEqual(step_lines(out), [f"you run: {step['cli_command']}"], out)
+        self.assertEqual(step_lines(out), [f"you run: {step['owner_command']}"], out)
+
+    def test_E2E_FIXES_AC05_human_step_without_owner_command_names_cli(self) -> None:
+        # E2E-FIXES-AC05: a human-only step whose owner_command is null prints
+        # `you run: <cli_command>`.
+        from specone import context
+
+        real = context.next_for_spec
+
+        def no_owner(*args: Any, **kwargs: Any) -> dict[str, Any]:
+            return {**real(*args, **kwargs), "owner_command": None}
+
+        root = self.project()
+        write_state(root, SPEC, state="spec_review")
+        cli = self.next_step(root)["cli_command"]
+        with mock.patch.object(context, "next_for_spec", no_owner):
+            out = self.refuse(root, "implementing")
+        self.assertEqual(step_lines(out), [f"you run: {cli}"], out)
 
     def test_E2E_FIXES_AC05_step_without_cli_command_prints_skill_form(self) -> None:
         # E2E-FIXES-AC05: when the step has no cli_command the refusal prints
