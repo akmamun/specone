@@ -1,9 +1,33 @@
 {
   "schema_version": 1,
   "id": "E2E-FIXES",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-25T12:03:08Z",
+    "hash": "0b8bad47eb9ba6b2fc704b052ea7973ddcd378a2289a194f3f80604018d19897",
+    "ac_hashes": {
+      "E2E-FIXES-AC01": "efc3023be34d314bc95658b15d8059dbd3d42213b04c5f2e797006e0a84e53de",
+      "E2E-FIXES-AC02": "3ac0d9143a98b69e9ddc452df05f20a293db8e7a765e90b08d3f4ec37c0f99ef",
+      "E2E-FIXES-AC03": "77caea618e24836a33cd9ed988fe4d9e28b67832c0dde1f5f773bc024453cd2b",
+      "E2E-FIXES-AC04": "1e599637c8d7a66d0c8b656c9f0f73b123620af7698b73ecd2821bd5ea846207",
+      "E2E-FIXES-AC05": "372659c1c65444b5b1633dcfe484a0516d831907d759444aa25b1f1c57493b2f",
+      "E2E-FIXES-AC06": "414e003b832d176fa900c917877c27f26fc10649efe411f2babd125cc825ab86",
+      "E2E-FIXES-AC07": "211eec4e9f37bce8ce00b4a1430a5ed389a925d02aa9ba289e63248847234db3",
+      "E2E-FIXES-AC08": "1209b888e7f54de9a4a3ae3dbb4ac50328f6ab47dcac994bca43721f4816defd"
+    },
+    "hash_version": 2,
+    "test_hash": "e2903780767abd38d74ad4c7c2019c5f2c604a50a882c385fc95a9f4298adeb3",
+    "test_field_hashes": {
+      "test": "b3f210eb3e817ecc00b9418f6c2916903c19b58fd95d22bef255dada8079eab5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -385,6 +409,15 @@
       "by": "specone",
       "note": "owner decision on spec-sync F14 F15: AC01 states the heredoc-prose limits the guard enforces plus the exact-delimiter/no-CR rule; AC04 allows the human-step exception",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T12:03:08Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],
