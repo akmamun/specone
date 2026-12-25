@@ -7,7 +7,7 @@ app: cli
 code: []
 tests: []
 depends_on: [CLI-MAP, BRANCH-BASE, STALE-MAIN]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 ---
 
 # map --fill uses a spec branch only when it is based on the current base branch
@@ -102,3 +102,4 @@ last_reviewed: 2026-12-24
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-map-fill-branch.md.
 - 2026-12-25: CLI-MAP (fix, CLI-MAP-AC06, AC07) changes which branch and files `--fill` uses: a checked-out build branch with a commit for the spec is used first, and with no spec branch the checked-out branch is used; AC01, AC03 and AC04 change only through `specone amend --source CLI-MAP` after CLI-MAP is built.
 - 2026-12-25: Amended by CLI-MAP: MAP-FILL-BRANCH-AC01, MAP-FILL-BRANCH-AC03, MAP-FILL-BRANCH-AC04 amended: CLI-MAP (CLI-MAP-AC06, AC07): --fill uses the checked-out build branch first when it has a commit for the spec or no spec branch exists, and adds only the spec's own changes; AC01, AC03 and AC04 updated to match
+- 2026-12-25: Done (full lane), amended AC01, AC03, AC04 (CLI-MAP); change note changes/2026-12-25-map-fill-branch.md.
