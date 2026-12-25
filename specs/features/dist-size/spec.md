@@ -236,3 +236,4 @@ one commit per branch tip, not one commit in all); and this spec's tests.
   for an unreadable version file or a `__version__` that is not `X.Y.Z`
   (exit 1 with the reason, no size line, like the no-commit case).
 - 2026-12-25: Done (full lane); change note changes/2026-12-25-dist-size.md.
+- 2026-12-25: Amended by DIST-COMPLETE-AC02: DIST-SIZE-AC03: on dist, root README links to repository files that do not ship become GitHub links (`https://github.com/visieai/specone/blob/main/<path>`) instead of being removed. AC text unchanged.
