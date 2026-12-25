@@ -46,9 +46,10 @@ run on `main`.
 - **When** the `os-tests` job is read
 - **Then** its test step runs `scripts/par_tests.py` for `plugin/cli` and
   `review`, and runs no `python -m unittest discover`
-- **And** the step keeps its `if: needs.changes.outputs.code != 'false'`
-  condition, and the job keeps its matrix, name, Python 3.11 and the
-  `--require-hashes` install of `requirements-dev.txt`
+- **And** the step keeps the shared os-tests step condition
+  `if: matrix.os != 'macos-latest' || (github.event_name != 'pull_request' && github.event_name != 'merge_group')`
+  (CI-SPEED-AC01, CI-QUEUE-LINUX), and the job keeps its matrix, name,
+  Python 3.11 and the `--require-hashes` install of `requirements-dev.txt`
 - **And** on the pull request that makes this change, both `os-tests` jobs
   end green and their log shows the `par_tests.py` summary line
   (`OK: <n> modules, <n> tests, <n> workers`)
@@ -60,8 +61,8 @@ run on `main`.
 - **Then** every `actions/setup-python` step in a job that installs
   `requirements-dev.txt` (`check`, `os-tests`) has `cache: pip` and
   `cache-dependency-path: requirements-dev.txt`
-- **And** the `changes` and `mass` jobs have no `cache:` key, and every
-  install still uses `--require-hashes`
+- **And** the `mass` job has no `cache:` key (CI-SPEED-AC01 removed the
+  `changes` job), and every install still uses `--require-hashes`
 
 ### CI-FAST-AC03: CI runs on pull requests, the merge queue, pushes to main and manual runs
 
@@ -137,3 +138,4 @@ run on `main`.
 - 2026-12-25: The AC01 tests read the CI-QUEUE-LINUX `runs-on` and the shared os-tests step condition (`OS_STEP_IF`): the macOS entry also runs on Linux, steps skipped, in the merge queue. AC text unchanged.
 - 2026-12-25: Amended by CI-QUEUE-LINUX: CI-FAST-AC03 amended: CI-QUEUE-LINUX (owner-approved): ci.yml also runs on a push to main, for the real macOS tests.
 - 2026-12-25: Done (full lane), amended AC03 (CI-QUEUE-LINUX); change note changes/2026-12-25-ci-fast.md.
+- 2026-12-25: Amended by CI-SPEED: CI-FAST-AC01, CI-FAST-AC02 amended: CI-SPEED-AC01 removed the changes job: AC01 now names the shared os-tests step condition and AC02 no longer names the changes job. Behavior unchanged (owner-approved, review finding CI-FAST F1).
