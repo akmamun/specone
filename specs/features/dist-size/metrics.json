@@ -1,0 +1,62 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "DIST-SIZE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: non-goal said the CLI package is unchanged, but the shorter skill-releases.json ships to uv and pipx too",
+      "step": null,
+      "at": "2026-12-24T19:03:35Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: newest-map-only for retired names makes old untouched retired copies conflicts and the SKILL-CLEANUP-AC02 text false",
+      "step": null,
+      "at": "2026-12-24T19:03:36Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC02 did not state 10-or-fewer tags or the order of \"last 10\"",
+      "step": null,
+      "at": "2026-12-24T19:03:36Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 had no start state, budget boundary or KB rounding rule",
+      "step": null,
+      "at": "2026-12-24T19:03:36Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC01 had no failure exits (no repo, no commit, stale skills)",
+      "step": null,
+      "at": "2026-12-24T19:03:36Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC01 missing local dist-v tag silently dropped the size change",
+      "step": null,
+      "at": "2026-12-24T19:03:36Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC04 wheel check skipped without setuptools, so it proved nothing in CI",
+      "step": null,
+      "at": "2026-12-24T19:03:36Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC05 local-folder line not given exactly; file URL not Windows-safe",
+      "step": null,
+      "at": "2026-12-24T19:03:37Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: long rejected-idea sentence in Purpose; hash map, dist-v tag, README rewrite not in Glossary",
+      "step": null,
+      "at": "2026-12-24T19:03:37Z"
+    }
+  ],
+  "summary": null
+}

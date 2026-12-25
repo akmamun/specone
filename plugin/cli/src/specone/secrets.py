@@ -65,6 +65,18 @@ DENYLIST: tuple[str, ...] = (
     "postgresql/pgpass.conf",
     ".yarnrc",
     ".s3cfg",
+    # SECURITY-HARDEN-AC03: more key and token files.
+    "id_ecdsa*",
+    "id_dsa*",
+    "*.ppk",
+    "*.p8",
+    "_netrc",
+    ".envrc",
+    ".vault-token",
+    "gh/hosts.yml",
+    "github cli/hosts.yml",
+    ".gnupg/",
+    ".azure/",
 )
 """The built-in secret list (SECRET-LIST-AC01): name patterns (no `/`) match the
 file name, path patterns (an inner `/`) the path's last parts, folder patterns
@@ -82,8 +94,16 @@ KEY_PATTERNS: tuple[str, ...] = (
     "*.keystore",
     "id_rsa*",
     "id_ed25519*",
+    "id_ecdsa*",
+    "id_dsa*",
+    "*.ppk",
+    "*.p8",
 )
 """Key-type files a `!` entry can never allow (SECRET-LIST-AC04, owner 2026-12-23)."""
+KEY_FOLDERS: tuple[str, ...] = (".ssh", ".gnupg")
+"""Folders whose files a `!` entry can never allow (SECRET-LIST-AC04, SECURITY-HARDEN-AC03)."""
+GUARD_ONLY: tuple[str, ...] = ("github cli/hosts.yml",)
+"""Built-in patterns init writes no deny rule for; the guard covers them (SECURITY-HARDEN-AC03)."""
 
 CONFIG_FILE = ".specone/config.toml"
 MAX_CONFIG_BYTES = 1_000_000
@@ -102,7 +122,8 @@ PATH_RULE = (
 )
 KEY_RULE = (
     "`!` never opens a key file (`*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.jks`, "
-    "`*.keystore`, `id_rsa*`, `id_ed25519*` or a file under `.ssh/`)"
+    "`*.keystore`, `id_rsa*`, `id_ed25519*`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8` "
+    "or a file under `.ssh/` or `.gnupg/`)"
 )
 TABLE_ERROR = '[secrets] must be a table, such as `[secrets] files = ["certs/"]`'
 LIST_ERROR = (
@@ -546,7 +567,10 @@ def _glob_match(steps: tuple[tuple[str, str], ...], text: str) -> bool:
 
 def _key_file(parts: list[str]) -> bool:
     """Whether a lower-case path names a key-type file (SECRET-LIST-AC04)."""
-    return ".ssh" in parts[:-1] or any(fnmatch.fnmatchcase(parts[-1], p) for p in KEY_PATTERNS)
+    folders, name = parts[:-1], parts[-1]
+    return any(folder in folders for folder in KEY_FOLDERS) or any(
+        fnmatch.fnmatchcase(name, p) for p in KEY_PATTERNS
+    )
 
 
 def _entry_problem(item: str) -> str | None:
@@ -868,7 +892,7 @@ def deny_forms(rules: SecretRules | None = None) -> list[str]:
     project). Entries that would hide specone's own files are left out.
     """
     rules = rules if rules is not None else current_rules()
-    forms = [_deny_form(pattern, built_in=True) for pattern in DENYLIST]
+    forms = [_deny_form(p, built_in=True) for p in DENYLIST if p not in GUARD_ONLY]
     forms += [_deny_form(text) for text in rules.adding if text not in rules.ignored]
     return list(dict.fromkeys(forms))
 

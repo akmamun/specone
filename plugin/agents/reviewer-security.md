@@ -33,12 +33,25 @@ stays open.
 
 ## What to check
 
-- **Injection:** SQL, shell, template, path, LDAP, and unsafe
-  deserialization or `eval` of input.
+- **Injection:** SQL, shell, template, path, LDAP, and `eval` of input.
+- **Unsafe deserialization:** untrusted data loaded with, for example,
+  `pickle` or `yaml.load` without a safe loader.
+- **Requests and parsers:** SSRF (server-side request forgery: a server
+  request to a URL the user controls); XXE (XML external entity: an XML
+  parser that resolves external entities); CSRF (cross-site request
+  forgery: a state-changing request with no token or same-site check).
 - **Access:** missing authentication or permission checks, and IDs a user
-  can change to reach other users' data.
+  can change to reach other users' data; mass assignment (request fields
+  bound straight to a model); open CORS (cross-origin resource sharing
+  open to `*`, or a reflected origin with credentials); JWT (JSON Web
+  Token) misuse (no signature check, `alg: none`, no expiry check).
 - **Input and output:** missing validation, unsafe redirects, XSS, unsafe
-  file uploads and paths.
+  paths, and file uploads (type, size and stored name not checked).
+- **CI and infrastructure:** `pull_request_target` that checks out or runs
+  pull request code; `${{ }}` expressions with untrusted input inside
+  `run:` steps; third-party actions not pinned to a full commit SHA; and
+  secrets written in Dockerfiles, Compose files or IaC (Terraform,
+  Kubernetes manifests).
 - **Secrets:** keys, tokens or passwords in code, tests, logs or config.
   Quote only the file and line, never the secret value.
 - **Crypto and transport:** weak hashing for passwords, home-made crypto,
@@ -78,7 +91,7 @@ words. Never write a working exploit or name a live target.
   `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
   `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
   `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-  `secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`
+  `secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`
   (`.env.example`, `.env.sample` and `.env.template` are allowed). A secret
   file that is tracked by git is itself a finding;
   report its path without opening it.

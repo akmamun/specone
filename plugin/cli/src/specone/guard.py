@@ -43,6 +43,8 @@ from specone.command import Result, Subparsers, add_command
 from specone.owner import ADVISORY_USAGE, SLASH, USAGES
 from specone.secrets import DENYLIST, SecretRules
 
+# SECURITY-HARDEN-AC01: tools whose `command` runs the Bash checks.
+COMMAND_TOOLS = ("Bash", "Monitor", "PowerShell")
 # Tool name -> the tool_input keys that hold a path, a glob or a file pattern.
 PATH_KEYS: dict[str, tuple[str, ...]] = {
     "Read": ("file_path",),
@@ -75,6 +77,12 @@ DRIVE = re.compile(r"[A-Za-z]:[\\/]")  # a drive path: `C:\x` or `c:/x` (GUARD-W
 NOT_DRIVE_COLON = re.compile(r":(?![\\/])|(?<![A-Za-z]):|(?<=[^=@<:][A-Za-z]):")
 WINDOWS = os.name == "nt"
 CHANGES_FOLDER = re.compile(r"(?:^|[\s;&|(`])(?:cd|pushd)(?=[\s;&|)]|$)")
+# A PowerShell folder change: any case, optionally module-qualified (SECURITY-HARDEN-AC01).
+PS_CHANGES_FOLDER = re.compile(
+    r"(?:^|[\s;&|(`])(?:[\w.-]+[/\\])?(?:set-location|sl|chdir|push-location|cd|pushd)"
+    r"(?=[\s;&|)]|$)",
+    re.IGNORECASE,
+)
 
 
 @functools.lru_cache(maxsize=8)
@@ -484,12 +492,14 @@ def named_secret(
     """
     rules = _rules(rules)
     values: Iterable[tuple[Any, bool, bool]]
-    if tool == "Bash":
+    if tool in COMMAND_TOOLS:
         command = tool_input.get("command")
         words = _bash_secret_words(command, rules) if isinstance(command, str) else []
         words = list(dict.fromkeys(words))  # nested substitutions repeat words
         # After `cd` a word may name another folder's file: no `!` entry applies.
-        allow = not (isinstance(command, str) and CHANGES_FOLDER.search(command))
+        # PowerShell also changes folder by Set-Location and its aliases, any case.
+        changes = PS_CHANGES_FOLDER if tool == "PowerShell" else CHANGES_FOLDER
+        allow = not (isinstance(command, str) and changes.search(command))
         values = [(word, allow, False) for word in [*words, *_resolved(words, cwd)]]
     else:
         keys = PATH_KEYS.get(tool, ())
@@ -1824,12 +1834,16 @@ def _bash_writes(
     names: tuple[str, ...] = WRITE_GUARDED,
     more: Callable[[list[str]], list[str]] | None = None,
     depth: int = 0,
+    targets: Callable[[list[str]], list[str]] = _write_targets,
+    folder: Callable[[list[str]], str] | None = None,
 ) -> str | None:
     """The file a Bash command writes that `match` picks, following `cd`.
 
     By default the proof files (HUMAN-ONLY-AC06); with `_config_file`, the
     project config (SECRET-LIST-AC06). A command over `MAX_COMMAND` counts
-    when it holds one of `names`.
+    when it holds one of `names`. `targets` reads the files a command writes
+    by its arguments (`_powershell_writes` for PowerShell); `folder` reads a
+    folder change (`_ps_folder` for PowerShell, else `cd`/`pushd`).
     """
     match = match or _proof_file
     cwd = cwd.replace("\\", "/")  # one form for links, `cd` and targets (GUARD-WINDOWS-AC02)
@@ -1847,12 +1861,12 @@ def _bash_writes(
             writes = [w[1:] if w.startswith("$") and len(w) > 1 else w for w in split_writes]
             while words and words[0] in KEYWORDS:  # final audit, third round
                 words = words[1:]
-            if words[:1] in (["cd"], ["pushd"]) and _cd_folder(words):
-                folder = _cd_folder(words)
-                cwd = _join(cwd, folder) if cwd else folder
+            moved = folder(words) if folder else _bash_folder(words)
+            if moved:
+                cwd = _join(cwd, moved) if cwd else moved
                 continue
             extra = more(words) if more else []
-            for target in [*writes, *_write_targets(words), *extra]:
+            for target in [*writes, *targets(words), *extra]:
                 found = match(target, cwd)
                 if found:
                     return found
@@ -1869,10 +1883,202 @@ def _bash_writes(
                 links[made[0]] = made[1]
     if depth < MAX_NESTING:  # `"$(echo x > <file>)"`: bash runs it (final audit)
         for inner in quoted_substitutions(command):
-            found = _bash_writes(inner, cwd, match, names, more, depth + 1)
+            found = _bash_writes(inner, cwd, match, names, more, depth + 1, targets, folder)
             if found:
                 return found
     return None
+
+
+# SECURITY-HARDEN-AC02: PowerShell cmdlets and aliases that write a file, in lower case.
+PS_COPIES = frozenset({"copy-item", "move-item", "cpi", "copy", "cp", "mi", "move", "mv"})
+PS_MOVES = frozenset({"move-item", "mi", "move", "mv"})
+PS_RENAMES = frozenset({"rename-item", "ren", "rni"})
+PS_REMOVES = frozenset({"remove-item", "ri", "del", "erase", "rd", "rmdir", "rm"})
+PS_WRITES = frozenset(
+    {
+        "set-content",
+        "add-content",
+        "clear-content",
+        "out-file",
+        "tee-object",
+        "tee",
+        "new-item",
+        "sc",
+        "ac",
+        "clc",
+        "ni",
+        *PS_RENAMES,
+        *PS_REMOVES,
+    }
+)
+PS_FOLDERS = frozenset({"set-location", "sl", "chdir", "push-location", "cd", "pushd"})
+PS_WORDS = PS_COPIES | PS_WRITES | PS_FOLDERS
+# Flags whose value is no path: their value is consumed, the common parameters included.
+PS_SKIPS = frozenset(
+    {
+        "-exclude",
+        "-include",
+        "-filter",
+        "-credential",
+        "-stackname",
+        *("-erroraction", "-ea", "-warningaction", "-wa", "-informationaction", "-ia"),
+        *("-errorvariable", "-ev", "-warningvariable", "-wv", "-informationvariable", "-iv"),
+        *("-outvariable", "-ov", "-outbuffer", "-ob", "-pipelinevariable", "-pv"),
+    }
+)
+# Switches take no value; they are listed so a short prefix (`-D`) stays ambiguous.
+PS_SWITCHES = frozenset({"-force", "-confirm", "-whatif", "-debug", "-verbose", "-recurse"})
+# The role of each known parameter and alias: a source (never a copy's target), a
+# name, the destination, a skipped value or a switch.
+PS_PARAMS = {
+    **dict.fromkeys(("-path", "-literalpath", "-filepath", "-lp", "-pspath"), "source"),
+    **dict.fromkeys(("-name", "-newname"), "name"),
+    "-destination": "destination",
+    **dict.fromkeys(PS_SKIPS, "skip"),
+    **dict.fromkeys(PS_SWITCHES, "switch"),
+}
+
+
+def powershell_command(command: str) -> str:
+    """A PowerShell command with each backslash read as `/` (SECURITY-HARDEN-AC01).
+
+    PowerShell escapes with a backtick, so a backslash is a Windows separator
+    that the POSIX split would drop.
+    """
+    return command.replace("\\", "/")
+
+
+def _ps_tool(words: list[str]) -> str:
+    """The cmdlet or alias in lower case, past a module prefix (`Module/Set-Content`)."""
+    return words[0].rsplit("/", 1)[-1].lower() if words else ""
+
+
+def _ps_role(flag: str) -> str:
+    """The role of a lower-case flag as PowerShell binds it ("" when unknown).
+
+    A flag is a known name or alias, or a prefix of known names that all have
+    the same role (`-Dest`, `-Pat`, `-NewN`); a prefix of names with different
+    roles (`-P`) or of no name stays unknown.
+    """
+    if flag in PS_PARAMS:
+        return PS_PARAMS[flag]
+    roles = {role for name, role in PS_PARAMS.items() if name.startswith(flag)}
+    return roles.pop() if len(roles) == 1 else ""
+
+
+def _ps_args(
+    args: list[str],
+) -> tuple[list[str], list[str], dict[str, list[str]], list[str]]:
+    """The plain arguments, the source values, the named values and the extra values.
+
+    A flag takes `-Name value` or `-Name:value` and is resolved by `_ps_role`;
+    the named values are keyed by role ("name", "destination"). Each value is
+    split on `,`, as a PowerShell list. The value of an unknown `-Flag:value`
+    (`-Confirm:$false`) is an extra value, never a plain argument;
+    `-Exclude`-like values and the common parameters' values (`-ErrorAction
+    Stop`) are skipped.
+    """
+    plain: list[str] = []
+    sources: list[str] = []
+    named: dict[str, list[str]] = {}
+    extra: list[str] = []
+    index = 0
+    while index < len(args):
+        word = args[index]
+        flag, colon, value = word.partition(":")
+        role = _ps_role(flag.lower()) if word.startswith("-") else ""
+        if not word.startswith("-"):
+            plain += _ps_list(word)
+        elif role in ("source", "name", "destination", "skip"):
+            if not colon:
+                index += 1
+                value = args[index] if index < len(args) else ""
+            if role == "source":
+                sources += _ps_list(value)
+            elif role != "skip":
+                named.setdefault(role, []).extend(_ps_list(value))
+        elif colon and role != "switch":
+            extra += _ps_list(value)
+        index += 1
+    return plain, sources, named, extra
+
+
+def _ps_list(value: str) -> list[str]:
+    """The non-empty items of a PowerShell comma list (`a.txt,b.txt`)."""
+    return [part for part in value.split(",") if part]
+
+
+def _ps_folder(words: list[str]) -> str:
+    """The folder a PowerShell folder change goes to ("" for another command).
+
+    An unknown `-Flag:value` value counts, failing closed, only when no other
+    folder argument is given.
+    """
+    if _ps_tool(words) not in PS_FOLDERS:
+        return ""
+    plain, sources, _, extra = _ps_args(words[1:])
+    return next(iter([*sources, *plain] or extra), "")
+
+
+def _powershell_writes(words: list[str]) -> list[str]:
+    """The files a non-PowerShell command in a PowerShell line writes by the Bash rules.
+
+    The cmdlets and aliases `_powershell_targets` reads are skipped here, so
+    the Bash `cp`/`mv` last-argument rule never meets a PowerShell flag.
+    """
+    return [] if _ps_tool(words) in PS_WORDS else _write_targets(words)
+
+
+def _powershell_targets(words: list[str]) -> list[str]:
+    """The files one PowerShell command writes by a cmdlet or alias (SECURITY-HARDEN-AC02).
+
+    A copy or move writes its `-Destination` value, else, failing closed,
+    every plain argument after the first source (every one when `-Path` is
+    given), and `<target>/<name>` for each source, as Bash `cp` counts a
+    folder target. A rename writes each plain argument after the source as a
+    new name in the source's folder, and New-Item its `-Name` in each `-Path`;
+    the other write words count every argument. Extra `-Flag:value` values
+    always count as targets too, and as names in each folder.
+    """
+    tool = _ps_tool(words)
+    plain, sources, named, extra = _ps_args(words[1:])
+    if tool in PS_COPIES:
+        targets = named.get("destination") or (plain if sources else plain[1:])
+        froms = [*sources, *plain]
+        joined = [
+            posixpath.join(t, posixpath.basename(f)) for t in targets for f in froms if f != t
+        ]
+        return [*targets, *joined, *extra]
+    if tool not in PS_WRITES:
+        return []
+    files = [*sources, *plain]
+    names = [*named.get("name", []), *extra]
+    if tool in PS_RENAMES:
+        names += files[1:]
+        files = files[:1]
+        folders = [posixpath.dirname(file) for file in files]
+    else:
+        folders = files
+    joined = [posixpath.join(f, n) for f in folders for n in names]
+    return [*files, *names, *joined]
+
+
+def _powershell_changes(words: list[str]) -> list[str]:
+    """The config arguments a PowerShell command changes (SECURITY-HARDEN-AC01/AC02).
+
+    A move or rename counts every argument, as Bash `mv` does, and a remove as
+    Bash `rm` does, `-Flag:value` values too.
+    """
+    tool = _ps_tool(words)
+    args = [*words[1:], *(w.partition(":")[2] for w in words[1:] if w.startswith("-"))]
+    as_bash = "mv" if tool in PS_MOVES | PS_RENAMES else "rm" if tool in PS_REMOVES else ""
+    moved = _config_changes([as_bash, *args] if as_bash else words)
+    return [*moved, *_powershell_targets(words)]
+
+
+def _bash_folder(words: list[str]) -> str:
+    """The folder a Bash `cd` or `pushd` goes to ("" for another command)."""
+    return _cd_folder(words) if words[:1] in (["cd"], ["pushd"]) else ""
 
 
 def _cd_folder(words: list[str]) -> str:
@@ -1937,7 +2143,7 @@ def setting_write(
     way, review F15); and any Bash command that writes one.
     """
     rules = _rules(rules)
-    if tool == "Bash":
+    if tool in COMMAND_TOOLS:
         command = tool_input.get("command")
         if not isinstance(command, str):
             return None
@@ -1952,6 +2158,16 @@ def setting_write(
                 return value
             return value if holds and _holds_config(plain, where, rules) else None
 
+        if tool == "PowerShell":
+            return _bash_writes(
+                powershell_command(command),
+                cwd,
+                config,
+                (secrets.CONFIG_FILE,),
+                _powershell_changes,
+                targets=_powershell_writes,
+                folder=_ps_folder,
+            )
         return _bash_writes(command, cwd, config, (secrets.CONFIG_FILE,), _config_changes)
     if tool not in ("Edit", "Write", "MultiEdit"):
         return None
@@ -2066,9 +2282,19 @@ def _after_write(tool: str, tool_input: dict[str, Any], text: str) -> tuple[str,
 
 def proof_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str | None:
     """Returns the proof file a tool call writes, or None (HUMAN-ONLY-AC06)."""
-    if tool == "Bash":
+    if tool in COMMAND_TOOLS:
         command = tool_input.get("command")
-        return _bash_writes(command, cwd) if isinstance(command, str) else None
+        if not isinstance(command, str):
+            return None
+        if tool == "PowerShell":
+            return _bash_writes(
+                powershell_command(command),
+                cwd,
+                more=_powershell_targets,
+                targets=_powershell_writes,
+                folder=_ps_folder,
+            )
+        return _bash_writes(command, cwd)
     if tool not in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
         return None
     for key in PATH_KEYS[tool]:
@@ -2181,8 +2407,9 @@ def hook_main(stdin: IO[str], stdout: IO[str]) -> int:
             lambda: _maybe(proof_file_write(tool, tool_input, where), _proof_file_deny),
             lambda: _maybe(setting_write(tool, tool_input, where, rules), _setting_deny),
         ]
-        if tool == "Bash" and isinstance(command, str):
-            checks.append(lambda: _maybe(human_only(command), _human_only_deny(command)))
+        if tool in COMMAND_TOOLS and isinstance(command, str):
+            plain = powershell_command(command) if tool == "PowerShell" else command
+            checks.append(lambda: _maybe(human_only(plain), _human_only_deny(command)))
         with secrets.active(rules):
             for check in checks:
                 try:  # an error in one check never skips the others (final audit)

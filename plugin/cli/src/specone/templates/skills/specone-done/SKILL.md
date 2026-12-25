@@ -41,7 +41,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -139,19 +139,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 6. **PR text.** Write `pr.md` next to `spec.md`. First line, a
    Conventional Commit title: `feat(<ID>): <title>` (`fix(<ID>): ...` for a
    fix). With a ticket from step 2, the next line is `Ticket: <value>`,
-   right below the title. Then these sections, always all of them:
-   - `## What changed`: from the change note.
-   - `## Acceptance criteria`: a table of AC ID, title and test files (the
-     `trace` of step 0).
-   - `## Red and green`: the red run and the green run of `runs` in
-     `specone state get <ID> --json`: phase, command, exit code, time.
-   - `## Review`: its first non-empty line is `review_text` exactly; never
-     count findings yourself.
-   - `## Waivers`: every waived finding from `review.sarif` with its ID,
-     slug, reason type (`waiver.type`), reason and who waived it (its
-     `suppressions` and `waiver`);
-     "Waivers: none" when there are none.
-   - `## Change note`: a link to the change note.
+   right below the title. Then write the sections of **PR text** in
+   [change-note-rules.md](change-note-rules.md), always all of them. The
+   red and green runs come from `runs` in `specone state get <ID> --json`.
 7. **Move to done.** Run `specone branch <ID> --dry-run --json` and keep
    its `branch` (it switches nothing). Outside git, skip both commits.
    Commit first, still in `verifying`: check `git branch --show-current` is

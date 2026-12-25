@@ -251,7 +251,13 @@ class WaiveShownAC02Test(WaiveCase):
         ]["by_status"]
         self.assertIn("accepted", status["properties"])
         self.assertNotIn("accepted", status["required"])
-        done = flat((SKILLS / "done" / "SKILL.md").read_text("utf-8"))
+        # SECURITY-HARDEN-AC04 moved the PR-text section list to the done skill's
+        # on-demand part; the skill includes it, so read both.
+        done = flat(
+            (SKILLS / "done" / "SKILL.md").read_text("utf-8")
+            + "\n"
+            + (SKILLS / "done" / "change-note-rules.md").read_text("utf-8")
+        )
         section = done[done.index("`## Waivers`") :][:300]
         self.assertIn("type", section)
 

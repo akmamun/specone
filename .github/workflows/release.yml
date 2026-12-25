@@ -83,6 +83,8 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+      id-token: write       # OIDC token for the attestation (SECURITY-HARDEN-AC09)
+      attestations: write
     env:
       TAG: ${{ github.ref_name }}
     steps:
@@ -114,6 +116,12 @@ jobs:
         # DIST-SMOKE-AC03: run the built dist tip in an empty project; a failure
         # stops the job before the dist push and the release.
         run: python scripts/dist_smoke.py --version "${TAG#v}"
+      # SECURITY-HARDEN-AC09: archive the built dist tip; it is attested and
+      # attached to the release. Unnamed, so the named steps stay RELEASE-GUARD-AC02's.
+      - run: git archive --format=tar.gz -o "specone-dist-$TAG.tar.gz" dist
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: specone-dist-${{env.TAG}}.tar.gz
       - name: Push the dist branch
         env:
           GH_TOKEN: ${{ github.token }}
@@ -130,4 +138,4 @@ jobs:
       - name: Create the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$TAG" --verify-tag --title "specone $TAG" --notes-file "$RUNNER_TEMP/notes.md"
+        run: gh release create "$TAG" --verify-tag --title "specone $TAG" --notes-file "$RUNNER_TEMP/notes.md" "specone-dist-$TAG.tar.gz"

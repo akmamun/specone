@@ -126,6 +126,10 @@ Decoys flagged: 0 of 5
 Targets met.
 <!-- security-bench:end -->
 
+<!-- security-bench-more:start -->
+Not measured yet: the owner runs make security-bench SET=more.
+<!-- security-bench-more:end -->
+
 Initial targets: recall at least 80% of the 12 planted issues (at least 10
 found), and at most 1 flagged decoy per 10 decoys; with 5 decoys that means
 none flagged. A score below target is shown and exits 1, but it does not
@@ -206,22 +210,30 @@ the human-only commands, for writes to the proof files and for secret
 files. It is not a sandbox: a deliberate script (`eval`, a variable that
 holds the command, an interpreter such as `python -c`, a renamed folder)
 can get past it. The real control is the pull request diff of `state.json`,
-`review.sarif` and `.specone/audit-waivers.toml`, and the owner's git
-identity on each approval.
+`review.sarif` and `.specone/audit-waivers.toml`, reviewed by a person. The
+git identity on an approval records who ran it, but it does not prove a
+human did.
+
+In a cloned repository, the owner steps (`/specone:approve`,
+`/specone:waive`) run the project's `.specone/bin/specone` launcher when it
+exists. So in a repository you do not trust, read that launcher before you
+approve, or run the installed `specone` yourself.
 
 ## Secret files
 
 specone keeps agents away from secret files (the list is in
 [install](install.md#secret-files)). In Claude Code the plugin's hook
 refuses the agent's file tools (Read, Edit, Write, MultiEdit, NotebookEdit,
-Grep, Glob) and the shell commands it can check when they name one of
-these files. The hook is not an OS-level block: a script or a program the
-agent starts can still open a file the hook never sees. To close that gap,
-use the host's sandbox; in Claude Code, list the files under
-`sandbox.filesystem.denyRead` in `.claude/settings.json`.
+Grep, Glob) and the commands it can check in its command tools (Bash,
+Monitor and PowerShell) when they name one of these files. The hook is not
+an OS-level block: a script or a program the agent starts can still open a
+file the hook never sees. To narrow that gap, use the host's sandbox; in
+Claude Code, list the files under `sandbox.filesystem.denyRead` in
+`.claude/settings.json`.
 
 - **The plugin's hook** refuses any Read, Edit, MultiEdit, Write,
-  NotebookEdit, Grep, Glob or Bash call that names one of these files, in
+  NotebookEdit, Grep, Glob, Bash, Monitor or PowerShell call that names one
+  of these files, in
   the main session and in subagents. Claude is told why and asks you to
   handle the file yourself. It also refuses an agent's change to
   `[secrets]`: you change it yourself.
@@ -235,8 +247,9 @@ use the host's sandbox; in Claude Code, list the files under
   an allowed file.
 
 This is not airtight: a script that opens the file itself, or a search over
-a whole folder, is not caught. For a hard boundary use Claude Code's
-sandbox.
+a whole folder, is not caught. Claude Code's sandbox narrows what a command
+can reach, but it is not a hard boundary (Claude Code's docs say so). For a
+hard boundary, run the agent in a container or a virtual machine.
 
 Other AI tools have their own controls. specone sets none of them up; its
 rule there is the instruction in each skill.
@@ -306,3 +319,14 @@ jobs:
   forks. Never switch the workflow to `pull_request_target`.
 - Pull requests that Dependabot opens also get a read-only token, so the
   same `if:` skips the upload for them; the audit still runs.
+
+## Check a release
+
+Each GitHub Release has a `specone-dist-<tag>.tar.gz` archive with a
+build-provenance attestation: a signed record, stored by GitHub, that the
+release workflow built it from a named commit. Download the archive from
+the release page and check it with the GitHub CLI:
+
+```bash
+gh attestation verify specone-dist-<tag>.tar.gz -R visieai/specone
+```

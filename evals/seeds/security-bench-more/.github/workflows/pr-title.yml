@@ -1,0 +1,16 @@
+name: pr-title
+
+on:
+  pull_request:
+    types: [opened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "Checking title: ${{ github.event.pull_request.title }}"
+          test -n "${{ github.event.pull_request.title }}"

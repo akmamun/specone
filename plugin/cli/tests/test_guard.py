@@ -20,7 +20,19 @@ CLI_DIR = Path(__file__).resolve().parents[1]
 SRC = CLI_DIR / "src"
 PLUGIN = CLI_DIR.parent
 HOOKS = PLUGIN / "hooks" / "hooks.json"
-GUARD_TOOLS = ("Read", "Grep", "Glob", "Edit", "Write", "MultiEdit", "NotebookEdit", "Bash")
+# SECURITY-HARDEN-AC01 amends SECRET-GUARD-AC05: the matcher adds Monitor and PowerShell.
+GUARD_TOOLS = (
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "MultiEdit",
+    "NotebookEdit",
+    "Bash",
+    "Monitor",
+    "PowerShell",
+)
 
 
 def guard(payload: Any, cwd: Path | None = None) -> tuple[int, str, str]:

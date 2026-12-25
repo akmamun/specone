@@ -54,6 +54,18 @@ DENYLIST: tuple[str, ...] = (
     "postgresql/pgpass.conf",
     ".yarnrc",
     ".s3cfg",
+    # SECURITY-HARDEN-AC03: more key and token files.
+    "id_ecdsa*",
+    "id_dsa*",
+    "*.ppk",
+    "*.p8",
+    "_netrc",
+    ".envrc",
+    ".vault-token",
+    "gh/hosts.yml",
+    "github cli/hosts.yml",
+    ".gnupg/",
+    ".azure/",
 )
 """The CLI's built-in list, in the same order (SECRET-LIST-AC07)."""
 

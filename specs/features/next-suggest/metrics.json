@@ -1,0 +1,62 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "NEXT-SUGGEST",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "AC06 contradiction: the mod read promptSuggestionEnabled and the env variable as equal; Claude Code lets CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION decide before the setting. Fixed: the variable first, the setting only when it is unset.",
+      "step": null,
+      "at": "2026-12-24T19:35:07Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC06 edge case: the stored Next text was cleared only by a new answer, so after an aborted or failed turn a stale command could rewrite Claude Code's suggestion. Fixed: every main-loop turn end clears it first.",
+      "step": null,
+      "at": "2026-12-24T19:35:08Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC03 testable: \"a Next: followed by anything other than <text>\" also matched prose like \"the `Next:` line\". Fixed: an example is a line or code span starting with \"Next: \" (with the space), not the template.",
+      "step": null,
+      "at": "2026-12-24T19:35:09Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC03 contradiction: the test adds \"then\" as a condition word but the skills' own Next rule lists only if/first/after. Fixed: the rule in each skill lists \"then\" too.",
+      "step": null,
+      "at": "2026-12-24T19:35:10Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC05 scope: docs/cli-json.md has a paragraph saying owner_command is null with copied Claude Code skills, and the next-1 schema describes only slash commands. Fixed: AC05 names both, schema added to code.",
+      "step": null,
+      "at": "2026-12-24T19:35:11Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC08 testable: \"with telemetry off\" and \"=1\" were imprecise. Fixed: the no-feature-flag sessions as Claude Code's docs name them (third-party providers, Claude apps gateway, DISABLE_TELEMETRY or DO_NOT_TRACK) and the documented value true.",
+      "step": null,
+      "at": "2026-12-24T19:35:12Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "Scope: unstated what the mod does where Claude Code's own suggestions are off by default, and in the Desktop app. Fixed: constraints say it respects only an explicit off and acts only in the terminal; Desktop is an open question.",
+      "step": null,
+      "at": "2026-12-24T19:35:13Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "Scope: INSTALL-DIST also edits CONTRIBUTING's release steps and the same docs. Fixed: the overlap note names CONTRIBUTING and limits this spec to its own section, links and one release-step line.",
+      "step": null,
+      "at": "2026-12-24T19:35:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "One AC per behavior: AC01 and AC04 both changed the same \"run alone\" text of the internal skills, and the spec had 8 ACs over the 7-AC limit. Fixed: AC04 folded into AC01, later ACs renumbered.",
+      "step": null,
+      "at": "2026-12-24T19:35:41Z"
+    }
+  ],
+  "summary": null
+}

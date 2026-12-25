@@ -299,7 +299,10 @@ specone keeps agents away from secret files: `.env` and `.env.*`, keys
 `.pgpass`, `.dockercfg`, `.docker/config.json`, `.kube/config`, `*.jks`,
 `*.keystore`, every file under a `.ssh/`, `.aws/` or `secrets/` folder,
 and `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`,
-`postgresql/pgpass.conf`, `.yarnrc` and `.s3cfg`.
+`postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`,
+`*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`
+(`github cli/hosts.yml` on Windows), and every file under a `.gnupg/` or
+`.azure/` folder.
 `.env.example`, `.env.sample` and `.env.template` are allowed. Add your own
 files with `[secrets] files` in `.specone/config.toml` (see the
 [guide](guide.md)): gitignore-style patterns such as `"certs/"` or

@@ -316,11 +316,8 @@ class ConfigAC04Test(unittest.TestCase):
 
 # --------------------------------------------------------------------------- AC05
 
-KEY_MESSAGE = (
-    "[secrets] files: `!deploy/server.pem` is not allowed: `!` never opens a key file "
-    "(`*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.jks`, `*.keystore`, `id_rsa*`, `id_ed25519*` "
-    "or a file under `.ssh/`)"
-)
+# SECURITY-HARDEN-AC04 widens the key-type list; its items are checked there.
+KEY_MESSAGE = "[secrets] files: `!deploy/server.pem` is not allowed: " + secrets.KEY_RULE
 PATTERN_MESSAGE = (
     "[secrets] files: `!*.key` is not allowed: `!` takes one exact file path, so a "
     "pattern can never open every matching secret file"
@@ -946,7 +943,8 @@ EXPECTED_RULES = [
     f"{tool}({form})"
     for form in [
         # SECRET-LIST-MORE-AC01: the whole built-in list, then the entries.
-        *(rule_form(p) for p in secrets.DENYLIST),
+        # SECURITY-HARDEN-AC03: the guard, not a rule, covers `github cli/hosts.yml`.
+        *(rule_form(p) for p in secrets.DENYLIST if p != "github cli/hosts.yml"),
         "**/certs/**",
         "*.secret.txt",
         "/config/prod.yaml",
@@ -977,7 +975,8 @@ class InitAC08Test(unittest.TestCase):
         root = self.project({CONFIG: AC04_CONFIG})
         self.init(root)
         self.assertEqual(self.deny(root), EXPECTED_RULES)
-        self.assertEqual(len(EXPECTED_RULES), 2 * len(secrets.DENYLIST) + 6)
+        ruled = [p for p in secrets.DENYLIST if p != "github cli/hosts.yml"]
+        self.assertEqual(len(EXPECTED_RULES), 2 * len(ruled) + 6)
 
     def test_SECRET_LIST_AC08_rerun_appends_only_missing_rules(self) -> None:
         mine = ["Bash(rm:*)", *OLD_RULES, "Read(**/.ssh/**)", "Read(my.txt)"]

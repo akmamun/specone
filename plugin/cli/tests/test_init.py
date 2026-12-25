@@ -2177,7 +2177,9 @@ class ClaudeDenyRulesTests(InitTestCase):
             rules = self.deny(root)
             # SECRET-GUARD-AC04 (amended with SECRET-LIST-AC08): a name pattern as
             # it is, a path pattern under `**/`, a folder pattern as `**/<folder>/**`.
-            for pattern in DENYLIST:
+            # SECURITY-HARDEN-AC03: the guard, not a rule, covers `github cli/hosts.yml`.
+            ruled = [p for p in DENYLIST if p != "github cli/hosts.yml"]
+            for pattern in ruled:
                 if pattern.endswith("/"):
                     form = f"**/{pattern}**"
                 elif "/" in pattern:
@@ -2188,7 +2190,7 @@ class ClaudeDenyRulesTests(InitTestCase):
                 self.assertIn(f"Edit({form})", rules)
             for rule in ("Read(.env)", "Read(**/.kube/config)", "Edit(**/.ssh/**)"):
                 self.assertIn(rule, rules)
-            self.assertEqual(len(rules), 2 * len(DENYLIST))
+            self.assertEqual(len(rules), 2 * len(ruled))
             self.assertIn(".claude/settings.json", payload["created"])
             again = self.init_ok(root, "--tools", "claude")
             self.assertNotIn(".claude/settings.json", again["created"] + again["updated"])

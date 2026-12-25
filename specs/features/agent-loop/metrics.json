@@ -1,0 +1,86 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "AGENT-LOOP",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC07 conflicted with Constraints (specone amend --source vs Amended by line)",
+      "step": null,
+      "at": "2026-12-24T19:25:41Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC03 line-event count misses regex backtracking in C",
+      "step": null,
+      "at": "2026-12-24T19:25:41Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC02 cross-worktree lock cannot reuse; lock key folder undefined",
+      "step": null,
+      "at": "2026-12-24T19:25:42Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC02 re-check only when lock busy; lock not held until record written",
+      "step": null,
+      "at": "2026-12-24T19:25:42Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC06 counted non-verify moves back, against failures.md",
+      "step": null,
+      "at": "2026-12-24T19:25:42Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC06 verify_rounds_total window unclear",
+      "step": null,
+      "at": "2026-12-24T19:25:43Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: AC07 drift close rule lives in findings.py, not in code",
+      "step": null,
+      "at": "2026-12-24T19:25:43Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: dup_check had no requirement or outcome row",
+      "step": null,
+      "at": "2026-12-24T19:25:44Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 hook overwrote hooksPath, checked working tree not staged content",
+      "step": null,
+      "at": "2026-12-24T19:25:45Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC03 flaky_runs did not name phases or fields",
+      "step": null,
+      "at": "2026-12-24T19:25:45Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: outcome measured from CI log and unmeasurable hook row",
+      "step": null,
+      "at": "2026-12-24T19:25:46Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 no seam for fake jobs",
+      "step": null,
+      "at": "2026-12-24T19:25:47Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: glossary missing terms; active specs undefined",
+      "step": null,
+      "at": "2026-12-24T19:25:48Z"
+    }
+  ],
+  "summary": null
+}

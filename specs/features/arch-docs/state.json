@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "id": "ARCH-DOCS",
+  "state": "approved",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-24T19:51:44Z",
+    "hash": "58ad05fa3c31dc3d528834676289a6613d5fdd222ea85b4f68b6b2916b71bb47",
+    "ac_hashes": {
+      "ARCH-DOCS-AC01": "9ec72562bd9ca1a6a1a0fbed288ff07013d28ea2919dbafde97c9db9f2b16ffe",
+      "ARCH-DOCS-AC02": "76d33eb880f1814b3076e3f5bd6906f784b404149aca5ac54b27aa5e3013af05",
+      "ARCH-DOCS-AC03": "cb42fc31c6a9e4c77b81062d9999aa2941910ccf371d14fe765e3eccddce93c9",
+      "ARCH-DOCS-AC04": "077cfa589dcc99974c0c004786c52618064f91c14044cfab37e2fe213a30229d",
+      "ARCH-DOCS-AC05": "7d6b9abb8408b40ca0cab5ab1d902221de4aea03773260215187fcb9b8282fee",
+      "ARCH-DOCS-AC06": "18051cb35cb11115c3c302afcda059ab4de25dce03b7ef55d6aa17f4912b1811"
+    },
+    "hash_version": 2,
+    "test_hash": "9d4a48daca6478143f6639f59883271dfa3c85a1e0f872cd4d28da16c4b8097b",
+    "test_field_hashes": {
+      "test": "7ae8b9769828260e539819be88fb3ddde4e0022e840f9ebf74d7523953aa055f",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-24T18:59:16Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-24T19:06:06Z",
+      "by": "specone",
+      "note": "ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-24T19:51:44Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

@@ -105,3 +105,4 @@ adds the same deny rules to the project's Claude Code settings.
 - 2026-12-23: AC03 names the hook's read of another project's `.specone/config.toml`, added by the owner's SECRET-LIST F15 decision (end review F8).
 - 2026-12-23: SECRET-GUARD-AC03 amended: Owner's SECRET-LIST F15 decision: the hook also reads another project's .specone/config.toml to allow an edit that leaves [secrets] unchanged (end review F8)
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-secret-guard.md.
+- 2026-12-25: Amended by SECURITY-HARDEN-AC01: SECRET-GUARD-AC05: the hooks.json matcher adds Monitor and PowerShell, so the guard checks those commands too. AC text unchanged.

@@ -1,0 +1,62 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "DOCS-PLAIN",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "AC02 before count was 4; cli-json.md:407 has recognised, so 5.",
+      "step": null,
+      "at": "2026-12-24T19:26:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC02 whole-word match hits spec IDs such as INPUT-ROBUST-AC02; IDs are now left out.",
+      "step": null,
+      "at": "2026-12-24T19:26:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC02: CLI output (no recognised format, adopt.py) must be quoted, never respelled; cli-json word fixes allowed.",
+      "step": null,
+      "at": "2026-12-24T19:26:07Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC03 vs AC04: troubleshooting headings name Python and uv tool install; kept as named copies.",
+      "step": null,
+      "at": "2026-12-24T19:26:07Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC03 Python row missed copies (install.md:111, CONTRIBUTING:25, review/README:241, quickstart.md from DOCS-SITE-MORE-AC02).",
+      "step": null,
+      "at": "2026-12-24T19:26:08Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC03: INSTALL-DIST-AC02 troubleshooting fixes are plugin install lines; defined the match and allowed them.",
+      "step": null,
+      "at": "2026-12-24T19:26:08Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC03: README #supported-ai-tools anchor is linked from README and contract.md; heading kept.",
+      "step": null,
+      "at": "2026-12-24T19:26:09Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC04: every heading stays conflicted with cutting the README to 2,500 words; listed the section moves and a heading/link test.",
+      "step": null,
+      "at": "2026-12-24T19:26:09Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "Pinned list missed APPROVE-BY-DEFAULT-AC01, WAIVE-ONE-AC05, DOCS-SITE-AC03 and the dependency specs' pins.",
+      "step": null,
+      "at": "2026-12-24T19:26:10Z"
+    }
+  ],
+  "summary": null
+}

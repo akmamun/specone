@@ -1,0 +1,62 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "ARCH-DOCS",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: done gate list left out review_missing from _blocker_guard",
+      "step": null,
+      "at": "2026-12-24T19:06:00Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: PROJECT_BRIEF section 6 was a second full command list next to commands.md",
+      "step": null,
+      "at": "2026-12-24T19:06:00Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: guide.md has no ### Spec states heading; AC did not say it is new",
+      "step": null,
+      "at": "2026-12-24T19:06:00Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: install-node rule unclear on ### subsections, Windows/Supported AI tools, Upgrade",
+      "step": null,
+      "at": "2026-12-24T19:06:00Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: Constraints left out DOCS-GAPS-AC01 item 2 (audit.py row)",
+      "step": null,
+      "at": "2026-12-24T19:06:00Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: KNOWLEDGE-FRESH also edits cli-json.md and guide.md; order not stated",
+      "step": null,
+      "at": "2026-12-24T19:06:01Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: AC03 forceable phrase garbled; visible/hidden not defined",
+      "step": null,
+      "at": "2026-12-24T19:06:01Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Glossary missing forceable, lane, done gate, pipeline state; dense Purpose",
+      "step": null,
+      "at": "2026-12-24T19:06:01Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: open question option (c) did not say what happens to AC07 and AC06",
+      "step": null,
+      "at": "2026-12-24T19:06:01Z"
+    }
+  ],
+  "summary": null
+}

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INSTALL-ANY-TOOL",
-  "state": "cancelled",
+  "state": "draft",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -30,15 +30,5 @@
   "blocked_from": null,
   "question": null,
   "runs": [],
-  "history": [
-    {
-      "from": "draft",
-      "to": "cancelled",
-      "at": "2026-12-24T18:40:25Z",
-      "by": "akmamun",
-      "note": "owner 2026-12-25: replaced by specone init --tools (INIT-AGENTS, TOOLS) and INSTALL-DIST",
-      "rework": false,
-      "forced": false
-    }
-  ]
+  "history": []
 }
