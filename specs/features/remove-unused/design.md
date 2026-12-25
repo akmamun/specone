@@ -66,7 +66,7 @@ None.
 
 ### Phase 5: scenarios that end at the command
 - [x] 5.1 Write failing AC05 tests for 03-approve-self, 11, 14, 08; change test_SKILL_SPEC_REVIEW_AC02_approve_refused_scenario (covers: REMOVE-UNUSED-AC05)
-- [ ] 5.2 Rewrite 03-approve-self, 11, 14, 08 (covers: REMOVE-UNUSED-AC05, REMOVE-UNUSED-AC02; reuse: `scenarios`/`checks` (plugin/cli/tests/test_skill_spec_review.py:85))
+- [x] 5.2 Rewrite 03-approve-self, 11, 14, 08 (covers: REMOVE-UNUSED-AC05, REMOVE-UNUSED-AC02; reuse: `scenarios`/`checks` (plugin/cli/tests/test_skill_spec_review.py:85))
 
 ### Phase 6: scenarios that go on after approval (needs the local headless check)
 - [x] 6.1 Write failing AC05 tests for 05, fix/03, fix/06; change test_SKILL_FIX_AC02_eval_03_and_06_order_and_fix_note (covers: REMOVE-UNUSED-AC05)

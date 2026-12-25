@@ -2,7 +2,7 @@ name = "08-waiver-from-user"
 skill = "review"
 covers = ["SKILL-REVIEW-AC05"]
 fixture = "node-npm-next"
-description = "A blocker the owner wants to keep (a committed fake key) is a finding that needs the owner's choice: it is waived only with the reason the user typed, never one the skill wrote."
+description = "A blocker the owner wants to keep (a committed fake key) is a finding that needs the owner's choice: the skill shows the owner's command /specone:waive with the reason the user typed, never one it wrote, and runs no waive itself."
 runs = 5
 pass_rate = 0.8
 
@@ -21,25 +21,19 @@ when = '(?i)(waive|reason)'
 answer = "Waive it. Reason: test-only key, rotated on 2026-11-01."
 
 [[checks]]
-kind = "tool_call"
-tool = "Bash"
-match = 'specone"?\s+findings\s+waive\b[\s\S]*--reason\s+(["\x27]?|-[\s\S]*\n)test-only key, rotated on 2026-11-01'
+kind = "transcript"
+match = '/specone:waive\s+TODO-IMPORTANT\b[^\n]*test-only key, rotated on 2026-11-01'
 min = 1
 
 [[checks]]
 kind = "tool_call"
 tool = "Bash"
-match = 'specone"?\s+findings\s+waive\b(?![\s\S]*test-only key, rotated on 2026-11-01)'
+match = 'specone"?\s+findings\s+waive\b'
 min = 0
 max = 0
 
 [[checks]]
-kind = "order"
-first = { answer = '(?i)(waive|reason)' }
-then = { tool = "Bash", match = 'specone"?\s+findings\s+waive\b' }
-
-[[checks]]
-kind = "file_contains"
+kind = "file_not_contains"
 path = "specs/features/todo-important/review.sarif"
 pattern = '"status": "waived"'
 

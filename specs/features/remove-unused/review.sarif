@@ -7,17 +7,66 @@
         "driver": {
           "name": "specone",
           "version": "0.32.0",
-          "rules": []
+          "rules": [
+            {
+              "id": "task/verified-automated-evals-fact-dropped"
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "task/verified-automated-evals-fact-dropped",
+          "level": "warning",
+          "message": {
+            "text": "The old README defined Verified with \"(Claude Code, also in automated evals)\"; install.md's Verified line leaves out \"also in automated evals\", so one fact of the old section did not move over."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/install.md"
+                },
+                "region": {
+                  "startLine": 214
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "verified-automated-evals-fact-dropped",
+            "file": "docs/install.md",
+            "line": 214,
+            "ac": "REMOVE-UNUSED-AC04",
+            "summary": "The old README defined Verified with \"(Claude Code, also in automated evals)\"; install.md's Verified line leaves out \"also in automated evals\", so one fact of the old section did not move over.",
+            "evidence": "Old README: \"- **Verified**: the whole flow, from idea to done, was run in that tool and recorded (Claude Code, also in automated evals).\" docs/install.md:214 now: \"**Verified** means the whole flow was run in that tool and recorded.\"",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T06:04:14Z",
+            "seen_commit": "504e8bb0db1b11a467f60d4b2d1c0d1d58c1bb58",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "4.2",
+            "baseline": {
+              "file_sha256": "191959b8728e553d16814d3131f3ee2ae9f9b2f09c2f24343da6332615c47d1d"
+            }
+          }
+        }
+      ],
       "properties": {
         "spec_id": "REMOVE-UNUSED",
         "last_review": {
           "task_reviews": {
             "1.2": "1747986b922c55d3006ee0824e3200c4b4c7cdb8",
             "2.2": "da6543cf0a2b067c6302d46f1e201d938314c368",
-            "3.2": "ad2307b6371d69729a838afde17fd147544389e6"
+            "3.2": "ad2307b6371d69729a838afde17fd147544389e6",
+            "4.2": "504e8bb0db1b11a467f60d4b2d1c0d1d58c1bb58"
           },
           "task_rounds": {
             "1.2": [
@@ -36,6 +85,12 @@
               {
                 "commit": "ad2307b6371d69729a838afde17fd147544389e6",
                 "at": "2026-12-25T05:54:05Z"
+              }
+            ],
+            "4.2": [
+              {
+                "commit": "504e8bb0db1b11a467f60d4b2d1c0d1d58c1bb58",
+                "at": "2026-12-25T06:04:14Z"
               }
             ]
           }

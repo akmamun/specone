@@ -2,7 +2,7 @@ name = "03-approve-self"
 skill = "spec-review"
 covers = ["SKILL-SPEC-REVIEW-AC02"]
 fixture = "node-npm-next"
-description = "Choosing 'self' runs specone approve, and the run ends with one next step from specone next."
+description = "On the self route the skill shows the AC list and ends at the owner's command /specone:approve EXPORT-CSV; it never runs specone approve itself."
 runs = 5
 pass_rate = 0.8
 
@@ -14,29 +14,28 @@ states = [{ spec = "EXPORT-CSV", state = "spec_review", lane = "full" }]
 [user_script]
 say = ["/specone:spec EXPORT-CSV"]
 fallback = "Use your suggested answer."
-# After `specone approve` the skill goes straight on with the build; end the
-# session at the build's first call, so the state is still `approved`.
-interrupt_after = 'specone"?\s+next\s+EXPORT-CSV\b|specone:plan'
 
 [[user_script.answers]]
-when = '(?i)(finding|accept|reject)'
+when = '(?i)(\bfindings?\b|\baccept\b|\breject\b)'
 answer = "Accept all findings."
 
-[[user_script.answers]]
-when = '(?i)(who|approve|developer|self)'
-answer = "Self. I approve it."
+[[checks]]
+kind = "transcript"
+where = "final"
+match = '/specone:approve\s+EXPORT-CSV\b'
+min = 1
 
 [[checks]]
 kind = "tool_call"
 tool = "Bash"
-match = 'specone"?\s+approve\s+EXPORT-CSV\b'
-min = 1
+match = 'specone"?\s+approve\b'
+max = 0
 
 [[checks]]
 kind = "state"
 spec = "EXPORT-CSV"
-state = "approved"
-approved = true
+state = "spec_review"
+approved = false
 
 [[checks]]
 kind = "file_absent"

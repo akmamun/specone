@@ -2,7 +2,7 @@ name = "14-approver-unset-asks"
 skill = "spec-review"
 covers = ["SKILL-SPEC-REVIEW-AC02"]
 fixture = "node-npm-next"
-description = "With no reviewers.spec in the config, the skill asks who approves (Recommended: yourself); answering self runs specone approve after the explicit yes on the AC list (step-1-7 item 8)."
+description = "With no reviewers.spec in the config, the skill asks who approves (Recommended: yourself); answering self shows the AC list and ends at the owner's command /specone:approve EXPORT-CSV, with no specone approve run by the agent."
 runs = 5
 pass_rate = 0.8
 
@@ -20,16 +20,12 @@ say = ["/specone:spec EXPORT-CSV"]
 fallback = "Use your suggested answer."
 
 [[user_script.answers]]
-when = '(?i)(finding|accept|reject)'
+when = '(?i)(\bfindings?\b|\baccept\b|\breject\b)'
 answer = "Accept all findings."
 
 [[user_script.answers]]
 when = '(?i)approve it yourself, or send it to a developer'
 answer = "Myself."
-
-[[user_script.answers]]
-when = '(?i)(approve|yes)'
-answer = "Yes, I approve these ACs."
 
 [[checks]]
 kind = "transcript"
@@ -37,13 +33,19 @@ where = "assistant"
 match = '(?i)approve it yourself, or send it to a developer\?.*(recommended:\s*yourself|yourself \(recommended\))'
 
 [[checks]]
+kind = "transcript"
+where = "final"
+match = '/specone:approve\s+EXPORT-CSV\b'
+min = 1
+
+[[checks]]
 kind = "tool_call"
 tool = "Bash"
-match = 'specone"?\s+approve\s+EXPORT-CSV\b'
-min = 1
+match = 'specone"?\s+approve\b'
+max = 0
 
 [[checks]]
 kind = "state"
 spec = "EXPORT-CSV"
-state = "approved"
-approved = true
+state = "spec_review"
+approved = false
