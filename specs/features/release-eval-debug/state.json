@@ -1,9 +1,27 @@
 {
   "schema_version": 1,
   "id": "RELEASE-EVAL-DEBUG",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "quick",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-25T08:51:40Z",
+    "hash": "2b66f0dcc7ea5cf7f27c36fc3bf232560b49ca4c89cf2f5f7da384780da9add7",
+    "ac_hashes": {
+      "RELEASE-EVAL-DEBUG-AC01": "f6a3251a4dc1510b672fe086176721141ad8d3a90fb9b10901585a75779c0c66",
+      "RELEASE-EVAL-DEBUG-AC02": "83ceb66316999accb2dca87dff6b19001687a4ac944e78d0dc45c8fb24f35f8b"
+    },
+    "hash_version": 2,
+    "test_hash": "7b47a692f3c583ecd90e309c45146fa04a95f9660a219adb965e9b2770d53721",
+    "test_field_hashes": {
+      "test": "ce667b1cbb888bc229491133807b045d880f266bb88cea6b7c2cd0de26ea4bac",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -225,6 +243,22 @@
       "dirty": false,
       "move_index": 17,
       "proven_by": "EVAL-FLAKY"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG",
+      "command_sha256": "276bc81df53af0b599d09585b171758b29b58af204ac8261031dfca4070bc0b8",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "73db776ebd789506ffb4c344e1b6e36e2fbb88e2",
+      "dirty": true,
+      "duration_s": 15.871,
+      "started_at": "2026-12-25T08:53:17Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL-DEBUG\"\n==== FAILED cli: tests.test_release_eval (exit 1) ====\nF..................................................\n======================================================================\nFAIL: test_RELEASE_EVAL_DEBUG_AC02_line_break_in_a_label_is_one_space (tests.test_release_eval.FailedChecksDebugAC02.test_RELEASE_EVAL_DEBUG_AC02_line_break_in_a_label_is_one_space)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_eval.py\", line 808, in test_RELEASE_EVAL_DEBUG_AC02_line_break_in_a_label_is_one_space\n    self.assertEqual(row[5], \"2:a b, 3:c d e\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '2:a' != '2:a b, 3:c d e'\n- 2:a\n+ 2:a b, 3:c d e\n\n\n----------------------------------------------------------------------\nRan 51 tests in 14.140s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 51 tests, 4 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 21,
+      "collection_error": false
     }
   ],
   "history": [
@@ -400,6 +434,24 @@
       "at": "2026-12-25T08:38:21Z",
       "by": "specone",
       "note": "lane quick",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T08:51:40Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-25T08:52:22Z",
+      "by": "specone",
+      "note": "start fix",
       "rework": false,
       "forced": false
     }

@@ -796,6 +796,18 @@ class FailedChecksDebugAC02(unittest.TestCase):
         self.assertEqual(len(row), 6, err)
         self.assertEqual(row[5], "2:command (a\\|b)")
 
+    def test_RELEASE_EVAL_DEBUG_AC02_line_break_in_a_label_is_one_space(self) -> None:
+        run = Eval(self)
+        project = Project(self, changelog())
+        results = [outcome(True) for _ in SCENARIOS]
+        results[3] = outcome(False)
+        results[3]["failed_checks"] = {"2:a\nb": 1, "3:c\r\nd\re": 1}
+        _code, _out, err = run.main(project, results)
+        row = rows(project.text(), "0.3.0").get(LABELS[3], [])
+        self.assertEqual(len(row), 6, err)
+        self.assertEqual(row[5], "2:a b, 3:c d e")
+        self.assertEqual(len(rows(project.text(), "0.3.0")), len(SCENARIOS), err)
+
     def test_RELEASE_EVAL_DEBUG_AC02_old_five_column_previous_table_still_read(self) -> None:
         run = Eval(self)
         older = table(every(*["pass"] * len(LABELS)))
