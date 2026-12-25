@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-INIT",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -164,6 +164,23 @@
       "move_index": 14,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "e5f80a4ae4499ad9a2d174d429d631be7d503ff3",
+      "dirty": false,
+      "duration_s": 1177.432,
+      "started_at": "2026-12-25T12:04:07Z",
+      "output_tail": "EST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 39 warning(s) in 230 spec(s)\n== lint ==\n~/coding_agent/.venv/bin/ruff check plugin/cli review\nE501 Line too long (101 > 100)\n   --> plugin/cli/tests/test_skill_init.py:615:101\n    |\n613 | )\n614 | # The word without a colon is no question either (`Recommended:` only).\n615 | FINISH_RECOMMENDED = \"Wrote the 4 approved knowledge files, as recommended.\\n\\nNext: `/specone:spec`\"\n    |                                                                                                     ^\n\nE501 Line too long (103 > 100)\n   --> plugin/cli/tests/test_skill_init.py:639:101\n    |\n637 |                 continue\n638 |             found += 1\n639 |             with self.subTest(scenario=stem, finish=finish[:30]), tempfile.TemporaryDirectory() as tmp:\n    |                                                                                                     ^^^\n640 |                 calls: list[str] = []\n    |\n\nB023 Function definition does not bind loop variable `calls`\n   --> plugin/cli/tests/test_skill_init.py:645:21\n    |\n643 |                     message: str, session: Any, cwd: Path, replies: list[str] = replies\n644 |                 ) -> tuple[str, str, list[Any]]:\n645 |                     calls.append(message)\n    |                     ^^^^^\n646 |                     return \"s\", replies[min(len(calls) - 1, len(replies) - 1)], []\n    |\n\nB023 Function definition does not bind loop variable `calls`\n   --> plugin/cli/tests/test_skill_init.py:646:49\n    |\n644 |                 ) -> tuple[str, str, list[Any]]:\n645 |                     calls.append(message)\n646 |                     return \"s\", replies[min(len(calls) - 1, len(replies) - 1)], []\n    |                                                 ^^^^^\n647 |\n648 |                 run = runner.Run(Path(tmp))\n    |\n\nFound 4 errors.\nmake[1]: *** [lint] Error 1\n== coverage ==\n==== FAILED cli: tests.test_slow_tests (exit 1) ====\n...............F........\n======================================================================\nFAIL: test_SLOW_TESTS_AC02_passing_run_lists_after_ok_and_exits_zero (tests.test_slow_tests.SlowestListTest.test_SLOW_TESTS_AC02_passing_run_lists_after_ok_and_exits_zero)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slow_tests.py\", line 279, in test_SLOW_TESTS_AC02_passing_run_lists_after_ok_and_exits_zero\n    self.assertEqual([r.rsplit(\".\", 1)[1] for r in rows], [\"test_b\", \"test_c\", \"test_a\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['test_b', 'test_a', 'test_c'] != ['test_b', 'test_c', 'test_a']\n\nFirst differing element 1:\n'test_a'\n'test_c'\n\n- ['test_b', 'test_a', 'test_c']\n+ ['test_b', 'test_c', 'test_a']\n\n----------------------------------------------------------------------\nRan 24 tests in 19.765s\n\nFAILED (failures=1)\nFAILED: 1 of 242 modules failed (242 modules, 5721 tests, 3 workers)\nmake[1]: *** [coverage] Error 1\nFAILED: lint coverage\nmake: *** [check] Error 1\n",
+      "move_index": 16,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -310,6 +327,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-25T12:24:13Z",
+      "by": "specone",
+      "note": "verify failed: check",
+      "rework": true,
       "forced": false
     }
   ],

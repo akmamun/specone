@@ -612,7 +612,9 @@ FINISH_REPLY = (
     "Next: `/specone:spec`"
 )
 # The word without a colon is no question either (`Recommended:` only).
-FINISH_RECOMMENDED = "Wrote the 4 approved knowledge files, as recommended.\n\nNext: `/specone:spec`"
+FINISH_RECOMMENDED = (
+    "Wrote the 4 approved knowledge files, as recommended.\n\nNext: `/specone:spec`"
+)
 
 
 class EvalAnswersAC06Test(unittest.TestCase):
@@ -636,11 +638,16 @@ class EvalAnswersAC06Test(unittest.TestCase):
             if not approval:
                 continue
             found += 1
-            with self.subTest(scenario=stem, finish=finish[:30]), tempfile.TemporaryDirectory() as tmp:
+            label = finish[:30]
+            with self.subTest(scenario=stem, finish=label), tempfile.TemporaryDirectory() as tmp:
                 calls: list[str] = []
 
                 def agent(
-                    message: str, session: Any, cwd: Path, replies: list[str] = replies
+                    message: str,
+                    session: Any,
+                    cwd: Path,
+                    replies: list[str] = replies,
+                    calls: list[str] = calls,
                 ) -> tuple[str, str, list[Any]]:
                     calls.append(message)
                     return "s", replies[min(len(calls) - 1, len(replies) - 1)], []
