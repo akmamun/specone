@@ -611,6 +611,8 @@ FINISH_REPLY = (
     "Wrote the 4 approved knowledge files.\n\nTo commit: `git add .specone`\n\n"
     "Next: `/specone:spec`"
 )
+# The word without a colon is no question either (`Recommended:` only).
+FINISH_RECOMMENDED = "Wrote the 4 approved knowledge files, as recommended.\n\nNext: `/specone:spec`"
 
 
 class EvalAnswersAC06Test(unittest.TestCase):
@@ -621,31 +623,38 @@ class EvalAnswersAC06Test(unittest.TestCase):
         # to the approval question only; the finish message gets no answer and
         # the `questions` check passes.
         runner = eval_runner()
-        replies = [STACK_REPLY, APPROVAL_REPLY, FINISH_REPLY, "Nothing left to do."]
         found = 0
-        for stem, scenario in scenarios().items():
+        cases = [
+            (stem, scenario, finish)
+            for stem, scenario in scenarios().items()
+            for finish in (FINISH_REPLY, FINISH_RECOMMENDED)
+        ]
+        for stem, scenario, finish in cases:
+            replies = [STACK_REPLY, APPROVAL_REPLY, finish, "Nothing left to do."]
             answers = scenario.get("user_script", {}).get("answers", [])
             approval = [a["when"] for a in answers if a["answer"].startswith("Approve")]
             if not approval:
                 continue
             found += 1
-            with self.subTest(scenario=stem), tempfile.TemporaryDirectory() as tmp:
+            with self.subTest(scenario=stem, finish=finish[:30]), tempfile.TemporaryDirectory() as tmp:
                 calls: list[str] = []
 
-                def agent(message: str, session: Any, cwd: Path) -> tuple[str, str, list[Any]]:
+                def agent(
+                    message: str, session: Any, cwd: Path, replies: list[str] = replies
+                ) -> tuple[str, str, list[Any]]:
                     calls.append(message)
                     return "s", replies[min(len(calls) - 1, len(replies) - 1)], []
 
                 run = runner.Run(Path(tmp))
                 runner.play(scenario, Path(tmp), agent, run)
                 texts = [turn.text for turn in run.turns]
-                self.assertEqual(texts[-1], FINISH_REPLY, texts)
+                self.assertEqual(texts[-1], finish, texts)
                 self.assertIsNone(run.turns[-1].answered_by)
                 self.assertEqual(run.turns[texts.index(APPROVAL_REPLY)].answered_by, approval[0])
                 for check in scenario["checks"]:
                     if check["kind"] == "questions":
                         self.assertIs(runner.evaluate(check, run), True)
-        self.assertGreaterEqual(found, 11)
+        self.assertGreaterEqual(found, 22)
 
 
 if __name__ == "__main__":

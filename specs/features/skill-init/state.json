@@ -113,6 +113,23 @@
       "move_index": 12,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SKILL-INIT",
+      "command_sha256": "147837f6ca5453eab8856919bff3fc302e2cef0875e4c41e8147141a1486d872",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "08efcb2cd21817edf2691fbd6aafff99eb7345b1",
+      "dirty": false,
+      "duration_s": 5.308,
+      "started_at": "2026-12-25T11:30:09Z",
+      "output_tail": "python3 scripts/test_spec.py \"SKILL-INIT\"\nOK: 2 modules, 50 tests, 3 workers\n",
+      "move_index": 12,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -224,6 +241,24 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T11:33:21Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T11:34:54Z",
+      "by": "specone",
+      "note": "review fixes F1",
+      "rework": true,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -235,8 +270,8 @@
   },
   "previous_hash_version": 2,
   "last_review": {
-    "commit": "1056b9af1fc1e77ef35c440d4cec4a1d50a09265",
-    "at": "2026-12-24T02:59:34Z"
+    "commit": "08efcb2cd21817edf2691fbd6aafff99eb7345b1",
+    "at": "2026-12-25T11:34:50Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:19:12Z",
