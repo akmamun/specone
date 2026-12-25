@@ -1,13 +1,13 @@
 ---
 id: SKILLS-STALE
 title: specone next says when a project's skill copies are older than the CLI
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/tools.py, plugin/cli/src/specone/context.py, plugin/skills/spec/SKILL.md, plugin/skills/status/SKILL.md, docs/schemas/next-1.schema.json, docs/cli-json.md, docs/install.md]
+code: [plugin/cli/src/specone/tools.py, plugin/cli/src/specone/context.py, plugin/skills/spec/SKILL.md, plugin/skills/status/SKILL.md, docs/schemas/next-1.schema.json, docs/cli-json.md, docs/install.md, plugin/cli/src/specone/templates/skills/specone-spec/SKILL.md, plugin/cli/src/specone/templates/skills/specone-status/SKILL.md, specs/features/update-notice/spec.md]
 tests: [plugin/cli/tests/]
 depends_on: [INSTALL-ANY-TOOL, SKILL-UPGRADE, SKILL-CLEANUP, UPDATE-NOTICE, FIX-BATCH]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 ---
 
 # specone next says when a project's skill copies are older than the CLI
@@ -86,3 +86,4 @@ How measured: CLI tests for AC01 and AC02.
 ## History
 
 - 2026-12-25: Created (owner: add SKILLS-STALE to v0.33; a project had 0.28.0 skills with a 0.32.0 CLI and nothing warned).
+- 2026-12-26: Done (full lane); change note changes/2026-12-26-skills-stale.md.

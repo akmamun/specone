@@ -185,6 +185,12 @@
 - Helper: when the undo fails too, `_leftover_staging` makes it a conflict next run; build messages with `_restore_how`
 - Paths: `plugin/cli/src/specone/tools.py`
 
+## How we tell that skill copies are older than the CLI
+
+- Use: `plugin/cli/src/specone/tools.py:1007` (`outdated_copies`: init's own `plan_tools` plan without `--replace-skills`; counts `update`/`remove` items, and `copy`/`link` only in a folder that already holds a planned `specone-*` entry; each copy once by real path, every tool folder named)
+- Helper: `skills_outdated` (`plugin/cli/src/specone/context.py:1924`) wraps it for `specone next` and gives None on any read error; add no version stamp to the copies, the release hash list already knows each earlier release
+- Paths: `plugin/cli/src/specone/tools.py`, `plugin/cli/src/specone/context.py`, `plugin/cli/tests/test_skills_stale.py`
+
 ## How we check a tool's skill folders
 
 - Use: `scripts/tool_check.py:47` (`DOCUMENTED`: per tool, its documented skill folders and docs URL)
