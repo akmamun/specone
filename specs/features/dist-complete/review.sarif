@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/cli-readme-outside-link-check-narrow",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The test for 'plugin/cli/README.md links no file outside plugin/cli/ by a relative path' only flags links that literally start with '../'. A link like './../x.md' or 'sub/../../x.md' would leave the folder and still pass."
           },
@@ -46,11 +47,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T08:01:13Z",
             "seen_commit": "4dfc60316da2b2a2c1a5588fd23e954412ad0eb1",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T08:09:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a7053f4fa2bd29c0486c4b25477cf304e114d8d9",
+              "at": "2026-12-25T08:09:23Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "a15e137b3dd3fdf45da16372e9304114df084c6588ce2d3cdba697b7a36a6d76"
@@ -61,15 +67,15 @@
       "properties": {
         "spec_id": "DIST-COMPLETE",
         "last_review": {
-          "commit": "4dfc60316da2b2a2c1a5588fd23e954412ad0eb1",
+          "commit": "a7053f4fa2bd29c0486c4b25477cf304e114d8d9",
           "spec_sha256": "f5c9dd05f182840331af363e6d37dcf7f78ac0d694fec3ed72bfa48369221a6c",
           "ac_sha256": "241be2bb35bdef94fcffa1739ef5fb08d77d3bcb3123fe8a32dca991312fd415",
-          "at": "2026-12-25T08:01:12Z",
+          "at": "2026-12-25T08:09:23Z",
           "lenses": {
-            "security": "4dfc60316da2b2a2c1a5588fd23e954412ad0eb1",
-            "spec-compliance": "4dfc60316da2b2a2c1a5588fd23e954412ad0eb1"
+            "security": "a7053f4fa2bd29c0486c4b25477cf304e114d8d9",
+            "spec-compliance": "a7053f4fa2bd29c0486c4b25477cf304e114d8d9"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }
