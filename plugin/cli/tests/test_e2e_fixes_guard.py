@@ -198,6 +198,17 @@ class StillRefusedTest(Project):
             ]
         )
 
+    def test_E2E_FIXES_AC01_heredoc_read_as_paths_stays_refused(self) -> None:
+        # E2E-FIXES-AC01 And: a git subcommand that reads each body line as a
+        # file path (--stdin-paths, --pathspec-from-file=-) is not a text read.
+        self.refused(
+            [
+                "git hash-object -w --stdin-paths <<'EOF'\n.env\nEOF",
+                "git hash-object --stdin-paths <<EOF\n.env\nEOF",
+                "git commit --pathspec-from-file=- -m x <<'EOF'\n.env\nEOF",
+            ]
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
