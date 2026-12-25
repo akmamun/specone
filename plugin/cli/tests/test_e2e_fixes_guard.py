@@ -96,6 +96,27 @@ class StillRefusedTest(Project):
             ]
         )
 
+    def test_E2E_FIXES_AC01_aliased_git_gh_and_saved_script_bodies_stay_refused(self) -> None:
+        # E2E-FIXES-AC01 And: a body fed to a shell or program stays refused,
+        # also via git/gh aliases or a file written by the heredoc and then run.
+        self.refused(
+            [
+                "git -c alias.x='!sh' x <<'EOF'\ncat .env\nEOF",
+                "cat <<'EOF' | git -c alias.x='!sh' x\ncat .env\nEOF",
+                "git x <<'EOF'\ncat .env\nEOF",
+                "gh x <<'EOF'\ncat .env\nEOF",
+                "git --config-env=alias.x=V x <<'EOF'\ncat .env\nEOF",
+                "cat > x.sh <<'EOF'\ncat .env\nEOF\nsh x.sh",
+                "cat <<'EOF' | tee x.sh; sh x.sh\ncat .env\nEOF",
+                "cat > x.sh <<'EOF'\ncat .env\nEOF\nchmod +x x.sh; ./x.sh",
+                "cat > x.py <<'EOF'\nopen('.env')\nEOF\npython3.12 x.py",
+                "cat > x <<'EOF'\ncat .env\nEOF\n. ./x",
+                "cat > x <<'EOF'\ncat .env\nEOF\nsource x",
+                "cat > x <<'EOF'\n.env\nEOF\nxargs cat < x",
+            ]
+        )
+        self.allowed(["git -C sub commit -F - <<'EOF'\nNever commit credentials to the repo.\nEOF"])
+
     def test_E2E_FIXES_AC01_command_line_and_substitutions_stay_refused(self) -> None:
         self.refused(
             [

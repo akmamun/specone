@@ -343,6 +343,18 @@ def _bash_secret_words(command: str, rules: SecretRules, depth: int = 0) -> list
 
 # E2E-FIXES-AC01: programs that read a heredoc body as text, not as a command.
 TEXT_READERS = ("cat", "tee", "git", "gh", "specone")
+# The `git` and `gh` subcommands that read a body as text. Any other one could be
+# an alias, and a `!` alias hands the body to a shell (task review F1).
+TEXT_SUBCOMMANDS = {
+    "git": ("commit", "tag", "notes", "hash-object", "interpret-trailers", "stripspace"),
+    "gh": ("pr", "issue", "release", "gist", "api"),
+}
+# Programs that run what they read: a body written to a file and run later in the
+# same call is a command, not prose (task review F2).
+RUNNERS = re.compile(
+    r"(?:sh|bash|zsh|dash|ksh|fish|python[\d.]*|node|ruby|perl|php|deno|bun|pwsh"
+    r"|powershell|xargs|env|eval|exec|source|\.)"
+)
 PIPE_PIECES = re.compile(r"\|\||&&|[;&|\n]")
 # A name written as a path: right after a `/`, a quote or a backtick (`secret_named`).
 PATH_NAME = re.compile(r"""[/'"`]([^\s/'"`()\[\],;]+)""")
@@ -351,9 +363,30 @@ NOT_PLAIN = re.compile(r"[(){}`]")
 
 
 def _text_reader(piece: str) -> bool:
-    """Whether a simple command's first word is a text reader (`cat`, `tee`, `git`, ...)."""
-    first = piece.split()[0] if piece.split() else ""
-    return first in TEXT_READERS or posixpath.basename(first) == "specone"
+    """Whether a simple command is a text reader (`cat`, `tee`, `git commit`, ...)."""
+    words = piece.split()
+    first = words[0] if words else ""
+    if posixpath.basename(first) == "specone" or first in ("cat", "tee"):
+        return True
+    if first not in TEXT_SUBCOMMANDS or "!" in piece:
+        return False
+    rest = iter(words[1:])
+    for word in rest:
+        if word == "-C":  # `git -C <dir> commit`
+            next(rest, None)
+        elif word.startswith(("-c", "--config")):  # `git -c alias.x='!sh' x`
+            return False
+        elif not word.startswith("-"):
+            return word in TEXT_SUBCOMMANDS[first]
+    return False
+
+
+def _runs_code(text: str) -> bool:
+    """Whether a command, bodies left out, runs a shell, an interpreter or a path."""
+    if any(RUNNERS.fullmatch(posixpath.basename(word)) for word in shell_words(text)):
+        return True
+    firsts = (piece.split()[:1] for piece in PIPE_PIECES.split(text))
+    return any("/" in first[0] for first in firsts if first)  # `./x.sh`
 
 
 def _text_heredocs(command: str) -> tuple[str, list[str]]:
@@ -366,7 +399,7 @@ def _text_heredocs(command: str) -> tuple[str, list[str]]:
     if "<<" not in command or len(command) > MAX_COMMAND:
         return command, []
     text, _, docs = _heredoc_scan(command)
-    if NOT_PLAIN.search(text):
+    if NOT_PLAIN.search(text) or _runs_code(text):
         return command, []
     pieces = re.split(r"(?<!\|)\|(?!\|)", text)
     if not all(_text_reader(piece) for piece in pieces[1:]):
