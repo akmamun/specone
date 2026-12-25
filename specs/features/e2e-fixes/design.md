@@ -68,7 +68,7 @@ None.
 
 ### 1 Guard
 - [x] 1.1 Write failing tests for E2E-FIXES-AC01 (allowed prose; the refused cases listed in the AC) (covers: E2E-FIXES-AC01)
-- [ ] 1.2 Prose-heredoc filter in `_bash_secret_words` (covers: E2E-FIXES-AC01; reuse: `_heredocs` (plugin/cli/src/specone/guard.py:941), `quoted_substitutions` (plugin/cli/src/specone/guard.py:1133))
+- [x] 1.2 Prose-heredoc filter in `_bash_secret_words` (covers: E2E-FIXES-AC01; reuse: `_heredocs` (plugin/cli/src/specone/guard.py:941), `quoted_substitutions` (plugin/cli/src/specone/guard.py:1133))
 
 ### 2 Init
 - [x] 2.1 Write failing tests for E2E-FIXES-AC02 and E2E-FIXES-AC03; update old init-text tests (covers: E2E-FIXES-AC02, E2E-FIXES-AC03)
