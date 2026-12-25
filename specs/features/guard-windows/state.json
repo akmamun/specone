@@ -738,12 +738,12 @@
     "at": "2026-12-25T09:12:40Z"
   },
   "knowledge": {
-    "at": "2026-12-24T15:47:26Z",
+    "at": "2026-12-25T09:17:13Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "no new knowledge: Windows path handling is in guard.py docstrings (_links_first, _is_link)",
-    "move_index": 29
+    "reason": "Nothing new: the amended AC text only follows code that CI-WINDOWS-PR built, reviewed and recorded in the knowledge base in v0.33; GUARD-WINDOWS adds no code of its own in this close, and the existing knowledge entries for its files still hold.",
+    "move_index": 34
   },
   "last_sync": {
     "commit": "546da7d389161dab2a790c0fc917934535d3387d",
