@@ -446,7 +446,7 @@ def _app_patterns_folder(rel: str) -> str | None:
     """Returns the app folder of an app's `patterns.md` or `patterns/*.md`, else None."""
     path = PurePosixPath(rel)
     folder = path.parent if path.name == PATTERNS_FILE else path.parent.parent
-    if folder.parent.parts != APPS_DIR.parts or not is_patterns_file(rel, [folder.as_posix()]):
+    if folder.parent.parts != APPS_DIR.parts:
         return None
     return folder.as_posix()
 

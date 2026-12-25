@@ -26,7 +26,8 @@
       "results": [
         {
           "ruleId": "task/duplicate-citation-regex",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The new `_CITATION_TERM_RE` repeats the backticked `path:line` rule that `_CITED_RE` already defines, so the module has two copies of what a citation is."
           },
@@ -55,11 +56,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T08:39:41Z",
             "seen_commit": "d7c165136570434aaa0306950cc9e117fc642636",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T08:52:09Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.2",
+              "commit": "40983b9cbc21a2d48eb356681bc31611fcf27182",
+              "at": "2026-12-25T08:52:09Z"
+            },
             "waiver": null,
             "task": "1.2",
             "baseline": {
@@ -71,7 +77,7 @@
           "ruleId": "task/moved-never-blocks-done-untested",
           "level": "warning",
           "message": {
-            "text": "The AC says the warning never blocks `knowledge record` or `done`, but only `knowledge record` is tested."
+            "text": "No test proves that a `knowledge_source_moved` warning never blocks `done`; only `knowledge record` is tested."
           },
           "locations": [
             {
@@ -93,14 +99,14 @@
             "file": "plugin/cli/tests/test_knowledge_fresh_moved.py",
             "line": 199,
             "ac": "KNOWLEDGE-FRESH-AC01",
-            "summary": "The AC says the warning never blocks `knowledge record` or `done`, but only `knowledge record` is tested.",
-            "evidence": "test_KNOWLEDGE_FRESH_AC01_warning_never_blocks_knowledge_record runs only `knowledge record`; `_knowledge_guard` calls `source_issues` (moved=False).",
+            "summary": "No test proves that a `knowledge_source_moved` warning never blocks `done`; only `knowledge record` is tested.",
+            "evidence": "test_KNOWLEDGE_FRESH_AC01_warning_never_blocks_knowledge_record (lines 199-203) runs only `knowledge record`.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T08:39:41Z",
-            "seen_commit": "d7c165136570434aaa0306950cc9e117fc642636",
+            "seen_commit": "40983b9cbc21a2d48eb356681bc31611fcf27182",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -201,15 +207,20 @@
         "spec_id": "KNOWLEDGE-FRESH",
         "last_review": {
           "task_reviews": {
-            "1.2": "d7c165136570434aaa0306950cc9e117fc642636",
+            "1.2": "40983b9cbc21a2d48eb356681bc31611fcf27182",
             "2.2": "6d1255c68ef9356c3e6b51787ec6909880306dad",
-            "2.3": "6d1255c68ef9356c3e6b51787ec6909880306dad"
+            "2.3": "6d1255c68ef9356c3e6b51787ec6909880306dad",
+            "3.2": "f323a0af6d60e5f760c7106365660e4426146508"
           },
           "task_rounds": {
             "1.2": [
               {
                 "commit": "d7c165136570434aaa0306950cc9e117fc642636",
                 "at": "2026-12-25T08:39:40Z"
+              },
+              {
+                "commit": "40983b9cbc21a2d48eb356681bc31611fcf27182",
+                "at": "2026-12-25T08:52:09Z"
               }
             ],
             "2.2": [
@@ -222,6 +233,12 @@
               {
                 "commit": "6d1255c68ef9356c3e6b51787ec6909880306dad",
                 "at": "2026-12-25T08:51:52Z"
+              }
+            ],
+            "3.2": [
+              {
+                "commit": "f323a0af6d60e5f760c7106365660e4426146508",
+                "at": "2026-12-25T08:53:12Z"
               }
             ]
           }
