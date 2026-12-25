@@ -5,12 +5,12 @@
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-24T20:15:08Z",
-    "hash": "5784892ad876f23d0715989f733d3024d7451c7a36b32ecc36e4bc6e4898aaf4",
+    "at": "2026-12-25T08:30:39Z",
+    "hash": "ba818185d1d96be8651125e4249987d9cff58627e32351afbeac3d7ef2c4589d",
     "ac_hashes": {
       "KNOWLEDGE-FRESH-AC01": "868fdba21a6b99cb6a241fa3f28b794e3da63308943f697695220569b802ca89",
       "KNOWLEDGE-FRESH-AC02": "3ce023ad871905f39c980329fef5dcd756e6815fbefe686765209c0fca539231",
-      "KNOWLEDGE-FRESH-AC03": "892feba90356d2899928e88944ab8abe07e7f3ba4adecf7d8ddd0a55b155402b",
+      "KNOWLEDGE-FRESH-AC03": "feb523291d26bb7f0df5da7b4d19ef7d082cb19a50eea3f2ab351309bc0aac76",
       "KNOWLEDGE-FRESH-AC04": "498a4de78becc2b34834c34631178342f37c5f3a248cec8f76eb44a12c3f3d66"
     },
     "hash_version": 2,
@@ -68,6 +68,24 @@
       "from": "spec_review",
       "to": "approved",
       "at": "2026-12-24T20:15:08Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "spec_review",
+      "at": "2026-12-25T08:24:56Z",
+      "by": "specone",
+      "note": "owner decision 2026-12-25: today's pattern knowledge is ~17,700 tokens in 116 entries, and dropping only \"superseded and repeated\" entries can't reach the 8,000-token budget; allow the one-off cleanup to merge, shorten, and drop entries that only restate an approved spec AC; counts read \"at v0.33 build time\"",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T08:30:39Z",
       "by": "akmamun",
       "note": "approved",
       "rework": false,

@@ -212,7 +212,7 @@ folders where each tool reads them and records the names in
 | Zed | `zed` | `.agents/skills/` (trusted worktree) | skill `specone-spec` | skills + `AGENTS.md` | compatible |
 | Aider | none | none | `aider --read AGENTS.md`, then `specone next` | CLI + `AGENTS.md` only | compatible |
 
-**Verified** means the whole flow was run in that tool and recorded.
+**Verified** means the whole flow was run in that tool and recorded. Claude Code is also checked in automated evals.
 **Integration files verified** means the skills and `AGENTS.md` were checked
 against the tool's own docs. A full run there is not recorded yet.
 **Compatible** means the skills install there, but neither check was done.

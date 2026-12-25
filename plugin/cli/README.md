@@ -22,7 +22,7 @@ pipx install "git+https://github.com/visieai/specone.git@v0.32.0#subdirectory=pl
 ```
 
 `@v0.32.0` pins the release (the latest stable release); `@dist` always
-gets the newest release ([which to use](../../docs/contract.md#which-version-to-install)).
+gets the newest release ([which to use](https://github.com/visieai/specone/blob/main/docs/contract.md#which-version-to-install)).
 To upgrade a pinned install, run the install line again with the new tag
 and `--force`, then run `specone init` once in each project. To uninstall:
 `uv tool uninstall specone` (or `pipx uninstall specone`).

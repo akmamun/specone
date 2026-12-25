@@ -33,7 +33,17 @@ markdown_extensions:
       permalink: true
   - tables
   - pymdownx.highlight
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+# ARCH-DOCS-AC06: mermaid is served from this site, one pinned file; its
+# source, version and hash are in docs/assets/mermaid-SOURCE.txt. With it
+# loaded, Material does not fetch mermaid from a third-party host.
+extra_javascript:
+  - assets/mermaid-11.17.2.min.js
 
 validation:
   anchors: warn
