@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "task/run-alone-drops-human-only",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The new run-alone text in done, implement, review and verify, and the shared finish-step block, drops 'A human-only step is only shown'. It points only to the Tell section, which does not say a human-only step is never offered to run (that rule is in the spec skill's Finish), so the human-only part of the whole rule is lost."
           },
@@ -46,11 +47,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T06:43:19Z",
             "seen_commit": "a32f3e005158925e5440c30c5775db23a2b74af9",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T06:58:40Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.1.1",
+              "commit": "172decb91ecba6f46c17eb21005e226fdf4665f8",
+              "at": "2026-12-25T06:58:40Z"
+            },
             "waiver": null,
             "task": "2.1.1",
             "baseline": {
@@ -65,7 +71,7 @@
           "task_reviews": {
             "2.4.3": "166e6a0b996e2d72f0082bfb103634c51dea2719",
             "2.2": "62b53c94dfb43fe8604c772c5a99d3a91a2c22d4",
-            "2.1.1": "bb111ee0645f4036199ff555d0fe9386d764b4b1",
+            "2.1.1": "172decb91ecba6f46c17eb21005e226fdf4665f8",
             "2.1.2": "3493f7f835491197ec74d904f9d517d3d067e638"
           },
           "task_rounds": {
@@ -89,6 +95,10 @@
               {
                 "commit": "bb111ee0645f4036199ff555d0fe9386d764b4b1",
                 "at": "2026-12-25T06:55:32Z"
+              },
+              {
+                "commit": "172decb91ecba6f46c17eb21005e226fdf4665f8",
+                "at": "2026-12-25T06:58:40Z"
               }
             ],
             "2.1.2": [
