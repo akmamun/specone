@@ -104,7 +104,8 @@ It ends the Windows waiver (D0041).
 - Making the new jobs required for merging is a GitHub branch setting for
   the owner, outside this spec.
 - Non-goal: the review Action as a GitHub Action on Windows runners
-  (`review-smoke` stays Linux and macOS); its tests still run on Windows.
+  (`review-smoke` stays Linux only, REVIEW-SMOKE-MAC); its tests still run
+  on Windows and macOS.
 - Non-goal: a Windows `.cmd` launcher change; `.specone/bin/specone.cmd`
   stays as it is (D0041, D0042).
 
@@ -135,4 +136,4 @@ It ends the Windows waiver (D0041).
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-windows.md.
 - 2026-12-25: Amended by CI-WINDOWS-PR: CLI-WINDOWS-AC03 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
 - 2026-12-25: Done (full lane), amended AC03 (CI-WINDOWS-PR); change note changes/2026-12-25-cli-windows.md.
-- 2026-12-25: Amended by REVIEW-SMOKE-MAC-AC01: the non-goal "`review-smoke` stays Linux and macOS" now reads Linux only; the review tests run on macOS in `os-tests`. AC text unchanged.
+- 2026-12-25: Amended by REVIEW-SMOKE-MAC-AC01: CLI-WINDOWS-AC03: the non-goal "`review-smoke` stays Linux and macOS" now reads Linux only; the review tests run on macOS in `os-tests`. AC text unchanged.
