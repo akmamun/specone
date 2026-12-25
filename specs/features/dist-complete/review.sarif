@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "spec-compliance/cli-readme-outside-link-check-narrow"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/cli-readme-outside-link-check-narrow",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The test for 'plugin/cli/README.md links no file outside plugin/cli/ by a relative path' only flags links that literally start with '../'. A link like './../x.md' or 'sub/../../x.md' would leave the folder and still pass."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_dist_complete.py"
+                },
+                "region": {
+                  "startLine": 113
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "cli-readme-outside-link-check-narrow",
+            "file": "plugin/cli/tests/test_dist_complete.py",
+            "line": 113,
+            "ac": "DIST-COMPLETE-AC02",
+            "summary": "The test for 'plugin/cli/README.md links no file outside plugin/cli/ by a relative path' only flags links that literally start with '../'. A link like './../x.md' or 'sub/../../x.md' would leave the folder and still pass.",
+            "evidence": "test_dist_complete.py:113 filters with link.startswith(\"../\") on the raw link and does not normalize it from plugin/cli/ as dist_markdown does.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T08:01:13Z",
+            "seen_commit": "4dfc60316da2b2a2c1a5588fd23e954412ad0eb1",
+            "fixed_at": "2026-12-25T08:09:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a7053f4fa2bd29c0486c4b25477cf304e114d8d9",
+              "at": "2026-12-25T08:09:23Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "a15e137b3dd3fdf45da16372e9304114df084c6588ce2d3cdba697b7a36a6d76"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "DIST-COMPLETE",
+        "last_review": {
+          "commit": "a7053f4fa2bd29c0486c4b25477cf304e114d8d9",
+          "spec_sha256": "f5c9dd05f182840331af363e6d37dcf7f78ac0d694fec3ed72bfa48369221a6c",
+          "ac_sha256": "241be2bb35bdef94fcffa1739ef5fb08d77d3bcb3123fe8a32dca991312fd415",
+          "at": "2026-12-25T08:09:23Z",
+          "lenses": {
+            "security": "a7053f4fa2bd29c0486c4b25477cf304e114d8d9",
+            "spec-compliance": "a7053f4fa2bd29c0486c4b25477cf304e114d8d9"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

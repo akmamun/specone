@@ -94,9 +94,11 @@ PORTABLE_DIR = "plugin/cli/src/specone/templates/skills"
 RELEASES_FILE = "plugin/cli/src/specone/templates/skill-releases.json"
 # The portable skills ship the agent and template files they name (`references/`).
 RENDER_DIRS = (SKILLS_DIR, "plugin/agents", "plugin/templates")
-# README files on dist: links to files that do not ship are dropped, and
-# `<!-- dist:skip -->` ... `<!-- /dist:skip -->` blocks (maintainer text) left out.
-DIST_MARKDOWN = frozenset({"README.md"})
+# README files on dist: links to repo files that do not ship become GitHub links
+# (DIST-COMPLETE-AC02), and `<!-- dist:skip -->` ... `<!-- /dist:skip -->` blocks
+# (maintainer text) are left out.
+DIST_MARKDOWN = frozenset({"README.md", "plugin/cli/README.md"})
+GITHUB_BLOB = "https://github.com/visieai/specone/blob/main/"
 SKIP_START = "<!-- dist:skip -->"
 SKIP_END = "<!-- /dist:skip -->"
 LINK_RE = re.compile(r"\[([^\]\n]+)\]\(([^)\s]+)\)")
@@ -610,7 +612,7 @@ def write_skills(repo: Path) -> int:
 
 
 def dist_markdown(path: str, data: bytes, shipped: frozenset[str] | set[str]) -> bytes:
-    """Returns the dist form of a README: no dead links, no maintainer blocks.
+    """Returns the dist form of a README: working links, no maintainer blocks.
 
     Args:
         path: The file's repo-relative path.
@@ -619,7 +621,8 @@ def dist_markdown(path: str, data: bytes, shipped: frozenset[str] | set[str]) ->
 
     Returns:
         The text with `dist:skip` blocks removed and each relative link whose
-        file does not ship replaced by its label.
+        file does not ship pointed at GitHub (`GITHUB_BLOB`, anchor kept), or
+        replaced by its label when it leaves the repository.
     """
     folder = posixpath.dirname(path)
     kept: list[str] = []
@@ -636,8 +639,13 @@ def dist_markdown(path: str, data: bytes, shipped: frozenset[str] | set[str]) ->
         label, link = match.group(1), match.group(2)
         if link.startswith("#") or re.match(r"^[a-z][a-z0-9+.-]*:", link):
             return match.group(0)
-        file = posixpath.normpath(posixpath.join(folder, link.split("#", 1)[0]))
-        return match.group(0) if file in shipped else label
+        target, hash_, anchor = link.partition("#")
+        file = posixpath.normpath(posixpath.join(folder, target))
+        if file in shipped:
+            return match.group(0)
+        if file == ".." or file.startswith("../"):
+            return label
+        return f"[{label}]({GITHUB_BLOB}{file}{hash_}{anchor})"
 
     return LINK_RE.sub(fix, "\n".join(kept)).encode("utf-8")
 
