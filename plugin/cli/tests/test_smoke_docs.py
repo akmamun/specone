@@ -303,8 +303,9 @@ class SmokeJobChecksOutputsTest(unittest.TestCase):
         self.assertTrue(script.strip(), "the output-check step has no `run:` script")
         self.assertNotIn("${{", script, "the script expands a GitHub expression inline")
 
-    def test_SMOKE_DOCS_AC01_check_fails_the_job_on_both_systems(self) -> None:
-        # SMOKE-DOCS-AC01: the check step fails the job on both matrix systems.
+    def test_SMOKE_DOCS_AC01_check_fails_the_job_on_linux(self) -> None:
+        # SMOKE-DOCS-AC01 (amended by REVIEW-SMOKE-MAC-AC01): the check step
+        # fails the one Linux job; no step condition skips it by OS.
         found = check_step()
         self.assertIsNotNone(found, "no output-check step after the ./review step")
         assert found is not None

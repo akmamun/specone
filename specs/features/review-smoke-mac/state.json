@@ -24,7 +24,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-SMOKE-MAC",
+      "command_sha256": "b1e8a65a05cf8bb43ca22f50398d9c943a8b5978178d1393f6d0947b59fffa77",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0a7751c5500a32e3562a4846d6bb6a5e12d1e937",
+      "dirty": true,
+      "duration_s": 4.434,
+      "started_at": "2026-12-25T09:07:10Z",
+      "output_tail": "---------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_smoke_mac.py\", line 134, in test_REVIEW_SMOKE_MAC_AC02_ci_comment_says_where_it_runs\n    where_it_runs(self, self.comment(), \"ci.yml comment\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_review_smoke_mac.py\", line 74, in where_it_runs\n    test.assertIn(word, text, f\"the {what} does not say {word!r}\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'pull request' not found in 'runs the review action itself on linux and macos (action-io-ac01). off by default: it runs the action for real on both oses. both packages install with pip now (d0039); set the repository variable specone_review_smoke to true to turn it on.' : the ci.yml comment does not say 'pull request'\n\n======================================================================\nFAIL: test_REVIEW_SMOKE_MAC_AC02_comment_says_why_no_macos_leg (tests.test_review_smoke_mac.SmokeDocsTest.test_REVIEW_SMOKE_MAC_AC02_comment_says_why_no_macos_leg)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_smoke_mac.py\", line 144, in test_REVIEW_SMOKE_MAC_AC02_comment_says_why_no_macos_leg\n    self.assertIn(\"review-smoke-mac\", text)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'review-smoke-mac' not found in 'runs the review action itself on linux and macos (action-io-ac01). off by default: it runs the action for real on both oses. both packages install with pip now (d0039); set the repository variable specone_review_smoke to true to turn it on.'\n\n======================================================================\nFAIL: test_REVIEW_SMOKE_MAC_AC02_no_banned_phrases (tests.test_review_smoke_mac.SmokeDocsTest.test_REVIEW_SMOKE_MAC_AC02_no_banned_phrases)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_smoke_mac.py\", line 162, in test_REVIEW_SMOKE_MAC_AC02_no_banned_phrases\n    self.assertNotIn(phrase, text, f\"the {what} still says {phrase!r}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'linux and macos' unexpectedly found in 'runs the review action itself on linux and macos (action-io-ac01). off by default: it runs the action for real on both oses. both packages install with pip now (d0039); set the repository variable specone_review_smoke to true to turn it on.' : the ci.yml comment still says 'linux and macos'\n\n======================================================================\nFAIL: test_REVIEW_SMOKE_MAC_AC02_readme_says_where_it_runs (tests.test_review_smoke_mac.SmokeDocsTest.test_REVIEW_SMOKE_MAC_AC02_readme_says_where_it_runs)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_smoke_mac.py\", line 138, in test_REVIEW_SMOKE_MAC_AC02_readme_says_where_it_runs\n    where_it_runs(self, readme_paragraph(), \"review/README.md paragraph\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_review_smoke_mac.py\", line 74, in where_it_runs\n    test.assertIn(word, text, f\"the {what} does not say {word!r}\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'linux' not found in 'the review-smoke job in this repositorys ci runs the action in mode: analyze on pull requests when the repository variable specone_review_smoke is true; otherwise it is skipped.' : the review/README.md paragraph does not say 'linux'\n\n----------------------------------------------------------------------\nRan 9 tests in 0.159s\n\nFAILED (failures=6)\nFAILED: 1 of 2 modules failed (2 modules, 37 tests, 4 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
