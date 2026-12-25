@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/approval-rule-recommended-no-colon",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The approval rules accept any line that holds the word 'recommended' in any case, with no colon. A status line with no question, such as 'Wrote the 4 recommended knowledge files.', would still be answered, but the AC limits answers to a line that holds `?` or `Recommended:`."
           },
@@ -46,11 +47,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T11:34:50Z",
             "seen_commit": "08efcb2cd21817edf2691fbd6aafff99eb7345b1",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T11:37:03Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "335cdab901591511864209763059e5bfc696927c",
+              "at": "2026-12-25T11:37:03Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "aeb9653ce4c25403072d81d8533dff55e183b5fc30f45549e065c9e706080174"
@@ -61,13 +67,13 @@
       "properties": {
         "spec_id": "SKILL-INIT",
         "last_review": {
-          "commit": "08efcb2cd21817edf2691fbd6aafff99eb7345b1",
+          "commit": "335cdab901591511864209763059e5bfc696927c",
           "spec_sha256": "edf09571866b7d8708ab2628867008e3125ef5cb12bb1277bb5513511f6a411d",
           "ac_sha256": "4e9be094ca4f22da483e2b279a1a7bbd1f3f6341f558de6bfff623f22196b001",
-          "at": "2026-12-25T11:34:50Z",
+          "at": "2026-12-25T11:37:02Z",
           "lenses": {
-            "spec-compliance": "08efcb2cd21817edf2691fbd6aafff99eb7345b1",
-            "security": "08efcb2cd21817edf2691fbd6aafff99eb7345b1"
+            "spec-compliance": "335cdab901591511864209763059e5bfc696927c",
+            "security": "335cdab901591511864209763059e5bfc696927c"
           },
           "base_from": "last_review",
           "dirty_lenses": []

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-INIT",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -147,6 +147,23 @@
       "move_index": 14,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SKILL-INIT",
+      "command_sha256": "147837f6ca5453eab8856919bff3fc302e2cef0875e4c41e8147141a1486d872",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "335cdab901591511864209763059e5bfc696927c",
+      "dirty": false,
+      "duration_s": 7.199,
+      "started_at": "2026-12-25T11:36:02Z",
+      "output_tail": "python3 scripts/test_spec.py \"SKILL-INIT\"\nOK: 2 modules, 50 tests, 3 workers\n",
+      "move_index": 14,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -276,6 +293,24 @@
       "note": "review fixes F1",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T11:36:13Z",
+      "by": "specone",
+      "note": "review fix F1 green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T11:37:03Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -287,8 +322,8 @@
   },
   "previous_hash_version": 2,
   "last_review": {
-    "commit": "08efcb2cd21817edf2691fbd6aafff99eb7345b1",
-    "at": "2026-12-25T11:34:50Z"
+    "commit": "335cdab901591511864209763059e5bfc696927c",
+    "at": "2026-12-25T11:37:02Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:19:12Z",
