@@ -210,6 +210,23 @@
       "move_index": 7,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=DOCS-SITE-MORE",
+      "command_sha256": "77e5db3d5d797556ea699479021f4a34ae718d0428511be29cf9298d49a5804d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a827f8d97c1586f8af322920b056a26a68bcb1fb",
+      "dirty": false,
+      "duration_s": 2.702,
+      "started_at": "2026-12-25T00:49:36Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-SITE-MORE\"\nOK: 2 modules, 52 tests, 5 workers (load 52.9 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -279,20 +296,20 @@
   ],
   "branch_base": "27027386347f71d3a76c1efc205b17ebf3047e20",
   "last_review": {
-    "commit": "b4b031df58e8f76152f6987305acd7a338184598",
-    "at": "2026-12-24T20:14:32Z"
+    "commit": "a827f8d97c1586f8af322920b056a26a68bcb1fb",
+    "at": "2026-12-25T00:51:08Z"
   },
   "knowledge": {
-    "at": "2026-12-24T23:18:54Z",
+    "at": "2026-12-25T00:50:33Z",
     "by": "specone",
     "summary": "patterns/docs-site-more.md: doc example output quoted from a recorded run under docs/examples/, links checked with link_problems",
     "nothing_new": false,
     "reason": null,
-    "move_index": 6
+    "move_index": 7
   },
   "last_sync": {
-    "commit": "9adc2fbb2e4b5726f9b65c7efcb71513d4e4922c",
+    "commit": "a827f8d97c1586f8af322920b056a26a68bcb1fb",
     "ac_sha256": "727b1403aa8eafaed784b00cc4451eec06c6480b61798b97bd13bd5ff2b7bbf2",
-    "at": "2026-12-25T00:49:18Z"
+    "at": "2026-12-25T00:50:10Z"
   }
 }

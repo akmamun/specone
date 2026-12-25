@@ -9,6 +9,9 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "spec-compliance/quickstart-claim-one-command-each"
+            },
+            {
               "id": "spec-compliance/quickstart-step3-extra-command"
             },
             {
@@ -476,18 +479,60 @@
               "file_sha256": "c5d163d6585426c71c2df098c5784a7e090534e71a4ebe7b27a50c10d62e4c92"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/quickstart-claim-one-command-each",
+          "level": "note",
+          "message": {
+            "text": "Change note and pr.md say Quick start has one command each step with recorded output to a done spec; steps 1 and 4 have no command and the recorded run stops before approval"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/docs-site-more/changes/2026-12-25-docs-site-more.md"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "quickstart-claim-one-command-each",
+            "file": "specs/features/docs-site-more/changes/2026-12-25-docs-site-more.md",
+            "line": 14,
+            "ac": "DOCS-SITE-MORE-AC02",
+            "summary": "Change note and pr.md say Quick start has one command each step with recorded output to a done spec; steps 1 and 4 have no command and the recorded run stops before approval",
+            "evidence": "docs/quickstart.md:16, 58-70, 79",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T00:51:08Z",
+            "seen_commit": "a827f8d97c1586f8af322920b056a26a68bcb1fb",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1f68276c22f79ba99ea2c63c1a27906a3ffbfc4ab8e3a70392a4816b7e2fdf71"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "DOCS-SITE-MORE",
         "last_review": {
-          "commit": "b4b031df58e8f76152f6987305acd7a338184598",
-          "spec_sha256": "030dd9a8ac49da68f032f961cfe013666a2ee2fc1eb2444894c15efbf36728c9",
+          "commit": "a827f8d97c1586f8af322920b056a26a68bcb1fb",
+          "spec_sha256": "20a9a4a7194589ddff21448bea26b85f865ca005d7412c44ede29e4b68a14aa3",
           "ac_sha256": "727b1403aa8eafaed784b00cc4451eec06c6480b61798b97bd13bd5ff2b7bbf2",
-          "at": "2026-12-24T20:14:32Z",
+          "at": "2026-12-25T00:51:08Z",
           "lenses": {
-            "security": "b4b031df58e8f76152f6987305acd7a338184598",
-            "spec-compliance": "b4b031df58e8f76152f6987305acd7a338184598"
+            "security": "a827f8d97c1586f8af322920b056a26a68bcb1fb",
+            "spec-compliance": "a827f8d97c1586f8af322920b056a26a68bcb1fb"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

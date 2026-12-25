@@ -4,9 +4,10 @@ feat(DOCS-SITE-MORE): More docs site pages for new users
 
 - Five new docs site pages: Quick start, Concepts, Commands, FAQ and
   Comparison. The index sends new users to Quick start first.
-- Quick start goes from an installed plugin to a done spec, one command per
-  step, with output copied from a real recorded CLI run
-  (`docs/examples/quickstart-run.txt`).
+- Quick start goes from an installed plugin to a done spec, with at most one
+  command per step and output copied from a real recorded CLI run
+  (`docs/examples/quickstart-run.txt`). That run stops at approval, so the
+  done result is described in words.
 - Commands and Concepts are checked against the code by tests, so they stay
   in step with the CLI.
 - Comparison has sourced, dated facts and links the README's comparison

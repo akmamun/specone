@@ -12,9 +12,11 @@
   FAQ and Comparison. `docs/index.md` now sends a new user to Quick start
   first and links every menu page.
 - **Quick start** (`docs/quickstart.md`) walks from an installed plugin to a
-  done spec in five steps, one command each. Its example output is copied
-  from a real recorded CLI run, `docs/examples/quickstart-run.txt`, and each
-  block is labelled as CLI output.
+  done spec in five steps, with at most one command per step. Its example
+  output is copied from a real recorded CLI run,
+  `docs/examples/quickstart-run.txt`, and each block is labelled as CLI
+  output. The recorded run stops at approval, which only a person gives, so
+  the done result is described in words.
 - **Concepts** defines the states, lanes, severities and other terms the CLI
   prints, checked against the code.
 - **Commands** lists every skill and every CLI command in the CLI's own help
