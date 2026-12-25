@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-INIT",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -181,6 +181,23 @@
       "move_index": 16,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SKILL-INIT",
+      "command_sha256": "147837f6ca5453eab8856919bff3fc302e2cef0875e4c41e8147141a1486d872",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "11cca8a563c1a919cad4a67a02041df3ef984a9b",
+      "dirty": false,
+      "duration_s": 5.77,
+      "started_at": "2026-12-25T18:58:07Z",
+      "output_tail": "python3 scripts/test_spec.py \"SKILL-INIT\"\nOK: 2 modules, 50 tests, 3 workers\n",
+      "move_index": 17,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -337,6 +354,16 @@
       "note": "verify failed: check",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T18:58:41Z",
+      "by": "specone",
+      "note": "verify fix was test lint only (6d658e3c); green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "previous_ac_hashes": {
