@@ -89,6 +89,23 @@
       "move_index": 9,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=CI-WINDOWS-PR",
+      "command_sha256": "3293eb820ae052255137d36f59a7e48c8ebd16a0f7e9e0059f29db25acb6ba9f",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b1d06d328eabe14544c0095f50601e418cc79f26",
+      "dirty": false,
+      "duration_s": 0.834,
+      "started_at": "2026-12-25T00:29:38Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-WINDOWS-PR\"\nOK: 7 modules, 66 tests, 5 workers (load 75.8 on 10 CPUs)\n",
+      "move_index": 9,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -186,9 +203,9 @@
     "at": "2026-12-24T20:23:27Z"
   },
   "knowledge": {
-    "at": "2026-12-25T00:29:31Z",
+    "at": "2026-12-25T00:30:23Z",
     "by": "specone",
-    "summary": "patterns/ci-hygiene.md: os-tests runner and shared step condition after CI-WINDOWS-PR (ci.yml:90, :110)\npatterns/ci-hygiene.md: Parallel OS checks: Windows shards on every pull request; macOS from Linux before the merge\npatterns/ci-queue-linux.md: Use line points at the per-case loop (test_ci_docs_fast.py:132)",
+    "summary": "patterns/ci-hygiene.md: os-tests runner and step condition: only the macOS entry runs on Linux on a pull request and in the merge queue; Windows on windows-latest on every event\npatterns/ci-hygiene.md: Parallel OS checks: both Windows shards run on every event (CI-WINDOWS-PR)",
     "nothing_new": false,
     "reason": null,
     "move_index": 9
