@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "NEXT-SUGGEST",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -389,16 +389,25 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T09:20:00Z",
+      "by": "specone",
+      "note": "review clean: F2 F3 F7-F12 fixed",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_sync": {
-    "commit": "4590c1bb181f58579e39f056bc3c39614dfdfe54",
-    "ac_sha256": "c9faa99040094d562c55662bd67fb27e3d624858b88d9e75eedfb99dc090c40a",
-    "at": "2026-12-25T07:00:41Z"
+    "commit": "bf8c8612d161b56da3128d2658b8a7a754607db3",
+    "ac_sha256": "4e980f0c65641d9df80d111875ba9a338fff46f3d11de7ef66e59ebb7fd1e6a8",
+    "at": "2026-12-25T09:19:40Z"
   },
   "last_review": {
-    "commit": "f30eb89c0914fa2e3f2aefd5dd7acbfddb1faa2d",
-    "at": "2026-12-25T09:17:09Z"
+    "commit": "bf8c8612d161b56da3128d2658b8a7a754607db3",
+    "at": "2026-12-25T09:19:52Z"
   },
   "previous_ac_hashes": {
     "NEXT-SUGGEST-AC01": "a138b2b18217fbffaa99030bb7ad84a527332208386ab48b0e32141a8eb873d9",

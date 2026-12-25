@@ -387,7 +387,8 @@
         },
         {
           "ruleId": "security/known-form-git-add-allows-options",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The security commit form still accepts path tokens that mean the same as `.` (for example `./`, `./.`, `tests/..`), so a suggested command can stage every untracked file."
           },
@@ -416,11 +417,16 @@
             "verified": false,
             "cwe": "CWE-20",
             "fix": "Refuse tokens with a `.` or `..` part or a trailing `/`; test `./`, `x/..`, `./.`.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:12:04Z",
             "seen_commit": "f30eb89c0914fa2e3f2aefd5dd7acbfddb1faa2d",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T09:19:53Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "bf8c8612d161b56da3128d2658b8a7a754607db3",
+              "at": "2026-12-25T09:19:53Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "2f74470f5214a39ace8b0f0500c312453ca8bbbf4d2f21757c223f7e9d1bb20d"
@@ -575,7 +581,8 @@
         },
         {
           "ruleId": "spec-compliance/constraints-miss-human-next-step-amend",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The Constraints list of amended ACs does not name HUMAN-NEXT-STEP-AC03, which the build now amends."
           },
@@ -604,11 +611,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:17:09Z",
             "seen_commit": "f30eb89c0914fa2e3f2aefd5dd7acbfddb1faa2d",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T09:19:37Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "bf8c8612d161b56da3128d2658b8a7a754607db3",
+              "at": "2026-12-25T09:19:37Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "2c308073ca5d323cf61461ee939517ea147b9e57a576086c43dc5c867f541d83"
@@ -619,13 +631,13 @@
       "properties": {
         "spec_id": "NEXT-SUGGEST",
         "last_review": {
-          "commit": "f30eb89c0914fa2e3f2aefd5dd7acbfddb1faa2d",
-          "spec_sha256": "2c308073ca5d323cf61461ee939517ea147b9e57a576086c43dc5c867f541d83",
+          "commit": "bf8c8612d161b56da3128d2658b8a7a754607db3",
+          "spec_sha256": "7a6c76bd3b8b4cb532cfc600ffbcd642c40517c08ce38af5e57cb429e48817dd",
           "ac_sha256": "4e980f0c65641d9df80d111875ba9a338fff46f3d11de7ef66e59ebb7fd1e6a8",
-          "at": "2026-12-25T09:17:09Z",
+          "at": "2026-12-25T09:19:52Z",
           "lenses": {
-            "security": "f30eb89c0914fa2e3f2aefd5dd7acbfddb1faa2d",
-            "spec-compliance": "f30eb89c0914fa2e3f2aefd5dd7acbfddb1faa2d"
+            "security": "bf8c8612d161b56da3128d2658b8a7a754607db3",
+            "spec-compliance": "bf8c8612d161b56da3128d2658b8a7a754607db3"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
