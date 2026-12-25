@@ -279,6 +279,9 @@ count of replies whose suggestion equals that command.
   - PLUGIN-BASE-AC06: the shared `finish-command` and `finish-step` blocks
     put the offer above the `Next:` line, and a skill run alone never offers
     a human-only step (AC01).
+  - HUMAN-NEXT-STEP-AC03: a reply that only waits for the skill's own
+    running agents ends with one plain waiting line and no `Next:` line
+    (AC08).
 - Checked, not amended: SKILL-SPEC-REVIEW-AC02 (it already shows
   `owner_command`, else `cli_command`); UPDATE-NOTICE-AC03 (the update line
   stays above `Next:`).

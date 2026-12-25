@@ -101,7 +101,7 @@ class NextSuggestModTest(unittest.TestCase):
         # paths, never an option or a bare dot that stages everything.
         source = self.known_form()
         tail = ' && git commit -m "fix: security fixes 20261225"'
-        for paths in ("-A", ".", "-f secret.txt", "--force x", ".."):
+        for paths in ("-A", ".", "-f secret.txt", "--force x", "..", "./", "./.", "tests/..", "src/../"):
             command = f"! git add -u && git add {paths}{tail}"
             with self.subTest(command=command):
                 self.assertIsNone(re.fullmatch(source, command))
