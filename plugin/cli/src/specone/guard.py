@@ -645,6 +645,9 @@ def named_secret(
     if tool in COMMAND_TOOLS:
         command = tool_input.get("command")
         words = _bash_secret_words(command, rules) if isinstance(command, str) else []
+        if tool == "PowerShell" and isinstance(command, str) and "`" in command:
+            # The backtick escapes as PowerShell reads them (GUARD-WINDOWS review F8).
+            words += _bash_secret_words(ps_unescape(command), rules)
         words = list(dict.fromkeys(words))  # nested substitutions repeat words
         # After `cd` a word may name another folder's file: no `!` entry applies.
         # PowerShell also changes folder by Set-Location and its aliases, any case.
@@ -2114,13 +2117,70 @@ PS_PARAMS = {
 }
 
 
+# PowerShell's backtick escapes that make a control character (about_Special_Characters).
+# No `e: PowerShell 7 reads it as ESC, which never names a file, but Windows
+# PowerShell 5.1 reads it as a plain `e`, which can (GUARD-WINDOWS review F8).
+PS_ESCAPES = {
+    "0": "\0",
+    "a": "\a",
+    "b": "\b",
+    "f": "\f",
+    "n": "\n",
+    "r": "\r",
+    "t": "\t",
+    "v": "\v",
+}
+
+
+# PowerShell 7's ``u{hex}`` escape: one to six hex digits.
+PS_CODE_POINT = re.compile(r"u\{([0-9A-Fa-f]{1,6})\}")
+
+
+def ps_unescape(command: str) -> str:
+    """A PowerShell command with its backtick escapes read as PowerShell reads them.
+
+    Outside single quotes a backtick before a line break joins the lines, one
+    before `0abfnrtv` makes that control character, ``u{hex}`` makes that
+    character (PowerShell 7), and one before any other character leaves just
+    that character, so ``.`env`` names `.env` (GUARD-WINDOWS review F8).
+    Where the two versions differ, the reading that can name a file is kept:
+    `e is a plain `e` (Windows PowerShell 5.1). Inside single quotes a
+    backtick is literal.
+    """
+    out: list[str] = []
+    quote = ""
+    i = 0
+    while i < len(command):
+        char = command[i]
+        if char == "`" and quote != "'":
+            following = command[i + 1 : i + 2]
+            if command[i + 1 : i + 3] == "\r\n":
+                i += 3
+                continue
+            code = PS_CODE_POINT.match(command, i + 1)
+            point = int(code.group(1), 16) if code else -1
+            if code and point <= sys.maxunicode and not 0xD800 <= point <= 0xDFFF:
+                out.append(chr(point))
+                i = code.end()
+                continue
+            out.append("" if following == "\n" else PS_ESCAPES.get(following, following))
+            i += 2
+            continue
+        if char in "'\"" and quote in ("", char):
+            quote = "" if quote else char
+        out.append(char)
+        i += 1
+    return "".join(out)
+
+
 def powershell_command(command: str) -> str:
-    """A PowerShell command with each backslash read as `/` (SECURITY-HARDEN-AC01).
+    """A PowerShell command as the POSIX split should read it (SECURITY-HARDEN-AC01).
 
     PowerShell escapes with a backtick, so a backslash is a Windows separator
-    that the POSIX split would drop.
+    that the POSIX split would drop: each is read as `/`. Each backtick escape
+    is read as PowerShell reads it (`ps_unescape`).
     """
-    return command.replace("\\", "/")
+    return ps_unescape(command.replace("\\", "/"))
 
 
 def _ps_tool(words: list[str]) -> str:

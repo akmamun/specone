@@ -94,6 +94,11 @@ def expand(text: str, keep: tuple[str, ...] = ("CURDIR", "CLI", "REVIEW", "BIN",
                 changed = True
         if not changed:
             break
+    # PARALLEL-CHECK (review F3): the data folder is the project folder's name,
+    # `cli` and `review` for the default CLI and REVIEW folders.
+    for name in ("CLI", "REVIEW"):
+        folder = variables.get(name, "").rstrip("/").rsplit("/", 1)[-1]
+        text = text.replace(f"$(notdir $(abspath $({name})))", folder)
     return text
 
 

@@ -6,6 +6,7 @@ import io
 import json
 import os
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -104,6 +105,25 @@ class CheckAC01Test(UpdateCase):
             code, out, err = run_cli(["next", "--root", str(self.root), "--json"])
         self.assertEqual((code, err), (0, ""), out)
         self.assertIsNone(json.loads(out)["update"])
+
+    def test_UPDATE_NOTICE_AC01_slow_request_stops_at_the_deadline(self) -> None:
+        # UPDATE-NOTICE-AC01 (review F1): the 2 seconds bound the whole request
+        # (a slow DNS answer or a slow-drip body), not each socket operation.
+        release = threading.Event()
+        self.addCleanup(release.set)
+
+        def slow(*_args: object, **_kwargs: object) -> io.BytesIO:
+            release.wait(10)
+            return response(NEWER)
+
+        with mock.patch.object(update, "DEADLINE_S", 0.2):
+            start = time.monotonic()
+            payload = self.next_json(mock.Mock(side_effect=slow))
+            elapsed = time.monotonic() - start
+        self.assertIsNone(payload["update"])
+        self.assertLess(elapsed, 5)
+        cached = json.loads(self.cache_file().read_text(encoding="utf-8"))
+        self.assertIsNone(cached["latest"])
 
     def test_UPDATE_NOTICE_AC01_oversized_response_shows_nothing(self) -> None:
         big = json.dumps({"tag_name": NEWER, "pad": "x" * (2 * 1024 * 1024)}).encode("utf-8")

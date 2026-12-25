@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-HARDENING",
-  "state": "verifying",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -310,6 +310,40 @@
       "dirty": false,
       "move_index": 28,
       "proven_by": "CI-CACHE"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=CLI-HARDENING",
+      "command_sha256": "f6b771f043779acbf1245b9046b13c163a35af2df0b3a419e3350be723bdc812",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "00b22b61526d3ab98bc37ee4cc46ba85587c4762",
+      "dirty": true,
+      "duration_s": 85.456,
+      "started_at": "2026-12-25T11:21:31Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLI-HARDENING\"\n==== FAILED cli: tests.test_cli_hardening (exit 1) ====\nF...........................................\n======================================================================\nFAIL: test_CLI_HARDENING_AC04_agents_md_append_reads_bounded_and_never_follows_a_link (tests.test_cli_hardening.BoundedReadsAC04Test.test_CLI_HARDENING_AC04_agents_md_append_reads_bounded_and_never_follows_a_link)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_cli_hardening.py\", line 603, in test_CLI_HARDENING_AC04_agents_md_append_reads_bounded_and_never_follows_a_link\n    self.assertTrue(oversize is None, \"an oversize AGENTS.md was read\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : an oversize AGENTS.md was read\n\n----------------------------------------------------------------------\nRan 44 tests in 14.142s\n\nFAILED (failures=1)\nFAILED: 1 of 7 modules failed (7 modules, 301 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 29,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLI-HARDENING",
+      "command_sha256": "f6b771f043779acbf1245b9046b13c163a35af2df0b3a419e3350be723bdc812",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7e650689bb66555c5c2e9dc6082691f35e4ba65e",
+      "dirty": false,
+      "duration_s": 49.795,
+      "started_at": "2026-12-25T11:29:12Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLI-HARDENING\"\nOK: 7 modules, 301 tests, 3 workers\n",
+      "move_index": 29,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -568,6 +602,24 @@
       "rework": false,
       "forced": false,
       "amend_source": "CI-WINDOWS-PR"
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-25T11:18:30Z",
+      "by": "specone",
+      "note": "review fixes F2 F3 F4",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T11:31:15Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "87924821e4f5f7c83dedec2c612a0239e788bfa6",

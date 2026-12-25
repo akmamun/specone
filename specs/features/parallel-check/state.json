@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PARALLEL-CHECK",
-  "state": "verifying",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -386,6 +386,57 @@
       "dirty": false,
       "move_index": 23,
       "proven_by": "CI-CACHE"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=PARALLEL-CHECK",
+      "command_sha256": "74c9f8fdbf82919285bbbb48de735c7afd68febc2ee7ed614874dac9d888ab24",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": false,
+      "commit": "00b22b61526d3ab98bc37ee4cc46ba85587c4762",
+      "dirty": true,
+      "duration_s": 0.996,
+      "started_at": "2026-12-25T11:21:30Z",
+      "output_tail": "python3 scripts/test_spec.py \"PARALLEL-CHECK\"\nOK: 1 modules, 10 tests, 3 workers\n",
+      "move_index": 24,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=PARALLEL-CHECK",
+      "command_sha256": "74c9f8fdbf82919285bbbb48de735c7afd68febc2ee7ed614874dac9d888ab24",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "00b22b61526d3ab98bc37ee4cc46ba85587c4762",
+      "dirty": true,
+      "duration_s": 17.553,
+      "started_at": "2026-12-25T11:27:07Z",
+      "output_tail": "python3 scripts/test_spec.py \"PARALLEL-CHECK\"\n==== FAILED cli: tests.test_parallel_check (exit 1) ====\n.....F....\n======================================================================\nFAIL: test_PARALLEL_CHECK_AC01_folders_with_other_names_combine_their_data (tests.test_parallel_check.OwnFolderTest.test_PARALLEL_CHECK_AC01_folders_with_other_names_combine_their_data)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_parallel_check.py\", line 276, in test_PARALLEL_CHECK_AC01_folders_with_other_names_combine_their_data\n    self.assertEqual(code, 0, out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : OK: 2 modules, 2 tests, 3 workers\nNo data to combine\nmake: *** [coverage] Error 1\n\n\n----------------------------------------------------------------------\nRan 10 tests in 16.919s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 10 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 24,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=PARALLEL-CHECK",
+      "command_sha256": "74c9f8fdbf82919285bbbb48de735c7afd68febc2ee7ed614874dac9d888ab24",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7e650689bb66555c5c2e9dc6082691f35e4ba65e",
+      "dirty": false,
+      "duration_s": 18.358,
+      "started_at": "2026-12-25T11:30:02Z",
+      "output_tail": "python3 scripts/test_spec.py \"PARALLEL-CHECK\"\nOK: 1 modules, 10 tests, 3 workers\n",
+      "move_index": 24,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -598,6 +649,24 @@
       "rework": false,
       "forced": false,
       "amend_source": "CHECK-SPEED-BACK"
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-25T11:18:29Z",
+      "by": "specone",
+      "note": "review fixes F3 F4",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T11:31:16Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
