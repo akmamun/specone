@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILLS-STALE",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -177,6 +177,23 @@
       "move_index": 9,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SKILLS-STALE",
+      "command_sha256": "df3ac960ee8145739d98d004eabeb21e96e16bb021979fa2dea67a2a45358ebc",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "44fedcb54a021ac5cded2ff57da9f72c096762df",
+      "dirty": false,
+      "duration_s": 2.718,
+      "started_at": "2026-12-25T18:33:25Z",
+      "output_tail": "python3 scripts/test_spec.py \"SKILLS-STALE\"\nOK: 1 modules, 17 tests, 3 workers\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -279,10 +296,29 @@
       "note": "fix: skills line says right above Next: (AC01 directly before)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T18:33:28Z",
+      "by": "specone",
+      "note": "skill wording fix, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T18:34:37Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
-    "at": "2026-12-25T11:31:09Z"
+    "commit": "44fedcb54a021ac5cded2ff57da9f72c096762df",
+    "at": "2026-12-25T18:33:45Z"
   }
 }

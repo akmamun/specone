@@ -26,7 +26,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/drift-update-notice-ac03",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "UPDATE-NOTICE-AC03 says the update text is directly above the next step and directly before Next:; when skills_outdated is set, its line now sits between them."
           },
@@ -57,11 +58,16 @@
             "fix": null,
             "drift_ac": "UPDATE-NOTICE-AC03",
             "drift_ac_sha256": "e992624eade72c0b95eec6b1ddff9fefa659604665620be89c8423fc018860ce",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T11:31:10Z",
             "seen_commit": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T18:33:45Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "44fedcb54a021ac5cded2ff57da9f72c096762df",
+              "at": "2026-12-25T18:33:45Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "7d4c694e80b851f43e973eca20a317a751c608f916212b12c6508105fb8c55ac"
@@ -70,7 +76,8 @@
         },
         {
           "ruleId": "spec-compliance/ac02-no-copies-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "No test covers a recorded tool whose skills folder holds no specone copies (AC02 'no skill copies')."
           },
@@ -99,11 +106,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T11:31:10Z",
             "seen_commit": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T18:33:45Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "44fedcb54a021ac5cded2ff57da9f72c096762df",
+              "at": "2026-12-25T18:33:45Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "347d7e7ab54fda38ed4202c693c8226faaf63a6feb7bebdec32623379ae883ca"
@@ -112,7 +124,8 @@
         },
         {
           "ruleId": "spec-compliance/folders-shared-real-folder-first-only",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "When two recorded tool folders resolve to one real folder, folders names only the first tool's folder; the test checks only count."
           },
@@ -141,11 +154,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T11:31:10Z",
             "seen_commit": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T18:33:45Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "44fedcb54a021ac5cded2ff57da9f72c096762df",
+              "at": "2026-12-25T18:33:45Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "25b6e86b199569a4eca53b6129395b0f13520e0817f418e3efeae6be9da624ab"
@@ -154,7 +172,8 @@
         },
         {
           "ruleId": "spec-compliance/skill-line-placement-wording",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The skill lines place skills_outdated.text relative to the update line and do not say it goes directly before Next: when update is null."
           },
@@ -183,11 +202,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T11:31:10Z",
             "seen_commit": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T18:33:45Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "44fedcb54a021ac5cded2ff57da9f72c096762df",
+              "at": "2026-12-25T18:33:45Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b15e7cf23ca1645339ae00eb8e1a22a12ec3bd5c4e366fc5f0f453622d641246"
@@ -198,15 +222,15 @@
       "properties": {
         "spec_id": "SKILLS-STALE",
         "last_review": {
-          "commit": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
+          "commit": "44fedcb54a021ac5cded2ff57da9f72c096762df",
           "spec_sha256": "7d2925c8e86706dc43348abc81d5aea927d23c19690c1d7caa74465760fc37e1",
           "ac_sha256": "16654aa4fe7bb560b31c0dcbcceed2e9b5f8fac501542beb6c2c796ff9a54fd0",
-          "at": "2026-12-25T11:31:09Z",
+          "at": "2026-12-25T18:33:45Z",
           "lenses": {
-            "security": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
-            "spec-compliance": "9499adcdd82bb46af98e3b1c7b78645750837ea3"
+            "security": "44fedcb54a021ac5cded2ff57da9f72c096762df",
+            "spec-compliance": "44fedcb54a021ac5cded2ff57da9f72c096762df"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }
