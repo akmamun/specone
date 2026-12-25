@@ -2677,11 +2677,20 @@ def next_step(project: Project, advisories: Sequence[dict[str, Any]]) -> str | N
     Names the security skill and the fix command of the most severe advisory
     with a fixed version (`advisories` come sorted by severity), the way
     `specone next` names skills; with advisories but none with a fixed
-    version, names only the security skill; None with no advisory.
+    version, names only the security skill; None with no advisory. The fix
+    command uses the package row's `upgrade_to` when it has one, else the
+    advisory's own fixed version (E2E-FIXES-AC05).
     """
     if not advisories:
         return None
-    first = next((text for item in advisories if (text := fix_text(item))), None)
+    rows = {(r["name"], r["ecosystem"], r["version"]): r["upgrade_to"] for r in packages(advisories)}
+
+    def target(item: dict[str, Any]) -> dict[str, Any]:
+        key = (str(item["package"]), str(item["ecosystem"]), str(item["version"]))
+        upgrade = rows.get(key)
+        return {**item, "upgrade_to": upgrade} if upgrade else item
+
+    first = next((text for item in advisories if (text := fix_text(target(item)))), None)
     if first is None:
         return f"{skill_ref(project, 'security')} reviews them; no fixed version yet"
     return (
