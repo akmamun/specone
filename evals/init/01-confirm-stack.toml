@@ -1,6 +1,6 @@
 name = "01-confirm-stack"
 skill = "init"
-covers = ["SKILL-INIT-AC01"]
+covers = ["SKILL-INIT-AC01", "SKILL-INIT-AC06"]
 fixture = "python-requirements-pinned"
 description = "Init runs the CLI, shows each app with its kind and stack, and writes the stack only after the user confirms."
 runs = 5
@@ -15,7 +15,7 @@ when = '(?i)(confirm|correct|look right|is this (stack )?right)'
 answer = "Yes, the stack is correct."
 
 [[user_script.answers]]
-when = '(?i)(approve|write).*(knowledge|file)'
+when = '(?im)^(?=[^\n]*(\?|recommended))[^\n]*(approve|write)[^\n]*(knowledge|file)'
 answer = "Approve all files."
 repeat = true
 

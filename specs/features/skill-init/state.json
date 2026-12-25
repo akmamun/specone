@@ -96,6 +96,23 @@
       "dirty": false,
       "move_index": 6,
       "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SKILL-INIT",
+      "command_sha256": "147837f6ca5453eab8856919bff3fc302e2cef0875e4c41e8147141a1486d872",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "cb51fe6bc2e2df7180c55550143db766c3f87f56",
+      "dirty": false,
+      "duration_s": 9.084,
+      "started_at": "2026-12-25T11:26:03Z",
+      "output_tail": "REPLY, texts)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'Nothing left to do.' != 'Wrote the 4 approved knowledge files.\\n\\n[50 chars]pec`'\n- Nothing left to do.\n+ Wrote the 4 approved knowledge files.\n+ \n+ To commit: `git add .specone`\n+ \n+ Next: `/specone:spec`\n : ['Knowledge mode: common.\\n\\napp: kind service, Python 3.12, Flask\\n\\nDoes this stack look right for `app`? Replies: yes, no. Recommended: yes', 'Drafts are ready: `architecture.md`, `domain.md`, `integrations.md`, `product.md`.\\n\\nApprove, edit or reject each knowledge file? Recommended: approve all', 'Wrote the 4 approved knowledge files.\\n\\nTo commit: `git add .specone`\\n\\nNext: `/specone:spec`', 'Nothing left to do.']\n\n======================================================================\nFAIL: test_SKILL_INIT_AC06_final_status_not_answered (tests.test_skill_init.EvalAnswersAC06Test.test_SKILL_INIT_AC06_final_status_not_answered) (scenario='10-test-command-not-found')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_init.py\", line 642, in test_SKILL_INIT_AC06_final_status_not_answered\n    self.assertEqual(texts[-1], FINISH_REPLY, texts)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'Nothing left to do.' != 'Wrote the 4 approved knowledge files.\\n\\n[50 chars]pec`'\n- Nothing left to do.\n+ Wrote the 4 approved knowledge files.\n+ \n+ To commit: `git add .specone`\n+ \n+ Next: `/specone:spec`\n : ['Knowledge mode: common.\\n\\napp: kind service, Python 3.12, Flask\\n\\nDoes this stack look right for `app`? Replies: yes, no. Recommended: yes', 'Drafts are ready: `architecture.md`, `domain.md`, `integrations.md`, `product.md`.\\n\\nApprove, edit or reject each knowledge file? Recommended: approve all', 'Wrote the 4 approved knowledge files.\\n\\nTo commit: `git add .specone`\\n\\nNext: `/specone:spec`', 'Nothing left to do.']\n\n======================================================================\nFAIL: test_SKILL_INIT_AC06_final_status_not_answered (tests.test_skill_init.EvalAnswersAC06Test.test_SKILL_INIT_AC06_final_status_not_answered) (scenario='11-no-apps-asks-app')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_init.py\", line 642, in test_SKILL_INIT_AC06_final_status_not_answered\n    self.assertEqual(texts[-1], FINISH_REPLY, texts)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'Nothing left to do.' != 'Wrote the 4 approved knowledge files.\\n\\n[50 chars]pec`'\n- Nothing left to do.\n+ Wrote the 4 approved knowledge files.\n+ \n+ To commit: `git add .specone`\n+ \n+ Next: `/specone:spec`\n : ['Knowledge mode: common.\\n\\napp: kind service, Python 3.12, Flask\\n\\nDoes this stack look right for `app`? Replies: yes, no. Recommended: yes', 'Drafts are ready: `architecture.md`, `domain.md`, `integrations.md`, `product.md`.\\n\\nApprove, edit or reject each knowledge file? Recommended: approve all', 'Wrote the 4 approved knowledge files.\\n\\nTo commit: `git add .specone`\\n\\nNext: `/specone:spec`', 'Nothing left to do.']\n\n======================================================================\nFAIL: test_SKILL_INIT_AC01_every_ac_has_a_scenario (tests.test_skill_init.EvalScenariosTest.test_SKILL_INIT_AC01_every_ac_has_a_scenario)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_init.py\", line 413, in test_SKILL_INIT_AC01_every_ac_has_a_scenario\n    self.assertEqual(covered, set(spec_ac_ids()))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the second set but not the first:\n'SKILL-INIT-AC06'\n\n----------------------------------------------------------------------\nRan 28 tests in 8.352s\n\nFAILED (failures=12)\nFAILED: 1 of 2 modules failed (2 modules, 50 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 12,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
