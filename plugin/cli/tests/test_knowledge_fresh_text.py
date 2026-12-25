@@ -173,7 +173,9 @@ class FileInsideFolderAC02Test(unittest.TestCase):
         for rel in SKILL_COPIES + AGENT_COPIES:
             with self.subTest(copy=rel):
                 text = flat(rel)
-                self.assertTrue(near(text, "`..`", "absolute"), "no limit on `..` or absolute paths")
+                self.assertTrue(
+                    near(text, "`..`", "absolute"), "no limit on `..` or absolute paths"
+                )
                 self.assertTrue(near(text, "`..`", "`.md`"), "no limit to `.md` files")
                 self.assertTrue(
                     near(text, "`..`", "knowledge folder"),

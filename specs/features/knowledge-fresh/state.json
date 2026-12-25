@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "KNOWLEDGE-FRESH",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -123,6 +123,23 @@
       "output_tail": "python3 scripts/test_spec.py \"KNOWLEDGE-FRESH\"\nOK: 5 modules, 44 tests, 3 workers\n",
       "move_index": 13,
       "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "07149a694a48fd583bb1b49ae70c587ea174f99d",
+      "dirty": false,
+      "duration_s": 661.188,
+      "started_at": "2026-12-25T13:49:53Z",
+      "output_tail": "requirement_form: requirement not in the standard form: - When a test run is recorded, its stored output shall not hold the project\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:45: warning requirement_form: requirement not in the standard form: - When the CI change check fails, the OS test steps shall still run.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:46: warning requirement_form: requirement not in the standard form: - When tests copy specone's files, a concurrent write shall not fail them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:47: warning requirement_form: requirement not in the standard form: - When a go.mod `go` line is not a version, it shall be dropped with a\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/docs-plain/spec.md:78: warning untested_ac: DOCS-PLAIN-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC01.\nspecs/features/docs-plain/spec.md:96: warning untested_ac: DOCS-PLAIN-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC02.\nspecs/features/docs-plain/spec.md:132: warning untested_ac: DOCS-PLAIN-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC03.\nspecs/features/docs-plain/spec.md:167: warning untested_ac: DOCS-PLAIN-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC04.\nspecs/features/docs-plain/spec.md:197: warning untested_ac: DOCS-PLAIN-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC05.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 18 warning(s) in 233 spec(s)\n== lint ==\n~/coding_agent/.venv/bin/ruff check plugin/cli review\nE501 Line too long (101 > 100)\n   --> plugin/cli/tests/test_knowledge_fresh_text.py:176:101\n    |\n174 |             with self.subTest(copy=rel):\n175 |                 text = flat(rel)\n176 |                 self.assertTrue(near(text, \"`..`\", \"absolute\"), \"no limit on `..` or absolute paths\")\n    |                                                                                                     ^\n177 |                 self.assertTrue(near(text, \"`..`\", \"`.md`\"), \"no limit to `.md` files\")\n178 |                 self.assertTrue(\n    |\n\nFound 1 error.\nmake[1]: *** [lint] Error 1\nFAILED: lint\nmake: *** [check] Error 1\n",
+      "move_index": 15,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -260,6 +277,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-25T14:01:17Z",
+      "by": "specone",
+      "note": "verify failed: check",
+      "rework": true,
       "forced": false
     }
   ],

@@ -380,7 +380,8 @@
         },
         {
           "ruleId": "spec-compliance/replace-drop-file-limit-not-in-spec",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The done skill now skips a `replace`/`drop` item whose `file` is absolute, contains `..` or is not a `.md` file, and the curator is told the same limit, but AC02 does not describe this skip rule; the `.md`-only limit in particular is behavior the spec does not have."
           },
@@ -409,14 +410,26 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T13:39:45Z",
             "seen_commit": "f6e3107d856bba8cf3e7a4f480eee3f0b1bdc6bb",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T13:49:37Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "50fdd5459b10dc5d4d36a61125163cc49d5644ad",
+              "at": "2026-12-25T13:49:37Z",
+              "claim": true
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4166f0c4e31ee46a6ee6a7b3a0e6afcc7b0cb9aa8d20b05eb613c87bb485ab23"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "50fdd5459b10dc5d4d36a61125163cc49d5644ad",
+              "evidence": "specs/features/knowledge-fresh/spec.md Constraints now has the line 'The done step skips a replace or drop item whose file is absolute, has .. or is not a .md file inside the app's knowledge folder ... AC02 stays as approved', matching plugin/skills/done/knowledge.md:22-24; the skip rule is now described in the spec.",
+              "at": "2026-12-25T13:49:37Z"
             }
           }
         }
@@ -424,13 +437,13 @@
       "properties": {
         "spec_id": "KNOWLEDGE-FRESH",
         "last_review": {
-          "commit": "f6e3107d856bba8cf3e7a4f480eee3f0b1bdc6bb",
+          "commit": "50fdd5459b10dc5d4d36a61125163cc49d5644ad",
           "spec_sha256": "18f9c4b2f4e5f92c4f366e2ca975106b70d1174f6dbe294ff177e6b3f22350ef",
           "ac_sha256": "81e9b017de6b56a5fef49e5273cb689bfb04218f8519164ae6ba46625ca72c23",
-          "at": "2026-12-25T13:39:45Z",
+          "at": "2026-12-25T13:49:37Z",
           "lenses": {
-            "spec-compliance": "f6e3107d856bba8cf3e7a4f480eee3f0b1bdc6bb",
-            "security": "f6e3107d856bba8cf3e7a4f480eee3f0b1bdc6bb"
+            "spec-compliance": "50fdd5459b10dc5d4d36a61125163cc49d5644ad",
+            "security": "50fdd5459b10dc5d4d36a61125163cc49d5644ad"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
