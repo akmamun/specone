@@ -62,6 +62,12 @@
       "value": "readability: launcher, host folder, adopted spec, prove, lane not in Glossary",
       "step": null,
       "at": "2026-12-24T19:08:10Z"
+    },
+    {
+      "kind": "question",
+      "value": "Task 1.2 hit the 3-fix-round limit with F4 (major) open: a heredoc written to a plain file, then run by `specone testrun` in the same call, is stripped as prose (the same holds for `git commit` running an overwritten scripts/hooks/pre-commit). Recommended: allow one more round with a coarser rule inside AC01 - when any piece writes a heredoc to a file (redirect or tee to a non-stdout target), every other piece must be cat/tee only (no git, gh or specone); keep bodies whole otherwise. Alternative: accept F4 as a known limit.",
+      "step": "implement",
+      "at": "2026-12-25T07:57:37Z"
     }
   ],
   "summary": null

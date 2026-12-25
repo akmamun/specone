@@ -15,6 +15,9 @@
               "id": "task/specone-basename-runs-written-file"
             },
             {
+              "id": "task/specone-testrun-runs-written-file"
+            },
+            {
               "id": "task/write-then-run-heredoc-bypass"
             }
           ]
@@ -72,7 +75,8 @@
         },
         {
           "ruleId": "task/write-then-run-heredoc-bypass",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The .git check matches only the literal text, so `tee -a .gi?/config`, `.g\"i\"t` or `.GIT` still write git config that a later `git commit` runs, with the body's words not counted."
           },
@@ -101,11 +105,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T06:48:51Z",
             "seen_commit": "35513b06d9e92965bd314e7b58656e263cd0885b",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T07:55:52Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.2",
+              "commit": "4a4fc8ec153fed1ab2282b6ca6d91c720a76067d",
+              "at": "2026-12-25T07:55:52Z"
+            },
             "waiver": null,
             "task": "1.2",
             "baseline": {
@@ -115,7 +124,8 @@
         },
         {
           "ruleId": "task/specone-basename-runs-written-file",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Any first word whose basename is specone counts as a text reader, so a heredoc can overwrite .specone/bin/specone and run it in the same call."
           },
@@ -144,15 +154,63 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T07:48:54Z",
             "seen_commit": "35513b06d9e92965bd314e7b58656e263cd0885b",
+            "fixed_at": "2026-12-25T07:55:52Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.2",
+              "commit": "4a4fc8ec153fed1ab2282b6ca6d91c720a76067d",
+              "at": "2026-12-25T07:55:52Z"
+            },
+            "waiver": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "fc4f81d399a22d6d877e0ef2ec1c56ca993ee0f137b87f98bdaac9db10f70af0"
+            }
+          }
+        },
+        {
+          "ruleId": "task/specone-testrun-runs-written-file",
+          "level": "error",
+          "message": {
+            "text": "Bare specone counts as a text reader in any piece, so a body written to a plain-named file the test command loads (conftest.py) and then run by `specone testrun` in the same call is stripped as prose."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 385
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "task",
+            "severity": "major",
+            "slug": "specone-testrun-runs-written-file",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 385,
+            "ac": "E2E-FIXES-AC01",
+            "summary": "Bare specone counts as a text reader in any piece, so a body written to a plain-named file the test command loads (conftest.py) and then run by `specone testrun` in the same call is stripped as prose.",
+            "evidence": "A heredoc writes conftest.py with os.system reading a secret file, then `specone testrun X --phase red` in the same call; workflow.py:2041-2043 runs the test command with shell=True.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T07:55:52Z",
+            "seen_commit": "4a4fc8ec153fed1ab2282b6ca6d91c720a76067d",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "task": "1.2",
             "baseline": {
-              "file_sha256": "fc4f81d399a22d6d877e0ef2ec1c56ca993ee0f137b87f98bdaac9db10f70af0"
+              "file_sha256": "b72448eb31fb0120df4b4aee1acf231a364d95c41e6682cd6675265e5d5319c3"
             }
           }
         }
@@ -161,7 +219,7 @@
         "spec_id": "E2E-FIXES",
         "last_review": {
           "task_reviews": {
-            "1.2": "35513b06d9e92965bd314e7b58656e263cd0885b",
+            "1.2": "4a4fc8ec153fed1ab2282b6ca6d91c720a76067d",
             "2.2": "eace5bd62648ab91345200c5af270872e1d7e8ef"
           },
           "task_rounds": {
@@ -177,6 +235,10 @@
               {
                 "commit": "35513b06d9e92965bd314e7b58656e263cd0885b",
                 "at": "2026-12-25T07:48:53Z"
+              },
+              {
+                "commit": "4a4fc8ec153fed1ab2282b6ca6d91c720a76067d",
+                "at": "2026-12-25T07:55:52Z"
               }
             ],
             "2.2": [
