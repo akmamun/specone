@@ -40,15 +40,6 @@ suite in parallel.
   any file fails the run with that file's output shown; lint and type checks
   run at the same time as the tests in `make check`
 
-### TEST-FAST-AC03: A test's child make never runs the spec's tests again
-
-- **Given** `make test-spec SPEC=<ID>` (or `make test`) runs
-  `plugin/cli/tests/test_test_fast.py`, so `MAKEFLAGS` holds `SPEC=<ID>`
-- **When** a test in that file starts a child `make`
-- **Then** the child's environment has no `MAKEFLAGS`, `MAKELEVEL` or
-  `MFLAGS`, so the child make gets no `SPEC=` from the parent and starts no
-  nested test run; `make -s test-spec` with no `SPEC` still exits 2
-
 ## Constraints and non-goals
 
 - CI keeps running the full `make check`; per-spec runs are for local building.
@@ -59,4 +50,3 @@ suite in parallel.
 
 - 2026-12-11: Created from the v0.19.0 pilot tests and optimization audits (owner: "go").
 - 2026-12-11: Done (quick lane); change note changes/2026-12-11-test-fast.md.
-- 2026-12-25: TEST-FAST-AC03 amended: fix: test_test_fast.py's child make inherits MAKEFLAGS (SPEC=) from make test-spec and re-runs the test set nested
