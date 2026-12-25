@@ -116,8 +116,8 @@ None.
 - [x] 3.1 Write failing text tests for AC02 on the agent, the done knowledge.md and every portable copy (covers: KNOWLEDGE-FRESH-AC02; reuse: the every-skill-copy text test (plugin/cli/tests/test_finding_same_as.py, the FINDING-SAME-AS pattern))
 - [x] 3.2 Edit the curator and done text, run `make skills`, change the PATTERNS-PER-SPEC test phrase, add the Amended by and History lines in SKILL-DONE, PATTERNS-PER-SPEC and CLI-KNOWLEDGE (covers: KNOWLEDGE-FRESH-AC02; new pattern: skill and agent text only, no code)
 - [x] 4.1 Write a failing repo test for AC03: no `.specone/knowledge/apps/*/patterns/*.md`; each app's `patterns.md` starts `# Patterns (<app>)`; `specone validate --json` on this repo lists no `patterns_over_budget` or `pattern_heading_bad` (covers: KNOWLEDGE-FRESH-AC03)
-- [ ] 4.2 Do the one-off merge by the procedure below, after every other v0.33 spec is merged into v033 (covers: KNOWLEDGE-FRESH-AC03; new pattern: a one-off data merge by hand, no code)
-- [ ] 4.3 Re-cite or drop every `knowledge_source_moved` in every app, until `validate --json` lists none (covers: KNOWLEDGE-FRESH-AC01 outcome; new pattern: data fix by hand, no code)
+- [x] 4.2 Do the one-off merge by the procedure below, after every other v0.33 spec is merged into v033 (covers: KNOWLEDGE-FRESH-AC03; new pattern: a one-off data merge by hand, no code)
+- [x] 4.3 Re-cite or drop every `knowledge_source_moved` in every app, until `validate --json` lists none (covers: KNOWLEDGE-FRESH-AC01 outcome; new pattern: data fix by hand, no code)
 
 ## Merge procedure (AC03, repeatable)
 
