@@ -141,6 +141,22 @@
       "output_tail": "python3 scripts/test_spec.py \"SECURITY-CHECKS\"\n==== FAILED cli: tests.test_security_checks (exit 1) ====\n.........................F....\n======================================================================\nFAIL: test_SECURITY_CHECKS_AC03_message_names_plain_field_parts_only (tests.test_security_checks.WorkflowRulesAC03.test_SECURITY_CHECKS_AC03_message_names_plain_field_parts_only)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_checks.py\", line 416, in test_SECURITY_CHECKS_AC03_message_names_plain_field_parts_only\n    self.assertNotIn(\"odd text\", items[0][\"message\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'odd text' unexpectedly found in 'github.event.odd text.title goes into a run: script; pass it through env: instead'\n\n----------------------------------------------------------------------\nRan 30 tests in 12.476s\n\nFAILED (failures=1)\nFAILED: 1 of 4 modules failed (4 modules, 206 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
       "move_index": 11,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-CHECKS",
+      "command_sha256": "1b8a38b1376cc931adbb90d1de9b2a835147c3d0467bf136728c1c9a1e54826e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8d2502fbbd6e612fbea07888fed8bfb52979bc6b",
+      "dirty": false,
+      "duration_s": 27.234,
+      "started_at": "2026-12-25T17:17:56Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-CHECKS\"\nOK: 4 modules, 206 tests, 3 workers\n",
+      "move_index": 11,
+      "collection_error": false
     }
   ],
   "history": [
