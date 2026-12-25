@@ -32,7 +32,7 @@ last_reviewed: 2026-12-24
 ### MAP-FILL-BRANCH-AC01: An old branch adds nothing
 
 - **Given** a git repository with `main`, and a branch `feat/<id>` made from an older `main` commit, so neither the local `main` tip nor the `origin/main` tip is in `feat/<id>`
-- **When** `specone map --fill <ID> --json` runs from `main`, from another branch, with `feat/<id>` checked out, or with a detached HEAD
+- **When** `specone map --fill <ID> --json` runs from `main`, from another branch that has no commit for the spec (CLI-MAP-AC07), with `feat/<id>` checked out, or with a detached HEAD
 - **Then** it exits 1 with a `specone.error/1` payload whose message names `feat/<id>`, the base it was checked against (for example `main`) and the reason
 - **And** the message ends with the fix: `git rebase <base>` then `specone map --fill <ID>`, or delete the branch
 - **And** `spec.md` and every other file are unchanged (same bytes), except
@@ -53,16 +53,16 @@ last_reviewed: 2026-12-24
 
 - **Given** a spec branch (`feat/`, `fix/` or `specone/<id>`) that contains the base tip: made from it, rebased on it, with the base merged into it, equal to it (no commits yet), built on a branch that contains it (a batch branch), or made from a local `main` that is behind `origin/main`
 - **When** `specone map --fill <ID> --json` runs, with the branch checked out (working-tree changes count), not checked out, or with a detached HEAD
-- **Then** the result is exactly what CLI-MAP-AC05 gives today: same `added`, `code`, `tests` and `tests_left_out`
+- **Then** the result is exactly what CLI-MAP-AC05 and CLI-MAP-AC06 give: same `added`, `code`, `tests` and `tests_left_out`
 - **And** a branch equal to the base adds nothing and exits 0
 
 ### MAP-FILL-BRANCH-AC04: The first usable branch is taken
 
 - **Given** two of `feat/<id>`, `fix/<id>` and `specone/<id>` exist
 - **When** `--fill` runs
-- **Then** it uses the first one, in `spec_branches` order, that contains the base tip, and reports it in `fill.branch`
+- **Then** it uses the first one, in `spec_branches` order, that contains the base tip, and reports it in `fill.branch`, unless CLI-MAP-AC07 picks the checked-out branch first
 - **And** when none does, the exit 1 message names every branch found, in `spec_branches` order, each with one reason: "is not based on the current <base>" or "has no merge base with <base>", where `<base>` is `main` or `master`
-- **And** when none exists, it exits 1 with today's "no branch feat/<id>" message
+- **And** when none exists, it fills from the checked-out branch (CLI-MAP-AC07); on `main`, `master` or a detached HEAD it exits 1 with today's "no branch feat/<id>" message
 
 ## Constraints and non-goals
 
@@ -101,3 +101,4 @@ last_reviewed: 2026-12-24
 - 2026-12-23: MAP-FILL-BRANCH-AC01 amended: METRICS-SINCE: AC01 lets the spec's metrics.json gain one fill_refused entry on an old-branch refusal
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-map-fill-branch.md.
 - 2026-12-25: CLI-MAP (fix, CLI-MAP-AC06, AC07) changes which branch and files `--fill` uses: a checked-out build branch with a commit for the spec is used first, and with no spec branch the checked-out branch is used; AC01, AC03 and AC04 change only through `specone amend --source CLI-MAP` after CLI-MAP is built.
+- 2026-12-25: Amended by CLI-MAP: MAP-FILL-BRANCH-AC01, MAP-FILL-BRANCH-AC03, MAP-FILL-BRANCH-AC04 amended: CLI-MAP (CLI-MAP-AC06, AC07): --fill uses the checked-out build branch first when it has a commit for the spec or no spec branch exists, and adds only the spec's own changes; AC01, AC03 and AC04 updated to match
