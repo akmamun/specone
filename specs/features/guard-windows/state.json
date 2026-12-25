@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-WINDOWS",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -470,6 +470,22 @@
       "move_index": 34,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-WINDOWS",
+      "command_sha256": "b58f00a9cd9c912859a3f27894b3b2c37f8d4974b9391a3d47a9d1d81ce1f691",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "00b22b61526d3ab98bc37ee4cc46ba85587c4762",
+      "dirty": true,
+      "duration_s": 1.993,
+      "started_at": "2026-12-25T11:21:21Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-WINDOWS\"\n==== FAILED cli: tests.test_guard_windows (exit 1) ====\n...FFFF...........s.\n======================================================================\nFAIL: test_GUARD_WINDOWS_AC01_powershell_backtick_escape_is_read_as_powershell_does (tests.test_guard_windows.DrivePathTest.test_GUARD_WINDOWS_AC01_powershell_backtick_escape_is_read_as_powershell_does) (command='Get-Content C:\\\\proj\\\\`.env')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_windows.py\", line 94, in test_GUARD_WINDOWS_AC01_powershell_backtick_escape_is_read_as_powershell_does\n    self.assertIsNotNone(found)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^\nAssertionError: unexpectedly None\n\n======================================================================\nFAIL: test_GUARD_WINDOWS_AC01_powershell_backtick_escape_is_read_as_powershell_does (tests.test_guard_windows.DrivePathTest.test_GUARD_WINDOWS_AC01_powershell_backtick_escape_is_read_as_powershell_does) (command='Get-Content .`env')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_windows.py\", line 94, in test_GUARD_WINDOWS_AC01_powershell_backtick_escape_is_read_as_powershell_does\n    self.assertIsNotNone(found)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^\nAssertionError: unexpectedly None\n\n======================================================================\nFAIL: test_GUARD_WINDOWS_AC01_powershell_backtick_escape_is_read_as_powershell_does (tests.test_guard_windows.DrivePathTest.test_GUARD_WINDOWS_AC01_powershell_backtick_escape_is_read_as_powershell_does) (command='Get-Content \"C:/proj/id_`rsa\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_windows.py\", line 94, in test_GUARD_WINDOWS_AC01_powershell_backtick_escape_is_read_as_powershell_does\n    self.assertIsNotNone(found)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^\nAssertionError: unexpectedly None\n\n======================================================================\nFAIL: test_GUARD_WINDOWS_AC01_powershell_backtick_escape_is_read_as_powershell_does (tests.test_guard_windows.DrivePathTest.test_GUARD_WINDOWS_AC01_powershell_backtick_escape_is_read_as_powershell_does)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_windows.py\", line 100, in test_GUARD_WINDOWS_AC01_powershell_backtick_escape_is_read_as_powershell_does\n    self.assertIsNotNone(guard.proof_file_write(\"PowerShell\", write, ROOT))\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: unexpectedly None\n\n----------------------------------------------------------------------\nRan 17 tests in 0.243s\n\nFAILED (failures=4, skipped=1)\nFAILED: 1 of 5 modules failed (5 modules, 61 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 35,
+      "collection_error": false
     }
   ],
   "history": [
@@ -782,6 +798,15 @@
       "rework": false,
       "forced": false,
       "amend_source": "CI-WINDOWS-PR"
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-25T11:18:27Z",
+      "by": "specone",
+      "note": "review fixes F6 F7 F8",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {

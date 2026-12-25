@@ -76,6 +76,30 @@ class DrivePathTest(unittest.TestCase):
         load.assert_called_once_with("D:/other")
         self.assertIsNone(found)
 
+    def test_GUARD_WINDOWS_AC01_powershell_backtick_escape_is_read_as_powershell_does(
+        self,
+    ) -> None:
+        # GUARD-WINDOWS-AC01 (review F8): PowerShell drops the backtick before
+        # an ordinary character, so `` `.env `` in a drive path names `.env`,
+        # as the same path in POSIX form does; `` `n `` is a newline, and a
+        # backtick inside single quotes stays literal.
+        for command in (
+            "Get-Content C:\\proj\\`.env",
+            "Get-Content `.env",
+            'Get-Content "C:/proj/id`_rsa"',
+            "Get-Content `\r\n  .env",
+        ):
+            with self.subTest(command=command):
+                found = guard.named_secret("PowerShell", {"command": command}, ROOT, rules())
+                self.assertIsNotNone(found)
+        for command in ('Get-Content ".e`nv"', "Get-Content 'x`.env'", 'Get-Content "it\'s`.txt"'):
+            with self.subTest(command=command):
+                found = guard.named_secret("PowerShell", {"command": command}, ROOT, rules())
+                self.assertIsNone(found)
+        write = {"command": "Set-Content C:\\proj\\specs\\features\\a\\state`.json x"}
+        self.assertIsNotNone(guard.proof_file_write("PowerShell", write, ROOT))
+        self.assertIsNotNone(guard.human_only(guard.powershell_command("specone ap`prove A")))
+
 
 class SlashFormTest(unittest.TestCase):
     """GUARD-WINDOWS-AC02: backslash and slash paths match."""
@@ -236,13 +260,31 @@ class ManualRunTest(unittest.TestCase):
             got = render(field(os_block, "runs-on"), context("workflow_dispatch", entry))
             self.assertEqual(got, entry["os"])
         for job in ("check", "os-tests", "mass"):
+            # Each os-tests step is evaluated once per matrix entry (review F6),
+            # so the macOS entry's steps are proved to run on a manual run.
+            entries: list[dict[str, str] | None] = [*OS_ENTRIES] if job == "os-tests" else [None]
             for step in steps(job_block(self.text, job)):
-                with self.subTest(job=job, step=step[0]):
-                    cond = step_if(step) or ""
-                    if job == "check":  # its steps read only the Python version
-                        self.assertNotIn("github.event_name", cond)
-                    else:
-                        self.assertTrue(not cond or evaluate(cond, context("workflow_dispatch")))
+                for item in entries:
+                    with self.subTest(job=job, step=step[0], entry=item):
+                        cond = step_if(step) or ""
+                        if job == "check":  # its steps read only the Python version
+                            self.assertNotIn("github.event_name", cond)
+                        else:
+                            ctx = context("workflow_dispatch", item)
+                            self.assertTrue(not cond or evaluate(cond, ctx))
+
+    def test_GUARD_WINDOWS_AC03_pull_request_skips_macos_and_mass_runs_windows(self) -> None:
+        # GUARD-WINDOWS-AC03 (review F7): a pull request still skips the macOS
+        # and mass steps (CI-SPEED-AC01) and runs the Windows tests (CI-WINDOWS-PR).
+        for step in steps(job_block(self.text, "os-tests"))[1:]:
+            cond = step_if(step) or ""
+            for entry in OS_ENTRIES:
+                with self.subTest(step=step[0], entry=entry):
+                    runs = bool(evaluate(cond, context("pull_request", entry)))
+                    self.assertEqual(runs, entry["os"] == "windows-latest")
+        for step in steps(job_block(self.text, "mass"))[1:]:
+            with self.subTest(job="mass", step=step[0]):
+                self.assertFalse(evaluate(step_if(step) or "", context("pull_request")))
 
     def test_GUARD_WINDOWS_AC03_review_smoke_unchanged_and_batch_note(self) -> None:
         # GUARD-WINDOWS-AC03: review-smoke keeps its condition; CONTRIBUTING says to run it.
