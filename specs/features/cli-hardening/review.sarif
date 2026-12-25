@@ -104,7 +104,7 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T09:12:36Z",
-            "seen_commit": "19b60deb97ab6a579565b8526596405c6f295095",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -146,7 +146,7 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T09:12:36Z",
-            "seen_commit": "19b60deb97ab6a579565b8526596405c6f295095",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -188,7 +188,7 @@
             "fix": "Read AGENTS.md with secrets.read_bounded in both functions; at write time check is_symlink() again or open with O_APPEND|O_NOFOLLOW.",
             "status": "open",
             "first_seen": "2026-12-25T09:12:37Z",
-            "seen_commit": "19b60deb97ab6a579565b8526596405c6f295095",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -201,13 +201,13 @@
       "properties": {
         "spec_id": "CLI-HARDENING",
         "last_review": {
-          "commit": "19b60deb97ab6a579565b8526596405c6f295095",
-          "spec_sha256": "bda6bed5fc83b9e9278d0902016b6740a9381ae336a8027067dab5e3350282fe",
+          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+          "spec_sha256": "6440689046aa66bf6a76f6fb01a1ed5a3f4cd5eb3d3c6d902ac2ce3c95ff637c",
           "ac_sha256": "faa90a1b842f9c52f4744249494ab02fb0b674c3109ef90593ac89b83dca04e1",
-          "at": "2026-12-25T09:12:37Z",
+          "at": "2026-12-25T10:45:45Z",
           "lenses": {
-            "spec-compliance": "19b60deb97ab6a579565b8526596405c6f295095",
-            "security": "19b60deb97ab6a579565b8526596405c6f295095"
+            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "security": "0795e5607d8d126212b9648a766427dd549dbed9"
           },
           "base_from": "last_review",
           "dirty_lenses": [

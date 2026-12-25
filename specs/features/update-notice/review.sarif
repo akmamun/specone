@@ -51,7 +51,7 @@
             "fix": "Read in chunks and stop once time.monotonic() is more than TIMEOUT_S past the start, or run the fetch in a daemon thread joined with TIMEOUT_S.",
             "status": "open",
             "first_seen": "2026-12-25T09:10:49Z",
-            "seen_commit": "19b60deb97ab6a579565b8526596405c6f295095",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -93,7 +93,7 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T09:11:43Z",
-            "seen_commit": "19b60deb97ab6a579565b8526596405c6f295095",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -106,13 +106,13 @@
       "properties": {
         "spec_id": "UPDATE-NOTICE",
         "last_review": {
-          "commit": "19b60deb97ab6a579565b8526596405c6f295095",
-          "spec_sha256": "9757f122f0c4125cacb8aa094b59d8df52570c520681f61af6aa4bb7ab469355",
+          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+          "spec_sha256": "e240c2434e4a16589f8f834300c16a2e5169636496e7c958c03864f374eee169",
           "ac_sha256": "f2b086ab0139db2feb0a518d5436a48b7e8d695f20676b2a4a3a5a9074da869c",
-          "at": "2026-12-25T09:11:42Z",
+          "at": "2026-12-25T10:45:52Z",
           "lenses": {
-            "spec-compliance": "19b60deb97ab6a579565b8526596405c6f295095",
-            "security": "19b60deb97ab6a579565b8526596405c6f295095"
+            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "security": "0795e5607d8d126212b9648a766427dd549dbed9"
           },
           "base_from": "last_review",
           "dirty_lenses": [

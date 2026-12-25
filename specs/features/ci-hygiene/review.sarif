@@ -99,7 +99,7 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T09:11:45Z",
-            "seen_commit": "19b60deb97ab6a579565b8526596405c6f295095",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -112,13 +112,13 @@
       "properties": {
         "spec_id": "CI-HYGIENE",
         "last_review": {
-          "commit": "19b60deb97ab6a579565b8526596405c6f295095",
-          "spec_sha256": "8512a8c690c92a17026cf30e2d5f5432a0809f028fc5524b035afb8dae318ac3",
+          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+          "spec_sha256": "4c05eedfd723d793afd95dac717a0773981126ae4e0dc4eb0297c377bef4accb",
           "ac_sha256": "11b67457d9fe6bc20c2e80cef5ed2ced42cdb9cd7cdb98736d1c9e6a9184267c",
-          "at": "2026-12-25T09:12:30Z",
+          "at": "2026-12-25T10:45:42Z",
           "lenses": {
-            "spec-compliance": "19b60deb97ab6a579565b8526596405c6f295095",
-            "security": "19b60deb97ab6a579565b8526596405c6f295095"
+            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "security": "0795e5607d8d126212b9648a766427dd549dbed9"
           },
           "base_from": "last_review",
           "dirty_lenses": [

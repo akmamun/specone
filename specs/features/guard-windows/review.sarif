@@ -313,7 +313,7 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T09:12:39Z",
-            "seen_commit": "19b60deb97ab6a579565b8526596405c6f295095",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -355,7 +355,7 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T09:12:39Z",
-            "seen_commit": "19b60deb97ab6a579565b8526596405c6f295095",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -397,7 +397,7 @@
             "fix": "For PowerShell, also check a copy of each word with every backtick removed, in named_secret and powershell_command, and add a SECURITY-HARDEN test.",
             "status": "open",
             "first_seen": "2026-12-25T09:12:41Z",
-            "seen_commit": "19b60deb97ab6a579565b8526596405c6f295095",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -410,13 +410,13 @@
       "properties": {
         "spec_id": "GUARD-WINDOWS",
         "last_review": {
-          "commit": "19b60deb97ab6a579565b8526596405c6f295095",
-          "spec_sha256": "3062caad1946f501a416370901c68842a7e35824cef3fba74b639f7b1b2e46c8",
+          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+          "spec_sha256": "d21e9914c9aad7c021ef679cc8ecdaacebc8df294b02237bc9b53b71acb4550c",
           "ac_sha256": "540cd12de31d44328966b9c509c36ed745503f6c353e3e9dc58f5f56368f930f",
-          "at": "2026-12-25T09:12:40Z",
+          "at": "2026-12-25T10:45:48Z",
           "lenses": {
-            "spec-compliance": "19b60deb97ab6a579565b8526596405c6f295095",
-            "security": "19b60deb97ab6a579565b8526596405c6f295095"
+            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "security": "0795e5607d8d126212b9648a766427dd549dbed9"
           },
           "base_from": "last_review",
           "dirty_lenses": [
