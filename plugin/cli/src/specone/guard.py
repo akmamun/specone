@@ -397,24 +397,47 @@ def _text_reader(piece: str) -> bool:
     return False
 
 
+def _writes_file(piece: str) -> bool:
+    """Whether a simple command writes to a file: not stdout, `/dev/null` or `&N`."""
+    targets = REDIRECT.findall(piece)
+    words = REDIRECT.sub(" ", piece).split()
+    if words[:1] == ["tee"]:
+        targets += [word for word in words[1:] if not word.startswith(("-", "<"))]
+    return any(
+        not (target in ("-", "/dev/null") or FD_TARGET.fullmatch(target)) for target in targets
+    )
+
+
 def _text_heredocs(command: str) -> tuple[str, list[str]]:
-    """The command without its prose heredoc bodies, and the paths those bodies name.
+    """The command without its prose heredoc bodies, and the extra words to check.
+
+    The extra words are the paths a prose body names, or, for a checked body,
+    its words split on white space and quotes.
 
     E2E-FIXES-AC01: a body read as text by `cat`, `tee`, `git`, `gh` or the
     CLI is prose: a secret name in it counts only when written as a path. It
     counts as prose only when every simple command in the call is such a
     reader and every write target is a plain relative name; otherwise a body
-    written to a file could run later in the same call (task review F2). Any other body,
-    and the command line, stay whole.
+    written to a file could run later in the same call (task review F2). When
+    any piece writes a file, every piece must be `cat` or `tee`: `git`, `gh` or
+    the CLI could run that file (task review F4). Any other body, and the
+    command line, stay whole.
     """
     if "<<" not in command or len(command) > MAX_COMMAND:
         return command, []
     text, _, docs = _heredoc_scan(command)
+    # Bash reads no quotes in a body: a checked body is also split on quotes
+    # (`os.system('cat <name>')`, task review F4).
+    checked = [w for _, _, a, b in docs for w in re.split(r"[\s'\"]+", command[a:b]) if w]
     if NOT_PLAIN.search(text):
-        return command, []
+        return command, checked
     pieces = [piece for piece in PIPE_PIECES.split(text.replace("\\\n", " ")) if piece.strip()]
     if not all(_text_reader(piece) for piece in pieces):
-        return command, []
+        return command, checked
+    if any(_writes_file(piece) for piece in pieces) and not all(
+        piece.split()[0] in ("cat", "tee") for piece in pieces
+    ):  # `git commit` or `specone testrun` could run the written file (task review F4)
+        return command, checked
     kept: list[str] = []
     named: list[str] = []
     copied = 0
