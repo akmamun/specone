@@ -72,6 +72,39 @@
       "output_tail": "python3 scripts/test_spec.py \"SUBMODULE-SLIM\"\nOK: 1 modules, 6 tests, 4 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": -15,
+      "timed_out": false,
+      "matched": false,
+      "commit": "9fe16d562ff3b5e57305c43dad6b63a1d43a1b0b",
+      "dirty": false,
+      "duration_s": 439.227,
+      "started_at": "2026-12-25T09:14:59Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nmake: *** [test] Terminated: 15\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SUBMODULE-SLIM",
+      "command_sha256": "acc50d3abefe13a976432d1febb8b065d106179a4c9bb300138601332db0f7e0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9fe16d562ff3b5e57305c43dad6b63a1d43a1b0b",
+      "dirty": false,
+      "duration_s": 2.795,
+      "started_at": "2026-12-25T09:56:20Z",
+      "output_tail": "python3 scripts/test_spec.py \"SUBMODULE-SLIM\"\nOK: 1 modules, 6 tests, 3 workers\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
