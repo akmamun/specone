@@ -140,7 +140,7 @@
 
 ## How the guard finds human-only commands
 
-- Use: `plugin/cli/src/specone/guard.py:696` (`HUMAN_ONLY`; a new human-only command needs an entry)
+- Use: `plugin/cli/src/specone/guard.py:724` (`HUMAN_ONLY`; a new human-only command needs an entry)
 - Helper: `_raw_human_only` (`RAW_KEYWORD`) and `_gh_review_approves` (skips `GH_VALUE_FLAGS` values) stay linear (CWE-407), with a timing test; `_command_names` reads command names without imports; the CLI sets `allow_abbrev` off
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/cli.py`
 
