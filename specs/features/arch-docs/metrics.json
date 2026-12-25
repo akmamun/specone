@@ -56,6 +56,30 @@
       "value": "scope: open question option (c) did not say what happens to AC07 and AC06",
       "step": null,
       "at": "2026-12-24T19:06:01Z"
+    },
+    {
+      "kind": "question",
+      "value": "Spec sync: docs/cli-json.md adds 7 APPROVE-PR refusal codes that AC03's 'every code' rule requires, while AC03's 'today' note and Expected outcome say 2. Change the code or the spec? Recommended: keep the code, no spec change.",
+      "step": "verify",
+      "at": "2026-12-25T08:03:07Z"
+    },
+    {
+      "kind": "question",
+      "value": "Spec sync: the state diagram has two notes saying 'from any active state' (blocked and cancelled); AC05 says one note. Change the code or the spec? Recommended: change the code (one note).",
+      "step": "verify",
+      "at": "2026-12-25T08:03:08Z"
+    },
+    {
+      "kind": "question",
+      "value": "Spec sync: the adopt.py row now names its imports and importers (review fix F3), a fact no AC names. Change the code or the spec? Recommended: keep the code, no spec change.",
+      "step": "verify",
+      "at": "2026-12-25T08:03:08Z"
+    },
+    {
+      "kind": "question",
+      "value": "Spec sync: the hand-written review Action flowchart is in no AC, only in Constraints. Change the code or the spec? Recommended: keep the code, no spec change.",
+      "step": "verify",
+      "at": "2026-12-25T08:03:08Z"
     }
   ],
   "summary": null
