@@ -101,7 +101,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `git branch --show-current` again. Never `git push`, here or in any
      agent.
 3. **Enter the state.** When `app.test` is null and the spec's front
-   matter sets no `test` (check it only now, after the branch step), read **Test command** in [when-stuck.md](when-stuck.md) and follow it.
+   matter sets no `test` (check it only now, after the branch step), follow **Test command** in [when-stuck.md](when-stuck.md).
 
    If the spec is not yet `implementing`, run
    `specone state set <ID> implementing --by specone --note "start" --json`.
@@ -112,10 +112,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 4. **Route** by lane and host plan:
    - Full lane, no host plan (`design.md` Host plan is "None."): steps 5
      to 9, one fresh agent per task.
-   - Full lane with a host plan (Host plan names a path): read **Host plan** in
-     [full-lane.md](full-lane.md) and follow it.
+   - Full lane with a host plan (Host plan names a path): follow **Host plan** in
+     [full-lane.md](full-lane.md).
    - Quick lane: see **Quick lane**.
-5. **Tests** (full lane). Read **Tests** in [full-lane.md](full-lane.md) and follow it.
+5. **Tests** (full lane). Follow **Tests** in [full-lane.md](full-lane.md).
 6. **Red run.** Before the first code change, unless a valid red run is
    already recorded since the spec last entered `implementing` (see
    `specone state get <ID> --json`, `runs` and `history`), run
@@ -129,7 +129,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      [when-stuck.md](when-stuck.md).
    - After a valid red run, check off the test tasks (`- [ ]` to `- [x]`)
      in `design.md`.
-7. **Code** (full lane). Read **Code tasks** in [full-lane.md](full-lane.md) and follow it.
+7. **Code** (full lane). Follow **Code tasks** in [full-lane.md](full-lane.md).
    - `{"status": "blocked" ...}` or `handoff` from any agent (also in the quick lane):
      read **Agent results** in [when-stuck.md](when-stuck.md).
    - Never run a green testrun per task: the one green run is step 8.
@@ -175,11 +175,11 @@ count files yourself. The build moves the spec to the full lane.
 
 ## Fix mode (sent back by review or verify)
 
-Read **Fix mode** in [when-stuck.md](when-stuck.md) and follow it.
+Follow **Fix mode** in [when-stuck.md](when-stuck.md).
 
 ## Without subagents or hooks
 
-Read **Without subagents or hooks** in [when-stuck.md](when-stuck.md) and follow it (it uses `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md` and `${CLAUDE_PLUGIN_ROOT}/agents/implementer.md`; in other tools `references/test-writer.md` and `references/implementer.md`).
+Follow **Without subagents or hooks** in [when-stuck.md](when-stuck.md) (it uses `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md` and `${CLAUDE_PLUGIN_ROOT}/agents/implementer.md`; in other tools `references/test-writer.md` and `references/implementer.md`).
 
 ## Finish
 

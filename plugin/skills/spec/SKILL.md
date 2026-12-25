@@ -210,14 +210,14 @@ same command.
 
 ### Blocked and outgrown
 
-- State `blocked`, or a step returns `blocked`: read **Blocked** in
-  [build-exceptions.md](build-exceptions.md) and follow it.
+- State `blocked`, or a step returns `blocked`: follow **Blocked** in
+  [build-exceptions.md](build-exceptions.md).
 - Implement returns `outgrown`: read **Quick lane outgrown** in the same file.
 
 ### Handoff and summaries only
 
-- A step returns `handoff`: read **Handoff** in
-  [build-exceptions.md](build-exceptions.md) and follow it.
+- A step returns `handoff`: follow **Handoff** in
+  [build-exceptions.md](build-exceptions.md).
 - Never paste a subagent's transcript or a step's tool output into this
   session; keep only the four-field results.
 - A new session resumes from `specone context` and
@@ -257,7 +257,7 @@ waiting for them and will go on by yourself, and no `Next:` line. Add a
 
 ## Without subagents or hooks
 
-Read **Without subagents or hooks** in [build-exceptions.md](build-exceptions.md) and follow it (it uses `${CLAUDE_PLUGIN_ROOT}/agents/spec-reviewer.md`, in other tools `references/spec-reviewer.md`).
+Follow **Without subagents or hooks** in [build-exceptions.md](build-exceptions.md) (it uses `${CLAUDE_PLUGIN_ROOT}/agents/spec-reviewer.md`, in other tools `references/spec-reviewer.md`).
 
 ## Finish
 
@@ -269,7 +269,8 @@ For an existing spec run `specone next <ID> --json` instead. Use global next
 for an unknown ID or no `command` (`done`). For a `cancelled` spec,
 `specone next <ID>` gives `/specone:spec <idea>`: start a new spec. A
 human-only step (developer review too): never offer to run it. Show
-`update.text`, then `skills_outdated.text`, each when set, right above `Next:`.
+`update.text`, when set, right above `Next:`.
+Show `skills_outdated.text`, when set, below it.
 
 When the spec reached `done` in this run, ask "Push `<branch>` and open a
 PR? Recommended: yes". Run `specone pr <ID> --json` only on the user's yes and

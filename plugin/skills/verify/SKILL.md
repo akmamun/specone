@@ -131,8 +131,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      Without subagents, do the comparison yourself as its sync mode says.
    - A clean sync (an empty `mismatches` list): run
      `specone findings synced <ID> --json`.
-     A mismatch is the owner's choice: read **Mismatches** in
-     [failures.md](failures.md) and follow it.
+     A mismatch is the owner's choice: follow **Mismatches** in
+     [failures.md](failures.md).
 4. **Pass.** Every check passed or was skipped (lint and typecheck only,
    never with `app.check`) and there is no mismatch: the spec stays in `verifying`, ready for the
    done step. Report one line per check: `pass` or `skipped` (with the

@@ -14,7 +14,7 @@ from typing import Any
 from unittest import mock
 
 from specone import workflow
-from tests.flow_support import json_out, spec_md, spec_rel
+from tests.flow_support import json_out, spec_md, spec_rel, write_state
 from tests.support import POSIX_ONLY, PY, make_project, shell_quote
 
 SPEC = "DEMO"
@@ -76,9 +76,11 @@ class TestrunTimeoutTest(unittest.TestCase):
             The project root.
         """
         tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
-        return make_project(
+        root = make_project(
             tmp / "root", {spec_rel(SPEC): spec_md(SPEC), ".specone/config.toml": ""}
         )
+        write_state(root, SPEC, state="implementing")  # E2E-FIXES-AC04: green runs only here
+        return root
 
     def run_testrun(self, root: Path, command: str, timeout: str) -> tuple[int, dict[str, Any]]:
         """Runs `specone testrun` for the spec in green.
