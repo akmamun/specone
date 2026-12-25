@@ -353,12 +353,12 @@
     "at": "2026-12-25T09:12:32Z"
   },
   "knowledge": {
-    "at": "2026-12-24T12:35:49Z",
+    "at": "2026-12-25T09:17:02Z",
     "by": "specone",
-    "summary": "integrations.md: docs site build and deploy via .github/workflows/docs.yml (DOCS-SITE)",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 9
+    "summary": null,
+    "nothing_new": true,
+    "reason": "Nothing new: the amended AC text only follows code that DOCS-SITE-MORE built, reviewed and recorded in the knowledge base in v0.33; DOCS-SITE adds no code of its own in this close, and the existing knowledge entries for its files still hold.",
+    "move_index": 14
   },
   "previous_ac_hashes": {
     "DOCS-SITE-AC01": "fdb444019530b180b7f8d7b9166133672803fb065b73368fbfe466d72beb25ee",
