@@ -27,7 +27,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=REMOVE-UNUSED",
+      "command_sha256": "c0d495d22c277d4dc76c43d14620a0e141df7106ea0702af3a19aebc56e5f258",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "398b3621e6a59463c54039ad16e183456e5cd068",
+      "dirty": false,
+      "duration_s": 23.156,
+      "started_at": "2026-12-25T05:48:14Z",
+      "output_tail": "ove_unused.ToolsTableAC04Test.test_REMOVE_UNUSED_AC04_plugin_leave_claude_out)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_remove_unused.py\", line 533, in test_REMOVE_UNUSED_AC04_plugin_leave_claude_out\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        \"with the plugin, leave claude out\" in plain(self.install_section()),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"install.md does not say: with the plugin, leave `claude` out\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: False is not true : install.md does not say: with the plugin, leave `claude` out\n\n======================================================================\nFAIL: test_REMOVE_UNUSED_AC04_readme_section_has_no_table (tests.test_remove_unused.ToolsTableAC04Test.test_REMOVE_UNUSED_AC04_readme_section_has_no_table)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_remove_unused.py\", line 433, in test_REMOVE_UNUSED_AC04_readme_section_has_no_table\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        table_rows(body), [], \"README's Supported AI tools section still has a table\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Lists differ: [[['Agent', 'Install', 'Start with', 'Skil[1171 chars]e']]] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n[['Agent', 'Install', 'Start with', 'Skills', 'AGENTS.md rules', 'Checked'], ['Claude Code', 'plugin ([Quick start](#claude-code))', '/specone:spec', 'yes', 'yes, enforced by hooks', 'Verified'], ['OpenAI Codex', 'specone init --tools codex', '$specone-spec', 'yes', 'yes', 'Integration files verified'], ['GitHub Copilot', '--tools copilot', 'skill specone-spec', 'yes', 'yes; in VS Code, enable chat.useAgentsMdFile', 'Integration files verified'], ['Cursor', '--tools cursor', 'skill specone-spec', 'yes', 'yes', 'Compatible'], ['Antigravity CLI (agy)', '--tools antigravity', 'skill specone-spec', 'yes', 'yes', 'Compatible'], ['Gemini CLI', '--tools gemini', 'skill specone-spec', 'yes', 'yes; older versions need context.fileName', 'Compatible'], ['Windsurf', '--tools windsurf', 'skill specone-spec', 'yes', 'yes', 'Compatible'], ['OpenCode', '--tools opencode', 'skill specone-spec', 'yes', 'not checked', 'Compatible'], ['Cline', '--tools cline', 'skill specone-spec', 'yes, in .cline/skills/', 'not checked', 'Compatible'], ['Zed', '--tools zed', 'skill specone-spec', 'yes, in a trusted worktree', 'yes', 'Compatible'], ['Aider', 'none: aider --read AGENTS.md', 'specone next', 'no', 'yes', 'Compatible']]\n\nDiff is 1545 characters long. Set self.maxDiff to None to see it. : README's Supported AI tools section still has a table\n\n======================================================================\nFAIL: test_REMOVE_UNUSED_AC04_readme_section_is_short_and_links_install (tests.test_remove_unused.ToolsTableAC04Test.test_REMOVE_UNUSED_AC04_readme_section_is_short_and_links_install)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_remove_unused.py\", line 446, in test_REMOVE_UNUSED_AC04_readme_section_is_short_and_links_install\n    self.assertLessEqual(\n    ~~~~~~~~~~~~~~~~~~~~^\n        len(prose), 2, f\"README's section has {len(prose)} paragraphs, at most 2\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: 8 not less than or equal to 2 : README's section has 8 paragraphs, at most 2\n\n----------------------------------------------------------------------\nRan 44 tests in 0.252s\n\nFAILED (failures=45)\nFAILED: 2 of 4 modules failed (4 modules, 138 tests, 5 workers (load 25.8 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

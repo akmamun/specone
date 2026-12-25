@@ -1241,32 +1241,15 @@ def append_run(state: StateData, run: dict[str, Any]) -> None:
     trim_runs(state)
 
 
-def green_since_implementing(project: Project, spec: Spec, state: StateData) -> bool:
-    """Tells whether the last green run since implementing began passed (NO-BEHAVIOR-CHANGE-AC03).
+def green_missing_note(project: Project, spec: Spec, state: StateData) -> str | None:
+    """Tells why the last green run since implementing began does not count (GREEN-ONCE-AC03).
 
     Only green runs of the configured test command or spec-scoped ones
     (`scope: "spec"` or the resolved `test_spec`, as the red/green guard
     counts them, RUN-SCOPE) count, and only runs recorded with every feature
     file committed; with neither, none counts (a `--cmd true` run proves
-    nothing).
-
-    Args:
-        project: The project.
-        spec: The spec.
-        state: The spec's state data.
-
-    Returns:
-        True when the last such green run matched (passed).
-    """
-    return green_missing_note(project, spec, state) is None
-
-
-def green_missing_note(project: Project, spec: Spec, state: StateData) -> str | None:
-    """Tells why the last green run since implementing began does not count (GREEN-ONCE-AC03).
-
-    As `green_since_implementing`; a `proven_by` last run counts only while
-    no failed run of its command at its commit exists and every state file
-    can be read.
+    nothing). A `proven_by` last run counts only while no failed run of its
+    command at its commit exists and every state file can be read.
 
     Args:
         project: The project.

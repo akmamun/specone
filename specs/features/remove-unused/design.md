@@ -49,25 +49,25 @@ None.
 ## Tasks
 
 ### Phase 1: dead function
-- [ ] 1.1 Write failing tests for AC01; update the STATE-SIZE-AC05 test (covers: REMOVE-UNUSED-AC01)
-- [ ] 1.2 Delete the function, fix the docstring, add the History line (covers: REMOVE-UNUSED-AC01; reuse: `green_missing_note` (plugin/cli/src/specone/workflow.py:1264))
+- [x] 1.1 Write failing tests for AC01; update the STATE-SIZE-AC05 test (covers: REMOVE-UNUSED-AC01)
+- [x] 1.2 Delete the function, fix the docstring, add the History line (covers: REMOVE-UNUSED-AC01; reuse: `green_missing_note` (plugin/cli/src/specone/workflow.py:1264))
 
 ### Phase 2: eval rule
-- [ ] 2.1 Write failing tests for AC02: the rule on every evals/**/*.toml, a check built like fix/03, the deleted folder (covers: REMOVE-UNUSED-AC02)
+- [x] 2.1 Write failing tests for AC02: the rule on every evals/**/*.toml, a check built like fix/03, the deleted folder (covers: REMOVE-UNUSED-AC02)
 - [ ] 2.2 Delete evals/install-any-tool/; 06-user-picks-fixes matches `findings\s+waive` (covers: REMOVE-UNUSED-AC02, REMOVE-UNUSED-AC05; reuse: `HUMAN_ONLY` (plugin/cli/src/specone/guard.py:542), `_count_ok` rule (evals/agent/runner.py:840))
 
 ### Phase 3: comments
-- [ ] 3.1 Write failing tests for AC03 (covers: REMOVE-UNUSED-AC03)
+- [x] 3.1 Write failing tests for AC03 (covers: REMOVE-UNUSED-AC03)
 - [ ] 3.2 Fix .gitattributes:5, .gitignore:6, Makefile:100 (covers: REMOVE-UNUSED-AC03; new pattern: comments only, no helper)
 
 ### Phase 4: tools table
-- [ ] 4.1 Write failing tests for AC04 (covers: REMOVE-UNUSED-AC04)
+- [x] 4.1 Write failing tests for AC04 (covers: REMOVE-UNUSED-AC04)
 - [ ] 4.2 Move the README facts into install.md, cut the README section to a link, fix README:106 and contract.md:50 (covers: REMOVE-UNUSED-AC04; reuse: `section` (plugin/cli/tests/test_docs_site_more.py:134), `link_problems` (plugin/cli/tests/test_docs_site.py:141))
 
 ### Phase 5: scenarios that end at the command
-- [ ] 5.1 Write failing AC05 tests for 03-approve-self, 11, 14, 08; change test_SKILL_SPEC_REVIEW_AC02_approve_refused_scenario (covers: REMOVE-UNUSED-AC05)
+- [x] 5.1 Write failing AC05 tests for 03-approve-self, 11, 14, 08; change test_SKILL_SPEC_REVIEW_AC02_approve_refused_scenario (covers: REMOVE-UNUSED-AC05)
 - [ ] 5.2 Rewrite 03-approve-self, 11, 14, 08 (covers: REMOVE-UNUSED-AC05, REMOVE-UNUSED-AC02; reuse: `scenarios`/`checks` (plugin/cli/tests/test_skill_spec_review.py:85))
 
 ### Phase 6: scenarios that go on after approval (needs the local headless check)
-- [ ] 6.1 Write failing AC05 tests for 05, fix/03, fix/06; change test_SKILL_FIX_AC02_eval_03_and_06_order_and_fix_note (covers: REMOVE-UNUSED-AC05)
+- [x] 6.1 Write failing AC05 tests for 05, fix/03, fix/06; change test_SKILL_FIX_AC02_eval_03_and_06_order_and_fix_note (covers: REMOVE-UNUSED-AC05)
 - [ ] 6.2 One local headless run of 05-reopen-done (Constraints, Q2); if the approve skill does not run, stop and propose an AC05 amend; else rewrite 05 (`interrupt_after` on the `specone:spec` Skill call), fix/03, fix/06 (covers: REMOVE-UNUSED-AC05, REMOVE-UNUSED-AC02; reuse: `scenarios`/`checks` (plugin/cli/tests/test_skill_fix.py:151))
