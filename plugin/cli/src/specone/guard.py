@@ -77,6 +77,12 @@ DRIVE = re.compile(r"[A-Za-z]:[\\/]")  # a drive path: `C:\x` or `c:/x` (GUARD-W
 NOT_DRIVE_COLON = re.compile(r":(?![\\/])|(?<![A-Za-z]):|(?<=[^=@<:][A-Za-z]):")
 WINDOWS = os.name == "nt"
 CHANGES_FOLDER = re.compile(r"(?:^|[\s;&|(`])(?:cd|pushd)(?=[\s;&|)]|$)")
+# A PowerShell folder change: any case, optionally module-qualified (SECURITY-HARDEN-AC01).
+PS_CHANGES_FOLDER = re.compile(
+    r"(?:^|[\s;&|(`])(?:[\w.-]+[/\\])?(?:set-location|sl|chdir|push-location|cd|pushd)"
+    r"(?=[\s;&|)]|$)",
+    re.IGNORECASE,
+)
 
 
 @functools.lru_cache(maxsize=8)
@@ -491,7 +497,9 @@ def named_secret(
         words = _bash_secret_words(command, rules) if isinstance(command, str) else []
         words = list(dict.fromkeys(words))  # nested substitutions repeat words
         # After `cd` a word may name another folder's file: no `!` entry applies.
-        allow = not (isinstance(command, str) and CHANGES_FOLDER.search(command))
+        # PowerShell also changes folder by Set-Location and its aliases, any case.
+        changes = PS_CHANGES_FOLDER if tool == "PowerShell" else CHANGES_FOLDER
+        allow = not (isinstance(command, str) and changes.search(command))
         values = [(word, allow, False) for word in [*words, *_resolved(words, cwd)]]
     else:
         keys = PATH_KEYS.get(tool, ())
@@ -1893,6 +1901,7 @@ PS_WRITES = frozenset(
         "clear-content",
         "out-file",
         "tee-object",
+        "tee",
         "new-item",
         "sc",
         "ac",
@@ -1904,9 +1913,21 @@ PS_WRITES = frozenset(
 )
 PS_FOLDERS = frozenset({"set-location", "sl", "chdir", "push-location", "cd", "pushd"})
 PS_WORDS = PS_COPIES | PS_WRITES | PS_FOLDERS
-PS_SOURCES = frozenset({"-path", "-literalpath"})  # values that are sources, never the target
+# Values that are sources (never a copy's target) or, for the other write words, files.
+PS_SOURCES = frozenset({"-path", "-literalpath", "-filepath"})
 PS_NAMES = frozenset({"-name", "-newname"})
-PS_SKIPS = frozenset({"-exclude", "-include", "-filter", "-credential"})
+# Flags whose value is no path: their value is consumed, the common parameters included.
+PS_SKIPS = frozenset(
+    {
+        "-exclude",
+        "-include",
+        "-filter",
+        "-credential",
+        *("-erroraction", "-ea", "-warningaction", "-wa", "-informationaction", "-ia"),
+        *("-errorvariable", "-ev", "-warningvariable", "-wv", "-informationvariable", "-iv"),
+        *("-outvariable", "-ov", "-outbuffer", "-ob", "-pipelinevariable", "-pv"),
+    }
+)
 DESTINATION = "-destination"
 
 
@@ -1924,16 +1945,21 @@ def _ps_tool(words: list[str]) -> str:
     return words[0].rsplit("/", 1)[-1].lower() if words else ""
 
 
-def _ps_args(args: list[str]) -> tuple[list[str], list[str], dict[str, str]]:
-    """The plain arguments, the `-Path`/`-LiteralPath` values and the named values.
+def _ps_args(
+    args: list[str],
+) -> tuple[list[str], list[str], dict[str, list[str]], list[str]]:
+    """The plain arguments, the source values, the named values and the extra values.
 
     A flag takes `-Name value` or `-Name:value`; `-Destination` matches as a
-    prefix PowerShell accepts, `-Dest`. The value of an unknown `-Flag:value`
-    counts as a plain argument; `-Exclude`-like values are skipped.
+    prefix PowerShell accepts, `-Dest`. Each value is split on `,`, as a
+    PowerShell list. The value of an unknown `-Flag:value` (`-Confirm:$false`)
+    is an extra value, never a plain argument; `-Exclude`-like values and the
+    common parameters' values (`-ErrorAction Stop`) are skipped.
     """
     plain: list[str] = []
     sources: list[str] = []
-    named: dict[str, str] = {}
+    named: dict[str, list[str]] = {}
+    extra: list[str] = []
     index = 0
     while index < len(args):
         word = args[index]
@@ -1942,26 +1968,31 @@ def _ps_args(args: list[str]) -> tuple[list[str], list[str], dict[str, str]]:
         if len(flag) > 3 and DESTINATION.startswith(flag):
             flag = DESTINATION
         if not word.startswith("-"):
-            plain.append(word)
+            plain += _ps_list(word)
         elif flag in PS_SOURCES | PS_NAMES | PS_SKIPS or flag == DESTINATION:
             if not colon:
                 index += 1
                 value = args[index] if index < len(args) else ""
             if flag in PS_SOURCES:
-                sources.append(value)
+                sources += _ps_list(value)
             elif flag not in PS_SKIPS:
-                named[flag] = value
+                named.setdefault(flag, []).extend(_ps_list(value))
         elif colon:
-            plain.append(value)
+            extra += _ps_list(value)
         index += 1
-    return plain, sources, named
+    return plain, sources, named, extra
+
+
+def _ps_list(value: str) -> list[str]:
+    """The non-empty items of a PowerShell comma list (`a.txt,b.txt`)."""
+    return [part for part in value.split(",") if part]
 
 
 def _ps_folder(words: list[str]) -> str:
     """The folder a PowerShell folder change goes to ("" for another command)."""
     if _ps_tool(words) not in PS_FOLDERS:
         return ""
-    plain, sources, _ = _ps_args(words[1:])
+    plain, sources, _, _ = _ps_args(words[1:])
     return next(iter([*sources, *plain]), "")
 
 
@@ -1977,31 +2008,35 @@ def _powershell_writes(words: list[str]) -> list[str]:
 def _powershell_targets(words: list[str]) -> list[str]:
     """The files one PowerShell command writes by a cmdlet or alias (SECURITY-HARDEN-AC02).
 
-    A copy or move writes its `-Destination` value, else its last plain
-    argument, and `<target>/<name>` for each source, as Bash `cp` counts a
-    folder target. A rename writes its new name in the source's folder, and
-    New-Item its `-Name` in each `-Path`; the other write words count every
-    argument.
+    A copy or move writes its `-Destination` value, else, failing closed,
+    every plain argument after the first source (every one when `-Path` is
+    given), and `<target>/<name>` for each source, as Bash `cp` counts a
+    folder target. A rename writes each plain argument after the source as a
+    new name in the source's folder, and New-Item its `-Name` in each `-Path`;
+    the other write words count every argument. Extra `-Flag:value` values
+    always count as targets too.
     """
     tool = _ps_tool(words)
-    plain, sources, named = _ps_args(words[1:])
+    plain, sources, named, extra = _ps_args(words[1:])
     if tool in PS_COPIES:
-        given = DESTINATION in named
-        targets = [named[DESTINATION]] if given else plain[-1:]
-        froms = [*sources, *(plain if given else plain[:-1])]
-        joined = [posixpath.join(t, posixpath.basename(f)) for t in targets for f in froms]
-        return [*targets, *joined]
+        targets = named.get(DESTINATION) or (plain if sources else plain[1:])
+        froms = [*sources, *plain]
+        joined = [
+            posixpath.join(t, posixpath.basename(f)) for t in targets for f in froms if f != t
+        ]
+        return [*targets, *joined, *extra]
     if tool not in PS_WRITES:
         return []
     files = [*sources, *plain]
-    names = [named[flag] for flag in PS_NAMES if flag in named]
+    names = [name for flag in PS_NAMES for name in named.get(flag, [])]
     if tool in PS_RENAMES:
-        names += files[1:2]
+        names += files[1:]
         files = files[:1]
         folders = [posixpath.dirname(file) for file in files]
     else:
         folders = files
-    return [*files, *names, *(posixpath.join(f, n) for f in folders for n in names)]
+    joined = [posixpath.join(f, n) for f in folders for n in names]
+    return [*files, *names, *joined, *extra]
 
 
 def _powershell_changes(words: list[str]) -> list[str]:
