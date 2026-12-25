@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import contextlib
 import os
-import sys
 import tempfile
 import time
 from collections.abc import Iterator
@@ -44,7 +43,7 @@ class Checkout:
         cleanup_error: Why the checkout could not be removed, set on exit.
         path: The checkout's own folder (the git top level inside it).
         links: The links made inside the checkout, removed before it.
-        lock: The open lock file held while the checkout exists (CLEAN-RUN-AC04).
+        lock: Holds the run's OS lock while the checkout exists (CLEAN-RUN-AC04).
         lock_path: The lock file's path.
     """
 
@@ -54,7 +53,7 @@ class Checkout:
     cleanup_error: str = ""
     path: Path | None = None
     links: list[Path] = field(default_factory=list)
-    lock: int | None = None
+    lock: contextlib.ExitStack | None = None
     lock_path: Path | None = None
 
 
@@ -66,49 +65,64 @@ def _lock_dir(top: Path) -> Path | None:
     return (top / common) / "specone" / "clean-runs"
 
 
-def _take_lock(path: Path) -> int:
-    """Opens `path` and takes its exclusive OS lock without waiting (CLEAN-RUN-AC04).
+def _take_lock(path: Path) -> contextlib.ExitStack:
+    """Takes the OS lock on the lock file `path` without waiting (CLEAN-RUN-AC04).
 
-    Returns:
-        The open file descriptor; closing it releases the lock.
+    Uses `state.locked` (`path` is its `<name>.lock`), held open in the
+    returned stack; closing the stack releases the lock.
 
     Raises:
-        OSError: When the file cannot be opened or the lock is held.
+        OSError: When the file cannot be opened or another process holds it.
     """
-    flags = os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
-    fd = os.open(path, flags, 0o644)  # O_NOFOLLOW: a planted symlink is never followed
+    from specone.command import SpeconeError
+    from specone.state import locked
+
+    stack = contextlib.ExitStack()
     try:
-        if sys.platform == "win32":
-            import msvcrt
-
-            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
-        else:
-            import fcntl
-
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:
-        os.close(fd)
-        raise
-    return fd
+        stack.enter_context(locked(path.with_name(path.name[: -len(".lock")]), wait=False))
+    except SpeconeError as err:
+        raise OSError(str(err)) from err
+    return stack
 
 
-def _drop_lock(fd: int, path: Path, *, delete: bool = True) -> None:
-    """Releases the lock (by closing), then deletes the file (CLEAN-RUN-AC04).
+def _drop_lock(lock: contextlib.ExitStack, path: Path, *, delete: bool = True) -> None:
+    """Releases the lock, then deletes the file (CLEAN-RUN-AC04).
 
-    The file is closed first: Windows cannot delete an open file.
+    The lock is released first: Windows cannot delete an open file.
     """
-    os.close(fd)
+    lock.close()
     if delete:
         with contextlib.suppress(OSError):
             path.unlink()
 
 
-def _is_gone(path: Path, lock: Path) -> tuple[bool, int | None]:
+def _own_lock(path: Path) -> contextlib.ExitStack:
+    """Takes the run's own lock and checks its file is still there (CLEAN-RUN-AC04).
+
+    Another run's sweep may hold or delete a free lock file between its
+    creation and the lock: a held lock is tried again once after a short
+    wait, and a lock on a deleted file, which protects nothing, is taken
+    again once.
+
+    Raises:
+        OSError: When the lock cannot be taken.
+    """
+    try:
+        lock = _take_lock(path)
+    except OSError:  # a sweep may hold the new file for a moment
+        time.sleep(0.05)
+        lock = _take_lock(path)
+    if not path.exists():
+        lock.close()
+        lock = _take_lock(path)
+    return lock
+
+
+def _is_gone(path: Path, lock: Path) -> tuple[bool, contextlib.ExitStack | None]:
     """Says whether a listed checkout's run is gone (CLEAN-RUN-AC04).
 
     Returns:
-        Whether it is gone, and the descriptor of its lock, now held, when
-        its lock file was free.
+        Whether it is gone, and its lock, now held, when its lock file was free.
     """
     if lock.exists() or lock.is_symlink():
         try:
@@ -142,22 +156,22 @@ def _remove_killed(top: Path) -> None:
         if not path.name.startswith(PREFIX) or path.parent.resolve() != temp:
             continue
         lock = lock_dir / f"{path.name}.lock"
-        gone, fd = _is_gone(path, lock)
+        gone, held = _is_gone(path, lock)
         if not gone:
             continue
         removed = secrets.git(top, "worktree", "remove", "--force", str(path)) is not None
-        if fd is not None:
-            _drop_lock(fd, lock, delete=removed)
+        if held is not None:
+            _drop_lock(held, lock, delete=removed)
     if not lock_dir.is_dir():
         return
     for lock in lock_dir.glob(f"{PREFIX}*.lock"):
         if lock.name[: -len(".lock")] in names:
             continue
         try:
-            fd = _take_lock(lock)
+            held = _take_lock(lock)
         except OSError:
             continue
-        _drop_lock(fd, lock)
+        _drop_lock(held, lock)
 
 
 def linked_folders(top: Path) -> list[str]:
@@ -249,7 +263,7 @@ def _prepare(project_root: Path, app_rel: str, checkout: Checkout) -> Path:
             raise OSError("no git common folder")
         lock_dir.mkdir(parents=True, exist_ok=True)
         checkout.lock_path = lock_dir / f"{path.name}.lock"
-        checkout.lock = _take_lock(checkout.lock_path)
+        checkout.lock = _own_lock(checkout.lock_path)
     except OSError as err:
         with contextlib.suppress(OSError):
             path.rmdir()

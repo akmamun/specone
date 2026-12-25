@@ -634,6 +634,9 @@ class KilledRunQuietAC04Test(CleanRunCase):
         temp = self.tmp() / "temp"
         temp.mkdir()
         self.enterContext(mock.patch.object(tempfile, "tempdir", str(temp)))
+        base_code, base_out = self.text(root)  # the same run with nothing to clean
+        _code, base = self.run_phase(root)
+        self.assertEqual(base_code, 0, base_out)
         stale = []
         for name in ("specone-run-quiet1", "specone-run-quiet2"):
             path = temp / name
@@ -651,6 +654,9 @@ class KilledRunQuietAC04Test(CleanRunCase):
         text = out + json.dumps(payload) + json.dumps(read_state(root, SPEC))
         self.assertNotIn("quiet", text)
         self.assertEqual(payload["run"].get("checkout"), "clean")
+        self.assertEqual(len(out.splitlines()), len(base_out.splitlines()), (base_out, out))
+        self.assertEqual(sorted(payload), sorted(base))
+        self.assertEqual(sorted(payload["run"]), sorted(base["run"]))
 
 
 def subprocess_git(cwd: Path, *args: str) -> None:

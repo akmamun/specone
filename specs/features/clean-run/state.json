@@ -340,6 +340,22 @@
       "output_tail": "python3 scripts/test_spec.py \"CLEAN-RUN\"\nOK: 1 modules, 29 tests, 3 workers\n",
       "move_index": 25,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLEAN-RUN",
+      "command_sha256": "34c3079d5c7ccacedd4f0e289c4d6312778e4a3ca24f9ecbb8621ff9a8cedba6",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
+      "dirty": true,
+      "duration_s": 18.961,
+      "started_at": "2026-12-25T11:32:36Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLEAN-RUN\"\nOK: 1 modules, 29 tests, 3 workers\n",
+      "move_index": 27,
+      "collection_error": false
     }
   ],
   "history": [
@@ -568,11 +584,29 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-25T11:27:30Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-25T11:31:43Z",
+      "by": "specone",
+      "note": "fix: review findings",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "271c637c0e0763f2a7196fad2b23cb4b4d61cf4e",
-    "at": "2026-12-24T06:13:27Z"
+    "commit": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
+    "at": "2026-12-25T11:31:21Z"
   },
   "last_sync": {
     "commit": "8131a024b4f9b1eef7219b31bb2f823337c6c86b",
