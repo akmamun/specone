@@ -321,6 +321,22 @@
       "output_tail": "python3 scripts/test_spec.py \"E2E-FIXES\"\nOK: 22 modules, 766 tests, 3 workers\n",
       "move_index": 20,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=E2E-FIXES",
+      "command_sha256": "8665ab3b36418e3cfa1286ca23e457927727bc4bb3df18ebd52b3235e6329d36",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "aec339921b35db8e1e995840452c637b784b490a",
+      "dirty": false,
+      "duration_s": 90.145,
+      "started_at": "2026-12-25T13:56:58Z",
+      "output_tail": "python3 scripts/test_spec.py \"E2E-FIXES\"\n==== FAILED cli: tests.test_e2e_fixes_guard (exit 1) ====\n.......F........\n======================================================================\nFAIL: test_E2E_FIXES_AC01_git_gh_flag_before_subcommand_stays_refused (tests.test_e2e_fixes_guard.StillRefusedTest.test_E2E_FIXES_AC01_git_gh_flag_before_subcommand_stays_refused) (command=\"git --git-dir=sub/.git --no-pager commit -F - <<'EOF'\\nNever commit credentials to the repo.\\nEOF\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_guard.py\", line 52, in allowed\n    self.assertEqual(self.reason(command), \"\", f\"refused prose heredoc: {command!r}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone blocks secret files: credentials [162 chars]ent.' != ''\n- specone blocks secret files: credentials matches the secret list (.env, keys, credentials). It is never read or changed by an agent; ask the user to handle it themselves, or do it yourself without the agent.\n : refused prose heredoc: \"git --git-dir=sub/.git --no-pager commit -F - <<'EOF'\\nNever commit credentials to the repo.\\nEOF\"\n\n----------------------------------------------------------------------\nRan 16 tests in 0.130s\n\nFAILED (failures=1)\nFAILED: 1 of 22 modules failed (22 modules, 766 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 22,
+      "collection_error": false
     }
   ],
   "history": [

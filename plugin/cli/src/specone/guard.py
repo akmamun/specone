@@ -364,10 +364,28 @@ PLAIN_TARGET = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_./-]*")
 FD_TARGET = re.compile(r"&(?:\d+|-)")
 # Flags that make git read each stdin line as a path, not text (review F12).
 PATH_FLAGS = ("--stdin-paths", "--pathspec-from-file")
-# The git flags that take no value and may come before a text subcommand; any
-# other flag (`--namespace <x>`, `--exec-path=<dir>`) could hide the real
-# subcommand or program, so it keeps the body checked (review F20).
-GIT_PLAIN_FLAGS = ("-p", "-P", "--paginate", "--no-pager", "--no-optional-locks")
+# git's top-level flags that take no value. Before a text subcommand only these,
+# `-C <dir>` and a `--name=value` flag may come: a flag with a separate value
+# (`--namespace commit x`) hides the real subcommand, and `--exec-path` or
+# `-c`/`--config*` change the program, so the body stays checked (review F20).
+GIT_PLAIN_FLAGS = (
+    "-p",
+    "-P",
+    "--paginate",
+    "--no-pager",
+    "--bare",
+    "--no-replace-objects",
+    "--no-lazy-fetch",
+    "--no-optional-locks",
+    "--no-advice",
+    "--literal-pathspecs",
+    "--glob-pathspecs",
+    "--noglob-pathspecs",
+    "--icase-pathspecs",
+)
+
+
+CHANGES_PROGRAM = ("--config", "--exec-path")
 
 
 def _plain_target(target: str) -> bool:
@@ -405,10 +423,10 @@ def _text_reader(piece: str) -> bool:
     prefix git accepts for it (`--pathspec-from=-`, review F16). Words are
     read unquoted, as bash runs them (review F17). Any `$` (`$'..'`, `$VAR`)
     or a quoted or escaped program name makes it not a reader: shlex does
-    not expand them as bash does (review F17, F18). Before a `git`
-    subcommand only `-C <dir>` and GIT_PLAIN_FLAGS may come, and before a
-    `gh` subcommand no flag: any other flag could hide the real subcommand
-    (review F20).
+    not expand them as bash does (review F17, F18). Before the subcommand
+    only `-C <dir>` and GIT_PLAIN_FLAGS (git) and `--name=value` flags other
+    than `--config*` and `--exec-path` may come: any other flag could hide
+    the real subcommand or change the program (review F20).
     """
     if not all(_plain_target(target) for target in REDIRECT.findall(piece)):
         return False
@@ -431,6 +449,8 @@ def _text_reader(piece: str) -> bool:
             next(rest, None)
         elif first == "git" and word in GIT_PLAIN_FLAGS:
             continue
+        elif word.startswith("--") and "=" in word and not word.startswith(CHANGES_PROGRAM):
+            continue  # `git --git-dir=<dir> commit`
         elif word.startswith("-"):  # `-c alias.x='!sh'`, `--namespace commit x`, `gh -R`
             return False
         else:
