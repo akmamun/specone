@@ -1,13 +1,13 @@
 ---
 id: CLI-MAP
 title: Map changed files to specs and ACs
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/map.py]
+code: [plugin/cli/src/specone/map.py, docs/cli-json.md, plugin/cli/src/specone/branch.py, plugin/cli/src/specone/findings.py, plugin/cli/src/specone/templates/skills/specone-done/SKILL.md, plugin/cli/src/specone/workflow.py, plugin/skills/done/SKILL.md, specs/features/map-fill-branch/spec.md]
 tests: [plugin/cli/tests/test_map.py]
 depends_on: [CLI-VALIDATE, CLI-PROJECT]
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-25
 ---
 
 # Map changed files to specs and ACs
@@ -108,3 +108,4 @@ same every time (D0011) and no model has to guess it.
 - 2026-12-22: Amended by MAP-FILL-BRANCH (approved): AC05 gains one exit-1 case, a spec branch that holds neither the local nor the `origin/` base tip is not used and nothing is written; every other part of AC05 stays.
 - 2026-12-23: CLI-MAP-AC05 updated to today's behavior before baseline approval: a spec branch without the base tip is not used; with no usable branch it exits 1 and only `metrics.json` changes (MAP-FILL-BRANCH-AC01).
 - 2026-12-25: CLI-MAP-AC06, CLI-MAP-AC07 amended: fix: map --fill adds files that merges brought in, and refuses on a build branch without feat/<id>
+- 2026-12-25: Done (full lane); change note changes/2026-12-25-cli-map.md.
