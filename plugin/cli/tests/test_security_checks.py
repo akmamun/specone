@@ -713,8 +713,11 @@ class DocsAC07(unittest.TestCase):
     def test_SECURITY_CHECKS_AC07_security_doc_subsection(self) -> None:
         text = SECURITY_DOC.read_text(encoding="utf-8")
         self.assertEqual(text.count("### Deterministic checks"), 1)
-        audit_part = section(text, "## What the audit checks")
-        self.assertIn("### Deterministic checks", audit_part)
+        # The subsection sits in SECURITY-COVERAGE's coverage section; before that
+        # section existed, under "What the audit checks" (Constraints, corner cases).
+        coverage = "## What specone checks and what it does not"
+        home = coverage if coverage in text else "## What the audit checks"
+        self.assertIn("### Deterministic checks", section(text, home))
         body = squash(section(text, "### Deterministic checks"))
         for word in (
             "secret-file",

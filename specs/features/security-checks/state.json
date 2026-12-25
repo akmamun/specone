@@ -256,6 +256,22 @@
       "move_index": 16,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-CHECKS",
+      "command_sha256": "1b8a38b1376cc931adbb90d1de9b2a835147c3d0467bf136728c1c9a1e54826e",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "6be3a5c52d90c98115e36b3fbcde52d048b54d47",
+      "dirty": false,
+      "duration_s": 7.749,
+      "started_at": "2026-12-25T18:25:06Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-CHECKS\"\n==== FAILED cli: tests.test_security_checks (exit 1) ====\n.F............................\n======================================================================\nFAIL: test_SECURITY_CHECKS_AC07_security_doc_subsection (tests.test_security_checks.DocsAC07.test_SECURITY_CHECKS_AC07_security_doc_subsection)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_checks.py\", line 715, in test_SECURITY_CHECKS_AC07_security_doc_subsection\n    self.assertEqual(text.count(\"### Deterministic checks\"), 1)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 1\n\n----------------------------------------------------------------------\nRan 30 tests in 1.596s\n\nFAILED (failures=1)\nFAILED: 1 of 5 modules failed (5 modules, 228 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 17,
+      "collection_error": false
     }
   ],
   "history": [
