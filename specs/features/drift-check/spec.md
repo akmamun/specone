@@ -82,3 +82,4 @@ A change for one spec often edits files that other specs own. The change can mak
 
 - 2026-12-23: Created (owner: all 8 improvements in v0.32).
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-drift-check.md.
+- 2026-12-25: Amended by AGENT-LOOP-AC07: DRIFT-CHECK-AC03: the "amend" answer writes an `Amended by` line on the other spec instead of editing its AC and running `specone amend`; the finding also closes on that line. AC text unchanged.

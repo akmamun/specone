@@ -172,6 +172,9 @@ class LateReuseTest(RunLockCase):
         out = second.stdout.read() if second.stdout else ""
         second.wait(timeout=120)
         reader.join(timeout=10)
+        for stream in (second.stdout, second.stderr):
+            if stream is not None:
+                stream.close()
         self.assertEqual(first.returncode, 0, first_out)
         self.assertEqual(self.line_count(), 1, f"B ran the command: {out}{err_lines}")
         self.assertTrue(seen.is_set(), f"B did not wait: {err_lines}")

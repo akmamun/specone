@@ -45,6 +45,38 @@
       "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AGENT-LOOP",
+      "command_sha256": "74318eaf753dfdb388e0dfc5918e21bbec868cd70dba0543227cb6aec0918936",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9093382cea164eeebdf97b0901da9589d6db74e9",
+      "dirty": false,
+      "duration_s": 10.485,
+      "started_at": "2026-12-25T03:14:16Z",
+      "output_tail": "--------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_validate.py\", line 68, in test_AGENT_LOOP_AC05_warning_in_early_states_never_error\n    self.assertEqual(len(found), 1, f\"no {CODE} warning in {state}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : no spec_test_same_as_app warning in draft\n\n======================================================================\nFAIL: test_AGENT_LOOP_AC05_warning_in_early_states_never_error (tests.test_agent_loop_validate.SpecTestSameAsAppTest.test_AGENT_LOOP_AC05_warning_in_early_states_never_error) (state='spec_review')\nAGENT-LOOP-AC05: draft, spec_review and approved get one warning.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_validate.py\", line 68, in test_AGENT_LOOP_AC05_warning_in_early_states_never_error\n    self.assertEqual(len(found), 1, f\"no {CODE} warning in {state}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : no spec_test_same_as_app warning in spec_review\n\n======================================================================\nFAIL: test_AGENT_LOOP_AC05_warning_in_early_states_never_error (tests.test_agent_loop_validate.SpecTestSameAsAppTest.test_AGENT_LOOP_AC05_warning_in_early_states_never_error) (state='approved')\nAGENT-LOOP-AC05: draft, spec_review and approved get one warning.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_validate.py\", line 68, in test_AGENT_LOOP_AC05_warning_in_early_states_never_error\n    self.assertEqual(len(found), 1, f\"no {CODE} warning in {state}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : no spec_test_same_as_app warning in approved\n\n----------------------------------------------------------------------\nRan 3 tests in 0.252s\n\nFAILED (failures=4)\n==== FAILED cli: tests.test_agent_loop_drift_close (exit 1) ====\nF.\n======================================================================\nFAIL: test_AGENT_LOOP_AC07_amended_by_line_closes_drift_finding (tests.test_agent_loop_drift_close.DriftCloseAC07Test.test_AGENT_LOOP_AC07_amended_by_line_closes_drift_finding)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_agent_loop_drift_close.py\", line 44, in test_AGENT_LOOP_AC07_amended_by_line_closes_drift_finding\n    self.assertEqual(payload.get(\"fixed\"), [\"F1\"], payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != ['F1']\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n'F1'\n\n- []\n+ ['F1'] : {'schema': 'specone.findings/1', 'ok': True, 'id': 'DEMO', 'file': 'specs/features/demo/review.sarif', 'errors': [], 'added': [], 'fixed': [], 'kept_open': [{'id': 'F1', 'reason': 'file unchanged'}], 'findings': [{'id': 'F1', 'lens': 'spec-compliance', 'severity': 'minor', 'slug': 'drift-other-ac02', 'file': 'src/x.py', 'line': 1, 'ac': None, 'summary': 'OTHER-AC02 drifted.', 'evidence': 'x = 1', 'verified': False, 'cwe': None, 'fix': None, 'drift_ac': 'OTHER-AC02', 'drift_ac_sha256': 'e7b94cdfc05c2b7f1a44808a093b71c6553e6b802181dc4e0310edefa61b9313', 'status': 'open', 'first_seen': '2026-12-25T03:14:18Z', 'seen_commit': '69de3efea8d73a36e581d1f9e770dead26ca5ef9', 'fixed_at': None, 'fixed_by': None, 'waiver': None, 'baseline': {'file_sha256': '9e26bf369911c45c243c684147b23fc9e1dcfcf257d299a1c632016a6fcd33f4'}}], 'open_blockers': []}\n\n----------------------------------------------------------------------\nRan 2 tests in 1.367s\n\nFAILED (failures=1)\nFAILED: 12 of 12 modules failed (12 modules, 129 tests, 5 workers (load 218.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AGENT-LOOP",
+      "command_sha256": "74318eaf753dfdb388e0dfc5918e21bbec868cd70dba0543227cb6aec0918936",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9093382cea164eeebdf97b0901da9589d6db74e9",
+      "dirty": true,
+      "duration_s": 18.695,
+      "started_at": "2026-12-25T05:03:01Z",
+      "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\nOK: 12 modules, 129 tests, 5 workers (load 99.4 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [

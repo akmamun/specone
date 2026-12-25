@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from tests.flow_support import read_state, spec_md
+from tests.flow_support import read_state, spec_md, state_file
 from tests.test_skill_verify import SKILL
 from tests.test_workflow import (
     AC1,
@@ -23,7 +23,6 @@ from tests.test_workflow import (
     CHECK_CONFIG,
     SPEC,
     GuardHelpers,
-    state_file,
     verify_run,
     with_test,
 )

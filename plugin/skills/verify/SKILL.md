@@ -84,7 +84,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `specone testrun <ID> --phase verify --cmd "<check>" --skip-proven --json`, plus
      the spec's front matter `test` with `--phase verify --skip-proven` when
      it is set (both calls in one message), then the `validate` call of step
-     2. Run no other test, lint or typecheck command; unset lint and
+     2. When the app field `spec_test_in_check` is true, `check` already
+     runs that `test`: run only the `check` testrun and `validate`. Run no
+     other test, lint or typecheck command; unset lint and
      typecheck are not reported as `skipped`. A `check` must include the
      tests. A result with `"skipped": "proven"` counts as a pass:
      `--skip-proven` found a clean passing run of it at HEAD with no later
