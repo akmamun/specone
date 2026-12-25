@@ -1,33 +1,9 @@
 {
   "schema_version": 1,
   "id": "E2E-FIXES",
-  "state": "implementing",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-24T19:51:36Z",
-    "hash": "3a72fc3b2afc3148253bff9d549cdb09827b90f75118ac4b1e395131706dfc9a",
-    "ac_hashes": {
-      "E2E-FIXES-AC01": "00e4a65d2d3479e3d49bfcc7005a16a252f24652bcbff924a9798c755fd32583",
-      "E2E-FIXES-AC02": "3ac0d9143a98b69e9ddc452df05f20a293db8e7a765e90b08d3f4ec37c0f99ef",
-      "E2E-FIXES-AC03": "77caea618e24836a33cd9ed988fe4d9e28b67832c0dde1f5f773bc024453cd2b",
-      "E2E-FIXES-AC04": "8de14a1f458c47bcd5bd3dde86f6b3cb7142c14f7c232482353625437c2f33e5",
-      "E2E-FIXES-AC05": "372659c1c65444b5b1633dcfe484a0516d831907d759444aa25b1f1c57493b2f",
-      "E2E-FIXES-AC06": "414e003b832d176fa900c917877c27f26fc10649efe411f2babd125cc825ab86",
-      "E2E-FIXES-AC07": "211eec4e9f37bce8ce00b4a1430a5ed389a925d02aa9ba289e63248847234db3",
-      "E2E-FIXES-AC08": "1209b888e7f54de9a4a3ae3dbb4ac50328f6ab47dcac994bca43721f4816defd"
-    },
-    "hash_version": 2,
-    "test_hash": "e2903780767abd38d74ad4c7c2019c5f2c604a50a882c385fc95a9f4298adeb3",
-    "test_field_hashes": {
-      "test": "b3f210eb3e817ecc00b9418f6c2916903c19b58fd95d22bef255dada8079eab5",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -257,6 +233,22 @@
       "output_tail": "r_or_carriage_return_stays_refused (tests.test_e2e_fixes_guard.StillRefusedTest.test_E2E_FIXES_AC01_inexact_delimiter_or_carriage_return_stays_refused) (command=\"cat <<'EOF '\\nx\\nEOF \\ncat .env\\nEOF\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_guard.py\", line 57, in refused\n    self.assertNotEqual(self.reason(command), \"\", f\"allowed secret read: {command!r}\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' == '' : allowed secret read: \"cat <<'EOF '\\nx\\nEOF \\ncat .env\\nEOF\"\n\n----------------------------------------------------------------------\nRan 14 tests in 0.159s\n\nFAILED (failures=3)\n==== FAILED cli: tests.test_e2e_fixes_init (exit 1) ====\n......F..\n======================================================================\nFAIL: test_E2E_FIXES_AC03_kept_line_uses_the_ac_wording_for_one (tests.test_e2e_fixes_init.ShortRerunTests.test_E2E_FIXES_AC03_kept_line_uses_the_ac_wording_for_one)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_init.py\", line 173, in test_E2E_FIXES_AC03_kept_line_uses_the_ac_wording_for_one\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        _kept_lines(cast(InitPlan, plan)), [\"kept 1 files and 1 skills unchanged\"]\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Lists differ: ['kept 1 file and 1 skill unchanged'] != ['kept 1 files and 1 skills unchanged']\n\nFirst differing element 0:\n'kept 1 file and 1 skill unchanged'\n'kept 1 files and 1 skills unchanged'\n\n- ['kept 1 file and 1 skill unchanged']\n+ ['kept 1 files and 1 skills unchanged']\n?              +            +\n\n\n----------------------------------------------------------------------\nRan 9 tests in 5.436s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_e2e_fixes_next (exit 1) ====\n..FF.........\n======================================================================\nFAIL: test_E2E_FIXES_AC04_commented_attributes_line_is_not_the_merge_line (tests.test_e2e_fixes_next.MergeDriverMissingTest.test_E2E_FIXES_AC04_commented_attributes_line_is_not_the_merge_line)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_next.py\", line 158, in test_E2E_FIXES_AC04_commented_attributes_line_is_not_the_merge_line\n    self.assertNotIn(\"merge_driver_missing\", codes)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'merge_driver_missing' unexpectedly found in ['merge_driver_missing']\n\n======================================================================\nFAIL: test_E2E_FIXES_AC04_driver_in_other_case_subsection_still_warns (tests.test_e2e_fixes_next.MergeDriverMissingTest.test_E2E_FIXES_AC04_driver_in_other_case_subsection_still_warns)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_next.py\", line 150, in test_E2E_FIXES_AC04_driver_in_other_case_subsection_still_warns\n    self.check_warning(root, \"specone\")\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_next.py\", line 121, in check_warning\n    self.assertEqual(len(found), 1, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : {'schema': 'specone.next/1', 'ok': True, 'spec_id': None, 'action': 'spec', 'reason': 'no specs yet; write the first one', 'command': '/specone:spec <idea>', 'cli_command': 'specone new <ID> --title \"<title>\"', 'step': None, 'owner_command': None, 'update': None}\n\n----------------------------------------------------------------------\nRan 13 tests in 1.135s\n\nFAILED (failures=2)\nFAILED: 3 of 21 modules failed (21 modules, 759 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
       "move_index": 14,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=E2E-FIXES",
+      "command_sha256": "8665ab3b36418e3cfa1286ca23e457927727bc4bb3df18ebd52b3235e6329d36",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "56522f7e5c0dd6f21e3f92cc486ab0284a11a394",
+      "dirty": false,
+      "duration_s": 66.594,
+      "started_at": "2026-12-25T11:27:20Z",
+      "output_tail": "python3 scripts/test_spec.py \"E2E-FIXES\"\nOK: 21 modules, 759 tests, 3 workers\n",
+      "move_index": 14,
+      "collection_error": false
     }
   ],
   "history": [
@@ -385,10 +377,30 @@
       "note": "verify fix: gap audit heredoc delimiter bypass (CR, inexact delimiter), review nits F6 F7 F10",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "spec_review",
+      "at": "2026-12-25T11:29:13Z",
+      "by": "specone",
+      "note": "owner decision on spec-sync F14 F15: AC01 states the heredoc-prose limits the guard enforces plus the exact-delimiter/no-CR rule; AC04 allows the human-step exception",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "12fa18c8d97f946d54d90dd33b9e98173181143c",
     "at": "2026-12-25T10:21:25Z"
-  }
+  },
+  "previous_ac_hashes": {
+    "E2E-FIXES-AC01": "00e4a65d2d3479e3d49bfcc7005a16a252f24652bcbff924a9798c755fd32583",
+    "E2E-FIXES-AC02": "3ac0d9143a98b69e9ddc452df05f20a293db8e7a765e90b08d3f4ec37c0f99ef",
+    "E2E-FIXES-AC03": "77caea618e24836a33cd9ed988fe4d9e28b67832c0dde1f5f773bc024453cd2b",
+    "E2E-FIXES-AC04": "8de14a1f458c47bcd5bd3dde86f6b3cb7142c14f7c232482353625437c2f33e5",
+    "E2E-FIXES-AC05": "372659c1c65444b5b1633dcfe484a0516d831907d759444aa25b1f1c57493b2f",
+    "E2E-FIXES-AC06": "414e003b832d176fa900c917877c27f26fc10649efe411f2babd125cc825ab86",
+    "E2E-FIXES-AC07": "211eec4e9f37bce8ce00b4a1430a5ed389a925d02aa9ba289e63248847234db3",
+    "E2E-FIXES-AC08": "1209b888e7f54de9a4a3ae3dbb4ac50328f6ab47dcac994bca43721f4816defd"
+  },
+  "previous_hash_version": 2
 }
