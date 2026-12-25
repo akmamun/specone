@@ -1,10 +1,8 @@
-feat(RELEASE-EVAL-DEBUG): release-eval keeps failed transcripts, names failed checks and runs scenarios in parallel
+fix(RELEASE-EVAL-DEBUG): a line break in a failed-check label becomes one space
 
 ## What changed
 
-- `make release-eval` runs three release scenarios at once (`--jobs 3`); the paid calls are the same.
-- Failed runs keep their transcripts in `build/release-eval`, which is removed after the dist build so it holds only this run's failures; the run says where they are and prints the runner's wall time.
-- The `### Evals` table gains a last column, `Failed checks`, listing each failed scenario's failed checks (`-` for pass or skipped). Old tables still read; `make release-check` is unchanged.
+- RELEASE-EVAL-DEBUG-AC02: a line break in a failed-check label is written as one space in the `Failed checks` cell, so a label never ends the CHANGELOG Evals table row; a `|` is still written `\|`.
 
 ## Acceptance criteria
 
@@ -15,21 +13,16 @@ feat(RELEASE-EVAL-DEBUG): release-eval keeps failed transcripts, names failed ch
 
 ## Red and green
 
-| Phase | Command | Exit code | Time |
+| Phase | Command | Exit | Time |
 |---|---|---|---|
-| red | `make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG` | 2 | 2026-12-24T19:06:01Z |
-| green | `make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG` | 0 | 2026-12-24T19:09:51Z |
-| green (review fixes, no behavior change) | `make -C ../.. test` | 0 | 2026-12-24T19:13:20Z |
-| green (verify fix: mypy, no behavior change) | `make -C ../.. test` | 0 | after a timing-test flake under machine load |
+| red | make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG | 2 | 2026-12-25T08:53:17Z |
+| green | make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG | 0 | 2026-12-25T08:55:54Z |
+| red | make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG | 2 | 2026-12-25T09:04:42Z |
+| green | make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG | 0 | 2026-12-25T09:05:00Z |
 
 ## Review
 
-Review: 4 findings; by severity: blocker 0, major 1, minor 1, nit 2; by lens: security 1, spec-compliance 3; open 1, fixed 3, waived 0.
-
-- F2 (major, fixed): the tests had a copy of the script's table-cell parser; they now reuse the script's `cells`.
-- F3 (minor, fixed): `has_transcript` and `build_table` now share one `passed(row)` test.
-- F4 (nit, fixed): pr.md said when the transcript folder is removed in other words than AC01.
-- F1 (nit, open): a newline in a check label is not escaped in the table cell.
+Review: 5 findings; by severity: blocker 0, major 1, minor 1, nit 3; by lens: security 2, spec-compliance 3; open 0, fixed 5, waived 0.
 
 ## Waivers
 
@@ -37,4 +30,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-25-release-eval-debug.md](changes/2026-12-25-release-eval-debug.md)
+[changes/2026-12-25-release-eval-debug-2.md](changes/2026-12-25-release-eval-debug-2.md)

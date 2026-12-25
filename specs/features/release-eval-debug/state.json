@@ -554,16 +554,16 @@
     "at": "2026-12-25T09:36:34Z"
   },
   "last_review": {
-    "commit": "f6c162520f4abbc3f758dc398c6487d8ff773d59",
-    "at": "2026-12-25T09:59:37Z"
+    "commit": "ab7ef9c8c9b711f5c4846d800585efa1bbca9da8",
+    "at": "2026-12-25T11:44:16Z"
   },
   "knowledge": {
-    "at": "2026-12-25T00:30:30Z",
+    "at": "2026-12-25T11:44:25Z",
     "by": "specone",
-    "summary": "integrations.md: make release-eval runs the runner with --jobs 3 --keep-failed build/release-eval after removing the folder; the Evals table is read by header (scripts/release_eval.py:342)",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 12
+    "summary": null,
+    "nothing_new": true,
+    "reason": "Fix only folds line breaks in one table cell of scripts/release_eval.py; no new stack, convention, integration or reusable pattern.",
+    "move_index": 24
   },
   "previous_ac_hashes": {
     "RELEASE-EVAL-DEBUG-AC01": "f6a3251a4dc1510b672fe086176721141ad8d3a90fb9b10901585a75779c0c66",
