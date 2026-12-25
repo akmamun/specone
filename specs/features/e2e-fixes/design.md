@@ -83,7 +83,7 @@ None.
 
 ### 4 Refusals and audit
 - [x] 4.1 Write failing tests for E2E-FIXES-AC05; update old refusal/audit-text tests (covers: E2E-FIXES-AC05)
-- [ ] 4.2 not_allowed names the next step (covers: E2E-FIXES-AC05; reuse: `next_for_spec` (plugin/cli/src/specone/context.py:893), `human_step` (plugin/cli/src/specone/context.py:1863))
+- [x] 4.2 not_allowed names the next step (covers: E2E-FIXES-AC05; reuse: `next_for_spec` (plugin/cli/src/specone/context.py:893), `human_step` (plugin/cli/src/specone/context.py:1863))
 - [x] 4.3 audit next uses the package's upgrade_to (covers: E2E-FIXES-AC05; reuse: `packages` (plugin/cli/src/specone/audit.py:2449), `fix_text` (plugin/cli/src/specone/audit.py:2657))
 
 ### 5 Input checks
