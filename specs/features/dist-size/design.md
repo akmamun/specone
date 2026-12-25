@@ -19,7 +19,7 @@ None.
 | scripts/release_check.py | part `dist-size` after releases-stale; "seven" becomes "eight" | DIST-SIZE-AC01 |
 | Makefile | release-check help text names the size part | DIST-SIZE-AC01 |
 | CONTRIBUTING.md | release-check paragraph names `dist-size` | DIST-SIZE-AC01 |
-| docs/install.md | submodule add `--depth 1` + shallow config line; local-folder line uses `file:///` | DIST-SIZE-AC05 |
+| docs/install.md | submodule: shallow clone, then submodule add, then shallow config line; local-folder lines use `file:///` | DIST-SIZE-AC05 |
 | plugin/cli/tests/test_dist_size.py | New: tests for all ACs | DIST-SIZE-AC01, DIST-SIZE-AC03, DIST-SIZE-AC05 |
 | plugin/cli/tests/test_release_check.py | part list gains `dist-size` | DIST-SIZE-AC01 |
 | plugin/cli/tests/test_dist.py | drop the plugin/README.md part of the INSTALL-ANY-TOOL-AC04 test | DIST-SIZE-AC03 |
@@ -44,6 +44,7 @@ None.
 - [x] 1.1.1 Write failing tests for AC01 in test_dist_size.py (size line, budget boundaries, missing tag, no release, exits) and add `dist-size` to the part list in test_release_check.py (covers: DIST-SIZE-AC01; reuse: specone_repo and run_dist helpers (plugin/cli/tests/test_dist.py:810))
 - [x] 1.1.2 Write failing tests for AC03 in test_dist_size.py, and drop the plugin/README.md part of the INSTALL-ANY-TOOL-AC04 test in test_dist.py (covers: DIST-SIZE-AC03; reuse: specone_repo and run_dist helpers (plugin/cli/tests/test_dist.py:810))
 - [x] 1.1.3 Write failing tests for AC05 in test_dist_size.py: the docs lines and a local shallow submodule round trip (covers: DIST-SIZE-AC05; new pattern: a local file:// submodule test, none exists yet)
+- [ ] 1.2 Write failing tests for the amended AC05 (clone shallow, submodule add, shallow config; local-folder file:// lines) in test_dist_size_submodule.py (covers: DIST-SIZE-AC05; reuse: the AC05 round-trip test (plugin/cli/tests/test_dist_size_submodule.py:1))
 - [ ] 2.1 Leave plugin/README.md off dist (covers: DIST-SIZE-AC03; reuse: DROP_FILES / in_dist (scripts/dist.py:77, scripts/dist.py:141))
 - [ ] 2.2 `dist.py size`: dist_entries, tree_size, budget, delta, missing-tag and no-release text, exits 2/1 (covers: DIST-SIZE-AC01; reuse: build (scripts/dist.py:738), make_tree (scripts/dist.py:314), pick (scripts/fetch_release_tag.py:49) loaded as in _tag_rule (scripts/release_check.py:88))
 - [x] 2.3 Add part `dist-size` to parts(), plus docstrings, Makefile help and CONTRIBUTING (covers: DIST-SIZE-AC01; reuse: parts (scripts/release_check.py:45))

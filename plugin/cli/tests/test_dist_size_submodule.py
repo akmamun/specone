@@ -1,9 +1,10 @@
 """Tests for the shallow team submodule in docs/install.md (spec: DIST-SIZE).
 
-DIST-SIZE-AC05: the `## Team: git submodule` section adds the `dist` branch
-with `--depth 1`, marks it shallow in `.gitmodules` before the `git add` line,
-and gives a `file://` line for a local folder. A round trip with a local
-`dist` repository runs the commands read from the docs: the submodule is
+DIST-SIZE-AC05: the `## Team: git submodule` section first clones the `dist`
+branch with `--depth 1`, then adds that clone as a submodule, then marks it
+shallow in `.gitmodules`, all before the `git add` line, and gives `file://`
+lines for a local folder. A round trip with a local `dist` repository whose
+default branch is `main` runs the commands read from the docs: the submodule is
 shallow, and a teammate's `git clone --recursive` after `dist` moved on is
 shallow and checks out the recorded commit. URLs come from `Path.as_uri()` and
 every git call sets `protocol.file.allow=always`, so it runs on every OS.
@@ -24,10 +25,12 @@ from tests.support import rmtree_force
 INSTALL = REPO / "docs" / "install.md"
 SECTION = "## Team: git submodule"
 REMOTE = "https://github.com/visieai/specone.git"
-ADD = f"git submodule add --depth 1 -b dist {REMOTE} tools/specone"
+CLONE = f"git clone --depth 1 -b dist {REMOTE} tools/specone"
+ADD = f"git submodule add -b dist {REMOTE} tools/specone"
 CONFIG = "git config -f .gitmodules submodule.tools/specone.shallow true"
-LOCAL = (
-    "git -c protocol.file.allow=always submodule add --depth 1 -b dist "
+LOCAL_CLONE = "git clone --depth 1 -b dist file:///path/to/specone tools/specone"
+LOCAL_ADD = (
+    "git -c protocol.file.allow=always submodule add -b dist "
     "file:///path/to/specone tools/specone"
 )
 FILE_OK = ("-c", "protocol.file.allow=always")
@@ -81,12 +84,14 @@ def index_of(lines: list[str], wanted: str) -> int:
 class SubmoduleDocsTest(unittest.TestCase):
     """DIST-SIZE-AC05: the docs lines for a shallow submodule."""
 
-    def test_DIST_SIZE_AC05_add_then_shallow_config_before_git_add(self) -> None:
-        # DIST-SIZE-AC05: Then clause (add line, config line, then `git add`).
+    def test_DIST_SIZE_AC05_clone_add_then_shallow_config_before_git_add(self) -> None:
+        # DIST-SIZE-AC05: Then clause (clone, add, config lines, then `git add`).
         lines = section_lines()
         self.assertTrue(lines, f"{SECTION} missing from docs/install.md")
+        clone = index_of(lines, CLONE)
+        self.assertGreaterEqual(clone, 0, f"clone line missing: {CLONE}")
         add = index_of(lines, ADD)
-        self.assertGreaterEqual(add, 0, f"add line missing: {ADD}")
+        self.assertGreater(add, clone, f"`{ADD}` must follow the clone line")
         config = index_of(lines, CONFIG)
         self.assertGreater(config, add, f"`{CONFIG}` must follow the add line")
         git_add = next(
@@ -98,14 +103,19 @@ class SubmoduleDocsTest(unittest.TestCase):
             -1,
         )
         self.assertGreater(git_add, config, "the shallow config must come before `git add`")
-        self.assertNotIn(
-            f"git submodule add -b dist {REMOTE} tools/specone", lines, "old non-shallow add line"
+        self.assertFalse(
+            any("submodule add --depth" in line for line in lines),
+            "git refuses `submodule add --depth 1 -b dist`; the line must not be documented",
         )
 
-    def test_DIST_SIZE_AC05_local_folder_line_uses_file_url(self) -> None:
-        # DIST-SIZE-AC05: And clause (the local-folder line).
+    def test_DIST_SIZE_AC05_local_folder_lines_use_file_url(self) -> None:
+        # DIST-SIZE-AC05: And clause (the local-folder clone and add lines).
         body = norm(" ".join(section_lines()))
-        self.assertIn(LOCAL, body, "local-folder line with --depth 1 and file:// missing")
+        self.assertIn(LOCAL_CLONE, body, "local-folder shallow clone line with file:// missing")
+        self.assertIn(LOCAL_ADD, body, "local-folder submodule add line with file:// missing")
+        self.assertLess(
+            body.find(LOCAL_CLONE), body.find(LOCAL_ADD), "local clone must come before local add"
+        )
 
 
 class SubmoduleRoundTripTest(unittest.TestCase):
@@ -118,22 +128,30 @@ class SubmoduleRoundTripTest(unittest.TestCase):
         self.addCleanup(rmtree_force, self.tmp)
 
     def doc_commands(self, url: str) -> list[list[str]]:
-        """Reads the add and config commands from the docs.
+        """Reads the clone, add and config commands from the docs, in order.
 
         Args:
             url: The URL that replaces the public specone URL.
 
         Returns:
-            Two argv lists, each with `protocol.file.allow=always` set.
+            Three argv lists (without the leading `git`).
         """
         lines = section_lines()
-        add = next((ln for ln in lines if ln.startswith("git submodule add ")), "")
+        clone = next(
+            (ln for ln in lines if ln.startswith("git clone ") and REMOTE in ln.split()), ""
+        )
+        add = next(
+            (ln for ln in lines if ln.startswith("git submodule add ") and REMOTE in ln.split()),
+            "",
+        )
         config = next((ln for ln in lines if ln.startswith("git config -f .gitmodules ")), "")
-        self.assertIn("--depth 1", add, "the docs add line is not shallow")
-        self.assertIn(REMOTE, add, "the docs add line does not use the public URL")
+        self.assertIn("--depth 1", clone, "the docs have no shallow `git clone` line")
+        self.assertTrue(add, "the docs have no `git submodule add` line with the public URL")
         self.assertTrue(config, "the docs have no `git config -f .gitmodules` line")
+        self.assertLess(lines.index(clone), lines.index(add), "clone must come before add")
+        self.assertLess(lines.index(add), lines.index(config), "add must come before config")
         argvs = []
-        for line in (add, config):
+        for line in (clone, add, config):
             words = [url if w == REMOTE else w for w in shlex.split(line)]
             argvs.append(words[1:])
         return argvs
@@ -143,6 +161,7 @@ class SubmoduleRoundTripTest(unittest.TestCase):
         source = self.tmp / "specone"
         source.mkdir()
         git(source, *FILE_OK, "init", "-q")
+        git(source, "symbolic-ref", "HEAD", "refs/heads/main")  # default branch is not dist
         (source / "README.md").write_text("main\n", encoding="utf-8")
         git(source, "add", "README.md")
         git(source, "commit", "-q", "-m", "main")
@@ -161,7 +180,7 @@ class SubmoduleRoundTripTest(unittest.TestCase):
         git(superproject, "commit", "-q", "-m", "app")
 
         for argv in self.doc_commands(source.as_uri()):
-            git(superproject, *FILE_OK, *argv)
+            git(superproject, *FILE_OK, *argv)  # protocol.file.allow=always on every command
         sub = superproject / "tools" / "specone"
         self.assertEqual(git(sub, *FILE_OK, "rev-parse", "--is-shallow-repository"), "true")
         self.assertEqual(git(sub, *FILE_OK, "rev-list", "--count", "HEAD"), "1")

@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "DIST-SIZE",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-25T01:06:00Z",
+    "hash": "8b407a15995876d02a4c62e7010eee56ddd4d37ebb225cde757a023264320a5d",
+    "ac_hashes": {
+      "DIST-SIZE-AC01": "248109f59a04e1a59260cf9d3ec89f3a5f50ae3bb3cfe0a1f6beec731376e4aa",
+      "DIST-SIZE-AC03": "088d06b9a505be20992a539b3d71b07ff9c7784afbb6e16f4a27e95926bc07b8",
+      "DIST-SIZE-AC05": "8f517a68e8157fe3aa5d4783cdbbdf1a1edb51b20cb8d2749b1991972cac172d"
+    },
+    "hash_version": 2,
+    "test_hash": "dff3f3a4b08f89a468862f4ce6ec6d7c3a96a992c8349494c5e4c1f91652f76e",
+    "test_field_hashes": {
+      "test": "b96ad474832975578f82760c2028a0301aa471c40c15427babf7ddcf8f401954",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -77,6 +96,33 @@
       "by": "specone",
       "note": "owner 2026-12-25: AC05 uses clone shallow then submodule add; git refuses --depth with -b when the remote default is main",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T01:06:01Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-25T01:07:52Z",
+      "by": "specone",
+      "note": "plan revised for AC05",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-25T01:07:53Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
       "forced": false
     }
   ],
