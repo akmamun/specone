@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-CHECKS",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -401,6 +401,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-25T18:24:49Z",
+      "by": "specone",
+      "note": "fix: final review wording (waive line for specone-security, waiver question text), no behavior change",
+      "rework": true,
       "forced": false
     }
   ],

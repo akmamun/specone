@@ -453,7 +453,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    never the `Next:` command. When the user waived advisories in this run,
    list them under `Kept in this report only. To keep a waiver for 30 days, type:`
    with one line per advisory: in Claude Code `/specone:waive <ID> <their reason>`,
-   in other tools `specone audit waive <ID> --reason '<their reason>'`, the
+   in other tools `specone audit waive <ID> --reason '<their reason>'` (also when this
+   skill is named `specone-security`), the
    reason being the user's typed words in single quotes, each `'` in it
    written as `'\''`. The `Next:` line follows its own rules.
    Then list each open check finding (`checks[]` with `waiver` null), one
