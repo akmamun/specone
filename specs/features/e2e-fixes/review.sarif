@@ -27,6 +27,9 @@
               "id": "task/new-app-names-duplicate"
             },
             {
+              "id": "task/quickstart-next-terminal-line"
+            },
+            {
               "id": "task/reuse-skill-folders"
             },
             {
@@ -513,6 +516,49 @@
               "file_sha256": "2da0a4475381d9cbc7e116d576900cbf0024f16d0de802d05865153a8ea72a3d"
             }
           }
+        },
+        {
+          "ruleId": "task/quickstart-next-terminal-line",
+          "level": "warning",
+          "message": {
+            "text": "The example says it is real terminal output, but its draft-step `specone next` block lacks the `  in a terminal: <cli_command>` line AC04 prints in a terminal."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/examples/quickstart-run.txt"
+                },
+                "region": {
+                  "startLine": 64
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "quickstart-next-terminal-line",
+            "file": "docs/examples/quickstart-run.txt",
+            "line": 64,
+            "ac": "E2E-FIXES-AC04",
+            "summary": "The example says it is real terminal output, but its draft-step `specone next` block lacks the `  in a terminal: <cli_command>` line AC04 prints in a terminal.",
+            "evidence": "quickstart-run.txt:62-64; context.py:1849-1850 appends the line when stdout is a TTY; header lines 9-10 claim real terminal output.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T08:36:42Z",
+            "seen_commit": "5853faba4bfe9ce8e8600f36995b63dbf5537870",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "7.1",
+            "baseline": {
+              "file_sha256": "dbbcb322a53e6c685b0bb463b5a9407fd3bf6541a5a33b51d32727dbb2763583"
+            }
+          }
         }
       ],
       "properties": {
@@ -532,7 +578,8 @@
             "6.5": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
             "5.2": "24f42646548bf5b609ceac47dac861f19ce1a9e4",
             "6.4": "a4f5a2aa779dface3c1fc8b7cf9a7deec70cd376",
-            "2.3": "24f42646548bf5b609ceac47dac861f19ce1a9e4"
+            "2.3": "24f42646548bf5b609ceac47dac861f19ce1a9e4",
+            "7.1": "5853faba4bfe9ce8e8600f36995b63dbf5537870"
           },
           "task_rounds": {
             "1.2": [
@@ -641,6 +688,12 @@
               {
                 "commit": "24f42646548bf5b609ceac47dac861f19ce1a9e4",
                 "at": "2026-12-25T08:33:19Z"
+              }
+            ],
+            "7.1": [
+              {
+                "commit": "5853faba4bfe9ce8e8600f36995b63dbf5537870",
+                "at": "2026-12-25T08:36:41Z"
               }
             ]
           }
