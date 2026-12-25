@@ -343,7 +343,7 @@ class MakefileTest(unittest.TestCase):
 
     def test_TEST_FAST_AC02_check_runs_lint_typecheck_and_tests_together(self) -> None:
         # TEST-FAST-AC02: `make check` starts lint, typecheck and coverage at the same time;
-        # since AGENT-LOOP-AC01 scripts/check_jobs.py runs them as jobs.
+        # scripts/check_jobs.py runs them as jobs (the check job runner).
         recipe = "\n".join(make_recipe("check"))
         for target in ("lint", "typecheck", "coverage"):
             self.assertIn(f"$(MAKE) --no-print-directory {target}", recipe)

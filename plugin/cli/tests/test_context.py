@@ -243,7 +243,7 @@ class ContextBundleTest(ContextCase):
                 "lint": "ruff check .",
                 "typecheck": None,
                 "check": None,  # VERIFY-CHECK-AC01: an unset `check` is null
-                "spec_test_in_check": False,  # AGENT-LOOP-AC05: no `check`
+                "spec_test_in_check": False,  # no `check`, so false
             },
         )
 

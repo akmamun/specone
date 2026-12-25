@@ -29,7 +29,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AGENT-LOOP",
+      "command_sha256": "74318eaf753dfdb388e0dfc5918e21bbec868cd70dba0543227cb6aec0918936",
+      "cwd": "plugin/cli",
+      "exit_code": null,
+      "timed_out": true,
+      "matched": false,
+      "commit": "1c8e94118025a716c745b2445d488c106ec6203a",
+      "dirty": false,
+      "duration_s": 900.132,
+      "started_at": "2026-12-25T01:01:14Z",
+      "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

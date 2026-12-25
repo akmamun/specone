@@ -320,7 +320,7 @@ class CliAC01Test(VerifyCase):
                 "lint": PASS,
                 "typecheck": PASS,
                 "check": None,
-                "spec_test_in_check": False,  # AGENT-LOOP-AC05: no `check`
+                "spec_test_in_check": False,  # no `check`, so false
             },
         )
         self.build(lint=None, typecheck=None)
