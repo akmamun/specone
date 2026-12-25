@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DIST-SIZE",
-  "state": "implementing",
+  "state": "blocked",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -23,8 +23,8 @@
       "email": "10064901+akmamun@users.noreply.github.com"
     }
   },
-  "blocked_from": null,
-  "question": null,
+  "blocked_from": "verifying",
+  "question": "Spec sync mismatch (scripts/dist.py _since): when the previous release cannot be read (bad __version__ or an unreadable version file), `dist.py size` exits 1 with the reason and prints no size line or budget result. The owner asked for the OSError to exit 1, but no AC01 clause describes it. Change the code or the spec? Recommended: change the spec: add one And clause to AC01 saying an unreadable version file or a __version__ that is not X.Y.Z exits 1 with the reason and no size line, like the no-commit case (code and tests already do this; one test to add).",
   "runs": [
     {
       "phase": "red",
@@ -55,6 +55,22 @@
       "duration_s": 129.97,
       "started_at": "2026-12-25T01:10:00Z",
       "output_tail": "=================================================================\nFAIL: test_DIST_SIZE_AC05_clone_add_then_shallow_config_before_git_add (tests.test_dist_size_submodule.SubmoduleDocsTest.test_DIST_SIZE_AC05_clone_add_then_shallow_config_before_git_add)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist_size_submodule.py\", line 92, in test_DIST_SIZE_AC05_clone_add_then_shallow_config_before_git_add\n    self.assertGreaterEqual(clone, 0, f\"clone line missing: {CLONE}\")\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: -1 not greater than or equal to 0 : clone line missing: git clone --depth 1 -b dist https://github.com/visieai/specone.git tools/specone\n\n======================================================================\nFAIL: test_DIST_SIZE_AC05_local_folder_lines_use_file_url (tests.test_dist_size_submodule.SubmoduleDocsTest.test_DIST_SIZE_AC05_local_folder_lines_use_file_url)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist_size_submodule.py\", line 114, in test_DIST_SIZE_AC05_local_folder_lines_use_file_url\n    self.assertIn(LOCAL_CLONE, body, \"local-folder shallow clone line with file:// missing\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'git clone --depth 1 -b dist file:///path/to/specone tools/specone' not found in 'A submodule pins one specone version for everyone. It uses the slim `dist` branch: only the launcher, the plugin and the CLI. ```sh git submodule add -b dist https://github.com/visieai/specone.git tools/specone tools/specone/specone init --tools codex,cursor git add .gitattributes .gitmodules tools/specone .specone AGENTS.md .agents/skills/specone-* git commit -m \"chore: add specone\" ``` - `init` prints the `git add` line for what it wrote, including `.specone/bin/specone`, a launcher that works in every clone. Each skill folder links into `tools/specone` (or is copied), so updating the submodule updates the skills. - Teammates run `git clone --recursive <your repo>`, or `git submodule update --init` in a clone they already have. - **Update:** `git submodule update --remote tools/specone`, then `git add tools/specone && git commit -m \"chore: update specone\"` and `.specone/bin/specone init` once. Teammates run `git submodule update --init` after they pull. - **specone in a local folder:** git blocks the `file` transport, so use `git -c protocol.file.allow=always submodule add -b dist /path/to/specone tools/specone`. Teammates need the same path and `-c` option when they clone.' : local-folder shallow clone line with file:// missing\n\n======================================================================\nFAIL: test_DIST_SIZE_AC05_docs_commands_give_shallow_submodule_round_trip (tests.test_dist_size_submodule.SubmoduleRoundTripTest.test_DIST_SIZE_AC05_docs_commands_give_shallow_submodule_round_trip)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist_size_submodule.py\", line 182, in test_DIST_SIZE_AC05_docs_commands_give_shallow_submodule_round_trip\n    for argv in self.doc_commands(source.as_uri()):\n                ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_dist_size_submodule.py\", line 148, in doc_commands\n    self.assertIn(\"--depth 1\", clone, \"the docs have no shallow `git clone` line\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '--depth 1' not found in '' : the docs have no shallow `git clone` line\n\n----------------------------------------------------------------------\nRan 3 tests in 3.291s\n\nFAILED (failures=3)\nFAILED: 2 of 3 modules failed (3 modules, 29 tests, 5 workers (load 248.8 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DIST-SIZE",
+      "command_sha256": "e3a0ec6c543d009d334986d61156618335cf012a81ed5c5567deb67faa4fc90d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e05d049aeb772b188177e8e899f3fc7af2c81054",
+      "dirty": false,
+      "duration_s": 212.392,
+      "started_at": "2026-12-25T02:05:28Z",
+      "output_tail": "python3 scripts/test_spec.py \"DIST-SIZE\"\nOK: 3 modules, 29 tests, 5 workers (load 296.3 on 10 CPUs)\n",
       "move_index": 9,
       "collection_error": false
     }
@@ -140,6 +156,33 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T04:53:29Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T04:55:02Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "blocked",
+      "at": "2026-12-25T04:56:12Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "0b061d2396ab94b0c614d3056ffd316e00f8377d",
@@ -148,5 +191,9 @@
     "DIST-SIZE-AC03": "088d06b9a505be20992a539b3d71b07ff9c7784afbb6e16f4a27e95926bc07b8",
     "DIST-SIZE-AC05": "bddd779a21b2cbe075435951ff30dd1afb3e8cac2f815c6dfad76686e43e42a9"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "last_review": {
+    "commit": "e05d049aeb772b188177e8e899f3fc7af2c81054",
+    "at": "2026-12-25T04:55:02Z"
+  }
 }
