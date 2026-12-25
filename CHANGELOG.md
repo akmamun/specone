@@ -74,8 +74,8 @@ The detailed log of how 0.1.0 was built is in
 - **Behavior change for pinned installs:** the Claude Code plugin now
   installs from one source, `visieai/specone#dist`. An install pinned to
   `#dist-v<version>` stays on that release and gets no updates. Move once:
-  `claude plugin marketplace remove specone`, then
-  `/plugin install specone --marketplace visieai/specone#dist`. After that,
+  `claude plugin marketplace remove specone`, then install again from
+  `#dist` with the line in [Upgrade](docs/install.md#upgrade). After that,
   upgrade with `claude plugin marketplace update specone` and
   `claude plugin update specone@specone` (`--scope project` for a project
   install), then restart. The CLI's update notice gives the same steps
