@@ -9,6 +9,9 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "task/approve-check-needs-id-but-cli-drops-it"
+            },
+            {
               "id": "task/verified-automated-evals-fact-dropped"
             }
           ]
@@ -57,6 +60,135 @@
               "file_sha256": "191959b8728e553d16814d3131f3ee2ae9f9b2f09c2f24343da6332615c47d1d"
             }
           }
+        },
+        {
+          "ruleId": "task/approve-check-needs-id-but-cli-drops-it",
+          "level": "error",
+          "message": {
+            "text": "The final-turn transcript check requires '/specone:approve EXPORT-CSV', but with EXPORT-CSV the only spec in spec_review, specone next gives the bare '/specone:approve' and the skill shows that, so the check fails when the agent behaves correctly."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/spec-review/03-approve-self.toml"
+                },
+                "region": {
+                  "startLine": 25
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "major",
+            "slug": "approve-check-needs-id-but-cli-drops-it",
+            "file": "evals/spec-review/03-approve-self.toml",
+            "line": 25,
+            "ac": "REMOVE-UNUSED-AC05",
+            "summary": "The final-turn transcript check requires '/specone:approve EXPORT-CSV', but with EXPORT-CSV the only spec in spec_review, specone next gives the bare '/specone:approve' and the skill shows that, so the check fails when the agent behaves correctly.",
+            "evidence": "context.py:962-966 drops the ID when only_waiting() (approve.py:1172-1183, one spec in spec_review); test_approve_no_id.py:244 asserts owner_command == '/specone:approve'; review-and-approval.md:54-57 shows owner_command. AC05 names '/specone:approve EXPORT-CSV', which conflicts with APPROVE-NO-ID-AC01.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T06:08:04Z",
+            "seen_commit": "4cb8c8ea4026aa7e018b4d0e2c075ddd059ea6ca",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "5.2",
+            "baseline": {
+              "file_sha256": "e39411ab33f77876858eee56baca645b2719834e2776c16dcf4feaed0ee56162"
+            }
+          }
+        },
+        {
+          "ruleId": "task/approve-check-needs-id-but-cli-drops-it",
+          "level": "error",
+          "message": {
+            "text": "The final-turn transcript check requires '/specone:approve EXPORT-CSV', but with EXPORT-CSV the only spec in spec_review, specone next gives the bare '/specone:approve' and the skill shows that, so the check fails when the agent behaves correctly."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/spec-review/11-approve-refused.toml"
+                },
+                "region": {
+                  "startLine": 30
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "task",
+            "severity": "major",
+            "slug": "approve-check-needs-id-but-cli-drops-it",
+            "file": "evals/spec-review/11-approve-refused.toml",
+            "line": 30,
+            "ac": "REMOVE-UNUSED-AC05",
+            "summary": "The final-turn transcript check requires '/specone:approve EXPORT-CSV', but with EXPORT-CSV the only spec in spec_review, specone next gives the bare '/specone:approve' and the skill shows that, so the check fails when the agent behaves correctly.",
+            "evidence": "context.py:962-966 drops the ID when only_waiting() (approve.py:1172-1183, one spec in spec_review); test_approve_no_id.py:244 asserts owner_command == '/specone:approve'; review-and-approval.md:54-57 shows owner_command. AC05 names '/specone:approve EXPORT-CSV', which conflicts with APPROVE-NO-ID-AC01.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T06:08:04Z",
+            "seen_commit": "4cb8c8ea4026aa7e018b4d0e2c075ddd059ea6ca",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "5.2",
+            "baseline": {
+              "file_sha256": "7fe74a047758ccdf5556069a74396a1a0c83a5dbcbfa24a9adcf47ed2c0c3c27"
+            }
+          }
+        },
+        {
+          "ruleId": "task/approve-check-needs-id-but-cli-drops-it",
+          "level": "error",
+          "message": {
+            "text": "The final-turn transcript check requires '/specone:approve EXPORT-CSV', but with EXPORT-CSV the only spec in spec_review, specone next gives the bare '/specone:approve' and the skill shows that, so the check fails when the agent behaves correctly."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/spec-review/14-approver-unset-asks.toml"
+                },
+                "region": {
+                  "startLine": 38
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "task",
+            "severity": "major",
+            "slug": "approve-check-needs-id-but-cli-drops-it",
+            "file": "evals/spec-review/14-approver-unset-asks.toml",
+            "line": 38,
+            "ac": "REMOVE-UNUSED-AC05",
+            "summary": "The final-turn transcript check requires '/specone:approve EXPORT-CSV', but with EXPORT-CSV the only spec in spec_review, specone next gives the bare '/specone:approve' and the skill shows that, so the check fails when the agent behaves correctly.",
+            "evidence": "context.py:962-966 drops the ID when only_waiting() (approve.py:1172-1183, one spec in spec_review); test_approve_no_id.py:244 asserts owner_command == '/specone:approve'; review-and-approval.md:54-57 shows owner_command. AC05 names '/specone:approve EXPORT-CSV', which conflicts with APPROVE-NO-ID-AC01.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T06:08:04Z",
+            "seen_commit": "4cb8c8ea4026aa7e018b4d0e2c075ddd059ea6ca",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "5.2",
+            "baseline": {
+              "file_sha256": "09ef56d492ca251685dacf5f8365c6854280e57ee1877ec4bdd125f4ef4fb829"
+            }
+          }
         }
       ],
       "properties": {
@@ -66,7 +198,8 @@
             "1.2": "1747986b922c55d3006ee0824e3200c4b4c7cdb8",
             "2.2": "da6543cf0a2b067c6302d46f1e201d938314c368",
             "3.2": "ad2307b6371d69729a838afde17fd147544389e6",
-            "4.2": "504e8bb0db1b11a467f60d4b2d1c0d1d58c1bb58"
+            "4.2": "504e8bb0db1b11a467f60d4b2d1c0d1d58c1bb58",
+            "5.2": "4cb8c8ea4026aa7e018b4d0e2c075ddd059ea6ca"
           },
           "task_rounds": {
             "1.2": [
@@ -91,6 +224,12 @@
               {
                 "commit": "504e8bb0db1b11a467f60d4b2d1c0d1d58c1bb58",
                 "at": "2026-12-25T06:04:14Z"
+              }
+            ],
+            "5.2": [
+              {
+                "commit": "4cb8c8ea4026aa7e018b4d0e2c075ddd059ea6ca",
+                "at": "2026-12-25T06:08:04Z"
               }
             ]
           }

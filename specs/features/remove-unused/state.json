@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REMOVE-UNUSED",
-  "state": "implementing",
+  "state": "blocked",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -25,8 +25,8 @@
       "email": "10064901+akmamun@users.noreply.github.com"
     }
   },
-  "blocked_from": null,
-  "question": null,
+  "blocked_from": "implementing",
+  "question": "Owner decisions: (1) AC05 names `/specone:approve EXPORT-CSV` for 03/11/14, but with one spec in spec_review the CLI's owner_command is the bare `/specone:approve` (APPROVE-NO-ID-AC01), so a correct agent fails the check (task findings F2-F4). Amend AC05 to accept the command with or without the ID (recommended), or seed a second waiting spec in those scenarios? (2) Task 6.2 needs the one local headless run of 05-reopen-done (paid claude -p, one scenario) from the spec's Constraints before 05, fix/03 and fix/06 are rewritten; may the build run it, or should the owner run it?",
   "runs": [
     {
       "phase": "red",
@@ -88,6 +88,15 @@
       "at": "2026-12-25T05:34:46Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "blocked",
+      "at": "2026-12-25T06:08:14Z",
+      "by": "specone",
+      "note": "",
       "rework": false,
       "forced": false
     }

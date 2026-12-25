@@ -62,6 +62,12 @@
       "value": "readability: AC02 bundled four behaviors; split into AC02 and AC05",
       "step": null,
       "at": "2026-12-24T19:04:15Z"
+    },
+    {
+      "kind": "question",
+      "value": "AC05 says 03/11/14 end at a message showing `/specone:approve EXPORT-CSV`, but with one spec waiting the CLI gives the bare `/specone:approve` (APPROVE-NO-ID-AC01). Amend AC05 to accept the command with or without the ID, or seed a second waiting spec? Recommended: amend AC05 (with or without the ID). Also: may the build run the one local headless run of 05-reopen-done (paid, ~1 scenario) that AC05's Constraints require before rewriting 05, fix/03 and fix/06?",
+      "step": null,
+      "at": "2026-12-25T06:08:14Z"
     }
   ],
   "summary": null
