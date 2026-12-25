@@ -112,10 +112,10 @@ Until then: tests, the writing guide, README and the untouched pages.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for the prose extractor and fixed sample, the AC02 word check over the checked files (covers: DOCS-PLAIN-AC02; reuse: `FENCE`, `link_targets` (plugin/cli/tests/test_smoke_docs.py:146), `nav`, `read` (plugin/cli/tests/test_docs_site.py:84))
-- [ ] 1.2 Write failing test for `## Writing docs` (covers: DOCS-PLAIN-AC01; reuse: `read` (plugin/cli/tests/test_docs_site.py:55))
-- [ ] 1.3 Write failing AC03 tests: named copies equal to source, no fact outside its home, every `#supported-ai-tools` link resolves (covers: DOCS-PLAIN-AC03; reuse: `anchors`, `link_problems` (plugin/cli/tests/test_docs_site.py:120))
-- [ ] 1.4 Write failing AC04 tests: sentence rule with `PINNED` list, README <= 2,500 words, headings and link targets vs the baseline commit (covers: DOCS-PLAIN-AC04; new pattern: no existing test compares a page with a git commit)
+- [x] 1.1 Write failing tests for the prose extractor and fixed sample, the AC02 word check over the checked files (covers: DOCS-PLAIN-AC02; reuse: `FENCE`, `link_targets` (plugin/cli/tests/test_smoke_docs.py:146), `nav`, `read` (plugin/cli/tests/test_docs_site.py:84))
+- [x] 1.2 Write failing test for `## Writing docs` (covers: DOCS-PLAIN-AC01; reuse: `read` (plugin/cli/tests/test_docs_site.py:55))
+- [x] 1.3 Write failing AC03 tests: named copies equal to source, no fact outside its home, every `#supported-ai-tools` link resolves (covers: DOCS-PLAIN-AC03; reuse: `anchors`, `link_problems` (plugin/cli/tests/test_docs_site.py:120))
+- [x] 1.4 Write failing AC04 tests: sentence rule with `PINNED` list, README <= 2,500 words, headings and link targets vs the baseline commit (covers: DOCS-PLAIN-AC04; new pattern: no existing test compares a page with a git commit)
 - [ ] 2.1 Word fixes for AC02 (guide.md, troubleshooting.md, cli-json.md code spans, CHANGELOG [Unreleased]) (covers: DOCS-PLAIN-AC02; new pattern: doc text edits, no code helper)
 - [ ] 2.2 Add `## Writing docs` to CONTRIBUTING.md (covers: DOCS-PLAIN-AC01; new pattern: doc text edit, no code helper)
 - [ ] 2.3 Move each fact to its home, leave relative links (covers: DOCS-PLAIN-AC03; new pattern: doc text edits, no code helper)
