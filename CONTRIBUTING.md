@@ -215,8 +215,10 @@ The full index of docs is [docs/README.md](docs/README.md).
 - After `make release VERSION=X.Y.Z` and before pushing the release pull
   request, run `make release-check` (RELEASE-CHECK): `make check`, `make
   mass`, `make tool-check`, the two stale checks of `scripts/dist.py`, the
-  `changelog` part (every spec added since the previous tag and past
-  implementing is named in `CHANGELOG.md`) and the `release-eval` part.
+  `dist-size` part (the dist size budget; it prints the files, the KB and
+  the change since the previous `dist-v` tag), the `changelog` part (every
+  spec added since the previous tag and past implementing is named in
+  `CHANGELOG.md`) and the `release-eval` part.
   The `release-eval` part fails when the eval table is missing, has an
   unaccepted regression, or is stale (a file under `plugin/`, other than
   `plugin/cli/tests/`, changed after the commit the table names). It prints

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "DIST-SIZE",
+        "last_review": {
+          "commit": "ec9eb59676a4893ca60b70d3a157d04dfa1d0d5d",
+          "spec_sha256": "7f1374ce6dd8bd689cc17aaf301a5c547fd91450ebc27366b745ec533019de21",
+          "ac_sha256": "a21d32a337b85044ec8d8ec5953639545217fb2f73769fa9348f30085ef1afe1",
+          "at": "2026-12-25T05:26:37Z",
+          "lenses": {
+            "spec-compliance": "ec9eb59676a4893ca60b70d3a157d04dfa1d0d5d",
+            "security": "ec9eb59676a4893ca60b70d3a157d04dfa1d0d5d"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "e05d049aeb772b188177e8e899f3fc7af2c81054",
+            "2.2": "e05d049aeb772b188177e8e899f3fc7af2c81054",
+            "2.4": "e05d049aeb772b188177e8e899f3fc7af2c81054"
+          },
+          "task_rounds": {
+            "2.1": [
+              {
+                "commit": "e05d049aeb772b188177e8e899f3fc7af2c81054",
+                "at": "2026-12-25T04:53:28Z"
+              }
+            ],
+            "2.2": [
+              {
+                "commit": "e05d049aeb772b188177e8e899f3fc7af2c81054",
+                "at": "2026-12-25T04:53:28Z"
+              }
+            ],
+            "2.4": [
+              {
+                "commit": "e05d049aeb772b188177e8e899f3fc7af2c81054",
+                "at": "2026-12-25T04:53:28Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
