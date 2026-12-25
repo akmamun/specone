@@ -1,7 +1,7 @@
 ---
 id: ARCH-DOCS
 title: Architecture docs and diagrams that match the code, kept true by tests
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md, docs/PROJECT_BRIEF.md, docs/cli-json.md, mkdocs.yml, docs/assets/]
@@ -346,3 +346,16 @@ browser's network view.
 - 2026-12-25: Consistency review applied: built before KNOWLEDGE-FRESH
   (last in the batch); owns the ARCHITECTURE.md `DENYLIST` line (45 after
   SECURITY-HARDEN).
+- 2026-12-25: Owner answer (build): the vendored script is mermaid 11.17.2
+  from the official npm tarball
+  (`https://registry.npmjs.org/mermaid/-/mermaid-11.17.2.tgz`), checked
+  against the registry's `dist.integrity` (sha512); `mermaid.min.js`, its
+  LICENSE and a source note (URL, version, SHA-256) under `docs/assets/`,
+  the SHA-256 pinned in the test.
+- 2026-12-25: Owner answers to the spec sync (verify): the 7 APPROVE-PR
+  refusal codes in the Refusals section stay (AC03's rule requires them;
+  the "today" counts were the audit's), the `adopt.py` row keeps its
+  importers (review fix), and the hand-written review flow stays (as
+  Constraints ask); the state diagram now has one note for the moves to
+  `blocked` and `cancelled` (AC05). No AC changed.
+- 2026-12-25: Done (full lane); change note changes/2026-12-25-arch-docs.md.
