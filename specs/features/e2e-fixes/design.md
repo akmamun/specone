@@ -98,5 +98,5 @@ None.
 - [x] 6.5 Drop SPEC STATUS; cli-json status row (covers: E2E-FIXES-AC08; reuse: `spec_status` (plugin/cli/src/specone/status.py:56))
 
 ### 7 Docs and amendments
-- [ ] 7.1 Re-record docs/examples/quickstart-run.txt and docs/quickstart.md blocks; refresh stack.md (covers: E2E-FIXES-AC03, E2E-FIXES-AC04, E2E-FIXES-AC08; new pattern: re-run the commands, no helper)
+- [x] 7.1 Re-record docs/examples/quickstart-run.txt and docs/quickstart.md blocks; refresh stack.md (covers: E2E-FIXES-AC03, E2E-FIXES-AC04, E2E-FIXES-AC08; new pattern: re-run the commands, no helper)
 - [x] 7.2 Amended by History lines on the 11 ACs (covers: E2E-FIXES-AC02, E2E-FIXES-AC03, E2E-FIXES-AC04, E2E-FIXES-AC05, E2E-FIXES-AC06, E2E-FIXES-AC07, E2E-FIXES-AC08; reuse: the History line form (docs/spec-format.md:89))

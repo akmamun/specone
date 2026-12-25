@@ -71,6 +71,6 @@ approve: the spec waits for review and approval
   you run: .specone/bin/specone approve
 
 $ specone status
-ID     SPEC STATUS  STATE        LANE  TESTED  WAITING FOR
-GREET  draft        spec_review  full  1/1     approval
+ID     STATE        LANE  TESTED  WAITING FOR
+GREET  spec_review  full  1/1     approval
 

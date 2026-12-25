@@ -21,6 +21,9 @@
               "id": "task/green-reuse-state-recheck"
             },
             {
+              "id": "task/kept-line-singular-form"
+            },
+            {
               "id": "task/new-app-names-duplicate"
             },
             {
@@ -372,7 +375,8 @@
         },
         {
           "ruleId": "task/new-app-names-duplicate",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "run_new calls configured_apps(project) then builds the same app-name list again by hand; reuse the configured_apps result."
           },
@@ -401,11 +405,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T08:29:31Z",
             "seen_commit": "a4f5a2aa779dface3c1fc8b7cf9a7deec70cd376",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T08:32:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "5.2",
+              "commit": "24f42646548bf5b609ceac47dac861f19ce1a9e4",
+              "at": "2026-12-25T08:32:54Z"
+            },
             "waiver": null,
             "task": "5.2",
             "baseline": {
@@ -415,7 +424,8 @@
         },
         {
           "ruleId": "task/green-reuse-state-recheck",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "With red/green refused outside implementing, green_reuse's load_state(...)['state'] == 'implementing' check is always true and reloads the state."
           },
@@ -444,15 +454,63 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T08:29:31Z",
             "seen_commit": "a4f5a2aa779dface3c1fc8b7cf9a7deec70cd376",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T08:32:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "5.2",
+              "commit": "24f42646548bf5b609ceac47dac861f19ce1a9e4",
+              "at": "2026-12-25T08:32:54Z"
+            },
             "waiver": null,
             "task": "5.2",
             "baseline": {
               "file_sha256": "5deec4a2811c9694c791f0b88cee39dd6ffa9c8d7bbf32883b1bbd88c80d0ab3"
+            }
+          }
+        },
+        {
+          "ruleId": "task/kept-line-singular-form",
+          "level": "note",
+          "message": {
+            "text": "The kept line writes `1 file` / `1 skill` when a count is 1; the AC gives only the plural form."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/init.py"
+                },
+                "region": {
+                  "startLine": 1822
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "kept-line-singular-form",
+            "file": "plugin/cli/src/specone/init.py",
+            "line": 1822,
+            "ac": "E2E-FIXES-AC03",
+            "summary": "The kept line writes `1 file` / `1 skill` when a count is 1; the AC gives only the plural form.",
+            "evidence": "init.py:1822; AC03 Then gives `kept <n> files and <m> skills unchanged`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T08:33:20Z",
+            "seen_commit": "24f42646548bf5b609ceac47dac861f19ce1a9e4",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "2da0a4475381d9cbc7e116d576900cbf0024f16d0de802d05865153a8ea72a3d"
             }
           }
         }
@@ -472,8 +530,9 @@
             "3.4": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
             "6.2": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
             "6.5": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
-            "5.2": "a4f5a2aa779dface3c1fc8b7cf9a7deec70cd376",
-            "6.4": "a4f5a2aa779dface3c1fc8b7cf9a7deec70cd376"
+            "5.2": "24f42646548bf5b609ceac47dac861f19ce1a9e4",
+            "6.4": "a4f5a2aa779dface3c1fc8b7cf9a7deec70cd376",
+            "2.3": "24f42646548bf5b609ceac47dac861f19ce1a9e4"
           },
           "task_rounds": {
             "1.2": [
@@ -566,12 +625,22 @@
               {
                 "commit": "a4f5a2aa779dface3c1fc8b7cf9a7deec70cd376",
                 "at": "2026-12-25T08:29:31Z"
+              },
+              {
+                "commit": "24f42646548bf5b609ceac47dac861f19ce1a9e4",
+                "at": "2026-12-25T08:32:54Z"
               }
             ],
             "6.4": [
               {
                 "commit": "a4f5a2aa779dface3c1fc8b7cf9a7deec70cd376",
                 "at": "2026-12-25T08:29:31Z"
+              }
+            ],
+            "2.3": [
+              {
+                "commit": "24f42646548bf5b609ceac47dac861f19ce1a9e4",
+                "at": "2026-12-25T08:33:19Z"
               }
             ]
           }
