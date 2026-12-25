@@ -50,7 +50,8 @@
       "results": [
         {
           "ruleId": "task/collect-set-more-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "No test checks the paid-run hand-off for SET=more: the fake runner writes both report.sarif and report-more.sarif, and no test runs `collect --set more` or checks that 02-audit-more.toml's last check passes `--set more`."
           },
@@ -79,11 +80,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:05:04Z",
             "seen_commit": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T00:42:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.6",
+              "commit": "6f810eb6aeaa185f3bebeea03bb844ec53bca2be",
+              "at": "2026-12-25T00:42:54Z"
+            },
             "waiver": null,
             "task": "2.6",
             "baseline": {
@@ -588,7 +594,7 @@
             "2.5": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
             "2.2": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
             "2.3": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
-            "2.6": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
+            "2.6": "6f810eb6aeaa185f3bebeea03bb844ec53bca2be",
             "2.1": "7443bc44ebb42a5db64fcd8d87e8694107c61e9c"
           },
           "task_rounds": {
@@ -620,6 +626,10 @@
               {
                 "commit": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
                 "at": "2026-12-25T00:05:03Z"
+              },
+              {
+                "commit": "6f810eb6aeaa185f3bebeea03bb844ec53bca2be",
+                "at": "2026-12-25T00:42:53Z"
               }
             ],
             "2.1": [

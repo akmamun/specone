@@ -424,3 +424,9 @@ security updates, and CodeQL default setup.
   attestation (Open question 1), so AC09 and its outcome row are no longer
   conditional; plugin/cli/ARCHITECTURE.md left to ARCH-DOCS (its DENYLIST
   line follows `len(DENYLIST)`).
+- 2026-12-25: Spec sync during the build (owner answer): the PowerShell
+  guard keeps two behaviors the AC text does not spell out. A PowerShell
+  move of `.specone/config.toml` is refused, as Bash `mv` is (AC01's same
+  `[secrets]` check), and PowerShell's short forms of `-Destination`
+  (`-Dest`, `-Destination:<path>`) count as the destination (AC02). No AC
+  changed.
