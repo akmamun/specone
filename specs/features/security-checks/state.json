@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-CHECKS",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -157,6 +157,23 @@
       "output_tail": "python3 scripts/test_spec.py \"SECURITY-CHECKS\"\nOK: 4 modules, 206 tests, 3 workers\n",
       "move_index": 11,
       "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "b47470804a8333bc804761c2c98f8e3a4a2655c2",
+      "dirty": false,
+      "duration_s": 2215.103,
+      "started_at": "2026-12-25T17:19:07Z",
+      "output_tail": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [\"CHANGELOG.md: install line '/plugin inst[44 chars]st'\"] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n\"CHANGELOG.md: install line '/plugin install specone --marketplace visieai/specone#dist'\"\n\n+ []\n- [\"CHANGELOG.md: install line '/plugin install specone --marketplace \"\n-  \"visieai/specone#dist'\"] : \nCHANGELOG.md: install line '/plugin install specone --marketplace visieai/specone#dist'\n\n======================================================================\nFAIL: test_DOCS_PLAIN_AC04_no_sentence_over_40_words (tests.test_docs_plain.PlainRewriteTest.test_DOCS_PLAIN_AC04_no_sentence_over_40_words)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_plain.py\", line 591, in test_DOCS_PLAIN_AC04_no_sentence_over_40_words\n    self.assertEqual(problems, [], \"\\n\" + \"\\n\".join(problems))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['docs/security.md:103: 47 words: **GitHub[52 chars]...'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'docs/security.md:103: 47 words: **GitHub workflows** ( code ): in code , a code step not pin...'\n\n+ []\n- ['docs/security.md:103: 47 words: **GitHub workflows** ( code ): in code , a '\n-  'code step not pin...'] : \ndocs/security.md:103: 47 words: **GitHub workflows** ( code ): in code , a code step not pin...\n\n----------------------------------------------------------------------\nRan 21 tests in 1.035s\n\nFAILED (failures=2)\n==== FAILED cli: tests.test_more_lockfiles (exit 1) ====\n......F........F......\n======================================================================\nFAIL: test_MORE_LOCKFILES_AC02_bun_lockb_never_opened (tests.test_more_lockfiles.BunLockAC02.test_MORE_LOCKFILES_AC02_bun_lockb_never_opened)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_more_lockfiles.py\", line 355, in test_MORE_LOCKFILES_AC02_bun_lockb_never_opened\n    self.assertEqual([p for p in opened if p.endswith(\"bun.lockb\")], [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['/private/var/folders/_1/rqznkflj7qn90j3n[35 chars]ckb'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp4p7vjx7_/bun.lockb'\n\n- ['/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp4p7vjx7_/bun.lockb']\n+ []\n\n======================================================================\nFAIL: test_MORE_LOCKFILES_AC03_tool_lock_wins_and_named_variants_unread (tests.test_more_lockfiles.PylockAC03.test_MORE_LOCKFILES_AC03_tool_lock_wins_and_named_variants_unread)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_more_lockfiles.py\", line 540, in test_MORE_LOCKFILES_AC03_tool_lock_wins_and_named_variants_unread\n    self.assertEqual([p for p in opened if re.search(r\"pylock(\\.dev)?\\.toml$\", p)], [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['/private/var/folders/_1/rqznkflj7qn90j3n[133 chars]oml'] != []\n\nFirst list contains 2 additional elements.\nFirst extra element 0:\n'/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp_joct_td/api/pylock.dev.toml'\n\n+ []\n- ['/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp_joct_td/api/pylock.dev.toml',\n-  '/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp_joct_td/api/pylock.toml']\n\n----------------------------------------------------------------------\nRan 22 tests in 1.957s\n\nFAILED (failures=2)\nFAILED: 2 of 262 modules failed (262 modules, 5987 tests, 3 workers)\nmake[1]: *** [coverage] Error 1\nFAILED: coverage\nmake: *** [check] Error 1\n",
+      "move_index": 13,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -275,6 +292,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-25T17:56:53Z",
+      "by": "specone",
+      "note": "verify fixes: security.md sentence length; MORE-LOCKFILES-AC02/AC03 never-opened tests meet the value scan",
+      "rework": true,
       "forced": false
     }
   ],

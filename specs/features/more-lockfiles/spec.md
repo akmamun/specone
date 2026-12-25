@@ -127,3 +127,4 @@ last_reviewed: 2026-12-24
 - 2026-12-23: MORE-LOCKFILES-AC03 amended: v0.32 final audit: an entry with no `index` whose `sdist` or `wheels` file is a local `path` was sent to OSV as a PyPI package; it is now not a registry entry.
 - 2026-12-23: MORE-LOCKFILES-AC03 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-more-lockfiles.md.
+- 2026-12-25: Amended by SECURITY-CHECKS-AC02: MORE-LOCKFILES-AC02, MORE-LOCKFILES-AC03: the lockfile code still never opens `bun.lockb`, a `pylock.<name>.toml` or a `pylock.toml` a tool lockfile wins over, but the secret value scan of `specone audit` reads them like every other listed file (a binary `bun.lockb` only for its NUL check); the warnings and versions do not change. AC text unchanged.

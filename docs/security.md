@@ -100,12 +100,12 @@ and the line. No output ever shows a secret value.
   its kind. A JWT is `medium`, every other kind `high`. The scan skips
   binary files and files over 1 MB, and stops after reading 50 MB in all
   (`secret_scan_capped`).
-- **GitHub workflows** (`workflow/...`): in `.github/workflows/`, a `uses:`
-  step not pinned to a full commit SHA (`workflow/unpinned-uses`,
-  `medium`); a `pull_request_target` workflow that checks out the pull
-  request's code (`workflow/pr-target-checkout`, `high`); and an untrusted
-  event field, such as an issue title, put straight into a `run:` script
-  (`workflow/template-injection`, `high`).
+- **GitHub workflows** (`workflow/...`): three rules for the files in
+  `.github/workflows/`. A `uses:` step not pinned to a full commit SHA is
+  `workflow/unpinned-uses` (`medium`). A `pull_request_target` workflow
+  that checks out the pull request's code is `workflow/pr-target-checkout`
+  (`high`). An untrusted event field, such as an issue title, put straight
+  into a `run:` script is `workflow/template-injection` (`high`).
 - **Unchecked ecosystems** (`ecosystem_unchecked`): a warning for each
   Maven or Gradle, Cargo, RubyGems, Composer or NuGet manifest, because
   the audit does not check those dependencies.

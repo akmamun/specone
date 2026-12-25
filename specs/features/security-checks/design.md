@@ -16,7 +16,7 @@ A new shared module `audit_checks.py` (no `register`, imports only `secrets`) ho
 - MAL- (AC06): `advisory()` sets `severity` to `{"level": "critical", "source": "malicious", "vectors": ...}` when the ID or an alias starts with `MAL-`.
 - Docs and skill (AC07): `docs/cli-json.md`, the schema, a new "Deterministic checks" subsection of `docs/security.md`, step 4 and step 9 of the security skill, `make skills`.
 
-Older ACs amended (History lines, AC text unchanged): SECRET-LIST-AC07's "result without them" leaves out the `secret-file` findings that name them, and AUDIT-SAFE-INSTALL-AC01's unread lockfiles are still never opened by the lockfile code but are read by the value scan like every listed file.
+Older ACs amended (History lines, AC text unchanged): SECRET-LIST-AC07's "result without them" leaves out the `secret-file` findings that name them, and AUDIT-SAFE-INSTALL-AC01's and MORE-LOCKFILES-AC02/AC03's unread lockfiles are still never opened by the lockfile code but are read by the value scan like every listed file.
 
 Review fixes: the scan reads with `secrets.read_bounded`; `audit` sorts the findings with its own `LEVELS`; no CWE is invented for check findings; an empty `run:` value (`defaults: run:`) is no script; the private-key search ends at the last complete END marker (no quadratic scan of headers with no end); `${{ ... }}` expressions are found with `str.find` in one pass; outside git a linked `.github` or `.github/workflows` folder is not followed; the waive skill names check IDs.
 
@@ -44,6 +44,8 @@ Risks: false positives from the text workflow rules (waivable); a moved line cha
 | specs/features/audit-safe-install/spec.md | History amend line: the value scan reads the unread lockfiles | SECURITY-CHECKS-AC02 |
 | plugin/cli/tests/test_audit_safe_install.py | the never-opened check runs with no scan budget | SECURITY-CHECKS-AC02 |
 | plugin/skills/waive/SKILL.md | names check IDs | SECURITY-CHECKS-AC05 |
+| specs/features/more-lockfiles/spec.md | History amend line: the value scan reads the lockfiles the lockfile code never opens | SECURITY-CHECKS-AC02 |
+| plugin/cli/tests/test_more_lockfiles.py | the never-opened checks run with no scan budget | SECURITY-CHECKS-AC02 |
 | plugin/cli/tests/test_audit.py | `report.checks` in the CLI-AUDIT-AC02 report dict | SECURITY-CHECKS-AC05 |
 | plugin/cli/tests/test_security_checks.py | New: AC tests | SECURITY-CHECKS-AC01, SECURITY-CHECKS-AC02, SECURITY-CHECKS-AC03, SECURITY-CHECKS-AC04, SECURITY-CHECKS-AC05, SECURITY-CHECKS-AC06, SECURITY-CHECKS-AC07 |
 
