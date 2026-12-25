@@ -266,6 +266,39 @@ class DistSizeTest(DistTestCase):
         self.assertIn("make skills", out)
         self.assertIsNone(SIZE_LINE.search(out), out)
 
+    def test_DIST_SIZE_AC01_version_not_x_y_z_exits_1_without_size_line(self) -> None:
+        # DIST-SIZE-AC01: a `__version__` that is not X.Y.Z exits 1 with the
+        # reason and prints no size line.
+        repo, _ = self.released_repo(dist_tag=True)
+        version = repo / "plugin" / "cli" / "src" / "specone" / "__init__.py"
+        body = re.sub(
+            r'^__version__\s*=\s*["\'][^"\']*["\']',
+            '__version__ = "1.0"',
+            version.read_text(encoding="utf-8"),
+            count=1,
+            flags=re.MULTILINE,
+        )
+        self.assertIn('__version__ = "1.0"', body)
+        version.write_text(body, encoding="utf-8")
+        commit_all(repo, "version 1.0")
+        code, out = run_size(repo)
+        self.assertEqual(code, 1, out)
+        self.assertIn("'1.0' is not X.Y.Z", out)
+        self.assertIsNone(SIZE_LINE.search(out), out)
+
+    def test_DIST_SIZE_AC01_unreadable_version_file_exits_1_without_size_line(self) -> None:
+        # DIST-SIZE-AC01: when plugin/cli/src/specone/__init__.py cannot be read,
+        # exit 1 with the reason and no size line. A directory in its place makes
+        # the read raise OSError on every OS; HEAD still holds the committed file.
+        repo, _ = self.released_repo(dist_tag=True)
+        version = repo / "plugin" / "cli" / "src" / "specone" / "__init__.py"
+        version.unlink()
+        version.mkdir()
+        code, out = run_size(repo)
+        self.assertEqual(code, 1, out)
+        self.assertIn("cannot read plugin/cli/src/specone/__init__.py", out)
+        self.assertIsNone(SIZE_LINE.search(out), out)
+
 
 class DistPluginReadmeTest(DistTestCase):
     """DIST-SIZE-AC03: the plugin's developer README is not on dist."""
