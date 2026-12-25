@@ -12,6 +12,9 @@
               "id": "security/pid-reuse-kill-race"
             },
             {
+              "id": "spec-compliance/kill-budget-leaves-strays"
+            },
+            {
               "id": "spec-compliance/kill-grace-unbounded"
             },
             {
@@ -26,7 +29,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/kill-grace-unbounded",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The time to stop a timed-out run has no upper limit of 10 s: each `ps` call in `_run_processes` may take up to 10 s, `_kill_group` runs up to KILL_SWEEPS=3 of them, and `reader.join(OUTPUT_GRACE_S)` adds 5 s, so a slow `ps` can push the return past timeout + 10 s."
           },
@@ -55,11 +59,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:11:07Z",
             "seen_commit": "4c20e13657a9dca2297600d16130e354d56b5924",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T09:15:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "2ef0e8b1b9941a100d032669a834000da25459fb",
+              "at": "2026-12-25T09:15:19Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e166278b017a358a99d75e8040d1bd0c83dec13eadbca403ae0f393ac4b7c96b"
@@ -68,7 +77,8 @@
         },
         {
           "ruleId": "spec-compliance/sleep-clock-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The sleep test replaces `_run_clock` with a mock, so no test checks that `_run_clock` itself reads a clock that counts sleep (CLOCK_BOOTTIME on Linux, CLOCK_MONOTONIC on macOS)."
           },
@@ -97,11 +107,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:11:07Z",
             "seen_commit": "4c20e13657a9dca2297600d16130e354d56b5924",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T09:15:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "2ef0e8b1b9941a100d032669a834000da25459fb",
+              "at": "2026-12-25T09:15:19Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "ca7cd9d5226193288d9f76ebecdb1e989b19006209ad691393386ca56eee74e0"
@@ -112,7 +127,7 @@
           "ruleId": "spec-compliance/testrun-env-mark-unspecified",
           "level": "warning",
           "message": {
-            "text": "Every test command now runs with an extra `SPECONE_TESTRUN_<hex>=1` environment variable that test code can see; no AC describes it, only plugin/cli/ARCHITECTURE.md."
+            "text": "Every test command now runs with an extra `SPECONE_TESTRUN_<hex>=1` environment variable that the test code can see, and no AC describes it."
           },
           "locations": [
             {
@@ -121,7 +136,7 @@
                   "uri": "plugin/cli/src/specone/workflow.py"
                 },
                 "region": {
-                  "startLine": 2164
+                  "startLine": 2168
                 }
               }
             }
@@ -132,29 +147,71 @@
             "severity": "minor",
             "slug": "testrun-env-mark-unspecified",
             "file": "plugin/cli/src/specone/workflow.py",
-            "line": 2164,
+            "line": 2168,
             "ac": "CLI-WORKFLOW-AC10",
-            "summary": "Every test command now runs with an extra `SPECONE_TESTRUN_<hex>=1` environment variable that test code can see; no AC describes it, only plugin/cli/ARCHITECTURE.md.",
-            "evidence": "workflow.py:2162-2164 `name = f\"SPECONE_TESTRUN_{os.urandom(8).hex()}\"`, `kwargs = {\"env\": {**os.environ, name: \"1\"}}`.",
+            "summary": "Every test command now runs with an extra `SPECONE_TESTRUN_<hex>=1` environment variable that the test code can see, and no AC describes it.",
+            "evidence": "workflow.py:2168-2170 `name = f\"SPECONE_TESTRUN_{os.urandom(8).hex()}\"`, `kwargs = {\"env\": {**os.environ, name: \"1\"}}`.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T09:11:07Z",
-            "seen_commit": "4c20e13657a9dca2297600d16130e354d56b5924",
+            "seen_commit": "2ef0e8b1b9941a100d032669a834000da25459fb",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "e166278b017a358a99d75e8040d1bd0c83dec13eadbca403ae0f393ac4b7c96b"
+              "file_sha256": "d0ef8ef00beadce8b6d263632452d6b32a2ce0580f54ece2a90db192355d05de"
             }
           }
         },
         {
           "ruleId": "security/pid-reuse-kill-race",
-          "level": "note",
+          "level": "warning",
           "message": {
-            "text": "`_kill_group` sends SIGKILL to PIDs from an earlier `ps` snapshot; a process in its own session is not stopped by the group SIGSTOP and can exit before the kill, so its PID could be reused by an unrelated process of the same user."
+            "text": "SIGKILL goes to PIDs taken from an earlier `ps` snapshot, so a PID that exited and was reused by another process of the same user before the kill could hit an unrelated process."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 2031
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "pid-reuse-kill-race",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 2031,
+            "ac": null,
+            "summary": "SIGKILL goes to PIDs taken from an earlier `ps` snapshot, so a PID that exited and was reused by another process of the same user before the kill could hit an unrelated process.",
+            "evidence": "workflow.py:2028-2031 `stray = _run_processes(...)` then `os.kill(pid, signal.SIGKILL)` for each pid, with no re-check before the kill.",
+            "verified": false,
+            "cwe": "CWE-367",
+            "fix": "Check the mark, ppid or start time again just before each kill, or accept the risk as low.",
+            "status": "open",
+            "first_seen": "2026-12-25T09:11:09Z",
+            "seen_commit": "2ef0e8b1b9941a100d032669a834000da25459fb",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d0ef8ef00beadce8b6d263632452d6b32a2ce0580f54ece2a90db192355d05de"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/kill-budget-leaves-strays",
+          "level": "warning",
+          "message": {
+            "text": "When `ps` is slow (under load), the 4 s kill budget ends the sweeps early, so a process that left the group (own session or orphan) is never sent SIGKILL; on macOS the mark search uses only `ps -E`."
           },
           "locations": [
             {
@@ -169,26 +226,26 @@
             }
           ],
           "properties": {
-            "id": "F4",
-            "lens": "security",
-            "severity": "nit",
-            "slug": "pid-reuse-kill-race",
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "kill-budget-leaves-strays",
             "file": "plugin/cli/src/specone/workflow.py",
             "line": 2026,
             "ac": "CLI-WORKFLOW-AC10",
-            "summary": "`_kill_group` sends SIGKILL to PIDs from an earlier `ps` snapshot; a process in its own session is not stopped by the group SIGSTOP and can exit before the kill, so its PID could be reused by an unrelated process of the same user.",
-            "evidence": "workflow.py:2023-2026 `stray = _run_processes(proc.pid, mark)`, then `os.kill(pid, signal.SIGKILL)`; only the process group is stopped first (workflow.py:2021).",
+            "summary": "When `ps` is slow (under load), the 4 s kill budget ends the sweeps early, so a process that left the group (own session or orphan) is never sent SIGKILL; on macOS the mark search uses only `ps -E`.",
+            "evidence": "workflow.py:2025-2028 `left = deadline - _run_clock(); if left <= 0: break; stray = _run_processes(proc.pid, mark, left)`; a `ps` timeout returns set() (2068-2069), and only `os.killpg` runs (2035).",
             "verified": false,
-            "cwe": "CWE-367",
-            "fix": "Recheck the mark or parent link right before each kill, or accept the risk as low.",
+            "cwe": null,
+            "fix": null,
             "status": "open",
-            "first_seen": "2026-12-25T09:11:09Z",
-            "seen_commit": "4c20e13657a9dca2297600d16130e354d56b5924",
+            "first_seen": "2026-12-25T09:15:19Z",
+            "seen_commit": "2ef0e8b1b9941a100d032669a834000da25459fb",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "e166278b017a358a99d75e8040d1bd0c83dec13eadbca403ae0f393ac4b7c96b"
+              "file_sha256": "d0ef8ef00beadce8b6d263632452d6b32a2ce0580f54ece2a90db192355d05de"
             }
           }
         }
@@ -196,13 +253,13 @@
       "properties": {
         "spec_id": "CLI-WORKFLOW",
         "last_review": {
-          "commit": "4c20e13657a9dca2297600d16130e354d56b5924",
+          "commit": "2ef0e8b1b9941a100d032669a834000da25459fb",
           "spec_sha256": "f5a71cba04d8b832883e687ffa2354df7f73fcec25c832c8d9b3dbe5d3696a16",
           "ac_sha256": "7fcf293721d4250537b792f0d669e09e5cc45a3c1e16cd4e193c692de2ec248e",
-          "at": "2026-12-25T09:11:09Z",
+          "at": "2026-12-25T09:15:21Z",
           "lenses": {
-            "spec-compliance": "4c20e13657a9dca2297600d16130e354d56b5924",
-            "security": "4c20e13657a9dca2297600d16130e354d56b5924"
+            "spec-compliance": "2ef0e8b1b9941a100d032669a834000da25459fb",
+            "security": "2ef0e8b1b9941a100d032669a834000da25459fb"
           },
           "base_from": "last_review",
           "dirty_lenses": []
