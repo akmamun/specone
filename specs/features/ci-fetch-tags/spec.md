@@ -7,7 +7,7 @@ app: cli
 code: [scripts/fetch_release_tag.py, .github/workflows/ci.yml]
 tests: []
 depends_on: [UPGRADE-TEST, CI-HYGIENE, CI-DOCS-FAST, CI-FAST]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 ---
 
 # CI fetches only the previous release tag for the upgrade tests
@@ -117,3 +117,4 @@ The time gain is small because the repository is small; the main gain is that fe
 - 2026-12-23: CI-FETCH-TAGS-AC01 amended: CI-SPEED-AC01: the os-tests fetch step's condition is github.event_name != 'pull_request'
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-ci-fetch-tags.md.
 - 2026-12-25: Amended by CI-WINDOWS-PR: CI-FETCH-TAGS-AC01 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
+- 2026-12-25: Done (full lane), amended AC01 (CI-WINDOWS-PR); change note changes/2026-12-25-ci-fetch-tags.md.

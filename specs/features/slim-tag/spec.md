@@ -8,7 +8,7 @@ code: [scripts/slim_tag.sh, .github/workflows/release.yml, README.md, docs/insta
 test: make -C ../.. test
 tests: [plugin/cli/tests/test_slim_tag.py]
 depends_on: []
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-25
 ---
 
 # Slim pinned install tag
@@ -126,3 +126,4 @@ install is as small as a `#dist` install.
 - 2026-12-21: Done (full lane); change note changes/2026-12-21-slim-tag.md.
 - 2026-12-25: Amended by INSTALL-DIST: SLIM-TAG-AC02 amended: INSTALL-DIST makes `#dist` the one plugin source in the docs; the `dist-vX.Y.Z` tag stays only in the pin note of docs/install.md, and CONTRIBUTING says so (INSTALL-DIST Constraints, approved by the owner)
 - 2026-12-25: Amended by INSTALL-DIST: SLIM-TAG-AC04: CONTRIBUTING says the docs install the plugin from `#dist` and show the `dist-vX.Y.Z` tag in the pin note (the version 1 approval hash covers only the first line of a clause, so `specone amend` did not list it). AC text changed with SLIM-TAG-AC02; decided by the owner (akmamun) in the approved INSTALL-DIST Constraints.
+- 2026-12-25: Done (full lane), amended AC01, AC02, AC04 (INSTALL-DIST); change note changes/2026-12-25-slim-tag.md.

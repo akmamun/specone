@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "spec-compliance/adopt-row-nothing-imports-it"
+            },
+            {
+              "id": "spec-compliance/duplicate-docs-site-ac01-test"
+            },
+            {
+              "id": "spec-compliance/provider-import-sentence-false"
+            },
+            {
+              "id": "spec-compliance/refusal-scan-second-way"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/refusal-scan-second-way",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "refusal_codes() resolves only literal codes and string variables assigned in the same function, so it misses the codes approval.py passes to Refusal through _refuse(code, why) (gh_missing, gh_not_logged_in, gh_bad_output, no_approving_review); none of them is in the docs/cli-json.md Refusals section, so AC03 is not met and its test cannot notice, while test_cli_core.py:438 already has a scan that handles _refuse."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_arch_docs.py"
+                },
+                "region": {
+                  "startLine": 264
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "refusal-scan-second-way",
+            "file": "plugin/cli/tests/test_arch_docs.py",
+            "line": 264,
+            "ac": "ARCH-DOCS-AC03",
+            "summary": "refusal_codes() resolves only literal codes and string variables assigned in the same function, so it misses the codes approval.py passes to Refusal through _refuse(code, why) (gh_missing, gh_not_logged_in, gh_bad_output, no_approving_review); none of them is in the docs/cli-json.md Refusals section, so AC03 is not met and its test cannot notice, while test_cli_core.py:438 already has a scan that handles _refuse.",
+            "evidence": "approval.py:47 `self.refusal = Refusal(code, why, False)` in the error built by `_refuse(code, why)` at approval.py:50; calls at approval.py:101, 106, 127, 278. docs/cli-json.md:768-787 lists none. test_cli_core.py:442 maps `_refuse` to its code argument.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T06:48:05Z",
+            "seen_commit": "e9ae4e44f2923b62866e14be9b0289e7be8d5057",
+            "fixed_at": "2026-12-25T06:50:32Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "3abd376eebe9dbb5043dc6f506cfcc8faae559c3",
+              "at": "2026-12-25T06:50:32Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "64822076105c843712e3db345d82fe0254d2a208351da1c54b89ce74b067cabc"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/provider-import-sentence-false",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The sentence 'validate.py and state.py import providers only inside functions, never at the top' is false: validate.py imports state (a guard provider) at the top; the test leaves state out of the provider set."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/ARCHITECTURE.md"
+                },
+                "region": {
+                  "startLine": 136
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "provider-import-sentence-false",
+            "file": "plugin/cli/ARCHITECTURE.md",
+            "line": 136,
+            "ac": "ARCH-DOCS-AC02",
+            "summary": "The sentence 'validate.py and state.py import providers only inside functions, never at the top' is false: validate.py imports state (a guard provider) at the top; the test leaves state out of the provider set.",
+            "evidence": "validate.py:47 `from specone.state import ...`; test_arch_docs.py:421-422 excludes state.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T06:48:05Z",
+            "seen_commit": "e9ae4e44f2923b62866e14be9b0289e7be8d5057",
+            "fixed_at": "2026-12-25T06:50:32Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "3abd376eebe9dbb5043dc6f506cfcc8faae559c3",
+              "at": "2026-12-25T06:50:32Z",
+              "claim": true
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5e22dcc1c190139fcd90cafd6ef00d97a9dea8b69caa5bb8730382e5cce29583"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "3abd376eebe9dbb5043dc6f506cfcc8faae559c3",
+              "evidence": "ARCHITECTURE.md:136-138 now reads 'import the other providers only inside functions (validate.py imports state itself at the top)', matching validate.py:47.",
+              "at": "2026-12-25T06:50:32Z"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/adopt-row-nothing-imports-it",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The adopt.py row says it is 'imported by validate (generated_tool) and superpowers', but approve, context, status and stack/stackmd import it as well, so the list of importers is still not true."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/ARCHITECTURE.md"
+                },
+                "region": {
+                  "startLine": 108
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "adopt-row-nothing-imports-it",
+            "file": "plugin/cli/ARCHITECTURE.md",
+            "line": 108,
+            "ac": null,
+            "summary": "The adopt.py row says it is 'imported by validate (generated_tool) and superpowers', but approve, context, status and stack/stackmd import it as well, so the list of importers is still not true.",
+            "evidence": "approve.py:958 (lazy), context.py:16, status.py:8, stack/stackmd.py:9 import adopt.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T06:48:05Z",
+            "seen_commit": "3abd376eebe9dbb5043dc6f506cfcc8faae559c3",
+            "fixed_at": "2026-12-25T06:57:57Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "7952fe7cb0038bcb04de941e9d80492e99a741c3",
+              "at": "2026-12-25T06:57:57Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5e22dcc1c190139fcd90cafd6ef00d97a9dea8b69caa5bb8730382e5cce29583"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/duplicate-docs-site-ac01-test",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "test_ARCH_DOCS_AC06_docs_site_rule_kept copies the DOCS-SITE-AC01 check in test_docs_site.py:195-202; AC06 only asks that the existing test still passes. No AC requires it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_arch_docs.py"
+                },
+                "region": {
+                  "startLine": 738
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "duplicate-docs-site-ac01-test",
+            "file": "plugin/cli/tests/test_arch_docs.py",
+            "line": 738,
+            "ac": null,
+            "summary": "test_ARCH_DOCS_AC06_docs_site_rule_kept copies the DOCS-SITE-AC01 check in test_docs_site.py:195-202; AC06 only asks that the existing test still passes. No AC requires it.",
+            "evidence": "test_arch_docs.py:738-743 vs test_docs_site.py:195-202.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T06:48:05Z",
+            "seen_commit": "e9ae4e44f2923b62866e14be9b0289e7be8d5057",
+            "fixed_at": "2026-12-25T06:50:32Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "3abd376eebe9dbb5043dc6f506cfcc8faae559c3",
+              "at": "2026-12-25T06:50:32Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "64822076105c843712e3db345d82fe0254d2a208351da1c54b89ce74b067cabc"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "ARCH-DOCS",
+        "last_review": {
+          "commit": "3402b86b1e40089ec9676fb6c2311e40f935e942",
+          "spec_sha256": "779879edf4552cda9cd28148abe6b3effcf1135b6988bbe3d64aabec4c84e532",
+          "ac_sha256": "44564398975caf2a21b78c61a4595bae7ea918a107ab2a5ed8056e698c8a96ed",
+          "at": "2026-12-25T08:15:04Z",
+          "lenses": {
+            "security": "3402b86b1e40089ec9676fb6c2311e40f935e942",
+            "spec-compliance": "3402b86b1e40089ec9676fb6c2311e40f935e942"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

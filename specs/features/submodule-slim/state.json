@@ -185,5 +185,10 @@
   "last_review": {
     "commit": "8333e8c34980828e7dce2b098cc0fed11a807501",
     "at": "2026-12-25T09:57:20Z"
+  },
+  "last_sync": {
+    "commit": "18e2858a1114390a4369895aaa0efe3e2af1e97a",
+    "ac_sha256": "be021deeeef025b271350697cb029fda51d2ea059ee8d06d0e0b766b11018901",
+    "at": "2026-12-25T09:57:49Z"
   }
 }
