@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILLS-STALE",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -211,6 +211,23 @@
       "move_index": 13,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "51f47ab2a81e34a4f35c581c61e55ec285cbcf71",
+      "dirty": false,
+      "duration_s": 484.131,
+      "started_at": "2026-12-25T18:47:28Z",
+      "output_tail": "  75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5420    248   1496    126    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/cli-hardening/spec.md:37: warning requirement_form: requirement not in the standard form: - When specone reads a file it owns or a file the user names, it shall use\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:39: warning requirement_form: requirement not in the standard form: - When `specone new` gets a value with a line break, it shall refuse it.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:40: warning requirement_form: requirement not in the standard form: - When two specs share an ID, a state change for that ID shall be refused.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:41: warning requirement_form: requirement not in the standard form: - When `stack detect` writes the config test line, the file shall stay valid\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:43: warning requirement_form: requirement not in the standard form: - When a test run is recorded, its stored output shall not hold the project\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:45: warning requirement_form: requirement not in the standard form: - When the CI change check fails, the OS test steps shall still run.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:46: warning requirement_form: requirement not in the standard form: - When tests copy specone's files, a concurrent write shall not fail them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:47: warning requirement_form: requirement not in the standard form: - When a go.mod `go` line is not a version, it shall be dropped with a\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 13 warning(s) in 235 spec(s)\n",
+      "move_index": 13,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -330,6 +347,15 @@
       "at": "2026-12-25T18:34:37Z",
       "by": "specone",
       "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-25T18:56:37Z",
+      "by": "specone",
+      "note": "done",
       "rework": false,
       "forced": false
     }
