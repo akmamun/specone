@@ -158,6 +158,22 @@
       "output_tail": "python3 scripts/test_spec.py \"E2E-FIXES\"\nOK: 21 modules, 754 tests, 4 workers\n",
       "move_index": 9,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=E2E-FIXES",
+      "command_sha256": "8665ab3b36418e3cfa1286ca23e457927727bc4bb3df18ebd52b3235e6329d36",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "012fcde4e4540928be2e4ea510f8e44823c59fa8",
+      "dirty": false,
+      "duration_s": 146.372,
+      "started_at": "2026-12-25T09:07:51Z",
+      "output_tail": ".test_E2E_FIXES_AC01_expanded_or_quoted_reader_words_stay_refused) (command=\"git commit $'--pathspec-from-file=-' -m x <<'EOF'\\n.env\\nEOF\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_guard.py\", line 57, in refused\n    self.assertNotEqual(self.reason(command), \"\", f\"allowed secret read: {command!r}\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' == '' : allowed secret read: \"git commit $'--pathspec-from-file=-' -m x <<'EOF'\\n.env\\nEOF\"\n\n======================================================================\nFAIL: test_E2E_FIXES_AC01_expanded_or_quoted_reader_words_stay_refused (tests.test_e2e_fixes_guard.StillRefusedTest.test_E2E_FIXES_AC01_expanded_or_quoted_reader_words_stay_refused) (command=\"git commit --pathspec-from$E=- -m x <<'EOF'\\n.env\\nEOF\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_guard.py\", line 57, in refused\n    self.assertNotEqual(self.reason(command), \"\", f\"allowed secret read: {command!r}\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' == '' : allowed secret read: \"git commit --pathspec-from$E=- -m x <<'EOF'\\n.env\\nEOF\"\n\n======================================================================\nFAIL: test_E2E_FIXES_AC01_expanded_or_quoted_reader_words_stay_refused (tests.test_e2e_fixes_guard.StillRefusedTest.test_E2E_FIXES_AC01_expanded_or_quoted_reader_words_stay_refused) (command='\"tee\" run.sh <<\\'EOF\\'\\ncat .env\\nEOF\\nspecone testrun X --phase red')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_guard.py\", line 57, in refused\n    self.assertNotEqual(self.reason(command), \"\", f\"allowed secret read: {command!r}\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' == '' : allowed secret read: '\"tee\" run.sh <<\\'EOF\\'\\ncat .env\\nEOF\\nspecone testrun X --phase red'\n\n======================================================================\nFAIL: test_E2E_FIXES_AC01_expanded_or_quoted_reader_words_stay_refused (tests.test_e2e_fixes_guard.StillRefusedTest.test_E2E_FIXES_AC01_expanded_or_quoted_reader_words_stay_refused) (command=\"\\\\tee run.sh <<'EOF'\\ncat .env\\nEOF\\ngit commit -m x\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_guard.py\", line 57, in refused\n    self.assertNotEqual(self.reason(command), \"\", f\"allowed secret read: {command!r}\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' == '' : allowed secret read: \"\\\\tee run.sh <<'EOF'\\ncat .env\\nEOF\\ngit commit -m x\"\n\n======================================================================\nFAIL: test_E2E_FIXES_AC01_expanded_or_quoted_reader_words_stay_refused (tests.test_e2e_fixes_guard.StillRefusedTest.test_E2E_FIXES_AC01_expanded_or_quoted_reader_words_stay_refused) (command='\"git\" commit $\\'--pathspec-from=-\\' <<\\'EOF\\'\\n.env\\nEOF')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_guard.py\", line 57, in refused\n    self.assertNotEqual(self.reason(command), \"\", f\"allowed secret read: {command!r}\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' == '' : allowed secret read: '\"git\" commit $\\'--pathspec-from=-\\' <<\\'EOF\\'\\n.env\\nEOF'\n\n----------------------------------------------------------------------\nRan 13 tests in 0.408s\n\nFAILED (failures=5)\nFAILED: 1 of 21 modules failed (21 modules, 755 tests, 4 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 11,
+      "collection_error": false
     }
   ],
   "history": [
@@ -241,10 +257,28 @@
       "note": "review fixes F17",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T09:07:00Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T09:07:15Z",
+      "by": "specone",
+      "note": "review fixes F17 F18",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "379627c9cc56606d09e65c4a85b27fcfa9327185",
-    "at": "2026-12-25T09:00:06Z"
+    "commit": "84eebe2a3186c1f7dcc727df824a42ec305ce718",
+    "at": "2026-12-25T09:07:14Z"
   }
 }

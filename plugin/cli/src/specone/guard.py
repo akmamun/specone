@@ -379,6 +379,18 @@ def _path_flag(word: str) -> bool:
     return name.startswith("--") and len(name) > 2 and any(f.startswith(name) for f in PATH_FLAGS)
 
 
+def _words(piece: str) -> list[str] | None:
+    """The words of a simple command as bash unquotes them, redirects removed.
+
+    None when the quotes do not close. Every check reads this one word form, so
+    a quoted or escaped `"tee"` cannot pass one check and fail another (review F18).
+    """
+    try:
+        return shlex.split(REDIRECT.sub(" ", piece))
+    except ValueError:
+        return None
+
+
 def _text_reader(piece: str) -> bool:
     """Whether a simple command is a text reader (`cat`, `tee`, `git commit`, ...).
 
@@ -386,17 +398,18 @@ def _text_reader(piece: str) -> bool:
     call could write (task review F3). Every write target must be plain.
     A flag that reads paths from stdin (`--pathspec-from-file=-`) makes the
     body a list of paths, not text (review F12), and so does any unique
-    prefix git accepts for it (`--pathspec-from=-`, review F16).
+    prefix git accepts for it (`--pathspec-from=-`, review F16). Words are
+    read unquoted, as bash runs them (review F17). Any `$` (`$'..'`, `$VAR`)
+    or a quoted or escaped program name makes it not a reader: shlex does
+    not expand them as bash does (review F17, F18).
     """
     if not all(_plain_target(target) for target in REDIRECT.findall(piece)):
         return False
-    # Unquote the words as bash does, so `"--pathspec-from-file=-"` or
-    # `--path\spec-from-file=-` cannot slip past the checks (review F17).
-    try:
-        words = shlex.split(REDIRECT.sub(" ", piece))
-    except ValueError:
+    words = _words(piece)
+    raw = REDIRECT.sub(" ", piece).split()
+    if not words or "$" in piece or raw[0] != words[0]:
         return False
-    first = words[0] if words else ""
+    first = words[0]
     if first == "tee":
         return all(_plain_target(word) for word in words[1:] if not word.startswith(("-", "<")))
     if first in ("cat", "specone"):
@@ -417,9 +430,15 @@ def _text_reader(piece: str) -> bool:
 
 
 def _writes_file(piece: str) -> bool:
-    """Whether a simple command writes to a file: not stdout, `/dev/null` or `&N`."""
+    """Whether a simple command writes to a file: not stdout, `/dev/null` or `&N`.
+
+    Reads the unquoted words, so `"tee" run.sh` counts as a write; words that
+    cannot be read count as a write (review F18).
+    """
     targets = REDIRECT.findall(piece)
-    words = REDIRECT.sub(" ", piece).split()
+    words = _words(piece)
+    if words is None:
+        return True
     if words[:1] == ["tee"]:
         targets += [word for word in words[1:] if not word.startswith(("-", "<"))]
     return any(
@@ -454,8 +473,8 @@ def _text_heredocs(command: str) -> tuple[str, list[str]]:
     if not all(_text_reader(piece) for piece in pieces):
         return command, checked
     if any(_writes_file(piece) for piece in pieces) and not all(
-        piece.split()[0] in ("cat", "tee") for piece in pieces
-    ):  # `git commit` or `specone testrun` could run the written file (task review F4)
+        (_words(piece) or [""])[0] in ("cat", "tee") for piece in pieces
+    ):  # `git commit` or `specone testrun` could run the written file (task review F4, F18)
         return command, checked
     kept: list[str] = []
     named: list[str] = []
