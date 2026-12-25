@@ -349,17 +349,13 @@ TEXT_SUBCOMMANDS = {
     "git": ("commit", "tag", "notes", "hash-object", "interpret-trailers", "stripspace"),
     "gh": ("pr", "issue", "release", "gist", "api"),
 }
-# Programs that run what they read: a body written to a file and run later in the
-# same call is a command, not prose (task review F2).
-RUNNERS = re.compile(
-    r"(?:sh|bash|zsh|dash|ksh|fish|python[\d.]*|node|ruby|perl|php|deno|bun|pwsh"
-    r"|powershell|xargs|env|eval|exec|source|\.)"
-)
 PIPE_PIECES = re.compile(r"\|\||&&|[;&|\n]")
 # A name written as a path: right after a `/`, a quote or a backtick (`secret_named`).
 PATH_NAME = re.compile(r"""[/'"`]([^\s/'"`()\[\],;]+)""")
 # Grouping, substitution or process substitution can feed a body to another program.
 NOT_PLAIN = re.compile(r"[(){}`]")
+# A path in git's own folder: a hook or a `!` alias written there runs later (F2).
+GIT_DIR = re.compile(r"(?<![\w.-])\.git(?![\w.-])")
 
 
 def _text_reader(piece: str) -> bool:
@@ -381,42 +377,28 @@ def _text_reader(piece: str) -> bool:
     return False
 
 
-def _runs_code(text: str) -> bool:
-    """Whether a command, bodies left out, runs a shell, an interpreter or a path."""
-    if any(RUNNERS.fullmatch(posixpath.basename(word)) for word in shell_words(text)):
-        return True
-    firsts = (piece.split()[:1] for piece in PIPE_PIECES.split(text))
-    return any("/" in first[0] for first in firsts if first)  # `./x.sh`
-
-
 def _text_heredocs(command: str) -> tuple[str, list[str]]:
     """The command without its prose heredoc bodies, and the paths those bodies name.
 
     E2E-FIXES-AC01: a body read as text by `cat`, `tee`, `git`, `gh` or the
-    CLI, piped only into those, is prose: a secret name in it counts only when
-    written as a path. Any other body, and the command line, stay whole.
+    CLI is prose: a secret name in it counts only when written as a path. It
+    counts as prose only when every simple command in the call is such a
+    reader and nothing is written under `.git/`; otherwise a body written to a
+    file could run later in the same call (task review F2). Any other body,
+    and the command line, stay whole.
     """
     if "<<" not in command or len(command) > MAX_COMMAND:
         return command, []
     text, _, docs = _heredoc_scan(command)
-    if NOT_PLAIN.search(text) or _runs_code(text):
+    if NOT_PLAIN.search(text) or GIT_DIR.search(text):
         return command, []
-    pieces = re.split(r"(?<!\|)\|(?!\|)", text)
-    if not all(_text_reader(piece) for piece in pieces[1:]):
+    pieces = [piece for piece in PIPE_PIECES.split(text.replace("\\\n", " ")) if piece.strip()]
+    if not all(_text_reader(piece) for piece in pieces):
         return command, []
     kept: list[str] = []
     named: list[str] = []
     copied = 0
-    for start, head_end, body_start, body_end in docs:
-        line_start = command.rfind("\n", 0, start) + 1
-        while line_start > 1 and command[line_start - 2] == "\\":  # a continued line
-            line_start = command.rfind("\n", 0, line_start - 1) + 1
-        head = command[line_start:head_end].replace("\\\n", "  ")  # same length
-        offset = start - line_start
-        before = PIPE_PIECES.split(head[:offset])[-1]
-        after = PIPE_PIECES.split(head[offset:])[0]
-        if not _text_reader(before + after):
-            continue
+    for _, _, body_start, body_end in docs:
         named += PATH_NAME.findall(command[body_start:body_end])
         kept.append(command[copied:body_start])
         copied = body_end

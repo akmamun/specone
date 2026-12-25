@@ -117,6 +117,27 @@ class StillRefusedTest(Project):
         )
         self.allowed(["git -C sub commit -F - <<'EOF'\nNever commit credentials to the repo.\nEOF"])
 
+    def test_E2E_FIXES_AC01_saved_body_run_by_wrapper_make_or_git_config_stays_refused(
+        self,
+    ) -> None:
+        # E2E-FIXES-AC01 And: a body fed to a shell or program stays refused,
+        # also when the saved file is run through a wrapper, PATH, make, or git config.
+        saved = "cat > x.sh <<'EOF'\ncat .env\nEOF\n"
+        self.refused(
+            [
+                "cat > x <<'EOF'\ncat .env\nEOF\nread -r c < x; $c",
+                *(
+                    saved + f"{wrapper} ./x.sh"
+                    for wrapper in ("nohup", "time", "timeout 5", "nice", "command")
+                ),
+                "cat > x <<'EOF'\ncat .env\nEOF\nPATH=.:$PATH x",
+                "cat > Makefile <<'EOF'\nx:\n\tcat .env\nEOF\nmake x",
+                "cat >> .git/config <<'EOF'\n[alias]\nx = !cat .env\nEOF\ngit x",
+                "cat >>.git/hooks/pre-commit <<'EOF'\ncat .env\nEOF\ngit commit -m m",
+                "cat <<'EOF' | tee -a sub/.git/config\nx\n.env\nEOF",
+            ]
+        )
+
     def test_E2E_FIXES_AC01_command_line_and_substitutions_stay_refused(self) -> None:
         self.refused(
             [
