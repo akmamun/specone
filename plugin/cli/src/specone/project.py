@@ -169,12 +169,12 @@ def skill_ref(project: Project, name: str) -> str:
     Returns:
         `/specone-<name>`, `the skill specone-<name>` or `/specone:<name>`.
     """
-    from specone.tools import TOOLS  # lazy: tools imports this module
+    from specone.tools import SKILL_FOLDERS  # lazy: tools imports this module
 
     skill = f"specone-{name}"
     if (project.root / ".claude" / "skills" / skill).is_dir():
         return f"/{skill}"
-    folders = {t.folder for t in TOOLS} - {".claude/skills"}
+    folders = SKILL_FOLDERS - {".claude/skills"}
     if any((project.root / folder / skill).is_dir() for folder in sorted(folders)):
         return f"the skill {skill}"
     return f"/specone:{name}"
