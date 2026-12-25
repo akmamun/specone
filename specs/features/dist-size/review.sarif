@@ -14,13 +14,13 @@
       "properties": {
         "spec_id": "DIST-SIZE",
         "last_review": {
-          "commit": "659558f391a58b74fa535b5c527f3ff4c735e04d",
+          "commit": "ec9eb59676a4893ca60b70d3a157d04dfa1d0d5d",
           "spec_sha256": "7f1374ce6dd8bd689cc17aaf301a5c547fd91450ebc27366b745ec533019de21",
           "ac_sha256": "a21d32a337b85044ec8d8ec5953639545217fb2f73769fa9348f30085ef1afe1",
-          "at": "2026-12-25T05:07:49Z",
+          "at": "2026-12-25T05:26:37Z",
           "lenses": {
-            "spec-compliance": "659558f391a58b74fa535b5c527f3ff4c735e04d",
-            "security": "659558f391a58b74fa535b5c527f3ff4c735e04d"
+            "spec-compliance": "ec9eb59676a4893ca60b70d3a157d04dfa1d0d5d",
+            "security": "ec9eb59676a4893ca60b70d3a157d04dfa1d0d5d"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
