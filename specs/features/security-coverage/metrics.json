@@ -1,0 +1,20 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SECURITY-COVERAGE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradictions: AC03 said CI workflow risks are reviewer-only, which SECURITY-CHECKS may change; reviewer-only list now means classes no deterministic check covers",
+      "step": null,
+      "at": "2026-12-25T14:40:03Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 said make skill-releases records the changed copies, but it writes hashes from earlier tags; reworded to the copy and release tests passing",
+      "step": null,
+      "at": "2026-12-25T14:40:04Z"
+    }
+  ],
+  "summary": null
+}
