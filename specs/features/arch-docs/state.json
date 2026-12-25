@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "ARCH-DOCS",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -193,6 +193,22 @@
       "move_index": 11,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=ARCH-DOCS",
+      "command_sha256": "b1bfaab8c9d8aa5b6291e686d444d9d567e4b8e844928ad6b40ed4d2f28f7265",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3402b86b1e40089ec9676fb6c2311e40f935e942",
+      "dirty": false,
+      "duration_s": 24.302,
+      "started_at": "2026-12-25T08:14:03Z",
+      "output_tail": "python3 scripts/test_spec.py \"ARCH-DOCS\"\nOK: 1 modules, 21 tests, 5 workers (load 28.4 on 10 CPUs)\n",
+      "move_index": 12,
+      "collection_error": false
     }
   ],
   "history": [
@@ -304,10 +320,29 @@
       "note": "spec sync: ARCH-DOCS-AC05 one note (owner answer 2026-12-25)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T08:14:27Z",
+      "by": "specone",
+      "note": "verify fix spec sync AC05 note, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T08:15:04Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "7952fe7cb0038bcb04de941e9d80492e99a741c3",
-    "at": "2026-12-25T06:57:57Z"
+    "commit": "3402b86b1e40089ec9676fb6c2311e40f935e942",
+    "at": "2026-12-25T08:15:04Z"
   }
 }
