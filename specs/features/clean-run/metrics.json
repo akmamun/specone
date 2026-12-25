@@ -2,7 +2,50 @@
   "schema": "specone.metrics/1",
   "schema_version": 1,
   "id": "CLEAN-RUN",
-  "entries": [],
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 does not say whether a run deletes its own lock file; orphan lock files without a registered checkout are never removed",
+      "step": null,
+      "at": "2026-12-25T10:56:09Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 does not say what happens when the run cannot create or take its lock",
+      "step": null,
+      "at": "2026-12-25T10:56:09Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: \"in the system temp folder\" is not exact (TMPDIR differs, /var vs /private/var); a shared /tmp lets other users hold the lock",
+      "step": null,
+      "at": "2026-12-25T10:56:09Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: the When clause does not say whether cleanup runs before the .gitmodules and app-folder fallbacks",
+      "step": null,
+      "at": "2026-12-25T10:56:09Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC04 does not say whether cleanup adds anything to the text or record",
+      "step": null,
+      "at": "2026-12-25T10:56:10Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: Constraints says the next clean run removes a leftover, but old-format checkouts wait 24 hours and only the same repository is scanned",
+      "step": null,
+      "at": "2026-12-25T10:56:10Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: the second And clause is about 70 words; lock file not in the Glossary",
+      "step": null,
+      "at": "2026-12-25T10:56:10Z"
+    }
+  ],
   "summary": {
     "recorded_at": "2026-12-24T01:12:42Z",
     "questions": 0,
