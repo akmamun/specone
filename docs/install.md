@@ -84,7 +84,9 @@ A submodule pins one specone version for everyone. It uses the slim `dist`
 branch: only the launcher, the plugin and the CLI.
 
 ```sh
+git clone --depth 1 -b dist https://github.com/visieai/specone.git tools/specone
 git submodule add -b dist https://github.com/visieai/specone.git tools/specone
+git config -f .gitmodules submodule.tools/specone.shallow true
 tools/specone/specone init --tools codex,cursor
 git add .gitattributes .gitmodules tools/specone .specone AGENTS.md .agents/skills/specone-*
 git commit -m "chore: add specone"
@@ -101,7 +103,9 @@ git commit -m "chore: add specone"
   `.specone/bin/specone init` once. Teammates run
   `git submodule update --init` after they pull.
 - **specone in a local folder:** git blocks the `file` transport, so use
-  `git -c protocol.file.allow=always submodule add -b dist /path/to/specone tools/specone`.
+  `git clone --depth 1 -b dist file:///path/to/specone tools/specone`, then
+  `git -c protocol.file.allow=always submodule add -b dist file:///path/to/specone tools/specone`.
+  The shallow clone keeps the download to one commit of `dist`.
   Teammates need the same path and `-c` option when they clone.
 
 ## Windows

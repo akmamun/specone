@@ -48,5 +48,5 @@ None.
 - [ ] 2.1 Leave plugin/README.md off dist (covers: DIST-SIZE-AC03; reuse: DROP_FILES / in_dist (scripts/dist.py:77, scripts/dist.py:141))
 - [ ] 2.2 `dist.py size`: dist_entries, tree_size, budget, delta, missing-tag and no-release text, exits 2/1 (covers: DIST-SIZE-AC01; reuse: build (scripts/dist.py:738), make_tree (scripts/dist.py:314), pick (scripts/fetch_release_tag.py:49) loaded as in _tag_rule (scripts/release_check.py:88))
 - [x] 2.3 Add part `dist-size` to parts(), plus docstrings, Makefile help and CONTRIBUTING (covers: DIST-SIZE-AC01; reuse: parts (scripts/release_check.py:45))
-- [ ] 2.4 Change the submodule lines in docs/install.md (covers: DIST-SIZE-AC05; reuse: docs/install.md:87)
+- [x] 2.4 Change the submodule lines in docs/install.md (covers: DIST-SIZE-AC05; reuse: docs/install.md:87)
 - [x] 2.5 Add the Amended by DIST-SIZE History lines to the release-check and install-any-tool specs (covers: DIST-SIZE-AC01, DIST-SIZE-AC03; reuse: the amend line form (docs/spec-format.md:89))
