@@ -30,8 +30,7 @@ ADD = f"git submodule add -b dist {REMOTE} tools/specone"
 CONFIG = "git config -f .gitmodules submodule.tools/specone.shallow true"
 LOCAL_CLONE = "git clone --depth 1 -b dist file:///path/to/specone tools/specone"
 LOCAL_ADD = (
-    "git -c protocol.file.allow=always submodule add -b dist "
-    "file:///path/to/specone tools/specone"
+    "git -c protocol.file.allow=always submodule add -b dist file:///path/to/specone tools/specone"
 )
 FILE_OK = ("-c", "protocol.file.allow=always")
 

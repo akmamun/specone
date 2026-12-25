@@ -14,15 +14,15 @@
       "properties": {
         "spec_id": "DIST-SIZE",
         "last_review": {
-          "commit": "e05d049aeb772b188177e8e899f3fc7af2c81054",
-          "spec_sha256": "24b2d8cbc83aaba7941659ba0b271dce1d5346f320d8284b92b94c7e6116d560",
-          "ac_sha256": "75b14386c1f8c82b3d7cbac4eba2b38808745b7042deb1165f42b2f79c8f403e",
-          "at": "2026-12-25T04:55:02Z",
+          "commit": "659558f391a58b74fa535b5c527f3ff4c735e04d",
+          "spec_sha256": "7f1374ce6dd8bd689cc17aaf301a5c547fd91450ebc27366b745ec533019de21",
+          "ac_sha256": "a21d32a337b85044ec8d8ec5953639545217fb2f73769fa9348f30085ef1afe1",
+          "at": "2026-12-25T05:07:49Z",
           "lenses": {
-            "spec-compliance": "e05d049aeb772b188177e8e899f3fc7af2c81054",
-            "security": "e05d049aeb772b188177e8e899f3fc7af2c81054"
+            "spec-compliance": "659558f391a58b74fa535b5c527f3ff4c735e04d",
+            "security": "659558f391a58b74fa535b5c527f3ff4c735e04d"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
             "2.1": "e05d049aeb772b188177e8e899f3fc7af2c81054",
