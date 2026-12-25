@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "EVAL-FLAKY",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -56,6 +56,22 @@
       "output_tail": "python3 scripts/test_spec.py \"EVAL-FLAKY\"\n==== FAILED cli: tests.test_release_eval (exit 1) ====\n..........................................FF.......\n======================================================================\nFAIL: test_EVAL_FLAKY_AC01_wall_time_printed_before_a_bad_report_stops_the_run (tests.test_release_eval.RerunFlakyAC01.test_EVAL_FLAKY_AC01_wall_time_printed_before_a_bad_report_stops_the_run) (runner=0)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_eval.py\", line 712, in test_EVAL_FLAKY_AC01_wall_time_printed_before_a_bad_report_stops_the_run\n    self.assertIn(\"release-eval: the runner took 1 min 5 s\", out + err)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'release-eval: the runner took 1 min 5 s' not found in \"release-eval: the runner's output is not the expected JSON; CHANGELOG.md is unchanged\\n\"\n\n======================================================================\nFAIL: test_EVAL_FLAKY_AC01_wall_time_printed_before_a_bad_report_stops_the_run (tests.test_release_eval.RerunFlakyAC01.test_EVAL_FLAKY_AC01_wall_time_printed_before_a_bad_report_stops_the_run) (runner=1)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_eval.py\", line 712, in test_EVAL_FLAKY_AC01_wall_time_printed_before_a_bad_report_stops_the_run\n    self.assertIn(\"release-eval: the runner took 1 min 5 s\", out + err)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'release-eval: the runner took 1 min 5 s' not found in \"release-eval: the runner's output is not the expected JSON; CHANGELOG.md is unchanged\\n\"\n\n----------------------------------------------------------------------\nRan 50 tests in 8.462s\n\nFAILED (failures=2)\nFAILED: 1 of 1 modules failed (1 modules, 50 tests, 5 workers (load 233.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=EVAL-FLAKY",
+      "command_sha256": "997897af00d93e6647f31f96b8d5df5d66be72238c95ed12e0aa02f71039695e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3efe0cddee0b9f4edfc22dc342f40be947949a5f",
+      "dirty": false,
+      "duration_s": 7.737,
+      "started_at": "2026-12-25T00:43:34Z",
+      "output_tail": "python3 scripts/test_spec.py \"EVAL-FLAKY\"\nOK: 1 modules, 50 tests, 5 workers (load 225.9 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
@@ -103,7 +119,42 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T00:43:42Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T00:45:27Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
-  "branch_base": "0fad65b310cefc1e9c0466bcb58d0559975a8fc8"
+  "branch_base": "0fad65b310cefc1e9c0466bcb58d0559975a8fc8",
+  "last_review": {
+    "commit": "3efe0cddee0b9f4edfc22dc342f40be947949a5f",
+    "at": "2026-12-25T00:45:42Z"
+  },
+  "last_sync": {
+    "commit": "3efe0cddee0b9f4edfc22dc342f40be947949a5f",
+    "ac_sha256": "8c744a4967ccc64e4bb5b9ad01e78aa6a35bd455acae54afd30d55538eb0ca00",
+    "at": "2026-12-25T00:44:37Z"
+  },
+  "knowledge": {
+    "at": "2026-12-25T00:46:51Z",
+    "by": "specone",
+    "summary": "Updated the make release-eval entry in apps/cli/integrations.md: failed scenarios re-run once in a second call (build/release-eval/rerun), wall time sums both, flaky is never a regression.",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 7
+  }
 }
