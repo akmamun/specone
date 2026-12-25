@@ -333,3 +333,16 @@ the release page and check it with the GitHub CLI:
 ```bash
 gh attestation verify specone-dist-<tag>.tar.gz -R visieai/specone
 ```
+
+## Performance
+
+Measured on one maintainer laptop with v0.32; yours will differ.
+
+- `specone --version` starts in about 0.13 s (0.24 s in v0.31).
+- The guard hook adds about 80 ms to each guarded tool call.
+- Compiled Python code is cached in your user cache folder, never in the
+  project or the plugin folder: `~/Library/Caches/specone` on macOS,
+  `$XDG_CACHE_HOME/specone` or `~/.cache/specone` on Linux, and
+  `%LOCALAPPDATA%\specone\Cache` on Windows. You can delete it; the next
+  call fills it again.
+- The review Action reuses an earlier review when nothing it reads changed.

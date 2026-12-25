@@ -11,9 +11,8 @@ You approve a short spec. Your AI coding agent builds it, and the CLI
 checks that every acceptance criterion has a test that failed first and
 passes now.
 
-**Why:** AI agents write code fast, but nothing checks that the code does
-what you asked. specone checks it by code, and asks you only when a
-decision is needed. More: [why spec-driven](#why-spec-driven).
+**Why:** AI agents write code fast, but nothing checks that it does what
+you asked. specone checks it by code and asks you only for decisions. More: [why spec-driven](#why-spec-driven).
 
 **Agents:** Claude Code (native plugin, the verified path), plus Codex,
 Copilot, Cursor and seven more ([what works where](#supported-ai-tools)).
@@ -28,20 +27,20 @@ Copilot, Cursor and seven more ([what works where](#supported-ai-tools)).
   [What's new](#whats-new-in-v032) · [Settings](#optional-settings)
 - [Commands](#commands) · [Security check](#security-check) ·
   [Supported AI tools](#supported-ai-tools) · [In a team](#in-a-team) ·
-  [CI and the review Action](#check-every-pull-request)
-- [Security and performance](#security-and-performance) · [Privacy](#privacy) ·
+  [CI checks](#check-every-pull-request)
+- [Security and speed](#security-and-performance) · [Privacy](#privacy) ·
   [Versions](#versions) · [Learn more](#learn-more) · [Support](#support) ·
   [Contributing](#contributing) · [License](#license)
 
 ## Quick start
 
-Check the [requirements](#requirements) first. specone works with Python,
+specone works with Python,
 Node (JavaScript and TypeScript) and Go projects. Python, Node and Go
 projects are each tested end to end in CI on fixture projects.
 
 ### Claude Code
 
-Install the plugin once from specone's own GitHub marketplace (Claude Code
+Install the plugin once from specone's GitHub marketplace (Claude Code
 2.1.275 or later):
 
 ```text
@@ -54,7 +53,9 @@ Then, in your project:
 /specone:spec Users can reset their password by email
 ```
 
-The first run sets up the project, with at most one question.
+The first run sets up the project, with at most one question. You can
+also describe the feature in plain words; specone usually picks it up (use
+`/specone:spec` to be sure).
 
 ### Any other agent
 
@@ -75,9 +76,11 @@ Other agents use the same skills, copied into the project.
    specone init --tools codex
    ```
 
-   A plain `specone init` finds your agents itself. Follow the steps init
-   prints, then commit the files it created. An
-   existing `AGENTS.md` keeps your lines; init adds its
+   A plain `specone init` finds the agents the project already uses. Then
+   follow its steps: check the detected stacks and test commands, fix
+   warnings, run `specone stack detect --write --confirmed`, fill the TODO
+   notes in `.specone/knowledge/`, and commit what init created, skills
+   folder included. An existing `AGENTS.md` keeps your lines; init adds its
    [section](plugin/cli/src/specone/templates/AGENTS.md) at the end.
 
 3. Start a new agent session and ask for the skill:
@@ -87,11 +90,12 @@ Other agents use the same skills, copied into the project.
    | OpenAI Codex | `$specone-spec Add CSV export for the current report` (or choose it from `/skills`) |
    | Every other agent | "use the skill specone-spec: users can reset their password by email" |
 
-   To approve the criteria, run the `specone approve <ID>` command the
-   agent shows, in a terminal.
+   To approve, run the `specone approve <ID>` command the agent shows in a
+   terminal.
 
 Per-agent notes are in the [tools table](docs/install.md#supported-ai-tools).
-In Codex, `$specone-help all` lists every CLI command.
+In Codex, `$specone-help all` lists every CLI command, and plain words work
+too, also for advanced steps.
 
 ### Other ways to install
 
@@ -104,8 +108,8 @@ In Codex, `$specone-help all` lists every CLI command.
   update with `/specone:init`, or `specone init` in a terminal, once in each
   project; `specone next` tells you when.
 
-More, including Windows and uninstall: [docs/install.md](docs/install.md).
-New to spec-driven development? Read the one-page [guide](docs/guide.md).
+Windows, uninstall and more: [docs/install.md](docs/install.md). New to
+spec-driven development? Read the [guide](docs/guide.md).
 
 ## Example: one feature, from idea to pull request
 
@@ -142,7 +146,7 @@ Next: `/specone:approve PWRESET`
 > /specone:approve PWRESET
 ```
 
-Only you can approve. From here the ACs are frozen.
+Only you can approve.
 
 **3. It builds without stopping:**
 
@@ -168,21 +172,21 @@ specs/features/pwreset/
   pr.md          the PR title and description
 ```
 
-**5. Later pull requests are held to the same ACs.** If someone drops a
-test, the free [review Action](#check-every-pull-request) reports it, with
+**5. Later pull requests are held to the same ACs.** If someone drops
+a test, the free [review Action](#check-every-pull-request) reports it, with
 no LLM key needed:
 
 ```text
 PWRESET-AC03 is touched by this pull request and no test mentions it.
 ```
 
-Your part was one line, one `yes` and one approval. Each reply ends with a
+Your part: one line, one `yes`, one approval. Each reply ends with a
 `Next:` line, and setup turns on prompt suggestions in Claude Code, so you
 can often accept it with Tab ([details](docs/guide.md#what-you-do)).
 
 ## How it works
 
-Four stages, each with checkpoints the CLI enforces:
+Four stages, with checkpoints the CLI enforces:
 
 ```text
 Spec  →  Approve  →  Build  →  Ship
@@ -193,11 +197,12 @@ Spec  →  Approve  →  Build  →  Ship
 | **Spec** | spec review |
 | **Approve** | your approval |
 | **Build** | plan (skipped for small changes), red, green |
-| **Ship** | review, verify, done |
+| **Ship** | review and fixes, verify (your checks), done (project notes and PR text) |
 
-- **You decide what:** the ACs. A change needs a new approval.
-- **The agents build how:** each step runs in a fresh agent until it needs
-  your decision.
+- **You decide what:** the spec's ACs. Once approved, they are frozen; a
+  change needs a new approval.
+- **The agents build how:** the plan names the files and tasks that cover
+  every AC. Each step runs in a fresh agent until it needs your decision.
 - **The CLI checks it:** every AC has a test seen failing, then passing,
   and nothing reaches done with an open blocker. The review and you judge
   whether a test really checks its AC.
@@ -233,8 +238,8 @@ Spec  →  Approve  →  Build  →  Ship
 - The security report uses four severities: critical, high, medium, low.
 - Questions come as a picker, or as lettered text with a recommended
   answer; `yes` accepts every recommendation.
-- Red and green runs run only the spec's own tests; the full suite runs in
-  verify.
+- Red and green runs use only the spec's own tests; verify runs the full
+  suite.
 
 Full list, with the behavior changes: [CHANGELOG.md](CHANGELOG.md).
 
@@ -254,7 +259,7 @@ Set the check command verify runs, or add a ticket link to a spec:
 | Other AI tools (Cursor, Copilot, ...) | ask for the skill `specone-<name>` | "use the skill specone-fix: the total is wrong" |
 | A terminal or CI | `specone <command>` | `specone validate --require-tests` |
 
-Day to day you only use the chat commands; the agent runs the rest.
+Day to day you use only the chat commands.
 
 ### In your AI tool
 
@@ -268,8 +273,8 @@ Day to day you only use the chat commands; the agent runs the rest.
 | `$specone-init` | `/specone:init` | Set up again, or change settings |
 | `specone approve <ID>` (terminal) | `/specone:approve [<ID>...]` | Approve a spec's ACs (only you) |
 
+Every command, with waive: [docs/commands.md](docs/commands.md#skills).
 A stopped run (a question, your approval) goes on with the same command.
-Every command, including waive: [docs/commands.md](docs/commands.md).
 
 ### In a terminal and CI
 
@@ -286,14 +291,14 @@ project root (Windows `.specone/bin/specone.cmd`).
 ## Security check
 
 `/specone:security [folder]` in Claude Code, `$specone-security` in Codex,
-or ask for the skill `specone-security` in Copilot and other tools. It checks
+or ask for the skill `specone-security` in other tools. It checks
 the whole project or one folder; the dependency check is always project-wide.
 
 - **Code:** an AI security review (a separate read-only reviewer where the tool has subagents), then a second pass keeps only findings it can reproduce.
-- **Dependencies:** your Python, Node and Go packages are checked against OSV (osv.dev), with lockfiles where supported ([docs/security.md](docs/security.md)). Packages from a private registry are not sent. It needs the network: offline it shows the code findings, writes no report and fixes nothing.
-- **Fixes:** you pick what to fix; each item not picked needs your reason. A reproducible code finding goes through `/specone:fix` with a test that fails first. Other fixes go on a `fix/secure-<date>` branch, not committed, for your review. An advisory with no fixed version can be replaced (or removed), mitigated in code, or waived with a reason. A SARIF report goes to `.specone/reports/`.
+- **Dependencies:** your Python, Node and Go packages are checked against OSV (osv.dev), with lockfiles where supported ([docs/security.md](docs/security.md)). For Go, the standard library is checked at the `toolchain` or `go` version in `go.mod`. A package from a private registry is not sent and is listed by name only. It needs the network: offline it shows the code findings, writes no report and fixes nothing.
+- **Fixes:** you pick what to fix; each item not picked needs your reason. A reproducible code finding goes through `/specone:fix` with a test that fails first. Other picked items and upgrades (each after your yes) go on a `fix/secure-<date>` branch, not committed, for your review. Each open item gets one `/specone:fix` command. An advisory with no fixed version can be replaced (or removed), mitigated in code, or waived with a reason. A SARIF report goes to `.specone/reports/`.
 - **Weekly:** `specone init --audit-schedule` adds a weekly dependency check ([details](#check-every-pull-request)).
-- **Limits:** an AI review can miss problems. A package whose lockfile does not record its registry is sent to OSV, unless `[audit] private_packages` covers it.
+- **Limits:** an AI review can miss problems. A package whose lockfile does not record its registry is sent to OSV, unless the project sets a private registry or index, or `[audit] private_packages` covers it.
 
 ```text
 1 code issue (1 critical) and 1 vulnerable package (1 high).
@@ -312,93 +317,89 @@ Next: /specone:fix Stripe key committed in code (src/pay.py:12)
 
 Claude Code is the verified path: the plugin adds hooks that enforce the
 rules and the owner's slash commands, such as `/specone:approve`. Other
-tools, such as Codex, Copilot, Cursor and Gemini CLI, get the same skills
-and `AGENTS.md` rules with `specone init --tools <names>`.
-
-Every tool, its skills folder and its status:
-[docs/install.md](docs/install.md#supported-ai-tools).
+tools (Codex, Copilot, Cursor and more) get the same skills and
+`AGENTS.md` rules with `specone init --tools <names>`. Every tool, its
+skills folder and status: [docs/install.md](docs/install.md#supported-ai-tools).
 
 ## Why spec-driven
 
 - You agree on what to build before the agent writes code.
+- The work moves in steps (spec, plan, tests, code), not one prompt and one large answer.
 - Without a written target, an AI agent guesses what you meant and drifts on long tasks.
 - The spec is the contract: "done" means its testable criteria are met.
 - The spec stays in the repo and explains the code later.
-- specone adds checks by code: each criterion has a test seen failing, then passing.
+- specone adds checks by code: each criterion has a test seen failing, then passing. Reviews compare the code with the approved criteria.
 
 ## How specone fits with other spec tools
 
 GitHub Spec Kit, Kiro and OpenSpec help you write specs and plans. specone
 adds checks by code: ACs frozen by hash, a test per AC seen red then green,
 and a done guard the agent cannot skip. It also works alongside Spec Kit
-and Superpowers: [docs/install.md](docs/install.md).
+and Superpowers and checks their plans by code: [docs/install.md](docs/install.md).
 
-Specs live in `specs/features/<id-lower>/` and settings in `.specone/`.
+Specs live in `specs/features/<id-lower>/`, each spec's `state.json` next to
+its `spec.md`. Settings and knowledge live in `.specone/`.
 The spec format is open and versioned, but not an industry standard:
 [docs/spec-format.md](docs/spec-format.md). A detailed comparison:
 [docs/comparison.md](docs/comparison.md).
 
 ## In a team
 
-By default, the person who runs `/specone:spec` approves the ACs. A team
-can instead approve each spec in one pull request and build it in a second:
+By default, the person who runs `/specone:spec` approves the ACs, after
+the spec-reviewer agent checks the draft. A team can instead have another
+person approve each spec in one pull request and build it in a second:
 [team workflow](docs/guide.md#in-a-team-someone-else-approves-the-spec-engineers-build).
 
 ## Check every pull request
 
 - **In CI:** `specone validate --require-tests --from-state implementing`
-  fails on a broken spec or an untested AC ([example](docs/install.md#ci)).
-  `specone init --pr-check` adds it ([details](docs/install.md#pull-request-check)).
-- **Free spec-aware review:** the review Action checks each pull request
-  against your ACs, with your own LLM API key
-  ([setup](review/README.md)).
-- **Weekly dependency check:** `specone init --audit-schedule` adds a weekly
-  `specone audit` workflow. GitHub pauses it in a public repository after 60
-  days without activity ([details](docs/install.md#weekly-dependency-check)).
+  fails on a broken spec, or on a spec in progress with an untested AC
+  ([example](docs/install.md#ci)). `specone init --pr-check` adds a pull
+  request check ([details](docs/install.md#pull-request-check)).
+- **Free review:** the review Action checks each pull request against your
+  ACs, with your own LLM API key ([setup](review/README.md)).
+- **Weekly:** `specone init --audit-schedule` adds a weekly `specone audit`
+  workflow. GitHub pauses it after 60 days without activity in a public
+  repository ([details](docs/install.md#weekly-dependency-check)).
 
 ## Security and performance
 
 In Claude Code a hook keeps agents out of
 [secret files](docs/install.md#secret-files) and human-only steps; it is a
 safety net, not a sandbox. specone has no runtime dependencies, pushes only
-after your yes, and never merges or deploys. Details: [docs/security.md](docs/security.md)
-and [SECURITY.md](SECURITY.md).
-
-Performance: `specone --version` starts in about 0.13 s, and the guard hook
-adds about 80 ms per tool call (one laptop, v0.32). Compiled code is cached
-in your user cache folder, never in the project; you can delete it.
+after your yes, and never merges or deploys. Details: [docs/security.md](docs/security.md),
+[SECURITY.md](SECURITY.md) and [performance](docs/security.md#performance).
 
 ## Privacy
 
-specone sends no telemetry. It checks GitHub for a new release at most
-once a day, `specone audit` asks OSV, and the review Action sends the diff to
-your LLM provider. Details, and how to turn the update check off:
+specone sends no telemetry. It checks GitHub for a new release at most once a
+day, `specone audit` asks OSV, and the review Action sends the diff to
+your LLM provider. Details, and turning the update check off:
 [docs/security.md](docs/security.md) and
 [network use](docs/install.md#network-use).
 
 ## Versions
 
-The latest stable release is v0.32.0, and releases follow semantic
-versioning. Nothing stable breaks without a notice one release ahead
-([what is stable](docs/contract.md)). Every change is in the
-[changelog](CHANGELOG.md).
+Releases follow semantic versioning; the latest stable one is v0.32.0.
+Nothing stable breaks without a notice one release ahead
+([what is stable](docs/contract.md)).
 
 ## Learn more
 
-- [Docs site](https://visieai.github.io/specone/): these docs with search
+- [Docs site](https://visieai.github.io/specone/), with search
 - [Guide](docs/guide.md) · [Install](docs/install.md) ·
   [Use cases](docs/USE_CASES.md) · [Spec format](docs/spec-format.md) ·
-  [CLI JSON output](docs/cli-json.md) · [What semver covers](docs/contract.md)
+  [JSON output](docs/cli-json.md) · [Stability](docs/contract.md)
 - [Review Action](review/README.md) ·
   [Troubleshooting](docs/troubleshooting.md) ·
-  [All documentation](docs/README.md)
+  [All docs](docs/README.md)
 - [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) ·
   [Changelog](CHANGELOG.md)
 
 ## Support
 
 Questions and bugs: [GitHub issues](https://github.com/visieai/specone/issues)
-(use the issue forms). Security problems: report them privately, see
+(use the issue forms). Report security problems privately:
 [SECURITY.md](SECURITY.md).
 
 ## Contributing
