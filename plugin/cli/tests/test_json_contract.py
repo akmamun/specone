@@ -279,10 +279,11 @@ class CommandMatrixTests(Case):
 
     def test_JSON_CONTRACT_AC03_next_warnings_are_typed_as_in_status(self) -> None:
         # INPUT-ROBUST-AC02: `next` carries the same warning items as `status`,
-        # plus the build claim's `build_elsewhere` (SPEC-CLAIM-AC02).
+        # plus the build claim's `build_elsewhere` (SPEC-CLAIM-AC02) and the
+        # next-only `merge_driver_missing` (E2E-FIXES-AC04).
         status, nxt = load_schema("status-1"), load_schema("next-1")
         items = json.loads(json.dumps(status["properties"]["warnings"]["items"]))
-        items["properties"]["code"]["enum"].append("build_elsewhere")
+        items["properties"]["code"]["enum"].extend(["build_elsewhere", "merge_driver_missing"])
         self.assertEqual(nxt["properties"]["warnings"]["items"], items)
         copy = self.root / spec_rel("COPY")
         copy.parent.mkdir(parents=True)
