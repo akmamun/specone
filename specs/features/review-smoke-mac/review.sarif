@@ -67,13 +67,13 @@
       "properties": {
         "spec_id": "REVIEW-SMOKE-MAC",
         "last_review": {
-          "commit": "8333e8c34980828e7dce2b098cc0fed11a807501",
+          "commit": "7adf0588eb38cf56b6b0882cb7907fcae9d48151",
           "spec_sha256": "20eb36a07e68606873e5998a5d01604bdfb5b4d73522194188a0816303cb3983",
           "ac_sha256": "1d3279910edbf0262c6333f1fc898493438886a475a28d62b497cbed4598fc1d",
-          "at": "2026-12-25T09:57:27Z",
+          "at": "2026-12-25T10:54:58Z",
           "lenses": {
-            "security": "8333e8c34980828e7dce2b098cc0fed11a807501",
-            "spec-compliance": "8333e8c34980828e7dce2b098cc0fed11a807501"
+            "security": "7adf0588eb38cf56b6b0882cb7907fcae9d48151",
+            "spec-compliance": "7adf0588eb38cf56b6b0882cb7907fcae9d48151"
           },
           "base_from": "last_review",
           "dirty_lenses": [
