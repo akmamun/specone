@@ -395,5 +395,13 @@
     "commit": "cb894e007a247bcaaed4418882675475fd4ea89e",
     "ac_sha256": "64ececb908b93049ea55552c86a145a473a7a1c6a02ccb175214098bfabb9e16",
     "at": "2026-12-25T18:00:11Z"
+  },
+  "knowledge": {
+    "at": "2026-12-25T18:14:35Z",
+    "by": "specone",
+    "summary": "added patterns/security-checks.md: How we add a deterministic audit check\nadded patterns/security-checks.md: How we search for secret values fast\nadded patterns/security-checks.md: How tests keep \"never opened\" checks next to the value scan\nreplaced patterns.md: next_step citation moved to audit.py:2737",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 16
   }
 }

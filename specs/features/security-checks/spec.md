@@ -1,14 +1,14 @@
 ---
 id: SECURITY-CHECKS
 title: Deterministic security checks in specone audit
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/audit.py, plugin/cli/src/specone/owner.py, plugin/skills/security/, plugin/cli/src/specone/templates/skills/specone-security/, docs/schemas/audit-1.schema.json, docs/cli-json.md, docs/security.md]
+code: [plugin/cli/src/specone/audit.py, plugin/cli/src/specone/owner.py, plugin/skills/security/, plugin/cli/src/specone/templates/skills/specone-security/, docs/schemas/audit-1.schema.json, docs/cli-json.md, docs/security.md, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/audit_checks.py, plugin/cli/src/specone/secrets.py, plugin/skills/waive/SKILL.md, specs/features/audit-safe-install/spec.md, specs/features/cli-audit/spec.md, specs/features/more-lockfiles/spec.md, specs/features/secret-list/spec.md, specs/features/waiver-human/spec.md, specs/features/waiver-store/spec.md]
 test: make -C ../.. test-spec SPEC=SECURITY-CHECKS
 tests: []
 depends_on: [CLI-AUDIT, WAIVER-STORE, WAIVER-HUMAN, SECRET-LIST]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 ---
 
 # Deterministic security checks in specone audit
@@ -143,3 +143,4 @@ Expected outcome: a committed token, a committed `.env` file, an unpinned or inj
 ## History
 
 - 2026-12-25: Created.
+- 2026-12-26: Done (full lane); change note changes/2026-12-26-security-checks.md.
