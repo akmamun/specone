@@ -1,9 +1,27 @@
 {
   "schema_version": 1,
   "id": "RELEASE-EVAL-DEBUG",
-  "state": "spec_review",
+  "state": "verifying",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-25T01:05:54Z",
+    "hash": "b1213341418631d7bd62e0b46adf25ee1059a70f78092a62cba0f8646c627fde",
+    "ac_hashes": {
+      "RELEASE-EVAL-DEBUG-AC01": "f6a3251a4dc1510b672fe086176721141ad8d3a90fb9b10901585a75779c0c66",
+      "RELEASE-EVAL-DEBUG-AC02": "cd1ed273ea789c1e7554cebc6947914ef9807d8b8ab1f483a085fa760a561162"
+    },
+    "hash_version": 2,
+    "test_hash": "7b47a692f3c583ecd90e309c45146fa04a95f9660a219adb965e9b2770d53721",
+    "test_field_hashes": {
+      "test": "ce667b1cbb888bc229491133807b045d880f266bb88cea6b7c2cd0de26ea4bac",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -208,6 +226,23 @@
       "move_index": 12,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "45b6120030c7d638a4d1e632f007138ccd981f28",
+      "duration_s": 631.72,
+      "started_at": "2026-12-25T00:47:21Z",
+      "output_tail": "no test that mentions it\n  hint: Add a test whose name or comment contains INSTALL-DIST-AC02.\nspecs/features/install-dist/spec.md:140: warning untested_ac: INSTALL-DIST-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains INSTALL-DIST-AC03.\nspecs/features/install-dist/spec.md:152: warning untested_ac: INSTALL-DIST-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains INSTALL-DIST-AC04.\nspecs/features/install-dist/spec.md:169: warning untested_ac: INSTALL-DIST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains INSTALL-DIST-AC05.\nspecs/features/install-dist/spec.md:183: warning untested_ac: INSTALL-DIST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains INSTALL-DIST-AC06.\nspecs/features/knowledge-fresh/spec.md:101: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:126: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:152: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:173: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/knowledge-fresh/spec.md:247: warning open_question: open question: - [ ] Default `[knowledge] patterns_token_budget`? Recommended: 8,000 tokens\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/knowledge-fresh/spec.md:250: warning open_question: open question: - [ ] May the done step replace or drop an existing `patterns.md` entry that\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/knowledge-fresh/spec.md:254: warning open_question: open question: - [ ] Build order: REMOVE-UNUSED edits `plugin/cli/src/specone/workflow.py`\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/remove-unused/spec.md:82: warning untested_ac: REMOVE-UNUSED-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC01.\nspecs/features/remove-unused/spec.md:93: warning untested_ac: REMOVE-UNUSED-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC02.\nspecs/features/remove-unused/spec.md:109: warning untested_ac: REMOVE-UNUSED-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC03.\nspecs/features/remove-unused/spec.md:119: warning untested_ac: REMOVE-UNUSED-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC04.\nspecs/features/remove-unused/spec.md:141: warning untested_ac: REMOVE-UNUSED-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC05.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 38 warning(s) in 222 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 17,
+      "proven_by": "EVAL-FLAKY"
     }
   ],
   "history": [
@@ -345,6 +380,25 @@
       "at": "2026-12-25T01:00:31Z",
       "by": "specone",
       "note": "EVAL-FLAKY (v0.33): AC01 the second runner call keeps transcripts in build/release-eval/rerun, the printed wall time sums both calls, and the transcript message names both folders and covers a `flaky` row; AC02 a FAIL row lists both runs' failed checks once each, a `flaky` row its first run's.",
+      "rework": false,
+      "forced": false,
+      "amend_source": "EVAL-FLAKY"
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T01:05:54Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "verifying",
+      "at": "2026-12-25T01:05:55Z",
+      "by": "akmamun",
+      "note": "amend proof from EVAL-FLAKY",
       "rework": false,
       "forced": false,
       "amend_source": "EVAL-FLAKY"
