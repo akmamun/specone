@@ -516,12 +516,12 @@
     "CI-FETCH-TAGS-AC04": "94638507e54a2cbd3a97507035288f13fc754e3593ea63ff8a3bc348b5d9765e"
   },
   "knowledge": {
-    "at": "2026-12-24T01:14:48Z",
+    "at": "2026-12-25T09:16:20Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
-    "move_index": 16
+    "reason": "Nothing new: the amended AC text only follows code that CI-WINDOWS-PR built, reviewed and recorded in the knowledge base in v0.33; CI-FETCH-TAGS adds no code of its own in this close, and the existing knowledge entries for its files still hold.",
+    "move_index": 21
   },
   "previous_hash_version": 2,
   "last_sync": {
