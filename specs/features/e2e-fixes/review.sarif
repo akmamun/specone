@@ -1053,7 +1053,8 @@
         },
         {
           "ruleId": "security/never-closed-heredoc-untested",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "No test covers a heredoc that no delimiter line ever closes (the body runs to the end of the call); AC01 And lists `a body not closed by an exact delimiter line` as staying checked."
           },
@@ -1082,11 +1083,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Add a test with never-closed heredocs under cat, git commit and cat > file that stay refused.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T13:51:51Z",
             "seen_commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T13:59:46Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "13c0d60462872e2563e5fc9663acd20c2fceccca",
+              "at": "2026-12-25T13:59:46Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "86f687ef45a94bbd12fc643906fe1d9ef41944c25a3d97b7c969cd0c8124cbce"
@@ -1095,7 +1101,8 @@
         },
         {
           "ruleId": "spec-compliance/flag-limit-too-strict",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The F20 fix refuses every flag before a git subcommand except `-C` and a few no-value flags, so `git --git-dir=sub/.git commit -F - <<EOF` with prose is now checked whole and refused; AC01 Given allows it (it is none of `$`, `!`, quoted name, `-c`/`--config`, path flag or non-plain target). Only a separate-value flag (which hides the subcommand) and `--exec-path` (which changes the program) fall under the And clause."
           },
@@ -1124,11 +1131,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Also allow `--name=value` flags other than `--config*` and `--exec-path`, and git's full no-value top-level flag list; test `git --git-dir=<dir> --no-pager commit` prose stays allowed.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T13:56:48Z",
             "seen_commit": "9008a2c51308d954914c78d191adf21f76ac7a97",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T13:59:45Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "13c0d60462872e2563e5fc9663acd20c2fceccca",
+              "at": "2026-12-25T13:59:45Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "2ec156ad6be6ff6487a6154fcad2750c1aa4bea356912226d3ceadadeddf275c"
@@ -1139,13 +1151,13 @@
       "properties": {
         "spec_id": "E2E-FIXES",
         "last_review": {
-          "commit": "9008a2c51308d954914c78d191adf21f76ac7a97",
+          "commit": "13c0d60462872e2563e5fc9663acd20c2fceccca",
           "spec_sha256": "a01e485797970a2e1985a42881111f055426cc5a32772316dcb607265b5a872b",
           "ac_sha256": "539c4abdb001999076b4afdb66621f28801ed4d7d05cf92de7b9dd00417d79c3",
-          "at": "2026-12-25T13:56:48Z",
+          "at": "2026-12-25T13:59:46Z",
           "lenses": {
-            "security": "9008a2c51308d954914c78d191adf21f76ac7a97",
-            "spec-compliance": "9008a2c51308d954914c78d191adf21f76ac7a97"
+            "security": "13c0d60462872e2563e5fc9663acd20c2fceccca",
+            "spec-compliance": "13c0d60462872e2563e5fc9663acd20c2fceccca"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
