@@ -552,12 +552,12 @@
     "MAP-FILL-BRANCH-AC04": "7e3fee4e9921bf43018995aa0e3b32d686c5b1a759c4b0a1257fcfcb26e11dc3"
   },
   "knowledge": {
-    "at": "2026-12-25T10:54:49Z",
+    "at": "2026-12-25T11:06:10Z",
     "by": "specone",
-    "summary": null,
-    "nothing_new": true,
-    "reason": "Nothing new: the amended AC text only follows code that CLI-MAP built, reviewed and recorded in the knowledge base (patterns/cli-map.md) in v0.33; MAP-FILL-BRANCH adds no code of its own in this close, and the existing knowledge entries for its files still hold.",
-    "move_index": 20
+    "summary": "patterns/map-fill-branch.md: one commit-files helper (branch.commit_files) shared by findings scope and map --fill\npatterns/map-fill-branch.md: a path with a control character or Unicode line break becomes its safe parent folder\npatterns/cli-map.md: _own_files line reference updated",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 25
   },
   "previous_hash_version": 2,
   "last_sync": {
