@@ -12,6 +12,9 @@
               "id": "spec-compliance/ac02-skip-clause-not-tested"
             },
             {
+              "id": "spec-compliance/design-task-ref-stale-line"
+            },
+            {
               "id": "spec-compliance/design-wrong-refs"
             },
             {
@@ -26,7 +29,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/duplicate-runner-step-tests",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "test_CI_WINDOWS_PR_AC01_steps_run_exactly_when_runner_is_matrix_os and test_CI_WINDOWS_PR_AC01_one_shared_if_after_checkout repeat the same loops over the same EVENTS as two CI-QUEUE-LINUX-AC02 tests; expected() is a third copy of the per-event result table."
           },
@@ -55,11 +59,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T20:24:52Z",
             "seen_commit": "1eb110f4a245cc78e1b5c30283caa8193453cd6a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T23:53:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "eb53b4ca991c8f54eba632cea327b64efdaefad9",
+              "at": "2026-12-24T23:53:19Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4422cfa6a95b9823f66418dd4c5d9dec6d5549f7aa4fb725db39cf6742e6ebe1"
@@ -68,7 +77,8 @@
         },
         {
           "ruleId": "spec-compliance/ac02-skip-clause-not-tested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "assert_says_windows_on_pull_request checks only that the skip words appear anywhere in the text, so it never checks that a pull request skips macOS, the fixture matrix, the tool check and the benchmark."
           },
@@ -97,11 +107,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T20:24:52Z",
             "seen_commit": "1eb110f4a245cc78e1b5c30283caa8193453cd6a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T23:53:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "eb53b4ca991c8f54eba632cea327b64efdaefad9",
+              "at": "2026-12-24T23:53:19Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4422cfa6a95b9823f66418dd4c5d9dec6d5549f7aa4fb725db39cf6742e6ebe1"
@@ -110,7 +125,8 @@
         },
         {
           "ruleId": "spec-compliance/dispatch-comment-windows-first",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The workflow_dispatch comment still says the manual run lets a branch see its macOS and Windows results first; a pull request now runs Windows."
           },
@@ -139,11 +155,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T20:24:52Z",
             "seen_commit": "1eb110f4a245cc78e1b5c30283caa8193453cd6a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T23:53:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "eb53b4ca991c8f54eba632cea327b64efdaefad9",
+              "at": "2026-12-24T23:53:19Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b9957e83fe758b7f4a628f81da1ce22641b43c8cee59ca47311b88bdd6a71127"
@@ -152,7 +173,8 @@
         },
         {
           "ruleId": "spec-compliance/design-wrong-refs",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "design.md cites ci.yml:57 for a matrix value in a step if (it is at :61) and lists 4 test files as changed that the diff leaves unchanged."
           },
@@ -181,14 +203,61 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T20:24:52Z",
             "seen_commit": "1eb110f4a245cc78e1b5c30283caa8193453cd6a",
+            "fixed_at": "2026-12-24T23:53:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "eb53b4ca991c8f54eba632cea327b64efdaefad9",
+              "at": "2026-12-24T23:53:19Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "978c0150ed3c0fd7b6f181bcb28229de3dac43236a16c2c0d3cf4fa7151ad42b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/design-task-ref-stale-line",
+          "level": "note",
+          "message": {
+            "text": "The reuse reference of task 2.1, 'step-skip pattern (.github/workflows/ci.yml:82)', points at a comment line, not a step if:."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-windows-pr/design.md"
+                },
+                "region": {
+                  "startLine": 41
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "design-task-ref-stale-line",
+            "file": "specs/features/ci-windows-pr/design.md",
+            "line": 41,
+            "ac": "CI-WINDOWS-PR-AC01",
+            "summary": "The reuse reference of task 2.1, 'step-skip pattern (.github/workflows/ci.yml:82)', points at a comment line, not a step if:.",
+            "evidence": "ci.yml:82 is a comment; the mass step-skip if: lines are at ci.yml:153, 157, 160 and 163.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T23:53:19Z",
+            "seen_commit": "eb53b4ca991c8f54eba632cea327b64efdaefad9",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "978c0150ed3c0fd7b6f181bcb28229de3dac43236a16c2c0d3cf4fa7151ad42b"
+              "file_sha256": "ed9bdf827f7e4224d9b88ba40cf34188a6603a48015ccf8b21f0cf3a16e71abc"
             }
           }
         }
@@ -196,15 +265,15 @@
       "properties": {
         "spec_id": "CI-WINDOWS-PR",
         "last_review": {
-          "commit": "1eb110f4a245cc78e1b5c30283caa8193453cd6a",
+          "commit": "eb53b4ca991c8f54eba632cea327b64efdaefad9",
           "spec_sha256": "4b00111d84cd369477cfbf251759b129e94f32ae6adabe857e9c27029e02d76b",
           "ac_sha256": "39dc879622a21ed4fe34498bcfa0e649d2ce6a58328bf4dfd1a9a86e30136ffd",
-          "at": "2026-12-24T20:24:51Z",
+          "at": "2026-12-24T23:53:18Z",
           "lenses": {
-            "security": "1eb110f4a245cc78e1b5c30283caa8193453cd6a",
-            "spec-compliance": "1eb110f4a245cc78e1b5c30283caa8193453cd6a"
+            "security": "eb53b4ca991c8f54eba632cea327b64efdaefad9",
+            "spec-compliance": "eb53b4ca991c8f54eba632cea327b64efdaefad9"
           },
-          "base_from": "branch_base",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }

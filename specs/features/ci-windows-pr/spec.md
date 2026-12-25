@@ -1,14 +1,14 @@
 ---
 id: CI-WINDOWS-PR
 title: Windows tests on every pull request
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [.github/workflows/ci.yml, CONTRIBUTING.md]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=CI-WINDOWS-PR
 depends_on: [CI-SPEED, CI-DOCS-FAST, GUARD-WINDOWS, CI-QUEUE-LINUX]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 ---
 
 # Windows tests on every pull request
@@ -81,3 +81,5 @@ How measured: the workflow tests for AC01 and AC02; after merge, `gh run view <i
 
 - 2026-12-24: Created (v0.33 plan P4, docs/proposals/2026-12-24-v033-plan.md).
 - 2026-12-24: Spec review applied: CI-QUEUE-MACOS-AC01 added and CI-DOCS-FAST-AC01, CI-SPEED-AC01 amendments widened; built after CI-QUEUE-LINUX (depends_on); AC01 checks the other events; Requirements 1 and 3 merged; GUARD-WINDOWS decision reversal named.
+- 2026-12-25: Owner answer: a pull request run may take as long as Windows shard 1. Correction to the Purpose: shard 1 took 377 to 555 s (6.3 to 9.3 min), not 3 to 7 min, in runs 51575885442, 51629023680, 51631855734, 51635702723, 51635634287, 51623176181 and 51616724015; so the pull request run gets as long as shard 1, longer than `check` (about 7 min). The Expected outcome's wall-time row is measured as "a pull request run ends when Windows shard 1 ends (about 6.5 to 9.3 min)". AC text unchanged.
+- 2026-12-25: Done (full lane); change note changes/2026-12-25-ci-windows-pr.md.

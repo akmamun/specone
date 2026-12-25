@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-WINDOWS-PR",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -56,6 +56,39 @@
       "output_tail": "python3 scripts/test_spec.py \"CI-WINDOWS-PR\"\nOK: 6 modules, 54 tests, 5 workers (load 369.3 on 10 CPUs)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CI-WINDOWS-PR",
+      "command_sha256": "3293eb820ae052255137d36f59a7e48c8ebd16a0f7e9e0059f29db25acb6ba9f",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "eb53b4ca991c8f54eba632cea327b64efdaefad9",
+      "dirty": false,
+      "duration_s": 3.71,
+      "started_at": "2026-12-24T22:11:49Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-WINDOWS-PR\"\nOK: 7 modules, 66 tests, 5 workers (load 387.4 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": null,
+      "timed_out": true,
+      "matched": false,
+      "commit": "eb53b4ca991c8f54eba632cea327b64efdaefad9",
+      "dirty": false,
+      "duration_s": 900.017,
+      "started_at": "2026-12-25T00:03:20Z",
+      "output_tail": "",
+      "move_index": 9,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -121,16 +154,43 @@
       "note": "review fixes F1 F2 F3 F4",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T22:11:55Z",
+      "by": "specone",
+      "note": "review fix F1-F4, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-24T23:53:06Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "52973bd83a2df70786474ebaf31f32fcd92958f6",
   "last_review": {
-    "commit": "1eb110f4a245cc78e1b5c30283caa8193453cd6a",
-    "at": "2026-12-24T20:24:51Z"
+    "commit": "eb53b4ca991c8f54eba632cea327b64efdaefad9",
+    "at": "2026-12-24T23:53:18Z"
   },
   "last_sync": {
     "commit": "1eb110f4a245cc78e1b5c30283caa8193453cd6a",
     "ac_sha256": "39dc879622a21ed4fe34498bcfa0e649d2ce6a58328bf4dfd1a9a86e30136ffd",
     "at": "2026-12-24T20:23:27Z"
+  },
+  "knowledge": {
+    "at": "2026-12-25T00:29:31Z",
+    "by": "specone",
+    "summary": "patterns/ci-hygiene.md: os-tests runner and shared step condition after CI-WINDOWS-PR (ci.yml:90, :110)\npatterns/ci-hygiene.md: Parallel OS checks: Windows shards on every pull request; macOS from Linux before the merge\npatterns/ci-queue-linux.md: Use line points at the per-case loop (test_ci_docs_fast.py:132)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 9
   }
 }
