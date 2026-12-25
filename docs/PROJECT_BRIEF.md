@@ -535,7 +535,6 @@ specone/
 ├── specs/features/                # specone's own specs (dogfooding, incl. review/)
 ├── evals/                         # plugin scenario tests, A/B benchmark, mass tests
 ├── docs/                          # this brief, roadmap, decisions, proposals, progress
-└── .specone/knowledge/common/       # specone's own common knowledge, plain files (D0035)
 ```
 
 ## 16. Testing specone
