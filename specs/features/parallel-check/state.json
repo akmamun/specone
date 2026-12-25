@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PARALLEL-CHECK",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -420,6 +420,23 @@
       "move_index": 24,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=PARALLEL-CHECK",
+      "command_sha256": "74c9f8fdbf82919285bbbb48de735c7afd68febc2ee7ed614874dac9d888ab24",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7e650689bb66555c5c2e9dc6082691f35e4ba65e",
+      "dirty": false,
+      "duration_s": 18.358,
+      "started_at": "2026-12-25T11:30:02Z",
+      "output_tail": "python3 scripts/test_spec.py \"PARALLEL-CHECK\"\nOK: 1 modules, 10 tests, 3 workers\n",
+      "move_index": 24,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -640,6 +657,15 @@
       "by": "specone",
       "note": "review fixes F3 F4",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T11:31:16Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
       "forced": false
     }
   ],
