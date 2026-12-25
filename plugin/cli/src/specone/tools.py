@@ -1497,7 +1497,7 @@ def report_lines(
         replace_skills: Whether `--replace-skills` was given.
 
     Returns:
-        The lines; empty when there are no items.
+        The lines; empty when there are no items or every path is unchanged.
     """
     if not items:
         return []
@@ -1512,6 +1512,10 @@ def report_lines(
     paths: dict[str, tuple[ToolItem, list[str]]] = {}
     for item in items:
         paths.setdefault(item.path, (item, []))[1].append(item.tool)
+    # E2E-FIXES-AC03: unchanged paths are counted in init's `kept` line, not named.
+    paths = {path: entry for path, entry in paths.items() if entry[0].method != "unchanged"}
+    if not paths:
+        return []
     lines = ["", "skills:"]
     conflicts = False
     for path, (item, tools) in paths.items():

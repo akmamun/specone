@@ -1808,6 +1808,26 @@ def _prompt_guidance(names: Sequence[str]) -> list[dict[str, str]]:
     ]
 
 
+def _kept_lines(plan: InitPlan) -> list[str]:
+    """Counts the kept files and skill paths in one line (E2E-FIXES-AC03).
+
+    Args:
+        plan: The init plan, with its placed (or planned) tool items.
+
+    Returns:
+        `kept <n> files and <m> skills unchanged`, a part with 0 left out;
+        empty when nothing was kept.
+    """
+    files = sum(1 for f in plan.files if f.action == "skip")
+    skills = len({i.path for i in plan.tools if i.method == "unchanged"})
+    parts = [
+        f"{n} {word}{'' if n == 1 else 's'}"
+        for n, word in ((files, "file"), (skills, "skill"))
+        if n
+    ]
+    return [f"kept {' and '.join(parts)} unchanged"] if parts else []
+
+
 def _report(
     plan: InitPlan,
     dry_run: bool,
@@ -1834,11 +1854,16 @@ def _report(
     if dry_run:
         words = {"create": "would create", "skip": "skipped", "update": "would update"}
         lines.append("dry run: nothing is written")
-    lines += [f"{words[f.action]} {f.path}" for f in plan.files]
-    if driver_action is not None:
+    lines += [f"{words[f.action]} {f.path}" for f in plan.files if f.action != "skip"]
+    lines += _kept_lines(plan)
+    if driver_action in ("set", "kept"):  # E2E-FIXES-AC03: not when unchanged or skipped
         word = "would set" if dry_run and driver_action == "set" else driver_action
         lines.append(f"{word} git config merge.{MERGE_DRIVER}.driver")
     lines += tools.report_lines(plan.tools, dry_run, replace_command, replace_skills)
+    # E2E-FIXES-AC03: guidance only on the run that links or copies that tool's skills.
+    placed = {i.tool for i in plan.tools if i.method in ("link", "copy")}
+    prompts = [p for p in prompts if p["tool"] in placed]
+    completions = [c for c in completions if c["tool"] in placed]
     for prompt in prompts:
         lines.append(f"{prompt['tool']}: {prompt['guidance']} {prompt['docs_url']}")
     if completions:
