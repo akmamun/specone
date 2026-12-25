@@ -24,7 +24,7 @@ Copilot, Cursor and seven more ([what works where](#supported-ai-tools)).
 - [Quick start](#quick-start) ·
   [Example](#example-one-feature-from-idea-to-pull-request) ·
   [How it works](#how-it-works) · [Requirements](#requirements) ·
-  [What's new](#whats-new-in-v032) · [Settings](#optional-settings)
+  [What's new](#whats-new-in-v033) · [Settings](#optional-settings)
 - [Commands](#commands) · [Security check](#security-check) ·
   [Supported AI tools](#supported-ai-tools) · [In a team](#in-a-team) ·
   [CI checks](#check-every-pull-request)
@@ -226,20 +226,14 @@ Spec  →  Approve  →  Build  →  Ship
   ([Privacy](#privacy)).
 - macOS, Linux or Windows; CI tests all three.
 
-## What's new in v0.32
+## What's new in v0.33
 
-- `specone init --replace-skills` places the new skill when you edited a
-  copy (yours goes to `.specone/backup/`); untouched skills a release no
-  longer ships are removed.
-- `specone audit`: `[audit] private_packages` and `GOPRIVATE` keep names
-  off OSV, and the Go standard library is checked. An advisory with no fix
-  can be replaced, mitigated or waived; only you store a waiver
-  (`/specone:waive <advisory ID> <reason>`, for 30 days).
-- The security report uses four severities: critical, high, medium, low.
-- Questions come as a picker, or as lettered text with a recommended
-  answer; `yes` accepts every recommendation.
-- Red and green runs use only the spec's own tests; verify runs the full
-  suite.
+- `specone audit` also finds committed secret files and secret values,
+  risky GitHub workflow steps and unchecked ecosystems, with no AI.
+- The plugin has one source, `visieai/specone#dist`. An install pinned to
+  `#dist-v<version>` must move once ([Upgrade](docs/install.md#upgrade)).
+- In Claude Code, the prompt suggestion is the `Next:` command.
+- `specone next` warns when your skill copies are older than the CLI.
 
 Full list, with the behavior changes: [CHANGELOG.md](CHANGELOG.md).
 
