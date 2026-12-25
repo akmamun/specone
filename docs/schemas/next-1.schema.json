@@ -143,6 +143,38 @@
           "additionalProperties": false
         }
       ]
+    },
+    "skills_outdated": {
+      "description": "SKILLS-STALE-AC01: the recorded tools' skill copies init would update, add or remove, or null (AC02)",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "folders": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "count",
+            "folders",
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      ]
     }
   },
   "required": [
@@ -153,7 +185,8 @@
     "reason",
     "command",
     "step",
-    "update"
+    "update",
+    "skills_outdated"
   ],
   "additionalProperties": false
 }

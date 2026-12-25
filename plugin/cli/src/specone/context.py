@@ -1819,12 +1819,14 @@ def _run_next(args: argparse.Namespace, project: Project) -> Result:
     # UPDATE-NOTICE-AC03: one notice line directly above the next step; nothing else changes.
     want = getattr(args, "update", True)
     data["update"] = update.check(project.config, project.root) if want else None
+    data["skills_outdated"] = skills_outdated(project)
     text = next_text(data)
     if data.get("warnings"):  # INPUT-ROBUST-AC02: broken specs above the step
         text = "\n".join([*warning_lines(data["warnings"]), text])
-    if data["update"] is not None:
-        lines = text.split("\n")
-        text = "\n".join([*lines[:-1], data["update"]["text"], lines[-1]])
+    for key in ("update", "skills_outdated"):  # SKILLS-STALE-AC01: below the notice
+        if data[key] is not None:
+            lines = text.split("\n")
+            text = "\n".join([*lines[:-1], data[key]["text"], lines[-1]])
     if sid := data.get("spec_id"):
         from specone.claims import Claims
 
@@ -1832,6 +1834,44 @@ def _run_next(args: argparse.Namespace, project: Project) -> Result:
         if message := claims.describe(sid, data, claims.read(sid)):
             text += "\n" + message
     return Result(NEXT_SCHEMA, data, 0, text)
+
+
+def skills_outdated(project: Project) -> dict[str, Any] | None:
+    """Names the recorded tools' old skill copies and the fix (SKILLS-STALE-AC01, AC02).
+
+    Args:
+        project: The project.
+
+    Returns:
+        `{"count", "folders", "text"}`, or None when no copy is old, the
+        project has no usable `tools` line, or anything cannot be read.
+    """
+    from specone import __version__, tools
+
+    value = project.config.get("tools") if project.has_config else None
+    if not isinstance(value, list):
+        return None
+    names = tools.order_tools([v for v in value if isinstance(v, str)])
+    try:
+        if "claude" in names and (project.root / ".claude" / "settings.json").is_file():
+            from specone.init import claude_plugin_enabled
+
+            if claude_plugin_enabled(project.root):  # FIX-BATCH-AC02: the plugin has them
+                names = [n for n in names if n != "claude"]
+        count, folders = tools.outdated_copies(project.root, names, tools.portable_skills_dir())
+    except (OSError, SpeconeError, ValueError):
+        return None  # AC02: a read error shows nothing
+    if not count:
+        return None
+    fix = f"`{cli_launcher(project)} init`"
+    where = ", ".join(folders)
+    if count == 1:
+        text = f"1 specone skill copy in {where} is older than this specone ({__version__}):"
+        text += f" update it with {fix}"
+    else:
+        text = f"{count} specone skill copies in {where} are older than this specone"
+        text += f" ({__version__}): update them with {fix}"
+    return {"count": count, "folders": folders, "text": text}
 
 
 _BARE_SPECONE_RE = re.compile(r"(?<![\w./-])specone(?= [a-z])")

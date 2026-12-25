@@ -10,6 +10,7 @@ from typing import Any
 from unittest import mock
 
 from specone import __version__
+from tests.git_support import REPO
 from tests.schema_check import check, load_schema
 from tests.support import run_cli
 from tests.test_tools import (
@@ -21,7 +22,6 @@ from tests.test_tools import (
     BETA_NOW,
     BETA_V1,
     RELEASES,
-    REPO,
     SkillUpgradeTestCase,
     release_map,
     snapshot,
@@ -100,7 +100,7 @@ class OldCopiesAC01Test(StaleCase):
         self.assertEqual(
             payload["skills_outdated"]["text"],
             f"4 specone skill copies in {AGENTS_DIR} are older than this specone"
-            f" ({__version__}): update them with `specone init`",
+            f" ({__version__}): update them with `.specone/bin/specone init`",
         )
 
     def test_SKILLS_STALE_AC01_shared_folder_counted_once_and_folders_sorted(self) -> None:
@@ -110,7 +110,9 @@ class OldCopiesAC01Test(StaleCase):
         payload = self.next_json()
         self.assertEqual(payload["skills_outdated"]["count"], 2)
         self.assertEqual(payload["skills_outdated"]["folders"], [AGENTS_DIR, ".cline/skills"])
-        self.assertIn(f"in {AGENTS_DIR}, .cline/skills are older", payload["skills_outdated"]["text"])
+        self.assertIn(
+            f"in {AGENTS_DIR}, .cline/skills are older", payload["skills_outdated"]["text"]
+        )
 
     def test_SKILLS_STALE_AC01_folders_resolving_to_one_real_folder_count_once(self) -> None:
         shutil.rmtree(self.root / ".cline", ignore_errors=True)

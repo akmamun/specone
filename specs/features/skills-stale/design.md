@@ -17,5 +17,5 @@ A new function `tools.outdated_copies(root, names, skills_dir)` runs `plan_tools
 
 ## Tasks
 
-- [ ] 1. CLI: tests then the old-copy count and the `skills_outdated` field and line in `specone next` (SKILLS-STALE-AC01, SKILLS-STALE-AC02). reuse: plugin/cli/src/specone/tools.py:916 (plan_tools)
-- [ ] 2. Skills and docs: tests then the line in the spec and status skills, schema, cli-json and install docs (SKILLS-STALE-AC01). reuse: plugin/skills/status/SKILL.md:98 (update.text line)
+- [x] 1. CLI: tests then the old-copy count and the `skills_outdated` field and line in `specone next` (SKILLS-STALE-AC01, SKILLS-STALE-AC02). reuse: plugin/cli/src/specone/tools.py:916 (plan_tools)
+- [x] 2. Skills and docs: tests then the line in the spec and status skills, schema, cli-json and install docs (SKILLS-STALE-AC01). reuse: plugin/skills/status/SKILL.md:98 (update.text line)

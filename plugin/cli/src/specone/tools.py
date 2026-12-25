@@ -1004,6 +1004,46 @@ def plan_tools(
     return tuple(items)
 
 
+def outdated_copies(root: Path, names: Sequence[str], skills_dir: Path) -> tuple[int, list[str]]:
+    """Counts the skill copies init would change without `--replace-skills` (SKILLS-STALE-AC01).
+
+    An old copy is an `update` or `remove` item of init's own plan, or a
+    missing copy or link (`copy`, `link`) in a tool folder that already holds
+    a planned `specone-*` entry. A link git wrote as a plain file and an
+    edited copy (`conflict`) never count (AC02). Nothing is written.
+
+    Args:
+        root: The project root.
+        names: The recorded tool names.
+        skills_dir: The running CLI's portable skills folder.
+
+    Returns:
+        The number of old copies, each counted once by its real path, and the
+        sorted root-relative tool folders that hold them.
+
+    Raises:
+        OSError: When a folder or file cannot be read.
+    """
+    base = root.resolve()
+    items = plan_tools(base, names, skills_dir)
+    present: set[Path] = set()
+    for item in items:
+        if os.path.lexists(base / item.path):
+            present.add((base / item.path).parent.resolve())
+    old: dict[Path, str] = {}
+    for item in items:
+        target = base / item.path
+        real_parent = target.parent.resolve()
+        if item.method in ("update", "remove"):
+            pass
+        elif item.method not in ("copy", "link") or os.path.lexists(target):
+            continue  # current, edited, or a link file init would rewrite (AC02)
+        elif real_parent not in present:
+            continue
+        old.setdefault(real_parent / target.name, Path(item.path).parent.as_posix())
+    return len(old), sorted(set(old.values()))
+
+
 def _inside_parent(root: Path, item: ToolItem) -> Path:
     """Returns the resolved folder of an item's target.
 
