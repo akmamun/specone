@@ -776,11 +776,15 @@ forceable. Codes: `not_allowed` (the transition table), `use_approve`,
 `plan_unchecked`, `plan_missing`, `red_green_missing`,
 `done_validate`, `done_test_missing`, `done_verify_missing`,
 `done_review_missing`, `done_uncommitted` and `lane_too_late`
-(CLI-WORKFLOW), and `green_missing` (NO-BEHAVIOR-CHANGE, with
+(CLI-WORKFLOW), `amend_proof_missing` (AMEND-PROOF-AC03: the move from
+`approved` to `verifying` without the amend source's proof) and
+`amend_source_open` (AMEND-PROOF-AC04: at done, the amend source no longer
+has its proof), and `green_missing` (NO-BEHAVIOR-CHANGE, with
 `--no-behavior-change` only). Only `plan_missing`, `plan_unchecked`,
 `red_green_missing`, `task_review_missing`, `done_validate`,
 `done_test_missing`, `done_verify_missing`, `done_review_missing`,
-`done_uncommitted`, `open_majors` and `knowledge_missing` are forceable.
+`done_uncommitted`, `open_majors`, `knowledge_missing`, `amend_source_open`
+and `review_round_limit` are forceable.
 
 The done guard names each missing item:
 `done_validate` (errors of `validate --require-tests` for the spec),
