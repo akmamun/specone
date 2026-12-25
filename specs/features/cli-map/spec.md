@@ -66,6 +66,21 @@ same every time (D0011) and no model has to guess it.
 - **When** `specone map --fill <id> --json` runs
 - **Then** each changed file that no `code` or `tests` entry of that spec matches yet is added to the spec's front matter: to `tests` when trace counts it as a test file (CLI-TRACE-AC01), else to `code`; `.specone/**`, the spec's own folder and secret files (CLI-PROJECT-AC03) are left out; existing entries and the rest of `spec.md` never change; the output lists the added paths (empty when none); outside git or with no merge base it exits 1 and writes nothing; and a spec branch that holds neither the local nor the `origin/` base tip is not used: when no branch is usable it exits 1 and changes only the spec's `metrics.json` (MAP-FILL-BRANCH-AC01)
 
+### CLI-MAP-AC06: Fill adds only the spec's own changes
+
+- **Given** a spec whose branch, since its start (BRANCH-BASE-AC02, AC03), also holds changes the spec did not make: a merge commit that brought in another branch (such as an integration or release branch), or commits for other specs
+- **When** `specone map --fill <id> --json` runs
+- **Then** a file counts as changed for AC05 only when it differs between the start and the branch tip and one of the spec's own commits changed it: a non-merge commit since the start whose Conventional Commits subject has the scope `(<id>)` (docs/spec-format.md; the ID matched without regard to case); when no commit since the start has that scope, every non-merge commit on the branch's first-parent line since the start is the spec's own
+- **And** when the branch is checked out, uncommitted changes to tracked files count too, as in AC05
+- **And** a file that only merge commits changed is never added, and, when some commit has the scope, neither is a file that only commits without it changed
+
+### CLI-MAP-AC07: Fill from the checked-out build branch
+
+- **Given** the checked-out branch is not a spec branch (`feat/`, `fix/` or `specone/<id-lower>`) and not `main` or `master`, such as a build or integration branch
+- **When** `specone map --fill <id> --json` runs, and either that branch has a non-merge commit since its start whose subject has the scope `(<id>)`, or the spec has no spec branch
+- **Then** it fills from the checked-out branch, as AC05 and AC06 describe, before any spec branch, and `fill.branch` names it; the base-tip check of MAP-FILL-BRANCH-AC01 does not apply to it
+- **And** otherwise the spec branches are used as before (MAP-FILL-BRANCH-AC04); with no spec branch, on `main`, `master` or a detached HEAD, it exits 1 with "no branch feat/<id-lower>" and writes nothing
+
 ## Constraints and non-goals
 
 - Paths are taken relative to the current directory, like other file arguments, then made relative to the project root in POSIX form. `..` is resolved by text only; symlinks are not followed, because the files are never opened.
@@ -92,3 +107,4 @@ same every time (D0011) and no model has to guess it.
 - 2026-12-06: Changed by owner approval (v0.8.0 plan: "yes add them, do v0.8"): the spec's build branch is `feat/<id-lower>` or `fix/<id-lower>`, chosen by `specone branch` (CLI-WORKFLOW-AC09).
 - 2026-12-22: Amended by MAP-FILL-BRANCH (approved): AC05 gains one exit-1 case, a spec branch that holds neither the local nor the `origin/` base tip is not used and nothing is written; every other part of AC05 stays.
 - 2026-12-23: CLI-MAP-AC05 updated to today's behavior before baseline approval: a spec branch without the base tip is not used; with no usable branch it exits 1 and only `metrics.json` changes (MAP-FILL-BRANCH-AC01).
+- 2026-12-25: CLI-MAP-AC06, CLI-MAP-AC07 amended: fix: map --fill adds files that merges brought in, and refuses on a build branch without feat/<id>

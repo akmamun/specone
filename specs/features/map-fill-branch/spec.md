@@ -100,3 +100,4 @@ last_reviewed: 2026-12-24
 - 2026-12-23: AC01 amended by METRICS-SINCE (built): an old-branch refusal adds one `fill_refused` entry to the spec's `metrics.json`; every other file is unchanged. Needs the owner's re-approval.
 - 2026-12-23: MAP-FILL-BRANCH-AC01 amended: METRICS-SINCE: AC01 lets the spec's metrics.json gain one fill_refused entry on an old-branch refusal
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-map-fill-branch.md.
+- 2026-12-25: CLI-MAP (fix, CLI-MAP-AC06, AC07) changes which branch and files `--fill` uses: a checked-out build branch with a commit for the spec is used first, and with no spec branch the checked-out branch is used; AC01, AC03 and AC04 change only through `specone amend --source CLI-MAP` after CLI-MAP is built.
