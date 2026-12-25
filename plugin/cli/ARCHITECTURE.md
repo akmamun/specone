@@ -514,7 +514,15 @@ contract) and each spec's design. The shared rules:
   `needs_config=False`).
 - **`testrun`**: runs the command in its own process group with an empty
   stdin, keeps only the last 64 KB of output in memory, kills the group at
-  the timeout, and refuses an app path outside the project root.
+  the timeout, and refuses an app path outside the project root. At the
+  timeout it stops the group, then kills every process of the run: each
+  descendant `ps` lists, and each process whose environment has the run's
+  random `SPECONE_TESTRUN_<hex>=1` entry (`ps -E` on macOS,
+  `/proc/<pid>/environ` on Linux), which finds one that left the group and
+  lost its parent; then it kills the group (Windows: `taskkill /T`). The
+  timeout and `duration_s` use a clock that counts sleep (macOS
+  `CLOCK_MONOTONIC`, Linux `CLOCK_BOOTTIME`), as `time.monotonic` stops
+  while the computer sleeps (CLI-WORKFLOW-AC10).
 
 ### State machine
 
