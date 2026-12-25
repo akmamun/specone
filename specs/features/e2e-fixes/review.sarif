@@ -718,7 +718,7 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T08:40:47Z",
-            "seen_commit": "78e0289b3bfa6fafe3d4feaafa4555db4fe1ef2a",
+            "seen_commit": "12fa18c8d97f946d54d90dd33b9e98173181143c",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -760,7 +760,7 @@
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T08:40:47Z",
-            "seen_commit": "78e0289b3bfa6fafe3d4feaafa4555db4fe1ef2a",
+            "seen_commit": "12fa18c8d97f946d54d90dd33b9e98173181143c",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -917,13 +917,13 @@
       "properties": {
         "spec_id": "E2E-FIXES",
         "last_review": {
-          "commit": "78e0289b3bfa6fafe3d4feaafa4555db4fe1ef2a",
+          "commit": "12fa18c8d97f946d54d90dd33b9e98173181143c",
           "spec_sha256": "5ffdda5e80caa4c3cececd89ab3910da9a8c6c1197e79e5274a2b3b02681ec3e",
           "ac_sha256": "438948a2d6a96230789b6b98f75d32c98d2da3db97a16448a155c9d089df483c",
-          "at": "2026-12-25T09:15:34Z",
+          "at": "2026-12-25T10:21:25Z",
           "lenses": {
-            "security": "78e0289b3bfa6fafe3d4feaafa4555db4fe1ef2a",
-            "spec-compliance": "78e0289b3bfa6fafe3d4feaafa4555db4fe1ef2a"
+            "security": "12fa18c8d97f946d54d90dd33b9e98173181143c",
+            "spec-compliance": "12fa18c8d97f946d54d90dd33b9e98173181143c"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
