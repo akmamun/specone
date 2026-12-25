@@ -54,7 +54,7 @@ None.
 
 ### Phase 2: eval rule
 - [x] 2.1 Write failing tests for AC02: the rule on every evals/**/*.toml, a check built like fix/03, the deleted folder (covers: REMOVE-UNUSED-AC02)
-- [ ] 2.2 Delete evals/install-any-tool/; 06-user-picks-fixes matches `findings\s+waive` (covers: REMOVE-UNUSED-AC02, REMOVE-UNUSED-AC05; reuse: `HUMAN_ONLY` (plugin/cli/src/specone/guard.py:542), `_count_ok` rule (evals/agent/runner.py:840))
+- [x] 2.2 Delete evals/install-any-tool/; 06-user-picks-fixes matches `findings\s+waive` (covers: REMOVE-UNUSED-AC02, REMOVE-UNUSED-AC05; reuse: `HUMAN_ONLY` (plugin/cli/src/specone/guard.py:542), `_count_ok` rule (evals/agent/runner.py:840))
 
 ### Phase 3: comments
 - [x] 3.1 Write failing tests for AC03 (covers: REMOVE-UNUSED-AC03)
