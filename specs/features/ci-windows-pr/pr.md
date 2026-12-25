@@ -24,7 +24,7 @@ feat(CI-WINDOWS-PR): Windows tests on every pull request
 
 ## Review
 
-Review: 5 findings; by severity: blocker 0, major 0, minor 2, nit 3; by lens: spec-compliance 5; open 1, fixed 4, waived 0.
+Review: 6 findings; by severity: blocker 0, major 0, minor 3, nit 3; by lens: spec-compliance 6; open 0, fixed 6, waived 0.
 
 ## Waivers
 

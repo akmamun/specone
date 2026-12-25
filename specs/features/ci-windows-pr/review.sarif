@@ -12,6 +12,9 @@
               "id": "spec-compliance/ac02-skip-clause-not-tested"
             },
             {
+              "id": "spec-compliance/change-note-verify-load-unsupported"
+            },
+            {
               "id": "spec-compliance/design-task-ref-stale-line"
             },
             {
@@ -221,7 +224,8 @@
         },
         {
           "ruleId": "spec-compliance/design-task-ref-stale-line",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The reuse reference of task 2.1, 'step-skip pattern (.github/workflows/ci.yml:82)', points at a comment line, not a step if:."
           },
@@ -250,14 +254,61 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T23:53:19Z",
             "seen_commit": "eb53b4ca991c8f54eba632cea327b64efdaefad9",
+            "fixed_at": "2026-12-25T00:32:20Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "05c172793a52fb1e1aa3fec281b4dc76692abefa",
+              "at": "2026-12-25T00:32:20Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ed9bdf827f7e4224d9b88ba40cf34188a6603a48015ccf8b21f0cf3a16e71abc"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/change-note-verify-load-unsupported",
+          "level": "warning",
+          "message": {
+            "text": "The change note says make check verify runs timed out while the load was 250 to 420; the records show one timed-out make check run with no load recorded."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-windows-pr/changes/2026-12-25-ci-windows-pr.md"
+                },
+                "region": {
+                  "startLine": 27
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "change-note-verify-load-unsupported",
+            "file": "specs/features/ci-windows-pr/changes/2026-12-25-ci-windows-pr.md",
+            "line": 27,
+            "ac": null,
+            "summary": "The change note says make check verify runs timed out while the load was 250 to 420; the records show one timed-out make check run with no load recorded.",
+            "evidence": "state.json has one make check verify run (timed_out true, 900.017 s, empty output_tail).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T00:32:20Z",
+            "seen_commit": "05c172793a52fb1e1aa3fec281b4dc76692abefa",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "ed9bdf827f7e4224d9b88ba40cf34188a6603a48015ccf8b21f0cf3a16e71abc"
+              "file_sha256": "89c868fb3ff51fecbc0ced4609defb04b70d681195c7359ac2779e9429a220dd"
             }
           }
         }
@@ -265,13 +316,13 @@
       "properties": {
         "spec_id": "CI-WINDOWS-PR",
         "last_review": {
-          "commit": "eb53b4ca991c8f54eba632cea327b64efdaefad9",
-          "spec_sha256": "4b00111d84cd369477cfbf251759b129e94f32ae6adabe857e9c27029e02d76b",
+          "commit": "05c172793a52fb1e1aa3fec281b4dc76692abefa",
+          "spec_sha256": "c74d9b21cc7e1e4c9b6f522eabbb02e610e868b93485b8a17f71ae44bc172338",
           "ac_sha256": "39dc879622a21ed4fe34498bcfa0e649d2ce6a58328bf4dfd1a9a86e30136ffd",
-          "at": "2026-12-24T23:53:18Z",
+          "at": "2026-12-25T00:32:21Z",
           "lenses": {
-            "security": "eb53b4ca991c8f54eba632cea327b64efdaefad9",
-            "spec-compliance": "eb53b4ca991c8f54eba632cea327b64efdaefad9"
+            "security": "05c172793a52fb1e1aa3fec281b4dc76692abefa",
+            "spec-compliance": "05c172793a52fb1e1aa3fec281b4dc76692abefa"
           },
           "base_from": "last_review",
           "dirty_lenses": []

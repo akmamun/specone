@@ -4,7 +4,7 @@
 - Date: 2026-12-25
 - Spec: `specs/features/ci-windows-pr/spec.md`
 - Commit range: 52973bd8..HEAD
-- Review: 5 findings; by severity: blocker 0, major 0, minor 2, nit 3; by lens: spec-compliance 5; open 1, fixed 4, waived 0.
+- Review: 6 findings; by severity: blocker 0, major 0, minor 3, nit 3; by lens: spec-compliance 6; open 0, fixed 6, waived 0.
 
 ## What changed
 
@@ -24,7 +24,7 @@
 
 - Owner (2026-12-25): a pull request run may take as long as Windows shard 1. The spec's Purpose said the shards took 3 to 7 minutes; shard 1 actually took 377 to 555 s (6.3 to 9.3 min) in runs 51575885442, 51629023680, 51631855734, 51635702723, 51635634287, 51623176181 and 51616724015, so a pull request run gets as long as shard 1, longer than `check` (about 7 min). The measure "the slower Windows shard ends no later than the slower `check` job" is replaced by "a pull request run ends when Windows shard 1 ends (about 6.5 to 9.3 min)".
 - The amends of the approved ACs that both CI specs name run once per spec, with the combined CI-QUEUE-LINUX and CI-WINDOWS-PR wording, right after this spec is done (batch audit: fewer owner re-approvals); each amended spec goes back to the owner for approval.
-- `make check` verify runs timed out at 900 s while the machine load was 250 to 420 (other builds); see the verify records.
+- One `make check` verify run timed out at 900 s while other builds were loading the machine; the run recorded no output, so no load figure. The run at the done commit is the one that counts; see the verify records.
 - Reverses the GUARD-WINDOWS open-question decision (manual run instead of Windows on every pull request); the manual run stays, for macOS.
 - Waived review findings: none. Forced moves: none.
 
