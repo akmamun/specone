@@ -66,7 +66,8 @@
         },
         {
           "ruleId": "task/ps-cp-mv-alias-bash-last-arg",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "For the PowerShell aliases cp and mv, the Bash rules in _write_targets still run, so the last argument counts as written even when -Destination names another file; `cp -Destination backup.json specs/features/x/state.json` is refused."
           },
@@ -95,11 +96,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:12:17Z",
             "seen_commit": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T00:24:55Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.1",
+              "commit": "7443bc44ebb42a5db64fcd8d87e8694107c61e9c",
+              "at": "2026-12-25T00:24:55Z"
+            },
             "waiver": null,
             "task": "2.1",
             "baseline": {
@@ -109,7 +115,8 @@
         },
         {
           "ruleId": "task/ps-move-item-config-source-allowed",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Moving .specone/config.toml away is refused with mv (Bash and PowerShell) but allowed with Move-Item, mi or move; AC01 asks for the same [secrets] check as Bash."
           },
@@ -138,11 +145,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:12:17Z",
             "seen_commit": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T00:24:55Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.1",
+              "commit": "7443bc44ebb42a5db64fcd8d87e8694107c61e9c",
+              "at": "2026-12-25T00:24:55Z"
+            },
             "waiver": null,
             "task": "2.1",
             "baseline": {
@@ -160,7 +172,7 @@
             "2.2": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
             "2.3": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
             "2.6": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
-            "2.1": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea"
+            "2.1": "7443bc44ebb42a5db64fcd8d87e8694107c61e9c"
           },
           "task_rounds": {
             "2.4": [
@@ -197,6 +209,10 @@
               {
                 "commit": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
                 "at": "2026-12-25T00:12:16Z"
+              },
+              {
+                "commit": "7443bc44ebb42a5db64fcd8d87e8694107c61e9c",
+                "at": "2026-12-25T00:24:55Z"
               }
             ]
           }

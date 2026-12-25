@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-HARDEN",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -79,6 +79,22 @@
       "output_tail": "crets_reason (tests.test_security_harden_guard.PowerShellWritesAC02Test.test_SECURITY_HARDEN_AC01_powershell_move_of_config_gets_secrets_reason) (command='Move-Item .specone/config.toml x.toml')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_guard.py\", line 223, in test_SECURITY_HARDEN_AC01_powershell_move_of_config_gets_secrets_reason\n    self.assertTrue(refused, f\"`{command}` was not refused\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : `Move-Item .specone/config.toml x.toml` was not refused\n\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC01_powershell_move_of_config_gets_secrets_reason (tests.test_security_harden_guard.PowerShellWritesAC02Test.test_SECURITY_HARDEN_AC01_powershell_move_of_config_gets_secrets_reason) (command='mi .specone/config.toml x.toml')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_guard.py\", line 223, in test_SECURITY_HARDEN_AC01_powershell_move_of_config_gets_secrets_reason\n    self.assertTrue(refused, f\"`{command}` was not refused\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : `mi .specone/config.toml x.toml` was not refused\n\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC01_powershell_move_of_config_gets_secrets_reason (tests.test_security_harden_guard.PowerShellWritesAC02Test.test_SECURITY_HARDEN_AC01_powershell_move_of_config_gets_secrets_reason) (command='move .specone/config.toml x.toml')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_guard.py\", line 223, in test_SECURITY_HARDEN_AC01_powershell_move_of_config_gets_secrets_reason\n    self.assertTrue(refused, f\"`{command}` was not refused\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : `move .specone/config.toml x.toml` was not refused\n\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC02_destination_flag_overrides_last_argument (tests.test_security_harden_guard.PowerShellWritesAC02Test.test_SECURITY_HARDEN_AC02_destination_flag_overrides_last_argument) (command='cp -Destination backup.json specs/features/x/state.json')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_guard.py\", line 205, in test_SECURITY_HARDEN_AC02_destination_flag_overrides_last_argument\n    self.assertTrue(silent(call(\"PowerShell\", command=command)))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC02_destination_flag_overrides_last_argument (tests.test_security_harden_guard.PowerShellWritesAC02Test.test_SECURITY_HARDEN_AC02_destination_flag_overrides_last_argument) (command='mv -Destination backup.json specs/features/x/state.json')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_guard.py\", line 205, in test_SECURITY_HARDEN_AC02_destination_flag_overrides_last_argument\n    self.assertTrue(silent(call(\"PowerShell\", command=command)))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 16 tests in 58.335s\n\nFAILED (failures=5)\nFAILED: 1 of 9 modules failed (9 modules, 290 tests, 5 workers (load 267.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-HARDEN",
+      "command_sha256": "8d37e659ee1a09b7671ba62142f91f7f2a7e9258e715373a796424aa1b6a461c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7443bc44ebb42a5db64fcd8d87e8694107c61e9c",
+      "dirty": false,
+      "duration_s": 77.613,
+      "started_at": "2026-12-25T00:23:42Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-HARDEN\"\nOK: 9 modules, 290 tests, 5 workers (load 319.4 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
@@ -124,6 +140,15 @@
       "at": "2026-12-24T19:57:51Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T00:25:12Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
