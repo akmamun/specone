@@ -28,9 +28,10 @@ from tests.test_ci_tool_check import CI, job_block, steps
 SCRIPT = REPO / "scripts" / "fetch_release_tag.py"
 VERSION_FILE = "plugin/cli/src/specone/__init__.py"
 FETCH_RUN = "run: python scripts/fetch_release_tag.py"
-# CI-FETCH-TAGS-AC01 (amended by CI-SPEED-AC01, CI-QUEUE-LINUX-AC02): the
-# fetch step takes the job's shared condition (a pull request, and the macOS
-# entry in the merge queue, skip it).
+# CI-FETCH-TAGS-AC01 (amended by CI-SPEED-AC01, CI-QUEUE-LINUX-AC02,
+# CI-WINDOWS-PR): the os-tests fetch step takes the job's shared condition:
+# only the macOS entry skips it, on a pull request and in the merge queue; the
+# Windows entries always run it.
 CODE_IF = OS_STEP_IF
 
 
