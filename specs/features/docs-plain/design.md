@@ -121,6 +121,6 @@ Until then: tests, the writing guide, README and the untouched pages.
 - [x] 2.2 Add `## Writing docs` to CONTRIBUTING.md (covers: DOCS-PLAIN-AC01; new pattern: doc text edit, no code helper)
 - [x] 2.3 Move each fact to its home, leave relative links (covers: DOCS-PLAIN-AC03; new pattern: doc text edits, no code helper)
 - [x] 2.4 Rewrite README.md and the pages no other v0.33 spec touches (covers: DOCS-PLAIN-AC04; new pattern: doc text edits, no code helper)
-- [ ] 2.5 After v033 holds NEXT-SUGGEST, ARCH-DOCS, E2E-FIXES: merge v033, record the baseline commit and re-measured before numbers in History, rewrite the remaining sections, record after numbers (covers: DOCS-PLAIN-AC04; new pattern: doc text edits, no code helper)
+- [x] 2.5 After v033 holds NEXT-SUGGEST, ARCH-DOCS, E2E-FIXES: merge v033, record the baseline commit and re-measured before numbers in History, rewrite the remaining sections, record after numbers (covers: DOCS-PLAIN-AC04; new pattern: doc text edits, no code helper)
 - [ ] 3.1 Fresh read-only review of each changed page (the end review's spec-compliance lens), findings via `specone findings add`; fix or answer all (covers: DOCS-PLAIN-AC05; new pattern: review step, no code helper)
 - [ ] 3.2 Final fresh review of the whole checked set for plain US English and sync, recorded with `--lens task --task 3.2`; fix before done; D0061 at done (covers: DOCS-PLAIN-AC05, DOCS-PLAIN-AC01; new pattern: review step, no code helper)
