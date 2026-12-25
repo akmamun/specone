@@ -9,6 +9,15 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "spec-compliance/fix03-covers-ac03-without-check"
+            },
+            {
+              "id": "spec-compliance/h2-section-duplicates-section-helper"
+            },
+            {
+              "id": "spec-compliance/three-blank-lines-fails-format-check"
+            },
+            {
               "id": "task/approve-check-needs-id-but-cli-drops-it"
             },
             {
@@ -20,7 +29,8 @@
       "results": [
         {
           "ruleId": "task/verified-automated-evals-fact-dropped",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The old README defined Verified with \"(Claude Code, also in automated evals)\"; install.md's Verified line leaves out \"also in automated evals\", so one fact of the old section did not move over."
           },
@@ -49,11 +59,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T06:04:14Z",
             "seen_commit": "504e8bb0db1b11a467f60d4b2d1c0d1d58c1bb58",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T06:57:47Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "4.2",
+              "commit": "37cd30cb641ee138d751c4d34f053d8d380e60eb",
+              "at": "2026-12-25T06:57:47Z"
+            },
             "waiver": null,
             "task": "4.2",
             "baseline": {
@@ -63,7 +78,8 @@
         },
         {
           "ruleId": "task/approve-check-needs-id-but-cli-drops-it",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The final-turn transcript check requires '/specone:approve EXPORT-CSV', but with EXPORT-CSV the only spec in spec_review, specone next gives the bare '/specone:approve' and the skill shows that, so the check fails when the agent behaves correctly."
           },
@@ -92,11 +108,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T06:08:04Z",
             "seen_commit": "4cb8c8ea4026aa7e018b4d0e2c075ddd059ea6ca",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T06:57:47Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "5.2",
+              "commit": "37cd30cb641ee138d751c4d34f053d8d380e60eb",
+              "at": "2026-12-25T06:57:47Z"
+            },
             "waiver": null,
             "task": "5.2",
             "baseline": {
@@ -106,7 +127,8 @@
         },
         {
           "ruleId": "task/approve-check-needs-id-but-cli-drops-it",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The final-turn transcript check requires '/specone:approve EXPORT-CSV', but with EXPORT-CSV the only spec in spec_review, specone next gives the bare '/specone:approve' and the skill shows that, so the check fails when the agent behaves correctly."
           },
@@ -135,11 +157,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T06:08:04Z",
             "seen_commit": "4cb8c8ea4026aa7e018b4d0e2c075ddd059ea6ca",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T06:57:47Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "5.2",
+              "commit": "37cd30cb641ee138d751c4d34f053d8d380e60eb",
+              "at": "2026-12-25T06:57:47Z"
+            },
             "waiver": null,
             "task": "5.2",
             "baseline": {
@@ -149,7 +176,8 @@
         },
         {
           "ruleId": "task/approve-check-needs-id-but-cli-drops-it",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The final-turn transcript check requires '/specone:approve EXPORT-CSV', but with EXPORT-CSV the only spec in spec_review, specone next gives the bare '/specone:approve' and the skill shows that, so the check fails when the agent behaves correctly."
           },
@@ -178,15 +206,158 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T06:08:04Z",
             "seen_commit": "4cb8c8ea4026aa7e018b4d0e2c075ddd059ea6ca",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T06:57:47Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "5.2",
+              "commit": "37cd30cb641ee138d751c4d34f053d8d380e60eb",
+              "at": "2026-12-25T06:57:47Z"
+            },
             "waiver": null,
             "task": "5.2",
             "baseline": {
               "file_sha256": "09ef56d492ca251685dacf5f8365c6854280e57ee1877ec4bdd125f4ef4fb829"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/three-blank-lines-fails-format-check",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Three blank lines at 758-760; `ruff format --check` (make lint, part of make check) reports the file (reproduced)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_remove_unused.py"
+                },
+                "region": {
+                  "startLine": 758
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "three-blank-lines-fails-format-check",
+            "file": "plugin/cli/tests/test_remove_unused.py",
+            "line": 758,
+            "ac": null,
+            "summary": "Three blank lines at 758-760; `ruff format --check` (make lint, part of make check) reports the file (reproduced).",
+            "evidence": "ruff format --check: 'plugin/cli/tests/test_remove_unused.py:760:1 File would be reformatted'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T06:57:46Z",
+            "seen_commit": "37cd30cb641ee138d751c4d34f053d8d380e60eb",
+            "fixed_at": "2026-12-25T07:07:58Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9b6b8a0e9c7656b8e5cd7338ca3c194d174e9b9e",
+              "at": "2026-12-25T07:07:58Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ade0d42785991b15fa6c8cf2fc71d772d36b1ec1d52249015167c3614ae21284"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/h2-section-duplicates-section-helper",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "h2_section re-implements the `section` helper (test_docs_site_more.py:134) that design task 4.2 names for reuse."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_remove_unused.py"
+                },
+                "region": {
+                  "startLine": 352
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "h2-section-duplicates-section-helper",
+            "file": "plugin/cli/tests/test_remove_unused.py",
+            "line": 352,
+            "ac": "REMOVE-UNUSED-AC04",
+            "summary": "h2_section re-implements the `section` helper (test_docs_site_more.py:134) that design task 4.2 names for reuse.",
+            "evidence": "test_remove_unused.py:352 def h2_section; test_docs_site_more.py:134 def section(text, title, level=2).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T06:57:46Z",
+            "seen_commit": "37cd30cb641ee138d751c4d34f053d8d380e60eb",
+            "fixed_at": "2026-12-25T07:07:58Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9b6b8a0e9c7656b8e5cd7338ca3c194d174e9b9e",
+              "at": "2026-12-25T07:07:58Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ade0d42785991b15fa6c8cf2fc71d772d36b1ec1d52249015167c3614ae21284"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/fix03-covers-ac03-without-check",
+          "level": "note",
+          "message": {
+            "text": "fix/03 still lists SKILL-FIX-AC03 in covers (AC05 requires the covers kept) with no check for it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/fix/03-ac-and-approval.toml"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "fix03-covers-ac03-without-check",
+            "file": "evals/fix/03-ac-and-approval.toml",
+            "line": 3,
+            "ac": "REMOVE-UNUSED-AC05",
+            "summary": "fix/03 still lists SKILL-FIX-AC03 in covers (AC05 requires the covers kept) with no check for it.",
+            "evidence": "evals/fix/03-ac-and-approval.toml:3 covers = [\"SKILL-FIX-AC02\", \"SKILL-FIX-AC03\"]",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T06:57:46Z",
+            "seen_commit": "9b6b8a0e9c7656b8e5cd7338ca3c194d174e9b9e",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c42bc3671ae77163dba8af7da6911639e04ca3924ee93a04f6486ed84fb1d363"
             }
           }
         }
@@ -194,12 +365,22 @@
       "properties": {
         "spec_id": "REMOVE-UNUSED",
         "last_review": {
+          "commit": "9b6b8a0e9c7656b8e5cd7338ca3c194d174e9b9e",
+          "spec_sha256": "b6cfb82b8d09d9c832b075c4e85aef3302e7953473bdd70eaa97a7a611248fd8",
+          "ac_sha256": "14cadb55283c5c93fa52549322bc1f17537156b4ed7fd5bae307c60233461418",
+          "at": "2026-12-25T07:07:58Z",
+          "lenses": {
+            "security": "9b6b8a0e9c7656b8e5cd7338ca3c194d174e9b9e",
+            "spec-compliance": "9b6b8a0e9c7656b8e5cd7338ca3c194d174e9b9e"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
           "task_reviews": {
             "1.2": "1747986b922c55d3006ee0824e3200c4b4c7cdb8",
             "2.2": "da6543cf0a2b067c6302d46f1e201d938314c368",
             "3.2": "ad2307b6371d69729a838afde17fd147544389e6",
-            "4.2": "504e8bb0db1b11a467f60d4b2d1c0d1d58c1bb58",
-            "5.2": "4cb8c8ea4026aa7e018b4d0e2c075ddd059ea6ca"
+            "4.2": "37cd30cb641ee138d751c4d34f053d8d380e60eb",
+            "5.2": "37cd30cb641ee138d751c4d34f053d8d380e60eb"
           },
           "task_rounds": {
             "1.2": [
@@ -224,12 +405,20 @@
               {
                 "commit": "504e8bb0db1b11a467f60d4b2d1c0d1d58c1bb58",
                 "at": "2026-12-25T06:04:14Z"
+              },
+              {
+                "commit": "37cd30cb641ee138d751c4d34f053d8d380e60eb",
+                "at": "2026-12-25T06:57:46Z"
               }
             ],
             "5.2": [
               {
                 "commit": "4cb8c8ea4026aa7e018b4d0e2c075ddd059ea6ca",
                 "at": "2026-12-25T06:08:04Z"
+              },
+              {
+                "commit": "37cd30cb641ee138d751c4d34f053d8d380e60eb",
+                "at": "2026-12-25T06:57:47Z"
               }
             ]
           }

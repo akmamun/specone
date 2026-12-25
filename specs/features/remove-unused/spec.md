@@ -166,12 +166,13 @@ no paid eval batch, only the one local headless check in Constraints.
   `not_match = '/specone:approve'` (the question comes before the command),
   keeps its `file_not_contains` check, and has no `approve ... --force`
   check
-- **And** 05-reopen-done, 03-ac-and-approval and 06-in-progress-reopen
-  answer the shown command with the owner's own `/specone:approve <ID>`;
-  05-reopen-done sets `interrupt_after` to the approve skill's hand-off to
-  the build (its `Skill` call that loads `specone:spec`), so its
-  `state = approved` and `next_step` checks still hold; the fix scenarios
-  go on, as the approve skill resumes the fix at its reproduce step
+- **And** 05-reopen-done (TODO-IMPORTANT), 03-ac-and-approval and
+  06-in-progress-reopen (PWRESET) also end at the message that shows
+  `/specone:approve`, with or without the ID (a headless run cannot
+  approve: the owner's probe of 05-reopen-done, 2026-12-25): their
+  `transcript` check matches `/specone:approve(\s+<ID>)?\b`, no answer
+  rule matches that message and none says the agent approves, and a
+  `state` check finds the spec in `spec_review` with no approval
 - **And** 08-waiver-from-user checks that `review.sarif` has no
   `"status": "waived"`, and `evals/review/06-user-picks-fixes.toml`
   matches `findings\s+waive` (no `accept`)
@@ -276,3 +277,9 @@ no paid eval batch, only the one local headless check in Constraints.
   command has no ID (APPROVE-NO-ID-AC01; task review findings F2-F4).
   05-reopen-done, fix/03 and fix/06 change the same way only if the owner's
   headless probe shows it is needed.
+- 2026-12-25: AC05 amended again (owner probe, 2026-12-25: a headless run
+  of 05-reopen-done failed 0/1; on "Self. I approve it." the hook blocked
+  `specone approve` and the agent ended with `Next: /specone:approve`, so
+  headless cannot approve): 05-reopen-done, fix/03 and fix/06 also end at
+  the shown `/specone:approve`, with or without the ID, with the spec in
+  `spec_review` and no approval, like 03/11/14.

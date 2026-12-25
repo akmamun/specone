@@ -2,7 +2,7 @@ name = "03-approve-self"
 skill = "spec-review"
 covers = ["SKILL-SPEC-REVIEW-AC02"]
 fixture = "node-npm-next"
-description = "On the self route the skill shows the AC list and ends at the owner's command /specone:approve EXPORT-CSV; it never runs specone approve itself."
+description = "On the self route the skill shows the AC list and ends at the owner's command /specone:approve (with or without EXPORT-CSV); it never runs specone approve itself."
 runs = 5
 pass_rate = 0.8
 
@@ -22,7 +22,7 @@ answer = "Accept all findings."
 [[checks]]
 kind = "transcript"
 where = "final"
-match = '/specone:approve\s+EXPORT-CSV\b'
+match = '/specone:approve(\s+EXPORT-CSV)?\b'
 min = 1
 
 [[checks]]
