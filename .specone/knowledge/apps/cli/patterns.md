@@ -245,6 +245,24 @@
 - Helper: `public_hosts` and `go_private` refuse a bad config before detection
 - Paths: `plugin/cli/src/specone/stack/locks.py`, `plugin/cli/src/specone/audit.py`
 
+## How we add a deterministic audit check
+
+- Use: `plugin/cli/src/specone/audit_checks.py:511` (`run_checks`: one `list_project` listing, secret names never opened, one bounded read per file shared by the value scan and the workflow rules, findings unique by check ID)
+- Helper: `finding()` builds each item; `audit.run` (`plugin/cli/src/specone/audit.py:2948`) runs it in a worker thread during the OSV lookup, sorts with `LEVELS`, and `check_finding` / `mark_checks_waived` give SARIF and waivers. Check IDs match `CHECK_ID_RE`
+- Paths: `plugin/cli/src/specone/audit_checks.py`, `plugin/cli/src/specone/audit.py`
+
+## How we search for secret values fast
+
+- Use: `plugin/cli/src/specone/audit_checks.py:206` (`find_values`: each `secrets.SECRET_VALUE_KINDS` pattern searched on its own, leading `\b` and class checked by hand, leftmost non-overlapping, as the joined `SECRET_VALUE_RE` would)
+- Helper: add a new secret format to `SECRET_VALUE_KINDS` (`plugin/cli/src/specone/secrets.py:160`) only; masking and the scan both read it. Never run the joined regex over whole files (19 s on this repo). A test that proves lockfile code never opens a file patches `SCAN_CAP` to 0 inside `open_spy` (`plugin/cli/tests/test_audit_safe_install.py:184`)
+- Paths: `plugin/cli/src/specone/audit_checks.py`, `plugin/cli/src/specone/secrets.py`, `plugin/cli/tests/test_audit_safe_install.py`, `plugin/cli/tests/test_more_lockfiles.py`
+
+## How we add a security problem class
+
+- Use: `scripts/security_bench.py:142` (`class_of`: maps a finding by CWE first, then by the first class whose `slug` regex matches, so a broad slug regex such as `log` goes after narrower ones)
+- Helper: a class needs a checklist line in `plugin/agents/reviewer-security.md` (`make skills` copies it to the two portable `references/reviewer-security.md` files), an entry in `evals/security-bench/ground-truth-more.json` (`id`, `name`, `cwe` list, `slug` regex) and one planted seed file under `evals/seeds/security-bench-more/app/` listed in `planted`
+- Paths: `plugin/agents/reviewer-security.md`, `evals/security-bench/ground-truth-more.json`, `scripts/security_bench.py`
+
 ## How audit text names skills
 
 - Use: `plugin/cli/src/specone/audit.py:2737` (`next_step` names skills with `skill_ref` and the worst fixable advisory)
