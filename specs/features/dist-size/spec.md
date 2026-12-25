@@ -98,6 +98,9 @@ one commit per branch tip, not one commit in all); and this spec's tests.
 - **And** outside a git repository or with git missing it exits 2; with no
   commit, or when `make dist` would refuse (stale portable skills), it
   exits 1 with `make dist`'s own message and prints no size line
+- **And** when the version file `plugin/cli/src/specone/__init__.py` cannot
+  be read, or its `__version__` is not `X.Y.Z`, it exits 1 with the reason
+  and prints no size line, like the no-commit case
 - **And** `make release-check` runs it as the part `dist-size`, after
   `releases-stale` and before `changelog`, with the same log and summary
   rules as every other part (RELEASE-CHECK-AC02)
@@ -229,3 +232,6 @@ one commit per branch tip, not one commit in all); and this spec's tests.
   outcome row is remeasured: one commit of `dist` (0.7 MB) for the person
   who adds it, one commit per branch tip (7.3 MB packed) for a teammate's
   recursive clone, against 15.9 MB for a full bare clone.
+- 2026-12-25: Owner decision after the spec sync: AC01 gets an And clause
+  for an unreadable version file or a `__version__` that is not `X.Y.Z`
+  (exit 1 with the reason, no size line, like the no-commit case).
