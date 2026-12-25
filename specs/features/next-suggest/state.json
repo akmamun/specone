@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "NEXT-SUGGEST",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -133,6 +133,24 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T07:03:17Z",
+      "by": "specone",
+      "note": "review fixes F4 F5 F6",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_sync": {
+    "commit": "4590c1bb181f58579e39f056bc3c39614dfdfe54",
+    "ac_sha256": "c9faa99040094d562c55662bd67fb27e3d624858b88d9e75eedfb99dc090c40a",
+    "at": "2026-12-25T07:00:41Z"
+  },
+  "last_review": {
+    "commit": "4590c1bb181f58579e39f056bc3c39614dfdfe54",
+    "at": "2026-12-25T07:03:17Z"
+  }
 }

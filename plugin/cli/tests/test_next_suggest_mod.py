@@ -7,22 +7,25 @@ Contract with the implementer: in `plugin/hooks/next-suggest.js` the parser is
 the one line `const NEXT_LINE = /<source>/` (no flags; a trailing `;` is
 allowed). The test reads `<source>` from that line, compiles it with Python
 `re`, applies `re.search(source, answer)` to the whole answer text and takes
-`group(1)` as the command. `make plugin-check` needs the claude CLI, so it is
-run by hand at verify and not here.
+`group(1)` as the command. The `claude plugin validate --strict` check runs
+only when the claude CLI is on PATH (skipped otherwise).
 """
 
 from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 import unittest
 from pathlib import Path
+
+from tests.test_host_superpowers import hooks_config
 
 CLI_DIR = Path(__file__).resolve().parents[1]
 REPO = CLI_DIR.parents[1]
 HOOKS_DIR = REPO / "plugin" / "hooks"
 MOD = HOOKS_DIR / "next-suggest.js"
-HOOKS_JSON = HOOKS_DIR / "hooks.json"
 CONTRIBUTING = REPO / "CONTRIBUTING.md"
 
 LINE = re.compile(r"(?m)^const NEXT_LINE = /(.+)/;?[ \t]*$")
@@ -95,11 +98,11 @@ class NextSuggestModTest(unittest.TestCase):
 
     def test_NEXT_SUGGEST_AC05_hooks_json_names_module_keeps_hooks(self) -> None:
         # NEXT-SUGGEST-AC05/AC06: "modules" names the mod; the settings hooks stay.
-        data = json.loads(HOOKS_JSON.read_text(encoding="utf-8"))
+        data = hooks_config()
         self.assertEqual(data.get("modules"), ["./next-suggest.js"])
         hooks = data["hooks"]
         self.assertEqual(sorted(hooks), ["PostToolUse", "PreToolUse"])
-        self.assertIn("specone\" guard", json.dumps(hooks["PreToolUse"]).replace('\\"', '"'))
+        self.assertIn('specone" guard', json.dumps(hooks["PreToolUse"]).replace('\\"', '"'))
         self.assertIn("superpowers-plan.sh", json.dumps(hooks["PostToolUse"]))
 
     def test_NEXT_SUGGEST_AC06_contributing_release_live_check(self) -> None:
@@ -115,6 +118,24 @@ class NextSuggestModTest(unittest.TestCase):
             and "suggestion" in b
         ]
         self.assertTrue(hits, "CONTRIBUTING release steps lack the prompt-suggestion live check")
+
+    @unittest.skipUnless(shutil.which("claude"), "claude CLI not on PATH")
+    def test_NEXT_SUGGEST_AC06_plugin_validate_lists_mod_hooks(self) -> None:
+        # NEXT-SUGGEST-AC06: the strict validator passes and lists the mod's two events.
+        proc = subprocess.run(
+            ["claude", "plugin", "validate", "./plugin", "--strict"],
+            cwd=REPO,
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+        out = proc.stdout + proc.stderr
+        self.assertEqual(proc.returncode, 0, out)
+        lines = [ln for ln in out.splitlines() if "next-suggest.js hooks:" in ln]
+        self.assertTrue(lines, out)
+        self.assertIn("turn.complete", lines[0])
+        self.assertIn("prompt.suggest", lines[0])
 
 
 if __name__ == "__main__":

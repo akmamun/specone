@@ -21,6 +21,7 @@ from tests.git_support import git_env
 from tests.schema_check import check, load_schema
 from tests.test_approve import ApproveCase, path_to
 from tests.test_findings_close import CloseCase, finding
+from tests.test_plugin_files import normalize
 
 REPO = Path(__file__).resolve().parents[3]
 DEMO = "DEMO"
@@ -36,10 +37,6 @@ REVIEW_TEXT = (
     / "specone-spec"
     / "review-and-approval.md",
 )
-
-
-def flat(text: str) -> str:
-    return " ".join(text.split())
 
 
 def copy_skills(root: Path) -> None:
@@ -145,7 +142,7 @@ class OwnerCommandDocsAC04Test(ApproveCase):
     def test_NEXT_SUGGEST_AC04_review_and_approval_has_no_specone_spec_rule(self) -> None:
         for path in REVIEW_TEXT:
             with self.subTest(path=path):
-                text = flat(path.read_text("utf-8"))
+                text = normalize(path.read_text("utf-8"))
                 self.assertRegex(
                     text, r"`owner_command`[^.]*, or its `cli_command` when that is null"
                 )
@@ -156,7 +153,7 @@ class OwnerCommandDocsAC04Test(ApproveCase):
                         self.assertNotIn("approve", sentence, sentence)
 
     def owner_section(self) -> str:
-        text = flat((REPO / "docs" / "cli-json.md").read_text("utf-8"))
+        text = normalize((REPO / "docs" / "cli-json.md").read_text("utf-8"))
         start = text.index("`owner_command` (OWNER-COMMANDS-AC03)")
         end = text.index("`specone owner approve|waive`", start)
         return text[start:end]
@@ -176,7 +173,7 @@ class OwnerCommandDocsAC04Test(ApproveCase):
 
     def test_NEXT_SUGGEST_AC04_rules_guard_names_three_owner_forms(self) -> None:
         path = REPO / ".specone" / "knowledge" / "apps" / "cli" / "patterns" / "rules-guard.md"
-        text = flat(path.read_text("utf-8"))
+        text = normalize(path.read_text("utf-8"))
         self.assertIn("slash command", text)
         self.assertRegex(text, r"`! <launcher> \.\.\.`[^.]*copied Claude Code skills")
         self.assertRegex(text, r"bare command[^.]*other tools")

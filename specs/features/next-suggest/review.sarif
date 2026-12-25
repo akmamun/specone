@@ -9,6 +9,24 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "security/git-add-all-may-stage-secrets"
+            },
+            {
+              "id": "security/suggest-any-shell-command"
+            },
+            {
+              "id": "spec-compliance/constraints-miss-plugin-base-amend"
+            },
+            {
+              "id": "spec-compliance/dup-flat-normalize"
+            },
+            {
+              "id": "spec-compliance/dup-hooks-json-reader"
+            },
+            {
+              "id": "spec-compliance/plugin-check-hooks-line-untested"
+            },
+            {
               "id": "task/run-alone-drops-human-only"
             }
           ]
@@ -63,11 +81,273 @@
               "file_sha256": "5832c3330785a2076d0a5fa258e8e936383e24879aebe554ed19d27e8808cdfa"
             }
           }
+        },
+        {
+          "ruleId": "security/suggest-any-shell-command",
+          "level": "warning",
+          "message": {
+            "text": "The mod turns any code span on the reply's last `Next:` line into the prompt suggestion, `! <shell>` commands included. A prompt-injected model reply can put an arbitrary shell command one Tab plus Enter away from running in the user's shell, outside the PreToolUse guard."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/hooks/next-suggest.js"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "suggest-any-shell-command",
+            "file": "plugin/hooks/next-suggest.js",
+            "line": 6,
+            "ac": "NEXT-SUGGEST-AC05",
+            "summary": "The mod turns any code span on the reply's last `Next:` line into the prompt suggestion, `! <shell>` commands included. A prompt-injected model reply can put an arbitrary shell command one Tab plus Enter away from running in the user's shell, outside the PreToolUse guard.",
+            "evidence": "const NEXT_LINE = /(?:^|\\n)Next: `([^`\\n]+)`\\s*$/; ... pending = match[1]; ... $.prompt.suggest({ text: pending }) with no check on what the command is",
+            "verified": false,
+            "cwe": "CWE-77",
+            "fix": "Suggest only the forms specone produces: `/specone:...`, `$specone-...`, `! specone ...`, `! .specone/bin/specone ...` or the security-skill commit form.",
+            "status": "open",
+            "first_seen": "2026-12-25T07:00:42Z",
+            "seen_commit": "4590c1bb181f58579e39f056bc3c39614dfdfe54",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "440f2b68bcd7ced6dda980287c2865dccff734175a15db9bace4d197184c0f82"
+            }
+          }
+        },
+        {
+          "ruleId": "security/git-add-all-may-stage-secrets",
+          "level": "warning",
+          "message": {
+            "text": "The suggested commit command after security fixes uses `git add -A`, which stages every untracked file, including secret files not covered by .gitignore."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/security/SKILL.md"
+                },
+                "region": {
+                  "startLine": 510
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "git-add-all-may-stage-secrets",
+            "file": "plugin/skills/security/SKILL.md",
+            "line": 510,
+            "ac": "NEXT-SUGGEST-AC02",
+            "summary": "The suggested commit command after security fixes uses `git add -A`, which stages every untracked file, including secret files not covered by .gitignore.",
+            "evidence": "``Next: `! git add -A && git commit -m \"fix: security fixes <YYYYMMDD>\"` `` (same in the portable copy)",
+            "verified": false,
+            "cwe": "CWE-538",
+            "fix": "Stage only the files the fix flow changed, or check `git status --porcelain` for untracked files before showing the line.",
+            "status": "open",
+            "first_seen": "2026-12-25T07:00:42Z",
+            "seen_commit": "4590c1bb181f58579e39f056bc3c39614dfdfe54",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "29b9768ad5022b2c5e72a7f1a0198df9f3365d0db46fc2c65b7a5bf829a5c8e1"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/dup-hooks-json-reader",
+          "level": "error",
+          "message": {
+            "text": "The new test defines its own HOOKS_JSON constant and json.loads call to read hooks.json, but the existing helper hooks_config() in test_host_superpowers.py already does this."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_next_suggest_mod.py"
+                },
+                "region": {
+                  "startLine": 98
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "dup-hooks-json-reader",
+            "file": "plugin/cli/tests/test_next_suggest_mod.py",
+            "line": 98,
+            "ac": "NEXT-SUGGEST-AC05",
+            "summary": "The new test defines its own HOOKS_JSON constant and json.loads call to read hooks.json, but the existing helper hooks_config() in test_host_superpowers.py already does this.",
+            "evidence": "plugin/cli/tests/test_next_suggest_mod.py:25 HOOKS_JSON and :98 json.loads(HOOKS_JSON.read_text(...)); same as plugin/cli/tests/test_host_superpowers.py:53 and :195-202 def hooks_config(). Reuse hooks_config().",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T07:03:17Z",
+            "seen_commit": "4590c1bb181f58579e39f056bc3c39614dfdfe54",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e4b7004cfaa59e15fc3cf681aa7ce19c401ee81ccfeb3e3f34e443c42be756bb"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/dup-flat-normalize",
+          "level": "error",
+          "message": {
+            "text": "The new helper flat() is the same as normalize() in test_plugin_files.py, which the sibling test_next_suggest.py already imports."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_next_suggest_owner.py"
+                },
+                "region": {
+                  "startLine": 41
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "dup-flat-normalize",
+            "file": "plugin/cli/tests/test_next_suggest_owner.py",
+            "line": 41,
+            "ac": "NEXT-SUGGEST-AC04",
+            "summary": "The new helper flat() is the same as normalize() in test_plugin_files.py, which the sibling test_next_suggest.py already imports.",
+            "evidence": "plugin/cli/tests/test_next_suggest_owner.py:41-42 def flat(text) -> ' '.join(text.split()); plugin/cli/tests/test_plugin_files.py:79 def normalize; test_next_suggest.py:17 imports normalize.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T07:03:17Z",
+            "seen_commit": "4590c1bb181f58579e39f056bc3c39614dfdfe54",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "700256c9b24c59576db2f9276febfbca0fefcb98bdd9e63288fab032c161b5e8"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/plugin-check-hooks-line-untested",
+          "level": "warning",
+          "message": {
+            "text": "No test checks AC06's 'its hooks: line lists turn.complete and prompt.suggest'; an existing claude-gated validate test could assert it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_next_suggest_mod.py"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "plugin-check-hooks-line-untested",
+            "file": "plugin/cli/tests/test_next_suggest_mod.py",
+            "line": 9,
+            "ac": "NEXT-SUGGEST-AC06",
+            "summary": "No test checks AC06's 'its hooks: line lists turn.complete and prompt.suggest'; an existing claude-gated validate test could assert it.",
+            "evidence": "test_next_suggest_mod.py docstring leaves plugin-check to a manual run; plugin/cli/tests/test_plugin_files.py:268-280 (skipUnless claude) checks only the return code.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T07:03:17Z",
+            "seen_commit": "4590c1bb181f58579e39f056bc3c39614dfdfe54",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e4b7004cfaa59e15fc3cf681aa7ce19c401ee81ccfeb3e3f34e443c42be756bb"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/constraints-miss-plugin-base-amend",
+          "level": "warning",
+          "message": {
+            "text": "The build amended PLUGIN-BASE-AC06 (shared finish blocks, History line in plugin-base), but this spec's Constraints list of amended ACs does not name PLUGIN-BASE-AC06."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/next-suggest/spec.md"
+                },
+                "region": {
+                  "startLine": 226
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "constraints-miss-plugin-base-amend",
+            "file": "specs/features/next-suggest/spec.md",
+            "line": 226,
+            "ac": "NEXT-SUGGEST-AC01",
+            "summary": "The build amended PLUGIN-BASE-AC06 (shared finish blocks, History line in plugin-base), but this spec's Constraints list of amended ACs does not name PLUGIN-BASE-AC06.",
+            "evidence": "specs/features/plugin-base/spec.md History '2026-12-25: Amended by NEXT-SUGGEST-AC01: PLUGIN-BASE-AC06 ...'; next-suggest spec.md:226-243 does not list it.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T07:03:17Z",
+            "seen_commit": "4590c1bb181f58579e39f056bc3c39614dfdfe54",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "01993b8f46af4f22a1c6358acd4e9c8b7f6eeff1099db1f022caf3113dcc2848"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "NEXT-SUGGEST",
         "last_review": {
+          "commit": "4590c1bb181f58579e39f056bc3c39614dfdfe54",
+          "spec_sha256": "01993b8f46af4f22a1c6358acd4e9c8b7f6eeff1099db1f022caf3113dcc2848",
+          "ac_sha256": "c9faa99040094d562c55662bd67fb27e3d624858b88d9e75eedfb99dc090c40a",
+          "at": "2026-12-25T07:03:17Z",
+          "lenses": {
+            "security": "4590c1bb181f58579e39f056bc3c39614dfdfe54",
+            "spec-compliance": "4590c1bb181f58579e39f056bc3c39614dfdfe54"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [],
           "task_reviews": {
             "2.4.3": "166e6a0b996e2d72f0082bfb103634c51dea2719",
             "2.2": "62b53c94dfb43fe8604c772c5a99d3a91a2c22d4",
