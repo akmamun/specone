@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CHECK-SPEED-BACK",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -93,6 +93,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CHECK-SPEED-BACK",
+      "command_sha256": "f2b689226af13a4574d5e9c5995ba5fde9b25948e3555d432df42d7dc936a884",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ab3e1af7e62aac86f33f61fe0f62b32e3c27f92b",
+      "dirty": false,
+      "duration_s": 2.425,
+      "started_at": "2026-12-25T05:29:32Z",
+      "output_tail": "python3 scripts/test_spec.py \"CHECK-SPEED-BACK\"\nOK: 5 modules, 92 tests, 5 workers (load 30.5 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -158,15 +175,42 @@
       "note": "review fixes F1 F2",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T05:29:35Z",
+      "by": "specone",
+      "note": "review fixes F1 F2, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T05:30:54Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "86886818a0f3c21cf947f7035e3201449740d565",
-    "at": "2026-12-25T05:29:02Z"
+    "commit": "ab3e1af7e62aac86f33f61fe0f62b32e3c27f92b",
+    "at": "2026-12-25T05:30:54Z"
   },
   "last_sync": {
     "commit": "86886818a0f3c21cf947f7035e3201449740d565",
     "ac_sha256": "57f6ea12e93ebc04d3c4ccc7d91f16c8de3a1382c53e3ddf7beb5edfa6a9eb0c",
     "at": "2026-12-25T05:29:03Z"
+  },
+  "knowledge": {
+    "at": "2026-12-25T05:31:41Z",
+    "by": "specone",
+    "summary": "architecture.md: make coverage runs both suites in one --coverage-dir queue (CHECK-SPEED-BACK)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 9
   }
 }

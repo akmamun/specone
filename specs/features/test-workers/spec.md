@@ -22,7 +22,7 @@ last_reviewed: 2026-12-24
 - A contributor runs 4 builds in parallel worktrees. A `make check` that starts while the others already run sees the high load and starts fewer workers, so the timing tests pass.
 - A contributor on a shared machine runs `SPECONE_TEST_JOBS=2 make check`; every suite runs with 2 workers.
 - A typo such as `SPECONE_TEST_JOBS=two` stops the run at once with a clear message, instead of running with a guess.
-- CI on GitHub runners keeps one worker per CPU; the Windows job keeps `--jobs 8`.
+- CI on GitHub runners keeps one worker per CPU; the Windows job keeps `--jobs 8`, and the `check` job sets `SPECONE_TEST_JOBS` to 8 (CHECK-SPEED-BACK).
 
 ## Expected outcome
 
@@ -73,7 +73,7 @@ last_reviewed: 2026-12-24
 - Standard: the variable follows `make -j N` and pytest-xdist's `-n N` (a fixed count). pytest-xdist also reads `PYTEST_XDIST_AUTO_NUM_WORKERS`, and CTest reads `CTEST_PARALLEL_LEVEL`. The load rule follows `make -l` and `ninja -l`, which start fewer jobs while the load average is high.
 - The load is read once, when the run starts. The 1-minute load lags, so builds that start at the same moment may still all start many workers. That is accepted; `SPECONE_TEST_JOBS` is the fix for it.
 - The load is the 1-minute value from `os.getloadavg()`. The CPU count stays `os.cpu_count()`, as today. No CPU-affinity or container quota check.
-- CI keeps one worker per CPU: GitHub runners run one job each, and a load from tool setup would only slow the job. CI-FAST and CI-WINDOWS-FAST stay as they are; the Windows job keeps `--jobs 8`.
+- CI keeps one worker per CPU by default: GitHub runners run one job each, and a load from tool setup would only slow the job. CI-FAST and CI-WINDOWS-FAST stay as they are; the Windows job keeps `--jobs 8`, and the `check` job sets `SPECONE_TEST_JOBS: "8"` (CHECK-SPEED-BACK-AC03, through TEST-WORKERS-AC01).
 - No upper limit: a larger number than the module count only leaves threads idle.
 - `--jobs 0` ran 1 worker before and now exits 2. Only CI passes `--jobs` (with 8), so nothing else changes.
 - The variable is read by `par_tests.py` and `scripts/test_spec.py`; the make targets pass it on through the environment. No new make variable.
@@ -102,3 +102,4 @@ last_reviewed: 2026-12-24
 - 2026-12-23: TEST-WORKERS-AC03 amended: v0.32 speed audit: owner decision 2026-12-23 ("Floor at half the CPUs"): a busy machine still starts at least half the CPUs as workers, so a full test run fits the 900 s limit.
 - 2026-12-23: TEST-WORKERS-AC03 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-test-workers.md.
+- 2026-12-25: Changed by CHECK-SPEED-BACK (owner-approved): the Constraint "CI keeps one worker per CPU" and the scenario line now note that the `check` job sets `SPECONE_TEST_JOBS: "8"`; the default of TEST-WORKERS-AC03 is unchanged. no AC changed.

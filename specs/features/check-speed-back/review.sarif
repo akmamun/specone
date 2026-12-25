@@ -20,7 +20,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/dup-data-path-constants",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "CLI_DATA and REVIEW_DATA repeat the constants of test_guard_coverage.py, which this file already imports from."
           },
@@ -49,11 +50,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T05:29:02Z",
             "seen_commit": "86886818a0f3c21cf947f7035e3201449740d565",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T05:30:54Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ab3e1af7e62aac86f33f61fe0f62b32e3c27f92b",
+              "at": "2026-12-25T05:30:54Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "1d60c71de127be2f98849ed949f13031b9c71e7a2c09c474e374bec3fbb9b450"
@@ -62,7 +68,8 @@
         },
         {
           "ruleId": "spec-compliance/test-fast-miscites-ac02",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The no-SPEC env test cites CHECK-SPEED-BACK-AC02, which covers only the coverage target; it checks the test helper for TEST-FAST-AC01."
           },
@@ -91,11 +98,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T05:29:02Z",
             "seen_commit": "86886818a0f3c21cf947f7035e3201449740d565",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T05:30:54Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ab3e1af7e62aac86f33f61fe0f62b32e3c27f92b",
+              "at": "2026-12-25T05:30:54Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e675d3ea9ae2cd93721151173804e87c33fc95c74874dc78451b95b54a4bbab2"
@@ -106,15 +118,15 @@
       "properties": {
         "spec_id": "CHECK-SPEED-BACK",
         "last_review": {
-          "commit": "86886818a0f3c21cf947f7035e3201449740d565",
+          "commit": "ab3e1af7e62aac86f33f61fe0f62b32e3c27f92b",
           "spec_sha256": "f679b06ec15a2288ecdbeb22495c98cadbc59ee64e7928bd6a413df97d5b0321",
           "ac_sha256": "57f6ea12e93ebc04d3c4ccc7d91f16c8de3a1382c53e3ddf7beb5edfa6a9eb0c",
-          "at": "2026-12-25T05:29:02Z",
+          "at": "2026-12-25T05:30:54Z",
           "lenses": {
-            "spec-compliance": "86886818a0f3c21cf947f7035e3201449740d565",
-            "security": "86886818a0f3c21cf947f7035e3201449740d565"
+            "spec-compliance": "ab3e1af7e62aac86f33f61fe0f62b32e3c27f92b",
+            "security": "ab3e1af7e62aac86f33f61fe0f62b32e3c27f92b"
           },
-          "base_from": "merge_base:origin/main",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }
