@@ -102,12 +102,6 @@ class RunHashCase(unittest.TestCase):
 class RecordAC01Test(RunHashCase):
     """RUN-HASH-AC01: runs record the raw command's hash; `command` stays masked."""
 
-    def project(self) -> Path:
-        # E2E-FIXES-AC07: red and green runs count only in implementing.
-        root = super().project()
-        write_state(root, SPEC, state="implementing", history=path_to("implementing"))
-        return root
-
     def command(self, exit_code: int) -> str:
         # A secret value, and leading/trailing whitespace that the hash ignores.
         return f'  TOKEN={MASKED_VALUE} {PY} -c "import sys; sys.exit({exit_code})"  '

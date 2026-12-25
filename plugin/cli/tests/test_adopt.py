@@ -1201,10 +1201,10 @@ class AppTests(AdoptCase):
         )
         root = self.project({SK_AUTH: AUTH_SPEC}, config)
         self.adopt_ok(root, "--app", "api")
-        # E2E-FIXES-AC07: verify runs in any state; red runs only in implementing.
         with contextlib.chdir(root):
-            _code, out, err = run_cli(["testrun", SK, "--phase", "verify", "--json"])
-        self.assertIn("raise SystemExit(1)", json.loads(out)["run"]["command"], err)
+            code, out, err = run_cli(["testrun", SK, "--phase", "red", "--json"])
+        self.assertEqual(code, 0, err)
+        self.assertIn("raise SystemExit(1)", json.loads(out)["run"]["command"])
 
     def test_ADOPT_AC06_invalid_app_in_mapping_refused(self) -> None:
         root = self.project({SK_AUTH: AUTH_SPEC}, ONE_APP)

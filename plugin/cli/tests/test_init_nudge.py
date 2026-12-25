@@ -13,7 +13,6 @@ import contextlib
 import errno
 import json
 import os
-import re
 import stat
 import tempfile
 import unittest
@@ -22,7 +21,6 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
-from tests.git_support import git
 from tests.support import POSIX_ONLY, copy_fixture, run_cli
 from tests.test_init import (
     TEMPLATES,
@@ -475,22 +473,16 @@ class ClaudeRuleTests(InitTestCase):
         with temp_dir() as tmp:
             root = write_files(tmp / "proj", {**APP, ".claude/x": ""})
             self.assertIn(f"created {CLAUDE_MD}", self.text(root).splitlines())
-            # E2E-FIXES-AC03: a re-run counts kept files in one line instead.
-            again = self.text(root).splitlines()
-            verbs = ("created", "updated", "skipped")
-            self.assertFalse([ln for ln in again if ln in {f"{v} {CLAUDE_MD}" for v in verbs}])
-            self.assertTrue([ln for ln in again if re.match(r"kept \d+ files?\b", ln)], again)
+            self.assertIn(f"skipped {CLAUDE_MD}", self.text(root).splitlines())
 
     def test_INIT_NUDGE_AC01_git_add_line_names_created_or_updated_file(self) -> None:
         # INIT-NUDGE-AC01: when init created or updated the file, the `git add` line
         # of the next steps names it.
         with temp_dir() as tmp:
             root = write_files(tmp / "proj", {**APP, ".claude/x": ""})
-            git(root, "init", "-q")  # E2E-FIXES-AC02: the step is printed only inside git
             self.assertIn(CLAUDE_MD, git_add_line(self.text(root)))
         with temp_dir() as tmp:
             root = write_files(tmp / "proj", {**APP, DOT_CLAUDE_MD: "# Team\n"})
-            git(root, "init", "-q")
             added = git_add_line(self.text(root))
             self.assertIn(DOT_CLAUDE_MD, added)
             self.assertNotIn(CLAUDE_MD, added)

@@ -127,8 +127,7 @@ class StateRecordTests(Case):
         self.cli(["findings", "synced", SPEC])  # last_sync
         self.add("security", [])  # last_review
         self.cli(["knowledge", "record", SPEC, "--nothing-new", "--reason", "none"])
-        # E2E-FIXES-AC07: red runs only in implementing; verify runs in any state.
-        self.cli(["testrun", SPEC, "--phase", "verify", "--cmd", "python3 -c pass"])
+        self.cli(["testrun", SPEC, "--phase", "red", "--cmd", "python3 -c pass"])
         path = state_file(self.root, SPEC)
         state = read_state(self.root, SPEC)
         state.update(
@@ -250,8 +249,7 @@ class CommandMatrixTests(Case):
             ("handoff", ["handoff", SPEC, "--note", "where I stopped"], ""),
             ("metrics", ["metrics", "add", SPEC, "--question", "why?"], ""),
             ("knowledge", ["knowledge", "record", SPEC, "--nothing-new", "--reason", "r"], ""),
-            # E2E-FIXES-AC07: verify runs in any state; red only in implementing.
-            ("testrun", ["testrun", SPEC, "--phase", "verify", "--cmd", "python3 -c pass"], ""),
+            ("testrun", ["testrun", SPEC, "--phase", "red", "--cmd", "python3 -c pass"], ""),
             ("findings", ["findings", "list", SPEC], ""),
             ("findings-scope", ["findings", "scope", SPEC], ""),
             ("findings-sync", ["findings", "synced", SPEC], ""),

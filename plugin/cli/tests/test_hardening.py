@@ -134,7 +134,6 @@ class TestrunLimitsTest(HardeningCase):
     @POSIX_ONLY  # POSIX process groups
     def test_CLI_WORKFLOW_AC04_timeout_holds_when_grandchild_keeps_pipe(self) -> None:
         root = self.project()
-        write_state(root, SPEC, state="implementing")  # E2E-FIXES-AC07
         child = "import os,time; os.setsid(); time.sleep(30)"
         command = f'{PY} -c "{child}" & {PY} -c "import time; time.sleep(30)"'
         start = time.monotonic()
@@ -147,7 +146,6 @@ class TestrunLimitsTest(HardeningCase):
 
     def test_CLI_WORKFLOW_AC04_stdin_is_empty(self) -> None:
         root = self.project()
-        write_state(root, SPEC, state="implementing")  # E2E-FIXES-AC07
         command = f'{PY} -c "import sys; sys.exit(len(sys.stdin.read()))"'
         code, payload = self.cli(root, "testrun", SPEC, "--phase", "green", "--cmd", command)
         self.assertEqual(code, 0, payload)
@@ -157,7 +155,6 @@ class TestrunLimitsTest(HardeningCase):
             with self.subTest(path=path):
                 config = f'[[apps]]\nname = "web"\npath = "{path}"\ntest = "true"\n'
                 root = self.project(config=config)
-                write_state(root, SPEC, state="implementing")  # E2E-FIXES-AC07
                 code, payload = self.cli(root, "testrun", SPEC, "--phase", "green")
                 self.assertEqual(code, 1, payload)
                 self.assertIn("not a folder inside the project", payload["error"])

@@ -318,9 +318,8 @@ def _bash_secret_words(command: str, rules: SecretRules, depth: int = 0) -> list
     braced word is matched as a pattern instead: the secret sample it can
     make is added as a word.
     """
-    plain, named = _text_heredocs(command)
-    text = _ansi_c(plain)
-    words = [*shell_words(text), *named]
+    text = _ansi_c(command)
+    words = shell_words(text)
     words += [word[1:] for word in words if word.startswith("$") and len(word) > 1]
     if '$"' in text:  # bash drops the `$` of `$"..."` inside a word too (final audit)
         words += shell_words(text.replace('$"', '"'))
@@ -329,7 +328,7 @@ def _bash_secret_words(command: str, rules: SecretRules, depth: int = 0) -> list
             words += _bash_secret_words(inner, rules, depth + 1)
     braced = [word for word in words if "{" in word and "}" in word]
     if len(command) > MAX_COMMAND:
-        braced = [w for w in text.split() if "{" in w and "}" in w]
+        braced = [w for w in _ansi_c(command).split() if "{" in w and "}" in w]
     if not braced:
         return words
     expanded = None
@@ -339,56 +338,6 @@ def _bash_secret_words(command: str, rules: SecretRules, depth: int = 0) -> list
         return list(dict.fromkeys([*words, *expanded]))
     hits = (_brace_hit(word, rules) for word in braced)
     return [*words, *(hit for hit in hits if hit)]
-
-
-# E2E-FIXES-AC01: programs that read a heredoc body as text, not as a command.
-TEXT_READERS = ("cat", "tee", "git", "gh", "specone")
-PIPE_PIECES = re.compile(r"\|\||&&|[;&|\n]")
-# A name written as a path: right after a `/`, a quote or a backtick (`secret_named`).
-PATH_NAME = re.compile(r"""[/'"`]([^\s/'"`()\[\],;]+)""")
-# Grouping, substitution or process substitution can feed a body to another program.
-NOT_PLAIN = re.compile(r"[(){}`]")
-
-
-def _text_reader(piece: str) -> bool:
-    """Whether a simple command's first word is a text reader (`cat`, `tee`, `git`, ...)."""
-    first = piece.split()[0] if piece.split() else ""
-    return first in TEXT_READERS or posixpath.basename(first) == "specone"
-
-
-def _text_heredocs(command: str) -> tuple[str, list[str]]:
-    """The command without its prose heredoc bodies, and the paths those bodies name.
-
-    E2E-FIXES-AC01: a body read as text by `cat`, `tee`, `git`, `gh` or the
-    CLI, piped only into those, is prose: a secret name in it counts only when
-    written as a path. Any other body, and the command line, stay whole.
-    """
-    if "<<" not in command or len(command) > MAX_COMMAND:
-        return command, []
-    text, _, docs = _heredoc_scan(command)
-    if NOT_PLAIN.search(text):
-        return command, []
-    pieces = re.split(r"(?<!\|)\|(?!\|)", text)
-    if not all(_text_reader(piece) for piece in pieces[1:]):
-        return command, []
-    kept: list[str] = []
-    named: list[str] = []
-    copied = 0
-    for start, head_end, body_start, body_end in docs:
-        line_start = command.rfind("\n", 0, start) + 1
-        while line_start > 1 and command[line_start - 2] == "\\":  # a continued line
-            line_start = command.rfind("\n", 0, line_start - 1) + 1
-        head = command[line_start:head_end].replace("\\\n", "  ")  # same length
-        offset = start - line_start
-        before = PIPE_PIECES.split(head[:offset])[-1]
-        after = PIPE_PIECES.split(head[offset:])[0]
-        if not _text_reader(before + after):
-            continue
-        named += PATH_NAME.findall(command[body_start:body_end])
-        kept.append(command[copied:body_start])
-        copied = body_end
-    kept.append(command[copied:])
-    return "".join(kept), named
 
 
 def _brace_regex(text: str) -> str:
@@ -988,19 +937,9 @@ RAW_REDIRECT = re.compile(r">>?\s*['\"]?([^\s'\";&|<>()]+)")
 HEREDOC_WORD_END = " \t\n;&|<>()"
 
 
-def _heredocs(command: str) -> tuple[str, tuple[str, ...]]:
-    """The command with heredoc bodies taken out, and the bodies bash expands."""
-    text, bodies, _ = _heredoc_scan(command)
-    return text, bodies
-
-
 @functools.lru_cache(maxsize=32)
-def _heredoc_scan(
-    command: str,
-) -> tuple[str, tuple[str, ...], tuple[tuple[int, int, int, int], ...]]:
-    """The command without heredoc bodies, the bodies bash expands, and each heredoc.
-
-    Each heredoc is (`<<` index, end of its line, body start, body end).
+def _heredocs(command: str) -> tuple[str, tuple[str, ...]]:
+    """The command with heredoc bodies taken out, and the bodies bash expands.
 
     One scan that keeps bash's quoting (final audit, third round): a `<<`
     is a heredoc only in command text, not inside quotes, a comment or
@@ -1010,11 +949,9 @@ def _heredoc_scan(
     are returned to be checked.
     """
     if "<<" not in command:
-        return command, (), ()
+        return command, ()
     kept: list[str] = []
     bodies: list[str] = []
-    docs: list[tuple[int, int, int, int]] = []
-    starts: list[int] = []  # the `<<` index of each pending heredoc
     stack = ["c"]  # c: command, b: backticks, q: '...', d: "...", A: $((...)), a: (...) in it
     pending: list[tuple[str, bool, bool]] = []  # delimiter, quoted, `<<-`
     index = copied = 0
@@ -1023,25 +960,21 @@ def _heredoc_scan(
         char, top = command[index], stack[-1]
         if char == "\n" and pending and top not in "qd":
             kept.append(command[copied : index + 1])
-            head_end = index
             index += 1
-            for (end, quoted, tabs), start in zip(pending, starts, strict=True):
+            for end, quoted, tabs in pending:
                 lines: list[str] = []
-                body_start = body_end = index
                 while index < size:
                     stop = command.find("\n", index)
                     stop = size if stop < 0 else stop
                     line = command[index:stop]
                     if (line.lstrip("\t") if tabs else line).strip() == end:
-                        body_end = index
                         index = stop
                         break
                     lines.append(line)
-                    index = body_end = min(stop + 1, size)
-                docs.append((start, head_end, body_start, body_end))
+                    index = stop + 1
                 if not quoted:
                     bodies.append("\n".join(lines))
-            pending, starts = [], []
+            pending = []
             copied = index
             continue
         step = 1
@@ -1090,10 +1023,9 @@ def _heredoc_scan(
             step = 3
         elif command.startswith("<<", index):
             step = _heredoc_word(command, index, pending) - index
-            starts += [index] * (len(pending) - len(starts))
         index += max(step, 1)
     kept.append(command[copied:])
-    return "".join(kept), tuple(bodies), tuple(docs)
+    return "".join(kept), tuple(bodies)
 
 
 def _heredoc_word(command: str, index: int, pending: list[tuple[str, bool, bool]]) -> int:

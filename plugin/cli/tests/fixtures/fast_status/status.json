@@ -70,7 +70,7 @@
   },
   "text": {
     "exit": 0,
-    "stdout": "ID     STATE         LANE  TESTED  WAITING FOR\nALPHA  verifying     full  1/2     none\nBETA   planned       full  1/2     none\nDELTA  draft         full  1/2     none\nGAMMA  implementing  full  1/2     none\n",
+    "stdout": "ID     SPEC STATUS  STATE         LANE  TESTED  WAITING FOR\nALPHA  draft        verifying     full  1/2     none\nBETA   draft        planned       full  1/2     none\nDELTA  draft        draft         full  1/2     none\nGAMMA  draft        implementing  full  1/2     none\n",
     "stderr": ""
   }
 }
