@@ -1,14 +1,14 @@
 ---
 id: SECURITY-COVERAGE
 title: Wider security review checklist, more seeded cases and a plain coverage list
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/agents/reviewer-security.md, plugin/cli/src/specone/templates/skills/, plugin/cli/src/specone/templates/skill-releases.json, evals/security-bench/ground-truth-more.json, evals/seeds/security-bench-more/, docs/security.md, README.md]
+code: [plugin/agents/reviewer-security.md, plugin/cli/src/specone/templates/skills/, plugin/cli/src/specone/templates/skill-releases.json, evals/security-bench/ground-truth-more.json, evals/seeds/security-bench-more/, docs/security.md, README.md, specs/features/security-harden/spec.md]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=SECURITY-COVERAGE
 depends_on: [SECURITY-HARDEN, SECURITY-BENCH, DOCS-PLAIN]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 ---
 
 # Wider security review checklist, more seeded cases and a plain coverage list
@@ -212,3 +212,4 @@ only).
 - 2026-12-25: Created from the Fable security-coverage audit (owner:
   core set in v0.33; history, IaC and Action lens stay for the paid
   product).
+- 2026-12-26: Done (full lane); change note changes/2026-12-26-security-coverage.md.
