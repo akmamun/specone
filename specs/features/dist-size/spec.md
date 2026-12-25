@@ -237,3 +237,4 @@ one commit per branch tip, not one commit in all); and this spec's tests.
   (exit 1 with the reason, no size line, like the no-commit case).
 - 2026-12-25: Done (full lane); change note changes/2026-12-25-dist-size.md.
 - 2026-12-25: Amended by DIST-COMPLETE-AC02: DIST-SIZE-AC03: on dist, root README links to repository files that do not ship become GitHub links (`https://github.com/visieai/specone/blob/main/<path>`) instead of being removed. AC text unchanged.
+- 2026-12-25: Amended by SUBMODULE-SLIM-AC01: DIST-SIZE-AC05: docs/install.md now shows teammates a shallow clone of dist plus git submodule update --init --depth 1 instead of git clone --recursive, which still works but fetches one commit of every branch tip. The teammate part of the outcome row and the third scenario now point to SUBMODULE-SLIM (only `dist`, about 0.7 MB). AC text unchanged.

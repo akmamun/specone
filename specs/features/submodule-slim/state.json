@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "id": "SUBMODULE-SLIM",
+  "state": "done",
+  "lane": "quick",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-25T09:03:52Z",
+    "hash": "f4e5b6a503995a65fe69e6947d721e339d1e257510d9854a51c09eaff4d5c672",
+    "ac_hashes": {
+      "SUBMODULE-SLIM-AC01": "4e46ca82a5323de7bded9a28fb1b26a7af9c60358ef9953e0cacb2b14d23bfa8",
+      "SUBMODULE-SLIM-AC02": "46d07b807d2d38d8158ac9f9597fd710e0c5c00fb9a8bef47e70e9f29de7ba97"
+    },
+    "hash_version": 2,
+    "test_hash": "19a73079b4515a28be3980934d64c440688e84ad428b6912abc6365ec32d4330",
+    "test_field_hashes": {
+      "test": "628dc609687cd9eff19b72c3070f9d94c08ea5e5fb0f3dea5abaa899dec20d49",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SUBMODULE-SLIM",
+      "command_sha256": "acc50d3abefe13a976432d1febb8b065d106179a4c9bb300138601332db0f7e0",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c665b9d38c085c4f0492747f05a2e18cba75bd6a",
+      "dirty": true,
+      "duration_s": 4.203,
+      "started_at": "2026-12-25T09:06:29Z",
+      "output_tail": "LOCAL_UPDATE}\")\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: -1 not greater than 18 : local update line missing: git -c protocol.file.allow=always submodule update --init --depth 1\n\n======================================================================\nFAIL: test_SUBMODULE_SLIM_AC01_recursive_clone_note (tests.test_submodule_slim.SubmoduleSlimDocsTest.test_SUBMODULE_SLIM_AC01_recursive_clone_note)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_submodule_slim.py\", line 149, in test_SUBMODULE_SLIM_AC01_recursive_clone_note\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        hit, \"no sentence says `git clone --recursive` downloads every specone branch\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: [] is not true : no sentence says `git clone --recursive` downloads every specone branch\n\n======================================================================\nFAIL: test_SUBMODULE_SLIM_AC01_teammate_lines_follow_dist_size_lines (tests.test_submodule_slim.SubmoduleSlimDocsTest.test_SUBMODULE_SLIM_AC01_teammate_lines_follow_dist_size_lines)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_submodule_slim.py\", line 130, in test_SUBMODULE_SLIM_AC01_teammate_lines_follow_dist_size_lines\n    self.assertGreater(clone, config, \"no teammate clone line of dist after the AC05 lines\")\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: -1 not greater than 3 : no teammate clone line of dist after the AC05 lines\n\n======================================================================\nFAIL: test_SUBMODULE_SLIM_AC02_update_after_pull_has_depth_1 (tests.test_submodule_slim.SubmoduleSlimDocsTest.test_SUBMODULE_SLIM_AC02_update_after_pull_has_depth_1)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_submodule_slim.py\", line 172, in test_SUBMODULE_SLIM_AC02_update_after_pull_has_depth_1\n    self.assertIn(UPDATE, update[0], f\"teammates' update after a pull must be `{UPDATE}`\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'git submodule update --init --depth 1' not found in '**Update:** `git submodule update --remote tools/specone`, then `git add tools/specone && git commit -m \"chore: update specone\"` and `.specone/bin/specone init` once. Teammates run `git submodule update --init` after they pull.' : teammates' update after a pull must be `git submodule update --init --depth 1`\n\n======================================================================\nFAIL: test_SUBMODULE_SLIM_AC01_AC02_teammate_lines_fetch_only_dist_round_trip (tests.test_submodule_slim.SubmoduleSlimRoundTripTest.test_SUBMODULE_SLIM_AC01_AC02_teammate_lines_fetch_only_dist_round_trip)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_submodule_slim.py\", line 287, in test_SUBMODULE_SLIM_AC01_AC02_teammate_lines_fetch_only_dist_round_trip\n    for line in self.teammate_lines():\n                ~~~~~~~~~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_submodule_slim.py\", line 228, in teammate_lines\n    self.assertGreaterEqual(clone, 0, \"the docs have no teammate clone line after AC05\")\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: -1 not greater than or equal to 0 : the docs have no teammate clone line after AC05\n\n----------------------------------------------------------------------\nRan 6 tests in 2.272s\n\nFAILED (failures=6)\nFAILED: 1 of 1 modules failed (1 modules, 6 tests, 4 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SUBMODULE-SLIM",
+      "command_sha256": "acc50d3abefe13a976432d1febb8b065d106179a4c9bb300138601332db0f7e0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6e9b0d0c2ecc6251ed5d81a4fda4cf82d52d9c74",
+      "dirty": true,
+      "duration_s": 7.597,
+      "started_at": "2026-12-25T09:08:48Z",
+      "output_tail": "python3 scripts/test_spec.py \"SUBMODULE-SLIM\"\nOK: 1 modules, 6 tests, 4 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SUBMODULE-SLIM",
+      "command_sha256": "acc50d3abefe13a976432d1febb8b065d106179a4c9bb300138601332db0f7e0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ba12c7237a90b82b1d8a6d85451d4792f1013f49",
+      "dirty": true,
+      "duration_s": 8.031,
+      "started_at": "2026-12-25T09:09:34Z",
+      "output_tail": "python3 scripts/test_spec.py \"SUBMODULE-SLIM\"\nOK: 1 modules, 6 tests, 4 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": -15,
+      "timed_out": false,
+      "matched": false,
+      "commit": "9fe16d562ff3b5e57305c43dad6b63a1d43a1b0b",
+      "dirty": false,
+      "duration_s": 439.227,
+      "started_at": "2026-12-25T09:14:59Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nmake: *** [test] Terminated: 15\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SUBMODULE-SLIM",
+      "command_sha256": "acc50d3abefe13a976432d1febb8b065d106179a4c9bb300138601332db0f7e0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9fe16d562ff3b5e57305c43dad6b63a1d43a1b0b",
+      "dirty": false,
+      "duration_s": 2.795,
+      "started_at": "2026-12-25T09:56:20Z",
+      "output_tail": "python3 scripts/test_spec.py \"SUBMODULE-SLIM\"\nOK: 1 modules, 6 tests, 3 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6563944709f2bef6668d17054fbaf7d78896f6b9",
+      "dirty": false,
+      "duration_s": 691.909,
+      "started_at": "2026-12-25T10:20:46Z",
+      "output_tail": "or comment contains E2E-FIXES-AC05.\nspecs/features/e2e-fixes/spec.md:190: warning untested_ac: E2E-FIXES-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC06.\nspecs/features/e2e-fixes/spec.md:204: warning untested_ac: E2E-FIXES-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC07.\nspecs/features/e2e-fixes/spec.md:217: warning untested_ac: E2E-FIXES-AC08 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC08.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/knowledge-fresh/spec.md:97: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:122: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:148: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:166: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/next-suggest/spec.md:83: warning untested_ac: NEXT-SUGGEST-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC01.\nspecs/features/next-suggest/spec.md:100: warning untested_ac: NEXT-SUGGEST-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC02.\nspecs/features/next-suggest/spec.md:116: warning untested_ac: NEXT-SUGGEST-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC03.\nspecs/features/next-suggest/spec.md:133: warning untested_ac: NEXT-SUGGEST-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC04.\nspecs/features/next-suggest/spec.md:155: warning untested_ac: NEXT-SUGGEST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC05.\nspecs/features/next-suggest/spec.md:181: warning untested_ac: NEXT-SUGGEST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC06.\nspecs/features/next-suggest/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 40 warning(s) in 232 spec(s)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=SUBMODULE-SLIM",
+      "command_sha256": "acc50d3abefe13a976432d1febb8b065d106179a4c9bb300138601332db0f7e0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6563944709f2bef6668d17054fbaf7d78896f6b9",
+      "dirty": false,
+      "duration_s": 2.721,
+      "started_at": "2026-12-25T10:53:08Z",
+      "output_tail": "python3 scripts/test_spec.py \"SUBMODULE-SLIM\"\nOK: 1 modules, 6 tests, 3 workers\n",
+      "move_index": 8,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "dbcb6d401fed919930d098d0391662ac4b28d997",
+      "dirty": false,
+      "duration_s": 1072.619,
+      "started_at": "2026-12-25T11:06:51Z",
+      "output_tail": "or comment contains E2E-FIXES-AC05.\nspecs/features/e2e-fixes/spec.md:190: warning untested_ac: E2E-FIXES-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC06.\nspecs/features/e2e-fixes/spec.md:204: warning untested_ac: E2E-FIXES-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC07.\nspecs/features/e2e-fixes/spec.md:217: warning untested_ac: E2E-FIXES-AC08 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC08.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/knowledge-fresh/spec.md:97: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:122: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:148: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:166: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/next-suggest/spec.md:83: warning untested_ac: NEXT-SUGGEST-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC01.\nspecs/features/next-suggest/spec.md:100: warning untested_ac: NEXT-SUGGEST-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC02.\nspecs/features/next-suggest/spec.md:116: warning untested_ac: NEXT-SUGGEST-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC03.\nspecs/features/next-suggest/spec.md:133: warning untested_ac: NEXT-SUGGEST-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC04.\nspecs/features/next-suggest/spec.md:155: warning untested_ac: NEXT-SUGGEST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC05.\nspecs/features/next-suggest/spec.md:181: warning untested_ac: NEXT-SUGGEST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC06.\nspecs/features/next-suggest/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 39 warning(s) in 232 spec(s)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-25T08:40:13Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "draft",
+      "at": "2026-12-25T08:50:42Z",
+      "by": "specone",
+      "note": "lane quick",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-25T08:50:49Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T09:03:52Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-25T09:04:19Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-25T09:09:46Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-25T09:12:44Z",
+      "by": "specone",
+      "note": "review fixes F1 F2",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-25T09:56:51Z",
+      "by": "specone",
+      "note": "review fix F1 F2, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-25T11:32:32Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "e8d757ea6b8dca0eb496a73229b38f003ef4610c",
+    "at": "2026-12-25T11:06:25Z"
+  },
+  "last_sync": {
+    "commit": "7adf0588eb38cf56b6b0882cb7907fcae9d48151",
+    "ac_sha256": "be021deeeef025b271350697cb029fda51d2ea059ee8d06d0e0b766b11018901",
+    "at": "2026-12-25T10:53:57Z"
+  },
+  "knowledge": {
+    "at": "2026-12-25T11:06:32Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "Changes are a docs/install.md section, a History line and a test that reuses the DIST-SIZE submodule helpers; no new convention, module fact or reusable pattern.",
+    "move_index": 8
+  }
+}
