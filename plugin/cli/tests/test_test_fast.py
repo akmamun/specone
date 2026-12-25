@@ -304,10 +304,11 @@ class MakefileTest(unittest.TestCase):
     def make_test_spec_without_spec(self) -> subprocess.CompletedProcess[str]:
         """Runs `make -s test-spec` with no SPEC and no outer make or coverage settings.
 
-        Under `make test-spec SPEC=<ID>` the parent's MAKEFLAGS carry `SPEC=<ID>`;
-        inherited, they would run the whole spec's tests again, nested.
+        Under `make test-spec SPEC=<ID>` make exports `SPEC=<ID>` to its recipes and
+        its MAKEFLAGS carry it; inherited, either would run the whole spec's tests
+        again, nested.
         """
-        drop = ("MAKEFLAGS", "MFLAGS", "MAKELEVEL", "MAKEOVERRIDES")
+        drop = ("SPEC", "MAKEFLAGS", "MFLAGS", "MAKELEVEL", "MAKEOVERRIDES")
         env = {
             k: v for k, v in os.environ.items() if k not in drop and not k.startswith("COVERAGE_")
         }
@@ -331,7 +332,8 @@ class MakefileTest(unittest.TestCase):
         # the no-SPEC check still exits 2 with the usage line, not the parent's spec.
         fake = "NO-SUCH-SPEC-ID"
         with mock.patch.dict(
-            os.environ, {"MAKEFLAGS": f"s -- SPEC={fake}", "MAKEOVERRIDES": f"SPEC={fake}"}
+            os.environ,
+            {"SPEC": fake, "MAKEFLAGS": f"s -- SPEC={fake}", "MAKEOVERRIDES": f"SPEC={fake}"},
         ):
             result = self.make_test_spec_without_spec()
         out = result.stdout + result.stderr
