@@ -1139,14 +1139,21 @@ class AcceptedSecureTextTest(unittest.TestCase):
     def test_SKILL_SECURE_AC01_next_step_after_fixes(self) -> None:
         # SKILL-SECURE-AC01 (item 36): after fixes the one next step is to review
         # and commit the branch; otherwise `specone next`.
-        finish = part("Finish")
-        # SECURE-VIA-SPEC-AC03: the step also names each spec branch.
-        self.assertIn(
-            "`Next: Look over each spec branch, then commit the branch fix/secure-<YYYYMMDD>`",
-            finish,
-        )
-        self.assertIn("do not run `specone next`", finish)
-        self.assertIn("Run `specone next --json`", finish)
+        # NEXT-SUGGEST-AC02: the review advice (SECURE-VIA-SPEC-AC03: each spec
+        # branch) goes above the `Next:` line, which is one commit command.
+        commit = 'git add -A && git commit -m "fix: security fixes <YYYYMMDD>"'
+        for label, path in skill_copies("security").items():
+            with self.subTest(copy=label):
+                finish = normalize(section(read(path), "Finish"))
+                advice = "Look over each spec branch and the changes on `fix/secure-<YYYYMMDD>`"
+                line = f"``Next: `! {commit}` ``"
+                self.assertIn(advice, finish)
+                self.assertIn(line, finish)
+                self.assertLess(finish.index(advice), finish.index(line))
+                self.assertRegex(finish, r"(?i)other tools")
+                self.assertNotIn("then commit the branch", finish)
+                self.assertIn("do not run `specone next`", finish)
+                self.assertIn("Run `specone next --json`", finish)
 
     def test_SKILL_SECURE_AC05_one_reason_for_a_named_group(self) -> None:
         # SKILL-SECURE-AC05 (item 37): one typed reason may cover a named group.

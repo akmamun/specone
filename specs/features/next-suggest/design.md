@@ -21,7 +21,7 @@ Skill text: the offer goes above `Next:` (the 5 Finish texts and the 5 run-alone
 | plugin/cli/src/specone/context.py | owner_ref, with_launcher keys | AC04 |
 | plugin/hooks/hooks.json | add `modules` | AC05, AC06 |
 | plugin/hooks/next-suggest.js | New: the mod | AC05, AC06 |
-| plugin/cli/tests/test_next_suggest.py | New: tests | AC01, AC03-AC07 |
+| plugin/cli/tests/test_next_suggest.py, test_next_suggest_owner.py, test_next_suggest_mod.py, test_next_suggest_docs.py | New: tests | AC01-AC07 |
 | plugin/cli/tests/test_skill_secure.py | new Next text | AC02 |
 | plugin/cli/tests/test_host_superpowers.py | allow modules + js | AC05 |
 | plugin/cli/tests/test_next_hint.py | offer wording | AC01 |
@@ -44,8 +44,11 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for skill text and Next examples in test_next_suggest.py; update test_skill_secure.py:1145 and test_next_hint.py (covers: NEXT-SUGGEST-AC01, NEXT-SUGGEST-AC02, NEXT-SUGGEST-AC03; reuse: SKILL_COPIES/subTest per copy (plugin/cli/tests/test_skill_review.py:1252), closing_rule (plugin/cli/tests/test_next_hint.py:12), with_parts (plugin/cli/tests/flow_support.py))
-- [ ] 1.2 Edit the 10 skills, security Finish and route-skill overflow parts, then `make skills` (covers: NEXT-SUGGEST-AC01, NEXT-SUGGEST-AC02, NEXT-SUGGEST-AC03; reuse: skill-trim parts pattern (plugin/skills/implement/full-lane.md), render_portable (plugin/cli/src/specone/tools.py))
-- [ ] 2.1 Write failing tests for owner_command with copied skills, with and without the launcher, then change owner_ref/with_launcher, review-and-approval.md, cli-json.md, the schema and rules-guard.md (covers: NEXT-SUGGEST-AC04; reuse: with_launcher (plugin/cli/src/specone/context.py:1840), owner_ref (plugin/cli/src/specone/context.py:818))
-- [ ] 3.1 Write failing tests for the regex literal (read from the JS, run with re), guard words, hooks.json modules and the host-superpowers shape, then write next-suggest.js and hooks.json and add the CONTRIBUTING live-check line (covers: NEXT-SUGGEST-AC05, NEXT-SUGGEST-AC06; new pattern: first plugin mod, no JS runtime in tests)
-- [ ] 4.1 Write failing tests for the troubleshooting section, the two links and no variable in project settings, then edit the docs; add the Amended-by History lines to the 8 specs (covers: NEXT-SUGGEST-AC07, NEXT-SUGGEST-AC01, NEXT-SUGGEST-AC02, NEXT-SUGGEST-AC04, NEXT-SUGGEST-AC05; reuse: link_problems (plugin/cli/tests/test_docs_site.py), section (plugin/cli/tests/test_docs_site_more.py))
+- [x] 1.1 Write failing tests for skill text and Next examples in plugin/cli/tests/test_next_suggest.py (with a bad-example fixture per rule); update test_skill_secure.py:1145 and test_next_hint.py (covers: NEXT-SUGGEST-AC01, NEXT-SUGGEST-AC02, NEXT-SUGGEST-AC03; reuse: SKILL_COPIES/subTest per copy (plugin/cli/tests/test_skill_review.py:1252), closing_rule (plugin/cli/tests/test_next_hint.py:12), with_parts (plugin/cli/tests/flow_support.py))
+- [x] 1.2 Write failing tests for owner_command with copied Claude Code skills, with and without the launcher, the review-and-approval text, cli-json, the schema and rules-guard.md in plugin/cli/tests/test_next_suggest_owner.py (covers: NEXT-SUGGEST-AC04; reuse: with_launcher (plugin/cli/src/specone/context.py:1840), owner_ref (plugin/cli/src/specone/context.py:818))
+- [x] 1.3 Write failing tests for the regex literal (read from the JS, run with re), the guard words, hooks.json modules, the CONTRIBUTING live-check line in plugin/cli/tests/test_next_suggest_mod.py; update the host-superpowers shape test (covers: NEXT-SUGGEST-AC05, NEXT-SUGGEST-AC06; new pattern: first plugin mod, no JS runtime in tests)
+- [x] 1.4 Write failing tests for the troubleshooting section, the two links and no variable in project settings in plugin/cli/tests/test_next_suggest_docs.py (covers: NEXT-SUGGEST-AC07; reuse: link_problems (plugin/cli/tests/test_docs_site.py), section (plugin/cli/tests/test_docs_site_more.py))
+- [ ] 2.1 Edit the 10 skills (offer above Next, whole rule, `then`), security Finish commit line, spec/review-and-approval.md owner_command rule, route-skill overflow parts within SKILL-TRIM, then `make skills` (covers: NEXT-SUGGEST-AC01, NEXT-SUGGEST-AC02, NEXT-SUGGEST-AC03, NEXT-SUGGEST-AC04; reuse: skill-trim parts pattern (plugin/skills/implement/full-lane.md), render_portable (plugin/cli/src/specone/tools.py))
+- [ ] 2.2 Change owner_ref/with_launcher in context.py; docs/cli-json.md, the next-1 schema description and rules-guard.md (covers: NEXT-SUGGEST-AC04; reuse: with_launcher (plugin/cli/src/specone/context.py:1840))
+- [ ] 2.3 Write plugin/hooks/next-suggest.js and the hooks.json `modules`, and the CONTRIBUTING release live-check line (covers: NEXT-SUGGEST-AC05, NEXT-SUGGEST-AC06; new pattern: first plugin mod)
+- [ ] 2.4 Write the docs/troubleshooting.md section and the guide.md and install.md links; add the Amended-by History lines to the 8 specs (covers: NEXT-SUGGEST-AC07, NEXT-SUGGEST-AC01, NEXT-SUGGEST-AC02, NEXT-SUGGEST-AC04, NEXT-SUGGEST-AC05; reuse: Amended-by History form (docs/spec-format.md))
