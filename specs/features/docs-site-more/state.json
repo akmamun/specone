@@ -176,6 +176,40 @@
       "move_index": 7,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=DOCS-SITE-MORE",
+      "command_sha256": "77e5db3d5d797556ea699479021f4a34ae718d0428511be29cf9298d49a5804d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9adc2fbb2e4b5726f9b65c7efcb71513d4e4922c",
+      "dirty": false,
+      "duration_s": 4.451,
+      "started_at": "2026-12-25T00:36:52Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-SITE-MORE\"\nOK: 2 modules, 52 tests, 5 workers (load 263.6 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9adc2fbb2e4b5726f9b65c7efcb71513d4e4922c",
+      "dirty": false,
+      "duration_s": 727.229,
+      "started_at": "2026-12-25T00:37:00Z",
+      "output_tail": "itten by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/knowledge-fresh/spec.md:101: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:126: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:152: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:173: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/knowledge-fresh/spec.md:247: warning open_question: open question: - [ ] Default `[knowledge] patterns_token_budget`? Recommended: 8,000 tokens\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/knowledge-fresh/spec.md:250: warning open_question: open question: - [ ] May the done step replace or drop an existing `patterns.md` entry that\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/knowledge-fresh/spec.md:254: warning open_question: open question: - [ ] Build order: REMOVE-UNUSED edits `plugin/cli/src/specone/workflow.py`\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/release-eval-debug/spec.md:35: warning untested_ac: RELEASE-EVAL-DEBUG-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC01.\nspecs/features/release-eval-debug/spec.md:43: warning untested_ac: RELEASE-EVAL-DEBUG-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC02.\nspecs/features/remove-unused/spec.md:82: warning untested_ac: REMOVE-UNUSED-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC01.\nspecs/features/remove-unused/spec.md:93: warning untested_ac: REMOVE-UNUSED-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC02.\nspecs/features/remove-unused/spec.md:109: warning untested_ac: REMOVE-UNUSED-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC03.\nspecs/features/remove-unused/spec.md:119: warning untested_ac: REMOVE-UNUSED-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC04.\nspecs/features/remove-unused/spec.md:141: warning untested_ac: REMOVE-UNUSED-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC05.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 29 warning(s) in 222 spec(s)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -255,5 +289,10 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 6
+  },
+  "last_sync": {
+    "commit": "9adc2fbb2e4b5726f9b65c7efcb71513d4e4922c",
+    "ac_sha256": "727b1403aa8eafaed784b00cc4451eec06c6480b61798b97bd13bd5ff2b7bbf2",
+    "at": "2026-12-25T00:49:18Z"
   }
 }

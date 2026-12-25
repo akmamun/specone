@@ -322,5 +322,5 @@ None. Answered in spec review (2026-12-25):
 
 - 2026-12-25: Created.
 - 2026-12-25: Spec review applied: Codex skill forms only where a template exists (approve, waive give terminal commands); INSTALL-DIST dependency with upgrade and remove links; Workflows page dropped, USE_CASES.md gets one shape per job; README table linked, not copied; help group titles; one command per Quick start step with recorded output; index sends new users to Quick start; amend path for DOCS-SITE-AC02; relative README link; Concepts line limit; glossary terms; open questions answered.
-- 2026-12-25: Build notes: Quick start blocks show only CLI output lines from the recorded run (owner's final audit); the recorded run stops before approval, so the done result is described in words. DOCS-SITE-AC02 amended through `specone amend DOCS-SITE --source DOCS-SITE-MORE`.
+- 2026-12-25: Build notes: Quick start blocks quote only lines from the recorded CLI run (owner's final audit); steps 2 to 4 show output only, and step 5 shows its one command, `specone status`, with its output; the recorded run stops before approval, so the done result is described in words. DOCS-SITE-AC02 amended through `specone amend DOCS-SITE --source DOCS-SITE-MORE`.
 - 2026-12-25: Done (full lane); change note changes/2026-12-25-docs-site-more.md.
