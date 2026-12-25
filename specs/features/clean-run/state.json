@@ -1,16 +1,17 @@
 {
   "schema_version": 1,
   "id": "CLEAN-RUN",
-  "state": "done",
-  "lane": "full",
+  "state": "reviewing",
+  "lane": "quick",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-23T17:55:25Z",
-    "hash": "d0b215e6890e827dcae8cab4ee36b015668871d1d85d4ce46c39a3c6411cacb9",
+    "at": "2026-12-25T11:01:21Z",
+    "hash": "138c63320b080ec51f397baff1fd1fce5c1c822a0c1bf5a7c402d6bda05ffc48",
     "ac_hashes": {
       "CLEAN-RUN-AC01": "b7d036690732a61328c44a938fcb27d83786eec2307e5fa2b567c2603164d21c",
       "CLEAN-RUN-AC02": "5c40613083f29b8a0fb1136e55d43ba5725b35183588a7de33afa1a71cda8b39",
-      "CLEAN-RUN-AC03": "fe1f8e8ce5b669b0a992847e9aedd45cff05d6dc3fcedf3a51ab5e74a138d77c"
+      "CLEAN-RUN-AC03": "fe1f8e8ce5b669b0a992847e9aedd45cff05d6dc3fcedf3a51ab5e74a138d77c",
+      "CLEAN-RUN-AC04": "80738b3e5411851648d410e620e5d0353651acffc81bdbe57389302e24a40073"
     },
     "hash_version": 2,
     "test_hash": "95dc0f1abd6992896faad439d3d5061f514cb7fc8a846bae8ce2d022cbb6cb54",
@@ -307,6 +308,119 @@
       "move_index": 19,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=CLEAN-RUN",
+      "command_sha256": "34c3079d5c7ccacedd4f0e289c4d6312778e4a3ca24f9ecbb8621ff9a8cedba6",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "820406cc8eeeda5a7554f42e97055d3c039c30a3",
+      "dirty": true,
+      "duration_s": 12.057,
+      "started_at": "2026-12-25T11:04:49Z",
+      "output_tail": "('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpamg0arvk/temp/specone-run-2msu1lj2')} : [PosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpamg0arvk/repo'), PosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpamg0arvk/temp/specone-run-2msu1lj2'), PosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpamg0arvk/temp/specone-run-gone0'), PosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpamg0arvk/temp/specone-run-gone1')]\n\n======================================================================\nFAIL: test_CLEAN_RUN_AC04_no_lock_file_goes_by_age (tests.test_clean_run.KilledRunCleanupAC04Test.test_CLEAN_RUN_AC04_no_lock_file_goes_by_age)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_clean_run.py\", line 555, in test_CLEAN_RUN_AC04_no_lock_file_goes_by_age\n    self.assertFalse(self.listed(old), self.worktrees())\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not false : [PosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp07dfs2ry/repo'), PosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp07dfs2ry/temp/specone-run-missing'), PosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp07dfs2ry/temp/specone-run-old'), PosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp07dfs2ry/temp/specone-run-young')]\n\n======================================================================\nFAIL: test_CLEAN_RUN_AC04_own_lock_failure_falls_back (tests.test_clean_run.KilledRunCleanupAC04Test.test_CLEAN_RUN_AC04_own_lock_failure_falls_back)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_clean_run.py\", line 621, in test_CLEAN_RUN_AC04_own_lock_failure_falls_back\n    self.assertIsNone(seen.root)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^\nAssertionError: PosixPath('/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpj883ti0b/temp/specone-run-wef9oa_v') is not None\n\n======================================================================\nFAIL: test_CLEAN_RUN_AC04_run_holds_own_lock_then_deletes_it (tests.test_clean_run.KilledRunCleanupAC04Test.test_CLEAN_RUN_AC04_run_holds_own_lock_then_deletes_it)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_clean_run.py\", line 610, in test_CLEAN_RUN_AC04_run_holds_own_lock_then_deletes_it\n    self.assertIn(own, self.own_locks)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\nAssertionError: PosixPath('/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpcudrkv68/repo/.git/specone/clean-runs/specone-run-5ohp7ee8.lock') not found in []\n\n======================================================================\nFAIL: test_CLEAN_RUN_AC04_cleanup_is_silent (tests.test_clean_run.KilledRunQuietAC04Test.test_CLEAN_RUN_AC04_cleanup_is_silent)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_clean_run.py\", line 650, in test_CLEAN_RUN_AC04_cleanup_is_silent\n    self.assertNotIn(path.resolve(), listed)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: PosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpc7ajrpqc/temp/specone-run-quiet1') unexpectedly found in {PosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpc7ajrpqc/temp/specone-run-quiet1'), PosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpvxw32wv1'), PosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpc7ajrpqc/temp/specone-run-quiet2')}\n\n----------------------------------------------------------------------\nRan 29 tests in 11.501s\n\nFAILED (failures=9)\nFAILED: 1 of 1 modules failed (1 modules, 29 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 25,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLEAN-RUN",
+      "command_sha256": "34c3079d5c7ccacedd4f0e289c4d6312778e4a3ca24f9ecbb8621ff9a8cedba6",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2eb82b415b437f374205ae793ec3884b97641451",
+      "dirty": true,
+      "duration_s": 15.935,
+      "started_at": "2026-12-25T11:26:59Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLEAN-RUN\"\nOK: 1 modules, 29 tests, 3 workers\n",
+      "move_index": 25,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLEAN-RUN",
+      "command_sha256": "34c3079d5c7ccacedd4f0e289c4d6312778e4a3ca24f9ecbb8621ff9a8cedba6",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
+      "dirty": true,
+      "duration_s": 18.961,
+      "started_at": "2026-12-25T11:32:36Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLEAN-RUN\"\nOK: 1 modules, 29 tests, 3 workers\n",
+      "move_index": 27,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "2a3bb75f5b925b7a8f4e159978bcc796297f02a5",
+      "dirty": false,
+      "duration_s": 434.838,
+      "started_at": "2026-12-25T11:51:12Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_security_harden_secrets (exit 1) ====\n...........F.\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC04_route_skills_stay_under_the_trim_limit (tests.test_security_harden_secrets.PrintedCopiesAC04Test.test_SECURITY_HARDEN_AC04_route_skills_stay_under_the_trim_limit)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_secrets.py\", line 244, in test_SECURITY_HARDEN_AC04_route_skills_stay_under_the_trim_limit\n    self.assertLessEqual(route_bytes(), V019_BYTES * 0.8)  # 53,531 bytes\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 53540 not less than or equal to 53531.200000000004\n\n----------------------------------------------------------------------\nRan 13 tests in 0.529s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_skill_trim (exit 1) ====\n.....F\n======================================================================\nFAIL: test_skill_trim_ac01_route_is_20_percent_smaller_than_v019 (tests.test_skill_trim.RouteSize.test_skill_trim_ac01_route_is_20_percent_smaller_than_v019)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_trim.py\", line 34, in test_skill_trim_ac01_route_is_20_percent_smaller_than_v019\n    self.assertLessEqual(route_bytes(), V019_BYTES * 0.8)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 53540 not less than or equal to 53531.200000000004\n\n----------------------------------------------------------------------\nRan 6 tests in 0.021s\n\nFAILED (failures=1)\nFAILED: 2 of 243 modules failed (243 modules, 5747 tests, 3 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 27,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLEAN-RUN",
+      "command_sha256": "34c3079d5c7ccacedd4f0e289c4d6312778e4a3ca24f9ecbb8621ff9a8cedba6",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4c57b89344a48bc5ed91efc7f398bf027b5131e7",
+      "dirty": false,
+      "duration_s": 32.192,
+      "started_at": "2026-12-25T12:06:02Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLEAN-RUN\"\nOK: 1 modules, 29 tests, 3 workers\n",
+      "move_index": 27,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=CLEAN-RUN",
+      "command_sha256": "34c3079d5c7ccacedd4f0e289c4d6312778e4a3ca24f9ecbb8621ff9a8cedba6",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5ad422a163dadfe5469713a8b6884bda94df7455",
+      "dirty": true,
+      "duration_s": 32.068,
+      "started_at": "2026-12-25T12:09:37Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLEAN-RUN\"\n==== FAILED cli: tests.test_clean_run (exit 1) ====\n......................FF.......\n======================================================================\nFAIL: test_CLEAN_RUN_AC04_own_lock_taken_again_when_a_sweep_deleted_it (tests.test_clean_run.KilledRunCleanupAC04Test.test_CLEAN_RUN_AC04_own_lock_taken_again_when_a_sweep_deleted_it)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_clean_run.py\", line 664, in test_CLEAN_RUN_AC04_own_lock_taken_again_when_a_sweep_deleted_it\n    self.assertEqual(self.own_held, [own], self.own_locks)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != [PosixPath('/var/folders/_1/rqznkflj7qn90j[83 chars]ck')]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\nPosixPath('/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpdy9s3of8/repo/.git/specone/clean-runs/specone-run-x74r1dur.lock')\n\n- []\n+ [PosixPath('/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpdy9s3of8/repo/.git/specone/clean-runs/specone-run-x74r1dur.lock')] : []\n\n======================================================================\nFAIL: test_CLEAN_RUN_AC04_own_lock_tried_again_when_a_sweep_holds_it (tests.test_clean_run.KilledRunCleanupAC04Test.test_CLEAN_RUN_AC04_own_lock_tried_again_when_a_sweep_holds_it)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_clean_run.py\", line 648, in test_CLEAN_RUN_AC04_own_lock_tried_again_when_a_sweep_holds_it\n    self.assertIsNotNone(seen.root, seen.reason)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: unexpectedly None : cannot lock the clean checkout: the lock file is busy\n\n----------------------------------------------------------------------\nRan 31 tests in 30.425s\n\nFAILED (failures=2)\nFAILED: 1 of 1 modules failed (1 modules, 31 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 27,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLEAN-RUN",
+      "command_sha256": "34c3079d5c7ccacedd4f0e289c4d6312778e4a3ca24f9ecbb8621ff9a8cedba6",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5ad422a163dadfe5469713a8b6884bda94df7455",
+      "dirty": false,
+      "duration_s": 23.426,
+      "started_at": "2026-12-25T12:10:19Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLEAN-RUN\"\nOK: 1 modules, 31 tests, 3 workers\n",
+      "move_index": 27,
+      "collection_error": false
     }
   ],
   "history": [
@@ -490,11 +604,83 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-25T10:53:43Z",
+      "by": "specone",
+      "note": "fix: a testrun killed outright (SIGKILL, crash, restart) leaves its specone-run-* clean checkout registered in git worktree list forever",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-25T10:53:43Z",
+      "by": "specone",
+      "note": "fix: a testrun killed outright (SIGKILL, crash, restart) leaves its specone-run-* clean checkout registered in git worktree list forever",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "spec_review",
+      "at": "2026-12-25T10:53:48Z",
+      "by": "specone",
+      "note": "lane quick",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T11:01:21Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-25T11:01:52Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-25T11:27:30Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-25T11:31:43Z",
+      "by": "specone",
+      "note": "fix: review findings",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T12:10:43Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "271c637c0e0763f2a7196fad2b23cb4b4d61cf4e",
-    "at": "2026-12-24T06:13:27Z"
+    "commit": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
+    "at": "2026-12-25T11:31:21Z"
   },
   "last_sync": {
     "commit": "8131a024b4f9b1eef7219b31bb2f823337c6c86b",
@@ -502,7 +688,7 @@
     "at": "2026-12-23T09:59:27Z"
   },
   "previous_ac_hashes": {
-    "CLEAN-RUN-AC01": "fbbbcbcdabb61f88758f020a657931d4b382f0e151da02b5205bd159e31ccbf4",
+    "CLEAN-RUN-AC01": "b7d036690732a61328c44a938fcb27d83786eec2307e5fa2b567c2603164d21c",
     "CLEAN-RUN-AC02": "5c40613083f29b8a0fb1136e55d43ba5725b35183588a7de33afa1a71cda8b39",
     "CLEAN-RUN-AC03": "fe1f8e8ce5b669b0a992847e9aedd45cff05d6dc3fcedf3a51ab5e74a138d77c"
   },

@@ -1,0 +1,44 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SKILLS-STALE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC02/Scenario 2 say link installs show nothing, but a missing link for a new skill or a link file is planned link/copy and counts",
+      "step": null,
+      "at": "2026-12-25T10:55:23Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: the Constraint says \"exactly when init would change a copy\", but the check filters init's plan (missing only in folders with specone entries, claude plugin left out)",
+      "step": null,
+      "at": "2026-12-25T10:55:23Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: count could double-count a path shared by two tools or folders resolving to one real folder",
+      "step": null,
+      "at": "2026-12-25T10:55:24Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: partial read errors, unknown tool names and a bad release hash list are not specified",
+      "step": null,
+      "at": "2026-12-25T10:55:24Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: text reads wrong for count 1 and for missing or retired skills",
+      "step": null,
+      "at": "2026-12-25T10:55:24Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: launcher, update notice, submodule install not in the Glossary; Old copy definition too long",
+      "step": null,
+      "at": "2026-12-25T10:55:24Z"
+    }
+  ],
+  "summary": null
+}

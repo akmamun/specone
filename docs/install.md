@@ -161,8 +161,8 @@ git commit -m "chore: add specone"
 - **Claude Code plugin:** `claude plugin marketplace update specone`, then
   `claude plugin update specone@specone`. Restart Claude Code, then update
   with `/specone:init`, or `specone init` in a terminal, once in each
-  project (`specone next` tells you when). For a project install, run the
-  update with `--scope project` inside that project:
+  project. For a project install, run the update with `--scope project`
+  inside that project:
   `claude plugin update specone@specone --scope project`.
 - **A pinned install (`#dist-v...`)** moves to `#dist` once:
   `claude plugin marketplace remove specone`, then the install line,
@@ -173,6 +173,9 @@ git commit -m "chore: add specone"
 - **Submodule:** `git submodule update --remote tools/specone`, then commit
   and run `.specone/bin/specone init` once
   ([Team: git submodule](#team-git-submodule)).
+- Until you run init, `specone next` shows one line that counts the skill
+  copies older than the CLI and names the init command that updates them.
+  Linked copies (a submodule install) follow the CLI and are not counted.
 - An edited skill copy: `specone init --replace-skills` backs it up and
   places the new one ([troubleshooting](troubleshooting.md)).
 

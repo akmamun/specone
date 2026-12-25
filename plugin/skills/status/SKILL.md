@@ -97,7 +97,8 @@ one in a later reply. Batched questions (D0023) stay allowed.
 A human-only step (approve, developer review, a waive) is shown this way;
 never offer to run it.
 When `specone next` has `update`, show its `text` as the line directly
-before the `Next:` line.
+before the `Next:` line. When it has `skills_outdated`, show its `text`
+directly before the `Next:` line, below the `update` line if any.
 
 ## Without subagents or hooks
 

@@ -272,7 +272,7 @@ For an existing spec run `specone next <ID> --json` instead. Use global next
 for an unknown ID or no `command` (`done`). For a `cancelled` spec,
 `specone next <ID>` gives `specone-spec <idea>`: start a new spec. A
 human-only step (developer review too): never offer to run it. Show
-`update.text`, when set, right above `Next:`.
+`update.text`, then `skills_outdated.text`, each when set, right above `Next:`.
 
 When the spec reached `done` in this run, ask "Push `<branch>` and open a
 PR? Recommended: yes". Run `specone pr <ID> --json` only on the user's yes and
