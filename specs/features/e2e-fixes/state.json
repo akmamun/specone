@@ -94,6 +94,38 @@
       "output_tail": "python3 scripts/test_spec.py \"E2E-FIXES\"\nOK: 21 modules, 753 tests, 4 workers\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=E2E-FIXES",
+      "command_sha256": "8665ab3b36418e3cfa1286ca23e457927727bc4bb3df18ebd52b3235e6329d36",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "abcf1741c0c58d7f6d1d757366b2dfc0c2e83960",
+      "dirty": true,
+      "duration_s": 77.737,
+      "started_at": "2026-12-25T08:56:55Z",
+      "output_tail": "python3 scripts/test_spec.py \"E2E-FIXES\"\n==== FAILED cli: tests.test_e2e_fixes_guard (exit 1) ====\n......FFF....\n======================================================================\nFAIL: test_E2E_FIXES_AC01_heredoc_abbreviated_path_flag_stays_refused (tests.test_e2e_fixes_guard.StillRefusedTest.test_E2E_FIXES_AC01_heredoc_abbreviated_path_flag_stays_refused) (command=\"git commit --pathspec-from=- -m x <<'EOF'\\n.env\\nEOF\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_guard.py\", line 57, in refused\n    self.assertNotEqual(self.reason(command), \"\", f\"allowed secret read: {command!r}\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' == '' : allowed secret read: \"git commit --pathspec-from=- -m x <<'EOF'\\n.env\\nEOF\"\n\n======================================================================\nFAIL: test_E2E_FIXES_AC01_heredoc_abbreviated_path_flag_stays_refused (tests.test_e2e_fixes_guard.StillRefusedTest.test_E2E_FIXES_AC01_heredoc_abbreviated_path_flag_stays_refused) (command=\"git commit --pathspec-fr=- -m x <<'EOF'\\n.env\\nEOF\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_guard.py\", line 57, in refused\n    self.assertNotEqual(self.reason(command), \"\", f\"allowed secret read: {command!r}\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' == '' : allowed secret read: \"git commit --pathspec-fr=- -m x <<'EOF'\\n.env\\nEOF\"\n\n======================================================================\nFAIL: test_E2E_FIXES_AC01_heredoc_abbreviated_path_flag_stays_refused (tests.test_e2e_fixes_guard.StillRefusedTest.test_E2E_FIXES_AC01_heredoc_abbreviated_path_flag_stays_refused) (command=\"git commit -m x --pathspec-from-f - <<'EOF'\\n.env\\nEOF\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_e2e_fixes_guard.py\", line 57, in refused\n    self.assertNotEqual(self.reason(command), \"\", f\"allowed secret read: {command!r}\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' == '' : allowed secret read: \"git commit -m x --pathspec-from-f - <<'EOF'\\n.env\\nEOF\"\n\n----------------------------------------------------------------------\nRan 11 tests in 0.195s\n\nFAILED (failures=3)\nFAILED: 1 of 21 modules failed (21 modules, 753 tests, 4 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=E2E-FIXES",
+      "command_sha256": "8665ab3b36418e3cfa1286ca23e457927727bc4bb3df18ebd52b3235e6329d36",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "abcf1741c0c58d7f6d1d757366b2dfc0c2e83960",
+      "dirty": false,
+      "duration_s": 95.426,
+      "started_at": "2026-12-25T08:58:20Z",
+      "output_tail": "python3 scripts/test_spec.py \"E2E-FIXES\"\nOK: 21 modules, 753 tests, 4 workers\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
