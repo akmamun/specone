@@ -12,6 +12,9 @@
               "id": "task/app-patterns-folder-redundant-check"
             },
             {
+              "id": "task/base-diff-entry-lost-facts"
+            },
+            {
               "id": "task/cli-json-moved-window-missing"
             },
             {
@@ -19,6 +22,9 @@
             },
             {
               "id": "task/moved-never-blocks-done-untested"
+            },
+            {
+              "id": "task/spec-test-in-check-cite-line"
             }
           ]
         }
@@ -219,6 +225,104 @@
               "file_sha256": "36264f3bb0ebd34618db36b54620fafc81f7b716fc90663123fe13f7feefa4c8"
             }
           }
+        },
+        {
+          "ruleId": "task/spec-test-in-check-cite-line",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Helper cites `spec_test_in_check` at `plugin/cli/src/specone/project.py:219`, but that line is in the function before it; `spec_test_in_check` is defined at project.py:223."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".specone/knowledge/apps/cli/patterns.md"
+                },
+                "region": {
+                  "startLine": 36
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "spec-test-in-check-cite-line",
+            "file": ".specone/knowledge/apps/cli/patterns.md",
+            "line": 36,
+            "ac": "KNOWLEDGE-FRESH-AC03",
+            "summary": "The Helper cites `spec_test_in_check` at `plugin/cli/src/specone/project.py:219`, but that line is in the function before it; `spec_test_in_check` is defined at project.py:223.",
+            "evidence": "patterns.md:36: \"`spec_test_in_check` (`plugin/cli/src/specone/project.py:219`)\"; project.py:219 is `value = spec.frontmatter.values.get(\"test\") ...` (the body of the function above), project.py:223 is `def spec_test_in_check(project: Project, spec: Spec) -> bool:`. Design merge procedure step 3: 'open the cited file and cite the line that shows the fact now'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T13:33:09Z",
+            "seen_commit": "2d4117a0c75015a929a8da0cf98df77c41f69581",
+            "fixed_at": "2026-12-25T13:35:33Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "4.2",
+              "commit": "3594ec59343c194b5b31e11cb883422abb830871",
+              "at": "2026-12-25T13:35:33Z"
+            },
+            "waiver": null,
+            "task": "4.2",
+            "baseline": {
+              "file_sha256": "ffe16578e0d6ed80d3d93bf054f44a9fdb7a3f5ff2c941633cadf52b74d80006"
+            }
+          }
+        },
+        {
+          "ruleId": "task/base-diff-entry-lost-facts",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Target entry 2 ('How we pick a spec's base and diff') should hold rules-review's 'review diffs renames and secrets' and 'verify spec sync diff' entries, but it drops three facts: renames and copies that touch a secret file keep both paths out of review diffs, verify's sync diff comes from `findings scope <ID> --full`, and runs list git-ignored test-loader files."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".specone/knowledge/apps/cli/patterns.md"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "base-diff-entry-lost-facts",
+            "file": ".specone/knowledge/apps/cli/patterns.md",
+            "line": 12,
+            "ac": "KNOWLEDGE-FRESH-AC03",
+            "summary": "Target entry 2 ('How we pick a spec's base and diff') should hold rules-review's 'review diffs renames and secrets' and 'verify spec sync diff' entries, but it drops three facts: renames and copies that touch a secret file keep both paths out of review diffs, verify's sync diff comes from `findings scope <ID> --full`, and runs list git-ignored test-loader files.",
+            "evidence": "Removed (diff lines 1491, 1503): 'Verify's spec sync diff comes from `specone findings scope <ID> --full` ...'; 'renames and copies touching a secret file (by git copy detection or by stored blob IDs, never reading the secret) keep both paths out of review diffs; ... runs list git-ignored test-loader files.' New patterns.md:12 keeps only '`findings scope` ... adds `--base` and the last review. Agents never build review diffs with `git diff`'. The `ac_sha256` part was moved to line 114. Design starting map row 2 lists these sources as merged, not dropped.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T13:33:09Z",
+            "seen_commit": "2d4117a0c75015a929a8da0cf98df77c41f69581",
+            "fixed_at": "2026-12-25T13:35:33Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "4.2",
+              "commit": "3594ec59343c194b5b31e11cb883422abb830871",
+              "at": "2026-12-25T13:35:33Z"
+            },
+            "waiver": null,
+            "task": "4.2",
+            "baseline": {
+              "file_sha256": "ffe16578e0d6ed80d3d93bf054f44a9fdb7a3f5ff2c941633cadf52b74d80006"
+            }
+          }
         }
       ],
       "properties": {
@@ -228,7 +332,8 @@
             "1.2": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",
             "2.2": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",
             "2.3": "364d93e21a9eeb6c5ad274f2734ead92079e0e3d",
-            "3.2": "f323a0af6d60e5f760c7106365660e4426146508"
+            "3.2": "f323a0af6d60e5f760c7106365660e4426146508",
+            "4.2": "3594ec59343c194b5b31e11cb883422abb830871"
           },
           "task_rounds": {
             "1.2": [
@@ -269,6 +374,16 @@
               {
                 "commit": "f323a0af6d60e5f760c7106365660e4426146508",
                 "at": "2026-12-25T08:53:12Z"
+              }
+            ],
+            "4.2": [
+              {
+                "commit": "2d4117a0c75015a929a8da0cf98df77c41f69581",
+                "at": "2026-12-25T13:33:08Z"
+              },
+              {
+                "commit": "3594ec59343c194b5b31e11cb883422abb830871",
+                "at": "2026-12-25T13:35:33Z"
               }
             ]
           }
