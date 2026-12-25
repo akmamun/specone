@@ -1,7 +1,7 @@
 ---
 id: SECURITY-HARDEN
 title: Close the guard's shell gaps, widen the secret list and make the security check stronger
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/hooks/hooks.json, plugin/cli/src/specone/guard.py, plugin/cli/src/specone/secrets.py, review/src/specone_review/secrets.py, plugin/skills/, plugin/agents/, plugin/cli/src/specone/templates/skills/, docs/security.md, SECURITY.md, docs/install.md, .github/dependabot.yml, .github/workflows/release.yml, scripts/security_bench.py, evals/security-bench/, evals/seeds/security-bench-more/, Makefile]
@@ -442,3 +442,4 @@ security updates, and CodeQL default setup.
   are read. Common value parameters (such as `-ErrorAction`, `-StackName`)
   are skipped. Parameter prefixes and aliases (`-LP`, `-PSPath`,
   `-FilePath`) resolve as PowerShell resolves them. No AC changed.
+- 2026-12-25: Done (full lane); change note changes/2026-12-25-security-harden.md.

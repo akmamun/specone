@@ -650,7 +650,8 @@
         },
         {
           "ruleId": "spec-compliance/powershell-rules-beyond-spec-text",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The PowerShell guard has behavior the spec does not describe (backslash as `/`, `<target>/<source name>`, extra write words, folder-change cmdlets, module prefix, -Name/rename joins, skipped value flags, `-Flag:value`, comma lists, every plain argument after the first as a copy target, folder change turning off `!` entries). Needs an owner spec-sync History line. Now also a parameter role table (PS_PARAMS/_ps_role) resolving -LP/-PSPath/-FilePath aliases and one-role prefixes."
           },
@@ -679,11 +680,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:54:10Z",
             "seen_commit": "bcdc56d401b8d5462a94ef3faa05a45424c5c241",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T04:58:36Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "15ece5f3890df431e5aacae36f561af5481c0b7f",
+              "at": "2026-12-25T04:58:36Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "a9724b64edbf0fb46b6a8544213e9aeac98cd3bcc14b7ff8fee82dea42f3dd1d"
@@ -932,7 +938,8 @@
         },
         {
           "ruleId": "security/ps-folder-unknown-flag-value-taken-as-folder",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Set-Location/Push-Location with an unknown value flag given separately (-StackName <s> <dir>) makes the guard follow <s> as the folder, so a later relative write to state.json is not matched."
           },
@@ -961,11 +968,16 @@
             "verified": false,
             "cwe": "CWE-693",
             "fix": "Add -stackname to PS_SKIPS.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T01:13:06Z",
             "seen_commit": "bcdc56d401b8d5462a94ef3faa05a45424c5c241",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T04:58:51Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "15ece5f3890df431e5aacae36f561af5481c0b7f",
+              "at": "2026-12-25T04:58:51Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "a9724b64edbf0fb46b6a8544213e9aeac98cd3bcc14b7ff8fee82dea42f3dd1d"
@@ -976,13 +988,13 @@
       "properties": {
         "spec_id": "SECURITY-HARDEN",
         "last_review": {
-          "commit": "bcdc56d401b8d5462a94ef3faa05a45424c5c241",
-          "spec_sha256": "cf66571e665429c02ec0549979420431c35f925eed9e670103f754bc28cd5dca",
+          "commit": "15ece5f3890df431e5aacae36f561af5481c0b7f",
+          "spec_sha256": "e5727f32bcb050d6bd403d812e1c6ff158e0b0784d00817b58b517654cbd7d80",
           "ac_sha256": "be9d0a4df5c737a3f16a1dd4187b77a7ac792c513be2519c4d64c494d7f5edb2",
-          "at": "2026-12-25T01:13:05Z",
+          "at": "2026-12-25T04:58:51Z",
           "lenses": {
-            "security": "bcdc56d401b8d5462a94ef3faa05a45424c5c241",
-            "spec-compliance": "bcdc56d401b8d5462a94ef3faa05a45424c5c241"
+            "security": "15ece5f3890df431e5aacae36f561af5481c0b7f",
+            "spec-compliance": "15ece5f3890df431e5aacae36f561af5481c0b7f"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

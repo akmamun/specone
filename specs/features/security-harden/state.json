@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-HARDEN",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -246,6 +246,23 @@
       "move_index": 13,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-HARDEN",
+      "command_sha256": "8d37e659ee1a09b7671ba62142f91f7f2a7e9258e715373a796424aa1b6a461c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "15ece5f3890df431e5aacae36f561af5481c0b7f",
+      "dirty": false,
+      "duration_s": 34.433,
+      "started_at": "2026-12-25T04:57:19Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-HARDEN\"\nOK: 10 modules, 335 tests, 5 workers (load 21.2 on 10 CPUs)\n",
+      "move_index": 13,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -365,10 +382,36 @@
       "note": "owner: one more review round for F19",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T04:57:54Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T04:58:52Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "bcdc56d401b8d5462a94ef3faa05a45424c5c241",
-    "at": "2026-12-25T01:13:05Z"
+    "commit": "15ece5f3890df431e5aacae36f561af5481c0b7f",
+    "at": "2026-12-25T04:58:51Z"
+  },
+  "knowledge": {
+    "at": "2026-12-25T05:00:47Z",
+    "by": "specone",
+    "summary": "architecture.md: the guard checks Bash, Monitor and PowerShell (COMMAND_TOOLS); PowerShell flag roles from PS_PARAMS; rules refuse more, never less.\narchitecture.md: the 45-pattern DENYLIST must match its review Action copy, the shared skill block, agents and docs/install.md.\nintegrations.md: release publish job attests specone-dist-<tag>.tar.gz (SHA-pinned attest-build-provenance) and users verify with gh attestation verify.\narchitecture.md: shortened older entries to stay within the 1,500-token budget.",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 15
   }
 }
