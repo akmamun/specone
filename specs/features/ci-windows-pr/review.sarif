@@ -432,7 +432,8 @@
         },
         {
           "ruleId": "spec-compliance/shard1-minutes-mismatch",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Purpose and the Expected outcome row say about 6.5 min for 377 s (6.3 min, as History says); History quotes the row with slightly different wording."
           },
@@ -461,11 +462,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:50:32Z",
             "seen_commit": "9088501ae90e500df7b36e040f9f36a1f28eed64",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T01:00:22Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1479d826f11be5a4edf318f742ae4e5808427a2d",
+              "at": "2026-12-25T01:00:22Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0073ffc07839ee9b11e734afe4359dcb1b496ff400899a4a79a91cca002ad428"
@@ -476,13 +482,13 @@
       "properties": {
         "spec_id": "CI-WINDOWS-PR",
         "last_review": {
-          "commit": "9088501ae90e500df7b36e040f9f36a1f28eed64",
-          "spec_sha256": "0073ffc07839ee9b11e734afe4359dcb1b496ff400899a4a79a91cca002ad428",
+          "commit": "1479d826f11be5a4edf318f742ae4e5808427a2d",
+          "spec_sha256": "f9fe8721b934bf9e27358fce27d7ec137dfb9bd48d3bc5d01788829e5cdcbe6f",
           "ac_sha256": "39dc879622a21ed4fe34498bcfa0e649d2ce6a58328bf4dfd1a9a86e30136ffd",
-          "at": "2026-12-25T00:50:33Z",
+          "at": "2026-12-25T01:00:22Z",
           "lenses": {
-            "security": "9088501ae90e500df7b36e040f9f36a1f28eed64",
-            "spec-compliance": "9088501ae90e500df7b36e040f9f36a1f28eed64"
+            "security": "1479d826f11be5a4edf318f742ae4e5808427a2d",
+            "spec-compliance": "1479d826f11be5a4edf318f742ae4e5808427a2d"
           },
           "base_from": "last_review",
           "dirty_lenses": []
