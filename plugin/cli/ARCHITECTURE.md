@@ -105,7 +105,7 @@ flowchart TD
 | `tools.py` | Tool table and `init --tools`: plan, link or copy the portable `specone-*` skills, `unchanged`/`update`/`conflict` (no `register`) | INSTALL-ANY-TOOL, SKILL-UPGRADE |
 | `trace.py` | Test discovery, AC mentions, `specone trace`, trace checks for validate; `compile_glob` and `globs_overlap` | CLI-TRACE |
 | `validate.py` | `specone validate`, `Issue`, check registry | CLI-VALIDATE |
-| `adopt.py` | `specone adopt`: Spec Kit scenarios and Superpowers plan tasks to stable AC IDs in `.specone/adopted.json`, one generated spec each in `specs_dir` (see "ADOPT" below). Imports `state`, `spec`, `secrets`, `frontmatter`, `project`, `command`; imported by `validate` (`generated_tool`) and `superpowers` | ADOPT |
+| `adopt.py` | `specone adopt`: Spec Kit scenarios and Superpowers plan tasks to stable AC IDs in `.specone/adopted.json`, one generated spec each in `specs_dir` (see "ADOPT" below). Imports `state`, `spec`, `secrets`, `frontmatter`, `project`, `command`; imported at the top by `context`, `status`, `superpowers`, `validate` and `stack/` (`stack/stackmd.py`), and inside a function by `approve` | ADOPT |
 | `state.py` | State file, transition table, lock, atomic write, `apply_move`, `specone state get|set|list|merge` (`merge` is the merge driver git runs, see `state_merge.py`) | CLI-STATE |
 | `spec.py` | `Spec` and `AC` data classes, parse, discover, select; `amend_lines` and `amended_by` read History amend lines once for context, trace and validate | CLI-VALIDATE, AMENDED-BY |
 | `frontmatter.py` | Front matter subset parser (D0008) | CLI-VALIDATE |

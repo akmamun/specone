@@ -76,6 +76,22 @@
       "output_tail": "python3 scripts/test_spec.py \"ARCH-DOCS\"\n==== FAILED cli: tests.test_arch_docs (exit 1) ====\n.....F...............\n======================================================================\nFAIL: test_ARCH_DOCS_AC03_cli_json_refusals_list (tests.test_arch_docs.FactsAndRefusalsTest.test_ARCH_DOCS_AC03_cli_json_refusals_list)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_arch_docs.py\", line 596, in test_ARCH_DOCS_AC03_cli_json_refusals_list\n    self.assertEqual(sorted(set(codes) - named), [], \"codes missing from Refusals\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['gh_bad_output', 'gh_missing', 'gh_not_lo[86 chars]wed'] != []\n\nFirst list contains 7 additional elements.\nFirst extra element 0:\n'gh_bad_output'\n\n+ []\n- ['gh_bad_output',\n-  'gh_missing',\n-  'gh_not_logged_in',\n-  'head_differs',\n-  'no_approving_review',\n-  'pr_not_for_spec',\n-  'reviewer_not_allowed'] : codes missing from Refusals\n\n----------------------------------------------------------------------\nRan 21 tests in 8.830s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 21 tests, 5 workers (load 12.8 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=ARCH-DOCS",
+      "command_sha256": "b1bfaab8c9d8aa5b6291e686d444d9d567e4b8e844928ad6b40ed4d2f28f7265",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3abd376eebe9dbb5043dc6f506cfcc8faae559c3",
+      "dirty": false,
+      "duration_s": 8.608,
+      "started_at": "2026-12-25T06:49:16Z",
+      "output_tail": "python3 scripts/test_spec.py \"ARCH-DOCS\"\nOK: 1 modules, 21 tests, 5 workers (load 10.8 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
@@ -141,10 +157,28 @@
       "note": "review fixes F1 F2 F3 F4",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T06:49:28Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T06:50:38Z",
+      "by": "specone",
+      "note": "review fixes F3",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "e9ae4e44f2923b62866e14be9b0289e7be8d5057",
-    "at": "2026-12-25T06:48:05Z"
+    "commit": "3abd376eebe9dbb5043dc6f506cfcc8faae559c3",
+    "at": "2026-12-25T06:50:32Z"
   }
 }
