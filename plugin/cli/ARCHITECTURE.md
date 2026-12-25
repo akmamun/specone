@@ -553,8 +553,8 @@ stateDiagram-v2
   blocked --> spec_review
   blocked --> cancelled
   cancelled --> [*]
-  note right of blocked : entered from any active state; leaves to spec_review or cancelled, or back to the state it came from
-  note left of cancelled : entered from any active state, or from blocked; no move leaves it
+  note left of cancelled : blocked and cancelled: from any active state
+  note right of blocked : or back to the state it came from
 ```
 
 ## Step 1.3: stack detection, init and the fixture matrix
