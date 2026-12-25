@@ -1,0 +1,38 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SUBMODULE-SLIM",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: first scenario says one commit of dist; after dist moved on the clone holds the tip plus the recorded commit",
+      "step": null,
+      "at": "2026-12-25T08:53:10Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: no case for a teammate whose tools/specone is already filled (git clone into a non-empty folder fails)",
+      "step": null,
+      "at": "2026-12-25T08:53:11Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: spec does not say what happens to the existing teammate bullet and its update --init line without --depth 1",
+      "step": null,
+      "at": "2026-12-25T08:53:11Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: glossary misses submodule, superproject, remote-tracking ref, adopt",
+      "step": null,
+      "at": "2026-12-25T08:53:12Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Purpose packs git internals into long sentences",
+      "step": null,
+      "at": "2026-12-25T08:53:13Z"
+    }
+  ],
+  "summary": null
+}

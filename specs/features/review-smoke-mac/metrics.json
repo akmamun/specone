@@ -1,0 +1,38 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "REVIEW-SMOKE-MAC",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "scope: no CI job runs the composite action end to end on macOS any more (ACTION-IO-AC01); residual risk not stated",
+      "step": null,
+      "at": "2026-12-25T08:53:13Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC01 'macos appears nowhere in the job' can clash with AC02's comment that mentions macOS os-tests",
+      "step": null,
+      "at": "2026-12-25T08:53:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC02 'neither says the job runs on macOS' has no checkable form",
+      "step": null,
+      "at": "2026-12-25T08:53:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: AC02 does not say the ACTION-IO-AC01 reference and the variable sentence stay in the comment",
+      "step": null,
+      "at": "2026-12-25T08:53:15Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: glossary misses os-tests, repository variable, manual run",
+      "step": null,
+      "at": "2026-12-25T08:53:16Z"
+    }
+  ],
+  "summary": null
+}
