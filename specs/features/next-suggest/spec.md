@@ -335,7 +335,8 @@ count of replies whose suggestion equals that command.
 
 - [x] AC02's commit command uses `git add -A`, which also takes new files (the
   regression tests). The skill's clean-tree check runs before any fix, so
-  only the fixes are taken. Recommended: keep it.
+  only the fixes are taken. Recommended: keep it. Replaced on 2026-12-25 by
+  the F3 amend: `git add -u` plus the named new files, never `git add -A`.
 - [x] Should the mod also act in the Desktop app's Code tab? Recommended: no for
   v0.33 (terminal only, as the live check covers); revisit after a Desktop
   live check.
