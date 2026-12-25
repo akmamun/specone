@@ -808,8 +808,9 @@ class DistReviewFixesTest(DistTestCase):
         self.assertNotIn("docs/a.md", out)
 
     def test_INSTALL_ANY_TOOL_AC04_dist_readme_has_no_dead_links(self) -> None:
-        # INSTALL-ANY-TOOL-AC04: README files on dist keep only links to files that
-        # ship; maintainer-only blocks (`dist:skip`) are left out.
+        # INSTALL-ANY-TOOL-AC04: README files on dist keep links to files that ship;
+        # others become GitHub links (amended by DIST-COMPLETE-AC02); maintainer-only
+        # blocks (`dist:skip`) are left out.
         dist = dist_module()
         repo = self.specone_repo(commit=False)
         (repo / "README.md").write_text(
@@ -821,7 +822,11 @@ class DistReviewFixesTest(DistTestCase):
         commit_all(repo, "main")
         self.assertEqual(run_dist(repo)[0], 0)
         readme = git(repo, "show", "dist:README.md")
-        self.assertIn("See use cases, [license](LICENSE), [web](https://example.com)", readme)
+        self.assertIn(
+            "See [use cases](https://github.com/visieai/specone/blob/main/docs/USE_CASES.md#x), "
+            "[license](LICENSE), [web](https://example.com)",
+            readme,
+        )
         self.assertIn("[top](#install)", readme)
         self.assertNotIn("Maintainers", readme)
         self.assertNotIn("dist:skip", readme)

@@ -25,8 +25,8 @@ checked in `.specone/knowledge/apps/cli/architecture.md` and all 11 in its
 reports none. The done step's knowledge-curator only adds items: it never
 looks again at an entry that cites a file the spec changed. Pattern entries
 from finished specs go to one file per spec (PATTERNS-PER-SPEC), and nothing
-ever merges them: the cli app has 60 such files, 116 entries in all, about
-17,700 tokens. Each pattern file gets only the per-file
+ever merges them: on 2026-12-25 the cli app had 60 such files, 116 entries
+in all, about 17,700 tokens. Each pattern file gets only the per-file
 `file_token_budget` check (`context.py:370-378`). No budget covers all of
 an app's pattern files together, so 60 small per-spec files add up with no
 warning, while one merged `patterns.md` would be warned on every
@@ -45,7 +45,7 @@ own.
 
 ## Expected outcome
 
-| Measure | Before (v0.32.0) | After |
+| Measure | Before (at v0.33 build time, filled at verify; 2026-12-25 count shown) | After |
 |---|---|---|
 | Cited lines that no longer show the entry's term (AC01 rule), cli app | 0 reported; 156 by the rule (architecture.md 14 of 26, patterns.md 11 of 11, `patterns/*.md` 131 of 188) | each one is a `knowledge_source_moved` warning; 0 left after the build, in every app |
 | Done-step items for entries that cite a changed file | add only, never revisited | `replace` or `drop` items, applied by the done step |
@@ -57,8 +57,9 @@ How measured: this spec's tests for the checks, the command and the skill
 and agent text; for this repository, `specone validate --json` at verify
 lists no `knowledge_source_moved`, `patterns_over_budget` or
 `pattern_heading_bad`, and `.specone/knowledge/apps/*/patterns/` holds no
-file. Counts before were taken on 2026-12-25 with the AC01 rule (terms at
-least 3 characters, cited line plus or minus 3).
+file. The Before column is counted again at v0.33 build time and filled in
+at verify; the counts shown were taken on 2026-12-25 with the AC01 rule
+(terms at least 3 characters, cited line plus or minus 3).
 
 ## Users and scenarios
 
@@ -147,13 +148,14 @@ least 3 characters, cited line plus or minus 3).
 ### KNOWLEDGE-FRESH-AC03: The per-spec pattern files are merged once in this build
 
 - **Given** this repository's per-spec pattern files
-  `.specone/knowledge/apps/<app>/patterns/*.md` (60 in the cli app and 1 in
-  the action app at v0.32.0)
+  `.specone/knowledge/apps/<app>/patterns/*.md` at v0.33 build time (60 in
+  the cli app and 1 in the action app on 2026-12-25)
 - **When** the build merges them one time, and the owner reviews the merged
   `patterns.md` files in the batch pull request
 - **Then** each app's per-spec entries are in its `patterns.md` (made with
-  the heading `# Patterns (<app>)` when missing), superseded and repeated
-  entries are dropped, the per-spec files are removed, and each app's
+  the heading `# Patterns (<app>)` when missing), entries are merged and
+  shortened, superseded and repeated entries and entries that only restate
+  an approved spec AC are dropped, the per-spec files are removed, and each app's
   pattern tokens are at most `patterns_token_budget` (AC04)
 - **And** specone gets no new command and no new JSON schema for the merge;
   a merge command is out of scope unless the files pile up again, which the
@@ -214,8 +216,10 @@ least 3 characters, cited line plus or minus 3).
 - The build fixes this repository's knowledge in every app: each moved
   citation is checked against the code and re-cited or dropped (the
   suggested line is a hint, never applied without a look), the cli and
-  action per-spec pattern files are merged once by hand (AC03), superseded
-  and repeated entries are dropped until the budget holds, and the bad
+  action per-spec pattern files are merged once by hand (AC03), entries are
+  merged and shortened, and superseded and repeated entries and entries
+  that only restate an approved spec AC are dropped until the budget holds
+  (owner, 2026-12-25), and the bad
   headings are rewritten.
 - No merge command and no `specone.knowledge-merge` schema (owner,
   2026-12-25): the merge is a one-off in this build (AC03); a command is
@@ -276,3 +280,9 @@ least 3 characters, cited line plus or minus 3).
 - 2026-12-25: Consistency review applied: the specone amend sentence
   replaced by Amended by lines (owner decision); the validate/1 row builds
   on AGENT-LOOP's code.
+- 2026-12-25: Owner decision: dropping only superseded and repeated entries
+  cannot bring about 17,700 pattern tokens (116 entries) under 8,000, so
+  the one-off cleanup may also merge, shorten, and drop entries that only
+  restate an approved spec AC (AC03 Then, Constraints); counts read "at
+  v0.33 build time", the Before column filled at verify (AC03 Given,
+  Expected outcome).

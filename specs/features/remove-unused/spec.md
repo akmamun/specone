@@ -1,7 +1,7 @@
 ---
 id: REMOVE-UNUSED
 title: Remove dead code, stale eval checks and drifted docs
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/workflow.py, evals/install-any-tool/, evals/spec-review/03-approve-self.toml, evals/spec-review/05-reopen-done.toml, evals/spec-review/11-approve-refused.toml, evals/spec-review/14-approver-unset-asks.toml, evals/fix/03-ac-and-approval.toml, evals/fix/06-in-progress-reopen.toml, evals/review/06-user-picks-fixes.toml, evals/review/08-waiver-from-user.toml, .gitattributes, .gitignore, Makefile, README.md, docs/install.md, docs/contract.md]
@@ -283,3 +283,4 @@ no paid eval batch, only the one local headless check in Constraints.
   headless cannot approve): 05-reopen-done, fix/03 and fix/06 also end at
   the shown `/specone:approve`, with or without the ID, with the spec in
   `spec_review` and no approval, like 03/11/14.
+- 2026-12-25: Done (full lane); change note changes/2026-12-25-remove-unused.md.

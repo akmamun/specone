@@ -319,8 +319,9 @@ class DistPluginReadmeTest(DistTestCase):
         self.assertEqual(plugin_readme.read_text(encoding="utf-8"), text)
 
     def test_DIST_SIZE_AC03_root_readme_still_on_dist_with_links_and_skip_removed(self) -> None:
-        # DIST-SIZE-AC03: the root README.md is still on dist, with its dead links
-        # and dist:skip blocks removed, as before.
+        # DIST-SIZE-AC03: the root README.md is still on dist, with dist:skip blocks
+        # removed; links to files that do not ship become GitHub links (amended by
+        # DIST-COMPLETE-AC02).
         repo = self.specone_repo(commit=False)
         (repo / "README.md").write_text(
             "# specone\n\nSee [use cases](docs/USE_CASES.md#x), [license](LICENSE) "
@@ -333,7 +334,12 @@ class DistPluginReadmeTest(DistTestCase):
         build_dist(repo)
         self.assertIn("README.md", ls_tree(repo, "dist"))
         readme = " ".join(git(repo, "show", "dist:README.md").split())
-        self.assertIn("See use cases, [license](LICENSE) and plugin notes.", readme)
+        blob = "https://github.com/visieai/specone/blob/main/"
+        self.assertIn(
+            f"See [use cases]({blob}docs/USE_CASES.md#x), [license](LICENSE) "
+            f"and [plugin notes]({blob}plugin/README.md).",
+            readme,
+        )
         self.assertNotIn("Maintainers", readme)
         self.assertNotIn("dist:skip", readme)
         self.assertIn("End.", readme)
