@@ -1,10 +1,10 @@
 ---
 id: E2E-FIXES
 title: Fixes from the end-to-end sweep of the v0.32.0 CLI
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/guard.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/tools.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/project.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/audit.py, plugin/cli/src/specone/adopt.py, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/status.py, plugin/cli/src/specone/cli.py, plugin/cli/src/specone/stack/stackmd.py, plugin/cli/src/specone/stack/cmd.py, docs/cli-json.md, docs/schemas/next-1.schema.json, docs/examples/, docs/quickstart.md]
+code: [plugin/cli/src/specone/guard.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/tools.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/project.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/audit.py, plugin/cli/src/specone/adopt.py, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/status.py, plugin/cli/src/specone/cli.py, plugin/cli/src/specone/stack/stackmd.py, plugin/cli/src/specone/stack/cmd.py, docs/cli-json.md, docs/schemas/next-1.schema.json, docs/examples/, docs/quickstart.md, plugin/cli/ARCHITECTURE.md, specs/features/cli-context/spec.md, specs/features/cli-prompt-suggestions/spec.md, specs/features/cli-shell-completion/spec.md, specs/features/cli-state/spec.md, specs/features/cli-workflow/spec.md, specs/features/command-consistency/spec.md, specs/features/flow-trim/spec.md, specs/features/green-once/spec.md, specs/features/security-next/spec.md, specs/features/simple-next/spec.md]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=E2E-FIXES
 depends_on: []
@@ -359,3 +359,4 @@ the run; `new DEMO-ONE --app nosuchapp` exited 0 and wrote `app: nosuchapp`.
   a refusal prints `you run: <owner_command>` only for a slash command and
   else the plain `you run: <cli_command>`, as `specone next` text does. AC
   text unchanged.
+- 2026-12-25: Done (full lane); change note changes/2026-12-25-e2e-fixes.md.
