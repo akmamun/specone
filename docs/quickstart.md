@@ -1,9 +1,9 @@
 # Quick start
 
 This page takes you from an installed specone to a finished spec. You type
-skills in your AI tool; the agent runs the `specone` CLI for you. The
-example blocks below show real CLI output from a recorded run on a small
-Python app, so you know what to expect.
+skills in your AI tool, and the agent runs the `specone` CLI for you. The
+example blocks show real CLI output from a recorded run on a small Python
+app, so you know what to expect.
 
 ## Before you start
 
@@ -24,12 +24,12 @@ Describe the feature in one line:
 - Codex: `$specone-spec Greet a user by name`
 - Other AI tools: the skill `specone-spec`, with the same words
 
-The first `/specone:spec` run sets the project up, so there is no separate
-setup step. The agent asks only what the code cannot answer, each question
-with a recommended answer, and writes the spec with its acceptance
-criteria (ACs). Under the hood it creates the spec with the CLI. The agent
-runs it for you, with JSON output. When the same step was run by hand in
-the recorded run, the CLI printed:
+The first `/specone:spec` run sets the project up, so you skip a separate
+setup step. The agent asks only what the code cannot answer. Each question
+comes with a recommended answer. Then the agent writes the spec and its
+acceptance criteria (ACs). It creates the spec with the CLI, using JSON
+output. In the recorded run, this step was typed by hand, and the CLI
+printed:
 
 ```text
 // CLI output, from docs/examples/quickstart-run.txt
@@ -38,16 +38,16 @@ created specs/features/greet/spec.md (draft, full lane)
 
 ## 3. Answer and approve
 
-Read the ACs the agent shows. They are the contract for the build. When
+Read the ACs the agent shows. They are the contract for the build. If
 they are right, approve them:
 
 - Claude Code: `/specone:approve GREET`
 - Other AI tools: run `specone approve GREET` in a terminal
 
-Only a person runs it; the agent cannot approve for you. The CLI names
-this step when the spec waits for you. In the recorded run, the spec was
-moved to review by hand; in a real session the agent's spec review does
-this. CLI output:
+Only a person runs it. The agent cannot approve for you. When the spec
+waits for you, the CLI names this step. In the recorded run, someone moved
+the spec to review by hand. In a real session, the agent's spec review
+does that. CLI output:
 
 ```text
 // CLI output, from docs/examples/quickstart-run.txt
@@ -58,9 +58,9 @@ approve: the spec waits for review and approval
 ## 4. Let it build
 
 After you approve, the agent goes on by itself: plan, failing tests, code,
-review, verify. It stops only for a question, a finding that needs your
-choice, or anything that would install a package or push. Each test names
-its AC, such as `GREET-AC01`, so the CLI can trace it. CLI output:
+review, verify. It stops only for a question, for a finding you need to
+decide on, or before it installs a package or pushes. Each test names its
+AC, such as `GREET-AC01`, so the CLI can trace it. CLI output:
 
 ```text
 // CLI output, from docs/examples/quickstart-run.txt
@@ -76,8 +76,9 @@ See your specs and what waits for you:
 - Claude Code: `/specone:status`
 - Other AI tools: run `specone status` in a terminal
 
-The recorded run stops before approval, so its spec still waits for you.
-When a spec is finished, its STATE column says `done`. CLI output:
+The recorded run stops before approval, so its spec still waits for
+approval. When a spec is finished, its STATE column says `done`. CLI
+output:
 
 ```text
 // CLI output, from docs/examples/quickstart-run.txt
@@ -87,8 +88,8 @@ GREET  draft        spec_review  full  1/1     approval
 ```
 
 A done spec leaves three files in `specs/features/<id>/`: `spec.md` (the
-spec and its ACs), `state.json` (approvals and test runs; commit it) and
-`pr.md` (the pull request description). The agent then asks before it
+spec and its ACs), `state.json` (approvals and test runs, which you commit)
+and `pr.md` (the pull request description). Then the agent asks before it
 pushes and opens the pull request.
 
 ## Next steps

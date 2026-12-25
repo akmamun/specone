@@ -163,7 +163,7 @@ refusal code says why:
 - When your project already has an `AGENTS.md`, init prints the specone
   section to add. Keep the line `<!-- specone -->` in it, so a later init
   knows the section is there.
-- A linked skill is specone's own file. To customise one, replace the link
+- A linked skill is specone's own file. To customize one, replace the link
   with a copy first.
 
 ## Is my email stored?
