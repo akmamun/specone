@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "KNOWLEDGE-FRESH",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -107,6 +107,22 @@
       "move_index": 13,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=KNOWLEDGE-FRESH",
+      "command_sha256": "5e415862ade9e76e881bfadc545c20dafda11ef738d66d26142e18f3a9cdb24b",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "50fdd5459b10dc5d4d36a61125163cc49d5644ad",
+      "dirty": false,
+      "duration_s": 5.236,
+      "started_at": "2026-12-25T13:48:41Z",
+      "output_tail": "python3 scripts/test_spec.py \"KNOWLEDGE-FRESH\"\nOK: 5 modules, 44 tests, 3 workers\n",
+      "move_index": 13,
+      "collection_error": false
     }
   ],
   "history": [
@@ -226,6 +242,25 @@
       "note": "review fixes F8",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T13:49:16Z",
+      "by": "specone",
+      "note": "review fix F8 and v033 merge fold, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T13:49:41Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -236,7 +271,7 @@
   },
   "previous_hash_version": 2,
   "last_review": {
-    "commit": "f6e3107d856bba8cf3e7a4f480eee3f0b1bdc6bb",
-    "at": "2026-12-25T13:39:45Z"
+    "commit": "50fdd5459b10dc5d4d36a61125163cc49d5644ad",
+    "at": "2026-12-25T13:49:37Z"
   }
 }
