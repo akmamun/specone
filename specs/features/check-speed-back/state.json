@@ -110,6 +110,23 @@
       "move_index": 7,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=CHECK-SPEED-BACK",
+      "command_sha256": "f2b689226af13a4574d5e9c5995ba5fde9b25948e3555d432df42d7dc936a884",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "41d4dea7657317687b8e2528f4597083bd5b5b53",
+      "dirty": false,
+      "duration_s": 2.317,
+      "started_at": "2026-12-25T05:32:04Z",
+      "output_tail": "python3 scripts/test_spec.py \"CHECK-SPEED-BACK\"\nOK: 5 modules, 92 tests, 5 workers (load 13.0 on 10 CPUs)\n",
+      "move_index": 9,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -197,8 +214,8 @@
     }
   ],
   "last_review": {
-    "commit": "ab3e1af7e62aac86f33f61fe0f62b32e3c27f92b",
-    "at": "2026-12-25T05:30:54Z"
+    "commit": "41d4dea7657317687b8e2528f4597083bd5b5b53",
+    "at": "2026-12-25T05:33:27Z"
   },
   "last_sync": {
     "commit": "86886818a0f3c21cf947f7035e3201449740d565",

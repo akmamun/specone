@@ -102,4 +102,4 @@ last_reviewed: 2026-12-24
 - 2026-12-23: TEST-WORKERS-AC03 amended: v0.32 speed audit: owner decision 2026-12-23 ("Floor at half the CPUs"): a busy machine still starts at least half the CPUs as workers, so a full test run fits the 900 s limit.
 - 2026-12-23: TEST-WORKERS-AC03 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-test-workers.md.
-- 2026-12-25: Changed by CHECK-SPEED-BACK (owner-approved): the Constraint "CI keeps one worker per CPU" and the scenario line now note that the `check` job sets `SPECONE_TEST_JOBS: "8"`; the default of TEST-WORKERS-AC03 is unchanged. no AC changed.
+- 2026-12-25: Changed by CHECK-SPEED-BACK (owner-approved): the Constraint "CI keeps one worker per CPU" and the scenario line now note that the `check` job sets `SPECONE_TEST_JOBS: "8"`; the default worker count is unchanged. no AC changed.

@@ -13,6 +13,9 @@
             },
             {
               "id": "spec-compliance/test-fast-miscites-ac02"
+            },
+            {
+              "id": "spec-compliance/test-workers-history-names-ac03"
             }
           ]
         }
@@ -113,18 +116,60 @@
               "file_sha256": "e675d3ea9ae2cd93721151173804e87c33fc95c74874dc78451b95b54a4bbab2"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/test-workers-history-names-ac03",
+          "level": "warning",
+          "message": {
+            "text": "The 'Changed by CHECK-SPEED-BACK' History line names TEST-WORKERS-AC03, so the amend-line parser lists that AC as amended although the line says no AC changed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/test-workers/spec.md"
+                },
+                "region": {
+                  "startLine": 105
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "test-workers-history-names-ac03",
+            "file": "specs/features/test-workers/spec.md",
+            "line": 105,
+            "ac": null,
+            "summary": "The 'Changed by CHECK-SPEED-BACK' History line names TEST-WORKERS-AC03, so the amend-line parser lists that AC as amended although the line says no AC changed.",
+            "evidence": "test-workers/spec.md:105; plugin/cli/src/specone/spec.py:464-467 collect every AC ID after the source; docs/spec-format.md:96.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T05:33:27Z",
+            "seen_commit": "41d4dea7657317687b8e2528f4597083bd5b5b53",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c02507ccdf9f32f8c7c961bdefe2b63e040f8a91a3a9d1ddf2f06b5819cc8854"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "CHECK-SPEED-BACK",
         "last_review": {
-          "commit": "ab3e1af7e62aac86f33f61fe0f62b32e3c27f92b",
-          "spec_sha256": "f679b06ec15a2288ecdbeb22495c98cadbc59ee64e7928bd6a413df97d5b0321",
+          "commit": "41d4dea7657317687b8e2528f4597083bd5b5b53",
+          "spec_sha256": "6761937b21cc93f6376a126143ae30ccb12ae8f7306f75d30e68e69856bb17a9",
           "ac_sha256": "57f6ea12e93ebc04d3c4ccc7d91f16c8de3a1382c53e3ddf7beb5edfa6a9eb0c",
-          "at": "2026-12-25T05:30:54Z",
+          "at": "2026-12-25T05:33:27Z",
           "lenses": {
-            "spec-compliance": "ab3e1af7e62aac86f33f61fe0f62b32e3c27f92b",
-            "security": "ab3e1af7e62aac86f33f61fe0f62b32e3c27f92b"
+            "spec-compliance": "41d4dea7657317687b8e2528f4597083bd5b5b53",
+            "security": "41d4dea7657317687b8e2528f4597083bd5b5b53"
           },
           "base_from": "last_review",
           "dirty_lenses": []
