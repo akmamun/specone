@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "NEXT-SUGGEST",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -241,6 +241,23 @@
       "move_index": 19,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "75030f59e187a957ffe2acff1f1599ad0007a146",
+      "dirty": false,
+      "duration_s": 504.505,
+      "started_at": "2026-12-25T10:32:21Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 246 modules, 5766 tests, 3 workers\n",
+      "move_index": 20,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -424,6 +441,25 @@
       "note": "verify failed: check",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T10:46:42Z",
+      "by": "specone",
+      "note": "verify fix lint, no behavior change; also restores the references/ file names in the done and verify skills that INSTALL-ANY-TOOL-AC02 checks (prompt text only)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T10:46:55Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_sync": {
@@ -432,8 +468,8 @@
     "at": "2026-12-25T09:19:40Z"
   },
   "last_review": {
-    "commit": "a44ac8dc714ccce6a8477ea16f3fcaac19122374",
-    "at": "2026-12-25T09:57:13Z"
+    "commit": "75030f59e187a957ffe2acff1f1599ad0007a146",
+    "at": "2026-12-25T10:46:54Z"
   },
   "previous_ac_hashes": {
     "NEXT-SUGGEST-AC01": "a138b2b18217fbffaa99030bb7ad84a527332208386ab48b0e32141a8eb873d9",
