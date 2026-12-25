@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AGENT-LOOP",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -157,6 +157,40 @@
       "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\nOK: 12 modules, 132 tests, 5 workers (load 31.4 on 10 CPUs)\n",
       "move_index": 9,
       "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=AGENT-LOOP",
+      "command_sha256": "74318eaf753dfdb388e0dfc5918e21bbec868cd70dba0543227cb6aec0918936",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0f3ba262cdc7bd56c01e035cd162cab6c6b8c094",
+      "dirty": false,
+      "duration_s": 21.569,
+      "started_at": "2026-12-25T05:21:18Z",
+      "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\nOK: 12 modules, 132 tests, 5 workers (load 48.0 on 10 CPUs)\n",
+      "move_index": 11,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0f3ba262cdc7bd56c01e035cd162cab6c6b8c094",
+      "dirty": false,
+      "duration_s": 491.561,
+      "started_at": "2026-12-25T05:22:43Z",
+      "output_tail": "t/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/release-eval-debug/spec.md:35: warning untested_ac: RELEASE-EVAL-DEBUG-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC01.\nspecs/features/release-eval-debug/spec.md:43: warning untested_ac: RELEASE-EVAL-DEBUG-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC02.\nspecs/features/remove-unused/spec.md:84: warning untested_ac: REMOVE-UNUSED-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC01.\nspecs/features/remove-unused/spec.md:95: warning untested_ac: REMOVE-UNUSED-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC02.\nspecs/features/remove-unused/spec.md:111: warning untested_ac: REMOVE-UNUSED-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC03.\nspecs/features/remove-unused/spec.md:123: warning untested_ac: REMOVE-UNUSED-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC04.\nspecs/features/remove-unused/spec.md:145: warning untested_ac: REMOVE-UNUSED-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC05.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/security-harden/spec.md:100: warning untested_ac: SECURITY-HARDEN-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC01.\nspecs/features/security-harden/spec.md:120: warning untested_ac: SECURITY-HARDEN-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC02.\nspecs/features/security-harden/spec.md:139: warning untested_ac: SECURITY-HARDEN-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC03.\nspecs/features/security-harden/spec.md:168: warning untested_ac: SECURITY-HARDEN-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC04.\nspecs/features/security-harden/spec.md:182: warning untested_ac: SECURITY-HARDEN-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC05.\nspecs/features/security-harden/spec.md:204: warning untested_ac: SECURITY-HARDEN-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC06.\nspecs/features/security-harden/spec.md:212: warning untested_ac: SECURITY-HARDEN-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC07.\nspecs/features/security-harden/spec.md:243: warning untested_ac: SECURITY-HARDEN-AC08 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC08.\nspecs/features/security-harden/spec.md:276: warning untested_ac: SECURITY-HARDEN-AC09 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC09.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 77 warning(s) in 229 spec(s)\n",
+      "move_index": 11,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -258,6 +292,15 @@
       "note": "review clean: F1 nit open",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-25T05:31:15Z",
+      "by": "specone",
+      "note": "verify passed at 0f3ba262",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_sync": {
@@ -266,8 +309,8 @@
     "at": "2026-12-25T05:18:33Z"
   },
   "last_review": {
-    "commit": "797f1a850995d6c4c547c299fc8f3a00aef0856c",
-    "at": "2026-12-25T05:17:25Z"
+    "commit": "0f3ba262cdc7bd56c01e035cd162cab6c6b8c094",
+    "at": "2026-12-25T05:22:36Z"
   },
   "knowledge": {
     "at": "2026-12-25T05:20:53Z",

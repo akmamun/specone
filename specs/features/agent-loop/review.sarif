@@ -43,7 +43,7 @@
           "ruleId": "security/tracked-hooks-path",
           "level": "note",
           "message": {
-            "text": "make setup points core.hooksPath at the tracked scripts/hooks folder, so whatever hook code is checked out (including from another person's branch) runs automatically on every commit."
+            "text": "make setup points core.hooksPath at the tracked scripts/hooks folder, so hook code that comes in with a checkout runs on every commit."
           },
           "locations": [
             {
@@ -65,14 +65,14 @@
             "file": "Makefile",
             "line": 19,
             "ac": "AGENT-LOOP-AC04",
-            "summary": "make setup points core.hooksPath at the tracked scripts/hooks folder, so whatever hook code is checked out (including from another person's branch) runs automatically on every commit.",
+            "summary": "make setup points core.hooksPath at the tracked scripts/hooks folder, so hook code that comes in with a checkout runs on every commit.",
             "evidence": "Makefile:18-20: hp=$$(git config --get core.hooksPath); if [ -z \"$$hp\" ]; then git config core.hooksPath scripts/hooks; ...",
             "verified": false,
             "cwe": "CWE-829",
-            "fix": "Document that the hooks run checked-out code, or make setting hooksPath opt-in.",
+            "fix": "Print a notice that tracked hooks will run, or copy the hook into .git/hooks once.",
             "status": "open",
             "first_seen": "2026-12-25T05:05:24Z",
-            "seen_commit": "797f1a850995d6c4c547c299fc8f3a00aef0856c",
+            "seen_commit": "0f3ba262cdc7bd56c01e035cd162cab6c6b8c094",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -477,13 +477,13 @@
       "properties": {
         "spec_id": "AGENT-LOOP",
         "last_review": {
-          "commit": "797f1a850995d6c4c547c299fc8f3a00aef0856c",
-          "spec_sha256": "1468f0e79b442c870aa72417f8d3c9f334d28edb6010f7ca95d14c39e49218ab",
+          "commit": "0f3ba262cdc7bd56c01e035cd162cab6c6b8c094",
+          "spec_sha256": "e85f2e31c443b40ae1d32cff149d42dd5ce4235d854df84c89794050a334bdab",
           "ac_sha256": "2b38af1c7bce38e0131ea774edf2a1f77d08fe87bf7d2769c557f8b688256c75",
-          "at": "2026-12-25T05:17:25Z",
+          "at": "2026-12-25T05:22:36Z",
           "lenses": {
-            "security": "797f1a850995d6c4c547c299fc8f3a00aef0856c",
-            "spec-compliance": "797f1a850995d6c4c547c299fc8f3a00aef0856c"
+            "security": "0f3ba262cdc7bd56c01e035cd162cab6c6b8c094",
+            "spec-compliance": "0f3ba262cdc7bd56c01e035cd162cab6c6b8c094"
           },
           "base_from": "last_review",
           "dirty_lenses": []
