@@ -231,17 +231,17 @@ def previous_table(
 # --- run mode --------------------------------------------------------------------
 
 
-def parse_report(out: str) -> list[dict[str, Any]]:
-    """The runner's scenario rows; raises EvalError when they are not as expected."""
+def parse_report(out: str, expected: int) -> list[dict[str, Any]]:
+    """The runner's `expected` scenario rows; raises EvalError when they are not as expected."""
     try:
         report = json.loads(out)
         rows = report["scenarios"]
     except (ValueError, KeyError, TypeError) as exc:
         raise EvalError("the runner's output is not the expected JSON") from exc
-    if not isinstance(rows, list) or len(rows) != len(SCENARIOS):
+    if not isinstance(rows, list) or len(rows) != expected:
         raise EvalError(
             f"the runner reported {len(rows) if isinstance(rows, list) else 0} scenarios, "
-            f"not {len(SCENARIOS)}"
+            f"not {expected}"
         )
     for row in rows:
         if not isinstance(row, dict) or not all(
@@ -317,6 +317,37 @@ def write_atomic(path: Path, text: str) -> None:
         raise
 
 
+def run_runner(py: str, keep: str, paths: list[str]) -> tuple[list[dict[str, Any]], float]:
+    """One timed runner call on `paths`: its scenario rows and wall time; raises EvalError."""
+    argv = [
+        py,
+        "evals/agent/runner.py",
+        "--runs",
+        "1",
+        "--model-main",
+        "--json",
+        "--plugin-dir",
+        DIST_PLUGIN,
+        "--jobs",
+        JOBS,
+        "--keep-failed",
+        keep,
+        *paths,
+    ]
+    started = CLOCK()
+    try:
+        code, out = run(argv, capture=True)
+    except OSError as exc:
+        raise EvalError(f"the eval runner cannot start: {exc}") from exc
+    elapsed: float = CLOCK() - started
+    if code not in (0, 1):
+        raise EvalError(
+            f"the eval runner exited {code} (for example claude is not installed); "
+            "see its message above"
+        )
+    return parse_report(out, len(paths)), elapsed
+
+
 def run_eval(root: Path, py: str) -> int:
     """The run mode; returns 0 or 1, raises EvalError (exit 2)."""
     version = current_version(root)
@@ -346,37 +377,19 @@ def run_eval(root: Path, py: str) -> int:
         pass
     except OSError as exc:
         raise EvalError(f"cannot remove {KEEP_DIR}: {exc.strerror or exc}") from exc
-    argv = [
-        py,
-        "evals/agent/runner.py",
-        "--runs",
-        "1",
-        "--model-main",
-        "--json",
-        "--plugin-dir",
-        DIST_PLUGIN,
-        "--jobs",
-        JOBS,
-        "--keep-failed",
-        KEEP_DIR,
-        *SCENARIOS,
-    ]
-    started = CLOCK()
-    try:
-        code, out = run(argv, capture=True)
-    except OSError as exc:
-        raise EvalError(f"the eval runner cannot start: {exc}") from exc
-    elapsed = CLOCK() - started
-    if code not in (0, 1):
-        raise EvalError(
-            f"the eval runner exited {code} (for example claude is not installed); "
-            "see its message above"
-        )
+    rows, elapsed = run_runner(py, KEEP_DIR, SCENARIOS)
+    failed = [i for i, row in enumerate(rows) if row["runs"] > 0 and not passed(row)]
+    rerun: list[dict[str, Any]] = []
+    if failed:
+        rerun, more = run_runner(py, KEEP_DIR + "/rerun", [SCENARIOS[i] for i in failed])
+        elapsed += more
     minutes, seconds = divmod(round(elapsed), 60)
     print(f"release-eval: the runner took {minutes} min {seconds} s")
-    rows = parse_report(out)
-    if any(has_transcript(row) for row in rows):
-        print(f"release-eval: transcripts of the failed runs are in {KEEP_DIR}")
+    if any(has_transcript(row) for row in [*rows, *rerun]):
+        print(
+            f"release-eval: transcripts of the failed runs are in {KEEP_DIR} "
+            f"(first runs) and {KEEP_DIR}/rerun (re-runs)"
+        )
     # Read again: the CHANGELOG is only replaced from its state after the run.
     try:
         text = path.read_text(encoding="utf-8")
