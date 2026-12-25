@@ -87,6 +87,24 @@
       "note": "answer (owner, 2026-12-25): amend AC05 so the check accepts `/specone:approve` with or without `EXPORT-CSV` (e.g. `/specone:approve(\\s+EXPORT-CSV)?\\b`); the owner runs the paid headless probe of 05-reopen-done and sends the result; apply the same idea to 05, fix/03 and fix/06 only if the probe shows it is needed.",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T06:36:46Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "spec_review",
+      "at": "2026-12-25T06:37:10Z",
+      "by": "specone",
+      "note": "owner probe 2026-12-25: headless cannot approve; extend AC05 to 05-reopen-done, fix/03, fix/06",
+      "rework": true,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -94,7 +112,7 @@
     "REMOVE-UNUSED-AC02": "c98a2a7b3bd0f3223d7d23c9e380c74680ae9c221bac4425cb936c09806dab3a",
     "REMOVE-UNUSED-AC03": "c24b65b006c63f51e0f8bdcac2fceadbc370c88217a204a9670136b3f6c845c6",
     "REMOVE-UNUSED-AC04": "45a11e91c8eac54fcd4f75bebd6ad45cfb96f4c1da73401e3903dcbb120a6707",
-    "REMOVE-UNUSED-AC05": "b30dd194fb1abdf14f360dd049ccbfca149fcf24a1377b0792838be7c8acc5dd"
+    "REMOVE-UNUSED-AC05": "7994145276f994eb801da53dfd73ebc53598f3e8e9e6a5a4b6e9a08e244bea33"
   },
   "previous_hash_version": 2
 }
