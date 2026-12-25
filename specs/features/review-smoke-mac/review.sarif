@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "spec-compliance/duplicate-norm-helper"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/duplicate-norm-helper",
+          "level": "warning",
+          "message": {
+            "text": "The new test file defines its own `norm` instead of reusing `norm` from test_ci_queue_linux.py:39, which design task 1.2 names; the only difference is that the new one also drops quotes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_review_smoke_mac.py"
+                },
+                "region": {
+                  "startLine": 26
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "duplicate-norm-helper",
+            "file": "plugin/cli/tests/test_review_smoke_mac.py",
+            "line": 26,
+            "ac": "REVIEW-SMOKE-MAC-AC02",
+            "summary": "The new test file defines its own `norm` instead of reusing `norm` from test_ci_queue_linux.py:39, which design task 1.2 names; the only difference is that the new one also drops quotes.",
+            "evidence": "test_review_smoke_mac.py:26-28 defines norm with quote stripping; test_ci_queue_linux.py:39-41 norm drops only backticks; design.md:40 task 1.2 says reuse norm (test_ci_queue_linux.py:39). Quote stripping is needed for ci.yml:172.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T09:12:30Z",
+            "seen_commit": "12882e1c0a67c5819ec2ebba4ab5c3fb2b07bf41",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "87bc52479e2da25d5d912873384c76f65e8e106885c62b43f1d8aae5617eefba"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "REVIEW-SMOKE-MAC",
+        "last_review": {
+          "commit": "12882e1c0a67c5819ec2ebba4ab5c3fb2b07bf41",
+          "spec_sha256": "20eb36a07e68606873e5998a5d01604bdfb5b4d73522194188a0816303cb3983",
+          "ac_sha256": "1d3279910edbf0262c6333f1fc898493438886a475a28d62b497cbed4598fc1d",
+          "at": "2026-12-25T09:12:29Z",
+          "lenses": {
+            "security": "12882e1c0a67c5819ec2ebba4ab5c3fb2b07bf41",
+            "spec-compliance": "12882e1c0a67c5819ec2ebba4ab5c3fb2b07bf41"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}

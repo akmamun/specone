@@ -13,6 +13,7 @@ from pathlib import Path
 
 from tests.test_ci_fast import ci_text
 from tests.test_ci_hygiene import job_keys
+from tests.test_ci_queue_linux import norm as queue_norm
 from tests.test_ci_speed import field
 from tests.test_ci_tool_check import job_block, steps
 
@@ -24,8 +25,8 @@ BANNED = ("linux and macos", "both oses", "both matrix systems")
 
 
 def norm(text: str) -> str:
-    """Lower-cased text with backticks and quotes dropped and whitespace collapsed."""
-    return " ".join(re.sub(r"[`\"']", "", text).split()).lower()
+    """CI-QUEUE-LINUX `norm` (backticks, case, whitespace) with quotes dropped too."""
+    return queue_norm(re.sub(r"[\"']", "", text))
 
 
 def smoke_block() -> list[str]:

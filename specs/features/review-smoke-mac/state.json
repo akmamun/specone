@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-SMOKE-MAC",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -112,6 +112,24 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T09:12:42Z",
+      "by": "specone",
+      "note": "review fixes F1",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "12882e1c0a67c5819ec2ebba4ab5c3fb2b07bf41",
+    "at": "2026-12-25T09:12:29Z"
+  },
+  "last_sync": {
+    "commit": "12882e1c0a67c5819ec2ebba4ab5c3fb2b07bf41",
+    "ac_sha256": "1d3279910edbf0262c6333f1fc898493438886a475a28d62b497cbed4598fc1d",
+    "at": "2026-12-25T09:11:12Z"
+  }
 }

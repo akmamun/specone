@@ -26,35 +26,29 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests.git_support import REPO, git, git_env
+from tests.git_support import git, git_env
 from tests.support import rmtree_force
+from tests.test_dist_size_submodule import (
+    ADD,
+    CLONE,
+    CONFIG,
+    FILE_OK,
+    INSTALL,
+    LOCAL_CLONE,
+    REMOTE,
+    SECTION,
+    norm,
+)
 
-INSTALL = REPO / "docs" / "install.md"
-SECTION = "## Team: git submodule"
-REMOTE = "https://github.com/visieai/specone.git"
-CLONE = f"git clone --depth 1 -b dist {REMOTE} tools/specone"
-ADD = f"git submodule add -b dist {REMOTE} tools/specone"
-CONFIG = "git config -f .gitmodules submodule.tools/specone.shallow true"
 UPDATE = "git submodule update --init --depth 1"
-LOCAL_CLONE = "git clone --depth 1 -b dist file:///path/to/specone tools/specone"
 LOCAL_UPDATE = "git -c protocol.file.allow=always submodule update --init --depth 1"
-FILE_OK = ("-c", "protocol.file.allow=always")
-
-
-def norm(text: str) -> str:
-    """Collapses runs of whitespace to one space.
-
-    Args:
-        text: Any text.
-
-    Returns:
-        The text with single spaces, stripped.
-    """
-    return re.sub(r"\s+", " ", text).strip()
 
 
 def section_body() -> str:
-    """Reads the team submodule section of docs/install.md.
+    """Reads the team submodule section of docs/install.md, unnormalized.
+
+    DIST-SIZE's `section_lines` drops blank lines, which the code-fence and
+    paragraph parsing here need.
 
     Returns:
         The raw section text after its heading; empty when it is missing.
