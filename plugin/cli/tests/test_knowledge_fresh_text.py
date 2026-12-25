@@ -162,5 +162,27 @@ class DoneAppliesAC02Test(unittest.TestCase):
                 )
 
 
+class FileInsideFolderAC02Test(unittest.TestCase):
+    """KNOWLEDGE-FRESH-AC02 (F7): replace and drop edit only the app's knowledge folder."""
+
+    def test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder(self) -> None:
+        # KNOWLEDGE-FRESH-AC02: the done step edits only "the file it names
+        # (relative to the app's knowledge folder)"; a `file` that is absolute,
+        # has `..` or is not a `.md` file is skipped (CWE-22, review F7), and
+        # the curator is told the same limit.
+        for rel in SKILL_COPIES + AGENT_COPIES:
+            with self.subTest(copy=rel):
+                text = flat(rel)
+                self.assertTrue(near(text, "`..`", "absolute"), "no limit on `..` or absolute paths")
+                self.assertTrue(near(text, "`..`", "`.md`"), "no limit to `.md` files")
+                self.assertTrue(
+                    near(text, "`..`", "knowledge folder"),
+                    "the limit is not tied to the app's knowledge folder",
+                )
+        for rel in SKILL_COPIES:
+            with self.subTest(copy=rel):
+                self.assertTrue(near(flat(rel), "`..`", "skip"), "an outside `file` is not skipped")
+
+
 if __name__ == "__main__":
     unittest.main()
