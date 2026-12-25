@@ -239,6 +239,23 @@
       "move_index": 16,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-CHECKS",
+      "command_sha256": "1b8a38b1376cc931adbb90d1de9b2a835147c3d0467bf136728c1c9a1e54826e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1af56f942407fc199b5f8ad285c8ccf4e3999702",
+      "dirty": false,
+      "duration_s": 8.545,
+      "started_at": "2026-12-25T18:14:50Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-CHECKS\"\nOK: 5 modules, 228 tests, 3 workers\n",
+      "move_index": 16,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
