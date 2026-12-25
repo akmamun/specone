@@ -69,7 +69,9 @@ class TestrunTimeoutTest(unittest.TestCase):
             The project root.
         """
         tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
-        return make_project(tmp / "root", {spec_rel(SPEC): spec_md(SPEC), ".specone/config.toml": ""})
+        return make_project(
+            tmp / "root", {spec_rel(SPEC): spec_md(SPEC), ".specone/config.toml": ""}
+        )
 
     def run_testrun(self, root: Path, command: str, timeout: str) -> tuple[int, dict[str, Any]]:
         """Runs `specone testrun` for the spec in green.

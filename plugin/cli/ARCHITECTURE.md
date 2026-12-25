@@ -455,7 +455,12 @@ contract) and each spec's design. The shared rules:
   `audit`, `superpowers hook` and `guard` (all `needs_config=False`).
 - **`testrun`**: runs the command in its own process group with an empty
   stdin, keeps only the last 64 KB of output in memory, kills the group at
-  the timeout, and refuses an app path outside the project root.
+  the timeout, and refuses an app path outside the project root. At the
+  timeout it also kills every descendant `ps` lists, since a process in its
+  own group or session escapes the group kill (Windows: `taskkill /T`). The
+  timeout and `duration_s` use a clock that counts sleep (macOS
+  `CLOCK_MONOTONIC`, Linux `CLOCK_BOOTTIME`), as `time.monotonic` stops
+  while the computer sleeps (CLI-WORKFLOW-AC10).
 
 ## Step 1.3: stack detection, init and the fixture matrix
 

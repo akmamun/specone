@@ -18,6 +18,7 @@ import os
 import posixpath
 import re
 import shlex
+import shutil
 import signal
 import subprocess
 import sys
@@ -146,6 +147,7 @@ DEFAULT_TIMEOUT_S = 900
 OUTPUT_TAIL_CHARS = 4000
 OUTPUT_BUFFER_BYTES = 64 * 1024  # enough bytes for the 4,000-character tail
 OUTPUT_GRACE_S = 5  # wait for the output pipe after the command ends
+WAIT_STEP_S = 0.5  # how often the run's timeout is checked (CLI-WORKFLOW-AC10)
 PHASES = ("red", "green", "verify")
 QUICK_STATES = ("draft", "spec_review", "approved", "planned")
 LANE_SWITCH_NOTE = "lane switch"  # the history note of `specone lane <ID> full`
@@ -2010,8 +2012,88 @@ def _kill_group(proc: subprocess.Popen[bytes]) -> None:
             )
         proc.kill()
     else:
+        # CLI-WORKFLOW-AC10: a process that moved to its own group or session
+        # escapes the group kill, so every descendant found now is killed too.
+        stray = _descendants(proc.pid)
         with contextlib.suppress(OSError):
             os.killpg(proc.pid, signal.SIGKILL)
+        for pid in stray:
+            with contextlib.suppress(OSError):
+                os.kill(pid, signal.SIGKILL)
+
+
+def _descendants(root: int) -> list[int]:
+    """Lists the processes below a process, from one `ps` snapshot (CLI-WORKFLOW-AC10).
+
+    Args:
+        root: The process ID.
+
+    Returns:
+        The IDs of its children, their children and so on; empty when `ps`
+        cannot run.
+    """
+    ps = shutil.which("ps") or "/bin/ps"
+    try:
+        listing = subprocess.run(  # noqa: S603 - fixed program and arguments
+            [ps, "-A", "-o", "pid=", "-o", "ppid="],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        return []
+    children: dict[int, list[int]] = {}
+    for line in listing.splitlines():
+        fields = line.split()
+        if len(fields) == 2 and fields[0].isdigit() and fields[1].isdigit():
+            children.setdefault(int(fields[1]), []).append(int(fields[0]))
+    found: list[int] = []
+    todo = [root]
+    while todo:
+        for child in children.get(todo.pop(), []):
+            if child not in found:
+                found.append(child)
+                todo.append(child)
+    return found
+
+
+def _run_clock() -> float:
+    """Returns seconds on a clock that keeps counting while the computer sleeps.
+
+    `time.monotonic` stops during sleep on macOS (`mach_absolute_time`) and
+    Linux (`CLOCK_MONOTONIC`), so a timeout on it can last hours of real time
+    (CLI-WORKFLOW-AC10). Windows' `time.monotonic` already counts sleep.
+
+    Returns:
+        The clock reading in seconds.
+    """
+    if sys.platform == "darwin":
+        return time.clock_gettime(time.CLOCK_MONOTONIC)
+    if sys.platform == "linux":
+        return time.clock_gettime(time.CLOCK_BOOTTIME)
+    return time.monotonic()  # pragma: no cover - Windows
+
+
+def _wait(proc: subprocess.Popen[bytes], timeout: int) -> bool:
+    """Waits for a process until `timeout` seconds of real time have passed.
+
+    Args:
+        proc: The process.
+        timeout: The limit in seconds, counted on `_run_clock` (CLI-WORKFLOW-AC10).
+
+    Returns:
+        True when the limit passed first.
+    """
+    deadline = _run_clock() + timeout
+    while (left := deadline - _run_clock()) > 0:
+        try:
+            proc.wait(timeout=min(left, WAIT_STEP_S))
+        except subprocess.TimeoutExpired:
+            continue
+        return False
+    return True
 
 
 def _execute(command: str, cwd: Path, timeout: int) -> tuple[int | None, bool, str]:
@@ -2060,13 +2142,11 @@ def _execute(command: str, cwd: Path, timeout: int) -> tuple[int | None, bool, s
 
     reader = threading.Thread(target=pump, daemon=True)
     reader.start()
-    timed_out = False
     try:
-        proc.wait(timeout=timeout)
-    except subprocess.TimeoutExpired:
-        timed_out = True
-        _kill_group(proc)
-        proc.wait()
+        timed_out = _wait(proc, timeout)
+        if timed_out:
+            _kill_group(proc)
+            proc.wait()
     except KeyboardInterrupt:
         _kill_group(proc)
         raise
@@ -2674,9 +2754,9 @@ def _run_and_record(
         box = stack.enter_context(clean_checkout(project.root, rel_cwd)) if clean else None
         run_cwd = box.root / rel_cwd if box is not None and box.root is not None else cwd
         started_at = now_iso()
-        clock = time.monotonic()
+        clock = _run_clock()
         exit_code, timed_out, output = _execute(command, run_cwd, args.timeout)
-        duration = round(time.monotonic() - clock, 3)
+        duration = round(_run_clock() - clock, 3)  # real time, sleep included (AC10)
         # A linked dependency folder can load uncommitted work-tree code (an
         # editable install), so such a run keeps the work tree's `dirty`.
         linked = box is not None and bool(box.links)

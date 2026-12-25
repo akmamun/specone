@@ -348,6 +348,23 @@
       "move_index": 31,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLI-WORKFLOW",
+      "command_sha256": "6b6b4fd97456afe1baad9f9f764c6edc01684a0ce40afbc7eb0b899c33893707",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "fa2bd48dbdbd12a71a1897eceb1e670c8cf1c2c3",
+      "dirty": true,
+      "duration_s": 176.798,
+      "started_at": "2026-12-25T09:02:22Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLI-WORKFLOW\"\nOK: 17 modules, 659 tests, 4 workers\n",
+      "move_index": 31,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
