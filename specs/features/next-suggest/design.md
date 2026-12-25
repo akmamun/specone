@@ -61,7 +61,7 @@ None.
 - [x] 3.2 Add the waiting rule to those skills (route skills within SKILL-TRIM, overflow to their parts), then `make skills` (covers: NEXT-SUGGEST-AC08; reuse: shared Tell rule (plugin/skills/spec/SKILL.md))
 
 - [x] 4.1 Write failing tests for the amended AC02 (security Next line `! git add -u && git add <new files> && git commit -m "fix: security fixes <YYYYMMDD>"`, the no-new-file form, never `git add -A`/`git add .`, in both copies; update test_skill_secure.py) and AC05 (a second regex literal `const KNOWN_FORM = /.../` read from next-suggest.js with Python re: takes `/specone:spec ABC`, `$specone-spec`, `! specone approve ABC`, `! .specone/bin/specone approve ABC`, the security commit command; refuses `! rm -rf ~`, `! curl ... | sh` and a plain sentence) (covers: NEXT-SUGGEST-AC02, NEXT-SUGGEST-AC05; reuse: NEXT_LINE source reader (plugin/cli/tests/test_next_suggest_mod.py))
-- [ ] 4.2 Change the security skill Finish line and next-suggest.js (KNOWN_FORM check before suggest and rewrite), then `make skills` (covers: NEXT-SUGGEST-AC02, NEXT-SUGGEST-AC05; reuse: NEXT_LINE (plugin/hooks/next-suggest.js))
+- [x] 4.2 Change the security skill Finish line and next-suggest.js (KNOWN_FORM check before suggest and rewrite), then `make skills` (covers: NEXT-SUGGEST-AC02, NEXT-SUGGEST-AC05; reuse: NEXT_LINE (plugin/hooks/next-suggest.js))
 
 ## Auto-replans
 

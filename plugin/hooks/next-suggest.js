@@ -5,6 +5,10 @@
 // The last non-empty line is `Next: ` and one code span (same source in Python re).
 const NEXT_LINE = /(?:^|\n)Next: `([^`\n]+)`\s*$/;
 
+// Only a known form is offered: a specone skill or CLI command, or the
+// security skill's commit command; no shell tail (same source in Python re).
+const KNOWN_FORM = /^(?:\/specone:[a-z][a-z0-9-]*(?: [A-Za-z0-9_.,:=@\/-]+)*|\$specone-[a-z][a-z0-9-]*(?: [A-Za-z0-9_.,:=@\/-]+)*|! (?:\.specone\/bin\/)?specone(?: [A-Za-z0-9_.,:=@\/-]+)+|! git add -u(?: && git add [A-Za-z0-9_.,:=@\/-]+(?: [A-Za-z0-9_.,:=@\/-]+)*)? && git commit -m "fix: security fixes [0-9]{8}")$/;
+
 let pending = null;
 
 async function suggestionsOff($) {
@@ -21,7 +25,7 @@ async function onTurnComplete($, e) {
   if (!surfaces.includes("terminal")) return;
   if (await suggestionsOff($)) return;
   const match = NEXT_LINE.exec(e.answer || "");
-  if (!match) return;
+  if (!match || !KNOWN_FORM.test(match[1])) return;
   pending = match[1];
 }
 
@@ -45,7 +49,8 @@ export function register(on) {
   on("prompt.suggest", async ($, e, next) => {
     let text = null;
     try {
-      if (pending !== null && e.origin && e.origin.kind === "suggestion") text = pending;
+      const known = pending !== null && KNOWN_FORM.test(pending);
+      if (known && e.origin && e.origin.kind === "suggestion") text = pending;
     } catch {
       text = null;
     }

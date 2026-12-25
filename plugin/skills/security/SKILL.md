@@ -512,9 +512,11 @@ as the description." Then, only with the branch `fix/secure-<YYYYMMDD>` when
 step 6 made it, write "Look over each spec branch and the changes on
 `fix/secure-<YYYYMMDD>`" (each spec branch named) above the `Next:` line, and
 end with the command to commit the branch,
-``Next: `! git add -A && git commit -m "fix: security fixes <YYYYMMDD>"` ``
+``Next: `! git add -u && git add <new files> && git commit -m "fix: security fixes <YYYYMMDD>"` ``
 in Claude Code and the same command without `! ` in other tools (the
-branch's real date).
+branch's real date). `<new files>` are the files the fix round created (such
+as its regression tests), each named; with no new file the
+`git add <new files> && ` part is left out.
 Otherwise:
 
 A human-only step (approve, developer review, a waive) is shown as in
