@@ -12,6 +12,9 @@
               "id": "security/heredoc-hash-object-stdin-paths"
             },
             {
+              "id": "security/heredoc-pathspec-flag-abbreviation"
+            },
+            {
               "id": "spec-compliance/ac01-reader-limits-not-in-spec"
             },
             {
@@ -580,7 +583,8 @@
         },
         {
           "ruleId": "security/heredoc-hash-object-stdin-paths",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "`git hash-object` counts as a text reader, but with `--stdin-paths` it reads each heredoc body line as a file path. A bare secret file name in the body is dropped as prose, so the guard lets git hash the file and, with `-w`, store its contents for a later call to print by object id without naming it."
           },
@@ -609,11 +613,16 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Take hash-object out of TEXT_SUBCOMMANDS, or make _text_reader return False when a piece has a flag that makes git read paths from stdin (--stdin-paths, --pathspec-from-file).",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T08:38:11Z",
             "seen_commit": "866038fad71e57929813632cab8871d57245dc45",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T08:53:14Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "a3015285509946daa22843391583e70d131a8f04",
+              "at": "2026-12-25T08:53:14Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "8ca5c861f7c7bc2c361410959ba14ffb731aafc5476ea09eab96d29af2f35eb5"
@@ -622,7 +631,8 @@
         },
         {
           "ruleId": "spec-compliance/drift-green-once-ac01",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "GREEN-ONCE-AC02 says 'when B is not in `implementing`, nothing is reused and the command runs', but `testrun --phase green` outside implementing now exits 1 and never runs the command."
           },
@@ -653,11 +663,16 @@
             "fix": null,
             "drift_ac": "GREEN-ONCE-AC02",
             "drift_ac_sha256": "5b61298d09a3c6231198fa529d59a1218966265a53df7c828e81ad8a8cfc019e",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T08:40:47Z",
             "seen_commit": "c67c48d46c157ae9d6ae2d3fdc73ae458328296b",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T08:53:07Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a3015285509946daa22843391583e70d131a8f04",
+              "at": "2026-12-25T08:53:07Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f6475de9fabb224d7fd27a7562ab5d7e305334b5ac91ed4a7b5e6bac4dc5448a"
@@ -668,7 +683,7 @@
           "ruleId": "spec-compliance/ac01-reader-limits-not-in-spec",
           "level": "warning",
           "message": {
-            "text": "The guard limits prose bodies in two ways the spec does not describe: git/gh count as readers only for TEXT_SUBCOMMANDS, and every write target must match PLAIN_TARGET, so `cat > /tmp/notes.md <<'EOF'` with prose only is refused."
+            "text": "The guard limits which git and gh subcommands count as text readers (TEXT_SUBCOMMANDS, PATH_FLAGS) and which redirect targets are allowed (PLAIN_TARGET), but AC01 does not describe these limits."
           },
           "locations": [
             {
@@ -677,7 +692,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 363
+                  "startLine": 349
                 }
               }
             }
@@ -688,16 +703,16 @@
             "severity": "minor",
             "slug": "ac01-reader-limits-not-in-spec",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 363,
+            "line": 349,
             "ac": "E2E-FIXES-AC01",
-            "summary": "The guard limits prose bodies in two ways the spec does not describe: git/gh count as readers only for TEXT_SUBCOMMANDS, and every write target must match PLAIN_TARGET, so `cat > /tmp/notes.md <<'EOF'` with prose only is refused.",
-            "evidence": "guard.py:349 TEXT_SUBCOMMANDS; guard.py:363 PLAIN_TARGET; guard.py:376 _text_reader returns False for a non-plain target.",
+            "summary": "The guard limits which git and gh subcommands count as text readers (TEXT_SUBCOMMANDS, PATH_FLAGS) and which redirect targets are allowed (PLAIN_TARGET), but AC01 does not describe these limits.",
+            "evidence": "guard.py:349, :363, :366; AC01 Given (spec.md:109-112).",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T08:40:47Z",
-            "seen_commit": "c67c48d46c157ae9d6ae2d3fdc73ae458328296b",
+            "seen_commit": "a3015285509946daa22843391583e70d131a8f04",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -708,9 +723,9 @@
         },
         {
           "ruleId": "spec-compliance/terminal-line-skips-human-step",
-          "level": "note",
+          "level": "warning",
           "message": {
-            "text": "The 'in a terminal:' line is also left out for a human step, which AC04 does not state."
+            "text": "The `in a terminal:` line is left out for a human step, an exception AC04 does not describe."
           },
           "locations": [
             {
@@ -727,19 +742,19 @@
           "properties": {
             "id": "F15",
             "lens": "spec-compliance",
-            "severity": "nit",
+            "severity": "minor",
             "slug": "terminal-line-skips-human-step",
             "file": "plugin/cli/src/specone/context.py",
             "line": 1849,
             "ac": "E2E-FIXES-AC04",
-            "summary": "The 'in a terminal:' line is also left out for a human step, which AC04 does not state.",
-            "evidence": "context.py:1849 `... and not human_step(data) and sys.stdout.isatty()`.",
+            "summary": "The `in a terminal:` line is left out for a human step, an exception AC04 does not describe.",
+            "evidence": "context.py:1849 `... and not human_step(data) and sys.stdout.isatty()`; AC04 spec.md:160-163.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T08:40:47Z",
-            "seen_commit": "c67c48d46c157ae9d6ae2d3fdc73ae458328296b",
+            "seen_commit": "a3015285509946daa22843391583e70d131a8f04",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -747,23 +762,63 @@
               "file_sha256": "23e98fa210c8c1e445d863a759fcab48fdb69018f12b44ca471fbbe3aca18e64"
             }
           }
+        },
+        {
+          "ruleId": "security/heredoc-pathspec-flag-abbreviation",
+          "level": "error",
+          "message": {
+            "text": "The PATH_FLAGS check matches only the full flag name, but git accepts unique long-option prefixes, so `git commit --pathspec-from=- <<EOF` listing a bare secret file name is still stripped as prose and the call commits the file."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 394
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "security",
+            "severity": "major",
+            "slug": "heredoc-pathspec-flag-abbreviation",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 394,
+            "ac": "E2E-FIXES-AC01",
+            "summary": "The PATH_FLAGS check matches only the full flag name, but git accepts unique long-option prefixes, so `git commit --pathspec-from=- <<EOF` listing a bare secret file name is still stripped as prose and the call commits the file.",
+            "evidence": "guard.py:366 PATH_FLAGS exact names; guard.py:394 exact match; commit in TEXT_SUBCOMMANDS (guard.py:350); PATH_NAME (guard.py:452) needs a leading /, quote or backtick. Confirmed: `printf 'a.txt\\n' | git commit --pathspec-from=- -m t` commits a.txt (git accepts the prefix).",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Treat a `--` word as a path flag when a PATH_FLAGS entry starts with its name part (length > 2); add tests for abbreviated forms.",
+            "status": "open",
+            "first_seen": "2026-12-25T08:53:14Z",
+            "seen_commit": "a3015285509946daa22843391583e70d131a8f04",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "7c188fb4919d6576cef680bf1027cd970775db7873d7424f3a11203b6e178f2d"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "E2E-FIXES",
         "last_review": {
-          "commit": "c67c48d46c157ae9d6ae2d3fdc73ae458328296b",
+          "commit": "a3015285509946daa22843391583e70d131a8f04",
           "spec_sha256": "5ffdda5e80caa4c3cececd89ab3910da9a8c6c1197e79e5274a2b3b02681ec3e",
           "ac_sha256": "438948a2d6a96230789b6b98f75d32c98d2da3db97a16448a155c9d089df483c",
-          "at": "2026-12-25T08:40:47Z",
+          "at": "2026-12-25T08:53:14Z",
           "lenses": {
-            "security": "866038fad71e57929813632cab8871d57245dc45",
-            "spec-compliance": "c67c48d46c157ae9d6ae2d3fdc73ae458328296b"
+            "security": "a3015285509946daa22843391583e70d131a8f04",
+            "spec-compliance": "a3015285509946daa22843391583e70d131a8f04"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "1.2": "02019781711cad02dcebb4d5b1477256729eae1b",
             "2.2": "eace5bd62648ab91345200c5af270872e1d7e8ef",

@@ -373,13 +373,20 @@ def _plain_target(target: str) -> bool:
     return bool(PLAIN_TARGET.fullmatch(target)) and "/." not in target
 
 
+def _path_flag(word: str) -> bool:
+    """Whether a word is a PATH_FLAGS entry or a long-option prefix of one (review F16)."""
+    name = word.split("=", 1)[0]
+    return name.startswith("--") and len(name) > 2 and any(f.startswith(name) for f in PATH_FLAGS)
+
+
 def _text_reader(piece: str) -> bool:
     """Whether a simple command is a text reader (`cat`, `tee`, `git commit`, ...).
 
     Only the bare word `specone` counts, not a path to a launcher the same
     call could write (task review F3). Every write target must be plain.
     A flag that reads paths from stdin (`--pathspec-from-file=-`) makes the
-    body a list of paths, not text (review F12).
+    body a list of paths, not text (review F12), and so does any unique
+    prefix git accepts for it (`--pathspec-from=-`, review F16).
     """
     if not all(_plain_target(target) for target in REDIRECT.findall(piece)):
         return False
@@ -391,7 +398,7 @@ def _text_reader(piece: str) -> bool:
         return True
     if first not in TEXT_SUBCOMMANDS or "!" in piece:
         return False
-    if any(word.split("=", 1)[0] in PATH_FLAGS for word in words):
+    if any(_path_flag(word) for word in words):
         return False
     rest = iter(words[1:])
     for word in rest:
