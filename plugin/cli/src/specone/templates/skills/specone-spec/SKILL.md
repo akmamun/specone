@@ -132,7 +132,7 @@ work it out yourself. With `step` null, act by state:
 | `planned` | implement |
 | `implementing` | implement, at the first task with `done: false` in `design.tasks` (quick lane: when `state.last_run` is a matched `green` run, implement only makes its move) |
 | `reviewing` | review |
-| `verifying` | verify (quick lane: the review first; it reuses the last review when nothing changed since) |
+| `verifying` | verify (quick lane: the review first, reused when nothing changed since) |
 | `blocked` | ask `state.question` (see Blocked and outgrown) |
 | `draft`, `spec_review` | not approved yet: see **Reopen** |
 | `done`, `cancelled` | change nothing; report the state |
@@ -273,8 +273,7 @@ for an unknown ID or no `command` (`done`). For a `cancelled` spec,
 `specone next <ID>` gives `specone-spec <idea>`: start a new spec. A
 human-only step (developer review too): never offer to run it. Show
 `update.text`, when set, right above `Next:`.
-Show `skills_outdated.text`, when set, directly before `Next:`, below the
-update line if any.
+Show `skills_outdated.text`, when set, below it, still above `Next:`.
 
 When the spec reached `done` in this run, ask "Push `<branch>` and open a
 PR? Recommended: yes". Run `specone pr <ID> --json` only on the user's yes and

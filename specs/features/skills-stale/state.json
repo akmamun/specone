@@ -143,6 +143,23 @@
       "move_index": 7,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SKILLS-STALE",
+      "command_sha256": "df3ac960ee8145739d98d004eabeb21e96e16bb021979fa2dea67a2a45358ebc",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "88cd3f5358117fe00f2cd3e702203c7bb7e74602",
+      "dirty": false,
+      "duration_s": 2.958,
+      "started_at": "2026-12-25T18:28:10Z",
+      "output_tail": "python3 scripts/test_spec.py \"SKILLS-STALE\"\nOK: 1 modules, 17 tests, 3 workers\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
