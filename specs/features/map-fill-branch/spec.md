@@ -19,12 +19,12 @@ last_reviewed: 2026-12-25
 ## Users and scenarios
 
 - The done step runs `specone map --fill <ID> --json` on a spec built on a fresh branch: it fills as today.
-- An old branch with the same name exists: `--fill` refuses and says why and how to fix it; the done step shows the message and goes on (as it already does for exit 1).
+- An old branch with the same name exists: `--fill` refuses and says why and how to fix it, unless the checked-out build branch has a commit for the spec (CLI-MAP-AC07); the done step shows the message and goes on (as it already does for exit 1).
 
 ## Requirements
 
 - When `map --fill` finds a spec branch that does not contain the current base branch tip, the system shall not use that branch.
-- When no spec branch contains the base branch tip, the system shall exit 1, name each branch found and why it was not used, and write nothing.
+- When no spec branch contains the base branch tip and CLI-MAP-AC07 does not pick the checked-out branch, the system shall exit 1, name each branch found and why it was not used, and write nothing.
 - When a spec branch contains the base branch tip, the system shall fill as before.
 
 ## Acceptance criteria

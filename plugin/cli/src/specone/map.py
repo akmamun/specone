@@ -21,7 +21,7 @@ from pathlib import Path, PurePath
 from typing import Any
 
 from specone import trace
-from specone.branch import branch_start, scope_re, spec_branches
+from specone.branch import branch_start, commit_files, scope_re, spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.frontmatter import _unquote
 from specone.project import Project
@@ -147,10 +147,7 @@ def register(subparsers: Subparsers) -> None:
     parser.set_defaults(run=run)
 
 
-_UNSAFE_ENTRY = frozenset(",[]\"'#")
-
-
-_COMMIT_HEAD = re.compile(r"\x01([0-9a-f]{40,64})\x02(.*)", re.DOTALL)
+_UNSAFE_ENTRY = frozenset(",[]\"'#" + "".join(map(chr, range(32))) + "\x7f")
 
 
 def _commits(root: Path, start: str, tip: str, *flags: str) -> list[tuple[str, set[str]]]:
@@ -168,29 +165,10 @@ def _commits(root: Path, start: str, tip: str, *flags: str) -> list[tuple[str, s
     Raises:
         SpeconeError: When `git log` fails.
     """
-    out = git(
-        root,
-        "log",
-        "--no-merges",
-        *flags,
-        "-z",
-        "--name-only",
-        "--no-renames",
-        "--relative",
-        "--format=%x01%H%x02%s",
-        f"{start}..{tip}",
-        "--",
-    )
-    if out is None:
+    found = commit_files(root, "--no-merges", *flags, f"{start}..{tip}", "--")
+    if found is None:
         raise SpeconeError(f"git log {start}..{tip} failed")
-    commits: list[tuple[str, set[str]]] = []
-    for token in os.fsdecode(out).split("\0"):
-        head = _COMMIT_HEAD.fullmatch(token)
-        if head:
-            commits.append((head[2], set()))
-        elif commits and token.lstrip("\n"):
-            commits[-1][1].add(token.lstrip("\n"))
-    return commits
+    return [(subject, set(files)) for _merge, subject, files in found]
 
 
 def _own_files(root: Path, start: str, tip: str, spec_id: str) -> set[str]:
