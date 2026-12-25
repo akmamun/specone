@@ -1,27 +1,9 @@
 {
   "schema_version": 1,
   "id": "SUBMODULE-SLIM",
-  "state": "done",
+  "state": "spec_review",
   "lane": "quick",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-25T09:03:52Z",
-    "hash": "f4e5b6a503995a65fe69e6947d721e339d1e257510d9854a51c09eaff4d5c672",
-    "ac_hashes": {
-      "SUBMODULE-SLIM-AC01": "4e46ca82a5323de7bded9a28fb1b26a7af9c60358ef9953e0cacb2b14d23bfa8",
-      "SUBMODULE-SLIM-AC02": "46d07b807d2d38d8158ac9f9597fd710e0c5c00fb9a8bef47e70e9f29de7ba97"
-    },
-    "hash_version": 2,
-    "test_hash": "19a73079b4515a28be3980934d64c440688e84ad428b6912abc6365ec32d4330",
-    "test_field_hashes": {
-      "test": "628dc609687cd9eff19b72c3070f9d94c08ea5e5fb0f3dea5abaa899dec20d49",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -240,6 +222,24 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-25T14:02:11Z",
+      "by": "specone",
+      "note": "fix: the launcher's empty-submodule hint still gives git submodule update --init --recursive, not the slim teammate lines of docs/install.md",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-25T14:02:28Z",
+      "by": "specone",
+      "note": "fix: ACs unchanged, ready for approval",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -258,5 +258,10 @@
     "nothing_new": true,
     "reason": "Changes are a docs/install.md section, a History line and a test that reuses the DIST-SIZE submodule helpers; no new convention, module fact or reusable pattern.",
     "move_index": 8
-  }
+  },
+  "previous_ac_hashes": {
+    "SUBMODULE-SLIM-AC01": "4e46ca82a5323de7bded9a28fb1b26a7af9c60358ef9953e0cacb2b14d23bfa8",
+    "SUBMODULE-SLIM-AC02": "46d07b807d2d38d8158ac9f9597fd710e0c5c00fb9a8bef47e70e9f29de7ba97"
+  },
+  "previous_hash_version": 2
 }
