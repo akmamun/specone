@@ -402,6 +402,23 @@
       "dirty": false,
       "move_index": 34,
       "proven_by": "CI-DOCS-FAST"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=GUARD-WINDOWS",
+      "command_sha256": "b58f00a9cd9c912859a3f27894b3b2c37f8d4974b9391a3d47a9d1d81ce1f691",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "19b60deb97ab6a579565b8526596405c6f295095",
+      "dirty": false,
+      "duration_s": 3.171,
+      "started_at": "2026-12-25T09:07:07Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-WINDOWS\"\nOK: 5 modules, 59 tests, 4 workers\n",
+      "move_index": 34,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -717,8 +734,8 @@
     }
   ],
   "last_review": {
-    "commit": "2d7f361a149468a3474617d1badabcd9ecc772c7",
-    "at": "2026-12-24T15:39:21Z"
+    "commit": "19b60deb97ab6a579565b8526596405c6f295095",
+    "at": "2026-12-25T09:12:40Z"
   },
   "knowledge": {
     "at": "2026-12-24T15:47:26Z",

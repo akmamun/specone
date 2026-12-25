@@ -525,8 +525,8 @@
   ],
   "branch_base": "fe11402ec5969236fccf51df6ae774ad7252565a",
   "last_review": {
-    "commit": "11a65b0d57183cb13a16567520ba8c2aaa7af564",
-    "at": "2026-12-24T06:13:23Z"
+    "commit": "19b60deb97ab6a579565b8526596405c6f295095",
+    "at": "2026-12-25T09:12:23Z"
   },
   "previous_ac_hashes": {
     "CI-QUEUE-MACOS-AC01": "fbfbc2711b56a08e053f47602d1910a4a5b94719da8dd0afb65f57db3a4184e8"

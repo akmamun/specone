@@ -260,6 +260,23 @@
       "dirty": false,
       "move_index": 17,
       "proven_by": "CI-DOCS-FAST"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG",
+      "command_sha256": "276bc81df53af0b599d09585b171758b29b58af204ac8261031dfca4070bc0b8",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "19b60deb97ab6a579565b8526596405c6f295095",
+      "dirty": false,
+      "duration_s": 9.074,
+      "started_at": "2026-12-25T09:06:53Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL-DEBUG\"\nOK: 1 modules, 50 tests, 4 workers\n",
+      "move_index": 17,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -428,8 +445,8 @@
     "at": "2026-12-25T08:39:57Z"
   },
   "last_review": {
-    "commit": "a0e4d4723210cd6eb85dc0deccbe27cb5cbc3f32",
-    "at": "2026-12-24T20:13:17Z"
+    "commit": "19b60deb97ab6a579565b8526596405c6f295095",
+    "at": "2026-12-25T09:12:34Z"
   },
   "knowledge": {
     "at": "2026-12-25T00:30:30Z",
