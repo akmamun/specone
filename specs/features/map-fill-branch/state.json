@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "MAP-FILL-BRANCH",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -426,6 +426,15 @@
       "rework": false,
       "forced": false,
       "amend_source": "CLI-MAP"
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-25T10:59:35Z",
+      "by": "specone",
+      "note": "review fixes F2, F3, F4, F5",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {

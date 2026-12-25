@@ -666,6 +666,26 @@ class FillAC05Test(FillProject):
         )
         self.assertEqual(self.fill(root)[1]["fill"]["added"], [])
 
+    @unittest.skipIf(os.name == "nt", "Windows file names cannot hold a newline")
+    def test_CLI_MAP_AC05_control_character_path_adds_its_folder(self) -> None:
+        # CLI-MAP-AC05: a path with a newline or carriage return cannot be a front
+        # matter entry (it would add lines to spec.md); its safe folder is added.
+        from tests.git_support import commit_all
+
+        root = self.branch_project()
+        for rel in ("odd/a\nb.py", "odd/c\rd.py"):
+            path = root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("x = 1\n", encoding="utf-8")
+        commit_all(root, "odd names")
+        code, payload = self.fill(root)
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(payload["fill"]["code"], ["odd/", "src/b.py"])
+        text = (root / spec_file("DEMO")).read_text(encoding="utf-8")
+        self.assertIn("code: [src/a.py, odd/, src/b.py]", text)
+        self.assertNotIn("a\nb.py", text)
+        self.assertNotIn("\r", text)
+
     def test_CLI_MAP_AC05_outside_git_or_no_merge_base_exit_1(self) -> None:
         from tests.git_support import commit_all, git
 
