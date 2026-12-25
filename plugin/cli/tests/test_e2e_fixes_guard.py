@@ -241,6 +241,22 @@ class StillRefusedTest(Project):
             ]
         )
 
+    def test_E2E_FIXES_AC01_expanded_or_quoted_reader_words_stay_refused(self) -> None:
+        # E2E-FIXES-AC01 And (review F17, F18): bash expands $'..' and
+        # variables, and drops quotes or a backslash on the first word, before
+        # the program runs. A path flag built that way still reads body lines
+        # as paths, and a quoted or escaped "tee" still writes a script that a
+        # later piece runs, so these bodies are not prose.
+        self.refused(
+            [
+                "git commit $'--pathspec-from-file=-' -m x <<'EOF'\n.env\nEOF",
+                "git commit --pathspec-from$E=- -m x <<'EOF'\n.env\nEOF",
+                "\"tee\" run.sh <<'EOF'\ncat .env\nEOF\nspecone testrun X --phase red",
+                "\\tee run.sh <<'EOF'\ncat .env\nEOF\ngit commit -m x",
+                "\"git\" commit $'--pathspec-from=-' <<'EOF'\n.env\nEOF",
+            ]
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
