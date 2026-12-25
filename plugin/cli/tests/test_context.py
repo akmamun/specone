@@ -1159,6 +1159,8 @@ class AdoptedNextTest(ContextCase):
             {
                 spec_rel(SK_ID): generated_md(SK_ID, "spec-kit", SK_SOURCE),
                 spec_rel(SP_ID): generated_md(SP_ID, "superpowers", SP_SOURCE),
+                # E2E-FIXES-AC06: /speckit.specone.verify only with a host folder.
+                ".specify/memory/constitution.md": "# c\n",
             },
         )
         code, payload = self.cli(root, "next", SK_ID)

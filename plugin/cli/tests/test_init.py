@@ -900,6 +900,8 @@ class NeverOverwriteTests(InitTestCase):
         # skill hint follows the tools chosen with --tools.
         with temp_dir() as tmp:
             root = copy_fixture("monorepo", tmp)
+            # E2E-FIXES-AC02: the commit step is printed only inside a git work tree.
+            git(root, "init", "-q")
             code, out, _err = run_cli(["--root", str(root), "init"])
             self.assertEqual(code, 0, out)
             steps = out[out.index("next:") :]
@@ -930,9 +932,18 @@ class NeverOverwriteTests(InitTestCase):
             add_line = next(line for line in steps.splitlines() if "commit: git add " in line)
             added = add_line.split("commit: git add ", 1)[1]
             self.assertIn("CLAUDE.md", added.split())
-            self.assertEqual(
-                added.replace(" CLAUDE.md", ""),
-                f".specone {exclude} AGENTS.md .claude/skills/specone-* .gitmodules",
+            # E2E-FIXES-AC02: init created .claude/settings.json here, so it is named too.
+            self.assertCountEqual(
+                added.split(),
+                [
+                    ".specone",
+                    *exclude.split(),
+                    "AGENTS.md",
+                    "CLAUDE.md",
+                    ".claude/settings.json",
+                    ".claude/skills/specone-*",
+                    ".gitmodules",
+                ],
             )
             self.assertNotIn(" .claude ", steps)
             self.assertIn("/specone-init in Claude Code", steps)
@@ -2328,6 +2339,9 @@ class PromptGuidanceTests(InitTestCase):
             codex_settings = (root / ".codex/config.toml").read_bytes()
             copilot_settings = (root / ".github/copilot-instructions.md").read_bytes()
 
+            # E2E-FIXES-AC03: the text guidance comes on the run that places the skills.
+            code, report, error = run_cli(["--root", str(root), "init", "--tools", "codex,copilot"])
+            self.assertEqual(code, 0, error or report)
             payload = self.init_ok(root, "--tools", "codex,copilot")
             self.assertIn("prompt_guidance", payload)
             guidance = payload["prompt_guidance"]
@@ -2347,8 +2361,6 @@ class PromptGuidanceTests(InitTestCase):
                 (root / ".github/copilot-instructions.md").read_bytes(), copilot_settings
             )
 
-            code, report, error = run_cli(["--root", str(root), "init", "--tools", "codex,copilot"])
-            self.assertEqual(code, 0, error or report)
             self.assertIn(by_tool["codex"]["docs_url"], report)
             self.assertIn(by_tool["copilot"]["docs_url"], report)
             self.assertIn("starter prompts", report.lower())
@@ -2792,20 +2804,25 @@ class CompletionGuidanceTests(InitTestCase):
             with self.subTest(selection=selection), temp_dir() as tmp:
                 root = write_files(tmp / "proj", {"pyproject.toml": "[project]\n"})
                 args = ["--tools", selection] if selection else []
-                data = self.init_ok(root, *args)
                 expected = {name for name in selection.split(",") if name in ("codex", "copilot")}
+                # E2E-FIXES-AC03: the text shows the guidance on the run that places the
+                # skills; a re-run prints none, while the JSON keeps the rows.
+                code, report, err = run_cli(["--root", str(root), "init", *args])
+                self.assertEqual(code, 0, err)
+                for name in ("codex", "copilot"):
+                    self.assertEqual(
+                        report.count(f"{name} completion <shell>"), int(name in expected)
+                    )
+                data = self.init_ok(root, *args)
                 rows = data.get("completion_guidance")
                 self.assertCountEqual(
                     rows or [],
                     [{"tool": n, "command": f"{n} completion <shell>"} for n in expected],
                 )
                 self.assertIsInstance(rows, list)
-                code, report, err = run_cli(["--root", str(root), "init"])
+                code, again, err = run_cli(["--root", str(root), "init"])
                 self.assertEqual(code, 0, err)
-                for name in ("codex", "copilot"):
-                    self.assertEqual(
-                        report.count(f"{name} completion <shell>"), int(name in expected)
-                    )
+                self.assertNotIn("completion <shell>", again)
                 if expected:
                     self.assertIn("source", report)
                     self.assertIn("script", report)
