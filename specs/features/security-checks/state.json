@@ -109,6 +109,22 @@
       "output_tail": "python3 scripts/test_spec.py \"SECURITY-CHECKS\"\n==== FAILED cli: tests.test_security_checks (exit 1) ====\n.......................F.....\n======================================================================\nFAIL: test_SECURITY_CHECKS_AC03_defaults_run_mapping_is_not_a_script (tests.test_security_checks.WorkflowRulesAC03.test_SECURITY_CHECKS_AC03_defaults_run_mapping_is_not_a_script)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_checks.py\", line 418, in test_SECURITY_CHECKS_AC03_defaults_run_mapping_is_not_a_script\n    self.assertEqual(self.found(text), [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [('workflow/pr-target-checkout', 8), ('workflow/template-injection', 8)] != []\n\nFirst list contains 2 additional elements.\nFirst extra element 0:\n('workflow/pr-target-checkout', 8)\n\n- [('workflow/pr-target-checkout', 8), ('workflow/template-injection', 8)]\n+ []\n\n----------------------------------------------------------------------\nRan 29 tests in 7.570s\n\nFAILED (failures=1)\nFAILED: 1 of 4 modules failed (4 modules, 205 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
       "move_index": 9,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-CHECKS",
+      "command_sha256": "1b8a38b1376cc931adbb90d1de9b2a835147c3d0467bf136728c1c9a1e54826e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bee75fd320b4938f86c101e8aab372fbd0f28a4d",
+      "dirty": false,
+      "duration_s": 23.094,
+      "started_at": "2026-12-25T17:15:36Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-CHECKS\"\nOK: 4 modules, 205 tests, 3 workers\n",
+      "move_index": 9,
+      "collection_error": false
     }
   ],
   "history": [
