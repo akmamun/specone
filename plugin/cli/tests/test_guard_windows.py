@@ -100,6 +100,22 @@ class DrivePathTest(unittest.TestCase):
         self.assertIsNotNone(guard.proof_file_write("PowerShell", write, ROOT))
         self.assertIsNotNone(guard.human_only(guard.powershell_command("specone ap`prove A")))
 
+    def test_GUARD_WINDOWS_AC01_powershell_escapes_of_both_versions_fail_closed(self) -> None:
+        # GUARD-WINDOWS-AC01 (review F8): Windows PowerShell 5.1 reads `e as a
+        # plain e, and PowerShell 7 reads `u{2e} as '.', so both name the file.
+        for command in ("Get-Content .`env", 'Get-Content "`u{2e}env"', "Get-Content `u{2E}env"):
+            with self.subTest(command=command):
+                found = guard.named_secret("PowerShell", {"command": command}, ROOT, rules())
+                self.assertIsNotNone(found)
+        writes = ("Set-Content specs/features/a/stat`e.json x", "Set-Content s`u{74}ate.json x")
+        for command in writes:
+            with self.subTest(command=command):
+                cwd = ROOT if "/" in command else f"{ROOT}/specs/features/a"
+                write = {"command": command}
+                self.assertIsNotNone(guard.proof_file_write("PowerShell", write, cwd))
+        kept = "'`u{2e}' `u{zz} `u{110000} `u{d800}"
+        self.assertEqual(guard.ps_unescape(kept), "'`u{2e}' u{zz} u{110000} u{d800}")
+
 
 class SlashFormTest(unittest.TestCase):
     """GUARD-WINDOWS-AC02: backslash and slash paths match."""
