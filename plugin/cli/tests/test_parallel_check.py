@@ -2,8 +2,8 @@
 
 AC01: the Makefile `coverage` recipe keeps all coverage data of one run in its
 own `mktemp -d` folder under the system temp folder; floors still fail.
-AC02: two runs at once on one project both pass with the right total, and
-ignore stray `.coverage*` files in the project.
+AC02: two runs at once on the same two fixture projects both pass with the
+right total, and ignore stray `.coverage*` files in the project.
 AC03: the `trap` deletes the folder on every exit (pass, test failure,
 combine failure, floor miss, TERM to the process group); the status is that
 of the first failing step.
@@ -262,6 +262,22 @@ class OwnFolderTest(FixtureRunCase):
         self.assertEqual((snapshot(cli), snapshot(review)), before, "the run wrote into a project")
         self.assert_temp_empty(out)
 
+    def test_PARALLEL_CHECK_AC01_folders_with_other_names_combine_their_data(self) -> None:
+        # PARALLEL-CHECK-AC01 (review F3): the data file follows each project's
+        # folder name, as par_tests writes it, so folders not named `cli` and
+        # `review` still combine and report.
+        cli = make_fixture(
+            self.root, "app", {"child_only.py": CHILD_ONLY}, {"test_c.py": CHILD_TEST}
+        )
+        review = make_fixture(self.root, "action", {"split.py": SPLIT}, {"test_s.py": SLEEPY_TEST})
+        code, out = self.run_make(cli, review)
+        self.assertEqual(code, 0, out)
+        seen = Path(self.marker.read_text(encoding="utf-8"))
+        self.assertEqual((seen.parent.name, seen.name), ("app", ".coverage"))
+        self.assertRegex(out, r"(?m)^src/child_only\.py\s.*\s100%")
+        self.assertEqual(totals(out)[-1], EXPECTED_TOTAL, out)
+        self.assert_temp_empty(out)
+
     def test_PARALLEL_CHECK_AC01_two_runs_use_two_folders(self) -> None:
         # PARALLEL-CHECK-AC01: one new temporary folder per run.
         cli = make_fixture(
@@ -313,7 +329,7 @@ class OwnFolderTest(FixtureRunCase):
 
 
 class TwoRunsTest(FixtureRunCase):
-    """PARALLEL-CHECK-AC02: two runs at once on one project both pass."""
+    """PARALLEL-CHECK-AC02: two runs at once on the same fixture projects both pass."""
 
     def test_PARALLEL_CHECK_AC02_two_runs_at_once_both_report_the_total(self) -> None:
         # PARALLEL-CHECK-AC02: both exit 0 with exactly 93% for each part (the guard
@@ -371,7 +387,7 @@ class CleanUpTest(FixtureRunCase):
     def test_PARALLEL_CHECK_AC03_floor_miss_keeps_the_report_status(self) -> None:
         # PARALLEL-CHECK-AC03: a floor miss gives coverage report's status (2), folder gone.
         # PARALLEL-CHECK-AC01: an overall floor miss exits non-zero as before; the review
-        # part does not run.
+        # report does not run (its tests ran in the same queue).
         cli = make_fixture(
             self.root, "cli", {"split.py": SPLIT, "low.py": LOW}, {"test_s.py": SLEEPY_TEST}
         )
