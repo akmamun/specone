@@ -135,5 +135,5 @@ It ends the Windows waiver (D0041).
 - 2026-12-23: CLI-WINDOWS-AC03 amended: CI-SPEED-AC01/AC02: the macOS and Windows tests run in the merge queue; a pull request reports their checks with the steps skipped
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-windows.md.
 - 2026-12-25: Amended by CI-WINDOWS-PR: CLI-WINDOWS-AC03 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
-- 2026-12-25: Done (full lane), amended AC03 (CI-WINDOWS-PR); change note changes/2026-12-25-cli-windows.md.
 - 2026-12-25: Amended by REVIEW-SMOKE-MAC-AC01: CLI-WINDOWS-AC03: the non-goal "`review-smoke` stays Linux and macOS" now reads Linux only; the review tests run on macOS in `os-tests`. AC text unchanged.
+- 2026-12-25: Done (full lane), amended AC03 (CI-WINDOWS-PR, REVIEW-SMOKE-MAC); change note changes/2026-12-25-cli-windows.md.
