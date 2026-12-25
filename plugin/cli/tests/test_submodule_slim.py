@@ -249,7 +249,7 @@ class SubmoduleSlimRoundTripTest(unittest.TestCase):
             )
             self.assertNotEqual(found.returncode, 0, f"submodule holds non-dist commit {sha}")
 
-    def test_SUBMODULE_SLIM_AC01_AC02_teammate_lines_fetch_only_dist_round_trip(self) -> None:
+    def test_SUBMODULE_SLIM_AC01_teammate_lines_fetch_only_dist_round_trip(self) -> None:
         # SUBMODULE-SLIM-AC01: And clause (round trip with main, dist and one more branch).
         # SUBMODULE-SLIM-AC02: Then clause (after a pull the update keeps only dist).
         source = self.tmp / "specone"

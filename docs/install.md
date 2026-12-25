@@ -132,17 +132,28 @@ git commit -m "chore: add specone"
   `.specone/bin/specone`, a launcher that works in every clone. Each skill
   folder links into `tools/specone` (or is copied), so updating the
   submodule updates the skills.
-- Teammates run `git clone --recursive <your repo>`, or
-  `git submodule update --init` in a clone they already have.
+- Teammates clone your repo, then run these two lines in it:
+
+  ```sh
+  git clone --depth 1 -b dist https://github.com/visieai/specone.git tools/specone
+  git submodule update --init --depth 1
+  ```
+
+  The two lines are for a fresh clone. If `tools/specone` is already
+  filled, run only `git submodule update --init --depth 1`.
+- `git clone --recursive <your repo>` also works, but it downloads one
+  commit of every specone branch, not only `dist`.
 - **Update:** `git submodule update --remote tools/specone`, then
   `git add tools/specone && git commit -m "chore: update specone"` and
   `.specone/bin/specone init` once. Teammates run
-  `git submodule update --init` after they pull.
+  `git submodule update --init --depth 1` after they pull.
 - **specone in a local folder:** git blocks the `file` transport, so use
   `git clone --depth 1 -b dist file:///path/to/specone tools/specone`, then
   `git -c protocol.file.allow=always submodule add -b dist file:///path/to/specone tools/specone`.
   The shallow clone keeps the download to one commit of `dist`.
-  Teammates need the same path and `-c` option when they clone.
+  Teammates need the same path and `-c` option:
+  `git clone --depth 1 -b dist file:///path/to/specone tools/specone`, then
+  `git -c protocol.file.allow=always submodule update --init --depth 1`.
 
 ## Upgrade
 
