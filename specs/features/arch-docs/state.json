@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "ARCH-DOCS",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -28,7 +28,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=ARCH-DOCS",
+      "command_sha256": "b1bfaab8c9d8aa5b6291e686d444d9d567e4b8e844928ad6b40ed4d2f28f7265",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "735d7f74bca83d3fd481ad70c1c8729a1a9bab70",
+      "dirty": true,
+      "duration_s": 3.999,
+      "started_at": "2026-12-25T06:32:40Z",
+      "output_tail": "RCH_DOCS_AC06_one_local_pinned_script)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_arch_docs.py\", line 694, in test_ARCH_DOCS_AC06_one_local_pinned_script\n    self.assertIsNotNone(match, \"no extra_javascript list\")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: unexpectedly None : no extra_javascript list\n\n======================================================================\nFAIL: test_ARCH_DOCS_AC02_module_map_edges_are_imports (tests.test_arch_docs.ProvidersAndMapTest.test_ARCH_DOCS_AC02_module_map_edges_are_imports)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_arch_docs.py\", line 463, in test_ARCH_DOCS_AC02_module_map_edges_are_imports\n    self.assertGreater(edges, 0, \"the module map draws no import edge\")\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 not greater than 0 : the module map draws no import edge\n\n======================================================================\nFAIL: test_ARCH_DOCS_AC02_module_map_groups (tests.test_arch_docs.ProvidersAndMapTest.test_ARCH_DOCS_AC02_module_map_groups)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_arch_docs.py\", line 444, in test_ARCH_DOCS_AC02_module_map_groups\n    self.assertEqual(sorted(groups), [\"commands\", \"shared\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['cmds', 'core'] != ['commands', 'shared']\n\nFirst differing element 0:\n'cmds'\n'commands'\n\n- ['cmds', 'core']\n+ ['commands', 'shared']\n\n======================================================================\nFAIL: test_ARCH_DOCS_AC02_provider_paragraph (tests.test_arch_docs.ProvidersAndMapTest.test_ARCH_DOCS_AC02_provider_paragraph)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_arch_docs.py\", line 407, in test_ARCH_DOCS_AC02_provider_paragraph\n    self.assertEqual(self.provider_sentence(\"check\"), callers(\"register_check\"))\n                     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_arch_docs.py\", line 403, in provider_sentence\n    raise AssertionError(f\"no sentence naming the {kind} providers\")\nAssertionError: no sentence naming the check providers\n\n======================================================================\nFAIL: test_ARCH_DOCS_AC05_edges_match_allowed_moves (tests.test_arch_docs.StateMachineTest.test_ARCH_DOCS_AC05_edges_match_allowed_moves)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_arch_docs.py\", line 630, in setUp\n    self.assertTrue(self.body, \"no '### State machine' under Step 1.2\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' is not true : no '### State machine' under Step 1.2\n\n======================================================================\nFAIL: test_ARCH_DOCS_AC05_states_blocked_done_and_notes (tests.test_arch_docs.StateMachineTest.test_ARCH_DOCS_AC05_states_blocked_done_and_notes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_arch_docs.py\", line 630, in setUp\n    self.assertTrue(self.body, \"no '### State machine' under Step 1.2\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' is not true : no '### State machine' under Step 1.2\n\n----------------------------------------------------------------------\nRan 22 tests in 3.497s\n\nFAILED (failures=26)\nFAILED: 1 of 1 modules failed (1 modules, 22 tests, 5 workers (load 6.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -63,6 +80,15 @@
       "at": "2026-12-25T06:27:50Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-25T06:28:05Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }

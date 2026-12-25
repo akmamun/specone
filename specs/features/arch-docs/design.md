@@ -39,7 +39,7 @@ None. (The vendored mermaid script is a third-party asset the owner approved on 
 
 ### 1. Failing tests
 
-- [ ] 1.1 Write failing tests for AC01-AC06 in one file: import rule in both docs, providers and module map, facts and refusal codes, PROJECT_BRIEF sections 5, 6, 8, the state machine diagram, the mermaid fence, script, SHA and license (covers: ARCH-DOCS-AC01, ARCH-DOCS-AC02, ARCH-DOCS-AC03, ARCH-DOCS-AC04, ARCH-DOCS-AC05, ARCH-DOCS-AC06; reuse: section (plugin/cli/tests/test_smoke_docs.py:243), modules_calling (plugin/cli/src/specone/command.py:179), allowed_moves (plugin/cli/src/specone/state.py:659))
+- [x] 1.1 Write failing tests for AC01-AC06 in one file: import rule in both docs, providers and module map, facts and refusal codes, PROJECT_BRIEF sections 5, 6, 8, the state machine diagram, the mermaid fence, script, SHA and license (covers: ARCH-DOCS-AC01, ARCH-DOCS-AC02, ARCH-DOCS-AC03, ARCH-DOCS-AC04, ARCH-DOCS-AC05, ARCH-DOCS-AC06; reuse: section (plugin/cli/tests/test_smoke_docs.py:243), modules_calling (plugin/cli/src/specone/command.py:179), allowed_moves (plugin/cli/src/specone/state.py:659))
 
 ### 2. Docs
 
