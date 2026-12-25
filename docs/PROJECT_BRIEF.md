@@ -1,6 +1,6 @@
 # specone: Project Brief
 
-Updated 2026-12-23 (specone v0.32 in progress) · Source of truth for what specone is.
+Updated 2026-12-26 (specone v0.33 in progress) · Source of truth for what specone is.
 Decisions referenced as (D0001) are in `docs/decisions/`.
 
 ## 1. What specone is
