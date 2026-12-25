@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REMOVE-UNUSED",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -106,6 +106,22 @@
       "duration_s": 25.939,
       "started_at": "2026-12-25T07:05:23Z",
       "output_tail": "python3 scripts/test_spec.py \"REMOVE-UNUSED\"\nOK: 4 modules, 136 tests, 5 workers (load 13.8 on 10 CPUs)\n",
+      "move_index": 14,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=REMOVE-UNUSED",
+      "command_sha256": "c0d495d22c277d4dc76c43d14620a0e141df7106ea0702af3a19aebc56e5f258",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1e41f77d6d347149a371d91f37e2e946ae3b3c65",
+      "dirty": false,
+      "duration_s": 23.49,
+      "started_at": "2026-12-25T07:06:06Z",
+      "output_tail": "python3 scripts/test_spec.py \"REMOVE-UNUSED\"\nOK: 4 modules, 136 tests, 5 workers (load 14.9 on 10 CPUs)\n",
       "move_index": 14,
       "collection_error": false
     }
@@ -236,6 +252,16 @@
       "note": "review fixes F5 F6",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T07:06:30Z",
+      "by": "specone",
+      "note": "review fix F5 F6, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "previous_ac_hashes": {
