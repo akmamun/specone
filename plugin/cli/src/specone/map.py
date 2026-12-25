@@ -21,7 +21,7 @@ from pathlib import Path, PurePath
 from typing import Any
 
 from specone import trace
-from specone.branch import branch_start, spec_branches
+from specone.branch import branch_start, scope_re, spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.frontmatter import _unquote
 from specone.project import Project
@@ -153,14 +153,6 @@ _UNSAFE_ENTRY = frozenset(",[]\"'#")
 _COMMIT_HEAD = re.compile(r"\x01([0-9a-f]{40,64})\x02(.*)", re.DOTALL)
 
 
-def _scope(spec_id: str) -> re.Pattern[str]:
-    """A Conventional Commits subject with the spec ID as its scope (CLI-MAP-AC06).
-
-    The same rule as `findings.task_range` (docs/spec-format.md), case ignored.
-    """
-    return re.compile(rf"^[a-z]+\({re.escape(spec_id)}\)!?: ", re.IGNORECASE)
-
-
 def _commits(root: Path, start: str, tip: str, *flags: str) -> list[tuple[str, set[str]]]:
     """Lists the non-merge commits in `start..tip` with the files each changed.
 
@@ -207,7 +199,7 @@ def _own_files(root: Path, start: str, tip: str, spec_id: str) -> set[str]:
     Own commits are the non-merge commits whose subject has the scope
     `(<id>)`; when none has it, the non-merge commits on the first-parent line.
     """
-    scope = _scope(spec_id)
+    scope = scope_re(spec_id)
     scoped = [files for subject, files in _commits(root, start, tip) if scope.match(subject)]
     if not scoped:
         scoped = [files for _subject, files in _commits(root, start, tip, "--first-parent")]
@@ -391,7 +383,7 @@ def _has_own_commit(project: Project, spec_id: str, branch: str) -> bool:
     start = branch_start(project, spec_id, f"refs/heads/{branch}")
     if start is None:
         return False
-    scope = _scope(spec_id)
+    scope = scope_re(spec_id)
     commits = _commits(project.root, start[0], f"refs/heads/{branch}")
     return any(scope.match(subject) for subject, _files in commits)
 

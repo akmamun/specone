@@ -101,6 +101,24 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T09:00:09Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T09:03:30Z",
+      "by": "specone",
+      "note": "review fixes F1 F2",
+      "rework": true,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -110,5 +128,9 @@
     "CLI-MAP-AC04": "e6793603c65be21a165f905d72da3d2654ad6a21df04be45685611c1f8e7316e",
     "CLI-MAP-AC05": "9ac4936fe918fe05f9ba6369026ffd05b145f90d17d4af61cb2dfed1fd092c0d"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "last_review": {
+    "commit": "77ec0c63a734d9c358cdc70ae1ccce021557d27b",
+    "at": "2026-12-25T09:03:20Z"
+  }
 }

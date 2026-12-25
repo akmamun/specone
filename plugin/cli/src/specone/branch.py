@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 from pathlib import PurePosixPath
 from typing import Any
 
@@ -47,6 +48,15 @@ def spec_branches(spec_id: str) -> list[str]:
         `feat/<id-lower>`, `fix/<id-lower>` and `specone/<id-lower>`.
     """
     return [f"{prefix}/{spec_id.lower()}" for prefix in PREFIXES]
+
+
+def scope_re(spec_id: str) -> re.Pattern[str]:
+    """A Conventional Commits subject with the spec ID as its scope (docs/spec-format.md).
+
+    `<type>(<ID>): ` or `<type>(<ID>)!: `, case ignored; task commits
+    (CLI-FINDINGS-AC05) and `map --fill`'s own commits (CLI-MAP-AC06) use it.
+    """
+    return re.compile(rf"^[a-z]+\({re.escape(spec_id)}\)!?: ", re.IGNORECASE)
 
 
 def _first_red_commit(runs: Any) -> str | None:

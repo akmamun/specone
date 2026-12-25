@@ -811,6 +811,23 @@ class FillOwnChangesTest(FillProject):
             (payload["fill"]["branch"], payload["fill"]["added"]), ("build/x", ["src/b.py"])
         )
 
+    def test_CLI_MAP_AC07_old_build_branch_skips_base_tip_check(self) -> None:
+        # CLI-MAP-AC07: the base-tip check of MAP-FILL-BRANCH-AC01 does not apply
+        # to the checked-out build branch, even when it lacks the main tip.
+        from tests.git_support import git
+
+        root = self.base_project()
+        git(root, "checkout", "-q", "-b", "build/x")
+        self.change(root, "src/b.py", "feat(DEMO): b")
+        git(root, "checkout", "-q", "main")
+        self.change(root, "src/m.py", "main moves on")
+        git(root, "checkout", "-q", "build/x")
+        code, payload = self.fill(root)
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(
+            (payload["fill"]["branch"], payload["fill"]["added"]), ("build/x", ["src/b.py"])
+        )
+
     def test_CLI_MAP_AC07_unscoped_build_branch_uses_spec_branch(self) -> None:
         from tests.git_support import git
 

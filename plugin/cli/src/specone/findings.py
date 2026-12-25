@@ -24,7 +24,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any, cast
 
 from specone import __version__, secrets
-from specone.branch import branch_start, spec_branches
+from specone.branch import branch_start, scope_re, spec_branches
 from specone.command import (
     Result,
     SpeconeError,
@@ -2368,7 +2368,7 @@ def task_range(project: Project, spec: Spec, task: str) -> tuple[str, str]:
         SpeconeError: When no commit of the task is found.
     """
     out = secrets.git(project.root, "log", "-n", "2000", "--format=%H%x00%P%x00%B%x1e", "HEAD")
-    subject_re = re.compile(rf"^[a-z]+\({re.escape(str(spec.id))}\)!?: ", re.IGNORECASE)
+    subject_re = scope_re(str(spec.id))
     trailer = f"Task: {task}"
     found: list[tuple[str, str]] = []
     for record in os.fsdecode(out or b"").split("\x1e"):
