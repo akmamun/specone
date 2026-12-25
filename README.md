@@ -103,7 +103,7 @@ Cline and Zed use the same skills, copied into the project.
    run the `specone approve <ID>` command the agent shows, in a terminal.
 
 Per-agent notes (Copilot in VS Code, older Gemini CLI, Aider) are in the
-[compatibility table](#supported-ai-tools). In Codex, `$specone-help` is
+[tools table](docs/install.md#supported-ai-tools). In Codex, `$specone-help` is
 the short command guide and `$specone-help all` lists every CLI command;
 you can also describe a feature or an advanced Specone operation in plain
 words.
@@ -361,52 +361,13 @@ Next: /specone:fix Stripe key committed in code (src/pay.py:12)
 
 ## Supported AI tools
 
-Every tool gets the same skills and rules. What differs is how they
-install and what the tool enforces:
+Claude Code is the verified path: the plugin adds hooks that enforce the
+rules and the owner's slash commands, such as `/specone:approve`. Other
+tools, such as Codex, Copilot, Cursor and Gemini CLI, get the same skills
+and `AGENTS.md` rules with `specone init --tools <names>`.
 
-| Agent | Install | Start with | Skills | `AGENTS.md` rules | Checked |
-|---|---|---|---|---|---|
-| Claude Code | plugin ([Quick start](#claude-code)) | `/specone:spec` | yes | yes, enforced by hooks | Verified |
-| OpenAI Codex | `specone init --tools codex` | `$specone-spec` | yes | yes | Integration files verified |
-| GitHub Copilot | `--tools copilot` | skill `specone-spec` | yes | yes; in VS Code, enable `chat.useAgentsMdFile` | Integration files verified |
-| Cursor | `--tools cursor` | skill `specone-spec` | yes | yes | Compatible |
-| Antigravity CLI (`agy`) | `--tools antigravity` | skill `specone-spec` | yes | yes | Compatible |
-| Gemini CLI | `--tools gemini` | skill `specone-spec` | yes | yes; older versions need `context.fileName` | Compatible |
-| Windsurf | `--tools windsurf` | skill `specone-spec` | yes | yes | Compatible |
-| OpenCode | `--tools opencode` | skill `specone-spec` | yes | not checked | Compatible |
-| Cline | `--tools cline` | skill `specone-spec` | yes, in `.cline/skills/` | not checked | Compatible |
-| Zed | `--tools zed` | skill `specone-spec` | yes, in a trusted worktree | yes | Compatible |
-| Aider | none: `aider --read AGENTS.md` | `specone next` | no | yes | Compatible |
-
-Skills go to `.agents/skills/` unless the table says otherwise.
-
-- **Verified**: the whole flow, from idea to done, was run in that tool and
-  recorded (Claude Code, also in automated evals).
-- **Integration files verified**: the skills and `AGENTS.md` were checked
-  against the tool's own docs. A full run there is not recorded yet.
-- **Compatible**: the skills install there, but neither check was done.
-
-**Only in Claude Code:** the native plugin, the hooks that enforce the
-secret-file and human-only rules, and the slash commands `/specone:approve`
-and `/specone:waive`. Every other tool gets the skills and `AGENTS.md`
-only, so there those rules are instructions, not enforced, and you approve
-or waive with the CLI command the agent shows, in a terminal.
-**Helper agents:** the steps use fresh subagents where the tool has them;
-without subagents the session does the step itself. Native plugins for
-other tools are a proposal
-([docs/proposals/2026-12-08-native-plugins.md](docs/proposals/2026-12-08-native-plugins.md)).
-
-**Live checks:** the owner runs one headless scenario in Gemini CLI,
-OpenCode, Codex and Antigravity once per release; the results, once run,
-are in [docs/install.md](docs/install.md#live-checks). The skills folder
-of each tool: [docs/install.md](docs/install.md#supported-ai-tools).
-
-**Other agents that read `.agents/skills/`** (their own docs say Kiro CLI
-3.7.1 or later, goose and Junie do): `specone init --tools codex` places
-the skills there. Not tested with specone.
-
-Several at once: `specone init --tools codex,cursor`. With the plugin, leave
-`claude` out, or each skill shows twice.
+Every tool, its skills folder and its status:
+[docs/install.md](docs/install.md#supported-ai-tools).
 
 ## Why spec-driven
 

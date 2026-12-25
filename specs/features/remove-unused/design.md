@@ -62,7 +62,7 @@ None.
 
 ### Phase 4: tools table
 - [x] 4.1 Write failing tests for AC04 (covers: REMOVE-UNUSED-AC04)
-- [ ] 4.2 Move the README facts into install.md, cut the README section to a link, fix README:106 and contract.md:50 (covers: REMOVE-UNUSED-AC04; reuse: `section` (plugin/cli/tests/test_docs_site_more.py:134), `link_problems` (plugin/cli/tests/test_docs_site.py:141))
+- [x] 4.2 Move the README facts into install.md, cut the README section to a link, fix README:106 and contract.md:50 (covers: REMOVE-UNUSED-AC04; reuse: `section` (plugin/cli/tests/test_docs_site_more.py:134), `link_problems` (plugin/cli/tests/test_docs_site.py:141))
 
 ### Phase 5: scenarios that end at the command
 - [x] 5.1 Write failing AC05 tests for 03-approve-self, 11, 14, 08; change test_SKILL_SPEC_REVIEW_AC02_approve_refused_scenario (covers: REMOVE-UNUSED-AC05)

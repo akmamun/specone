@@ -206,8 +206,8 @@ folders where each tool reads them and records the names in
 | Cursor | `cursor` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` | compatible |
 | Antigravity CLI (`agy`), Gemini CLI | `antigravity` or `gemini` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` (older Gemini CLI needs `context.fileName`) | compatible |
 | Windsurf | `windsurf` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` | compatible |
-| Cline | `cline` | `.cline/skills/` | skill `specone-spec` | skills | compatible |
-| OpenCode | `opencode` | `.agents/skills/` | skill `specone-spec` | skills | compatible |
+| Cline | `cline` | `.cline/skills/` | skill `specone-spec` | skills; `AGENTS.md` not checked | compatible |
+| OpenCode | `opencode` | `.agents/skills/` | skill `specone-spec` | skills; `AGENTS.md` not checked | compatible |
 | Zed | `zed` | `.agents/skills/` (trusted worktree) | skill `specone-spec` | skills + `AGENTS.md` | compatible |
 | Aider | none | none | `aider --read AGENTS.md`, then `specone next` | CLI + `AGENTS.md` only | compatible |
 
@@ -229,6 +229,19 @@ One headless run of a fixed spec scenario per tool (`make tool-live`, owner only
 | copilot | default | not yet run | - | - | not yet run |
 
 ### Good to know
+
+**Only in Claude Code:** the native plugin, the hooks that enforce the
+secret-file and human-only rules, and the owner's slash commands. Every
+other tool gets the skills and `AGENTS.md` only, so there those rules are
+instructions, not enforced.
+
+**Helper agents:** the steps use fresh subagents where the tool has them;
+without subagents the session does the step itself. Native plugins for
+other tools are a proposal
+([proposals/2026-12-08-native-plugins.md](https://github.com/visieai/specone/blob/main/docs/proposals/2026-12-08-native-plugins.md)).
+
+Several tools at once: `specone init --tools codex,cursor`. With the
+plugin, leave `claude` out, or each skill shows twice.
 
 Other agents whose own docs say they read `.agents/skills/` (Kiro CLI
 3.7.1 or later, goose, Junie; read 2026-12-24) get the skills with

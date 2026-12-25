@@ -47,7 +47,7 @@ release is named in the README and the CHANGELOG.
 ## Not covered
 
 - How an AI tool marked **compatible** behaves (tool status: see the
-  [README](https://github.com/visieai/specone/blob/main/README.md#supported-ai-tools)).
+  [install.md](https://github.com/visieai/specone/blob/main/docs/install.md#supported-ai-tools)).
 - The text of prompts, skills and agent files: they change in any release
   to make the agents work better.
 - The text output without `--json`, and the wording of messages.
