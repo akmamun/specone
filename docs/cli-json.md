@@ -864,7 +864,7 @@ timeout, no project or user data, silent on any failure; off with
 output shows `text` as one line directly above the next step; no other field
 changes.
 
-`owner_command` (OWNER-COMMANDS-AC03) is the slash command for an owner step
+`owner_command` (OWNER-COMMANDS-AC03) is the command for an owner step
 in Claude Code:
 
 | Step | `owner_command` |
@@ -873,12 +873,14 @@ in Claude Code:
 | `fix blockers` | `/specone:waive <ID> <finding> <type> <reason>` for the first open blocker; `<type>` and `<reason>` are placeholders the owner replaces (WAIVE-ONE-AC01) |
 | any other step, `re-approve` (a stale approval) included | null |
 
-It is also null when the
-project has copied Claude Code skills (`.claude/skills/specone-*`) instead
-of the plugin: those copies have no owner skills, so the owner runs the
-`cli_command` in a terminal (owner decision, 2026-12-22). Copies for other
-tools (`.agents/skills`) leave it set, since only Claude Code reads it. The `reason`
-names no CLI approve command.
+When the project has copied Claude Code skills (`.claude/skills/specone-*`)
+instead of the plugin, those copies have no owner skills, so `owner_command`
+is `! ` followed by the step's `cli_command` (NEXT-SUGGEST-AC04): for example
+`! .specone/bin/specone approve <ID>` with the launcher, `! specone approve
+<ID>` without it, and the waive `cli_command` for a blocker. The owner runs it
+from the Claude Code prompt. Copies for other tools (`.agents/skills`) leave
+the slash command, since only Claude Code reads it. The `reason` names no CLI
+approve command.
 
 `specone owner approve|waive` (OWNER-COMMANDS-AC01; human-only, the
 guard refuses it from an agent) runs an owner step with the owner's words on

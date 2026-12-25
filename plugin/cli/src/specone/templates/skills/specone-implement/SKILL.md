@@ -190,6 +190,6 @@ When `specone-spec` runs this step, return to it only:
 `{"step": "implement", "status": "ok" | "blocked" | "stopped" | "outgrown" | "replan", "summary": "<= 300 words", "next": "review"}`
 (plus `reason` with `replan`).
 
-When run alone, run `specone next --json`, end with exactly that one next
-step, and offer to run it. A human-only step is only shown, as in the spec
-skill's **Tell the human the next step**.
+When run alone, show the next step from `specone next --json` per the
+spec skill's **Tell the human the next step**: any offer above the
+`Next:` line, the last line; never offer a human-only step.

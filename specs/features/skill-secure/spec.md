@@ -108,3 +108,4 @@ last_reviewed: 2026-12-24
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-skill-secure.md.
 - 2026-12-24: SKILL-SECURE-AC01 amended: fix: final message misses counts and Next line (release eval secure/01-no-spec-needed)
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-skill-secure-2.md.
+- 2026-12-25: Amended by NEXT-SUGGEST-AC02: SKILL-SECURE-AC01: the last step after fixes is a commit command; the advice and the spec branches go above it. AC text unchanged.

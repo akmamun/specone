@@ -102,3 +102,17 @@ Verify runs one helper agent, the sync reviewer; a `blocked` or `handoff`
 result gets one fresh agent. Fixes go to the implement step, which handles
 its own `blocked` and `handoff` results. If the user cannot answer now, run
 `specone state set <ID> blocked --question - --json` (stdin: <text>) and stop.
+
+## Without subagents or hooks
+
+Run the three checks one after the other, and do the spec sync yourself
+by the sync mode of `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-spec-compliance.md`
+(in other tools, `references/reviewer-spec-compliance.md` in this skill's
+folder). Everything else is the same.
+
+## While agents are still running
+
+When only your own agents are still running and the owner has nothing to
+run, approve or answer, end the reply with one plain line saying you are
+waiting for them and will go on by yourself, and no `Next:` line. Add a
+`Next:` line again only with a real step for the owner.

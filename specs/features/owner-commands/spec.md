@@ -94,3 +94,4 @@ In Claude Code every step is a slash command (`/specone:spec <ID>`) except the o
 - 2026-12-23: OWNER-COMMANDS-AC04 amended: WAIVE-ONE: the waive command takes a reason type
 - 2026-12-23: OWNER-COMMANDS-AC01, OWNER-COMMANDS-AC02, OWNER-COMMANDS-AC03, OWNER-COMMANDS-AC04 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-owner-commands.md.
+- 2026-12-25: Amended by NEXT-SUGGEST-AC04: OWNER-COMMANDS-AC03, OWNER-COMMANDS-AC04: with copied Claude Code skills, `owner_command` is `! <cli_command>`, not null, and the owner's step is shown as `! .specone/bin/specone ...`. AC text unchanged.

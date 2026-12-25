@@ -205,6 +205,9 @@ The full index of docs is [docs/README.md](docs/README.md).
   remove path, each with an empty `HOME` in a temporary folder, one row per
   path. It exits 1 when a path fails; fix the docs or the install before
   the tag.
+- Once per release, the owner checks the prompt suggestion live
+  (NEXT-SUGGEST): in a terminal session with the plugin, at least 5 replies
+  that end with a `Next:` line each show that command as the suggestion.
 - Once per release, after the release commit, the owner runs `make
   security-bench` (SECURITY-BENCH): it runs `/specone:security` once on the
   seeded benchmark app, scores the report and writes recall and precision

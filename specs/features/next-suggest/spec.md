@@ -1,7 +1,7 @@
 ---
 id: NEXT-SUGGEST
 title: The next command shows as Claude Code's prompt suggestion
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/skills/spec/SKILL.md, plugin/skills/spec/review-and-approval.md, plugin/skills/status/SKILL.md, plugin/skills/fix/SKILL.md, plugin/skills/init/SKILL.md, plugin/skills/security/SKILL.md, plugin/skills/done/SKILL.md, plugin/skills/implement/SKILL.md, plugin/skills/plan/SKILL.md, plugin/skills/review/SKILL.md, plugin/skills/verify/SKILL.md, plugin/hooks/hooks.json, plugin/hooks/next-suggest.js, plugin/cli/tests/test_host_superpowers.py, plugin/cli/src/specone/context.py, docs/cli-json.md, docs/schemas/next-1.schema.json, docs/troubleshooting.md, docs/guide.md, docs/install.md, .specone/knowledge/apps/cli/patterns/rules-guard.md, CONTRIBUTING.md]
@@ -40,6 +40,7 @@ troubleshooting entry says why a suggestion can be missing.
 | Literal `Next:` examples in skill text that are not one typeable command | 1 (security) | 0, by test |
 | Internal skills that, run alone, point only to the human-only part of the `Next:` rule | 5 | 0 |
 | Owner steps with copied Claude Code skills whose `Next:` runs when typed into the Claude Code prompt | 0 (bare `specone approve <ID>`) | all (`! .specone/bin/specone approve <ID>`) |
+| Skills whose text says how to end a reply that only waits for the skill's own running agents (no `Next:` line) | 0 (the owner sees `Next: /specone:spec <ID>`, which does nothing while agents run) | all, by test |
 | Replies in a live Claude Code session whose prompt suggestion equals the `Next:` command | not measured (the owner sees it rarely) | N of N |
 
 How measured: this spec's tests for the first four rows. For the last row,
@@ -75,6 +76,9 @@ count of replies whose suggestion equals that command.
 - When a main-loop turn in an interactive terminal session ends with a
   `Next:` line, the system shall offer that line's command as the prompt
   suggestion, unless prompt suggestions are turned off.
+- While only the skill's own agents are running and the owner has nothing
+  to run, approve or answer, the system shall end the reply with one plain
+  waiting line and no `Next:` line.
 - When a user looks up a missing prompt suggestion, the system shall name the
   causes and the checks in `docs/troubleshooting.md`.
 
@@ -106,9 +110,12 @@ count of replies whose suggestion equals that command.
   `fix/secure-<YYYYMMDD>`" (with each spec branch named) is above the
   `Next:` line
 - **And** the `Next:` line is
-  ``Next: `! git add -A && git commit -m "fix: security fixes <YYYYMMDD>"` ``
+  ``Next: `! git add -u && git add <new files> && git commit -m "fix: security fixes <YYYYMMDD>"` ``
   in Claude Code and the same command without `! ` in other tools, with the
-  branch's real date
+  branch's real date and `<new files>` the files the fix round created (such
+  as its regression tests), each named; with no new file the
+  `git add <new files> && ` part is left out; it never uses `git add -A` or
+  `git add .`, so an untracked secret file is never staged
 - **And** the test in `plugin/cli/tests/test_skill_secure.py` that checks
   this line (SKILL-SECURE-AC01, SECURE-VIA-SPEC-AC03) checks the new text
 - **And** the open-items case stays as SECURITY-HARDEN-AC07 says
@@ -175,6 +182,15 @@ count of replies whose suggestion equals that command.
   nothing when the surfaces do not include `terminal` (`claude -p`, the Agent SDK, the VS
   Code extension, the Desktop app), or when the turn was aborted, refused or
   ended in an error
+- **And** it offers (and rewrites to) the command only when it has a known
+  form: a `/specone:<name>` skill command, `$specone-<name>`, or `! `
+  followed by a specone CLI command (`specone ...` or
+  `.specone/bin/specone ...`) or the security skill's
+  `git add -u ... && git commit -m "fix: security fixes ..."` command (AC02);
+  any other text, such as `! rm -rf ~` or `! curl ... | sh`, gives no
+  suggestion. The form check is a second regular expression literal in the
+  file, also valid Python `re` syntax, and a Python test checks that it takes
+  each known form and refuses those two and a plain sentence
 - **And** each hook catches its own errors and then passes the event on
   unchanged; the file uses only the mods API (no import, no package)
 
@@ -221,6 +237,24 @@ count of replies whose suggestion equals that command.
   test checks the section, the two links and that no doc puts the variable
   in project settings
 
+### NEXT-SUGGEST-AC08: A reply that only waits for running agents has no Next line
+
+- **Given** the skills that start background agents (the spec skill's Build
+  and its step skills plan, implement, review, verify and done; fix;
+  security; init when it starts agents), and their portable copies
+- **When** a reply hands back while only the skill's own agents are still
+  running and the owner has nothing to run, approve or answer
+- **Then** the reply ends with one plain line that says it is waiting for
+  its agents and will go on by itself, and it has no `Next:` line
+- **And** the plugin's mod offers nothing for that reply (its last line is
+  not a `Next:` line, so the stored text is cleared as AC05 says); a
+  `Next:` line comes back only with a real step for the owner: a command
+  that does something, an approval or an answer
+- **And** a test checks each of those skill texts in both copies: it names
+  the waiting case and says to end with the plain waiting line and no
+  `Next:` line; and the mod's parser (AC06) finds no command in a sample
+  waiting reply
+
 ## Constraints and non-goals
 
 - Changes approved ACs of other specs by an `Amended by NEXT-SUGGEST`
@@ -237,10 +271,17 @@ count of replies whose suggestion equals that command.
   - NEXT-HINT-AC01 and NEXT-ONE-STEP-AC03: the owner's human command in
     Claude Code is the slash form in the plugin and `! <launcher> ...` with
     copied Claude Code skills; `then` is also a condition word; the offer
-    goes above the `Next:` line (AC01, AC03, AC04).
+    goes above the `Next:` line; a reply that only waits for the skill's
+    own running agents ends with no `Next:` line (AC01, AC03, AC04, AC08).
   - HOST-SUPERPOWERS-AC04: hooks.json may also hold `modules`, and
     plugin/hooks also holds next-suggest.js (AC05); the shape test in
     plugin/cli/tests/test_host_superpowers.py allows both.
+  - PLUGIN-BASE-AC06: the shared `finish-command` and `finish-step` blocks
+    put the offer above the `Next:` line, and a skill run alone never offers
+    a human-only step (AC01).
+  - HUMAN-NEXT-STEP-AC03: a reply that only waits for the skill's own
+    running agents ends with one plain waiting line and no `Next:` line
+    (AC08).
 - Checked, not amended: SKILL-SPEC-REVIEW-AC02 (it already shows
   `owner_command`, else `cli_command`); UPDATE-NOTICE-AC03 (the update line
   stays above `Next:`).
@@ -294,7 +335,8 @@ count of replies whose suggestion equals that command.
 
 - [x] AC02's commit command uses `git add -A`, which also takes new files (the
   regression tests). The skill's clean-tree check runs before any fix, so
-  only the fixes are taken. Recommended: keep it.
+  only the fixes are taken. Recommended: keep it. Replaced on 2026-12-25 by
+  the F3 amend: `git add -u` plus the named new files, never `git add -A`.
 - [x] Should the mod also act in the Desktop app's Code tab? Recommended: no for
   v0.33 (terminal only, as the live check covers); revisit after a Desktop
   live check.
@@ -317,3 +359,6 @@ count of replies whose suggestion equals that command.
   SECURITY-HARDEN, AC02 only for the no-open-item case, the mods docs
   check.
 - 2026-12-25: Owner answered the open questions: keep git add -A; mod in the terminal only for v0.33.
+- 2026-12-25: NEXT-SUGGEST-AC08 amended: Owner-reported bug (2026-12-25, real use): while a build's own background agents are still running, the spec skill ends each reply with `Next: /specone:spec API-AUTH`; the prompt suggestion fills it, the owner runs it, and it does nothing ("Running /specone:spec API-AUTH again before then won't start anything new"), again and again. New AC08: a reply that only waits for the skill's own running agents ends with a plain waiting line and no Next: line, and the mod offers nothing for it. Also names the PLUGIN-BASE-AC06 amend in Constraints (review finding F7).
+- 2026-12-25: NEXT-SUGGEST-AC02, NEXT-SUGGEST-AC05 amended: Owner decision (2026-12-25): fix F2 and F3 in v0.33 inside NEXT-SUGGEST. F2: the mod/prompt fill offers only known command forms (a `/specone:<name>` skill command, `$specone-<name>`, or `! ` followed by a specone CLI command or the security `git add ... && git commit` command), never an arbitrary `! <shell>`. F3: the security skill's commit command must not stage untracked secret files: stage only tracked changes plus the files the fix round created, named explicitly (`git add -u && git add <new files> && git commit -m ...`), never `git add -A`. AC02 and AC05 changed.
+- 2026-12-25: Done (full lane); change note changes/2026-12-25-next-suggest.md.

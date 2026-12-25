@@ -128,6 +128,14 @@ class NextHintTest(unittest.TestCase):
         for name, rule in self.rules().items():
             self.assertRegex(rule, r"(?i)\babove (that|the|this) line\b", name)
 
+    def test_NEXT_SUGGEST_AC01_offer_goes_above_the_line(self) -> None:
+        # covers: NEXT-SUGGEST-AC01 (the whole rule: the offer to run the step, and
+        # any question, go above the `Next:` line, which stays the last line)
+        for name, rule in self.rules().items():
+            with self.subTest(skill=name):
+                self.assertRegex(rule, r"(?i)\boffer\b[^.]*\babove\b", name)
+                self.assertRegex(rule, r"(?i)\bquestion\b[^.]*\babove\b", name)
+
 
 if __name__ == "__main__":
     unittest.main()
