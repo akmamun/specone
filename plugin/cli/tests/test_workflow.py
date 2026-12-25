@@ -2360,8 +2360,9 @@ class StatusAC06Test(WorkflowCase):
             self.assertIn(waiting, line)
 
     def test_CLI_WORKFLOW_AC06_text_shows_state_next_to_status(self) -> None:
-        # CLI-WORKFLOW-AC06 (step-1-7 item 14): the text shows each spec's
-        # front-matter status and, next to it, its workflow state.
+        # CLI-WORKFLOW-AC06 (step-1-7 item 14), amended by E2E-FIXES-AC08: the
+        # text table drops the SPEC STATUS column (ID, STATE, LANE, TESTED,
+        # WAITING FOR); --json keeps each spec's front-matter `status`.
         root = make_project(self.tmp(), {spec_rel(SPEC): spec_md(SPEC)})
         write_state(root, SPEC, state="approved", history=path_to("approved"))
         code, out, err = run_cli(["status", "--root", str(root)])
@@ -2370,10 +2371,13 @@ class StatusAC06Test(WorkflowCase):
             out.splitlines()[0],
             next(ln for ln in out.splitlines() if ln.startswith(SPEC)),
         )
-        self.assertEqual(header.split()[:4], ["ID", "SPEC", "STATUS", "STATE"])
-        self.assertEqual(line.split()[:3], [SPEC, "draft", "approved"])
+        self.assertEqual(header.split()[:3], ["ID", "STATE", "LANE"])
+        self.assertNotIn("SPEC STATUS", header)
+        self.assertEqual(line.split()[:2], [SPEC, "approved"])
+        self.assertNotIn("draft", line)
         code, out, _err = run_cli(["status", "--root", str(root), "--json"])
         self.assertNotIn("STATUS", out)
+        self.assertIn('"status": "draft"', out)
 
     def test_CLI_WORKFLOW_AC06_adopted_spec_marked_with_host_tool(self) -> None:
         # CLI-WORKFLOW-AC06: a generated spec has adopted true and waiting_for none;
