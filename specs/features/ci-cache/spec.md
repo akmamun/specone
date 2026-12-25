@@ -16,7 +16,7 @@ last_reviewed: 2026-12-25
 
 ## Purpose
 
-CI-FAST turned on the pip cache, but CI no longer runs on `main`, so every cache is saved under a pull request or merge-queue ref that no other run can read. Each new pull request and each merge-queue entry starts cold. A small workflow on push to `main` installs the development tools once per platform, so the cache lives on `main`, where every pull request and merge-queue run can read it.
+CI-FAST turned on the pip cache, but CI then no longer ran on `main`, so every cache was saved under a pull request or merge-queue ref that no other run can read. Each new pull request and each merge-queue entry started cold. A small workflow on push to `main` installs the development tools once per platform, so the cache lives on `main`, where every pull request and merge-queue run can read it. Since CI-QUEUE-LINUX, `ci.yml` runs on a push to `main` again, and its `check` and `os-tests` jobs save the same cache keys there; this workflow still fills every key in a few minutes without running any test, also on a manual run.
 
 ## Users and scenarios
 
