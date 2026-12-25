@@ -111,6 +111,22 @@
       "output_tail": "==================\nFAIL: test_SECURITY_HARDEN_AC02_folder_destination (tests.test_security_harden_guard.PowerShellEndReviewTest.test_SECURITY_HARDEN_AC02_folder_destination) (command='Copy-Item a/state.json -Destination specs/features/x')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_guard.py\", line 254, in assert_refused\n    self.assertTrue(refused, f\"PowerShell `{command}` was not refused\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : PowerShell `Copy-Item a/state.json -Destination specs/features/x` was not refused\n\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC02_folder_destination (tests.test_security_harden_guard.PowerShellEndReviewTest.test_SECURITY_HARDEN_AC02_folder_destination) (command='Copy-Item b/config.toml .specone')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_guard.py\", line 254, in assert_refused\n    self.assertTrue(refused, f\"PowerShell `{command}` was not refused\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : PowerShell `Copy-Item b/config.toml .specone` was not refused\n\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC02_new_item_name_and_rename_target (tests.test_security_harden_guard.PowerShellEndReviewTest.test_SECURITY_HARDEN_AC02_new_item_name_and_rename_target) (command='New-Item -Path specs/features/x -Name state.json -Value y -Force')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_guard.py\", line 254, in assert_refused\n    self.assertTrue(refused, f\"PowerShell `{command}` was not refused\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : PowerShell `New-Item -Path specs/features/x -Name state.json -Value y -Force` was not refused\n\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC02_new_item_name_and_rename_target (tests.test_security_harden_guard.PowerShellEndReviewTest.test_SECURITY_HARDEN_AC02_new_item_name_and_rename_target) (command='Rename-Item specs/features/x/a.json state.json')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_guard.py\", line 254, in assert_refused\n    self.assertTrue(refused, f\"PowerShell `{command}` was not refused\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : PowerShell `Rename-Item specs/features/x/a.json state.json` was not refused\n\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC02_value_flag_after_target (tests.test_security_harden_guard.PowerShellEndReviewTest.test_SECURITY_HARDEN_AC02_value_flag_after_target) (command='Copy-Item a.json specs/features/x/state.json -Exclude z')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_guard.py\", line 254, in assert_refused\n    self.assertTrue(refused, f\"PowerShell `{command}` was not refused\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : PowerShell `Copy-Item a.json specs/features/x/state.json -Exclude z` was not refused\n\n----------------------------------------------------------------------\nRan 24 tests in 25.187s\n\nFAILED (failures=24)\nFAILED: 1 of 10 modules failed (10 modules, 326 tests, 5 workers (load 232.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-HARDEN",
+      "command_sha256": "8d37e659ee1a09b7671ba62142f91f7f2a7e9258e715373a796424aa1b6a461c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8473534c85208fb80693303a8921a951d54094a7",
+      "dirty": false,
+      "duration_s": 43.321,
+      "started_at": "2026-12-25T00:50:19Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-HARDEN\"\nOK: 10 modules, 326 tests, 5 workers (load 43.6 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
@@ -176,10 +192,28 @@
       "note": "review fixes F4 F5 F6 F7 F8 F9 F10 F11 F12",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T00:51:10Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T00:55:11Z",
+      "by": "specone",
+      "note": "",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "19b14c3e315d3724b669158cb6f19ed1aa821f52",
-    "at": "2026-12-25T00:40:47Z"
+    "commit": "8473534c85208fb80693303a8921a951d54094a7",
+    "at": "2026-12-25T00:55:08Z"
   }
 }

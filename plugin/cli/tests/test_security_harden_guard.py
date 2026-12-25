@@ -354,5 +354,100 @@ class PowerShellEndReviewTest(unittest.TestCase):
         )
 
 
+# Built at run time: a listed file name that the config's `!` entry allows.
+ALLOWED_SECRET = "pip" + ".conf"
+
+
+def allow_entry_denied(tool: str, command: str) -> tuple[bool, str]:
+    """Runs the hook in a temp project whose `[secrets]` has a `!` allow entry."""
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp) / ".specone"
+        folder.mkdir()
+        files = json.dumps(["!" + ALLOWED_SECRET])
+        (folder / "config.toml").write_text(f"[secrets]\nfiles = {files}\n", encoding="utf-8")
+        payload = call(tool, command=command)
+        payload["cwd"] = tmp
+        code, out, err = guard(payload, Path(tmp))
+    assert code == 0, err
+    if not out.strip():
+        return False, ""
+    data = json.loads(out)["hookSpecificOutput"]
+    return data["permissionDecision"] == "deny", data["permissionDecisionReason"]
+
+
+class PowerShellParsingReviewTest(unittest.TestCase):
+    """SECURITY-HARDEN-AC01/AC02: review findings in the PowerShell parsing."""
+
+    def assert_refused(self, commands: list[str], expected: str) -> None:
+        for command in commands:
+            with self.subTest(command=command):
+                refused, reason = denied(call("PowerShell", command=command))
+                self.assertTrue(refused, f"PowerShell `{command}` was not refused")
+                self.assertEqual(reason, expected)
+
+    def test_SECURITY_HARDEN_AC02_common_value_parameter_keeps_target(self) -> None:
+        # SECURITY-HARDEN-AC02: `-ErrorAction`/`-EA <value>` do not move the target.
+        expected = bash_reason(f"cp a.json {STATE}")
+        self.assert_refused(
+            [
+                f"Copy-Item a.json {STATE} -ErrorAction Stop",
+                f"Copy-Item a.json {STATE} -EA Stop",
+            ],
+            expected,
+        )
+        refused, reason = denied(
+            call("PowerShell", command="Rename-Item -EA Stop specs/features/x/a.json state.json")
+        )
+        self.assertTrue(refused, "PowerShell `Rename-Item -EA Stop ...` was not refused")
+        self.assertIn(reason, {expected, expected.replace(STATE, "state.json")})
+
+    def test_SECURITY_HARDEN_AC02_colon_switch_after_target(self) -> None:
+        # SECURITY-HARDEN-AC02: `-Confirm:$false` and `-Force:$true` do not move the target.
+        self.assert_refused(
+            [
+                f"Copy-Item a.json {STATE} -Confirm:$false",
+                f"Move-Item a.json {STATE} -Force:$true",
+            ],
+            bash_reason(f"cp a.json {STATE}"),
+        )
+
+    def test_SECURITY_HARDEN_AC02_comma_path_list(self) -> None:
+        # SECURITY-HARDEN-AC02: each item of a comma path list is checked.
+        self.assert_refused([f"Set-Content a.txt,{STATE} y"], bash_reason(f"echo x > {STATE}"))
+        self.assert_refused(
+            ["Copy-Item x.txt,a/state.json specs/features/y"],
+            bash_reason("cp a/state.json specs/features/y"),
+        )
+
+    def test_SECURITY_HARDEN_AC02_tee_alias_colon_file_path(self) -> None:
+        # SECURITY-HARDEN-AC02: the `tee` alias reads `-FilePath:<file>`.
+        self.assert_refused(
+            [f"Get-Content a | tee -FilePath:{STATE}"], bash_reason(f"echo x > {STATE}")
+        )
+
+    def test_SECURITY_HARDEN_AC02_source_and_switch_only_allowed(self) -> None:
+        # SECURITY-HARDEN-AC02: no false positive for a source-only copy or a plain switch.
+        for command in (
+            f"Copy-Item {STATE} backup.json -ErrorAction Stop",
+            "Copy-Item -Recurse a b",
+        ):
+            with self.subTest(command=command):
+                self.assertTrue(silent(call("PowerShell", command=command)))
+
+    def test_SECURITY_HARDEN_AC01_folder_change_turns_off_allow_entries(self) -> None:
+        # SECURITY-HARDEN-AC01 (SECRET-LIST-AC06): a PowerShell folder change turns
+        # off `!` allow entries, as Bash `cd` does.
+        refused, _ = allow_entry_denied("PowerShell", f"Get-Content {ALLOWED_SECRET}")
+        self.assertFalse(refused, "the `!` entry did not allow the file")
+        refused, expected = allow_entry_denied("Bash", f"cd sub && cat {ALLOWED_SECRET}")
+        self.assertTrue(refused, "Bash `cd sub && cat <file>` was not refused")
+        for word in ("Set-Location", "sl", "Push-Location", "CD"):
+            command = f"{word} sub; cat {ALLOWED_SECRET}"
+            with self.subTest(command=command):
+                refused, reason = allow_entry_denied("PowerShell", command)
+                self.assertTrue(refused, f"PowerShell `{command}` was not refused")
+                self.assertEqual(reason, expected)
+
+
 if __name__ == "__main__":
     unittest.main()

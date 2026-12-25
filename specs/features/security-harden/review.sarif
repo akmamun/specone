@@ -15,6 +15,12 @@
               "id": "security/ps-colon-parameter-skipped"
             },
             {
+              "id": "security/ps-colon-switch-shifts-destination"
+            },
+            {
+              "id": "security/ps-comma-path-list"
+            },
+            {
               "id": "security/ps-copy-folder-destination"
             },
             {
@@ -30,7 +36,13 @@
               "id": "security/ps-set-location-not-followed"
             },
             {
+              "id": "security/ps-tee-alias-colon-filepath"
+            },
+            {
               "id": "spec-compliance/powershell-copy-into-folder-not-checked"
+            },
+            {
+              "id": "spec-compliance/powershell-rules-beyond-spec-text"
             },
             {
               "id": "spec-compliance/powershell-specone-folder-delete-allowed"
@@ -197,7 +209,8 @@
         },
         {
           "ruleId": "security/powershell-backslash-path-bypass",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "On the PowerShell tool, an unquoted Windows path with backslashes gets past the human-only, proof-file and config-write checks: posix shlex drops the backslashes (`.specone\\bin\\specone.cmd approve X`, `Set-Content specs\\features\\x\\state.json y`, `Set-Content .specone\\config.toml y` are allowed)."
           },
@@ -226,11 +239,16 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "For PowerShell, turn '\\' into '/' before splitting (backtick is PowerShell's escape) and add tests.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:33:53Z",
             "seen_commit": "2d078c1ae1387123e638e83aa50045adfafee360",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T00:55:08Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "8473534c85208fb80693303a8921a951d54094a7",
+              "at": "2026-12-25T00:55:08Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0e07c893a761633edafec3ea1f6a41b23a33a27fc0399611d47da0cdd70e481d"
@@ -239,7 +257,8 @@
         },
         {
           "ruleId": "security/ps-copy-folder-destination",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A PowerShell Copy-Item/Move-Item into a folder is checked only as the folder, not as <folder>/<source name>, so copying a state.json into a spec folder, or a config.toml into .specone, is not refused."
           },
@@ -268,11 +287,16 @@
             "verified": false,
             "cwe": "CWE-863",
             "fix": "Also return join(dest, basename(source)) for each source, as _copy_targets does.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:33:53Z",
             "seen_commit": "2d078c1ae1387123e638e83aa50045adfafee360",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T00:55:08Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "8473534c85208fb80693303a8921a951d54094a7",
+              "at": "2026-12-25T00:55:08Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0e07c893a761633edafec3ea1f6a41b23a33a27fc0399611d47da0cdd70e481d"
@@ -281,7 +305,8 @@
         },
         {
           "ruleId": "security/ps-colon-parameter-skipped",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "PowerShell parameters written with a colon (-Path:<file>, -LiteralPath:<file>, -FilePath:<file>) are dropped as flags, so Set-Content/Out-File/Remove-Item in that form are not refused."
           },
@@ -310,11 +335,16 @@
             "verified": false,
             "cwe": "CWE-863",
             "fix": "Count the part after the first ':' of a -Name:value word.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:33:53Z",
             "seen_commit": "2d078c1ae1387123e638e83aa50045adfafee360",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T00:55:08Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "8473534c85208fb80693303a8921a951d54094a7",
+              "at": "2026-12-25T00:55:08Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0e07c893a761633edafec3ea1f6a41b23a33a27fc0399611d47da0cdd70e481d"
@@ -325,7 +355,7 @@
           "ruleId": "security/ps-copy-value-flag-last-arg",
           "level": "error",
           "message": {
-            "text": "Without -Destination, a trailing value flag (-Exclude z) makes its value the last argument, so `Copy-Item a.json specs/features/x/state.json -Exclude z` is not refused."
+            "text": "PowerShell common value parameters (-ErrorAction/-EA, -OutVariable, ...) leave their value as a plain argument, which becomes the copy target or rename name, so a proof-file or config write is not refused."
           },
           "locations": [
             {
@@ -334,7 +364,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 1944
+                  "startLine": 1946
                 }
               }
             }
@@ -345,27 +375,28 @@
             "severity": "major",
             "slug": "ps-copy-value-flag-last-arg",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 1944,
+            "line": 1946,
             "ac": "SECURITY-HARDEN-AC02",
-            "summary": "Without -Destination, a trailing value flag (-Exclude z) makes its value the last argument, so `Copy-Item a.json specs/features/x/state.json -Exclude z` is not refused.",
-            "evidence": "guard.py:1944-1945 take files[-1:] with value-flag values left in.",
+            "summary": "PowerShell common value parameters (-ErrorAction/-EA, -OutVariable, ...) leave their value as a plain argument, which becomes the copy target or rename name, so a proof-file or config write is not refused.",
+            "evidence": "guard.py:1909 PS_SKIPS lists only four flags; 1944-1945 plain.append; 1990 targets = plain[-1:]; 1999-2000 rename takes files[1:2]. Confirmed by a verify-mode reviewer.",
             "verified": false,
-            "cwe": "CWE-863",
-            "fix": "Skip the values of PowerShell value flags before taking the target.",
+            "cwe": "CWE-693",
+            "fix": "Skip the values of PowerShell's common value parameters and check every plain argument after the source as a target.",
             "status": "open",
             "first_seen": "2026-12-25T00:33:53Z",
-            "seen_commit": "2d078c1ae1387123e638e83aa50045adfafee360",
+            "seen_commit": "8473534c85208fb80693303a8921a951d54094a7",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "0e07c893a761633edafec3ea1f6a41b23a33a27fc0399611d47da0cdd70e481d"
+              "file_sha256": "be7c8c9244d404173e52de0293bbd4557ebc80f979382acdaadb600313984025"
             }
           }
         },
         {
           "ruleId": "security/ps-set-location-not-followed",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Only lower-case cd/pushd change the working folder, so `Set-Location specs/features/x; Set-Content state.json y` (or sl, chdir, Push-Location, CD) is not refused."
           },
@@ -394,11 +425,16 @@
             "verified": false,
             "cwe": "CWE-863",
             "fix": "For PowerShell, match set-location, sl, chdir, push-location, cd and pushd in any case.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:33:53Z",
             "seen_commit": "2d078c1ae1387123e638e83aa50045adfafee360",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T00:55:08Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "8473534c85208fb80693303a8921a951d54094a7",
+              "at": "2026-12-25T00:55:08Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0e07c893a761633edafec3ea1f6a41b23a33a27fc0399611d47da0cdd70e481d"
@@ -407,7 +443,8 @@
         },
         {
           "ruleId": "security/ps-new-item-name-relative",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "`New-Item -Path specs/features/x -Name state.json -Value y -Force` and `Rename-Item specs/features/x/a.json state.json` write a proof file, but the guard checks the bare name against the working folder."
           },
@@ -436,11 +473,16 @@
             "verified": false,
             "cwe": "CWE-863",
             "fix": "Join -Name with -Path for New-Item, and the new name with the source folder for Rename-Item.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:33:53Z",
             "seen_commit": "2d078c1ae1387123e638e83aa50045adfafee360",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T00:55:08Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "8473534c85208fb80693303a8921a951d54094a7",
+              "at": "2026-12-25T00:55:08Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0e07c893a761633edafec3ea1f6a41b23a33a27fc0399611d47da0cdd70e481d"
@@ -449,7 +491,8 @@
         },
         {
           "ruleId": "security/ps-qualified-cmdlet-and-clear-content",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A module-qualified cmdlet (`Microsoft.PowerShell.Management\\Set-Content`) or Clear-Content/clc writes a proof file without a refusal."
           },
@@ -478,11 +521,16 @@
             "verified": false,
             "cwe": "CWE-863",
             "fix": "Strip a leading module prefix and add clear-content, clc, ren and rni.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:33:53Z",
             "seen_commit": "2d078c1ae1387123e638e83aa50045adfafee360",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T00:55:08Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "8473534c85208fb80693303a8921a951d54094a7",
+              "at": "2026-12-25T00:55:08Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0e07c893a761633edafec3ea1f6a41b23a33a27fc0399611d47da0cdd70e481d"
@@ -491,7 +539,8 @@
         },
         {
           "ruleId": "spec-compliance/powershell-specone-folder-delete-allowed",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The [secrets] check does not refuse a PowerShell command that removes or renames the `.specone` folder (`Remove-Item -Recurse .specone`, `ri`, `del`, `Rename-Item .specone x`, `RM -r .specone`), but it refuses Bash `rm -r .specone` and `mv .specone x`."
           },
@@ -520,11 +569,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:40:47Z",
             "seen_commit": "19b14c3e315d3724b669158cb6f19ed1aa821f52",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T00:54:10Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8473534c85208fb80693303a8921a951d54094a7",
+              "at": "2026-12-25T00:54:10Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0e07c893a761633edafec3ea1f6a41b23a33a27fc0399611d47da0cdd70e481d"
@@ -533,7 +587,8 @@
         },
         {
           "ruleId": "spec-compliance/powershell-copy-into-folder-not-checked",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A PowerShell Copy-Item/cpi/copy/Move-Item/mi/move checks only the bare destination word, never the destination taken as a folder, so `Copy-Item a/state.json specs/features/y` goes on while Bash `cp a/state.json specs/features/y` is refused."
           },
@@ -562,14 +617,187 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:40:47Z",
             "seen_commit": "19b14c3e315d3724b669158cb6f19ed1aa821f52",
+            "fixed_at": "2026-12-25T00:54:10Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8473534c85208fb80693303a8921a951d54094a7",
+              "at": "2026-12-25T00:54:10Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0e07c893a761633edafec3ea1f6a41b23a33a27fc0399611d47da0cdd70e481d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/powershell-rules-beyond-spec-text",
+          "level": "warning",
+          "message": {
+            "text": "The PowerShell guard has behavior the spec does not describe (backslash as `/`, `<target>/<source name>`, extra write words, folder-change cmdlets, module prefix, -Name/rename joins, skipped value flags, `-Flag:value`). It needs an owner spec-sync History line."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1913
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "powershell-rules-beyond-spec-text",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1913,
+            "ac": "SECURITY-HARDEN-AC02",
+            "summary": "The PowerShell guard has behavior the spec does not describe (backslash as `/`, `<target>/<source name>`, extra write words, folder-change cmdlets, module prefix, -Name/rename joins, skipped value flags, `-Flag:value`). It needs an owner spec-sync History line.",
+            "evidence": "guard.py:1913-1919, 1992, 1887-1905, 1924, 1997-2004, 1909; spec Constraints line 317 and AC02 line 133.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T00:54:10Z",
+            "seen_commit": "8473534c85208fb80693303a8921a951d54094a7",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "0e07c893a761633edafec3ea1f6a41b23a33a27fc0399611d47da0cdd70e481d"
+              "file_sha256": "be7c8c9244d404173e52de0293bbd4557ebc80f979382acdaadb600313984025"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ps-colon-switch-shifts-destination",
+          "level": "error",
+          "message": {
+            "text": "An unknown -Flag:value value is appended to the plain list, so `-Confirm:$false` after the target becomes the copy's last argument and the real destination is not checked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1955
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "security",
+            "severity": "major",
+            "slug": "ps-colon-switch-shifts-destination",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1955,
+            "ac": "SECURITY-HARDEN-AC02",
+            "summary": "An unknown -Flag:value value is appended to the plain list, so `-Confirm:$false` after the target becomes the copy's last argument and the real destination is not checked.",
+            "evidence": "guard.py:1954-1955 elif colon: plain.append(value); 1990 targets = plain[-1:]. Confirmed by a verify-mode reviewer.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Keep colon values out of the plain list that picks the target; check them as extra targets.",
+            "status": "open",
+            "first_seen": "2026-12-25T00:55:08Z",
+            "seen_commit": "8473534c85208fb80693303a8921a951d54094a7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "be7c8c9244d404173e52de0293bbd4557ebc80f979382acdaadb600313984025"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ps-comma-path-list",
+          "level": "warning",
+          "message": {
+            "text": "PowerShell comma-separated path lists stay one word, so `Set-Content a.txt,specs/features/x/state.json y` is not refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1996
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "ps-comma-path-list",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1996,
+            "ac": "SECURITY-HARDEN-AC02",
+            "summary": "PowerShell comma-separated path lists stay one word, so `Set-Content a.txt,specs/features/x/state.json y` is not refused.",
+            "evidence": "guard.py:1996 no split on ','.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Split PowerShell argument values on ','.",
+            "status": "open",
+            "first_seen": "2026-12-25T00:55:08Z",
+            "seen_commit": "8473534c85208fb80693303a8921a951d54094a7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "be7c8c9244d404173e52de0293bbd4557ebc80f979382acdaadb600313984025"
+            }
+          }
+        },
+        {
+          "ruleId": "security/ps-tee-alias-colon-filepath",
+          "level": "note",
+          "message": {
+            "text": "The alias `tee` is not in PS_WORDS, so `tee -FilePath:<proof file>` is not refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1905
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "ps-tee-alias-colon-filepath",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1905,
+            "ac": "SECURITY-HARDEN-AC02",
+            "summary": "The alias `tee` is not in PS_WORDS, so `tee -FilePath:<proof file>` is not refused.",
+            "evidence": "guard.py:1889-1904 lists tee-object, not tee; line 1771 drops '-' words.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Add tee to PS_WRITES.",
+            "status": "open",
+            "first_seen": "2026-12-25T00:55:08Z",
+            "seen_commit": "8473534c85208fb80693303a8921a951d54094a7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "be7c8c9244d404173e52de0293bbd4557ebc80f979382acdaadb600313984025"
             }
           }
         }
@@ -577,17 +805,17 @@
       "properties": {
         "spec_id": "SECURITY-HARDEN",
         "last_review": {
-          "commit": "19b14c3e315d3724b669158cb6f19ed1aa821f52",
-          "spec_sha256": "9111c0c6191cecef8219b242f8779d0202c1c63a0edc207d70722dac1b36d5d8",
+          "commit": "8473534c85208fb80693303a8921a951d54094a7",
+          "spec_sha256": "cf66571e665429c02ec0549979420431c35f925eed9e670103f754bc28cd5dca",
           "ac_sha256": "be9d0a4df5c737a3f16a1dd4187b77a7ac792c513be2519c4d64c494d7f5edb2",
-          "at": "2026-12-25T00:40:47Z",
+          "at": "2026-12-25T00:55:08Z",
           "lenses": {
-            "security": "2d078c1ae1387123e638e83aa50045adfafee360",
-            "spec-compliance": "19b14c3e315d3724b669158cb6f19ed1aa821f52"
+            "security": "8473534c85208fb80693303a8921a951d54094a7",
+            "spec-compliance": "8473534c85208fb80693303a8921a951d54094a7"
           },
           "base_from": "last_review",
           "dirty_lenses": [
-            "spec-compliance"
+            "security"
           ],
           "task_reviews": {
             "2.4": "d5eb50b2e1beeb73b14c8ac233f340f21b0df1ea",
