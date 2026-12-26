@@ -201,6 +201,10 @@ The detailed log of how 0.1.0 was built is in
 - The DOCS-PLAIN-AC05 test checks that spec's own reviews only once it is
   done, so an open DOCS-PLAIN finding no longer fails every other spec's
   check (DOCS-PLAIN-AC05).
+- The done step's own edits (the History line, the change note, `pr.md`,
+  metrics and the `code` entries `specone map --fill` adds) no longer make
+  the passing verify run stale, so done no longer runs the full check a
+  second time; any other change still needs a new run (DONE-LEAN-AC03).
 
 ### Evals
 
