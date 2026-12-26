@@ -86,4 +86,4 @@ tests portable so the release can merge.
 - 2026-12-27: Spec review: 5 findings applied (no new skips, the clean-run
   lock assertion first, install-check stays POSIX-only, AC comments, Glossary).
 - 2026-12-27: Review sync: the clean-run lock-held check shares that test's
-  first assertion, so its assertion count stays at five.
+  first assertion, so its assertion count stays at four, as on main.

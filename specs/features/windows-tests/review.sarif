@@ -7,22 +7,69 @@
         "driver": {
           "name": "specone",
           "version": "0.33.0",
-          "rules": []
+          "rules": [
+            {
+              "id": "spec-compliance/history-assertion-count-five"
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "spec-compliance/history-assertion-count-five",
+          "level": "note",
+          "message": {
+            "text": "The History line says the clean-run test's assertion count 'stays at five', but test_CLEAN_RUN_AC02_removal_failure_keeps_result now makes four assertion calls, so the note could mislead readers about AC01's 'same number of assertions' clause."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/windows-tests/spec.md"
+                },
+                "region": {
+                  "startLine": 88
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "history-assertion-count-five",
+            "file": "specs/features/windows-tests/spec.md",
+            "line": 88,
+            "ac": "WINDOWS-TESTS-AC01",
+            "summary": "The History line says the clean-run test's assertion count 'stays at five', but test_CLEAN_RUN_AC02_removal_failure_keeps_result now makes four assertion calls, so the note could mislead readers about AC01's 'same number of assertions' clause.",
+            "evidence": "spec.md:88-89 says 'stays at five'; the test makes four assertion calls (test_clean_run.py:339, 340, 342, 345), which matches the test before the lock check was added.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T23:55:54Z",
+            "seen_commit": "90807b0b26bf366766be649e51cc8e35dc479247",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "8bc9f708877ddba353b574bac41f343a7dd25dc0e5259373bc45a04dd524d5ac"
+            }
+          }
+        }
+      ],
       "properties": {
         "spec_id": "WINDOWS-TESTS",
         "last_review": {
-          "commit": "58f69a51b9913022292ccc519c9a6823de3a9a9e",
-          "spec_sha256": "e9cd6f5997c96bc78ffc04db7ab9b286f89aca79838f10e8a02a85c862db51c9",
+          "commit": "90807b0b26bf366766be649e51cc8e35dc479247",
+          "spec_sha256": "8bc9f708877ddba353b574bac41f343a7dd25dc0e5259373bc45a04dd524d5ac",
           "ac_sha256": "47d392017aad493c1d86bf37b8dfede84bfa8067023c743b5091a795f33bea41",
-          "at": "2026-12-26T19:53:46Z",
+          "at": "2026-12-26T23:55:54Z",
           "lenses": {
-            "spec-compliance": "58f69a51b9913022292ccc519c9a6823de3a9a9e",
-            "security": "58f69a51b9913022292ccc519c9a6823de3a9a9e"
+            "spec-compliance": "90807b0b26bf366766be649e51cc8e35dc479247",
+            "security": "90807b0b26bf366766be649e51cc8e35dc479247"
           },
-          "base_from": "merge_base:origin/main",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }
