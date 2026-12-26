@@ -393,7 +393,6 @@ class ScoreAC02(Case):
             self.assertEqual(self.row(out, item["name"])[1:3], ["1", "1"], item["id"])
         self.assertEqual(self.row(out, "Total")[1:3], ["16", "5"])
 
-
     def test_SECURITY_COVERAGE_AC02_audit_workflow_rules_map_to_their_classes(self) -> None:
         # SECURITY-COVERAGE-AC02: the audit's workflow rule IDs (no CWE) map to their
         # ground-truth classes by slug, so a deterministic finding counts as found.
