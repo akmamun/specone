@@ -48,9 +48,9 @@ Users stay on an old specone because nothing tells them a new release exists. `s
 
 - **Given** the latest release tag `vX.Y.Z` is a higher version than the running specone, both compared as three numbers
 - **When** `specone next` runs
-- **Then** its JSON has `update` = `{"current", "latest", "text"}`, and its text output shows `text` as one line directly above the next step; `action`, `command`, `cli_command`, `owner_command` and `reason` are unchanged
+- **Then** its JSON has `update` = `{"current", "latest", "text"}`, and its text output shows `text` as one line directly above the next step, or directly above the `skills_outdated` line when that is set (SKILLS-STALE-AC01); `action`, `command`, `cli_command`, `owner_command` and `reason` are unchanged
 - **And** `update` is null when the latest tag is equal or lower, when either version is not three numbers (a `-rc` tag or a dev build), or when the cache is unreadable or dated in the future (such a cache counts as missing)
-- **And** status and the spec skill's Finish show `update.text` as the line directly before the `Next:` line when it is set, and the `Next:` line stays the real next step; help lists commands only and does not run `specone next` (WAIVE-ONE-AC06)
+- **And** status and the spec skill's Finish show `update.text` as the line directly before the `Next:` line when it is set (directly before the `skills_outdated` line when that is set, SKILLS-STALE-AC01), and the `Next:` line stays the real next step; help lists commands only and does not run `specone next` (WAIVE-ONE-AC06)
 
 ### UPDATE-NOTICE-AC04: The update command fits the install
 
@@ -82,3 +82,4 @@ Users stay on an old specone because nothing tells them a new release exists. `s
 - 2026-12-25: Amended by INSTALL-DIST: UPDATE-NOTICE-AC04 amended: INSTALL-DIST: the plugin update notice gives `claude plugin marketplace update specone`, then `claude plugin update specone@specone` (`--scope project` for a project install), with the way off a pinned `#dist-v...` install (INSTALL-DIST-AC03, approved by the owner)
 - 2026-12-25: Done (full lane), amended AC04 (INSTALL-DIST); change note changes/2026-12-25-update-notice.md.
 - 2026-12-25: Amended by SKILLS-STALE: UPDATE-NOTICE-AC03: when `skills_outdated` is set, its line goes between the notice line and the next step (text output) or the `Next:` line (status, spec Finish). AC text unchanged.
+- 2026-12-26: Amended by SKILLS-STALE: UPDATE-NOTICE-AC03 amended: review fix F3: AC03 names where the update line goes when the skills_outdated line (SKILLS-STALE-AC01) is also shown; the code already does this
