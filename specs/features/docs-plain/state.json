@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-PLAIN",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -403,6 +403,22 @@
       "output_tail": "python3 scripts/test_spec.py \"DOCS-PLAIN\"\nOK: 2 modules, 46 tests, 5 workers (load 105.7 on 10 CPUs)\n",
       "move_index": 12,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DOCS-PLAIN",
+      "command_sha256": "6f3daaac57b361bba87c632dda52713894744554e20b5b2ef63c2629a2bb174a",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "18e8569fa9c90f6367f2057ce6faad5c84a62188",
+      "dirty": false,
+      "duration_s": 3.046,
+      "started_at": "2026-12-26T11:57:33Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-PLAIN\"\nOK: 2 modules, 46 tests, 5 workers (load 109.1 on 10 CPUs)\n",
+      "move_index": 12,
+      "collection_error": false
     }
   ],
   "history": [
@@ -515,6 +531,16 @@
       "note": "review fixes F20, F21 and the Expected outcome table",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T11:57:37Z",
+      "by": "specone",
+      "note": "docs-only review fixes F20, F21 and the Expected outcome table, no behavior change; green run passed",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
