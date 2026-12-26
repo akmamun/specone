@@ -99,9 +99,11 @@ for _stem in (
         BRITISH[_stem + _end] = _us + _end
 BANNED = {**PLAIN, **BRITISH}
 # A whole word: a hyphen is a word break, so `non-robust` is caught (AC02).
+# Spaces in a phrase match any run of white space, so a phrase wrapped across
+# a line break is caught (AC02; the Constraints say line wrapping is ignored).
 PHRASE = re.compile(
     r"(?<!\w)("
-    + "|".join(re.escape(w) for w in sorted(BANNED, key=len, reverse=True))
+    + "|".join(re.escape(w).replace(r"\ ", r"\s+") for w in sorted(BANNED, key=len, reverse=True))
     + r")(?!\w)",
     re.IGNORECASE,
 )
@@ -182,10 +184,22 @@ def prose_lines(text: str, code: str = "") -> list[tuple[int, str]]:
 def phrase_problems(name: str, text: str) -> list[str]:
     """DOCS-PLAIN-AC02: `<file>:<line>: <phrase> -> <form>` for each banned phrase or em dash."""
     problems: list[str] = []
-    for number, line in prose_lines(text):
-        for match in PHRASE.finditer(line):
-            word = match.group(1)
+    lines = prose_lines(text)
+    # Join each run of adjacent prose lines, so a phrase wrapped across lines is found.
+    runs: list[list[tuple[int, str]]] = []
+    for number, line in lines:
+        joins = runs and runs[-1][-1][0] == number - 1 and runs[-1][-1][1].strip()
+        if joins and line.strip() and not LIST_ITEM.match(line):
+            runs[-1].append((number, line))
+        else:
+            runs.append([(number, line)])
+    for run in runs:
+        joined = "\n".join(line for _, line in run)
+        for match in PHRASE.finditer(joined):
+            word = " ".join(match.group(1).split())
+            number = run[joined.count("\n", 0, match.start())][0]
             problems.append(f"{name}:{number}: {word} -> {BANNED[word.lower()]}")
+    for number, line in lines:
         if EM_DASH in line:
             problems.append(
                 f"{name}:{number}: {EM_DASH} (em dash) -> a comma, colon or new sentence"
@@ -528,6 +542,14 @@ class WordCheckTest(unittest.TestCase):
             found, ["customised -> customized", "organising -> organizing", "In order to -> to"]
         )
 
+    def test_DOCS_PLAIN_AC02_phrase_wrapped_across_lines_fails(self) -> None:
+        # DOCS-PLAIN-AC02: line wrapping is ignored, so a wrapped phrase is still found.
+        text = "Run it in order\nto win. Please\nnote this.\n\n- ensure\n- that"
+        found = phrase_problems("s.md", text)
+        self.assertEqual(
+            found, ["s.md:1: in order to -> to", f"s.md:2: Please note -> {BANNED['please note']}"]
+        )
+
     def test_DOCS_PLAIN_AC02_changelog_only_unreleased(self) -> None:
         # DOCS-PLAIN-AC02: only the `## [Unreleased]` section of CHANGELOG.md is read.
         text = (
@@ -571,9 +593,13 @@ class FactHomeTest(unittest.TestCase):
     def test_DOCS_PLAIN_AC03_claude_code_version_equals_install_md(self) -> None:
         # DOCS-PLAIN-AC03: each lowest Claude Code version in the README is one install.md names.
         install = set(re.findall(r"\b2\.\d+\.\d+\b", read(REPO / "docs" / "install.md")))
-        readme = re.findall(
-            r"Claude Code[^.\n]*?\b(\d+\.\d+\.\d+) or later", read(REPO / "README.md")
-        )
+        # Every `X.Y.Z or later` in a sentence that names Claude Code, wrapped or not.
+        body = " ".join(read(REPO / "README.md").split())
+        readme = [
+            version
+            for sentence in re.findall(r"Claude Code\b(.*?)(?:\.\s|$)", body)
+            for version in re.findall(r"\b(\d+\.\d+\.\d+) or later", sentence)
+        ]
         self.assertTrue(readme, "the README names no lowest Claude Code version")
         for version in readme:
             self.assertIn(version, install)

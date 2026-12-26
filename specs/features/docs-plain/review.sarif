@@ -9,6 +9,9 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "spec-compliance/contributing-ci-swap-meaning-changed"
+            },
+            {
               "id": "spec-compliance/readme-quickstart-version-link-wording"
             },
             {
@@ -724,18 +727,60 @@
               "file_sha256": "9817948d35767d8547b32bca3c123a92994464fb3d7c2a6dc73418a609c42b25"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/contributing-ci-swap-meaning-changed",
+          "level": "warning",
+          "message": {
+            "text": "The text now says the owner replaces the Windows required check (present tense), where before it said the two shards replaced it in v0.32; this changes the meaning and repeats the list of required checks just above it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "CONTRIBUTING.md"
+                },
+                "region": {
+                  "startLine": 298
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "contributing-ci-swap-meaning-changed",
+            "file": "CONTRIBUTING.md",
+            "line": 298,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "The text now says the owner replaces the Windows required check (present tense), where before it said the two shards replaced it in v0.32; this changes the meaning and repeats the list of required checks just above it.",
+            "evidence": "Diff: removed '`os-tests (windows-latest, 2)` and `mass`. The two Windows shards replaced `os-tests (windows-latest)` in v0.32.' Added (CONTRIBUTING.md:298-301) 'The owner replaces the required check `os-tests (windows-latest)` with `os-tests (windows-latest, 1)` and `os-tests (windows-latest, 2)` in the branch protection of `main` (CI-SPEED).' Lines 296-298 already list both shards as required checks. AC04: 'every heading, link target, command, table, number and fact stays ... no page says more or less than before'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T09:32:20Z",
+            "seen_commit": "82ebc6d8743f779b7a277f13589eb5b095db05fb",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "3652e90b350e21503feab207b25df1e1c2dd363b2295c216faf659616185badf"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "DOCS-PLAIN",
         "last_review": {
-          "commit": "4971c5696529ac6ba2441ce128235cb7d6afc82a",
+          "commit": "82ebc6d8743f779b7a277f13589eb5b095db05fb",
           "spec_sha256": "78656a8e895207f21f99c1bc137a381a846aed538091f2290b11b84839e9d532",
           "ac_sha256": "45673bb0f7ac22ce67129a8737a55512e5cff2ff4cdc748c56a65fcd25b6ebb5",
-          "at": "2026-12-26T07:22:43Z",
+          "at": "2026-12-26T09:32:21Z",
           "lenses": {
-            "spec-compliance": "4971c5696529ac6ba2441ce128235cb7d6afc82a",
-            "security": "4971c5696529ac6ba2441ce128235cb7d6afc82a"
+            "spec-compliance": "82ebc6d8743f779b7a277f13589eb5b095db05fb",
+            "security": "82ebc6d8743f779b7a277f13589eb5b095db05fb"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
