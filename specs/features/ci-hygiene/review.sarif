@@ -220,13 +220,13 @@
       "properties": {
         "spec_id": "CI-HYGIENE",
         "last_review": {
-          "commit": "e44da3a2a748e23274959faabe381180ee0a00b7",
+          "commit": "c08404de31ab4519a0b31d770af5901c19dfbb0f",
           "spec_sha256": "d8fa62bb40c508f3e2b3307f0083cbcaf74e61a6d70d83f08acead0978c3fbb4",
           "ac_sha256": "11b67457d9fe6bc20c2e80cef5ed2ced42cdb9cd7cdb98736d1c9e6a9184267c",
-          "at": "2026-12-26T06:09:55Z",
+          "at": "2026-12-26T06:28:11Z",
           "lenses": {
-            "spec-compliance": "e44da3a2a748e23274959faabe381180ee0a00b7",
-            "security": "e44da3a2a748e23274959faabe381180ee0a00b7"
+            "spec-compliance": "c08404de31ab4519a0b31d770af5901c19dfbb0f",
+            "security": "c08404de31ab4519a0b31d770af5901c19dfbb0f"
           },
           "base_from": "last_review",
           "dirty_lenses": [
