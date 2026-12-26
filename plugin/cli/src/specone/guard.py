@@ -676,7 +676,9 @@ def named_secret(
         words = _bash_secret_words(command, rules) if isinstance(command, str) else []
         if tool == "PowerShell" and isinstance(command, str):
             # The backtick escapes as PowerShell reads them (GUARD-WINDOWS review F8),
-            # and a backslash as a separator, never an escape (review F11).
+            # and a backslash as a separator, never an escape (review F11), so
+            # `Get-Content x\ .env` names `.env` and is refused: the safer reading,
+            # described in the spec's Constraints (review F12).
             words += _bash_secret_words(powershell_command(command), rules)
         words = list(dict.fromkeys(words))  # nested substitutions repeat words
         # After `cd` a word may name another folder's file: no `!` entry applies.
