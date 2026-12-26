@@ -18,23 +18,27 @@ CI runs the macOS and Windows test jobs (about 14 minutes) on every pull
 request, also when it changes only docs. The `evals/` code is never linted.
 Some version numbers and install pins are tested to match, others are not,
 so a release can ship with a stale pin. This spec first skipped the slow OS
-test steps on docs-only pull requests; since CI-SPEED they are skipped on
-every pull request and run in the merge queue, and no change is sorted into
-docs and code. The required checks still report. It also lints `evals/` and
+test steps on docs-only pull requests; since CI-SPEED no change is sorted
+into docs and code. Today (CI-QUEUE-LINUX, CI-WINDOWS-PR) the Windows test
+steps run on every event, and the macOS test steps are skipped on a pull
+request and in the merge queue and run on a push to `main` and on a manual
+run. The required checks still report. It also lints `evals/` and
 adds one test that every version and pin agree.
 
 ## Users and scenarios
 
-- A maintainer opens a pull request; its `os-tests` checks finish without
-  the OS test steps. The merge queue still runs them in full (AC03).
+- A maintainer opens a pull request; its `os-tests` checks report, the
+  Windows test steps run and the macOS ones are skipped. The macOS test
+  steps run after the merge, on the push to `main` (AC03).
 - A release is prepared; a test fails if any version or pin was missed.
 
 ## Requirements
 
-- When a pull request runs CI, the system shall skip the OS test steps but
-  still report the required `os-tests` checks.
-- When any other event (such as the merge queue) runs CI, the system shall
-  run every step.
+- When a pull request or the merge queue runs CI, the system shall skip
+  the macOS test steps but still report the required `os-tests` checks; the
+  Windows test steps run.
+- When any other event (a push to `main` or a manual run) runs CI, the
+  system shall run every step.
 - When `make lint` runs, the system shall check `evals/` for errors and
   formatting.
 - When the tests run, the system shall fail if any version or release tag
@@ -111,18 +115,23 @@ adds one test that every version and pin agree.
   FORK-SECURITY design is replaced by this spec.
 - The full CLI rule set (docstrings, types) is not applied to `evals/`; mypy
   does not cover `evals/`.
-- No change to the CI triggers or to the required check names.
+- No change to the required check names. This spec changed no CI trigger;
+  CI-QUEUE-LINUX later added a push to `main` and GUARD-WINDOWS a manual
+  run (`workflow_dispatch`).
 - `make format` also runs `ruff check --fix --select E,F` on `evals/`, as it
   already does for the CLI, the review Action and `scripts/` (owner,
   2026-12-12).
 - Changes CLI-WINDOWS-AC03 in effect: on a pull request (CI-HYGIENE-AC02)
-  the macOS and Windows jobs still run and report but skip their test
-  steps. As for earlier amendments (PROOF-INPUTS, HARDENING),
+  the macOS and Windows jobs still run and report but skipped their test
+  steps; since CI-WINDOWS-PR the Windows test steps run on a pull request
+  again, and the macOS ones stay skipped on a pull request and in the merge
+  queue (CI-QUEUE-LINUX). As for earlier amendments (PROOF-INPUTS, HARDENING),
   CLI-WINDOWS gets a History line and its AC text stays as approved; the
   owner approved this change with CI-HYGIENE (D0034).
 - Not covered (owner repo settings): the review smoke job
   (`SPECONE_REVIEW_SMOKE`). CI on other branches is not needed:
-  `pull_request` and `merge_group` check everything that lands on `main`.
+  `pull_request`, `merge_group` and the push to `main` check everything
+  that lands on `main`.
 
 ## Glossary
 
@@ -156,3 +165,4 @@ adds one test that every version and pin agree.
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-ci-hygiene.md.
 - 2026-12-25: Amended by CI-WINDOWS-PR: CI-HYGIENE-AC02, CI-HYGIENE-AC03 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
 - 2026-12-25: Done (full lane), amended AC02, AC03 (CI-WINDOWS-PR); change note changes/2026-12-25-ci-hygiene.md.
+- 2026-12-26: Review fix F3: Purpose, scenario, Requirements and Constraints follow the amended AC02 and AC03 (Windows test steps on pull requests, macOS skipped in the merge queue, push to `main`); AC text unchanged.
