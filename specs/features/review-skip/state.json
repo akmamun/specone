@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-SKIP",
-  "state": "approved",
+  "state": "implementing",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -126,6 +126,22 @@
       "move_index": 7,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-SKIP",
+      "command_sha256": "344ebba24f9d5a46134fce20ddf38ac2e03ce962647faf606c47371987aa8bc4",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d99d475e3c157c5e18aab878efad2a67d38f9b8e",
+      "dirty": true,
+      "duration_s": 74.003,
+      "started_at": "2026-12-26T12:46:07Z",
+      "output_tail": "python3 scripts/test_spec.py \"REVIEW-SKIP\"\n==== FAILED cli: tests.test_review_skip (exit 1) ====\n.F.F............\n======================================================================\nFAIL: test_REVIEW_SKIP_AC04_grown_entries_keep_the_review (tests.test_review_skip.GrownEntriesAC04Test.test_REVIEW_SKIP_AC04_grown_entries_keep_the_review)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_skip.py\", line 225, in test_REVIEW_SKIP_AC04_grown_entries_keep_the_review\n    self.assertIs(self.reuse(root), True)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not True\n\n======================================================================\nFAIL: test_REVIEW_SKIP_AC04_same_tree_same_answer (tests.test_review_skip.GrownEntriesAC04Test.test_REVIEW_SKIP_AC04_same_tree_same_answer)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_skip.py\", line 260, in test_REVIEW_SKIP_AC04_same_tree_same_answer\n    self.assertIs(first[\"reuse\"], True)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not True\n\n----------------------------------------------------------------------\nRan 16 tests in 54.231s\n\nFAILED (failures=2)\nFAILED: 1 of 4 modules failed (4 modules, 72 tests, 5 workers (load 80.8 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 13,
+      "collection_error": false
     }
   ],
   "history": [
@@ -234,6 +250,15 @@
       "at": "2026-12-26T12:44:27Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-26T12:46:02Z",
+      "by": "specone",
+      "note": "",
       "rework": false,
       "forced": false
     }
