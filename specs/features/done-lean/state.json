@@ -1,27 +1,9 @@
 {
   "schema_version": 1,
   "id": "DONE-LEAN",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T11:21:03Z",
-    "hash": "0595314548dcc90401624385dbc6cb99a53911b7bfd8e25701c78cd5fab80821",
-    "ac_hashes": {
-      "DONE-LEAN-AC01": "01f0c8efa9c22f47f790169663ce3ff2d3886e570c9985d0f6ef8ace4f4160b2",
-      "DONE-LEAN-AC02": "e648692791d12b19a83361f2040ed9ba3cca229120d1c8268692c4615579ce8a"
-    },
-    "hash_version": 2,
-    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
-    "test_field_hashes": {
-      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -591,6 +573,24 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-26T18:09:35Z",
+      "by": "specone",
+      "note": "fix: the done step's own edits (History line, map --fill, change note, pr.md, metrics) make the passing verify run stale, so done refuses and a second full check runs every time",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-26T18:09:51Z",
+      "by": "specone",
+      "note": "fix: AC ready for approval",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "0613f1f4eca0880fda3324610913a1b11d6ec57d",
@@ -599,8 +599,8 @@
     "at": "2026-12-24T06:14:10Z"
   },
   "previous_ac_hashes": {
-    "DONE-LEAN-AC01": "3135732bc2cb3952c5316616dda470ffb7f6d8597db3c7a86868b0302ece7745",
-    "DONE-LEAN-AC02": "010c9d81a034f4f603689bf5f4c1b08fae928e95582feddf557bb6525afdc405"
+    "DONE-LEAN-AC01": "01f0c8efa9c22f47f790169663ce3ff2d3886e570c9985d0f6ef8ace4f4160b2",
+    "DONE-LEAN-AC02": "e648692791d12b19a83361f2040ed9ba3cca229120d1c8268692c4615579ce8a"
   },
   "knowledge": {
     "at": "2026-12-24T01:15:50Z",
@@ -609,5 +609,6 @@
     "nothing_new": true,
     "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
     "move_index": 25
-  }
+  },
+  "previous_hash_version": 2
 }

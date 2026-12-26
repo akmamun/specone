@@ -71,6 +71,24 @@ removes both repeats without weakening the proof.
   it works as GREEN-ONCE-AC01 says; with `--phase red` it is a usage error
   (exit 2)
 
+### DONE-LEAN-AC03: Done-step files do not make the verify run stale
+
+- **Given** a spec in `verifying` with a passing `verify` run of each
+  command the done guard needs (CLI-WORKFLOW-AC03, VERIFY-CHECK-AC03),
+  recorded with `dirty` false at commit C, after which only done-step files
+  changed or were committed: the files of AC01, and the spec's `spec.md`
+  `code` list when every entry it had at C is kept (as `specone map --fill`
+  adds them)
+- **When** the spec is moved to `done`
+- **Then** `done_verify_missing` is not raised for those files: the run at C
+  counts as if it ran at HEAD
+- **And** any other feature file, the config, a removed or changed `code`
+  entry, a changed `tests` or `test` field, or a change to the ACs
+  (`ac_sha256`) since C still raises it as today, and a later failed run of
+  the same command still spoils the run at C (DONE-LEAN-AC02)
+- **And** the answer depends only on git, `spec.md` and `state.json`: no
+  agent's claim is read, and the same tree gives the same answer
+
 ## Constraints and non-goals
 
 - Amends VERIFY-CHECK-AC02/AC03; the owner's approval of this spec is that
@@ -104,3 +122,7 @@ removes both repeats without weakening the proof.
 - 2026-12-23: Amended by GREEN-ONCE (GREEN-ONCE-AC01): AC02's `--skip-proven` works with `--phase green` as GREEN-ONCE-AC01 says; only `--phase red` stays a usage error (owner approval of GREEN-ONCE, D0034).
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-done-lean.md.
 - 2026-12-25: Amended by AGENT-LOOP-AC05: DONE-LEAN-AC02: when the app sets `check` and the spec's front matter `test` equals the app's `test`, verify does not run that `test` (`check` already runs it). AC text unchanged.
+- 2026-12-27: Reopened (fix): the done step's own edits made the passing
+  verify run stale, so every done ran a second full check (about 12 minutes);
+  AC03 added, owner choice "Both in v0.33". Done-step files cannot change
+  what the checks test except the doc check, which CI runs on the pull request.
