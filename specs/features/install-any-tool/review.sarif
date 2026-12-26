@@ -7,22 +7,69 @@
         "driver": {
           "name": "specone",
           "version": "0.32.0",
-          "rules": []
+          "rules": [
+            {
+              "id": "spec-compliance/constraint-app-mismatch"
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "spec-compliance/constraint-app-mismatch",
+          "level": "note",
+          "message": {
+            "text": "A Constraints line says the spec has `app: plugin`, but the front matter says `app: cli`, so the reason given for keeping it one spec is misleading."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/install-any-tool/spec.md"
+                },
+                "region": {
+                  "startLine": 77
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "constraint-app-mismatch",
+            "file": "specs/features/install-any-tool/spec.md",
+            "line": 77,
+            "ac": null,
+            "summary": "A Constraints line says the spec has `app: plugin`, but the front matter says `app: cli`, so the reason given for keeping it one spec is misleading.",
+            "evidence": "spec.md:6 `app: cli`; spec.md:77 `This spec has `app: plugin` but owns CLI code (`tools.py`, `test_tools.py`). It stays one spec: ...`",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T07:09:33Z",
+            "seen_commit": "364b19b23f9feed132fc650112eb4e139a1dd54c",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "6f65f304713dc02e7dbcab3e1a31d74dcfb8fe8d8fd35d21041e81376c717b4d"
+            }
+          }
+        }
+      ],
       "properties": {
         "spec_id": "INSTALL-ANY-TOOL",
         "last_review": {
-          "commit": "90627be46ac1d82337d8944e7f6968ce34fde90f",
-          "spec_sha256": "ab85e3b98a5ea8e0514d9d494aba5ab53eb246c380735e07263b1127018ca796",
+          "commit": "364b19b23f9feed132fc650112eb4e139a1dd54c",
+          "spec_sha256": "6f65f304713dc02e7dbcab3e1a31d74dcfb8fe8d8fd35d21041e81376c717b4d",
           "ac_sha256": "c493d9467d4eac7542464c903919dfec360e18198312ee241527d05c96c64d0f",
-          "at": "2026-12-26T07:08:04Z",
+          "at": "2026-12-26T07:09:34Z",
           "lenses": {
-            "spec-compliance": "90627be46ac1d82337d8944e7f6968ce34fde90f",
-            "security": "90627be46ac1d82337d8944e7f6968ce34fde90f"
+            "spec-compliance": "364b19b23f9feed132fc650112eb4e139a1dd54c",
+            "security": "364b19b23f9feed132fc650112eb4e139a1dd54c"
           },
-          "base_from": null,
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }
