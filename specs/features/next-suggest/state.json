@@ -438,6 +438,22 @@
       "output_tail": "python3 scripts/test_spec.py \"NEXT-SUGGEST\"\nOK: 10 modules, 218 tests, 5 workers (load 225.5 on 10 CPUs)\n",
       "move_index": 39,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=NEXT-SUGGEST",
+      "command_sha256": "77304e1a2cbbd97d190e402a59e5f6fb1272bf88d6381b300464ccdf08c7d184",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "22d1f24cde36f5c591e7da4e609098b3e4f0fcf3",
+      "dirty": false,
+      "duration_s": 14.61,
+      "started_at": "2026-12-26T07:06:07Z",
+      "output_tail": "python3 scripts/test_spec.py \"NEXT-SUGGEST\"\nOK: 10 modules, 218 tests, 5 workers (load 230.3 on 10 CPUs)\n",
+      "move_index": 41,
+      "collection_error": false
     }
   ],
   "history": [
