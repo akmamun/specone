@@ -130,7 +130,34 @@ Targets met.
 <!-- security-bench:end -->
 
 <!-- security-bench-more:start -->
-Not measured yet: the owner runs make security-bench SET=more.
+Measured on 2026-12-26 with model main (Claude Code default), specone 0.33.0, commit d23e926e9712, 1 run.
+
+| Class | Planted | Found | Recall | Reported | Precision |
+|---|---|---|---|---|---|
+| Arbitrary object loading from YAML | 1 | 1 | 100% | 1 | 100% |
+| XML external entity expansion | 1 | 1 | 100% | 1 | 100% |
+| Cross-site request forgery | 1 | 1 | 100% | 1 | 100% |
+| Mass assignment | 1 | 1 | 100% | 1 | 100% |
+| Overly permissive cross-origin policy | 1 | 1 | 100% | 1 | 100% |
+| Token signature not verified | 1 | 1 | 100% | 1 | 100% |
+| Unchecked file upload | 1 | 1 | 100% | 1 | 100% |
+| Privileged workflow runs pull request code | 1 | 1 | 100% | 1 | 100% |
+| Untrusted input expanded in a workflow script | 1 | 1 | 100% | 2 | 100% |
+| Third-party action not pinned to a commit | 1 | 1 | 100% | 1 | 100% |
+| Secret stored in a container image | 1 | 1 | 100% | 1 | 100% |
+| Weak login or session handling | 1 | 1 | 100% | 2 | 100% |
+| Untrusted text steers an AI model | 1 | 1 | 100% | 1 | 100% |
+| Predictable token from a non-cryptographic generator | 1 | 1 | 100% | 1 | 100% |
+| Security logging failure | 1 | 1 | 100% | 1 | 100% |
+| Check-then-act race on a balance | 1 | 1 | 100% | 1 | 100% |
+| Other | - | - | - | 0 | - |
+| Total | 16 | 16 | 100% | 18 | 100% |
+
+- pytest 9.0.1 (GHSA-6w46-j5rx-g56g): not planted
+
+Decoys flagged: 0 of 5
+
+Targets met.
 <!-- security-bench-more:end -->
 
 Initial targets: recall of at least 80% of the 12 planted issues (at least
