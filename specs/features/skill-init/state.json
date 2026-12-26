@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-INIT",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -452,6 +452,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-26T11:15:17Z",
+      "by": "specone",
+      "note": "review clean at HEAD, F2 waived by owner",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {

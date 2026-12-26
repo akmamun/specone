@@ -87,6 +87,16 @@
               }
             }
           ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Main agent applies knowledge edits with its own Edit tool; prompt rule plus PR review, same as Spec Kit, Kiro and OpenSpec",
+              "properties": {
+                "type": "accepted-risk"
+              }
+            }
+          ],
           "properties": {
             "id": "F2",
             "lens": "security",
@@ -100,12 +110,17 @@
             "verified": false,
             "cwe": "CWE-22",
             "fix": "Have the CLI apply replace/drop items (or check them before they are applied): resolve the path, reject absolute paths, `..`, non-.md files and any real path outside .specone/knowledge/apps/<app>/.",
-            "status": "open",
+            "status": "waived",
             "first_seen": "2026-12-25T19:09:06Z",
             "seen_commit": "fba7f057633c22e64ff14346760b91b07d8cde96",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "Main agent applies knowledge edits with its own Edit tool; prompt rule plus PR review, same as Spec Kit, Kiro and OpenSpec",
+              "type": "accepted-risk",
+              "at": "2026-12-26T11:14:24Z"
+            },
             "baseline": {
               "file_sha256": "3b2d7d073986536b4108ceb4ce7501f66b91abfc77190c472a337f0ffe56cffb"
             }
