@@ -269,7 +269,8 @@
         },
         {
           "ruleId": "spec-compliance/ci-fast-stale-direct-push",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The Precondition constraint still says a direct push to main is not tested by CI. The amended AC03 and the updated Requirements now say a push to main starts the ci workflow, so the review fix left one sentence that contradicts them."
           },
@@ -298,11 +299,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T02:05:23Z",
             "seen_commit": "ae51facd3b0c22c2123d57b31b86351632cf6708",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T08:10:09Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "28e1000c89215711729258b6e32d0c77effb5b70",
+              "at": "2026-12-26T08:10:09Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "5d7abaac5d656f9258b118d6e6781ea7eddbeb1dfb558b667c656fdca9ba364a"
@@ -313,19 +319,16 @@
       "properties": {
         "spec_id": "CI-QUEUE-MACOS",
         "last_review": {
-          "commit": "ae51facd3b0c22c2123d57b31b86351632cf6708",
+          "commit": "28e1000c89215711729258b6e32d0c77effb5b70",
           "spec_sha256": "b74f4b6a327f4b96a5767a5543e35d6c9e886b740b752027fbf1298db2b27d20",
           "ac_sha256": "032c437e47f9b1f6aed7e22fafddc63e07b174c913a63a9ff04946ab12b68405",
-          "at": "2026-12-26T02:05:24Z",
+          "at": "2026-12-26T08:10:09Z",
           "lenses": {
-            "security": "ae51facd3b0c22c2123d57b31b86351632cf6708",
-            "spec-compliance": "ae51facd3b0c22c2123d57b31b86351632cf6708"
+            "security": "28e1000c89215711729258b6e32d0c77effb5b70",
+            "spec-compliance": "28e1000c89215711729258b6e32d0c77effb5b70"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "2.1": "8f1e7e9daa83882c6d9a0b6db6c9b44db7377679",
             "1.1": "8f1e7e9daa83882c6d9a0b6db6c9b44db7377679"

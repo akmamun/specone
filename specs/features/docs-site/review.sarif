@@ -16,6 +16,9 @@
             },
             {
               "id": "spec-compliance/edit-uri-unused"
+            },
+            {
+              "id": "spec-compliance/readme-wording-out-of-scope"
             }
           ]
         }
@@ -119,7 +122,8 @@
         },
         {
           "ruleId": "spec-compliance/ac04-concurrency-job-level",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The Pages concurrency group is on the deploy job only, and the AC04 test now requires that placement, but AC04 only says 'the workflow has concurrency: group: pages', so the spec does not describe the behavior the code and test enforce."
           },
@@ -148,14 +152,76 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T19:09:07Z",
             "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T09:38:05Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8389d2e4cda4fe3696efd378a29ee56f406ee172",
+              "at": "2026-12-26T09:38:05Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "48fd116b004887ff9bea749986f4294a1ded321676e1ff9da1fd450c599d708d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/readme-wording-out-of-scope",
+          "level": "warning",
+          "message": {
+            "text": "The README wording edits in this diff change text that no DOCS-SITE AC covers: the Why line, the tools-table line, the 'Windows, uninstall and more' link, 'CLI-enforced checkpoints', the changelog link, the 'What comes before how' bullet, the line on the other spec tools and the spec-format and comparison lines; no AC requires it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "README wording edits belong to DOCS-PLAIN; recorded in DOCS-SITE Constraints and History",
+              "properties": {
+                "type": "false-positive"
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "readme-wording-out-of-scope",
+            "file": "README.md",
+            "line": 15,
+            "ac": null,
+            "summary": "The README wording edits in this diff change text that no DOCS-SITE AC covers: the Why line, the tools-table line, the 'Windows, uninstall and more' link, 'CLI-enforced checkpoints', the changelog link, the 'What comes before how' bullet, the line on the other spec tools and the spec-format and comparison lines; no AC requires it.",
+            "evidence": "In the diff, the README.md hunks at @@ -12, -93, -108, -186, -236, -314 and -329 only reword text or move link text inside the brackets. Examples: README.md:15 now reads 'asks you only for decisions ([why spec-driven](#why-spec-driven))'; the -329 hunk adds 'does that too, and adds checks by code: approved ACs frozen by hash' and 'specone-defined, not an industry standard'. DOCS-SITE-AC06 only requires README.md to link to https://visieai.github.io/specone/, which is still true at README.md:385. The spec's Constraints say: 'Only links in the menu pages change (AC03). Page text otherwise stays as it is.'",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "waived",
+            "first_seen": "2026-12-26T09:38:05Z",
+            "seen_commit": "8389d2e4cda4fe3696efd378a29ee56f406ee172",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "README wording edits belong to DOCS-PLAIN; recorded in DOCS-SITE Constraints and History",
+              "type": "false-positive",
+              "at": "2026-12-26T11:14:01Z"
+            },
+            "baseline": {
+              "file_sha256": "80035a25e81d89c0604942d66298e0468a65b24e8fe88df6e023d6c5372be0a9"
             }
           }
         }
@@ -163,19 +229,16 @@
       "properties": {
         "spec_id": "DOCS-SITE",
         "last_review": {
-          "commit": "3845ad9780d86214c5d4b5b54710a40a16dfff62",
-          "spec_sha256": "3455b4bbef34a5a59f0174220665d008af0109476ee523643a984e9324cb2af1",
+          "commit": "30761f35d3d7affbb3fa38c1e5293d4deed79ac6",
+          "spec_sha256": "fd3d9a87ddc70be119388e2ef0008155963fa094b8615264a9cc2e1e416b14a8",
           "ac_sha256": "b3481b7ca9f4c508127d75a74aac0fc5bdc7e7f8e5b9829960cf74cf662f98c8",
-          "at": "2026-12-26T01:58:16Z",
+          "at": "2026-12-26T10:31:15Z",
           "lenses": {
-            "spec-compliance": "3845ad9780d86214c5d4b5b54710a40a16dfff62",
-            "security": "3845ad9780d86214c5d4b5b54710a40a16dfff62"
+            "spec-compliance": "30761f35d3d7affbb3fa38c1e5293d4deed79ac6",
+            "security": "30761f35d3d7affbb3fa38c1e5293d4deed79ac6"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

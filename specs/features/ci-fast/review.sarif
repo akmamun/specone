@@ -119,7 +119,8 @@
         },
         {
           "ruleId": "spec-compliance/precondition-direct-push-untested-stale",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The Precondition still says a direct push to `main` is not tested by CI. Amended AC03 and ci.yml now run the `ci` workflow on every push to `main`, so the sentence is untrue."
           },
@@ -148,11 +149,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T02:05:23Z",
             "seen_commit": "ae51facd3b0c22c2123d57b31b86351632cf6708",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T06:47:47Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e3aeb2db3789ec325ea530581fb0da3e7299506f",
+              "at": "2026-12-26T06:47:47Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "5d7abaac5d656f9258b118d6e6781ea7eddbeb1dfb558b667c656fdca9ba364a"
@@ -163,19 +169,16 @@
       "properties": {
         "spec_id": "CI-FAST",
         "last_review": {
-          "commit": "ae51facd3b0c22c2123d57b31b86351632cf6708",
-          "spec_sha256": "5d7abaac5d656f9258b118d6e6781ea7eddbeb1dfb558b667c656fdca9ba364a",
+          "commit": "e3aeb2db3789ec325ea530581fb0da3e7299506f",
+          "spec_sha256": "f3e5b3642c5efbadefacd1a7011328651bc336e249b3973df0cde21cb966ccc6",
           "ac_sha256": "cfa8079338a44c7fd8a2328e0ff5a783bd80ecbadc4ce61edaf3247ee6bca951",
-          "at": "2026-12-26T02:05:23Z",
+          "at": "2026-12-26T06:47:48Z",
           "lenses": {
-            "spec-compliance": "ae51facd3b0c22c2123d57b31b86351632cf6708",
-            "security": "ae51facd3b0c22c2123d57b31b86351632cf6708"
+            "spec-compliance": "e3aeb2db3789ec325ea530581fb0da3e7299506f",
+            "security": "e3aeb2db3789ec325ea530581fb0da3e7299506f"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

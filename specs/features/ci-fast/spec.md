@@ -7,7 +7,7 @@ app: cli
 code: [.github/workflows/ci.yml, README.md, specs/features/ci-hygiene/spec.md, specs/features/cli-windows/spec.md]
 tests: []
 depends_on: [CI-HYGIENE, CLI-WINDOWS, TEST-FAST]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 ---
 
 # Faster CI with no duplicate runs
@@ -141,7 +141,7 @@ so the real macOS tests run after the merge (amended AC03).
 - 2026-12-24: Done (full lane), amended AC03; change note changes/2026-12-24-ci-fast.md.
 - 2026-12-25: The AC01 tests read the CI-QUEUE-LINUX `runs-on` and the shared os-tests step condition (`OS_STEP_IF`): the macOS entry also runs on Linux, steps skipped, in the merge queue. AC text unchanged.
 - 2026-12-25: Amended by CI-QUEUE-LINUX: CI-FAST-AC03 amended: CI-QUEUE-LINUX (owner-approved): ci.yml also runs on a push to main, for the real macOS tests.
-- 2026-12-25: Done (full lane), amended AC03 (CI-QUEUE-LINUX); change note changes/2026-12-25-ci-fast.md.
 - 2026-12-25: Amended by CI-SPEED: CI-FAST-AC01, CI-FAST-AC02 amended: CI-SPEED-AC01 removed the changes job: AC01 now names the shared os-tests step condition and AC02 no longer names the changes job. Behavior unchanged (owner-approved, review finding CI-FAST F1).
 - 2026-12-26: Review fix F2: Purpose, scenario, Requirements and Constraints follow the amended AC03 (CI-QUEUE-LINUX added the push to `main` back); AC text unchanged.
 - 2026-12-26: Review fix F3 (also CI-CACHE F3, CI-QUEUE-MACOS F6): the Precondition says a direct push to `main` is tested by CI after it lands, as AC03 says. AC text unchanged.
+- 2026-12-26: Done (full lane), amended AC01 to AC03 (CI-QUEUE-LINUX, CI-SPEED) and review fixes F2, F3; change note changes/2026-12-26-ci-fast.md.
