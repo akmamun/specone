@@ -752,6 +752,16 @@ class DocsAC07(unittest.TestCase):
         self.assertIn("in Claude Code `/specone:waive <check ID> <reason>`", line)
         self.assertIn("specone audit waive '<check ID>' --reason '<reason>'", line)
 
+    def test_SECURITY_CHECKS_AC07_skill_drops_code_finding_checks_report(self) -> None:
+        # Final check: a code finding at a file:line that checks[] reports is not listed twice.
+        text = squash(SKILL.read_text(encoding="utf-8"))
+        self.assertIn(
+            "Drop each code finding whose `file` and `line` a `checks[]` item already reports", text
+        )
+        self.assertIn("not in the step 5 list or the step 8 report twice", text)
+        portable = (PORTABLE / "SKILL.md").read_text(encoding="utf-8")
+        self.assertEqual(portable, portable_skill_text("security"))
+
 
 if __name__ == "__main__":
     unittest.main()

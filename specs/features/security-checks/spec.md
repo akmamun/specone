@@ -103,6 +103,8 @@ Expected outcome: a committed token, a committed `.env` file, an unpinned or inj
 - Secret values are never printed, logged, hashed into an ID or stored. The check ID holds only the rule, the path and the line.
 - Rule IDs: `secret-file`, `secret-value/<kind>`, `workflow/unpinned-uses`, `workflow/pr-target-checkout`, `workflow/template-injection`.
 - Each new finding is in `checks`, not in `advisories` or `packages`; `checked` still counts OSV queries; `next` counts only advisories, as before.
+- With `--sarif`, the JSON `report` object also counts the check results (`checks`), so `advisories` there is the results minus the code findings and the checks, and the text report line adds `<n> check finding(s)`, as `docs/cli-json.md` says. This is part of the report format; AC05 text unchanged.
+- The security skill drops a code finding (its own scan) at a `file` and `line` that a `checks[]` item already reports, so the same problem is not listed or put in the SARIF report twice.
 - `--issue` (the weekly issue) lists advisories only, as before; check findings stay out of it in this spec.
 - When OSV cannot be reached, the run still exits 1 with `specone.error/1`, as CLI-AUDIT says; the checks are not shown then.
 - Waivers use the existing file and rules (WAIVER-STORE): 30 days, owner only, the guard refuses an agent's `audit waive`. A moved line changes the check ID, so its waiver no longer applies; this matches gitleaks fingerprints.
@@ -144,3 +146,4 @@ Expected outcome: a committed token, a committed `.env` file, an unpinned or inj
 
 - 2026-12-25: Created.
 - 2026-12-26: Done (full lane); change note changes/2026-12-26-security-checks.md.
+- 2026-12-26: Constraints: the `--sarif` `report` object and text line count check results (spec sync); the security skill drops a code finding that `checks[]` already reports. AC text unchanged.
