@@ -21,10 +21,13 @@ and the done guard then counts them as unreviewed changes, so the review has to
 be recorded again (one build on 2026-12-11 spent many turns on this). And verify
 runs the app's `check` and then the spec's `test` again, so a project whose
 `check` already runs the tests runs them twice (VERIFY-CHECK-AC02). This change
-removes both repeats without weakening the proof.
+removes both repeats without weakening the proof. The done step's own edits also made the passing verify run stale, so
+done ran the full check a second time (AC03).
 
 ## Requirements
 
+- When only done-step files changed since the passing runs verify needs,
+  the system shall treat those runs as current at done.
 - When only done-step files changed since the end review, the system shall
   treat the review as current.
 - When the spec's `test` already passed at the current commit, with no later
@@ -73,23 +76,39 @@ removes both repeats without weakening the proof.
 
 ### DONE-LEAN-AC03: Done-step files do not make the verify run stale
 
-- **Given** a spec in `verifying` with a passing `verify` run of each
-  command the done guard needs (CLI-WORKFLOW-AC03, VERIFY-CHECK-AC03),
-  recorded with `dirty` false at commit C, after which only done-step files
-  changed or were committed: the files of AC01, and the spec's `spec.md`
-  `code` list when every entry it had at C is kept (as `specone map --fill`
-  adds them)
+- **Given** a spec in `verifying` whose runs the done guard needs
+  (CLI-WORKFLOW-AC03, VERIFY-CHECK-AC03) passed with `dirty` false at commit
+  C, each a `verify` run or the proving run of DONE-LEAN-AC02 for the spec's
+  `test`, after which only done-step files changed or were committed: the
+  files of AC01, and the spec's own `spec.md` with the same AC and test-field
+  hashes and a `code` list that keeps every entry it had at C (as
+  `specone map --fill` adds them)
 - **When** the spec is moved to `done`
-- **Then** `done_verify_missing` is not raised for those files: the run at C
-  counts as if it ran at HEAD
-- **And** any other feature file, the config, a removed or changed `code`
-  entry, a changed `tests` or `test` field, or a change to the ACs
-  (`ac_sha256`) since C still raises it as today, and a later failed run of
-  the same command still spoils the run at C (DONE-LEAN-AC02)
+- **Then** `done_verify_missing` is not raised for those files: each run at
+  C counts as if it ran at HEAD
+- **And** `specone testrun <id> --phase verify --cmd "<test>" --skip-proven`
+  treats the run at C the same way: it exits 0 with `skipped: "proven"` and
+  the run at C as `proof`, so the verify step and the done guard never
+  disagree
+- **And** any other feature file, the config, a removed, renamed, rewritten
+  or bad (absolute or with `..`) `code` entry as in REVIEW-SKIP-AC04, a
+  changed `tests` or `test` field, or a change to the ACs (`ac_sha256`)
+  since C still raises it as today, and a later failed run of the same
+  command still spoils the run at C (DONE-LEAN-AC02)
 - **And** the answer depends only on git, `spec.md` and `state.json`: no
   agent's claim is read, and the same tree gives the same answer
 
 ## Constraints and non-goals
+
+- AC03 extends the "counts as at HEAD" run rule of CLI-WORKFLOW-AC03 and
+  VERIFY-CHECK-AC03, as DONE-SHARED-FILES-AC01 does, to the spec's own
+  `spec.md` with unchanged AC and test-field hashes and kept `code` entries.
+  CLI-WORKFLOW and VERIFY-CHECK each get an "Amended by DONE-LEAN-AC03"
+  History line; the owner's approval of this spec is that change (D0034).
+- Known gap (AC03): a `check` that reads the spec's own `spec.md` (doc or
+  spec lints) is not run again after the done step's edits; `specone
+  validate` runs in the done guard and CI runs the full check on the pull
+  request.
 
 - Amends VERIFY-CHECK-AC02/AC03; the owner's approval of this spec is that
   change (D0034).
@@ -124,5 +143,8 @@ removes both repeats without weakening the proof.
 - 2026-12-25: Amended by AGENT-LOOP-AC05: DONE-LEAN-AC02: when the app sets `check` and the spec's front matter `test` equals the app's `test`, verify does not run that `test` (`check` already runs it). AC text unchanged.
 - 2026-12-27: Reopened (fix): the done step's own edits made the passing
   verify run stale, so every done ran a second full check (about 12 minutes);
-  AC03 added, owner choice "Both in v0.33". Done-step files cannot change
-  what the checks test except the doc check, which CI runs on the pull request.
+  AC03 added, owner choice "Both in v0.33".
+- 2026-12-27: Spec review of AC03: 6 findings applied (the AC02 green
+  proving run, `--skip-proven`, the amended at-HEAD rule, bad `code`
+  entries, a Requirement and Purpose line, the doc-check gap moved to
+  Constraints).
