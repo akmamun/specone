@@ -220,13 +220,13 @@
       "properties": {
         "spec_id": "REVIEW-SKIP",
         "last_review": {
-          "commit": "d2dcc3ab9840e561c982766584fa55e79400e878",
+          "commit": "d0c629591fa44d248c3f358493f5f30b23e86b87",
           "spec_sha256": "445b2728e92765e3a1fccbb09638bfdeb8c7ad6420230b45931db9acf1de7eb3",
           "ac_sha256": "238a759dec575cc3a18f59e40e91ff6c682125cd3a1ac6108f5a64bec236f0cf",
-          "at": "2026-12-26T14:05:47Z",
+          "at": "2026-12-26T14:25:00Z",
           "lenses": {
-            "spec-compliance": "d2dcc3ab9840e561c982766584fa55e79400e878",
-            "security": "d2dcc3ab9840e561c982766584fa55e79400e878"
+            "spec-compliance": "d0c629591fa44d248c3f358493f5f30b23e86b87",
+            "security": "d0c629591fa44d248c3f358493f5f30b23e86b87"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
