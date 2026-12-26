@@ -613,6 +613,21 @@ class KilledRunCleanupAC04Test(unittest.TestCase):
         self.assertFalse(own.exists())
         self.assertFalse(self.listed(seen.path), self.worktrees())
 
+    def test_CLEAN_RUN_AC04_own_lock_kept_while_checkout_remains(self) -> None:
+        # CLEAN-RUN-AC04: the run keeps its lock until its checkout is removed;
+        # when the removal fails it neither releases the lock nor deletes the file.
+        from specone import checkout
+
+        with checkout.clean_checkout(self.root, "app") as seen:
+            self.assertIsNotNone(seen.root, seen.reason)
+            assert seen.path is not None
+            git(self.root, "worktree", "lock", str(seen.path))
+        self.assertEqual(seen.cleanup_error, "git worktree remove failed")
+        own = self.lock_file(seen.path.name)
+        self.assertTrue(own.exists())
+        self.assertFalse(self.can_lock(own))
+        self.assertTrue(self.listed(seen.path), self.worktrees())
+
     def test_CLEAN_RUN_AC04_own_lock_failure_falls_back(self) -> None:
         # CLEAN-RUN-AC04: when the run cannot create its lock file, it makes no
         # checkout and falls back with "cannot lock the clean checkout: ...".

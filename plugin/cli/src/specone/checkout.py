@@ -32,6 +32,11 @@ PREFIX = "specone-run-"
 # (CLEAN-RUN-AC04).
 STALE_SECONDS = 24 * 60 * 60
 
+# The locks of this process's checkouts that could not be removed: held until
+# the process ends, when the OS frees them and the next run's sweep removes the
+# checkout (CLEAN-RUN-AC04).
+_KEPT_LOCKS: list[contextlib.ExitStack] = []
+
 
 @dataclass
 class Checkout:
@@ -226,21 +231,33 @@ def _remove(top: Path, checkout: Checkout) -> None:
             _unlink(link)
     except OSError as err:
         checkout.cleanup_error = f"cannot remove a link: {err.strerror or err}"
+        _keep(checkout)
         return
     checkout.links = []
     if secrets.git(top, "worktree", "remove", "--force", str(path)) is None:
         checkout.cleanup_error = "git worktree remove failed"
-        _release(checkout, delete=False)  # the next run removes it (CLEAN-RUN-AC04)
+        _keep(checkout)
         return
     with contextlib.suppress(OSError):
         path.rmdir()  # git removes it; an empty folder left behind goes too
     _release(checkout)
 
 
-def _release(checkout: Checkout, *, delete: bool = True) -> None:
-    """Releases the run's own lock and deletes its file (CLEAN-RUN-AC04)."""
+def _release(checkout: Checkout) -> None:
+    """Deletes the run's own lock file and releases its lock (CLEAN-RUN-AC04)."""
     if checkout.lock is not None and checkout.lock_path is not None:
-        _drop_lock(checkout.lock, checkout.lock_path, delete=delete)
+        _drop_lock(checkout.lock, checkout.lock_path)
+    checkout.lock = None
+
+
+def _keep(checkout: Checkout) -> None:
+    """Keeps the run's own lock while its checkout remains (CLEAN-RUN-AC04).
+
+    The lock is held until the process ends; the OS then frees it, so the
+    next run's sweep finds the run gone and removes the checkout.
+    """
+    if checkout.lock is not None:
+        _KEPT_LOCKS.append(checkout.lock)
     checkout.lock = None
 
 
