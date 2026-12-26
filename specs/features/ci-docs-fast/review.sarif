@@ -167,19 +167,16 @@
       "properties": {
         "spec_id": "CI-DOCS-FAST",
         "last_review": {
-          "commit": "e44da3a2a748e23274959faabe381180ee0a00b7",
+          "commit": "c08404de31ab4519a0b31d770af5901c19dfbb0f",
           "spec_sha256": "611f849e85163086ae287edd2dd3edeb474310381e7c11a73e6515052d46d648",
           "ac_sha256": "7f3e6489a927ac4d57b8090f2624ce4e288402d11059efa76941f32ec80de333",
-          "at": "2026-12-26T06:09:54Z",
+          "at": "2026-12-26T06:28:08Z",
           "lenses": {
-            "spec-compliance": "e44da3a2a748e23274959faabe381180ee0a00b7",
-            "security": "e44da3a2a748e23274959faabe381180ee0a00b7"
+            "spec-compliance": "c08404de31ab4519a0b31d770af5901c19dfbb0f",
+            "security": "c08404de31ab4519a0b31d770af5901c19dfbb0f"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "2.1": "b4118ef617c1f5cd79f59afc17f222daa55ddb64"
           }
