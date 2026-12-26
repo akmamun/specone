@@ -9,6 +9,9 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "spec-compliance/ci-fast-precondition-push-untested"
+            },
+            {
               "id": "spec-compliance/purpose-stale-ci-on-main"
             },
             {
@@ -113,24 +116,63 @@
               "file_sha256": "3cedc7272cb4eaeb992fce4aaf1196194e7c1290896c5c66225f7b59dbb95a71"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/ci-fast-precondition-push-untested",
+          "level": "warning",
+          "message": {
+            "text": "The fix that aligns the CI-FAST Constraints with amended AC03 leaves the Precondition saying a direct push to main is not tested by CI, but ci.yml now runs on every push to main."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-fast/spec.md"
+                },
+                "region": {
+                  "startLine": 99
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ci-fast-precondition-push-untested",
+            "file": "specs/features/ci-fast/spec.md",
+            "line": 99,
+            "ac": null,
+            "summary": "The fix that aligns the CI-FAST Constraints with amended AC03 leaves the Precondition saying a direct push to main is not tested by CI, but ci.yml now runs on every push to main.",
+            "evidence": "specs/features/ci-fast/spec.md:98-100: 'A direct push to `main` is not tested by CI; that is a repository setting outside this spec.' But .github/workflows/ci.yml:9-10 has 'push:\n    branches: [main]' (comment at ci.yml:7-8: 'CI-QUEUE-LINUX-AC01: every push to main runs the whole workflow'), and amended CI-FAST-AC03 (spec.md:73-76) lists 'push to main' as a trigger. The Constraints at spec.md:84-95 were updated to match, but the Precondition was not.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T02:05:22Z",
+            "seen_commit": "ae51facd3b0c22c2123d57b31b86351632cf6708",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5d7abaac5d656f9258b118d6e6781ea7eddbeb1dfb558b667c656fdca9ba364a"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "CI-CACHE",
         "last_review": {
-          "commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+          "commit": "ae51facd3b0c22c2123d57b31b86351632cf6708",
           "spec_sha256": "82a9c95d760322e53ef7896d20b7706b80317e9f02cae7fc61c91dbfc4c53936",
           "ac_sha256": "32185f627af96da98c9845f287dd6ed3cf84f1eb57faafd7cd6876b1ed49bfd6",
-          "at": "2026-12-26T00:38:26Z",
+          "at": "2026-12-26T02:05:22Z",
           "lenses": {
-            "security": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
-            "spec-compliance": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f"
+            "security": "ae51facd3b0c22c2123d57b31b86351632cf6708",
+            "spec-compliance": "ae51facd3b0c22c2123d57b31b86351632cf6708"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
