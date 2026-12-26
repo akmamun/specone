@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-SITE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -283,6 +283,23 @@
       "move_index": 15,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2c04f800ad1d8361152870f2443d2a6530d9a173",
+      "dirty": false,
+      "duration_s": 439.445,
+      "started_at": "2026-12-26T00:42:52Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 263 modules, 6014 tests, 3 workers\n",
+      "move_index": 17,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -441,6 +458,16 @@
       "note": "review fixes F3",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T00:50:17Z",
+      "by": "specone",
+      "note": "review fix F3, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
