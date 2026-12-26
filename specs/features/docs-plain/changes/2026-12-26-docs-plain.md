@@ -3,8 +3,8 @@
 - Type: feature
 - Date: 2026-12-26
 - Spec: `specs/features/docs-plain/spec.md`
-- Commit range: 3eca7329..53838668
-- Review: 16 findings; by severity: blocker 0, major 4, minor 8, nit 4; by lens: spec-compliance 5, task 11; open 2, fixed 14, waived 0.
+- Commit range: 3eca7329..dee1e55e
+- Review: 24 findings; by severity: blocker 0, major 4, minor 11, nit 9; by lens: spec-compliance 13, task 11; open 0, fixed 24, waived 0.
 
 ## What changed
 
@@ -38,7 +38,5 @@
 
 ## Follow-ups
 
-- D0061 (writing rules) is not written yet: adding it here would change
-  the reviewed diff. Record it in a follow-up docs commit.
-- Nits F13 and F14 (task 3.2) are fixed in the docs but stay open until
-  the next task 3.2 review records them.
+- None. D0061 (writing rules) is written in this change, and nits F13
+  and F14 (task 3.2) are fixed and closed by a fresh task 3.2 review.
