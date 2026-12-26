@@ -213,3 +213,9 @@ only).
   core set in v0.33; history, IaC and Action lens stay for the paid
   product).
 - 2026-12-26: Done (full lane); change note changes/2026-12-26-security-coverage.md.
+- 2026-12-26: Reopened (fix), no AC change: the v0.33 `make security-bench SET=more`
+  run showed two decoys with real flaws (`app/session_check.py` falls back to an
+  empty signing key, `app/payouts.py` takes a negative amount) and two
+  workflow classes the audit found but the scorer missed (its slugs lack the
+  rule IDs `pr-target-checkout` and `template-injection`). The decoys are made
+  safe and the slugs widened, as AC02 already requires.

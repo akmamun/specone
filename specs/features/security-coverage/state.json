@@ -1,29 +1,9 @@
 {
   "schema_version": 1,
   "id": "SECURITY-COVERAGE",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-25T14:41:12Z",
-    "hash": "964f7d4ad350bc1511549d163df1fbf554a11b4d21b085a413e161178554e910",
-    "ac_hashes": {
-      "SECURITY-COVERAGE-AC01": "b382383e5ebcdba3f374855a84a6159b0ccf6fb558332bff9046824f73a4e459",
-      "SECURITY-COVERAGE-AC02": "0f81b0990178d3c153fb6f7dc229a8fd108a72a31eab20501c5a318865062a58",
-      "SECURITY-COVERAGE-AC03": "80b7da822d2af793bb5bd82366c65e81d680fca922cd3565b1a6bad4bed7e7df",
-      "SECURITY-COVERAGE-AC04": "b65c5ea397b5945394018ca659e853f7dc187275ff218ff73b0da2c2ea882883"
-    },
-    "hash_version": 2,
-    "test_hash": "7bbd4aa7f56cd08f23a00e588bf7a2c9d60e03183c20b178f7f58c09a8ed61b2",
-    "test_field_hashes": {
-      "test": "5bc4973a53d5d808d9cc863322e62915dd1d36463e995dd926925539b643d934",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -349,6 +329,24 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-26T15:44:21Z",
+      "by": "specone",
+      "note": "fix: bench set 2 decoys session_check.py (empty signing key fallback) and payouts.py (negative amount) hold real flaws, and the ground truth slugs miss the audit rule IDs checks/workflow/pr-target-checkout and template-injection; found by make security-bench SET=more for v0.33",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-26T15:44:32Z",
+      "by": "specone",
+      "note": "fix: no AC change, ready for approval",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -367,5 +365,12 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 14
-  }
+  },
+  "previous_ac_hashes": {
+    "SECURITY-COVERAGE-AC01": "b382383e5ebcdba3f374855a84a6159b0ccf6fb558332bff9046824f73a4e459",
+    "SECURITY-COVERAGE-AC02": "0f81b0990178d3c153fb6f7dc229a8fd108a72a31eab20501c5a318865062a58",
+    "SECURITY-COVERAGE-AC03": "80b7da822d2af793bb5bd82366c65e81d680fca922cd3565b1a6bad4bed7e7df",
+    "SECURITY-COVERAGE-AC04": "b65c5ea397b5945394018ca659e853f7dc187275ff218ff73b0da2c2ea882883"
+  },
+  "previous_hash_version": 2
 }
