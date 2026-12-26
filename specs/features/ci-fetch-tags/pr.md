@@ -1,8 +1,11 @@
-feat(CI-FETCH-TAGS): CI fetches only the previous release tag for the upgrade tests
+feat(CI-FETCH-TAGS): Constraints describe the fetch script as built
 
 ## What changed
 
-CI-WINDOWS-PR (owner-approved, v0.33) amended CI-FETCH-TAGS-AC01. CI-FETCH-TAGS-AC01 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
+- Spec sync 2026-12-26: the Constraints describe four details the ACs leave
+  open, as built (5 s retry wait, credential mask in git's stderr, other
+  version-file errors, `fetch_release_tag:` stderr prefix); the `changes`
+  job is gone (CI-SPEED). No AC text and no code changed.
 
 ## Acceptance criteria
 
@@ -18,11 +21,11 @@ CI-WINDOWS-PR (owner-approved, v0.33) amended CI-FETCH-TAGS-AC01. CI-FETCH-TAGS-
 | Phase | Command | Exit code | Time |
 |---|---|---|---|
 | red | `make -C ../.. test-spec SPEC=CI-FETCH-TAGS` | 2 | 2026-12-23T07:05:32Z |
-| green | `make -C ../.. check` | 0 | 2026-12-25T00:32:57Z |
+| green | `make -C ../.. test-spec SPEC=CI-FETCH-TAGS` | 0 | 2026-12-26T08:30:12Z |
 
 ## Review
 
-Review: 1 finding; by severity: blocker 0, major 0, minor 0, nit 1; by lens: spec-compliance 1; open 1, fixed 0, waived 0.
+Review: 1 finding; by severity: blocker 0, major 0, minor 0, nit 1; by lens: spec-compliance 1; open 0, fixed 1, waived 0.
 
 ## Waivers
 
@@ -30,4 +33,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-25-ci-fetch-tags.md](changes/2026-12-25-ci-fetch-tags.md)
+[changes/2026-12-26-ci-fetch-tags.md](changes/2026-12-26-ci-fetch-tags.md)

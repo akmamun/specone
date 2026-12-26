@@ -4,10 +4,10 @@ title: Two make check runs in one folder both pass
 status: active
 owner: akmamun
 app: cli
-code: []
+code: [Makefile]
 tests: []
 depends_on: [GUARD-COVERAGE, TEST-FAST, CI-DEDUP]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 ---
 
 # Two make check runs in one folder both pass
@@ -60,6 +60,7 @@ last_reviewed: 2026-12-25
 - Stop at the first failure, as today (owner decision). Reason: one fast signal; CI shows the full picture.
 - Coverage data is deleted after the run (owner decision). For line detail or `coverage html`, run coverage by hand.
 - A signal sent only to the shell (not its process group) waits for the running step to end before the trap runs; SIGKILL leaves the temporary folder behind. It is under the system temp folder, never under the repo, and no other run reads it.
+- The two data folders inside the run's folder are named after the project folders (`notdir` of `CLI` and `REVIEW` in the `Makefile`), as `scripts/par_tests.py --coverage-dir` names them, so the recipe and the test workers agree on one path. With the repo layout these are `cli` and `review`, the paths AC01 names.
 - If the temporary folder cannot be made (temp folder missing or full), the target exits non-zero before any test runs and prints the error.
 - Old `plugin/cli/.coverage*` and `review/.coverage*` files are left as they are (git ignores them) and are never read.
 - Other shared writes of `make check`: `.ruff_cache`, `.mypy_cache` and `__pycache__`. ruff, mypy and Python replace these files atomically, so concurrent runs are safe. Left unchanged; checked by running two `make check` runs at once in this repo, recorded in the change note.
@@ -88,3 +89,5 @@ last_reviewed: 2026-12-25
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-parallel-check.md.
 - 2026-12-25: Amended by CHECK-SPEED-BACK: PARALLEL-CHECK-AC03 amended: CHECK-SPEED-BACK (owner-approved): make coverage runs the CLI and review tests in one par_tests.py queue, so a test failure in either suite skips every report; a CLI failure no longer skips only the review part.
 - 2026-12-25: Done (full lane), amended AC03 (CHECK-SPEED-BACK); change note changes/2026-12-25-parallel-check.md.
+- 2026-12-26: Spec sync (owner choice): a Constraint says the data folders are named after the project folders, as `par_tests.py` names them (`cli` and `review` in this repo, as AC01 says). No AC changed.
+- 2026-12-26: Done (full lane); change note changes/2026-12-26-parallel-check.md.

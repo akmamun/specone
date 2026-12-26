@@ -67,19 +67,16 @@
       "properties": {
         "spec_id": "CI-FETCH-TAGS",
         "last_review": {
-          "commit": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
-          "spec_sha256": "4e79259896df80e8c734c4c125d9cba6234eb0dbc1ccf7ddb12c326ae8c6045a",
+          "commit": "3ea67644c21412592d7f89811497dacc1ee1d9b5",
+          "spec_sha256": "0c2d6449ed246c36b3b925a8e1b63ecd166c85e59c9f969925a31885cf8a7289",
           "ac_sha256": "2a81c5137180c9f0b337646750bbfda95c9239603a25f4373cccce89263d7542",
-          "at": "2026-12-25T19:08:00Z",
+          "at": "2026-12-26T08:31:34Z",
           "lenses": {
-            "spec-compliance": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
-            "security": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab"
+            "spec-compliance": "3ea67644c21412592d7f89811497dacc1ee1d9b5",
+            "security": "3ea67644c21412592d7f89811497dacc1ee1d9b5"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

@@ -1,8 +1,11 @@
-feat(UPGRADE-TEST): CI proves an upgrade from the previous release keeps skills, specs and state
+feat(UPGRADE-TEST): Constraint names the tag fetch in every workflow job
 
 ## What changed
 
-CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved, v0.33) amended UPGRADE-TEST-AC04. CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
+- Spec sync 2026-12-26: a Constraint says every workflow job that runs the
+  CLI suite (`release.yml`'s `check` job too) fetches the previous release
+  tag before the tests, checked by a test over every workflow; AC04 covers
+  `ci.yml` only. No AC text and no code changed.
 
 ## Acceptance criteria
 
@@ -11,14 +14,14 @@ CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved, v0.33) amended UPGRADE-TEST-AC
 | UPGRADE-TEST-AC01 | unchanged | plugin/cli/tests/test_upgrade_release.py |
 | UPGRADE-TEST-AC02 | unchanged | plugin/cli/tests/test_upgrade_release.py |
 | UPGRADE-TEST-AC03 | unchanged | - |
-| UPGRADE-TEST-AC04 | changed | plugin/cli/tests/test_upgrade_release.py |
+| UPGRADE-TEST-AC04 | unchanged | plugin/cli/tests/test_upgrade_release.py |
 
 ## Red and green
 
 | Phase | Command | Exit code | Time |
 |---|---|---|---|
 | red | `make -C ../.. test` | 2 | 2026-12-22T23:55:34Z |
-| green | `make -C ../.. check` | 0 | 2026-12-25T00:32:57Z (proven by CI-WINDOWS-PR) |
+| green | `make -C ../.. test-spec SPEC=UPGRADE-TEST` | 0 | 2026-12-26T09:34:53Z |
 
 ## Review
 
@@ -30,4 +33,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-25-upgrade-test.md](changes/2026-12-25-upgrade-test.md)
+[changes/2026-12-26-upgrade-test.md](changes/2026-12-26-upgrade-test.md)

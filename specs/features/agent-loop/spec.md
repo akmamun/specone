@@ -4,11 +4,11 @@ title: Faster, steadier and measurable build loops
 status: active
 owner: akmamun
 app: cli
-code: [Makefile, scripts/check_jobs.py, scripts/hooks/pre-commit, scripts/install_hook.py, scripts/dup_check.py, CONTRIBUTING.md, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/findings.py, plugin/cli/tests/timing.py, plugin/skills/verify/SKILL.md, plugin/skills/verify/failures.md, plugin/skills/spec/new-spec.md, plugin/skills/spec/reopen.md, plugin/skills/review/findings.md, plugin/cli/src/specone/templates/skills/, docs/cli-json.md, docs/schemas/context-1.schema.json, docs/schemas/metrics-summary-1.schema.json, docs/schemas/state-1.schema.json]
+code: [Makefile, scripts/check_jobs.py, scripts/hooks/pre-commit, scripts/install_hook.py, scripts/dup_check.py, CONTRIBUTING.md, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/findings.py, plugin/cli/tests/timing.py, plugin/skills/verify/SKILL.md, plugin/skills/verify/failures.md, plugin/skills/spec/new-spec.md, plugin/skills/spec/reopen.md, plugin/skills/review/findings.md, plugin/cli/src/specone/templates/skills/, docs/cli-json.md, docs/schemas/context-1.schema.json, docs/schemas/metrics-summary-1.schema.json, docs/schemas/state-1.schema.json, plugin/cli/src/specone/project.py, plugin/cli/src/specone/templates/skill-releases.json, specs/features/cli-state/spec.md, specs/features/cli-workflow/spec.md, specs/features/done-lean/spec.md, specs/features/drift-check/spec.md, specs/features/findings-close/spec.md, specs/features/metrics-baseline/spec.md, specs/features/trace-timing/spec.md, specs/features/verify-check/spec.md]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=AGENT-LOOP
 depends_on: [VERIFY-CHECK, VERIFY-ONCE, TRACE-TIMING, CLI-STATE, CLI-METRICS, AMENDED-BY, DRIFT-CHECK]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 ---
 
 # Faster, steadier and measurable build loops
@@ -355,6 +355,38 @@ messages in the `output_tail` of failed verify runs.
   coverage only. Not chosen: the `pre-commit` framework (a new dependency),
   pytest-xdist style run sharing, a retry for flaky tests.
 - Tests: 1-2 per Then/And clause; no layout checks.
+- Details the ACs leave open, as built (spec sync 2026-12-26):
+  - `scripts/check_jobs.py` prints `missing <tool>: run make setup` on
+    stderr; an argument that is not `name=command` is a usage error
+    (exit 2) before any job starts.
+  - The pre-commit hook checks only added, copied, modified and renamed
+    staged `.py` files and uses the settings `make lint` uses for each path:
+    it skips `evals/seeds/` and `evals/mass/fixtures/`, checks `evals/` for
+    `E,F` errors only, and outside `plugin/` and `review/` passes
+    `--config plugin/cli/pyproject.toml`.
+  - `scripts/install_hook.py` replaces a symlinked `pre-commit` (a copy of
+    this hook) with a plain copy, prints `pre-commit hook installed at
+    <path>`, and exits 1 outside a git repository.
+  - The run lock is tried without waiting first; when it is busy, the
+    `waiting for the same run in another process` line is printed and the
+    call then waits. The lock file is `<that sha256>.lock`, the key being
+    the commit, `command_sha256` and the relative `cwd`, one per line.
+    The reuse check after the lock is the full verify reuse path, so the
+    spec's own passing run at that commit (VERIFY-ONCE's `test_proven`) is
+    reused too.
+  - `flaky_runs` covers the `done` specs `metrics summary` reads. Their
+    counted runs are put in one `started_at` order, so a failed run in one
+    spec followed by a passing run in another (same command, commit and
+    `cwd`) also makes a pair; `specs` names the specs of the paired runs;
+    `failed` and `passed` count every counted failed and passing run of
+    that command and commit.
+  - `verify_rounds` places a run in a stay by its `move_index`; a failed
+    run is one with a non-zero `exit_code` or `timed_out: true`. A stay
+    counts when its move out (or now) comes after the last move into
+    `approved` and its latest counted event (a failed run's `started_at`
+    or the `verify failed:` move) is after the latest `verify` question.
+    The `spec_test_same_as_app` warning is not given when the spec has no
+    readable state file.
 
 ## Glossary
 
@@ -406,3 +438,5 @@ None.
 - 2026-12-25: Build review: the drift answer "amend" (owner decision 2026-12-25) also gave FINDINGS-CLOSE-AC01 (AC07 close rule), DONE-LEAN-AC02 and CLI-WORKFLOW-AC03 (AC05) and METRICS-BASELINE-AC03 (AC03 text line) an `Amended by AGENT-LOOP` History line, beside the four named in Constraints. No AC text changed.
 - 2026-12-25: Done (full lane); change note changes/2026-12-25-agent-loop.md.
 - 2026-12-25: AGENT-LOOP-AC04 amended: fix: make setup points core.hooksPath at the tracked scripts/hooks folder, so a checked-out change to the hook runs on the next commit (review F1, tracked-hooks-path); copy the hook into the git hooks folder instead
+- 2026-12-26: Spec sync: Constraints describe six details the ACs leave open, as built (check_jobs usage and stderr, hook paths and settings, install_hook symlink and exit, run lock wait and key, flaky_runs across specs and counts, verify_rounds stay rules). No AC text changed.
+- 2026-12-26: Done (full lane); change note changes/2026-12-26-agent-loop.md.
