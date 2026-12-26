@@ -484,7 +484,7 @@ class DoneStepFilesTest(GitProject):
             "dotdot": (CODE_LINE, "code: [src.py, ../x.py]\n", {}),
             "tests": (CODE_LINE, CODE_LINE + "tests: [tests/]\n", {}),
             "test": (f"test: '{SPEC_TEST}'", "test: 'pytest -x'", {}),
-            "ac": ("### DEMO-AC01: Behaviour 1\n", "### DEMO-AC01: Behaviour 1\n\nMore.\n", {}),
+            "ac": (f"### {AC1}: Behaviour 1\n", f"### {AC1}: Behaviour one\n", {}),
             "other": (HISTORY, HISTORY + "- Done.\n", {"src.py": "x = 3\n"}),
         }
         for case, (old, new, files) in cases.items():

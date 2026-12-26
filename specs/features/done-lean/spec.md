@@ -4,7 +4,7 @@ title: The done step needs no second review and verify runs tests once
 status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/workflow.py, plugin/skills/verify/SKILL.md, plugin/skills/done/SKILL.md, docs/cli-json.md, docs/schemas/testrun-1.schema.json, plugin/cli/src/specone/templates/skills/specone-done/SKILL.md, plugin/cli/src/specone/templates/skills/specone-verify/SKILL.md]
+code: [plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/findings.py, plugin/skills/verify/SKILL.md, plugin/skills/done/SKILL.md, docs/cli-json.md, docs/schemas/testrun-1.schema.json, plugin/cli/src/specone/templates/skills/specone-done/SKILL.md, plugin/cli/src/specone/templates/skills/specone-verify/SKILL.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [VERIFY-CHECK, HARDENING, SKILL-DONE]

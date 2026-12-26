@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DONE-LEAN",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -369,6 +369,38 @@
       "output_tail": "0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : {'schema': 'specone.move/1', 'ok': False, 'id': 'DEMO', 'from': 'verifying', 'to': 'done', 'moved': False, 'rework': False, 'forced': False, 'no_behavior_change': False, 'refusals': [{'code': 'done_verify_missing', 'message': 'the last passing verify run of `make check` is not at the current HEAD commit; run `specone testrun DEMO --phase verify --cmd \"make check\"`', 'forceable': True}], 'allowed': ['spec_review', 'implementing', 'done', 'blocked', 'cancelled'], 'state': {'id': 'DEMO', 'state': 'verifying', 'lane': 'full', 'approval': None, 'blocked_from': None, 'question': None, 'runs': [{'phase': 'verify', 'command': 'make check', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': '727eab6c0339b51a11c647757d6f92576f4fa318', 'dirty': False, 'duration_s': 0.5, 'started_at': '2026-12-01T10:00:00Z', 'output_tail': '', 'move_index': 7}, {'phase': 'verify', 'command': 'pytest -q', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': '727eab6c0339b51a11c647757d6f92576f4fa318', 'dirty': False, 'duration_s': 0.5, 'started_at': '2026-12-01T10:00:00Z', 'output_tail': '', 'move_index': 7, 'command_sha256': 'c3b206874e8a7a233c1954889847b7d584a619e7ae1a29c44cfa2f1b06214867'}], 'history': [{'from': None, 'to': 'draft', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'draft', 'to': 'spec_review', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'spec_review', 'to': 'approved', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'approved', 'to': 'planned', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'planned', 'to': 'implementing', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'implementing', 'to': 'reviewing', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'reviewing', 'to': 'verifying', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}], 'knowledge': {'at': '2026-12-01T11:00:00Z', 'by': 'specone', 'summary': None, 'nothing_new': True, 'reason': 'test', 'move_index': 7}, 'last_review': {'commit': '727eab6c0339b51a11c647757d6f92576f4fa318', 'at': '2026-12-26T18:20:07Z'}}}\n\n======================================================================\nFAIL: test_DONE_LEAN_AC03_skip_proven_uses_run_at_c (tests.test_done_lean.DoneStepFilesTest.test_DONE_LEAN_AC03_skip_proven_uses_run_at_c)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_lean.py\", line 472, in test_DONE_LEAN_AC03_skip_proven_uses_run_at_c\n    self.assertEqual(payload.get(\"skipped\"), \"proven\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'proven' : {'schema': 'specone.testrun/1', 'ok': True, 'id': 'DEMO', 'run': {'phase': 'verify', 'command': '/opt/homebrew/opt/python@3.15/bin/python3.15 -c \"raise SystemExit(0)\"', 'command_sha256': '30f5d8887f8ff87b684174829883f477808397e0ff89c9fb1fcbea3ed219fd07', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': 'c91c601b6f854c857e64f4ab29f09d2e78e59e28', 'dirty': False, 'duration_s': 0.037, 'started_at': '2026-12-26T18:20:16Z', 'output_tail': '', 'move_index': 7, 'collection_error': False}, 'claim': {'folder': '/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp0wcavyyh', 'branch': 'main', 'tool': 'unknown', 'at': '2026-12-26T18:20:16Z', 'history': [], 'stalled': False}}\n\n----------------------------------------------------------------------\nRan 20 tests in 22.188s\n\nFAILED (failures=4)\nFAILED: 2 of 263 modules failed (263 modules, 6044 tests, 3 workers)\nmake: *** [test] Error 1\n",
       "move_index": 31,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "8a09810eb5baefb2a5af5788d4d1f02f912b0350",
+      "dirty": true,
+      "duration_s": 525.238,
+      "started_at": "2026-12-26T18:25:16Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_test_hygiene (exit 1) ====\n.....F..................\n======================================================================\nFAIL: test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file (tests.test_test_hygiene.NoMadeUpAcIdsTest.test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_hygiene.py\", line 282, in test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file\n    self.assertEqual(found, [], f\"test files name AC IDs no spec defines: {found}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['plugin/cli/tests/test_done_lean.py:487: [113 chars]pec'] != []\n\nFirst list contains 2 additional elements.\nFirst extra element 0:\n'plugin/cli/tests/test_done_lean.py:487: DEMO-AC01 is not defined by any spec'\n\n+ []\n- ['plugin/cli/tests/test_done_lean.py:487: DEMO-AC01 is not defined by any spec',\n-  'plugin/cli/tests/test_done_lean.py:487: DEMO-AC01 is not defined by any spec'] : test files name AC IDs no spec defines: ['plugin/cli/tests/test_done_lean.py:487: DEMO-AC01 is not defined by any spec', 'plugin/cli/tests/test_done_lean.py:487: DEMO-AC01 is not defined by any spec']\n\n----------------------------------------------------------------------\nRan 24 tests in 1.927s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_done_shared_files (exit 1) ====\n....F...........\n======================================================================\nFAIL: test_DONE_SHARED_FILES_AC02_own_spec_md_does_not_keep_verify (tests.test_done_shared_files.OtherFilesStaleVerifyAC02Test.test_DONE_SHARED_FILES_AC02_own_spec_md_does_not_keep_verify)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_shared_files.py\", line 304, in test_DONE_SHARED_FILES_AC02_own_spec_md_does_not_keep_verify\n    self.assertNotIn(\"skipped\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'skipped' unexpectedly found in {'schema': 'specone.testrun/1', 'ok': True, 'id': 'DEMO', 'skipped': 'proven', 'proof': {'phase': 'verify', 'command': '/opt/homebrew/opt/python@3.15/bin/python3.15 -c \"raise SystemExit(0)\"', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': '94702dc34523d2d3d499ce9ce616881ff3a47bcd', 'dirty': False, 'duration_s': 0.5, 'started_at': '2026-12-01T10:00:00Z', 'output_tail': '', 'move_index': 7, 'command_sha256': '30f5d8887f8ff87b684174829883f477808397e0ff89c9fb1fcbea3ed219fd07'}}\n\n----------------------------------------------------------------------\nRan 16 tests in 32.993s\n\nFAILED (failures=1)\nFAILED: 2 of 263 modules failed (263 modules, 6044 tests, 3 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 31,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8a09810eb5baefb2a5af5788d4d1f02f912b0350",
+      "dirty": true,
+      "duration_s": 473.428,
+      "started_at": "2026-12-26T18:35:12Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 263 modules, 6044 tests, 3 workers\n",
+      "move_index": 31,
+      "collection_error": false
     }
   ],
   "history": [
@@ -649,6 +681,15 @@
       "from": "planned",
       "to": "implementing",
       "at": "2026-12-26T18:14:18Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T18:43:19Z",
       "by": "specone",
       "note": "",
       "rework": false,

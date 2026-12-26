@@ -888,7 +888,11 @@ review counts as at HEAD when only runtime files (`.specone/**` except
 `.specone/config.toml`, caches, `review.sarif`) changed since its commit and
 `spec.md` did not. For the end review (the done guard), the spec's own
 `spec.md` with unchanged AC hashes, `pr.md` and `changes/*.md` do not make it
-stale either (DONE-LEAN-AC01).
+stale either (DONE-LEAN-AC01). For a run (the done guard, `test_proven` and
+`--skip-proven`), the spec's own `spec.md` does not make it stale when its AC
+and test-field hashes are unchanged since the run's commit, no `code` or
+`tests` entry is empty, absolute or has `..`, and each list keeps every entry
+it had then (DONE-LEAN-AC03).
 The red/green guard: with a configured `test`, a red
 run counts only when it used that command.
 
