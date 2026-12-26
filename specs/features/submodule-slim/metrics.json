@@ -35,7 +35,7 @@
     }
   ],
   "summary": {
-    "recorded_at": "2026-12-26T06:08:26Z",
+    "recorded_at": "2026-12-26T12:24:21Z",
     "questions": 0,
     "spec_findings": 5,
     "tokens": null,
@@ -44,14 +44,14 @@
         "blocker": 0,
         "major": 0,
         "minor": 2,
-        "nit": 0
+        "nit": 1
       },
       "by_lens": {
-        "spec-compliance": 2
+        "spec-compliance": 3
       },
       "by_status": {
         "open": 0,
-        "fixed": 2,
+        "fixed": 3,
         "waived": 0
       },
       "waived_by_type": {
@@ -78,6 +78,6 @@
     "tokens_by_step": null,
     "agent_runs": null,
     "build_seconds": 269.0,
-    "verify_rounds_total": 0
+    "verify_rounds_total": 1
   }
 }

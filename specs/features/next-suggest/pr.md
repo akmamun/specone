@@ -7,7 +7,7 @@ feat(NEXT-SUGGEST): the next command shows as Claude Code's prompt suggestion
 - Every `Next:` example is one typeable command; with copied Claude Code skills, owner steps show as `! .specone/bin/specone ...`.
 - New terminal-only plugin mod `plugin/hooks/next-suggest.js` turns the last `Next:` command into the prompt suggestion, only for known command forms.
 - A reply that only waits for the skill's own agents has no `Next:` line.
-- New troubleshooting entry "Prompt suggestion missing".
+- New troubleshooting entry "Prompt suggestion missing"; it, docs/install.md and the README name the mod's Claude Code 2.1.287 minimum and the settings that turn mods off.
 
 ## Acceptance criteria
 
@@ -26,12 +26,12 @@ feat(NEXT-SUGGEST): the next command shows as Claude Code's prompt suggestion
 
 | Phase | Command | Exit | Time |
 |---|---|---|---|
-| red | make -C ../.. test-spec SPEC=NEXT-SUGGEST | 2 | 2026-12-25T09:05:37Z (21.1 s) |
-| green | make -C ../.. test-spec SPEC=NEXT-SUGGEST | 0 | 2026-12-25T09:17:44Z (34.4 s) |
+| red | make -C ../.. test-spec SPEC=NEXT-SUGGEST | 2 | 2026-12-26T07:06:54Z (15.6 s) |
+| green | make -C ../.. test-spec SPEC=NEXT-SUGGEST | 0 | 2026-12-26T09:27:41Z (18.9 s) |
 
 ## Review
 
-Review: 12 findings; by severity: blocker 0, major 3, minor 9, nit 0; by lens: security 3, spec-compliance 8, task 1; open 0, fixed 12, waived 0.
+Review: 17 findings; by severity: blocker 0, major 3, minor 12, nit 2; by lens: security 3, spec-compliance 13, task 1; open 0, fixed 17, waived 0.
 
 ## Waivers
 
@@ -39,4 +39,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-25-next-suggest.md](changes/2026-12-25-next-suggest.md)
+[changes/2026-12-26-next-suggest.md](changes/2026-12-26-next-suggest.md) (earlier: [changes/2026-12-25-next-suggest.md](changes/2026-12-25-next-suggest.md))
