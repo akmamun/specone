@@ -289,12 +289,12 @@ def _prepare(project_root: Path, app_rel: str, checkout: Checkout) -> Path:
         return top
     checkout.path, checkout.head = path, head
     try:
-        inner = project_root.resolve().relative_to(top.resolve())
+        root: Path | None = path / project_root.resolve().relative_to(top.resolve())
     except ValueError:
-        checkout.reason = "the project is not inside the git work tree"
-        return top
-    root = path / inner
-    if not (root / app_rel).is_dir():
+        # The project lies outside the checkout, so its app folder is not
+        # in HEAD there either (an AC02 fallback cause).
+        root = None
+    if root is None or not (root / app_rel).is_dir():
         checkout.reason = f"the app folder {app_rel} is not in HEAD"
         return top
     for rel in linked_folders(top):

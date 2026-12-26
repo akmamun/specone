@@ -372,13 +372,13 @@
       "properties": {
         "spec_id": "CLEAN-RUN",
         "last_review": {
-          "commit": "c9588328a43459cebc17bb095653445c05851001",
+          "commit": "d7a70cabf2ffa7b330da1d036742f6649c018488",
           "spec_sha256": "7e1168cfddddefda3d732d99c700bf4a51f3b82a9ad0ca43614f88f116fb018a",
           "ac_sha256": "f563cdf96c0fdfee62e5d8c82f9760d2518d7c72dd8ac48cbf6c9d011a7c7445",
-          "at": "2026-12-26T09:14:08Z",
+          "at": "2026-12-26T09:47:45Z",
           "lenses": {
-            "spec-compliance": "c9588328a43459cebc17bb095653445c05851001",
-            "security": "c9588328a43459cebc17bb095653445c05851001"
+            "spec-compliance": "d7a70cabf2ffa7b330da1d036742f6649c018488",
+            "security": "d7a70cabf2ffa7b330da1d036742f6649c018488"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
