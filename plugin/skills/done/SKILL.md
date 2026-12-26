@@ -101,7 +101,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    Then run `specone map --fill <ID> --json`. It adds each file the spec's
    own commits changed on its branch, or on the checked-out build branch, to
    the front matter `code:` or `tests:`;
-   never edit those two lists by hand. Show its `fill.added` list. An approved spec's `tests:` is never changed (the approval
+   never edit those two lists by hand. Show its `fill.added` list (or "no new files"). An approved spec's `tests:` is never changed (the approval
    covers it): show each path in `fill.tests_left_out` and say it can be
    added only with a new approval. If it exits 1 (outside git, no merge base with the main
    branch, or an old branch), say its message and go on.
