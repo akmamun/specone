@@ -34,9 +34,8 @@ Copilot, Cursor and seven more ([what works where](#supported-ai-tools)).
 
 ## Quick start
 
-specone works with Python,
-Node (JavaScript and TypeScript) and Go projects. Python, Node and Go
-projects are each tested end to end in CI on fixture projects.
+Python, Node and Go projects are each tested end to end in CI on fixture
+projects. Node covers JavaScript and TypeScript.
 
 ### Claude Code
 
@@ -264,10 +263,10 @@ Day to day you use only the chat commands.
 
 ### In your AI tool
 
-Every skill, with its Codex form and what it does:
-[docs/commands.md](docs/commands.md#skills). A stopped run (a question,
-your approval) goes on with the same command. The security check has its
-own section below:
+The main skills, in their Codex form: `$specone-spec`, `$specone-fix`,
+`$specone-status`, `$specone-help`, `$specone-security` and `$specone-init`.
+Every skill, with what it does: [docs/commands.md](docs/commands.md#skills).
+A stopped run (a question, your approval) goes on with the same command.
 
 | Codex | Claude Code | What it does |
 |---|---|---|

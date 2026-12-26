@@ -1,7 +1,7 @@
 # Install specone
 
-specone needs Python 3.11 or newer and git. Without it, every launcher
-stops with "specone needs Python 3.11 or newer: install it from
+specone needs Python 3.11 or newer and git. Without Python 3.11 or newer,
+every launcher stops with "specone needs Python 3.11 or newer: install it from
 https://www.python.org/downloads/" and names the Pythons it found. The
 plugin's guard hook then blocks every tool call (exit 2) instead of turning
 itself off.
