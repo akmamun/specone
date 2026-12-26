@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-FAST",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -509,6 +509,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-26T02:05:35Z",
+      "by": "specone",
+      "note": "review fixes F3",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {

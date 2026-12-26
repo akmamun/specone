@@ -96,8 +96,9 @@ so the real macOS tests run after the merge (amended AC03).
   CI-HYGIENE gets a History line.
 - Precondition: branch protection on `main` requires the merge queue
   (checked 2026-12-18, rule `merge_queue`), so no commit lands untested. A
-  direct push to `main` is not tested by CI; that is a repository setting
-  outside this spec.
+  direct push to `main` is tested by CI only after it lands (the `push`
+  trigger of AC03); blocking such a push is a repository setting outside
+  this spec.
 - `par_tests.py` runs with the strict settings of `make test` (`-X dev`,
   ResourceWarning fatal). If that finds a macOS- or Windows-only warning,
   the fix is part of this spec and its files are added to `code:` during
@@ -143,3 +144,4 @@ so the real macOS tests run after the merge (amended AC03).
 - 2026-12-25: Done (full lane), amended AC03 (CI-QUEUE-LINUX); change note changes/2026-12-25-ci-fast.md.
 - 2026-12-25: Amended by CI-SPEED: CI-FAST-AC01, CI-FAST-AC02 amended: CI-SPEED-AC01 removed the changes job: AC01 now names the shared os-tests step condition and AC02 no longer names the changes job. Behavior unchanged (owner-approved, review finding CI-FAST F1).
 - 2026-12-26: Review fix F2: Purpose, scenario, Requirements and Constraints follow the amended AC03 (CI-QUEUE-LINUX added the push to `main` back); AC text unchanged.
+- 2026-12-26: Review fix F3 (also CI-CACHE F3, CI-QUEUE-MACOS F6): the Precondition says a direct push to `main` is tested by CI after it lands, as AC03 says. AC text unchanged.

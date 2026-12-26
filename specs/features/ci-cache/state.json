@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-CACHE",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -355,6 +355,15 @@
       "rework": false,
       "forced": false,
       "amend_source": "CI-QUEUE-LINUX"
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-26T02:05:35Z",
+      "by": "specone",
+      "note": "review fixes F3",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "24394cbc489ca107c0b7964c1486809572afdd04",
