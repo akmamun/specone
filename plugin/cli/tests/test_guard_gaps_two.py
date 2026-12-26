@@ -198,6 +198,7 @@ class VariableCliTest(unittest.TestCase):
             'P=specone; x="$("$P" map)"',
             "P=specone eval \\$P map",
             'P=specone; sudo -E "$P"',
+            'x="$("$P" map)"; P=specone; y="$("$P" map)"',  # review F16: each copy
         ):
             self.assertIn(VARIABLE_REASON, reason(bash(command)), command)
 
@@ -253,6 +254,21 @@ class VariableCliTest(unittest.TestCase):
             'x="$("$P" map)"; P=specone',
         ):
             self.assertEqual(reason(bash(command)), "", command)
+
+    def test_GUARD_GAPS_TWO_AC05_many_substitutions_stay_linear(self) -> None:
+        """Review F15: assignments and distinct substitutions are read in one pass."""
+        from pathlib import Path
+
+        from specone import guard
+        from tests.timing import RATIO_LIMIT, line_counter
+
+        def work(n: int) -> float:
+            command = "; ".join(f'P{i}=a; x="$(echo {i})"' for i in range(n))
+            with line_counter(Path(guard.__file__)) as count:
+                self.assertIsNone(guard.human_only(command))
+                return count()
+
+        self.assertLess(work(800) / work(200), RATIO_LIMIT)
 
 
 if __name__ == "__main__":
