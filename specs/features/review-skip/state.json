@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-SKIP",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -385,6 +385,15 @@
       "by": "specone",
       "note": "",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-26T13:37:11Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
       "forced": false
     }
   ],
