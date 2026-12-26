@@ -2,7 +2,9 @@ feat(SLIM-TAG): Slim pinned install tag
 
 ## What changed
 
-INSTALL-DIST (owner-approved, v0.33) amended SLIM-TAG-AC01, SLIM-TAG-AC02, SLIM-TAG-AC04. SLIM-TAG-AC04: CONTRIBUTING says the docs install the plugin from `#dist` and show the `dist-vX.Y.Z` tag in the pin note (the version 1 approval hash covers only the first line of a clause, so `specone amend` did not list it). AC text changed with SLIM-TAG-AC02; decided by the owner (akmamun) in the approved INSTALL-DIST Constraints.
+INSTALL-DIST (owner-approved, v0.33) amended SLIM-TAG-AC01, SLIM-TAG-AC02 and SLIM-TAG-AC04: the docs install the plugin from `#dist` only; the `dist-vX.Y.Z` tag stays in the pin note of docs/install.md (`### Pin a version`), and CONTRIBUTING says so.
+
+The code for the amended text was built, tested and reviewed under INSTALL-DIST. This note closes SLIM-TAG again with an end review at the current ACs, a spec sync and one verify run of `make -C ../.. check` plus the spec's own `make -C ../.. test`.
 
 ## Acceptance criteria
 
@@ -26,8 +28,8 @@ Review: 7 findings; by severity: blocker 0, major 0, minor 4, nit 3; by lens: se
 
 ## Waivers
 
-- F6 (security/slim-tag-rerun-accepts-older-dist-commit): accepted-risk: accepted in review (akmamun)
+- F6 (slim-tag-rerun-accepts-older-dist-commit): accepted-risk: accepted in review (by akmamun)
 
 ## Change note
 
-[changes/2026-12-25-slim-tag.md](changes/2026-12-25-slim-tag.md)
+[changes/2026-12-26-slim-tag.md](changes/2026-12-26-slim-tag.md)
