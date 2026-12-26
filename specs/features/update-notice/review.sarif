@@ -144,13 +144,13 @@
             "line": 1850,
             "ac": "UPDATE-NOTICE-AC03",
             "summary": "When skills_outdated is set, the update notice is no longer directly above the next step or directly before the `Next:` line, as AC03 says. The spec records this only in History ('AC text unchanged'), so the AC text is no longer true.",
-            "evidence": "context.py:1850-1853 loops over (\"update\", \"skills_outdated\") and puts each text line just before the last line. The skills_outdated line therefore sits between the notice and the next step. plugin/skills/spec/SKILL.md:272-273 and plugin/skills/status/SKILL.md:100-103 also put skills_outdated.text below the notice and right above `Next:`. The AC03 Then (spec.md:51) says the notice shows 'as one line directly above the next step'. The AC03 And (spec.md:53) says it is 'the line directly before the `Next:` line'. History (spec.md:84) says 'its line goes between the notice line and the next step ... AC text unchanged.'",
+            "evidence": "context.py:1850-1853 loops over (\"update\", \"skills_outdated\") and puts each line just above the last line. So the result is: update line, then skills_outdated line, then the next step. specs/features/update-notice/spec.md:51 says the update text is \"one line directly above the next step\". Line 53 says \"the line directly before the `Next:` line\". Line 84 (History) says the skills_outdated line now goes between the notice and the next step, but adds \"AC text unchanged\".",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T19:09:09Z",
-            "seen_commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+            "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -163,13 +163,13 @@
       "properties": {
         "spec_id": "UPDATE-NOTICE",
         "last_review": {
-          "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+          "commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
           "spec_sha256": "eee8ad4400214b9033db82da20c680acb93228aff04ca9e699cb0a056bcdf9d8",
           "ac_sha256": "f2b086ab0139db2feb0a518d5436a48b7e8d695f20676b2a4a3a5a9074da869c",
-          "at": "2026-12-25T19:09:09Z",
+          "at": "2026-12-26T00:38:22Z",
           "lenses": {
-            "spec-compliance": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
-            "security": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021"
+            "spec-compliance": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+            "security": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f"
           },
           "base_from": "last_review",
           "dirty_lenses": [
