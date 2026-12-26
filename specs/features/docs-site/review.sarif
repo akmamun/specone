@@ -12,6 +12,9 @@
               "id": "security/shared-pages-concurrency-group"
             },
             {
+              "id": "spec-compliance/ac04-concurrency-job-level"
+            },
+            {
               "id": "spec-compliance/edit-uri-unused"
             }
           ]
@@ -68,7 +71,8 @@
         },
         {
           "ruleId": "security/shared-pages-concurrency-group",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Pull-request builds and main deploys share one concurrency group, and GitHub keeps only one pending run per group, so a pull-request run can cancel a waiting deploy from main, which delays a docs update."
           },
@@ -97,14 +101,61 @@
             "verified": false,
             "cwe": "CWE-400",
             "fix": "Use a group that tells the events apart, or move the concurrency block onto the deploy job only.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:11:47Z",
             "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "fixed_at": "2026-12-25T19:09:07Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+              "at": "2026-12-25T19:09:07Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "03e84ad476ab05da95ae9d9f88b7c0c4ba008fa5c1e2b5eeef4b04b51886b0e9"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac04-concurrency-job-level",
+          "level": "warning",
+          "message": {
+            "text": "The Pages concurrency group moved from the workflow level to the deploy job only, and the AC04 test now requires that placement, but AC04 only says 'the workflow has concurrency: group: pages', so the spec does not describe the behavior the code and test now enforce."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/docs.yml"
+                },
+                "region": {
+                  "startLine": 51
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac04-concurrency-job-level",
+            "file": ".github/workflows/docs.yml",
+            "line": 51,
+            "ac": "DOCS-SITE-AC04",
+            "summary": "The Pages concurrency group moved from the workflow level to the deploy job only, and the AC04 test now requires that placement, but AC04 only says 'the workflow has concurrency: group: pages', so the spec does not describe the behavior the code and test now enforce.",
+            "evidence": "docs.yml:48-53 puts `concurrency: group: pages / cancel-in-progress: false` under the `deploy` job, with a comment saying the group is on this job only so a pull-request build never replaces a waiting deploy. The diff removes the top-level `concurrency:` block. plugin/cli/tests/test_docs_site.py (test_DOCS_SITE_AC04_concurrency_never_cancels) now runs `assertEqual(block(self.text, \"concurrency\"), [], \"concurrency is workflow-wide\")`, reads the group from job_block(deploy), and requires none in job_block(build). The spec at specs/features/docs-site/spec.md:146-147 says only: 'And the workflow has `concurrency: group: pages` with `cancel-in-progress: false`, so a deploy is never cut off halfway'. It does not mention placing the group on the deploy job only, or the rule about pull-request builds.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T19:09:07Z",
+            "seen_commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "03e84ad476ab05da95ae9d9f88b7c0c4ba008fa5c1e2b5eeef4b04b51886b0e9"
+              "file_sha256": "48fd116b004887ff9bea749986f4294a1ded321676e1ff9da1fd450c599d708d"
             }
           }
         }
@@ -112,13 +163,13 @@
       "properties": {
         "spec_id": "DOCS-SITE",
         "last_review": {
-          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+          "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
           "spec_sha256": "2b5650c15e83c80731cba69b0d925f6d123adda1160c08d98305d1e4dc137859",
           "ac_sha256": "b3481b7ca9f4c508127d75a74aac0fc5bdc7e7f8e5b9829960cf74cf662f98c8",
-          "at": "2026-12-25T10:45:47Z",
+          "at": "2026-12-25T19:09:07Z",
           "lenses": {
-            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9",
-            "security": "0795e5607d8d126212b9648a766427dd549dbed9"
+            "spec-compliance": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+            "security": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021"
           },
           "base_from": "last_review",
           "dirty_lenses": [
