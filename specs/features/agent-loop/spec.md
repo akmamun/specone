@@ -4,11 +4,11 @@ title: Faster, steadier and measurable build loops
 status: active
 owner: akmamun
 app: cli
-code: [Makefile, scripts/check_jobs.py, scripts/hooks/pre-commit, scripts/install_hook.py, scripts/dup_check.py, CONTRIBUTING.md, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/findings.py, plugin/cli/tests/timing.py, plugin/skills/verify/SKILL.md, plugin/skills/verify/failures.md, plugin/skills/spec/new-spec.md, plugin/skills/spec/reopen.md, plugin/skills/review/findings.md, plugin/cli/src/specone/templates/skills/, docs/cli-json.md, docs/schemas/context-1.schema.json, docs/schemas/metrics-summary-1.schema.json, docs/schemas/state-1.schema.json]
+code: [Makefile, scripts/check_jobs.py, scripts/hooks/pre-commit, scripts/install_hook.py, scripts/dup_check.py, CONTRIBUTING.md, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/findings.py, plugin/cli/tests/timing.py, plugin/skills/verify/SKILL.md, plugin/skills/verify/failures.md, plugin/skills/spec/new-spec.md, plugin/skills/spec/reopen.md, plugin/skills/review/findings.md, plugin/cli/src/specone/templates/skills/, docs/cli-json.md, docs/schemas/context-1.schema.json, docs/schemas/metrics-summary-1.schema.json, docs/schemas/state-1.schema.json, plugin/cli/src/specone/project.py, plugin/cli/src/specone/templates/skill-releases.json, specs/features/cli-state/spec.md, specs/features/cli-workflow/spec.md, specs/features/done-lean/spec.md, specs/features/drift-check/spec.md, specs/features/findings-close/spec.md, specs/features/metrics-baseline/spec.md, specs/features/trace-timing/spec.md, specs/features/verify-check/spec.md]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=AGENT-LOOP
 depends_on: [VERIFY-CHECK, VERIFY-ONCE, TRACE-TIMING, CLI-STATE, CLI-METRICS, AMENDED-BY, DRIFT-CHECK]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 ---
 
 # Faster, steadier and measurable build loops
@@ -439,3 +439,4 @@ None.
 - 2026-12-25: Done (full lane); change note changes/2026-12-25-agent-loop.md.
 - 2026-12-25: AGENT-LOOP-AC04 amended: fix: make setup points core.hooksPath at the tracked scripts/hooks folder, so a checked-out change to the hook runs on the next commit (review F1, tracked-hooks-path); copy the hook into the git hooks folder instead
 - 2026-12-26: Spec sync: Constraints describe six details the ACs leave open, as built (check_jobs usage and stderr, hook paths and settings, install_hook symlink and exit, run lock wait and key, flaky_runs across specs and counts, verify_rounds stay rules). No AC text changed.
+- 2026-12-26: Done (full lane); change note changes/2026-12-26-agent-loop.md.

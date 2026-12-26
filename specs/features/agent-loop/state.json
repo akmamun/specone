@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AGENT-LOOP",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -289,6 +289,108 @@
       "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\nOK: 12 modules, 136 tests, 5 workers (load 99.6 on 10 CPUs)\n",
       "move_index": 25,
       "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "SLOTS=3 SPECONE_TEST_JOBS=3 /private/tmp/claude-501/s/199906662870/scratchpad/slot.sh make -C ../.. check",
+      "command_sha256": "75ff7def65c3a6ae615463f808b6610ab9f8c7dc62942ab95a92cb91315aacb5",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "196f6f42afb477d6500f99c57a56271919afa2f8",
+      "dirty": false,
+      "duration_s": 0.212,
+      "started_at": "2026-12-26T06:51:45Z",
+      "output_tail": "missing ruff: run make setup\nmake: *** [check] Error 2\n",
+      "move_index": 27,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "SLOTS=3 SPECONE_TEST_JOBS=3 /private/tmp/claude-501/s/199906662870/scratchpad/slot.sh make -C ../.. check BIN=~/coding_agent/.venv/bin/",
+      "command_sha256": "314b3bb557858e1eadaf2130d1cdd255e347e399bd2ca72cd8c09d6147d8b010",
+      "cwd": "plugin/cli",
+      "exit_code": null,
+      "timed_out": true,
+      "matched": false,
+      "commit": "196f6f42afb477d6500f99c57a56271919afa2f8",
+      "dirty": false,
+      "duration_s": 900.119,
+      "started_at": "2026-12-26T06:52:01Z",
+      "output_tail": "",
+      "move_index": 27,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "SLOTS=3 SPECONE_TEST_JOBS=3 /private/tmp/claude-501/s/199906662870/scratchpad/slot.sh make -C ../.. check BIN=~/coding_agent/.venv/bin/",
+      "command_sha256": "314b3bb557858e1eadaf2130d1cdd255e347e399bd2ca72cd8c09d6147d8b010",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "196f6f42afb477d6500f99c57a56271919afa2f8",
+      "dirty": false,
+      "duration_s": 1126.104,
+      "started_at": "2026-12-26T07:07:13Z",
+      "output_tail": "     2    94%   84-85, 92, 185, 278-282\nsrc/specone_review/evalsuite/systems.py       140      2     26      2    98%   248, 295\nsrc/specone_review/findings.py                 40      2      0      0    95%   30-31\nsrc/specone_review/fork.py                    334      4    110      4    98%   230, 373, 672, 792\nsrc/specone_review/gitcmd.py                   82      2     32      3    96%   80, 133->exit, 165\nsrc/specone_review/github.py                  322     15     42      0    96%   592, 607-609, 627-633, 674-675, 689-690\nsrc/specone_review/github_fake.py             140      4     28      3    96%   243-244, 257->256, 260-261\nsrc/specone_review/incremental.py             114      3     26      1    97%   320, 335-336\nsrc/specone_review/inputs.py                  108      1     18      1    98%   145\nsrc/specone_review/llm.py                     148      5     22      4    95%   207->212, 225, 236, 300-301, 303\nsrc/specone_review/mapping.py                 177      5     40      5    95%   215, 290, 305, 324, 361\nsrc/specone_review/outputs.py                  21      2      8      2    86%   18, 34\nsrc/specone_review/prompts.py                  77      1     10      1    98%   162\nsrc/specone_review/publish.py                 220      2     66      2    99%   109, 512\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     450     12    112      7    96%   189, 201, 490, 563->575, 647, 744->742, 1047-1053, 1130\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/secrets.py                 217     32     98     12    83%   165-167, 169-171, 176, 178-192, 194-196, 227->219, 239, 255, 297-298, 314, 316-317, 373->371, 375->371, 427\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5420    248   1496    126    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 5 warning(s) in 235 spec(s)\n",
+      "move_index": 27,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=AGENT-LOOP",
+      "command_sha256": "74318eaf753dfdb388e0dfc5918e21bbec868cd70dba0543227cb6aec0918936",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "0f5fdf45ca49b7c657b76a0cfe313ad653b7839e",
+      "dirty": false,
+      "duration_s": 23.511,
+      "started_at": "2026-12-26T07:27:41Z",
+      "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\n==== FAILED cli: tests.test_trace (exit 1) ====\n...................................F...............................\n======================================================================\nFAIL: test_AGENT_LOOP_AC03_word_regexes_linear_time (tests.test_trace.TraceRobustnessTest.test_AGENT_LOOP_AC03_word_regexes_linear_time)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 833, in test_AGENT_LOOP_AC03_word_regexes_linear_time\n    self.assertEqual(timing.quadratic_shapes(attempts), [], f\"ratios per attempt: {attempts}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [0] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n0\n\n- [0]\n?  -\n\n+ [] : ratios per attempt: [[9.400434961463798, 4.835555029871284], [9.449911132145408, 7.020837848977255]]\n\n----------------------------------------------------------------------\nRan 67 tests in 14.839s\n\nFAILED (failures=1)\nFAILED: 1 of 12 modules failed (12 modules, 136 tests, 5 workers (load 66.7 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 27,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=AGENT-LOOP",
+      "command_sha256": "74318eaf753dfdb388e0dfc5918e21bbec868cd70dba0543227cb6aec0918936",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0f5fdf45ca49b7c657b76a0cfe313ad653b7839e",
+      "dirty": false,
+      "duration_s": 22.913,
+      "started_at": "2026-12-26T07:45:29Z",
+      "output_tail": "python3 scripts/test_spec.py \"AGENT-LOOP\"\nOK: 12 modules, 136 tests, 5 workers (load 238.6 on 10 CPUs)\n",
+      "move_index": 27,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0f5fdf45ca49b7c657b76a0cfe313ad653b7839e",
+      "dirty": false,
+      "duration_s": 1250.831,
+      "started_at": "2026-12-26T08:07:49Z",
+      "output_tail": "     2    94%   84-85, 92, 185, 278-282\nsrc/specone_review/evalsuite/systems.py       140      2     26      2    98%   248, 295\nsrc/specone_review/findings.py                 40      2      0      0    95%   30-31\nsrc/specone_review/fork.py                    334      4    110      4    98%   230, 373, 672, 792\nsrc/specone_review/gitcmd.py                   82      2     32      3    96%   80, 133->exit, 165\nsrc/specone_review/github.py                  322     15     42      0    96%   592, 607-609, 627-633, 674-675, 689-690\nsrc/specone_review/github_fake.py             140      4     28      3    96%   243-244, 257->256, 260-261\nsrc/specone_review/incremental.py             114      3     26      1    97%   320, 335-336\nsrc/specone_review/inputs.py                  108      1     18      1    98%   145\nsrc/specone_review/llm.py                     148      5     22      4    95%   207->212, 225, 236, 300-301, 303\nsrc/specone_review/mapping.py                 177      5     40      5    95%   215, 290, 305, 324, 361\nsrc/specone_review/outputs.py                  21      2      8      2    86%   18, 34\nsrc/specone_review/prompts.py                  77      1     10      1    98%   162\nsrc/specone_review/publish.py                 220      2     66      2    99%   109, 512\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     450     12    112      7    96%   189, 201, 490, 563->575, 647, 744->742, 1047-1053, 1130\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/secrets.py                 217     32     98     12    83%   165-167, 169-171, 176, 178-192, 194-196, 227->219, 239, 255, 297-298, 314, 316-317, 373->371, 375->371, 427\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5420    248   1496    126    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 5 warning(s) in 235 spec(s)\n",
+      "move_index": 27,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -537,6 +639,15 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-26T08:28:57Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_sync": {
@@ -549,12 +660,12 @@
     "at": "2026-12-26T06:51:16Z"
   },
   "knowledge": {
-    "at": "2026-12-25T05:20:53Z",
+    "at": "2026-12-26T07:27:16Z",
     "by": "specone",
-    "summary": "patterns/agent-loop.md: How we keep the same testrun from running twice at once\npatterns/agent-loop.md: How we tell whether `check` already runs a spec's test\npatterns/agent-loop.md: How we run make check and the commit hook\npatterns/metrics-baseline.md: How we count failed verify rounds (now failed_verify_stays)",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 11
+    "summary": null,
+    "nothing_new": true,
+    "reason": "The cli patterns entry \"How make check and the commit hook run\" already names install_hook.py and its citations (Makefile:92, project.py:223) are current; the spec sync changed only Constraints text.",
+    "move_index": 27
   },
   "previous_ac_hashes": {
     "AGENT-LOOP-AC01": "d661cf7bc083d97fe172e44c6e768c7878cecb295e15a5c9c62b11a532cc0cae",
