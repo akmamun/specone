@@ -22,10 +22,12 @@ import re
 import shlex
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
+from specone.init import Launcher, render_launcher
 from tests.git_support import git, git_env
 from tests.support import rmtree_force
 from tests.test_dist_size_submodule import (
@@ -167,6 +169,30 @@ class SubmoduleSlimDocsTest(unittest.TestCase):
         self.assertNotIn(
             "`git submodule update --init`", update[0], "a teammate update line lacks --depth 1"
         )
+
+
+class SubmoduleSlimLauncherHintTest(unittest.TestCase):
+    """SUBMODULE-SLIM-AC01: the launcher's empty-submodule hint gives the teammate lines."""
+
+    def test_SUBMODULE_SLIM_AC01_launcher_hint_gives_teammate_lines(self) -> None:
+        # SUBMODULE-SLIM-AC01: Then and And clauses, as the launcher hint (fix 2026-12-25).
+        with tempfile.TemporaryDirectory() as tmp:
+            launcher = Path(tmp) / ".specone" / "bin" / "specone"
+            launcher.parent.mkdir(parents=True)
+            target = "../../tools/specone/cli/bin/specone"
+            launcher.write_text(render_launcher(Launcher("relative", target)), encoding="utf-8")
+            done = subprocess.run(
+                [sys.executable, str(launcher), "status"],
+                cwd=tmp,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        out = norm(done.stdout + done.stderr)
+        for line in (CLONE, UPDATE, LOCAL_CLONE, LOCAL_UPDATE):
+            self.assertIn(f"`{line}`", out)
+        self.assertNotIn("--recursive", out)
 
 
 class SubmoduleSlimRoundTripTest(unittest.TestCase):

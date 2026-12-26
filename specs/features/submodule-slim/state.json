@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SUBMODULE-SLIM",
-  "state": "approved",
+  "state": "implementing",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -156,6 +156,22 @@
       "move_index": 8,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SUBMODULE-SLIM",
+      "command_sha256": "acc50d3abefe13a976432d1febb8b065d106179a4c9bb300138601332db0f7e0",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c3734c96e9c00d07393fb779af2ce2de593c36d4",
+      "dirty": true,
+      "duration_s": 1.781,
+      "started_at": "2026-12-26T00:05:44Z",
+      "output_tail": "python3 scripts/test_spec.py \"SUBMODULE-SLIM\"\n==== FAILED cli: tests.test_submodule_slim (exit 1) ====\n.....F.\n======================================================================\nFAIL: test_SUBMODULE_SLIM_AC01_launcher_hint_gives_teammate_lines (tests.test_submodule_slim.SubmoduleSlimLauncherHintTest.test_SUBMODULE_SLIM_AC01_launcher_hint_gives_teammate_lines)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_submodule_slim.py\", line 194, in test_SUBMODULE_SLIM_AC01_launcher_hint_gives_teammate_lines\n    self.assertIn(f\"`{line}`\", out)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: '`git clone --depth 1 -b dist https://github.com/visieai/specone.git tools/specone`' not found in 'specone launcher: cannot find the specone CLI at /var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpzcz40irr/tools/specone/cli/bin/specone; if specone is a git submodule, run `git submodule update --init --recursive` (for a submodule added from a local path: `git -c protocol.file.allow=always submodule update --init --recursive`)'\n\n----------------------------------------------------------------------\nRan 7 tests in 1.289s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 7 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 13,
+      "collection_error": false
     }
   ],
   "history": [
@@ -265,6 +281,15 @@
       "at": "2026-12-26T00:01:59Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-26T00:05:02Z",
+      "by": "specone",
+      "note": "fix: launcher hint gives the slim teammate lines",
       "rework": false,
       "forced": false
     }
