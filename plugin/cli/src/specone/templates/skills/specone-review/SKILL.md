@@ -177,7 +177,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - Fixes chosen:
      `specone state set <ID> implementing --by specone --note - --json`
      (stdin: review fixes <ids>) (from `reviewing` in the full lane, from
-     `verifying` in the quick lane; the CLI counts it as rework). Hand the
+     `verifying` in the quick lane). Hand the
      finding ids to the implement step's "Fix mode", which alone holds the
      test and move rules for fixes. After fix mode moves the spec back, run
      this step again from step 1: the scope then starts at the last review.
@@ -202,6 +202,9 @@ Follow **Without subagents or hooks** in [findings.md](findings.md).
 
 When `specone-spec` runs this step, return to it only:
 `{"step": "review", "status": "ok" | "fixes" | "blocked" | "stopped", "summary": "<= 300 words", "next": "verify" | "implement" | "spec"}`.
+
+Agents still running: see **While agents are still running** in
+[findings.md](findings.md).
 
 When run alone, show the next step from `specone next --json` per the
 spec skill's **Tell the human the next step**: any offer above the

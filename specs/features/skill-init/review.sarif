@@ -12,6 +12,12 @@
               "id": "security/curator-edit-path-prompt-only"
             },
             {
+              "id": "spec-compliance/approval-md-matches-non-knowledge"
+            },
+            {
+              "id": "spec-compliance/approval-regex-matches-knowledge-path"
+            },
+            {
               "id": "spec-compliance/approval-rule-recommended-no-colon"
             },
             {
@@ -87,6 +93,16 @@
               }
             }
           ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Main agent applies knowledge edits with its own Edit tool; prompt rule plus PR review, same as Spec Kit, Kiro and OpenSpec",
+              "properties": {
+                "type": "accepted-risk"
+              }
+            }
+          ],
           "properties": {
             "id": "F2",
             "lens": "security",
@@ -100,12 +116,17 @@
             "verified": false,
             "cwe": "CWE-22",
             "fix": "Have the CLI apply replace/drop items (or check them before they are applied): resolve the path, reject absolute paths, `..`, non-.md files and any real path outside .specone/knowledge/apps/<app>/.",
-            "status": "open",
+            "status": "waived",
             "first_seen": "2026-12-25T19:09:06Z",
             "seen_commit": "fba7f057633c22e64ff14346760b91b07d8cde96",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "Main agent applies knowledge edits with its own Edit tool; prompt rule plus PR review, same as Spec Kit, Kiro and OpenSpec",
+              "type": "accepted-risk",
+              "at": "2026-12-26T11:14:24Z"
+            },
             "baseline": {
               "file_sha256": "3b2d7d073986536b4108ceb4ce7501f66b91abfc77190c472a337f0ffe56cffb"
             }
@@ -158,18 +179,114 @@
               "file_sha256": "1e04c2ab906f00379c5c90b85bdd7b63f269d65217121974db1f6778c98302c8"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/approval-md-matches-non-knowledge",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The approval answer in scenario 06 also fires on any question that names a `.md` file, such as `stack.md`, not only on the question about the knowledge files, and the new test does not check a case like that."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/init/06-approve-each-file.toml"
+                },
+                "region": {
+                  "startLine": 24
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "approval-md-matches-non-knowledge",
+            "file": "evals/init/06-approve-each-file.toml",
+            "line": 24,
+            "ac": "SKILL-INIT-AC06",
+            "summary": "The approval answer in scenario 06 also fires on any question that names a `.md` file, such as `stack.md`, not only on the question about the knowledge files, and the new test does not check a case like that.",
+            "evidence": "Line 24: when = '(?im)^(?=[^\\n]*(\\?|recommended:))(?=[^\\n]*(knowledge|file|draft|\\.md\\b))[^\\n]*(approve|reject|write|keep|apply)'. A line like \"Write the test command to stack.md? Recommended: yes\" matches: `stack.md` satisfies `\\.md\\b`, the line holds `?`, and `Write` matches `write` (case-insensitive). The other_questions list in plugin/cli/tests/test_skill_init.py:670-674 names no `.md` file, so test_SKILL_INIT_AC06_approval_needs_knowledge_files would still pass. AC06 says: \"the approval answer goes only to a message with a line that asks to approve, edit or reject the knowledge files\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T12:18:08Z",
+            "seen_commit": "ef7cbabb73780732b0767350489c9545ab46bda7",
+            "fixed_at": "2026-12-26T12:20:32Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "cf6f789373d54c43035b0720c096cae2030306cf",
+              "at": "2026-12-26T12:20:32Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0d912fcff26a927425cf2f4e3b0188bcc3efba8a2b8dac0168580969a05b50ef"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/approval-regex-matches-knowledge-path",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The approval rule's `\\b(knowledge|...)\\b` lookahead also matches the `knowledge` folder in a path. A non-approval question such as \"Write the stack to `.specone/knowledge/app/stack.md`? Recommended: yes\" would get \"Approve all files.\", and the negative test list has no case like it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/init/01-confirm-stack.toml"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "approval-regex-matches-knowledge-path",
+            "file": "evals/init/01-confirm-stack.toml",
+            "line": 18,
+            "ac": "SKILL-INIT-AC06",
+            "summary": "The approval rule's `\\b(knowledge|...)\\b` lookahead also matches the `knowledge` folder in a path. A non-approval question such as \"Write the stack to `.specone/knowledge/app/stack.md`? Recommended: yes\" would get \"Approve all files.\", and the negative test list has no case like it.",
+            "evidence": "The same rule appears in all 11 evals/init/*.toml files. `/` is a non-word character, so `\\bknowledge\\b` matches inside `.specone/knowledge/`. other_questions in plugin/cli/tests/test_skill_init.py:670-678 has no question that names a knowledge-folder path.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T12:37:29Z",
+            "seen_commit": "2bc073630717ae563675e78ac05b5ec17bd58e0c",
+            "fixed_at": "2026-12-26T12:38:59Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "02cb31f14fd3afcdb845dc30db05bece0c4ae62b",
+              "at": "2026-12-26T12:38:59Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "41bbf2b040e320eac25143cd47c97a8e1b84b8540ee7512618e0c6cb973b49ff"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "SKILL-INIT",
         "last_review": {
-          "commit": "fba7f057633c22e64ff14346760b91b07d8cde96",
-          "spec_sha256": "09e2bfd1b860c6555a45feb8103334de85df6bbe6d2b2bcdfafdbba36318108e",
+          "commit": "02cb31f14fd3afcdb845dc30db05bece0c4ae62b",
+          "spec_sha256": "838ff37653fa03f793b667a8dd690efcfe2618f33bb6b4b31802c470426627ab",
           "ac_sha256": "4e9be094ca4f22da483e2b279a1a7bbd1f3f6341f558de6bfff623f22196b001",
-          "at": "2026-12-26T04:06:56Z",
+          "at": "2026-12-26T12:38:59Z",
           "lenses": {
-            "spec-compliance": "fba7f057633c22e64ff14346760b91b07d8cde96",
-            "security": "fba7f057633c22e64ff14346760b91b07d8cde96"
+            "spec-compliance": "02cb31f14fd3afcdb845dc30db05bece0c4ae62b",
+            "security": "02cb31f14fd3afcdb845dc30db05bece0c4ae62b"
           },
           "base_from": "last_review",
           "dirty_lenses": []

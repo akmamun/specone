@@ -126,7 +126,8 @@
         },
         {
           "ruleId": "spec-compliance/code-list-names-other-spec-design",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The front matter `code:` now lists specs/features/review-smoke-mac/design.md, the REVIEW-SMOKE-MAC plan. No SUBMODULE-SLIM AC needs it, and the Constraints say only docs/install.md, the launcher hint and their tests change. `map --fill` added it because commit 0a7751c5 (test(SUBMODULE-SLIM)) also carried the REVIEW-SMOKE-MAC plan."
           },
@@ -155,11 +156,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Drop the entry from `code:` (owner call, since `map --fill` re-adds files of the spec's own commits), or accept it as history of the mixed commit.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T06:10:05Z",
             "seen_commit": "e44da3a2a748e23274959faabe381180ee0a00b7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T07:12:28Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9b846b195d80414de0937e869bdb4c0d5ed58dcd",
+              "at": "2026-12-26T07:12:28Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "32aa9ba5a183ea0c5f8729a9f9e5133fb5051e24086fe68bd09a1cc12362165f"
@@ -170,19 +176,16 @@
       "properties": {
         "spec_id": "SUBMODULE-SLIM",
         "last_review": {
-          "commit": "e44da3a2a748e23274959faabe381180ee0a00b7",
-          "spec_sha256": "32aa9ba5a183ea0c5f8729a9f9e5133fb5051e24086fe68bd09a1cc12362165f",
+          "commit": "a20e86e7276b58f8e821258234a63f673371129c",
+          "spec_sha256": "921ff737bd775b8f1abf5b7ecbdaa13a1946e5b6786ad238f863317ced3ec905",
           "ac_sha256": "be021deeeef025b271350697cb029fda51d2ea059ee8d06d0e0b766b11018901",
-          "at": "2026-12-26T06:10:05Z",
+          "at": "2026-12-26T07:13:41Z",
           "lenses": {
-            "security": "e44da3a2a748e23274959faabe381180ee0a00b7",
-            "spec-compliance": "e44da3a2a748e23274959faabe381180ee0a00b7"
+            "security": "a20e86e7276b58f8e821258234a63f673371129c",
+            "spec-compliance": "a20e86e7276b58f8e821258234a63f673371129c"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

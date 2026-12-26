@@ -27,6 +27,12 @@
               "id": "spec-compliance/constraints-miss-plugin-base-amend"
             },
             {
+              "id": "spec-compliance/done-fill-empty-message-dropped"
+            },
+            {
+              "id": "spec-compliance/done-fill-test-cites-wrong-ac"
+            },
+            {
               "id": "spec-compliance/drift-human-next-step-ac03"
             },
             {
@@ -638,7 +644,8 @@
         },
         {
           "ruleId": "spec-compliance/reopen-tests-after-main-guard",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The new ReopenFixTest class is defined after the `if __name__ == \"__main__\": unittest.main()` block at line 153, so running the file directly never runs its AC07 and AC01 tests. Only discovery runs them."
           },
@@ -667,11 +674,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T00:38:23Z",
             "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T06:49:36Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "dc0bbcbd4dd4f32ea815c6f719bda2fceb3f6232",
+              "at": "2026-12-26T06:49:36Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "c096287a66fb53ecb9fe0e0fdf5271c50453964f053f9b538bccb7a9eaa03c2b"
@@ -680,7 +692,8 @@
         },
         {
           "ruleId": "spec-compliance/rules-guard-path-gone",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "AC04 and the `code:` front matter (line 7) still name `.specone/knowledge/apps/cli/patterns/rules-guard.md`, but that file no longer exists. The owner-forms text is now in patterns.md:90, and the AC04 test was moved there without changing the spec, so the spec no longer matches the repo."
           },
@@ -709,11 +722,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T00:38:23Z",
             "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T06:49:36Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "dc0bbcbd4dd4f32ea815c6f719bda2fceb3f6232",
+              "at": "2026-12-26T06:49:36Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "dabc0fc7444ab7d134e67d69699d64e27fa4c2d6c85d5088597cf3826fbe12a7"
@@ -722,7 +740,8 @@
         },
         {
           "ruleId": "spec-compliance/reopen-tests-cite-wrong-ac",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "New tests cite ACs whose text does not cover what they check, which could mislead. The README 2.1.287 check cites AC07, whose Given names only troubleshooting.md, guide.md and install.md. test_NEXT_SUGGEST_AC01_done_skill_names_agent_file_to_follow (line 171) cites AC01, which is about the offer above `Next:` and the run-alone rule, not the \"Without subagents or hooks\" wording."
           },
@@ -751,14 +770,109 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T00:38:23Z",
             "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+            "fixed_at": "2026-12-26T06:49:36Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "dc0bbcbd4dd4f32ea815c6f719bda2fceb3f6232",
+              "at": "2026-12-26T06:49:36Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c096287a66fb53ecb9fe0e0fdf5271c50453964f053f9b538bccb7a9eaa03c2b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/done-fill-empty-message-dropped",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The trim to fit the size limit deleted the done skill's instruction to say \"no new files\" when `fill.added` is empty, in both copies. It did not move the instruction to an on-demand file, so an empty fill result now prints nothing."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/done/SKILL.md"
+                },
+                "region": {
+                  "startLine": 104
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "done-fill-empty-message-dropped",
+            "file": "plugin/skills/done/SKILL.md",
+            "line": 104,
+            "ac": null,
+            "summary": "The trim to fit the size limit deleted the done skill's instruction to say \"no new files\" when `fill.added` is empty, in both copies. It did not move the instruction to an on-demand file, so an empty fill result now prints nothing.",
+            "evidence": "The diff removes `Show its fill.added list (or \"no new files\")` and leaves `Show its fill.added list.` in plugin/skills/done/SKILL.md:104 and in plugin/cli/src/specone/templates/skills/specone-done/SKILL.md:107. A search for 'no new files' finds no match in either done skill. specs/features/next-suggest/spec.md:326-328 says text that does not fit \"goes to the on-demand parts with a pointer in SKILL.md\". It does not say to delete instructions.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T07:03:10Z",
+            "seen_commit": "6be0446eac3b9d65ec726d3323329bd342895e53",
+            "fixed_at": "2026-12-26T07:09:17Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "94331a8fbe401c08bfca3a4da3e693c969cff5f8",
+              "at": "2026-12-26T07:09:17Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "51e37a3affba61e984d317e9af3f85f938d3dcd2f966b34b8d5f2814e3e6c956"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/done-fill-test-cites-wrong-ac",
+          "level": "note",
+          "message": {
+            "text": "test_NEXT_SUGGEST_AC01_done_trim_keeps_empty_fill_message cites NEXT-SUGGEST-AC01, but AC01 says nothing about the done skill's `fill.added` \"no new files\" message. The test guards the Constraints' rule that a trim moves text and never deletes it, so the AC ID in its name can mislead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_next_suggest_docs.py"
+                },
+                "region": {
+                  "startLine": 178
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "done-fill-test-cites-wrong-ac",
+            "file": "plugin/cli/tests/test_next_suggest_docs.py",
+            "line": 178,
+            "ac": "NEXT-SUGGEST-AC01",
+            "summary": "test_NEXT_SUGGEST_AC01_done_trim_keeps_empty_fill_message cites NEXT-SUGGEST-AC01, but AC01 says nothing about the done skill's `fill.added` \"no new files\" message. The test guards the Constraints' rule that a trim moves text and never deletes it, so the AC ID in its name can mislead.",
+            "evidence": "Test at plugin/cli/tests/test_next_suggest_docs.py:178-187 asserts 'fill.added list (or \"no new files\")' in both done skills, and its comment says 'trimming the done skill (Constraints) drops no instruction'. AC01 (spec.md:87-105) covers only where the offer sits next to the Next line, the internal skills following the whole rule, and the done skill's knowledge-curator agent file. The trim rule is in Constraints (spec.md:326-328: text that does not fit goes to the on-demand parts with a pointer).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T07:09:17Z",
+            "seen_commit": "94331a8fbe401c08bfca3a4da3e693c969cff5f8",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "c096287a66fb53ecb9fe0e0fdf5271c50453964f053f9b538bccb7a9eaa03c2b"
+              "file_sha256": "c419c42dadc502330c5606aa8a722b50b78c1e6c123cd6651e2b114b0e024c57"
             }
           }
         }
@@ -766,19 +880,16 @@
       "properties": {
         "spec_id": "NEXT-SUGGEST",
         "last_review": {
-          "commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
-          "spec_sha256": "dabc0fc7444ab7d134e67d69699d64e27fa4c2d6c85d5088597cf3826fbe12a7",
-          "ac_sha256": "4e980f0c65641d9df80d111875ba9a338fff46f3d11de7ef66e59ebb7fd1e6a8",
-          "at": "2026-12-26T00:38:23Z",
+          "commit": "94331a8fbe401c08bfca3a4da3e693c969cff5f8",
+          "spec_sha256": "a3caa734e7e5a31135361bbea25489db87f950e9b2b4e1edeac7cedeb3603cd6",
+          "ac_sha256": "628146c5d350a84459508d2269ba9adb18505babafc77d39319b74a7461c0ea0",
+          "at": "2026-12-26T07:09:18Z",
           "lenses": {
-            "security": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
-            "spec-compliance": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f"
+            "security": "94331a8fbe401c08bfca3a4da3e693c969cff5f8",
+            "spec-compliance": "94331a8fbe401c08bfca3a4da3e693c969cff5f8"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "2.4.3": "166e6a0b996e2d72f0082bfb103634c51dea2719",
             "2.2": "62b53c94dfb43fe8604c772c5a99d3a91a2c22d4",

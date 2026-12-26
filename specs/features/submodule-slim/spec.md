@@ -4,7 +4,7 @@ title: Teammates' submodule clone fetches only the dist branch
 status: active
 owner: akmamun
 app: cli
-code: [docs/install.md, specs/features/dist-size/spec.md, plugin/cli/src/specone/templates/launcher.tmpl, specs/features/review-smoke-mac/design.md]
+code: [docs/install.md, specs/features/dist-size/spec.md, plugin/cli/src/specone/templates/launcher.tmpl]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=SUBMODULE-SLIM
 depends_on: [DIST-SIZE]
