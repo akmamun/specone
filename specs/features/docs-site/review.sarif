@@ -186,6 +186,16 @@
               }
             }
           ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "README wording edits belong to DOCS-PLAIN; recorded in DOCS-SITE Constraints and History",
+              "properties": {
+                "type": "false-positive"
+              }
+            }
+          ],
           "properties": {
             "id": "F4",
             "lens": "spec-compliance",
@@ -199,12 +209,17 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "waived",
             "first_seen": "2026-12-26T09:38:05Z",
             "seen_commit": "8389d2e4cda4fe3696efd378a29ee56f406ee172",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "README wording edits belong to DOCS-PLAIN; recorded in DOCS-SITE Constraints and History",
+              "type": "false-positive",
+              "at": "2026-12-26T11:14:01Z"
+            },
             "baseline": {
               "file_sha256": "80035a25e81d89c0604942d66298e0468a65b24e8fe88df6e023d6c5372be0a9"
             }
