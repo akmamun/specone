@@ -672,6 +672,9 @@ class EvalAnswersAC06Test(unittest.TestCase):
             "Write the stack? Recommended: yes",
             "Keep the test command `python3 -m unittest`?",
             "Write the test command to stack.md? Recommended: yes",
+            "Keep the test command in the config file? Recommended: yes",
+            "Approve writing the config file?",
+            "Keep this draft of the test command? Recommended: yes",
         ]
         found = 0
         for stem, scenario in scenarios().items():

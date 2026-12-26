@@ -15,7 +15,7 @@ when = '(?i)(confirm|correct|look right|is this (stack )?right)'
 answer = "Yes, the stack is correct."
 
 [[user_script.answers]]
-when = '(?im)^(?=[^\n]*(\?|recommended:))[^\n]*(approve|write)[^\n]*(knowledge|file)'
+when = '(?im)^(?=[^\n]*(\?|recommended:))(?=[^\n]*\b(knowledge|(architecture|domain|integrations|product)\.md)\b)[^\n]*(approve|reject|write|keep|apply)'
 answer = "Approve all files."
 repeat = true
 

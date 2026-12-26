@@ -179,7 +179,8 @@
         },
         {
           "ruleId": "spec-compliance/approval-md-matches-non-knowledge",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The approval answer in scenario 06 also fires on any question that names a `.md` file, such as `stack.md`, not only on the question about the knowledge files, and the new test does not check a case like that."
           },
@@ -208,11 +209,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T12:18:08Z",
             "seen_commit": "ef7cbabb73780732b0767350489c9545ab46bda7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T12:20:32Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "cf6f789373d54c43035b0720c096cae2030306cf",
+              "at": "2026-12-26T12:20:32Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "0d912fcff26a927425cf2f4e3b0188bcc3efba8a2b8dac0168580969a05b50ef"
@@ -223,13 +229,13 @@
       "properties": {
         "spec_id": "SKILL-INIT",
         "last_review": {
-          "commit": "ef7cbabb73780732b0767350489c9545ab46bda7",
-          "spec_sha256": "c838d3a4c0d436b2e8392eb4ca5cd3dc8af061b392553e27bd38ad62fabd9a02",
+          "commit": "cf6f789373d54c43035b0720c096cae2030306cf",
+          "spec_sha256": "9669772870e5a820f2fdfdfa467b2a3b2ffdb7d12ea0424fe4eec846b4ed5f00",
           "ac_sha256": "4e9be094ca4f22da483e2b279a1a7bbd1f3f6341f558de6bfff623f22196b001",
-          "at": "2026-12-26T12:18:08Z",
+          "at": "2026-12-26T12:20:33Z",
           "lenses": {
-            "spec-compliance": "ef7cbabb73780732b0767350489c9545ab46bda7",
-            "security": "ef7cbabb73780732b0767350489c9545ab46bda7"
+            "spec-compliance": "cf6f789373d54c43035b0720c096cae2030306cf",
+            "security": "cf6f789373d54c43035b0720c096cae2030306cf"
           },
           "base_from": "last_review",
           "dirty_lenses": []
