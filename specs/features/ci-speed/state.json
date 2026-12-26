@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-SPEED",
-  "state": "verifying",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -430,6 +430,22 @@
       "move_index": 23,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CI-SPEED",
+      "command_sha256": "311ede653d87f3519f8d8f6a88e99634348a84ed76b5c79e1069d5ac42bc4a46",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "15256e200c23182e983ec738ea97a3e123554055",
+      "dirty": false,
+      "duration_s": 89.595,
+      "started_at": "2026-12-26T11:40:35Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-SPEED\"\nOK: 15 modules, 191 tests, 5 workers (load 125.9 on 10 CPUs)\n",
+      "move_index": 24,
+      "collection_error": false
     }
   ],
   "history": [
@@ -643,6 +659,25 @@
       "note": "clean review",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-26T11:40:18Z",
+      "by": "specone",
+      "note": "re-review: DOCS-PLAIN changed the CONTRIBUTING.md branch-protection line (a CI-SPEED code file) after the last CI-SPEED review",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T11:42:10Z",
+      "by": "specone",
+      "note": "no code change by CI-SPEED: DOCS-PLAIN reworded the CONTRIBUTING.md Windows required-check line to past tense; needs a CI-SPEED review of that line",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
