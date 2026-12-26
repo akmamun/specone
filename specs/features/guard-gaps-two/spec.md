@@ -4,11 +4,11 @@ title: Close the guard gaps from the v0.31 command check
 status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/guard.py, docs/cli-json.md, docs/schemas/guard-1.schema.json]
+code: [plugin/cli/src/specone/guard.py, docs/cli-json.md, docs/schemas/guard-1.schema.json, docs/security.md, specs/features/human-only/spec.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/test_guard_gaps_two.py]
 depends_on: [HUMAN-ONLY, GUARD-GAPS, FIX-BATCH-FIVE, SECRET-GUARD]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-27
 ---
 
 # Close the guard gaps from the v0.31 command check
@@ -261,3 +261,4 @@ so `"$P" approve` got past it (AC05).
   of a substitution is read at its own place in one pass, and a
   substitution in an unquoted heredoc body counts every CLI variable the
   call assigns (fails closed); no AC change.
+- 2026-12-27: Done (full lane); change note changes/2026-12-27-guard-gaps-two.md.
