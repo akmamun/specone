@@ -142,6 +142,22 @@
       "output_tail": "python3 scripts/test_spec.py \"REVIEW-SKIP\"\n==== FAILED cli: tests.test_review_skip (exit 1) ====\n.F.F............\n======================================================================\nFAIL: test_REVIEW_SKIP_AC04_grown_entries_keep_the_review (tests.test_review_skip.GrownEntriesAC04Test.test_REVIEW_SKIP_AC04_grown_entries_keep_the_review)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_skip.py\", line 225, in test_REVIEW_SKIP_AC04_grown_entries_keep_the_review\n    self.assertIs(self.reuse(root), True)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not True\n\n======================================================================\nFAIL: test_REVIEW_SKIP_AC04_same_tree_same_answer (tests.test_review_skip.GrownEntriesAC04Test.test_REVIEW_SKIP_AC04_same_tree_same_answer)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_skip.py\", line 260, in test_REVIEW_SKIP_AC04_same_tree_same_answer\n    self.assertIs(first[\"reuse\"], True)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not True\n\n----------------------------------------------------------------------\nRan 16 tests in 54.231s\n\nFAILED (failures=2)\nFAILED: 1 of 4 modules failed (4 modules, 72 tests, 5 workers (load 80.8 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
       "move_index": 13,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-SKIP",
+      "command_sha256": "344ebba24f9d5a46134fce20ddf38ac2e03ce962647faf606c47371987aa8bc4",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d9b4e6b67bf97fc0b9c6140f2fbbcc86b8d87256",
+      "dirty": true,
+      "duration_s": 65.672,
+      "started_at": "2026-12-26T12:50:01Z",
+      "output_tail": "python3 scripts/test_spec.py \"REVIEW-SKIP\"\nOK: 4 modules, 72 tests, 5 workers (load 50.2 on 10 CPUs)\n",
+      "move_index": 13,
+      "collection_error": false
     }
   ],
   "history": [

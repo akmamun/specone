@@ -2454,6 +2454,17 @@ def _entries_at(project: Project, spec: Spec, commit: str) -> list[list[str]] | 
     return [parsed.list_field("code"), parsed.list_field("tests")]
 
 
+def _entries_kept(before: list[list[str]] | None, code: list[str], tests: list[str]) -> bool:
+    """Tells whether each list at HEAD keeps every entry it had at the review (REVIEW-SKIP-AC04).
+
+    Order does not count; a removed or rewritten entry, or an unreadable
+    `spec.md` at the review commit, does.
+    """
+    if before is None:
+        return False
+    return set(before[0]) <= set(code) and set(before[1]) <= set(tests)
+
+
 def review_untouched(
     project: Project, spec: Spec, commit: str, end: str | None, paths: Sequence[str]
 ) -> bool:
@@ -2474,7 +2485,8 @@ def review_untouched(
     Returns:
         True when no path counts: none changed (besides runtime files,
         `review.sarif` and the spec's `spec.md`, `pr.md` and `changes/*.md`),
-        or, with good entries equal to those at `commit`, none is a secret
+        or, with good entries that keep every entry they had at `commit`
+        (REVIEW-SKIP-AC04: added entries alone count nothing), none is a secret
         file, `.specone/config.toml` or a kept file by REVIEW-SCOPE-AC02 from
         `commit` (REVIEW-SKIP-AC01). Uncommitted files count only when kept
         by another mark, or as any feature file for a spec with no entries
@@ -2500,7 +2512,7 @@ def review_untouched(
         posix = PurePosixPath(entry)
         if not entry.strip() or posix.is_absolute() or ".." in posix.parts:
             return False
-    if CONFIG_FILE in names or _entries_at(project, spec, commit) != [code, tests]:
+    if CONFIG_FILE in names or not _entries_kept(_entries_at(project, spec, commit), code, tests):
         return False
     if any(secrets.is_secret(p) for p in paths):
         return False
