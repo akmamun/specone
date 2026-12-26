@@ -136,6 +136,17 @@ class DrivePathTest(unittest.TestCase):
         inside = guard.shell_words(guard.ps_unescape('x "a`"b c" `\'d'))
         self.assertEqual(inside, ["x", 'a"b c', "'d"])
 
+    def test_GUARD_WINDOWS_AC01_backslash_before_space_never_merges_words(self) -> None:
+        # GUARD-WINDOWS-AC01 (review F11): a backslash is a path separator to
+        # PowerShell, never an escape, so `x\ .env` is two words and the
+        # secret file is still seen; a backslash made by `u{5c} is one too.
+        for command in ("Get-Content x\\ .env", "Get-Content x\\ .`env"):
+            with self.subTest(command=command):
+                found = guard.named_secret("PowerShell", {"command": command}, ROOT, rules())
+                self.assertIsNotNone(found)
+        write = {"command": "Set-Content x`u{5c} specs/features/a/state.json"}
+        self.assertIsNotNone(guard.proof_file_write("PowerShell", write, ROOT))
+
 
 class SlashFormTest(unittest.TestCase):
     """GUARD-WINDOWS-AC02: backslash and slash paths match."""

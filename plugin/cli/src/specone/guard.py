@@ -674,9 +674,10 @@ def named_secret(
     if tool in COMMAND_TOOLS:
         command = tool_input.get("command")
         words = _bash_secret_words(command, rules) if isinstance(command, str) else []
-        if tool == "PowerShell" and isinstance(command, str) and "`" in command:
-            # The backtick escapes as PowerShell reads them (GUARD-WINDOWS review F8).
-            words += _bash_secret_words(ps_unescape(command), rules)
+        if tool == "PowerShell" and isinstance(command, str):
+            # The backtick escapes as PowerShell reads them (GUARD-WINDOWS review F8),
+            # and a backslash as a separator, never an escape (review F11).
+            words += _bash_secret_words(powershell_command(command), rules)
         words = list(dict.fromkeys(words))  # nested substitutions repeat words
         # After `cd` a word may name another folder's file: no `!` entry applies.
         # PowerShell also changes folder by Set-Location and its aliases, any case.
@@ -2170,8 +2171,11 @@ def _ps_literal(char: str, quote: str) -> str:
 
     An escaped quote is a plain character to PowerShell, so it is written in
     the other kind of quotes (closing and reopening a double-quoted part
-    around it), and two of them never join the words between them.
+    around it), and two of them never join the words between them. An
+    escaped backslash is a path separator, written as `/` (review F11).
     """
+    if char == "\\":  # a separator to PowerShell, never an escape (review F11)
+        return "/"
     if char == "'" and not quote:
         return '"\'"'
     if char == '"':

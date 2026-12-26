@@ -12,6 +12,9 @@
               "id": "security/drive-form-skips-link"
             },
             {
+              "id": "security/powershell-backslash-merges-words"
+            },
+            {
               "id": "security/powershell-backtick-escape"
             },
             {
@@ -432,7 +435,8 @@
         },
         {
           "ruleId": "spec-compliance/powershell-escapes-not-in-spec",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The test cites GUARD-WINDOWS-AC01 but checks how the guard reads PowerShell escapes. AC01 never mentions that, and the GUARD-WINDOWS spec does not describe the new guard behavior in ps_unescape anywhere: `u{hex} is read as that character and `e as a plain e."
           },
@@ -461,11 +465,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T19:09:07Z",
             "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T01:31:25Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "6c414392be08977f0db8883519aa47652de8c69e",
+              "at": "2026-12-26T01:31:25Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b7d7d1e2249d77e584c2af84a10d6c81b3d3cdfd0663ccedd18d7e7e0655a735"
@@ -474,7 +483,8 @@
         },
         {
           "ruleId": "security/powershell-escaped-quote-merges-words",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "ps_unescape turns a backtick-escaped quote (backtick before ' or \", or `u{27} / `u{22}) into a bare quote, so the POSIX shlex split that runs next reads it as an opening quote and merges several PowerShell arguments into one word, letting a secret or proof file name between two such escapes slip past the whole-word secret and proof-write checks."
           },
@@ -503,14 +513,61 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "In ps_unescape, when the escaped character is a quote (from either a backtick-quote or a `u{..} code point), emit it in a form the POSIX split keeps literal (for example backslash-escape it, or wrap it in the opposite quote type) instead of a bare quote. Also add guard tests with two escaped quotes around a secret or proof file name.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T19:09:08Z",
             "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+            "fixed_at": "2026-12-26T01:31:26Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "6c414392be08977f0db8883519aa47652de8c69e",
+              "at": "2026-12-26T01:31:26Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b5d69facb38c56b266657a8748668572958c49e9cfda61d188dab6fc2ffc61f8"
+            }
+          }
+        },
+        {
+          "ruleId": "security/powershell-backslash-merges-words",
+          "level": "error",
+          "message": {
+            "text": "PowerShell commands are split with POSIX shlex rules, where a backslash before a space joins two PowerShell arguments into one word. A secret file name placed after a word ending in a backslash is then checked as part of a merged path and missed by both the raw and the unescaped pass. For the proof-file and config write checks, the backtick escape u{5c} brings the backslash back after the separator replacement and has the same effect."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 679
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "security",
+            "severity": "major",
+            "slug": "powershell-backslash-merges-words",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 679,
+            "ac": null,
+            "summary": "PowerShell commands are split with POSIX shlex rules, where a backslash before a space joins two PowerShell arguments into one word. A secret file name placed after a word ending in a backslash is then checked as part of a merged path and missed by both the raw and the unescaped pass. For the proof-file and config write checks, the backtick escape u{5c} brings the backslash back after the separator replacement and has the same effect.",
+            "evidence": "guard.py:676 `words = _bash_secret_words(command, rules)` and :679 `words += _bash_secret_words(ps_unescape(command), rules)` both reach shell_words, which at :305 runs `shlex.split(spaced, posix=True)` (`foo\\ .env` becomes one word, \"foo .env\"). The fallback at :308-309 only adds whitespace-split words that contain a backslash, with backslashes changed to `/` (\"foo/\"), so the second argument is never checked alone. secret_name (:263-278) checks \"foo .env\" as one path. The write checks at :2443 and :2571 use powershell_command (:2228), which changes `\\` to `/` before ps_unescape. PS_CODE_POINT (:2165) then turns u{5c} back into a backslash, which shlex reads as an escape again.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "For PowerShell, do not let shlex treat a backslash as an escape: for example, split the PowerShell text with backslashes already changed to `/` (as powershell_command does) also for named_secret, and after ps_unescape change any decoded backslash (from u{5c}) to `/` too. Add tests for `x\\ .env`, `x\\ .`env` and `x`u{5c} state.json`.",
+            "status": "open",
+            "first_seen": "2026-12-26T01:31:26Z",
+            "seen_commit": "6c414392be08977f0db8883519aa47652de8c69e",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "b5d69facb38c56b266657a8748668572958c49e9cfda61d188dab6fc2ffc61f8"
+              "file_sha256": "2f9975e70d6b08b2e49408bfe51f59232916497f4f18b5ae43e2e4827e615168"
             }
           }
         }
@@ -518,13 +575,13 @@
       "properties": {
         "spec_id": "GUARD-WINDOWS",
         "last_review": {
-          "commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
-          "spec_sha256": "d21e9914c9aad7c021ef679cc8ecdaacebc8df294b02237bc9b53b71acb4550c",
+          "commit": "6c414392be08977f0db8883519aa47652de8c69e",
+          "spec_sha256": "5755adb68b6adf17ecf6dc2c9c1b253ad8dccb7376939f09b1d9113ea8ee331e",
           "ac_sha256": "540cd12de31d44328966b9c509c36ed745503f6c353e3e9dc58f5f56368f930f",
-          "at": "2026-12-26T00:38:21Z",
+          "at": "2026-12-26T01:31:26Z",
           "lenses": {
-            "spec-compliance": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
-            "security": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f"
+            "spec-compliance": "6c414392be08977f0db8883519aa47652de8c69e",
+            "security": "6c414392be08977f0db8883519aa47652de8c69e"
           },
           "base_from": "last_review",
           "dirty_lenses": [
