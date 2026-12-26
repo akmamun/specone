@@ -73,7 +73,8 @@
         },
         {
           "ruleId": "spec-compliance/duplicate-os-lock-helper",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_take_lock repeats the OS file-lock code that state.locked (plugin/cli/src/specone/state.py:705-759) already has (O_NOFOLLOW open, msvcrt LK_NBLCK / fcntl LOCK_EX|LOCK_NB), next to the pattern .specone/knowledge/apps/cli/patterns/agent-loop.md:1"
           },
@@ -102,11 +103,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T11:31:20Z",
             "seen_commit": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T19:09:06Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+              "at": "2026-12-25T19:09:06Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "1701bbe07d482048662bcd18256746b25a371a846a5aa3bedd780279f8d7c66d"
@@ -117,7 +123,7 @@
           "ruleId": "spec-compliance/orphan-lock-sweep-race",
           "level": "warning",
           "message": {
-            "text": "The orphan-lock sweep can take and delete a lock file a concurrent run has just created but not yet locked, so that run falls back or holds a lock on an unlinked file."
+            "text": "The orphan-lock sweep can still take and delete a lock file that a concurrent run has just created: _drop_lock releases the lock before it unlinks the file, so the run's retry in _own_lock can take the lock and pass its path.exists() check just before the sweep deletes the file, which leaves the run holding a lock on a file that no longer exists (a second sweep holding the file during the retry makes the run fall back)."
           },
           "locations": [
             {
@@ -126,7 +132,7 @@
                   "uri": "plugin/cli/src/specone/checkout.py"
                 },
                 "region": {
-                  "startLine": 153
+                  "startLine": 167
                 }
               }
             }
@@ -137,27 +143,28 @@
             "severity": "minor",
             "slug": "orphan-lock-sweep-race",
             "file": "plugin/cli/src/specone/checkout.py",
-            "line": 153,
+            "line": 167,
             "ac": "CLEAN-RUN-AC04",
-            "summary": "The orphan-lock sweep can take and delete a lock file a concurrent run has just created but not yet locked, so that run falls back or holds a lock on an unlinked file.",
-            "evidence": "checkout.py:153-160 deletes every free unlisted specone-run-*.lock; a new run creates its lock file (O_CREAT then flock) before git worktree add.",
+            "summary": "The orphan-lock sweep can still take and delete a lock file that a concurrent run has just created: _drop_lock releases the lock before it unlinks the file, so the run's retry in _own_lock can take the lock and pass its path.exists() check just before the sweep deletes the file, which leaves the run holding a lock on a file that no longer exists (a second sweep holding the file during the retry makes the run fall back).",
+            "evidence": "checkout.py:167-174 takes and deletes every free unlisted specone-run-*.lock; checkout.py:93-96 runs lock.close() and only then path.unlink(); checkout.py:110-118 (_own_lock) retries once after time.sleep(0.05) and checks path.exists() only once, right after it takes the lock; checkout.py:265-272 creates and locks the file before git worktree add, so the sweep sees it as unlisted.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T11:31:20Z",
-            "seen_commit": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
+            "seen_commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "1701bbe07d482048662bcd18256746b25a371a846a5aa3bedd780279f8d7c66d"
+              "file_sha256": "d018e3461a7138b52457f56a6607a9c41a05320b753918c0f66a7058897327c2"
             }
           }
         },
         {
           "ruleId": "spec-compliance/silent-cleanup-test-weak",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "test_CLEAN_RUN_AC04_cleanup_is_silent only asserts that the word 'quiet' is absent, which does not prove the cleanup adds nothing to the text or the run record."
           },
@@ -186,11 +193,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T11:31:20Z",
             "seen_commit": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T19:09:06Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+              "at": "2026-12-25T19:09:06Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e92d5bc2189ac0a33dd3c0b54e40804f6951040f6aba88594b4425fc242b9fb6"
@@ -201,13 +213,13 @@
       "properties": {
         "spec_id": "CLEAN-RUN",
         "last_review": {
-          "commit": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
+          "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
           "spec_sha256": "f07918df099993dd35c194a1cb9cf93d9f51b4d108e074002ad00eb2f3d387f7",
           "ac_sha256": "adcfbd2327868f25789345cfdbeada655e18b12213f8290a3f918a6a8d0eb86b",
-          "at": "2026-12-25T11:31:21Z",
+          "at": "2026-12-25T19:09:06Z",
           "lenses": {
-            "spec-compliance": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
-            "security": "9499adcdd82bb46af98e3b1c7b78645750837ea3"
+            "spec-compliance": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+            "security": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021"
           },
           "base_from": "last_review",
           "dirty_lenses": [
