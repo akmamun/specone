@@ -203,7 +203,10 @@ PINNED: tuple[tuple[str, str], ...] = ()
 
 
 def paragraphs(text: str) -> list[tuple[int, str]]:
-    """(first line, joined prose) per paragraph; tables, headings and HTML lines dropped."""
+    """(first line, joined prose) per paragraph; table rows and headings dropped (AC04).
+
+    HTML comments are already gone (`prose_lines`); any other line is prose.
+    """
     paras: list[tuple[int, str]] = []
     current: list[str] = []
     start = 0
@@ -212,7 +215,7 @@ def paragraphs(text: str) -> list[tuple[int, str]]:
         stripped = line.strip()
         gap = number != last + 1
         last = number
-        if not stripped or stripped.startswith(("|", "#", "<")):
+        if not stripped or stripped.startswith(("|", "#")):
             if current:
                 paras.append((start, " ".join(current)))
             current = []

@@ -12,7 +12,7 @@ checks that every acceptance criterion has a test that failed first and
 passes now.
 
 **Why:** AI agents write code fast, but nothing checks that it does what
-you asked. specone checks it by code and asks you only for decisions. More: [why spec-driven](#why-spec-driven).
+you asked. specone checks it by code and asks you only for decisions ([why spec-driven](#why-spec-driven)).
 
 **Agents:** Claude Code (native plugin, the verified path), plus Codex,
 Copilot, Cursor and seven more ([what works where](#supported-ai-tools)).
@@ -93,7 +93,7 @@ Other agents use the same skills, copied into the project.
    To approve, run the `specone approve <ID>` command the agent shows in a
    terminal.
 
-Per-agent notes are in the [tools table](docs/install.md#supported-ai-tools).
+Per-agent notes: [tools table](docs/install.md#supported-ai-tools).
 In Codex, `$specone-help all` lists every CLI command, and plain words work,
 even for advanced steps.
 
@@ -108,7 +108,7 @@ even for advanced steps.
   update with `/specone:init`, or `specone init` in a terminal, once in each
   project; `specone next` tells you when.
 
-Windows, uninstall and more: [docs/install.md](docs/install.md). New to
+[Windows, uninstall and more](docs/install.md). New to
 spec-driven development? Read the [guide](docs/guide.md).
 
 ## Example: one feature, from idea to pull request
@@ -236,7 +236,7 @@ Spec  →  Approve  →  Build  →  Ship
 - In Claude Code, the prompt suggestion is the `Next:` command.
 - `specone next` warns when your skill copies are older than the CLI.
 
-Full list, with the behavior changes: [CHANGELOG.md](CHANGELOG.md).
+[Full list, with the behavior changes](CHANGELOG.md).
 
 ## Optional settings
 
@@ -294,7 +294,7 @@ the whole project or one folder; the dependency check is always project-wide.
 - **Fixes:** you pick what to fix; each item not picked needs your reason. A reproducible code finding goes through `/specone:fix` with a test that fails first. Other picked items and upgrades (each after your yes) go on a `fix/secure-<date>` branch, not committed, for your review. Each open item gets one `/specone:fix` command. An advisory with no fixed version can be replaced (or removed), mitigated in code, or waived with a reason. A SARIF report goes to `.specone/reports/`.
 - **Weekly:** `specone init --audit-schedule` adds a weekly dependency check ([details](#check-every-pull-request)).
 - **Limits:** an AI review can miss problems. A package whose lockfile does not record its registry is sent to OSV, unless the project sets a private registry or index, or `[audit] private_packages` covers it.
-- **What it does not check:** secrets in git history (use GitHub secret scanning or gitleaks), IaC and container misconfiguration, DAST, SBOM and license checks, and a security review in the review Action. See [what specone checks and what it does not](docs/security.md#what-specone-checks-and-what-it-does-not).
+- **What it does not check:** secrets in git history (use GitHub secret scanning or gitleaks), IaC and container misconfiguration, DAST, SBOM and license checks, and a security review in the review Action ([what specone checks and what it does not](docs/security.md#what-specone-checks-and-what-it-does-not)).
 
 ```text
 1 code issue (1 critical) and 1 vulnerable package (1 high).
@@ -314,12 +314,12 @@ Next: /specone:fix Stripe key committed in code (src/pay.py:12)
 Claude Code is the verified path: the plugin adds hooks that enforce the
 rules and the owner's slash commands, such as `/specone:approve`. Other
 tools (Codex, Copilot, Cursor and more) get the same skills and
-`AGENTS.md` rules with `specone init --tools <names>`. Every tool, its
-skills folder and status: [docs/install.md](docs/install.md#supported-ai-tools).
+`AGENTS.md` rules with `specone init --tools <names>`. [Every tool, its
+skills folder and status](docs/install.md#supported-ai-tools).
 
 ## Why spec-driven
 
-- You agree on what to build before the agent writes code.
+- "What" comes before "how": you agree on what to build before the agent writes code.
 - The work moves in steps (spec, plan, tests, code), not one prompt and one large answer.
 - Without a written target, an AI agent guesses what you meant and drifts on long tasks.
 - The spec is the contract: "done" means its testable criteria are met.
@@ -329,15 +329,15 @@ skills folder and status: [docs/install.md](docs/install.md#supported-ai-tools).
 ## How specone fits with other spec tools
 
 GitHub Spec Kit, Kiro and OpenSpec help you write specs and plans. specone
-adds checks by code: ACs frozen by hash, a test per AC seen red then green,
+does that too, and adds checks by code: approved ACs frozen by hash, a test per AC seen red then green,
 and a done guard the agent cannot skip. It also works alongside Spec Kit
 and Superpowers and checks their plans by code: [docs/install.md](docs/install.md).
 
 Its layout follows theirs: specs live in `specs/features/<id-lower>/`, each
 spec's `state.json` next to its `spec.md`. Settings and knowledge live in `.specone/`.
-The spec format is open and versioned, but not an industry standard:
-[docs/spec-format.md](docs/spec-format.md). A detailed comparison:
-[docs/comparison.md](docs/comparison.md).
+The spec format is open and versioned, but specone-defined, not an industry standard:
+[docs/spec-format.md](docs/spec-format.md).
+[A detailed comparison](docs/comparison.md).
 
 ## In a team
 
