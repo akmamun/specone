@@ -382,3 +382,9 @@
 - Use: `plugin/cli/src/specone/validate.py:610` (`shell_arg`: an app name as is, else quoted and escaped)
 - Helper: `escape` each item, never a joined list with `quote`
 - Paths: `plugin/cli/src/specone/validate.py`, `plugin/cli/src/specone/stack/cmd.py`
+
+## How a clean run holds and frees its checkout lock
+
+- Use: `plugin/cli/src/specone/checkout.py:116` (`_own_lock`: takes the run's OS lock on `<git common dir>/specone/clean-runs/<name>.lock` without waiting, through `state.locked(wait=False)`; a lock it cannot take, or a file a sweep deleted, falls back at once with "cannot lock the clean checkout: <reason>", no retry)
+- Helper: `_drop_lock` deletes the file while the lock is held, then releases it (Windows: release, then delete); `_remove_killed` sweeps `specone-run-*` checkouts whose lock is free before each clean run; a checkout that could not be removed keeps its lock in `_KEPT_LOCKS` until the process ends. Never use a pid file
+- Paths: `plugin/cli/src/specone/checkout.py`, `plugin/cli/src/specone/state.py`
