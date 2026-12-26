@@ -866,8 +866,8 @@
     }
   ],
   "last_review": {
-    "commit": "32b19e17ad6bd35bd298cb2f172c1af5bdcaff3f",
-    "at": "2026-12-26T17:55:55Z"
+    "commit": "06a44f86385b1cc0f673fd87f458d05a57122d20",
+    "at": "2026-12-26T18:25:31Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:16:14Z",
@@ -882,5 +882,10 @@
     "GUARD-GAPS-TWO-AC02": "c6c38f433bda3bd84a4869f499853c38b7279a1b6f823b27d69630f88df4c67c",
     "GUARD-GAPS-TWO-AC03": "5e1fd2b67a67fbd8d7d78958caeb0aedf80e6c2ad5eac63907c19343bcdec7b7",
     "GUARD-GAPS-TWO-AC04": "5f7825f5d6a0fba31f354e45a36587fad17ced88f5e0404679d61397658adbf9"
+  },
+  "last_sync": {
+    "commit": "06a44f86385b1cc0f673fd87f458d05a57122d20",
+    "ac_sha256": "b2b9cb18b5775f2263f05ec47e10935ffc90b0273680aabc5047b1b07e9b1daf",
+    "at": "2026-12-26T18:25:31Z"
   }
 }

@@ -733,7 +733,8 @@
         },
         {
           "ruleId": "spec-compliance/names-before-quadratic",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_names_before rescans every earlier part with _substitutions for each quoted substitution, so a long call with many distinct substitutions costs (substitutions x parts) scans, which breaks the Constraint that the guard stays one linear pass and decides a 64,000-character command within the hook's time limit."
           },
@@ -762,11 +763,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T17:55:55Z",
             "seen_commit": "32b19e17ad6bd35bd298cb2f172c1af5bdcaff3f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T18:25:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "06a44f86385b1cc0f673fd87f458d05a57122d20",
+              "at": "2026-12-26T18:25:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e03b56c56f2cbffb60c30760690c69efa9b61cce5c4fe5c0354bc0f17eff65de"
@@ -775,7 +781,8 @@
         },
         {
           "ruleId": "security/substitution-names-first-occurrence",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_names_before maps every occurrence of a repeated quoted substitution to the first part that holds it. A copy placed after a `P=specone` assignment is then checked without P, and the CLI-in-a-variable refusal is skipped (a regression from passing all of the call's names)."
           },
@@ -804,11 +811,16 @@
             "verified": false,
             "cwe": "CWE-693",
             "fix": "Match occurrences by position or count, or fail closed using the names of the LAST part holding the substitution text. Add a test with a repeated substitution after the assignment.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T17:55:55Z",
             "seen_commit": "32b19e17ad6bd35bd298cb2f172c1af5bdcaff3f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T18:25:31Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "06a44f86385b1cc0f673fd87f458d05a57122d20",
+              "at": "2026-12-26T18:25:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e03b56c56f2cbffb60c30760690c69efa9b61cce5c4fe5c0354bc0f17eff65de"
@@ -819,13 +831,13 @@
       "properties": {
         "spec_id": "GUARD-GAPS-TWO",
         "last_review": {
-          "commit": "32b19e17ad6bd35bd298cb2f172c1af5bdcaff3f",
-          "spec_sha256": "4bc6e5b7111f31d96d7e6527e10812ff18649016e27aa0b73408ecff962dd6c3",
+          "commit": "06a44f86385b1cc0f673fd87f458d05a57122d20",
+          "spec_sha256": "50802bcafd57eb1274d9a8fffc1ea356ce18bf49e2d4be0c0377237123d43f1f",
           "ac_sha256": "b2b9cb18b5775f2263f05ec47e10935ffc90b0273680aabc5047b1b07e9b1daf",
-          "at": "2026-12-26T17:55:55Z",
+          "at": "2026-12-26T18:25:31Z",
           "lenses": {
-            "spec-compliance": "32b19e17ad6bd35bd298cb2f172c1af5bdcaff3f",
-            "security": "32b19e17ad6bd35bd298cb2f172c1af5bdcaff3f"
+            "spec-compliance": "06a44f86385b1cc0f673fd87f458d05a57122d20",
+            "security": "06a44f86385b1cc0f673fd87f458d05a57122d20"
           },
           "base_from": "last_review",
           "dirty_lenses": []
