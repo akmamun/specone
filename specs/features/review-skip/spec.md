@@ -4,11 +4,11 @@ title: Skip a re-review when nothing of the spec changed
 status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/workflow.py, docs/cli-json.md]
+code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/workflow.py, docs/cli-json.md, specs/features/review-reuse/spec.md]
 test: make -C ../.. test-spec SPEC=REVIEW-SKIP
 tests: [plugin/cli/tests/]
 depends_on: [REVIEW-REUSE, REVIEW-SCOPE, EARLY-SYNC, CLI-FINDINGS, CLI-WORKFLOW, DONE-LEAN, PROOF-INPUTS, HARDENING]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-26
 ---
 
 # Skip a re-review when nothing of the spec changed
@@ -89,3 +89,4 @@ A spec's last review can be reused when later changes do not touch the spec's fi
 - 2026-12-23: Created (owner: all 8 improvements in v0.32).
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-review-skip.md.
 - 2026-12-26: Reopened as a fix: `map --fill` at done adds `code:`/`tests:` entries, which made the last review stale although no reviewed file changed (SKILL-INIT, v0.33 close). New REVIEW-SKIP-AC04.
+- 2026-12-26: Done (quick lane); change note changes/2026-12-26-review-skip.md.

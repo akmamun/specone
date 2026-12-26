@@ -6,7 +6,7 @@
 - A command that could not start (`not_started`) counts as neither red nor green. <!-- source: plugin/cli/src/specone/workflow.py:2828, updated: 2026-12-06 -->
 - Guards match runs by `command_sha256`; only pre-v0.21.0 runs without a hash match by masked text (RUN-HASH). <!-- source: plugin/cli/src/specone/workflow.py:523, updated: 2026-12-12 -->
 - The done guard needs a test command (spec `test`, app `test` or `check`; else forceable `done_test_missing`) and a clean tree (`dirty_feature_files`). Dirty runs and `dirty_lenses` do not count. Its end-review check ignores the spec's `pr.md` and `changes/<name>.md` (`done_file` in `findings.py`, DONE-LEAN). <!-- source: plugin/cli/src/specone/workflow.py:1431, updated: 2026-12-14 -->
-- Done step 0 and the done guard (`_major_guard`) stop on an open major finding (SKILL-WORDING-AC04). <!-- source: plugin/cli/src/specone/findings.py:1011, updated: 2026-12-12 -->
+- Done step 0 and the done guard (`_major_guard`) stop on an open major finding (SKILL-WORDING-AC04). <!-- source: plugin/cli/src/specone/findings.py:1045, updated: 2026-12-26 -->
 - Trace never counts Markdown, a spec's own folder or `specs_dir` as tests. <!-- source: plugin/cli/src/specone/trace.py:610, updated: 2026-12-06 -->
 - A `cancelled` spec gets no `untested_ac` (CLI-TRACE-AC06). <!-- source: plugin/cli/src/specone/trace.py:753, updated: 2026-12-19 -->
 - Lazy loading (FAST-START, D0028): `_only_command` imports only the named command's module; help and unknown commands build the full parser. <!-- source: plugin/cli/src/specone/cli.py:73, updated: 2026-12-09 -->
