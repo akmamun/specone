@@ -37,7 +37,7 @@ Constraints and non-goals.
 | `dist` size checked before a release | no | yes: `make release-check` fails over the budget (AC01) |
 | Size change shown at a release | no | files and KB, and the change since the previous `dist-v` tag (AC01) |
 | `plugin/README.md` on `dist` | shipped (4.3 KB) | not shipped (AC03) |
-| Team submodule download | full repository history (a local bare clone is 15.9 MB) | the person who adds it: one commit of `dist` (0.7 MB of `.git`); a teammate's `git clone --recursive`: one commit of each branch tip (7.3 MB packed) (AC05) |
+| Team submodule download | full repository history (a local bare clone is 15.9 MB) | the person who adds it: one commit of `dist` (0.7 MB of `.git`); a teammate's `git clone --recursive`: one commit of each branch tip (7.3 MB packed) (AC05); a teammate now follows SUBMODULE-SLIM: only `dist` (about 0.7 MB) |
 | `dist` total | 168 files, 2,069 KB | 167 files, about 2,065 KB |
 
 How measured: `git ls-tree -r --long dist` (files and bytes) at v0.32.0
@@ -59,7 +59,8 @@ one commit per branch tip, not one commit in all); and this spec's tests.
 - A team adds specone as a submodule with the documented lines; the
   submodule and every teammate's `git clone --recursive` are shallow (one
   commit of `dist` for the person who adds it, one commit of each branch
-  tip for a teammate).
+  tip for a teammate). Teammates now follow SUBMODULE-SLIM instead, which
+  fetches only `dist` (about 0.7 MB).
 
 ## Requirements
 
