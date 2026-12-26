@@ -117,7 +117,8 @@
         },
         {
           "ruleId": "spec-compliance/constraints-stale-triggers",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Line 53 in Constraints still says the merge queue runs every step (fail closed). Since CI-QUEUE-LINUX, the macOS entry skips every step after checkout in the merge queue, as AC01 and ci.yml say. The AC text is correct; only this line is out of date."
           },
@@ -146,11 +147,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T10:46:25Z",
             "seen_commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T00:38:24Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+              "at": "2026-12-26T00:38:24Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "064540a8421ec57f0e51039358f560c0a1ebd79359e246a29a6bc8066429d9af"
@@ -161,13 +167,13 @@
       "properties": {
         "spec_id": "CI-DOCS-FAST",
         "last_review": {
-          "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
-          "spec_sha256": "064540a8421ec57f0e51039358f560c0a1ebd79359e246a29a6bc8066429d9af",
+          "commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+          "spec_sha256": "2f90d3a8b785e02dad459b969701e5ec1d19e64ca9afc58d30493daaef6a6800",
           "ac_sha256": "7f3e6489a927ac4d57b8090f2624ce4e288402d11059efa76941f32ec80de333",
-          "at": "2026-12-25T19:09:10Z",
+          "at": "2026-12-26T00:38:24Z",
           "lenses": {
-            "spec-compliance": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
-            "security": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021"
+            "spec-compliance": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+            "security": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f"
           },
           "base_from": "last_review",
           "dirty_lenses": [
