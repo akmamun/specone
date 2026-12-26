@@ -38,6 +38,12 @@
       "value": "Review round limit reached (3 end-review fix rounds). Open: F12 (fallback test), F13 (later-part assignment counted for substitution, also the sync mismatch), F14 (P=specone eval \\$P map missed). Fixes are ready uncommitted (guard.py, tests, Constraints). Recommended: allow one more fix round.",
       "step": "review",
       "at": "2026-12-26T17:44:48Z"
+    },
+    {
+      "kind": "question",
+      "value": "Spec sync mismatch: guard.py:1949 _names_before gives a substitution found in no split part (unquoted heredoc body) every CLI variable the call assigns, including later ones, so `cat <<EOF` / `$(\"$P\" map)` / `EOF` / `P=specone` is refused with the AC05 reason; the AC05 Constraints do not mention this heredoc-body fail-closed case. Choices: fix code, or add a Constraints line, or waive.",
+      "step": "review",
+      "at": "2026-12-26T17:56:03Z"
     }
   ],
   "summary": {

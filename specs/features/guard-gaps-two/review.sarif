@@ -12,6 +12,9 @@
               "id": "security/eval-prefix-assignment-missed"
             },
             {
+              "id": "security/substitution-names-first-occurrence"
+            },
+            {
               "id": "security/variable-cli-positional-array-bypass"
             },
             {
@@ -28,6 +31,9 @@
             },
             {
               "id": "spec-compliance/human-only-ac02-text-not-amended"
+            },
+            {
+              "id": "spec-compliance/names-before-quadratic"
             },
             {
               "id": "spec-compliance/rsync-t-is-not-target-dir"
@@ -583,7 +589,8 @@
         },
         {
           "ruleId": "spec-compliance/fallback-expansion-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The new fallback in _command_index has no test. An expansion in an option-value slot becomes the command word when no expansion, CLI or runner follows it (the Constraint's own example `sudo -E \"$P\" approve`), and the `return fallback` at line 1645 is not tested either."
           },
@@ -612,11 +619,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T17:42:43Z",
             "seen_commit": "70e92bf30cc385f338a69f24f43f79d943d44b5c",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T17:55:55Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "32b19e17ad6bd35bd298cb2f172c1af5bdcaff3f",
+              "at": "2026-12-26T17:55:55Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "765fe3716db18e5faa1b58fdcba60946fa0058d11aea3225430b5f35731b320d"
@@ -625,7 +637,8 @@
         },
         {
           "ruleId": "spec-compliance/substitution-uses-later-assignments",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "When the code checks a quoted substitution, it passes every CLI assignment in the call, including ones that come after the substitution. The spec says an assignment counts only for a substitution later in the call."
           },
@@ -654,11 +667,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T17:42:43Z",
             "seen_commit": "70e92bf30cc385f338a69f24f43f79d943d44b5c",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T17:55:55Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "32b19e17ad6bd35bd298cb2f172c1af5bdcaff3f",
+              "at": "2026-12-26T17:55:55Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "765fe3716db18e5faa1b58fdcba60946fa0058d11aea3225430b5f35731b320d"
@@ -667,7 +685,8 @@
         },
         {
           "ruleId": "security/eval-prefix-assignment-missed",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The CLI assignment is now added only after the check, so a prefix assignment no longer counts for its own simple command. Bash's `eval` expands its arguments again while the prefix assignment is in effect, so a call like `P=specone eval \\$P map` runs the CLI through a variable and gets past the AC05 Then clause. Before this diff it was denied."
           },
@@ -696,14 +715,103 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "When the command word that `_variable_command` returns comes after `eval`, add the same-command CLI assignments before calling `_runs_variable`. Then add the eval case to the AC05 spec-sync line.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T17:42:44Z",
             "seen_commit": "70e92bf30cc385f338a69f24f43f79d943d44b5c",
+            "fixed_at": "2026-12-26T17:55:55Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "32b19e17ad6bd35bd298cb2f172c1af5bdcaff3f",
+              "at": "2026-12-26T17:55:55Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "765fe3716db18e5faa1b58fdcba60946fa0058d11aea3225430b5f35731b320d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/names-before-quadratic",
+          "level": "error",
+          "message": {
+            "text": "_names_before rescans every earlier part with _substitutions for each quoted substitution, so a long call with many distinct substitutions costs (substitutions x parts) scans, which breaks the Constraint that the guard stays one linear pass and decides a 64,000-character command within the hook's time limit."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1946
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "names-before-quadratic",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1946,
+            "ac": "GUARD-GAPS-TWO-AC05",
+            "summary": "_names_before rescans every earlier part with _substitutions for each quoted substitution, so a long call with many distinct substitutions costs (substitutions x parts) scans, which breaks the Constraint that the guard stays one linear pass and decides a 64,000-character command within the hook's time limit.",
+            "evidence": "guard.py:1927-1930 calls `_names_before(inner, seen, cli_names)` once for each `inner` that quoted_substitutions(command) returns. guard.py:1946-1948 loops `for part, before in seen: if (\"$(\" in part or \"`\" in part) and inner in _substitutions(part)`, rescanning parts from the start. _substitutions (guard.py:1381-1393) is a per-character Python loop. MAX_COMMAND = 64_000. Inference (not timed): ~4,000 parts, ~8M part scans. Constraint spec.md:180-181. Fix: record each part's substitutions in the same pass that builds `seen`, then look up in O(1).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T17:55:55Z",
+            "seen_commit": "32b19e17ad6bd35bd298cb2f172c1af5bdcaff3f",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "765fe3716db18e5faa1b58fdcba60946fa0058d11aea3225430b5f35731b320d"
+              "file_sha256": "e03b56c56f2cbffb60c30760690c69efa9b61cce5c4fe5c0354bc0f17eff65de"
+            }
+          }
+        },
+        {
+          "ruleId": "security/substitution-names-first-occurrence",
+          "level": "warning",
+          "message": {
+            "text": "_names_before maps every occurrence of a repeated quoted substitution to the first part that holds it. A copy placed after a `P=specone` assignment is then checked without P, and the CLI-in-a-variable refusal is skipped (a regression from passing all of the call's names)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1946
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "substitution-names-first-occurrence",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1946,
+            "ac": "GUARD-GAPS-TWO-AC05",
+            "summary": "_names_before maps every occurrence of a repeated quoted substitution to the first part that holds it. A copy placed after a `P=specone` assignment is then checked without P, and the CLI-in-a-variable refusal is skipped (a regression from passing all of the call's names).",
+            "evidence": "`for part, before in seen: if (\"$(\" in part or \"`\" in part) and inner in _substitutions(part): return set(before)` (lines 1946-1948). quoted_substitutions(command) (lines 1362-1378) lists duplicates separately. A call shaped like `x=\"$(\"$P\" map)\"; P=specone; y=\"$(\"$P\" map)\"` resolves both copies to the first part's empty set; the third part is only an assignment (_runs_variable, line 1740).",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Match occurrences by position or count, or fail closed using the names of the LAST part holding the substitution text. Add a test with a repeated substitution after the assignment.",
+            "status": "open",
+            "first_seen": "2026-12-26T17:55:55Z",
+            "seen_commit": "32b19e17ad6bd35bd298cb2f172c1af5bdcaff3f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e03b56c56f2cbffb60c30760690c69efa9b61cce5c4fe5c0354bc0f17eff65de"
             }
           }
         }
@@ -711,13 +819,13 @@
       "properties": {
         "spec_id": "GUARD-GAPS-TWO",
         "last_review": {
-          "commit": "70e92bf30cc385f338a69f24f43f79d943d44b5c",
-          "spec_sha256": "c63c06da335bcdcdbbcb82ea195cbe78333e47d918f4237d71859f4767c31711",
+          "commit": "32b19e17ad6bd35bd298cb2f172c1af5bdcaff3f",
+          "spec_sha256": "4bc6e5b7111f31d96d7e6527e10812ff18649016e27aa0b73408ecff962dd6c3",
           "ac_sha256": "b2b9cb18b5775f2263f05ec47e10935ffc90b0273680aabc5047b1b07e9b1daf",
-          "at": "2026-12-26T17:42:44Z",
+          "at": "2026-12-26T17:55:55Z",
           "lenses": {
-            "spec-compliance": "70e92bf30cc385f338a69f24f43f79d943d44b5c",
-            "security": "70e92bf30cc385f338a69f24f43f79d943d44b5c"
+            "spec-compliance": "32b19e17ad6bd35bd298cb2f172c1af5bdcaff3f",
+            "security": "32b19e17ad6bd35bd298cb2f172c1af5bdcaff3f"
           },
           "base_from": "last_review",
           "dirty_lenses": []
