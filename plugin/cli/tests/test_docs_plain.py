@@ -780,6 +780,19 @@ class ReviewRoundsTest(unittest.TestCase):
         still_open["runs"][0]["results"][0]["properties"]["status"] = "open"
         self.assertEqual(review_problems("done", still_open), ["finding F1 is open"])
 
+    def test_DOCS_PLAIN_AC05_self_check_skips_until_done(self) -> None:
+        # DOCS-PLAIN-AC05: the self-check on this spec's own review.sarif runs only at done.
+        open_finding = {
+            "runs": [{"results": [{"properties": {"id": "F1", "status": "open"}}]}]
+        }
+        skip, problems = self_check("reviewing", open_finding)
+        self.assertIsNotNone(skip)
+        self.assertIn("DOCS-PLAIN-AC05", skip or "")
+        self.assertEqual(problems, [])
+        skip, problems = self_check("done", open_finding)
+        self.assertIsNone(skip)
+        self.assertIn("finding F1 is open", problems)
+
     def test_DOCS_PLAIN_AC05_this_spec_has_both_reviews(self) -> None:
         # DOCS-PLAIN-AC05: this spec's own review.sarif follows the rule.
         state = json.loads(read(SPEC_DIR / "state.json")).get("state", "")
