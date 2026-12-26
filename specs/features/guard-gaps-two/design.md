@@ -61,6 +61,6 @@ None.
 
 ### 4. CLI kept in a shell variable (fix)
 
-- [ ] 4.1 Write failing tests for AC05: assigned variable refused with its reason, expansion before a human-only word or `--force` refused, allowed forms (covers: GUARD-GAPS-TWO-AC05; reuse: human_only (plugin/cli/src/specone/guard.py:1692))
-- [ ] 4.2 Track CLI assignments and expansion command words in `_human_only`, `_human_only_words` and `_raw_human_only` (covers: GUARD-GAPS-TWO-AC05; reuse: _cli_name (plugin/cli/src/specone/guard.py:975), _command_start (plugin/cli/src/specone/guard.py:1560))
-- [ ] 4.3 Narrow the docs/security.md variable sentence to the AC05 non-goals; HUMAN-ONLY History line (covers: GUARD-GAPS-TWO-AC05; reuse: docs/security.md)
+- [x] 4.1 Write failing tests for AC05: assigned variable refused with its reason, expansion before a human-only word or `--force` refused, allowed forms (covers: GUARD-GAPS-TWO-AC05; reuse: human_only (plugin/cli/src/specone/guard.py:1692))
+- [x] 4.2 Track CLI assignments and expansion command words in `_human_only`, `_human_only_words` and `_raw_human_only` (covers: GUARD-GAPS-TWO-AC05; reuse: _cli_name (plugin/cli/src/specone/guard.py:975), _command_start (plugin/cli/src/specone/guard.py:1560))
+- [x] 4.3 Narrow the docs/security.md variable sentence to the AC05 non-goals; HUMAN-ONLY History line (covers: GUARD-GAPS-TWO-AC05; reuse: docs/security.md)

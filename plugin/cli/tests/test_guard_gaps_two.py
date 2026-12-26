@@ -191,7 +191,7 @@ class VariableCliTest(unittest.TestCase):
             'P="/x/cli/bin/specone"; "$P" map',
             "export P=specone && $P next",
             "declare -x P=specone; ${P} status",
-            "P=specone true; \"${P}\" map",
+            'P=specone true; "${P}" map',
         ):
             self.assertIn(VARIABLE_REASON, reason(bash(command)), command)
 

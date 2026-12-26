@@ -757,6 +757,8 @@ WRITES = (">>", ">")
 SPECONE_WORD = re.compile(r"\bspecone\b", re.IGNORECASE)
 RAW_KEYWORD = re.compile(r"\b(approve|waive|accept|owner|state\s+merge)\b|--force(?![\w-])")
 RAW_QUOTES = re.compile(r"[\\\"']")
+RAW_VARIABLE = re.compile(r"\$(?:[A-Za-z_]|\{[A-Za-z_])")  # GUARD-GAPS-TWO-AC05
+RAW_HUMAN_WORD = re.compile(r"\b(approve|waive|accept|owner|state\s+merge)\b")
 # APPROVE-PR-AC06: an agent never approves a pull request on GitHub, since
 # `specone approve --pr` would record that review as the owner's approval.
 GH_REVIEW = "gh pr review --approve"
@@ -1000,6 +1002,23 @@ def _raw_human_only(part: str) -> str | None:
         if first is None:
             continue
         found = RAW_KEYWORD.search(line, first.end())
+        if found:
+            return found.group(0)
+    return None
+
+
+def _raw_variable_human_only(part: str) -> str | None:
+    """The human-only word after a `$NAME` or `${NAME}` on a line that cannot be split.
+
+    GUARD-GAPS-TWO-AC05: each line is searched once from its first expansion,
+    so the check stays linear; an assignment is not read here.
+    """
+    for raw in part.split("\n"):
+        line = RAW_QUOTES.sub("", raw)
+        first = RAW_VARIABLE.search(line)
+        if first is None:
+            continue
+        found = RAW_HUMAN_WORD.search(line, first.end())
         if found:
             return found.group(0)
     return None
@@ -1558,7 +1577,20 @@ def _python_module_start(words: list[str], index: int) -> int | None:
 
 
 def _command_start(words: list[str]) -> int | None:
-    """The index after the specone command word of a simple command, or None.
+    """The index after the specone command word of a simple command, or None."""
+    index = _command_index(words)
+    if index is None:
+        return None
+    word = words[index]
+    if _cli_name(word):
+        return index + 1
+    if PYTHON.fullmatch(word.replace("\\", "/").rsplit("/", 1)[-1]):
+        return _python_module_start(words, index + 1)
+    return None
+
+
+def _command_index(words: list[str]) -> int | None:
+    """The index of a simple command's command word, or None when it has none.
 
     The command word comes after variable assignments and the wrappers;
     a wrapper's option words and one value after each are skipped, and so is
@@ -1569,10 +1601,8 @@ def _command_start(words: list[str]) -> int | None:
     while index < len(words):
         word = words[index]
         name = word.replace("\\", "/").rsplit("/", 1)[-1]
-        if _cli_name(word):
-            return index + 1
-        if PYTHON.fullmatch(name):
-            return _python_module_start(words, index + 1)
+        if _cli_name(word) or PYTHON.fullmatch(name):
+            return index
         if wrapped and word.startswith("-") and len(word) > 1:
             after_option = True
         elif not wrapped and word in KEYWORDS:
@@ -1588,9 +1618,51 @@ def _command_start(words: list[str]) -> int | None:
             duration = duration and after_option  # an option value comes before the duration
             after_option = False
         else:
-            return None
+            return index
         index += 1
     return None
+
+
+# GUARD-GAPS-TWO-AC05: a word that is only a variable expansion (`$P`, `${P}`;
+# shlex has dropped the quotes of `"$P"`), and the builtins whose arguments
+# are assignments.
+VARIABLE_WORD = re.compile(r"\$(?:([A-Za-z_][A-Za-z0-9_]*)|\{([A-Za-z_][A-Za-z0-9_]*)\})")
+DECLARE_WORDS = frozenset({"export", "declare", "local", "readonly", "typeset"})
+VARIABLE_CLI = "the specone CLI kept in a shell variable"
+
+
+def _variable_name(word: str) -> str | None:
+    """The variable a word that is only `$NAME` or `${NAME}` expands, or None."""
+    found = VARIABLE_WORD.fullmatch(word)
+    return (found[1] or found[2]) if found else None
+
+
+def _cli_assignments(words: list[str]) -> list[str]:
+    """The names a simple command assigns the CLI in command position (GUARD-GAPS-TWO-AC05).
+
+    Bare `NAME=value` words at the start (after keywords), or assignments
+    after `export`, `declare`, `local`, `readonly` or `typeset`, whose value's
+    last path part is `specone`. One pass.
+    """
+    names: list[str] = []
+    index = 0
+    while index < len(words) and (words[index] in KEYWORDS or ASSIGNMENT.fullmatch(words[index])):
+        name, equals, value = words[index].partition("=")
+        if equals and _cli_name(value):
+            names.append(name)
+        index += 1
+    if index < len(words) and words[index] in DECLARE_WORDS:
+        for word in words[index + 1 :]:
+            name, equals, value = word.partition("=")
+            if equals and ASSIGNMENT.fullmatch(word) and _cli_name(value):
+                names.append(name)
+    return names
+
+
+def _runs_variable(words: list[str], names: set[str]) -> bool:
+    """Tells whether a simple command's command word expands one of `names`."""
+    index = _command_index(words)
+    return index is not None and _variable_name(words[index]) in names
 
 
 # The CLI's top-level command names (GUARD-GAPS-AC01). A constant, so the hook
@@ -1633,6 +1705,9 @@ def _command_words(words: list[str], start: int, end: int) -> list[tuple[int, st
 
 def _human_only_words(words: list[str]) -> str | None:
     """Returns the human-only command one simple command runs, or None."""
+    # GUARD-GAPS-TWO-AC05: a variable expansion before the first CLI word may
+    # hold the CLI; its words are read as `specone`'s. Found before the `$` goes.
+    variables = [index + 1 for index, word in enumerate(words) if _variable_name(word)]
     # Bash reads `$"approve"` as the plain word; shlex keeps the `$` (GUARD-GAPS
     # review F2), so it is dropped before matching. `_ansi_c` already rewrote
     # each closed `$'...'`.
@@ -1669,6 +1744,8 @@ def _human_only_words(words: list[str]) -> str | None:
     if command is not None and force_from(command) is not None and help_from(command) is None:
         return "--force"  # only the specone command's own `--force` (FIX-BATCH-FOUR-AC07)
     starts = _cli_starts(words)
+    first = starts[0] if starts else len(words) + 1
+    starts = [start for start in variables if start < first] + starts
     for position, start in enumerate(starts):
         end = starts[position + 1] - 1 if position + 1 < len(starts) else len(words)
         names = _command_words(words, start, end)
@@ -1714,6 +1791,8 @@ def _human_only(command: str, depth: int = 0) -> str | None:
             return "a command too long to check"
         return None
     budget = [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS]  # shared by the command
+    cli_names: set[str] = set()  # GUARD-GAPS-TWO-AC05: variables assigned the CLI
+    variable_run = False
     for part in _parts(_ansi_c(command)):
         segments = _segments(part)
         specone_part = SPECONE_WORD.search(part) is not None
@@ -1728,7 +1807,11 @@ def _human_only(command: str, depth: int = 0) -> str | None:
             if raw:
                 return raw
         if segments is None:
-            raw = _raw_human_only(part) or (GH_REVIEW if _raw_gh_review(part) else None)
+            raw = (
+                _raw_human_only(part)
+                or _raw_variable_human_only(part)
+                or (GH_REVIEW if _raw_gh_review(part) else None)
+            )
             if raw:
                 return raw
             continue
@@ -1742,13 +1825,16 @@ def _human_only(command: str, depth: int = 0) -> str | None:
             found = _human_only_words(words) or (GH_REVIEW if approves else None)
             if found:
                 return found
+            cli_names.update(_cli_assignments(words))
+            variable_run = variable_run or (bool(cli_names) and _runs_variable(words, cli_names))
     for inner in quoted_substitutions(command):  # `"$(specone approve X)"` (final audit)
         if depth >= MAX_NESTING:
             return TOO_COMPLEX if "specone" in inner.lower() or _raw_gh_review(inner) else None
         found = _human_only(inner, depth + 1)
         if found:
             return found
-    return None
+    # A human-only word anywhere in the call wins over this reason (AC05).
+    return VARIABLE_CLI if variable_run else None
 
 
 def _guarded_names(name: str) -> tuple[set[str], set[str]]:
@@ -2605,6 +2691,12 @@ def deny(reason: str) -> dict[str, Any]:
 
 def human_only_reason(name: str, command: str) -> str:
     """The refusal reason for a human-only command (HUMAN-ONLY-AC01)."""
+    if name == VARIABLE_CLI:  # GUARD-GAPS-TWO-AC05
+        return (
+            "specone: this call keeps the specone CLI in a shell variable and runs it "
+            "(GUARD-GAPS-TWO-AC05); write the specone CLI path in full; the guard cannot "
+            "read a shell variable."
+        )
     if name.startswith("state"):  # `state merge`, also from a line that cannot be split
         return (
             f"specone: `{MERGE_DRIVER}` is git's merge driver for state.json; git runs it "

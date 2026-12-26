@@ -209,3 +209,4 @@ for forced moves (decision D0051, item 5).
 - 2026-12-23: HUMAN-ONLY-AC01 amended: v0.32 final audit: the refusal names the owner's slash command (OWNER-COMMANDS-AC04), or a terminal run for `--force` and a `gh` approval, not `! <command>`; AC text now matches the guard and its tests.
 - 2026-12-23: HUMAN-ONLY-AC01 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-human-only.md.
+- 2026-12-26: Amended by GUARD-GAPS-TWO-AC05 (AC02): a specone command run through a shell variable assigned the CLI in the same call is refused whatever the command, and a variable command word before a human-only command or a specone command and `--force` is refused; this narrows the best-effort non-goal for a variable that holds the CLI. No AC text change.

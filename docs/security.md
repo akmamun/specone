@@ -311,8 +311,11 @@ who waived what, and why.
 What the hook does not stop: it stops the forms agents normally type for
 the human-only commands, for writes to the proof files and for secret
 files. It is not a sandbox. A deliberate script can get past it, for
-example with `eval`, a variable that holds the command, an interpreter such
-as `python -c`, or a renamed folder. The real control is the pull request diff of `state.json`,
+example with `eval`, an interpreter such as `python -c`, or a renamed
+folder. A shell variable that holds the CLI is caught when it is set in the
+same call or comes before a human-only command (`"$P" approve`), but not
+through command substitution (`$(command -v specone) approve`), a default
+value (`${P:-specone}`) or a variable that holds `python3 -m specone`. The real control is the pull request diff of `state.json`,
 `review.sarif` and `.specone/audit-waivers.toml`, reviewed by a person. The
 git identity on an approval records who ran it, but it does not prove a
 human did.
