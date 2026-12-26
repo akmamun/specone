@@ -4,10 +4,10 @@ title: /specone:init: set up and learn the project from its code
 status: active
 owner: akmamun
 app: cli
-code: [plugin/skills/init/, plugin/agents/knowledge-curator.md]
+code: [plugin/skills/init/, plugin/agents/knowledge-curator.md, plugin/cli/src/specone/templates/skills/specone-done/knowledge.md, plugin/cli/src/specone/templates/skills/specone-done/references/knowledge-curator.md, plugin/cli/src/specone/templates/skills/specone-init/references/knowledge-curator.md, plugin/skills/done/knowledge.md]
 tests: [evals/init/]
 depends_on: [PLUGIN-BASE, CLI-INIT]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-26
 ---
 
 # /specone:init: set up and learn the project from its code
@@ -110,3 +110,4 @@ last_reviewed: 2026-12-24
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-skill-init.md.
 - 2026-12-25: SKILL-INIT-AC06 amended: fix: release eval init/01-confirm-stack questions check fails: the scripted approve answer fires on the final status message
 - 2026-12-26: Review fix F2: the knowledge-curator agent and the done step refuse a replace or drop `file` whose real path, links followed, leaves the app's knowledge folder (AC text unchanged).
+- 2026-12-26: Done (full lane); change note changes/2026-12-26-skill-init.md.
