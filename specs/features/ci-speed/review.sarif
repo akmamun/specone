@@ -221,7 +221,8 @@
         },
         {
           "ruleId": "spec-compliance/amends-stale-pr-skips-os-steps",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The CI-HYGIENE amend reason still says every pull request skips the OS steps, but the amended AC01 says a pull request runs both Windows entries' steps."
           },
@@ -250,11 +251,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T11:46:49Z",
             "seen_commit": "f91ad47a4b4c64a5af041b8ca05bd8c07470736e",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T12:04:25Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "5ec0d0ceced7aaa2debef2c6ae6494a686b453c7",
+              "at": "2026-12-26T12:04:25Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "bf1efb27b1809bd593791d29da6c1dc803764adf29161903776a98ed7a79b2fd"
@@ -265,13 +271,13 @@
       "properties": {
         "spec_id": "CI-SPEED",
         "last_review": {
-          "commit": "f91ad47a4b4c64a5af041b8ca05bd8c07470736e",
-          "spec_sha256": "bf1efb27b1809bd593791d29da6c1dc803764adf29161903776a98ed7a79b2fd",
+          "commit": "5ec0d0ceced7aaa2debef2c6ae6494a686b453c7",
+          "spec_sha256": "0ca5a2e0a8d942fb2457f8e9a16c9804177045bc314d1c8da3f69864ced57824",
           "ac_sha256": "308edb8373e70282ddbb88d8b88b934fb33eb41744900fc132638161c7de0664",
-          "at": "2026-12-26T11:46:50Z",
+          "at": "2026-12-26T12:04:25Z",
           "lenses": {
-            "spec-compliance": "f91ad47a4b4c64a5af041b8ca05bd8c07470736e",
-            "security": "f91ad47a4b4c64a5af041b8ca05bd8c07470736e"
+            "spec-compliance": "5ec0d0ceced7aaa2debef2c6ae6494a686b453c7",
+            "security": "5ec0d0ceced7aaa2debef2c6ae6494a686b453c7"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

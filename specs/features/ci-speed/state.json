@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-SPEED",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -678,11 +678,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-26T12:04:47Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "f91ad47a4b4c64a5af041b8ca05bd8c07470736e",
-    "at": "2026-12-26T11:46:50Z"
+    "commit": "5ec0d0ceced7aaa2debef2c6ae6494a686b453c7",
+    "at": "2026-12-26T12:04:25Z"
   },
   "knowledge": {
     "at": "2026-12-24T12:33:42Z",
