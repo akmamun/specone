@@ -199,8 +199,10 @@ so `"$P" approve` got past it (AC05).
   plain expansion that can hold the CLI: a named one (`$P`, `${P}`), a
   positional or special parameter (`$1`, `${10}`, `$@`, `$*`) or an array
   element (`${A[0]}`) (review F3). It counts only as the command word,
-  after assignments, keywords, the wrappers and `eval`, `stdbuf` or
-  `flock` with their options; a variable that is an argument of another
+  after assignments, keywords, the wrappers (now also `doas`, `setsid`,
+  `ionice`), `eval`, `stdbuf` or `flock` with their options, and `uv`,
+  `pipx` or `poetry` options up to `run`, the same for both AC05 clauses
+  (review F6-F8); a variable that is an argument of another
   command (`echo "$X" approve`, `git push "$REMOTE" next --force`) is not
   the CLI (review F5). On a line that cannot be split, AC05 is checked by
   text: such an expansion (`$NAME`, `${NAME}`, `$1`, `$@`) followed by a

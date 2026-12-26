@@ -1546,8 +1546,11 @@ def _module_word(name: str, python: bool) -> bool:
 
 # FIX-BATCH-FOUR-AC07: words that run the next word as the command.
 WRAPPERS = frozenset(
-    {"env", "command", "exec", "sudo", "nohup", "time", "timeout", "nice", "xargs", "uvx"}
-)
+    {
+        "env", "command", "exec", "sudo", "doas", "nohup", "setsid", "ionice", "time",
+        "timeout", "nice", "xargs", "uvx",
+    }
+)  # fmt: skip
 RUN_WRAPPERS = frozenset({"uv", "pipx", "poetry"})  # followed by `run`
 # Shell words that come before a command: `if x; then rm y; fi`, `{ rm y; }`, `! rm y`.
 KEYWORDS = frozenset({"if", "then", "else", "elif", "while", "until", "do", "!", "{", "builtin"})
@@ -1589,19 +1592,21 @@ def _command_start(words: list[str]) -> int | None:
     return None
 
 
-def _command_index(words: list[str]) -> int | None:
+def _command_index(words: list[str], start: int = 0, variables: bool = False) -> int | None:
     """The index of a simple command's command word, or None when it has none.
 
     The command word comes after variable assignments and the wrappers;
     a wrapper's option words and one value after each are skipped, and so is
     the duration of `timeout`, failing closed. One pass (FIX-BATCH-FOUR-AC07).
+    With `variables`, a variable expansion stops the scan too, even where an
+    option value could stand, failing closed (GUARD-GAPS-TWO-AC05).
     """
-    index = 0
+    index = start
     wrapped = after_option = duration = False
     while index < len(words):
         word = words[index]
         name = word.replace("\\", "/").rsplit("/", 1)[-1]
-        if _cli_name(word) or PYTHON.fullmatch(name):
+        if _cli_name(word) or PYTHON.fullmatch(name) or (variables and _variable_name(word)):
             return index
         if wrapped and word.startswith("-") and len(word) > 1:
             after_option = True
@@ -1673,31 +1678,41 @@ def _variable_command(words: list[str]) -> int | None:
     """The index of a command word that is a variable expansion, or None (GUARD-GAPS-TWO-AC05).
 
     The command word comes after the assignments, keywords and wrappers that
-    `_command_index` skips, and after `eval`, `stdbuf` or `flock` with their
-    options (and `flock`'s lock file). A variable that is an argument of some
-    other command (`echo "$X" approve`) is not one (review F5). One pass.
+    `_command_index` skips, after `eval`, `stdbuf` or `flock` with their
+    options (and `flock`'s lock file), and after `uv`, `pipx` or `poetry`
+    options up to `run` (GUARD-GAPS-AC01); the wrappers count again after
+    each of these (review F6, F7, F8). A variable that is an argument of some
+    other command (`echo "$X" approve`) is not one (review F5). Each step
+    moves forward, so this stays one pass.
     """
-    index = _command_index(words)
-    while index is not None and index < len(words):
+    index = _command_index(words, variables=True)
+    while index is not None:
         if _variable_name(words[index]):
             return index
         runner = words[index].replace("\\", "/").rsplit("/", 1)[-1]
-        if runner not in RUNNER_PREFIXES:
-            return None
-        index += 1
-        lock = runner == "flock"
-        while index < len(words) and (words[index].startswith("-") or lock):
-            if not words[index].startswith("-"):
-                lock = False  # the lock file
-            elif runner == "flock" and words[index] in FLOCK_VALUE_FLAGS:
-                index += 1
+        if runner in RUN_WRAPPERS:
+            try:  # `index` searches forward only, so this stays linear
+                index = words.index("run", index + 1) + 1
+            except ValueError:
+                return None
+        elif runner in RUNNER_PREFIXES:
             index += 1
+            lock = runner == "flock"
+            while index < len(words) and (words[index].startswith("-") or lock):
+                if not words[index].startswith("-"):
+                    lock = False  # the lock file
+                elif runner == "flock" and words[index] in FLOCK_VALUE_FLAGS:
+                    index += 1
+                index += 1
+        else:
+            return None
+        index = _command_index(words, index, variables=True)
     return None
 
 
 def _runs_variable(words: list[str], names: set[str]) -> bool:
-    """Tells whether a simple command's command word expands one of `names`."""
-    index = _command_index(words)
+    """Tells whether a simple command's command word expands one of `names` (review F6)."""
+    index = _variable_command(words)
     return index is not None and _variable_name(words[index]) in names
 
 
