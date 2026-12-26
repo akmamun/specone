@@ -1,8 +1,8 @@
-feat(SUBMODULE-SLIM): Teammates' submodule clone fetches only the dist branch
+fix(SUBMODULE-SLIM): the launcher hint for an empty submodule gives the slim teammate lines
 
 ## What changed
 
-A teammate who gets a team project that holds specone as a git submodule now downloads only the slim `dist` branch. The "Team: git submodule" section of `docs/install.md` shows two lines for a fresh clone: `git clone --depth 1 -b dist https://github.com/visieai/specone.git tools/specone`, then `git submodule update --init --depth 1` (with the `file://` and `-c protocol.file.allow=always` forms for specone in a local folder). A teammate whose `tools/specone` is already filled runs only the update line, also after a pull. `git clone --recursive` still works but downloads one commit of every specone branch (about 7.2 MiB instead of about 0.7 MB). DIST-SIZE-AC05 got an `Amended by SUBMODULE-SLIM-AC01` History line (AC text unchanged).
+- SUBMODULE-SLIM-AC01 (its teammate lines, now also in the launcher): when specone is a git submodule in `tools/specone` and that folder is empty, the launcher's hint gives the slim teammate lines, `git clone --depth 1 -b dist https://github.com/visieai/specone.git tools/specone` then `git submodule update --init --depth 1`, plus the local-folder pair with `protocol.file.allow=always`. Before, it gave `git submodule update --init --recursive`, which fetches every specone branch. AC text unchanged; the spec's Constraints and `code` name the launcher.
 
 ## Acceptance criteria
 
@@ -15,8 +15,8 @@ A teammate who gets a team project that holds specone as a git submodule now dow
 
 | Phase | Command | Exit code | Time |
 |---|---|---|---|
-| red | `make -C ../.. test-spec SPEC=SUBMODULE-SLIM` | 2 | 2026-12-25T09:06:29Z |
-| green | `make -C ../.. test-spec SPEC=SUBMODULE-SLIM` | 0 | 2026-12-25T09:56:20Z |
+| red | `make -C ../.. test-spec SPEC=SUBMODULE-SLIM` | 2 | 2026-12-26T00:05:44Z |
+| green | `make -C ../.. test-spec SPEC=SUBMODULE-SLIM` | 0 | 2026-12-26T00:06:01Z |
 
 ## Review
 
@@ -28,4 +28,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-25-submodule-slim.md](changes/2026-12-25-submodule-slim.md)
+[changes/2026-12-26-submodule-slim.md](changes/2026-12-26-submodule-slim.md)

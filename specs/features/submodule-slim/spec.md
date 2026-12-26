@@ -4,11 +4,11 @@ title: Teammates' submodule clone fetches only the dist branch
 status: active
 owner: akmamun
 app: cli
-code: [docs/install.md, specs/features/dist-size/spec.md, plugin/cli/src/specone/templates/launcher.tmpl]
+code: [docs/install.md, specs/features/dist-size/spec.md, plugin/cli/src/specone/templates/launcher.tmpl, specs/features/review-smoke-mac/design.md]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=SUBMODULE-SLIM
 depends_on: [DIST-SIZE]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 ---
 
 # Teammates' submodule clone fetches only the dist branch
@@ -189,3 +189,4 @@ branch `main`; a superproject made with the docs lines of DIST-SIZE-AC05;
   submodule still gave `git submodule update --init --recursive`, which
   fetches every specone branch; it now gives the AC01 teammate lines and
   the local-folder pair. Constraints and `code` updated; ACs unchanged.
+- 2026-12-26: Done (quick lane); change note changes/2026-12-26-submodule-slim.md.
