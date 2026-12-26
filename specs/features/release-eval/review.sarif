@@ -17,7 +17,7 @@
       "results": [
         {
           "ruleId": "spec-compliance/line-break-set-wider-than-spec",
-          "level": "note",
+          "level": "warning",
           "message": {
             "text": "LINE_BREAK replaces every str.splitlines() boundary (\\v, \\f, \\x1c-\\x1e, \\x85, \\u2028, \\u2029), but RELEASE-EVAL-DEBUG-AC02 (which RELEASE-EVAL-AC02 points to for the Failed checks column) lists only `\\r\\n`, `\\n` or `\\r`, so the spec does not describe this behavior."
           },
@@ -36,19 +36,19 @@
           "properties": {
             "id": "F1",
             "lens": "spec-compliance",
-            "severity": "nit",
+            "severity": "minor",
             "slug": "line-break-set-wider-than-spec",
             "file": "scripts/release_eval.py",
             "line": 260,
             "ac": null,
             "summary": "LINE_BREAK replaces every str.splitlines() boundary (\\v, \\f, \\x1c-\\x1e, \\x85, \\u2028, \\u2029), but RELEASE-EVAL-DEBUG-AC02 (which RELEASE-EVAL-AC02 points to for the Failed checks column) lists only `\\r\\n`, `\\n` or `\\r`, so the spec does not describe this behavior.",
-            "evidence": "scripts/release_eval.py:260 `LINE_BREAK = re.compile(\"\\r\\n|[\\n\\r\\v\\f\\x1c\\x1d\\x1e\\x85\\u2028\\u2029]\")`, used by `_cell_text` at line 274 (`LINE_BREAK.sub(\" \", label)`). specs/features/release-eval-debug/spec.md:48 says: \"each line break in a label (`\\r\\n`, `\\n` or `\\r`) written as one space\". The extra boundaries are not in the spec.",
+            "evidence": "scripts/release_eval.py:260 `LINE_BREAK = re.compile(\"\\r\\n|[\\n\\r\\v\\f\\x1c\\x1d\\x1e\\x85\\u2028\\u2029]\")`, used by _cell_text at line 274 to write each match as one space. specs/features/release-eval-debug/spec.md:48: \"each line break in a label (`\\r\\n`, `\\n` or `\\r`) written as one space\".",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T19:09:11Z",
-            "seen_commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+            "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -61,13 +61,13 @@
       "properties": {
         "spec_id": "RELEASE-EVAL",
         "last_review": {
-          "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+          "commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
           "spec_sha256": "0bb802d7f5b1ecd60175bfbbd6bf6b55c2dbee2e64d12e9ff078a97850a50a15",
           "ac_sha256": "d54c30aa2f4354508036c9b4886f5420352e7fb0eaa2731a4a00eefa9d69c41b",
-          "at": "2026-12-25T19:09:11Z",
+          "at": "2026-12-26T00:38:31Z",
           "lenses": {
-            "spec-compliance": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
-            "security": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021"
+            "spec-compliance": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+            "security": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f"
           },
           "base_from": "last_review",
           "dirty_lenses": [
