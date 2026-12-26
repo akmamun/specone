@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SLIM-TAG",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -488,6 +488,15 @@
       "rework": false,
       "forced": false,
       "amend_source": "INSTALL-DIST"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-26T06:33:08Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "bd29db99eeda32c0f2eef76c77452c3602b18e6c",
