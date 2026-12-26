@@ -526,7 +526,8 @@
         },
         {
           "ruleId": "security/variable-scan-stops-at-specone-option-value",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "In the variable scan, a wrapper option value that is literally `specone` (for example `sudo -u specone \"$P\" approve A` or `uv run --with specone \"$P\" approve A`) is taken as the CLI word. The variable command word after it is never checked, so a human-only command run through a variable gets past the guard."
           },
@@ -555,11 +556,16 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "In the variable scan (`variables=True`), skip an option value before checking for the CLI name. Or have `_variable_command` keep scanning when the word it found is an option value. Or, when an expansion follows a CLI start directly, read the words after it as the CLI's words.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T17:08:52Z",
             "seen_commit": "d196fdbf5512157d85b1746a7c13e77386c98b8c",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T17:24:43Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "a1fe2e6d44376331bfa91499442586520adcc8a8",
+              "at": "2026-12-26T17:24:43Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "05693c90ef1831c900abbc82d81f20e3f82a021ce7350595fbee9006ed0a1159"
@@ -570,13 +576,13 @@
       "properties": {
         "spec_id": "GUARD-GAPS-TWO",
         "last_review": {
-          "commit": "d196fdbf5512157d85b1746a7c13e77386c98b8c",
-          "spec_sha256": "663cf158f8b68915b8816cb0134a0090aeeb2f9c36b8b7cd371e75e01b7b0af5",
+          "commit": "a1fe2e6d44376331bfa91499442586520adcc8a8",
+          "spec_sha256": "9f41d018e895f28e62767d2564b52588b56868f4d9a40970f2d933b72ee3be84",
           "ac_sha256": "b2b9cb18b5775f2263f05ec47e10935ffc90b0273680aabc5047b1b07e9b1daf",
-          "at": "2026-12-26T17:08:52Z",
+          "at": "2026-12-26T17:24:43Z",
           "lenses": {
-            "spec-compliance": "d196fdbf5512157d85b1746a7c13e77386c98b8c",
-            "security": "d196fdbf5512157d85b1746a7c13e77386c98b8c"
+            "spec-compliance": "a1fe2e6d44376331bfa91499442586520adcc8a8",
+            "security": "a1fe2e6d44376331bfa91499442586520adcc8a8"
           },
           "base_from": "last_review",
           "dirty_lenses": []

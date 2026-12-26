@@ -1601,13 +1601,16 @@ def _command_index(
     The command word comes after variable assignments and the wrappers;
     a wrapper's option words and one value after each are skipped, and so is
     the duration of `timeout`, failing closed. One pass (FIX-BATCH-FOUR-AC07).
-    With `variables`, a variable expansion stops the scan too, even where an
-    option value could stand, failing closed, and `doas`, `setsid` and
-    `ionice` are wrappers too; `wrapped` starts the scan inside a wrapper's
-    options, as after `uv ... run` (GUARD-GAPS-TWO-AC05, review F9, F10).
+    With `variables`, a variable expansion stops the scan too, and `doas`,
+    `setsid` and `ionice` are wrappers too; `wrapped` starts the scan inside
+    a wrapper's options, as after `uv ... run` (GUARD-GAPS-TWO-AC05, review
+    F9, F10). An expansion where an option value can stand is skipped, but
+    is the command word when no expansion, CLI or runner follows, failing
+    closed (`sudo -E "$P" approve`).
     """
     index = start
     after_option = duration = False
+    fallback: int | None = None
     wrappers = VARIABLE_WRAPPERS if variables else WRAPPERS
     while index < len(words):
         word = words[index]
@@ -1615,10 +1618,11 @@ def _command_index(
         option = wrapped and word.startswith("-") and len(word) > 1
         # in the variable scan an option value (`sudo -u specone "$P"`) is no CLI word (review F11)
         value = variables and wrapped and (after_option or duration) and not option
-        if (variables and _variable_name(word)) or (
-            not value and (_cli_name(word) or PYTHON.fullmatch(name))
-        ):
+        variable = variables and _variable_name(word)
+        if (variable and not value) or (not value and (_cli_name(word) or PYTHON.fullmatch(name))):
             return index
+        if variable and fallback is None:
+            fallback = index  # `sudo -u "$U" "$P"`: a value, unless no command word follows
         if option:
             after_option = True
         elif not wrapped and word in KEYWORDS:
@@ -1633,10 +1637,12 @@ def _command_index(
         elif wrapped and (after_option or duration):
             duration = duration and after_option  # an option value comes before the duration
             after_option = False
+        elif fallback is not None and name not in RUNNER_PREFIXES and name not in RUN_WRAPPERS:
+            return fallback
         else:
             return index
         index += 1
-    return None
+    return fallback
 
 
 # GUARD-GAPS-TWO-AC05: a word that is only a variable expansion (`$P`, `${P}`;
@@ -1850,7 +1856,7 @@ def human_only(command: str) -> str | None:
         return None
 
 
-def _human_only(command: str, depth: int = 0) -> str | None:
+def _human_only(command: str, depth: int = 0, names: set[str] | None = None) -> str | None:
     """Returns the human-only command a Bash command runs, or None (AC01, AC02).
 
     Each part (split at `;`, `&&`, `||`, `|`, `&` and newlines) and each
@@ -1865,7 +1871,7 @@ def _human_only(command: str, depth: int = 0) -> str | None:
             return "a command too long to check"
         return _raw_variable_human_only(command)  # GUARD-GAPS-TWO-AC05 by text
     budget = [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS]  # shared by the command
-    cli_names: set[str] = set()  # GUARD-GAPS-TWO-AC05: variables assigned the CLI
+    cli_names = names or set()  # GUARD-GAPS-TWO-AC05: variables assigned the CLI
     variable_run = False
     for part in _parts(_ansi_c(command)):
         segments = _segments(part)
@@ -1899,13 +1905,16 @@ def _human_only(command: str, depth: int = 0) -> str | None:
             found = _human_only_words(words) or (GH_REVIEW if approves else None)
             if found:
                 return found
-            cli_names.update(_cli_assignments(words))
+            # bash expands `"$P"` before a prefix `P=specone` of the same command applies
             variable_run = variable_run or (bool(cli_names) and _runs_variable(words, cli_names))
+            cli_names.update(_cli_assignments(words))
     for inner in quoted_substitutions(command):  # `"$(specone approve X)"` (final audit)
         if depth >= MAX_NESTING:
             return TOO_COMPLEX if "specone" in inner.lower() or _raw_gh_review(inner) else None
-        found = _human_only(inner, depth + 1)
-        if found:
+        found = _human_only(inner, depth + 1, set(cli_names))  # the call's CLI variables
+        if found == VARIABLE_CLI:
+            variable_run = True  # a human-only word in a later substitution still wins
+        elif found:
             return found
     # A human-only word anywhere in the call wins over this reason (AC05).
     return VARIABLE_CLI if variable_run else None

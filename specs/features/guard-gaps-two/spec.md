@@ -200,7 +200,9 @@ so `"$P" approve` got past it (AC05).
   positional or special parameter (`$1`, `${10}`, `$@`, `$*`) or an array
   element (`${A[0]}`) (review F3). It counts only as the command word,
   after assignments, keywords, the wrappers (in this scan only, also `doas`,
-  `setsid`, `ionice`; an option value, even `specone`, is skipped), `eval`,
+  `setsid`, `ionice`; an option value, even `specone` or an expansion, is
+  skipped, but a skipped expansion is the command word when no expansion,
+  CLI or runner follows, failing closed: `sudo -E "$P" approve`), `eval`,
   `stdbuf` or `flock` with their options and option values, and `uv`,
   `pipx` or `poetry` options up to `run` and options after it, the same for both AC05 clauses
   (review F6-F8); a variable that is an argument of another
@@ -208,7 +210,10 @@ so `"$P" approve` got past it (AC05).
   the CLI (review F5). On a line that cannot be split, AC05 is checked by
   text: such an expansion (`$NAME`, `${NAME}`, `$1`, `$@`) followed by a
   human-only word is refused; an assignment is not. A command too long to
-  split is checked the same way by text.
+  split is checked the same way by text. A CLI assignment counts for a
+  quoted command substitution later in the call (`x="$("$P" map)"`), but
+  not for its own simple command (`P=specone "$P" map`: bash expands `$P`
+  first) (spec sync).
 - Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.
 - No new dependency.
 
@@ -239,3 +244,6 @@ so `"$P" approve` got past it (AC05).
   name, command position, help words and wrappers, module-form values out
   of scope, which reason wins, Requirement and Scope lines, the unsplittable
   line, the HUMAN-ONLY-AC02 amendment).
+- 2026-12-26: Review sync: the AC05 Constraints say how an expansion in an
+  option-value slot, a quoted command substitution and a same-command
+  prefix assignment are read; no AC change.
