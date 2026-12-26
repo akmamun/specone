@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-GAPS-TWO",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -500,6 +500,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 263 modules, 6040 tests, 3 workers\n",
       "move_index": 28,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "70e92bf30cc385f338a69f24f43f79d943d44b5c",
+      "dirty": true,
+      "duration_s": 189.684,
+      "started_at": "2026-12-26T17:46:47Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_guard_gaps_two (exit 1) ====\n......F.F...\n======================================================================\nFAIL: test_GUARD_GAPS_TWO_AC05_assigned_variable_run_is_refused (tests.test_guard_gaps_two.VariableCliTest.test_GUARD_GAPS_TWO_AC05_assigned_variable_run_is_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 202, in test_GUARD_GAPS_TWO_AC05_assigned_variable_run_is_refused\n    self.assertIn(VARIABLE_REASON, reason(bash(command)), command)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'write the specone CLI path in full; the guard cannot read a shell variable' not found in '' : P=specone eval \\$P map\n\n======================================================================\nFAIL: test_GUARD_GAPS_TWO_AC05_other_variables_and_text_are_allowed (tests.test_guard_gaps_two.VariableCliTest.test_GUARD_GAPS_TWO_AC05_other_variables_and_text_are_allowed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 255, in test_GUARD_GAPS_TWO_AC05_other_variables_and_text_are_allowed\n    self.assertEqual(reason(bash(command)), \"\", command)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone: this call keeps the specone CLI [126 chars]ble.' != ''\n- specone: this call keeps the specone CLI in a shell variable and runs it (GUARD-GAPS-TWO-AC05); write the specone CLI path in full; the guard cannot read a shell variable.\n : x=\"$(\"$P\" map)\"; P=specone\n\n----------------------------------------------------------------------\nRan 12 tests in 0.102s\n\nFAILED (failures=2)\nFAILED: 1 of 263 modules failed (263 modules, 6040 tests, 7 workers (load 3.3 on 10 CPUs))\nmake: *** [test] Error 1\n",
+      "move_index": 30,
+      "collection_error": false
     }
   ],
   "history": [
@@ -763,11 +779,20 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-26T17:46:25Z",
+      "by": "specone",
+      "note": "owner allowed a last fix round for F12 F13 F14 and the sync mismatch",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "a1fe2e6d44376331bfa91499442586520adcc8a8",
-    "at": "2026-12-26T17:24:43Z"
+    "commit": "70e92bf30cc385f338a69f24f43f79d943d44b5c",
+    "at": "2026-12-26T17:42:44Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:16:14Z",

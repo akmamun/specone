@@ -196,6 +196,8 @@ class VariableCliTest(unittest.TestCase):
             "P=specone; stdbuf -oL $P next",
             'P=specone; stdbuf -o L "$P" map',
             'P=specone; x="$("$P" map)"',
+            "P=specone eval \\$P map",
+            'P=specone; sudo -E "$P"',
         ):
             self.assertIn(VARIABLE_REASON, reason(bash(command)), command)
 
@@ -221,6 +223,7 @@ class VariableCliTest(unittest.TestCase):
             'uv run --with specone "$P" approve A': "approve",
             'sudo -u "$U" "$P" approve A': "approve",
             'timeout -s "$SIG" 5 "$P" approve A': "approve",
+            'sudo -E "$P" approve A': "approve",
         }
         for command, name in cases.items():
             got = reason(bash(command))
@@ -247,6 +250,7 @@ class VariableCliTest(unittest.TestCase):
             'P=x/SPECONE; "$P" map',
             'P=plugin/cli/src/specone/; "$P" map',
             'P=specone "$P" map',
+            'x="$("$P" map)"; P=specone',
         ):
             self.assertEqual(reason(bash(command)), "", command)
 

@@ -9,6 +9,9 @@
           "version": "0.33.0",
           "rules": [
             {
+              "id": "security/eval-prefix-assignment-missed"
+            },
+            {
               "id": "security/variable-cli-positional-array-bypass"
             },
             {
@@ -21,6 +24,9 @@
               "id": "security/variable-scan-stops-at-specone-option-value"
             },
             {
+              "id": "spec-compliance/fallback-expansion-untested"
+            },
+            {
               "id": "spec-compliance/human-only-ac02-text-not-amended"
             },
             {
@@ -28,6 +34,9 @@
             },
             {
               "id": "spec-compliance/runs-variable-skips-runner-prefixes"
+            },
+            {
+              "id": "spec-compliance/substitution-uses-later-assignments"
             },
             {
               "id": "spec-compliance/unwrap-redundant-doas"
@@ -571,18 +580,144 @@
               "file_sha256": "05693c90ef1831c900abbc82d81f20e3f82a021ce7350595fbee9006ed0a1159"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/fallback-expansion-untested",
+          "level": "warning",
+          "message": {
+            "text": "The new fallback in _command_index has no test. An expansion in an option-value slot becomes the command word when no expansion, CLI or runner follows it (the Constraint's own example `sudo -E \"$P\" approve`), and the `return fallback` at line 1645 is not tested either."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1640
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "fallback-expansion-untested",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1640,
+            "ac": "GUARD-GAPS-TWO-AC05",
+            "summary": "The new fallback in _command_index has no test. An expansion in an option-value slot becomes the command word when no expansion, CLI or runner follows it (the Constraint's own example `sudo -E \"$P\" approve`), and the `return fallback` at line 1645 is not tested either.",
+            "evidence": "guard.py:1640-1641 `elif fallback is not None and name not in RUNNER_PREFIXES and name not in RUN_WRAPPERS: return fallback` and guard.py:1645 `return fallback` are new in this diff. test_guard_gaps_two.py:222-223 only adds `sudo -u \"$U\" \"$P\" approve A` and `timeout -s \"$SIG\" 5 \"$P\" approve A`; in both the later \"$P\" is returned directly, so the fallback is never returned. spec.md:204-205 example `sudo -E \"$P\" approve`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T17:42:43Z",
+            "seen_commit": "70e92bf30cc385f338a69f24f43f79d943d44b5c",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "765fe3716db18e5faa1b58fdcba60946fa0058d11aea3225430b5f35731b320d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/substitution-uses-later-assignments",
+          "level": "warning",
+          "message": {
+            "text": "When the code checks a quoted substitution, it passes every CLI assignment in the call, including ones that come after the substitution. The spec says an assignment counts only for a substitution later in the call."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1914
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "substitution-uses-later-assignments",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1914,
+            "ac": "GUARD-GAPS-TWO-AC05",
+            "summary": "When the code checks a quoted substitution, it passes every CLI assignment in the call, including ones that come after the substitution. The spec says an assignment counts only for a substitution later in the call.",
+            "evidence": "guard.py:1876-1910 adds every part's `_cli_assignments` to `cli_names` before the substitution loop at line 1911; line 1914 calls `_human_only(inner, depth + 1, set(cli_names))`. So `x=\"$(\"$P\" map)\"; P=specone` is refused with VARIABLE_CLI. spec.md:213-216 only covers assignments before the substitution.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T17:42:43Z",
+            "seen_commit": "70e92bf30cc385f338a69f24f43f79d943d44b5c",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "765fe3716db18e5faa1b58fdcba60946fa0058d11aea3225430b5f35731b320d"
+            }
+          }
+        },
+        {
+          "ruleId": "security/eval-prefix-assignment-missed",
+          "level": "warning",
+          "message": {
+            "text": "The CLI assignment is now added only after the check, so a prefix assignment no longer counts for its own simple command. Bash's `eval` expands its arguments again while the prefix assignment is in effect, so a call like `P=specone eval \\$P map` runs the CLI through a variable and gets past the AC05 Then clause. Before this diff it was denied."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1909
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "eval-prefix-assignment-missed",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1909,
+            "ac": "GUARD-GAPS-TWO-AC05",
+            "summary": "The CLI assignment is now added only after the check, so a prefix assignment no longer counts for its own simple command. Bash's `eval` expands its arguments again while the prefix assignment is in effect, so a call like `P=specone eval \\$P map` runs the CLI through a variable and gets past the AC05 Then clause. Before this diff it was denied.",
+            "evidence": "guard.py:1908-1910: `variable_run = ... _runs_variable(words, cli_names)` then `cli_names.update(_cli_assignments(words))`; the update moved after the check. RUNNER_PREFIXES (guard.py:1695) includes `eval`, and `_variable_command` (guard.py:1724-1736) skips `eval` and returns the `$P` word that follows.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "When the command word that `_variable_command` returns comes after `eval`, add the same-command CLI assignments before calling `_runs_variable`. Then add the eval case to the AC05 spec-sync line.",
+            "status": "open",
+            "first_seen": "2026-12-26T17:42:44Z",
+            "seen_commit": "70e92bf30cc385f338a69f24f43f79d943d44b5c",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "765fe3716db18e5faa1b58fdcba60946fa0058d11aea3225430b5f35731b320d"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "GUARD-GAPS-TWO",
         "last_review": {
-          "commit": "a1fe2e6d44376331bfa91499442586520adcc8a8",
-          "spec_sha256": "9f41d018e895f28e62767d2564b52588b56868f4d9a40970f2d933b72ee3be84",
+          "commit": "70e92bf30cc385f338a69f24f43f79d943d44b5c",
+          "spec_sha256": "c63c06da335bcdcdbbcb82ea195cbe78333e47d918f4237d71859f4767c31711",
           "ac_sha256": "b2b9cb18b5775f2263f05ec47e10935ffc90b0273680aabc5047b1b07e9b1daf",
-          "at": "2026-12-26T17:24:43Z",
+          "at": "2026-12-26T17:42:44Z",
           "lenses": {
-            "spec-compliance": "a1fe2e6d44376331bfa91499442586520adcc8a8",
-            "security": "a1fe2e6d44376331bfa91499442586520adcc8a8"
+            "spec-compliance": "70e92bf30cc385f338a69f24f43f79d943d44b5c",
+            "security": "70e92bf30cc385f338a69f24f43f79d943d44b5c"
           },
           "base_from": "last_review",
           "dirty_lenses": []
