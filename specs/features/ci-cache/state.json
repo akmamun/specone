@@ -223,6 +223,23 @@
       "dirty": false,
       "move_index": 17,
       "proven_by": "CI-FAST"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "373ee8e3ab611823653ce47980d133fc0ef83bc3",
+      "dirty": false,
+      "duration_s": 551.435,
+      "started_at": "2026-12-26T05:47:42Z",
+      "output_tail": "te-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\n.specone/knowledge/apps/cli/patterns.md:160: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/guard.py:910`, but none of the entry's terms is near that line; the nearest line that holds one is line 914\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/cli-hardening/spec.md:37: warning requirement_form: requirement not in the standard form: - When specone reads a file it owns or a file the user names, it shall use\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:39: warning requirement_form: requirement not in the standard form: - When `specone new` gets a value with a line break, it shall refuse it.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:40: warning requirement_form: requirement not in the standard form: - When two specs share an ID, a state change for that ID shall be refused.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:41: warning requirement_form: requirement not in the standard form: - When `stack detect` writes the config test line, the file shall stay valid\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:43: warning requirement_form: requirement not in the standard form: - When a test run is recorded, its stored output shall not hold the project\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:45: warning requirement_form: requirement not in the standard form: - When the CI change check fails, the OS test steps shall still run.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:46: warning requirement_form: requirement not in the standard form: - When tests copy specone's files, a concurrent write shall not fail them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:47: warning requirement_form: requirement not in the standard form: - When a go.mod `go` line is not a version, it shall be dropped with a\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 14 warning(s) in 235 spec(s)\n",
+      "move_index": 18,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -403,16 +420,16 @@
     "at": "2026-12-26T02:05:22Z"
   },
   "knowledge": {
-    "at": "2026-12-25T09:14:27Z",
+    "at": "2026-12-26T06:07:54Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "Nothing new: the amended CI-CACHE-AC01 only adds ci.yml's push-to-main trigger, built and recorded by CI-QUEUE-LINUX (its knowledge record covers the CI triggers); patterns/ci-cache.md still describes cache-warm.yml as it is.",
-    "move_index": 16
+    "reason": "Nothing new: since the last knowledge record only the CI-FAST Precondition line changed (review fix F3, no behavior change); the amended AC01 was built and recorded by CI-QUEUE-LINUX, and patterns/ci-cache.md still describes the cache workflow.",
+    "move_index": 18
   },
   "last_sync": {
-    "commit": "546da7d389161dab2a790c0fc917934535d3387d",
+    "commit": "373ee8e3ab611823653ce47980d133fc0ef83bc3",
     "ac_sha256": "32185f627af96da98c9845f287dd6ed3cf84f1eb57faafd7cd6876b1ed49bfd6",
-    "at": "2026-12-25T08:39:56Z"
+    "at": "2026-12-26T06:03:51Z"
   }
 }

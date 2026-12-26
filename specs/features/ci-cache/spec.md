@@ -9,7 +9,7 @@ code:
   - specs/features/ci-fast/spec.md
 tests: []
 depends_on: [CI-FAST]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 ---
 
 # Warm the pip cache on main
@@ -65,4 +65,4 @@ CI-FAST turned on the pip cache, but CI then no longer ran on `main`, so every c
 - 2026-12-24: GUARD-WINDOWS-AC03 adds a manual `workflow_dispatch` trigger to `ci.yml`; the AC01 test that pins `ci.yml`'s triggers accepts it. AC text unchanged.
 - 2026-12-25: The AC02 test reads the CI-QUEUE-LINUX `runs-on` (the macOS entry runs on `ubuntu-latest` on a pull request and in the merge queue) and still counts only `matrix.os` as the cached runner. AC text unchanged.
 - 2026-12-25: Amended by CI-QUEUE-LINUX: CI-CACHE-AC01 amended: CI-QUEUE-LINUX (owner-approved): ci.yml also runs on a push to main, for the real macOS tests.
-- 2026-12-25: Done (quick lane), amended AC01 (CI-QUEUE-LINUX); change note changes/2026-12-25-ci-cache.md.
+- 2026-12-26: Done (quick lane), amended AC01 (CI-QUEUE-LINUX); change note changes/2026-12-26-ci-cache.md.
