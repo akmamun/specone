@@ -332,3 +332,11 @@ as before. The reviews of AC05 check that by reading.
   merged (63d99f2c). AC05's fresh review is the end review's
   spec-compliance lens and the final review is recorded as task 3.2; a test
   checks both from `verifying` on.
+- 2026-12-26: Review sync fixes (no AC change): the README writes the
+  lowest Claude Code version once, in Requirements (NEXT-SUGGEST-AC07 pins
+  2.1.287 in the README and the AC03 test clause names a README copy);
+  Quick start links it. troubleshooting.md names the Python version only in
+  the heading that quotes the launcher message and links install.md for the
+  rest. Its install lines are allowed only in headings, the sections with
+  an INSTALL-DIST-AC02 fix and a paragraph that links install.md; tests
+  check both rules.

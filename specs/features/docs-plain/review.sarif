@@ -434,7 +434,8 @@
         },
         {
           "ruleId": "spec-compliance/sentence-rule-drops-angle-lines",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "paragraphs() drops every prose line that starts with '<' (any HTML-looking line, not just HTML comments), so a long sentence on such a line is never checked by the 40-word rule; AC04 does not describe this exclusion."
           },
@@ -463,11 +464,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T05:31:01Z",
             "seen_commit": "391c1e52b08bc54d7c2d8dc38597217125f32c9d",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T06:49:48Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e3aeb2db3789ec325ea530581fb0da3e7299506f",
+              "at": "2026-12-26T06:49:48Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "64c1bf3f59e3a839ce97e02d33ce565f8821d3f6b1c5ffc3047caaef4d904c12"
@@ -476,7 +482,8 @@
         },
         {
           "ruleId": "spec-compliance/readme-unlisted-sections-shrunk",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Two README sections that AC04 does not list as allowed to shrink still lost meaning with nothing moved or linked. 'How specone fits' no longer says specone also writes specs and plans ('does that too'), that the ACs frozen by hash are the approved ones, or that the spec format is specone-defined. 'Why spec-driven' dropped 'puts the what before the how'."
           },
@@ -505,11 +512,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T05:31:01Z",
             "seen_commit": "391c1e52b08bc54d7c2d8dc38597217125f32c9d",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T06:49:48Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e3aeb2db3789ec325ea530581fb0da3e7299506f",
+              "at": "2026-12-26T06:49:48Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "06dcd8ae1acc0a383831f5dfe0e8778c79907c32b511be7464953520ca4b1246"
@@ -520,13 +532,13 @@
       "properties": {
         "spec_id": "DOCS-PLAIN",
         "last_review": {
-          "commit": "391c1e52b08bc54d7c2d8dc38597217125f32c9d",
+          "commit": "e3aeb2db3789ec325ea530581fb0da3e7299506f",
           "spec_sha256": "596f945dc73761b3c0e5ca53c2926577866021d6a620613e08fc4347d413432a",
           "ac_sha256": "45673bb0f7ac22ce67129a8737a55512e5cff2ff4cdc748c56a65fcd25b6ebb5",
-          "at": "2026-12-26T05:31:01Z",
+          "at": "2026-12-26T06:49:49Z",
           "lenses": {
-            "spec-compliance": "391c1e52b08bc54d7c2d8dc38597217125f32c9d",
-            "security": "391c1e52b08bc54d7c2d8dc38597217125f32c9d"
+            "spec-compliance": "e3aeb2db3789ec325ea530581fb0da3e7299506f",
+            "security": "e3aeb2db3789ec325ea530581fb0da3e7299506f"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

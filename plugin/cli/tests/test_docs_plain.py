@@ -340,6 +340,33 @@ def install_lines(text: str) -> list[str]:
     return found
 
 
+# DOCS-PLAIN-AC03: troubleshooting.md sections that hold an INSTALL-DIST-AC02 fix.
+INSTALL_FIX_SECTIONS = (
+    "The Claude Code commands are missing or old after an update",
+    '"source doesn\'t match its extraKnownMarketplaces entry"',
+    "A project install stays on an older release",
+)
+
+
+def stray_install_lines(text: str) -> list[str]:
+    """DOCS-PLAIN-AC03: troubleshooting.md install lines outside the allowed places.
+
+    Allowed: a heading, a section with an INSTALL-DIST fix, and a link-back
+    paragraph (one that links install.md).
+    """
+    found: list[str] = []
+    for section in re.split(r"(?m)^(?=## )", text):
+        title = section.splitlines()[0][3:].strip() if section.startswith("## ") else ""
+        if title in INSTALL_FIX_SECTIONS:
+            continue
+        for block in blocks(section):
+            if "](install.md" in block:
+                continue
+            body = "\n".join(ln for ln in block.splitlines() if not ln.startswith("#"))
+            found += install_lines(body)
+    return found
+
+
 def is_tools_table(header: str) -> bool:
     """True for the header row of the supported AI tools table."""
     cells = [c.strip().lower() for c in header.strip().strip("|").split("|")]
@@ -518,6 +545,16 @@ class FactHomeTest(unittest.TestCase):
         self.assertIsNotNone(requirements)
         self.assertIn(f"Python {version} or newer", requirements.group(1))  # type: ignore[union-attr]
 
+    def test_DOCS_PLAIN_AC03_troubleshooting_python_only_in_launcher_heading(self) -> None:
+        # DOCS-PLAIN-AC03: troubleshooting.md names the Python version only in the heading
+        # that quotes the launcher message; the page body links install.md.
+        version = python_min()
+        lines = read(REPO / "docs" / "troubleshooting.md").splitlines()
+        heading = [ln for ln in lines if ln.startswith("#") and re.search(r"Python 3\.\d+", ln)]
+        self.assertEqual(heading, [f'## "specone needs Python {version} or newer"'])
+        body = [ln for ln in lines if not ln.startswith("#") and re.search(r"Python 3\.\d+", ln)]
+        self.assertEqual(body, [])
+
     def test_DOCS_PLAIN_AC03_claude_code_version_equals_install_md(self) -> None:
         # DOCS-PLAIN-AC03: each lowest Claude Code version in the README is one install.md names.
         install = set(re.findall(r"\b2\.\d+\.\d+\b", read(REPO / "docs" / "install.md")))
@@ -540,7 +577,9 @@ class FactHomeTest(unittest.TestCase):
         # DOCS-PLAIN-AC03: install lines, the tools table and the state list stay in their homes.
         problems: list[str] = []
         for name, text in checked_texts():
-            if name not in ("docs/install.md", "README.md", "docs/troubleshooting.md"):
+            if name == "docs/troubleshooting.md":
+                problems += [f"{name}: install line {line!r}" for line in stray_install_lines(text)]
+            elif name not in ("docs/install.md", "README.md"):
                 problems += [f"{name}: install line {line!r}" for line in install_lines(text)]
             if name != "docs/install.md":
                 problems += [
@@ -549,6 +588,19 @@ class FactHomeTest(unittest.TestCase):
             if name not in ("docs/concepts.md", "docs/guide.md", "docs/cli-json.md"):
                 problems += [f"{name}: full state list" for b in blocks(text) if has_all_states(b)]
         self.assertEqual(problems, [], "\n" + "\n".join(problems))
+
+    def test_DOCS_PLAIN_AC03_troubleshooting_install_line_rule_on_a_sample(self) -> None:
+        # DOCS-PLAIN-AC03: a stray install line in troubleshooting.md fails; the heading,
+        # an INSTALL-DIST fix section and a link-back paragraph pass.
+        sample = (
+            "## `x` after `uv tool install`\n\nText.\n\n"
+            "## A project install stays on an older release\n\n"
+            "Run `claude plugin install specone@specone --scope project`.\n\n"
+            "## Everyday situations\n\n"
+            "Run the `uv tool install` line again\n([install.md](install.md)).\n\n"
+            "## Other\n\nRun `uv tool install specone`.\n"
+        )
+        self.assertEqual(stray_install_lines(sample), ["uv tool install specone"])
 
     def test_DOCS_PLAIN_AC03_readme_install_lines_are_the_named_copies(self) -> None:
         # DOCS-PLAIN-AC03: the README keeps one plugin line and one uv line, both as in install.md.

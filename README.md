@@ -41,7 +41,7 @@ projects are each tested end to end in CI on fixture projects.
 ### Claude Code
 
 Install the plugin once from specone's GitHub marketplace (Claude Code
-2.1.275 or later):
+version: [Requirements](#requirements)):
 
 ```text
 /plugin install specone --marketplace visieai/specone#dist
