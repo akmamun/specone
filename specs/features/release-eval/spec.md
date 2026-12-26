@@ -99,6 +99,7 @@ A skill can break while every unit test passes, because only a live agent run sh
 - The dist is built from `HEAD`, so uncommitted changes are not evaluated; RELEASE-CHECK-AC03's dirty-tree warning names them, and the stale check compares commits only.
 - Two `make release-eval` runs in one folder at the same time are not supported: both build `build/dist/` and write `CHANGELOG.md`.
 - `make release-check` keeps every other rule of RELEASE-CHECK; this spec only adds the sixth part.
+- The `Failed checks` cell (RELEASE-EVAL-DEBUG-AC02) writes as one space not only `\r\n`, `\n` and `\r` but every other line boundary `str.splitlines()` knows (`\v`, `\f`, `\x1c`, `\x1d`, `\x1e`, `\x85`, `\u2028`, `\u2029`; RELEASE-EVAL-DEBUG review F5): the table is read back with `splitlines()`, so any of them would end the row.
 - No new dependency; standard library only.
 - Tests: 1-2 per Then/And clause; no repeated cases; no layout checks. Tests use a stub agent and a stub runner; no test starts a model.
 
@@ -136,3 +137,4 @@ A skill can break while every unit test passes, because only a live agent run sh
 - 2026-12-24: Amended by EVAL-FLAKY: RELEASE-EVAL-AC01, RELEASE-EVAL-AC02, RELEASE-EVAL-AC03, RELEASE-EVAL-AC04: a failed scenario runs once more; the result `flaky` (failed, then passed) is never a regression and a previous `flaky` counts as a pass; the second call's failures leave `CHANGELOG.md` unchanged; the Glossary entry Regression also counts a previous `flaky` as a pass. Applies only through `specone amend` after the owner approves EVAL-FLAKY. AC text unchanged.
 - 2026-12-25: Amended by EVAL-FLAKY: RELEASE-EVAL-AC01, RELEASE-EVAL-AC02, RELEASE-EVAL-AC03, RELEASE-EVAL-AC04 amended: EVAL-FLAKY (with RELEASE-EVAL-DEBUG, v0.33): AC01 adds `--jobs 3 --keep-failed build/release-eval` and a second runner call on the failed scenarios only (`--keep-failed build/release-eval/rerun`); AC02 header names the re-run, adds the `Failed checks` column and the result `flaky`, and sums agent calls of re-run scenarios; AC03 `flaky` is never a regression and a previous `flaky` counts as a pass; AC04 either runner call's failures (cannot start, bad exit, wrong row count, not the expected JSON) leave CHANGELOG.md unchanged. Constraint and Glossary Regression updated; the non-goal "--jobs stays 1" removed.
 - 2026-12-25: Done (full lane), amended AC01, AC02, AC03, AC04 (EVAL-FLAKY); change note changes/2026-12-25-release-eval.md.
+- 2026-12-26: Review fix F1: Constraints name every line boundary the `Failed checks` cell folds into one space (AC text unchanged).

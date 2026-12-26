@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "RELEASE-EVAL",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -695,6 +695,15 @@
       "rework": false,
       "forced": false,
       "amend_source": "EVAL-FLAKY"
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-26T01:14:36Z",
+      "by": "specone",
+      "note": "review fixes F1",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
