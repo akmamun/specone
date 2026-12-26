@@ -1,35 +1,22 @@
-feat(RELEASE-EVAL): One paid eval run per release on the built dist, compared with the previous release
+fix(RELEASE-EVAL): Constraints name every line boundary the Failed checks cell folds
 
 ## What changed
 
-EVAL-FLAKY and RELEASE-EVAL-DEBUG (owner-approved, v0.33) amended RELEASE-EVAL-AC01, RELEASE-EVAL-AC02, RELEASE-EVAL-AC03, RELEASE-EVAL-AC04. EVAL-FLAKY (with RELEASE-EVAL-DEBUG, v0.33): AC01 adds `--jobs 3 --keep-failed build/release-eval` and a second runner call on the failed scenarios only (`--keep-failed build/release-eval/rerun`); AC02 header names the re-run, adds the `Failed checks` column and the result `flaky`, and sums agent calls of re-run scenarios; AC03 `flaky` is never a regression and a previous `flaky` counts as a pass; AC04 either runner call's failures (cannot start, bad exit, wrong row count, not the expected JSON) leave CHANGELOG.md unchanged. Constraint and Glossary Regression updated; the non-goal "--jobs stays 1" removed.
+Review finding F1: the `Failed checks` cell folds every `str.splitlines()` boundary into one space, wider than the three RELEASE-EVAL-DEBUG-AC02 names. The behavior stays; the RELEASE-EVAL Constraints, the `LINE_BREAK` comment and the RELEASE-EVAL-DEBUG History now say so. No AC text changed.
 
 ## Acceptance criteria
 
-| AC | Status | Tests |
-|---|---|---|
-| RELEASE-EVAL-AC01 | changed | plugin/cli/tests/test_release_eval.py |
-| RELEASE-EVAL-AC02 | changed | plugin/cli/tests/test_release_eval.py |
-| RELEASE-EVAL-AC03 | changed | plugin/cli/tests/test_release_eval.py |
-| RELEASE-EVAL-AC04 | changed | plugin/cli/tests/test_release_eval.py |
-| RELEASE-EVAL-AC05 | unchanged | plugin/cli/tests/test_release_check.py, plugin/cli/tests/test_release_eval.py |
-| RELEASE-EVAL-AC06 | unchanged | plugin/cli/tests/test_release_eval.py |
+All six ACs unchanged; tests in `plugin/cli/tests/test_release_eval.py` and `plugin/cli/tests/test_release_check.py`.
 
-## Red and green
+## Tests
 
-| Phase | Command | Exit code | Time |
-|---|---|---|---|
-| red | `make -C ../.. test-spec SPEC=RELEASE-EVAL` | 2 | 2026-12-24T12:06:20Z |
-| green | `make -C ../.. check` | 0 | 2026-12-25T00:47:21Z (proven by EVAL-FLAKY) |
+- Verify: `make -C ../.. check` exit 0, recorded by `specone testrun --phase verify`; `make -C ../.. test-spec SPEC=RELEASE-EVAL` exit 0.
+- `specone validate RELEASE-EVAL --require-tests`: 0 errors.
 
 ## Review
 
-Review: no findings.
-
-## Waivers
-
-Waivers: none
+1 finding (minor, spec-compliance), fixed; 0 open, 0 waived. Spec sync clean.
 
 ## Change note
 
-[changes/2026-12-25-release-eval.md](changes/2026-12-25-release-eval.md)
+`specs/features/release-eval/changes/2026-12-26-release-eval.md`
