@@ -9,6 +9,9 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "spec-compliance/amends-stale-pr-skips-os-steps"
+            },
+            {
               "id": "spec-compliance/mass-comment-no-manual-run"
             },
             {
@@ -170,7 +173,8 @@
         },
         {
           "ruleId": "spec-compliance/stale-amends-line-macos-windows",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The 'Amends approved ACs' constraint still says macOS runs on macOS in the merge queue and that the macOS and Windows tests run in the merge queue and not on a pull request. The amended AC01 and AC02 now say the opposite, so the spec contradicts itself."
           },
@@ -199,14 +203,61 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T11:45:48Z",
             "seen_commit": "83a2bb101e497df11ff04a1634e3a5dc679b564c",
+            "fixed_at": "2026-12-26T11:46:49Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f91ad47a4b4c64a5af041b8ca05bd8c07470736e",
+              "at": "2026-12-26T11:46:49Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b77015a54ad779ef00567ff67c7ad959ca99da3fb6b1d6f4ca768bde18887b90"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/amends-stale-pr-skips-os-steps",
+          "level": "note",
+          "message": {
+            "text": "The CI-HYGIENE amend reason still says every pull request skips the OS steps, but the amended AC01 says a pull request runs both Windows entries' steps."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-speed/spec.md"
+                },
+                "region": {
+                  "startLine": 79
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "amends-stale-pr-skips-os-steps",
+            "file": "specs/features/ci-speed/spec.md",
+            "line": 79,
+            "ac": "CI-SPEED-AC01",
+            "summary": "The CI-HYGIENE amend reason still says every pull request skips the OS steps, but the amended AC01 says a pull request runs both Windows entries' steps.",
+            "evidence": "spec.md:79 says every pull request now skips the OS steps; AC01 at spec.md:44 says a pull request runs the Windows steps and skips the macOS ones.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T11:46:49Z",
+            "seen_commit": "f91ad47a4b4c64a5af041b8ca05bd8c07470736e",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "b77015a54ad779ef00567ff67c7ad959ca99da3fb6b1d6f4ca768bde18887b90"
+              "file_sha256": "bf1efb27b1809bd593791d29da6c1dc803764adf29161903776a98ed7a79b2fd"
             }
           }
         }
@@ -214,13 +265,13 @@
       "properties": {
         "spec_id": "CI-SPEED",
         "last_review": {
-          "commit": "83a2bb101e497df11ff04a1634e3a5dc679b564c",
-          "spec_sha256": "b77015a54ad779ef00567ff67c7ad959ca99da3fb6b1d6f4ca768bde18887b90",
+          "commit": "f91ad47a4b4c64a5af041b8ca05bd8c07470736e",
+          "spec_sha256": "bf1efb27b1809bd593791d29da6c1dc803764adf29161903776a98ed7a79b2fd",
           "ac_sha256": "308edb8373e70282ddbb88d8b88b934fb33eb41744900fc132638161c7de0664",
-          "at": "2026-12-26T11:45:48Z",
+          "at": "2026-12-26T11:46:50Z",
           "lenses": {
-            "spec-compliance": "83a2bb101e497df11ff04a1634e3a5dc679b564c",
-            "security": "83a2bb101e497df11ff04a1634e3a5dc679b564c"
+            "spec-compliance": "f91ad47a4b4c64a5af041b8ca05bd8c07470736e",
+            "security": "f91ad47a4b4c64a5af041b8ca05bd8c07470736e"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
