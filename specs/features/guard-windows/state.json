@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-WINDOWS",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -598,6 +598,22 @@
       "output_tail": "python3 scripts/test_spec.py \"GUARD-WINDOWS\"\n==== FAILED cli: tests.test_guard_windows (exit 1) ====\n.FFF................s.\n======================================================================\nFAIL: test_GUARD_WINDOWS_AC01_backslash_before_space_never_merges_words (tests.test_guard_windows.DrivePathTest.test_GUARD_WINDOWS_AC01_backslash_before_space_never_merges_words) (command='Get-Content x\\\\ .env')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_windows.py\", line 146, in test_GUARD_WINDOWS_AC01_backslash_before_space_never_merges_words\n    self.assertIsNotNone(found)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^\nAssertionError: unexpectedly None\n\n======================================================================\nFAIL: test_GUARD_WINDOWS_AC01_backslash_before_space_never_merges_words (tests.test_guard_windows.DrivePathTest.test_GUARD_WINDOWS_AC01_backslash_before_space_never_merges_words) (command='Get-Content x\\\\ .`env')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_windows.py\", line 146, in test_GUARD_WINDOWS_AC01_backslash_before_space_never_merges_words\n    self.assertIsNotNone(found)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^\nAssertionError: unexpectedly None\n\n======================================================================\nFAIL: test_GUARD_WINDOWS_AC01_backslash_before_space_never_merges_words (tests.test_guard_windows.DrivePathTest.test_GUARD_WINDOWS_AC01_backslash_before_space_never_merges_words)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_windows.py\", line 148, in test_GUARD_WINDOWS_AC01_backslash_before_space_never_merges_words\n    self.assertIsNotNone(guard.proof_file_write(\"PowerShell\", write, ROOT))\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: unexpectedly None\n\n----------------------------------------------------------------------\nRan 20 tests in 0.067s\n\nFAILED (failures=3, skipped=1)\nFAILED: 1 of 5 modules failed (5 modules, 64 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
       "move_index": 41,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-WINDOWS",
+      "command_sha256": "b58f00a9cd9c912859a3f27894b3b2c37f8d4974b9391a3d47a9d1d81ce1f691",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "eacf5e50ab286a00f039a340df8bf99092770913",
+      "dirty": true,
+      "duration_s": 0.712,
+      "started_at": "2026-12-26T01:39:48Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-WINDOWS\"\nOK: 5 modules, 64 tests, 3 workers\n",
+      "move_index": 41,
+      "collection_error": false
     }
   ],
   "history": [
@@ -972,6 +988,15 @@
       "by": "specone",
       "note": "review fixes F11",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T01:39:52Z",
+      "by": "specone",
+      "note": "review fix F11 green",
+      "rework": false,
       "forced": false
     }
   ],
