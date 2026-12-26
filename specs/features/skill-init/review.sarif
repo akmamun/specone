@@ -178,13 +178,13 @@
       "properties": {
         "spec_id": "SKILL-INIT",
         "last_review": {
-          "commit": "fba7f057633c22e64ff14346760b91b07d8cde96",
-          "spec_sha256": "09e2bfd1b860c6555a45feb8103334de85df6bbe6d2b2bcdfafdbba36318108e",
+          "commit": "6899d08ed74a18fec0c12367b58286399a43769f",
+          "spec_sha256": "c838d3a4c0d436b2e8392eb4ca5cd3dc8af061b392553e27bd38ad62fabd9a02",
           "ac_sha256": "4e9be094ca4f22da483e2b279a1a7bbd1f3f6341f558de6bfff623f22196b001",
-          "at": "2026-12-26T04:06:56Z",
+          "at": "2026-12-26T12:15:45Z",
           "lenses": {
-            "spec-compliance": "fba7f057633c22e64ff14346760b91b07d8cde96",
-            "security": "fba7f057633c22e64ff14346760b91b07d8cde96"
+            "spec-compliance": "6899d08ed74a18fec0c12367b58286399a43769f",
+            "security": "6899d08ed74a18fec0c12367b58286399a43769f"
           },
           "base_from": "last_review",
           "dirty_lenses": []

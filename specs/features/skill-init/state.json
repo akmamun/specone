@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-INIT",
-  "state": "verifying",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -300,6 +300,40 @@
       "move_index": 23,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SKILL-INIT",
+      "command_sha256": "147837f6ca5453eab8856919bff3fc302e2cef0875e4c41e8147141a1486d872",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6899d08ed74a18fec0c12367b58286399a43769f",
+      "dirty": true,
+      "duration_s": 8.872,
+      "started_at": "2026-12-26T12:16:02Z",
+      "output_tail": "python3 scripts/test_spec.py \"SKILL-INIT\"\n==== FAILED cli: tests.test_skill_init (exit 1) ====\n.........F...................\n======================================================================\nFAIL: test_SKILL_INIT_AC06_approval_needs_knowledge_files (tests.test_skill_init.EvalAnswersAC06Test.test_SKILL_INIT_AC06_approval_needs_knowledge_files) (scenario='06-approve-each-file')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_init.py\", line 686, in test_SKILL_INIT_AC06_approval_needs_knowledge_files\n    self.assertIsNone(pattern.search(text), text)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: <re.Match object; span=(0, 13), match='Shall I apply'> is not None : Shall I apply `node --test`? Recommended: yes\n\n----------------------------------------------------------------------\nRan 29 tests in 7.900s\n\nFAILED (failures=1)\nFAILED: 1 of 2 modules failed (2 modules, 51 tests, 5 workers (load 45.2 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 24,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SKILL-INIT",
+      "command_sha256": "147837f6ca5453eab8856919bff3fc302e2cef0875e4c41e8147141a1486d872",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6899d08ed74a18fec0c12367b58286399a43769f",
+      "dirty": true,
+      "duration_s": 8.539,
+      "started_at": "2026-12-26T12:16:17Z",
+      "output_tail": "python3 scripts/test_spec.py \"SKILL-INIT\"\nOK: 2 modules, 51 tests, 5 workers (load 46.3 on 10 CPUs)\n",
+      "move_index": 24,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -512,6 +546,24 @@
       "note": "review clean at HEAD, F2 waived by owner",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-26T12:15:50Z",
+      "by": "specone",
+      "note": "spec sync: SKILL-INIT-AC06 (evals/init/06-approve-each-file.toml:24 approval answer does not require the line to name the knowledge files)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T12:16:32Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -523,8 +575,8 @@
   },
   "previous_hash_version": 2,
   "last_review": {
-    "commit": "fba7f057633c22e64ff14346760b91b07d8cde96",
-    "at": "2026-12-26T04:06:56Z"
+    "commit": "6899d08ed74a18fec0c12367b58286399a43769f",
+    "at": "2026-12-26T12:15:45Z"
   },
   "knowledge": {
     "at": "2026-12-26T12:11:32Z",

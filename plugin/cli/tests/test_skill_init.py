@@ -663,6 +663,29 @@ class EvalAnswersAC06Test(unittest.TestCase):
                         self.assertIs(runner.evaluate(check, run), True)
         self.assertGreaterEqual(found, 22)
 
+    def test_SKILL_INIT_AC06_approval_needs_knowledge_files(self) -> None:
+        # SKILL-INIT-AC06 (sync): the approval answer goes only to a line that
+        # asks about the knowledge files, so a question about anything else
+        # gets no approval answer, in every init scenario.
+        other_questions = [
+            "Shall I apply `node --test`? Recommended: yes",
+            "Write the stack? Recommended: yes",
+            "Keep the test command `python3 -m unittest`?",
+        ]
+        found = 0
+        for stem, scenario in scenarios().items():
+            answers = scenario.get("user_script", {}).get("answers", [])
+            for answer in answers:
+                if not answer["answer"].startswith("Approve"):
+                    continue
+                found += 1
+                pattern = re.compile(answer["when"])
+                with self.subTest(scenario=stem):
+                    self.assertTrue(pattern.search(APPROVAL_REPLY))
+                    for text in other_questions:
+                        self.assertIsNone(pattern.search(text), text)
+        self.assertGreaterEqual(found, 11)
+
 
 if __name__ == "__main__":
     unittest.main()
