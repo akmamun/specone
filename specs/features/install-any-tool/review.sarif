@@ -68,7 +68,8 @@
         },
         {
           "ruleId": "spec-compliance/stale-install-eval-mention",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The edited Constraints line still names \"the install eval test\" as part of why the spec stays one feature, but that eval was deleted, so the reason given is out of date."
           },
@@ -97,11 +98,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T07:10:52Z",
             "seen_commit": "3aece060585ed52fb642af08ad4d8a42851b834b",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T07:12:18Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "41f6cd59d5f91d6decb84d42385c10fbd9d18f81",
+              "at": "2026-12-26T07:12:18Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f2a0a55ecaac2088cfed5708caede708c69d25ec0a19da9d28a653531a5670e2"
@@ -112,13 +118,13 @@
       "properties": {
         "spec_id": "INSTALL-ANY-TOOL",
         "last_review": {
-          "commit": "3aece060585ed52fb642af08ad4d8a42851b834b",
-          "spec_sha256": "f2a0a55ecaac2088cfed5708caede708c69d25ec0a19da9d28a653531a5670e2",
+          "commit": "41f6cd59d5f91d6decb84d42385c10fbd9d18f81",
+          "spec_sha256": "83b5e55c85fed37a8e5719b840310ed3cf1f40b8583861467b549fc83bcc29c2",
           "ac_sha256": "c493d9467d4eac7542464c903919dfec360e18198312ee241527d05c96c64d0f",
-          "at": "2026-12-26T07:10:52Z",
+          "at": "2026-12-26T07:12:18Z",
           "lenses": {
-            "spec-compliance": "3aece060585ed52fb642af08ad4d8a42851b834b",
-            "security": "3aece060585ed52fb642af08ad4d8a42851b834b"
+            "spec-compliance": "41f6cd59d5f91d6decb84d42385c10fbd9d18f81",
+            "security": "41f6cd59d5f91d6decb84d42385c10fbd9d18f81"
           },
           "base_from": "last_review",
           "dirty_lenses": []

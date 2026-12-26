@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INSTALL-ANY-TOOL",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -127,6 +127,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-26T07:12:32Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -140,7 +149,12 @@
   "previous_hash_version": 2,
   "branch_base": "e3aeb2db3789ec325ea530581fb0da3e7299506f",
   "last_review": {
-    "commit": "3aece060585ed52fb642af08ad4d8a42851b834b",
-    "at": "2026-12-26T07:10:52Z"
+    "commit": "41f6cd59d5f91d6decb84d42385c10fbd9d18f81",
+    "at": "2026-12-26T07:12:18Z"
+  },
+  "last_sync": {
+    "commit": "41f6cd59d5f91d6decb84d42385c10fbd9d18f81",
+    "ac_sha256": "c493d9467d4eac7542464c903919dfec360e18198312ee241527d05c96c64d0f",
+    "at": "2026-12-26T07:12:19Z"
   }
 }
