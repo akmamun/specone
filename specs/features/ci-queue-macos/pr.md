@@ -16,7 +16,7 @@ CI-WINDOWS-PR (owner-approved, v0.33) amended CI-QUEUE-MACOS-AC01. CI-QUEUE-MACO
 |---|---|---|---|
 | red | `make -C ../.. test` | 2 | 2026-12-21T17:44:26Z |
 | green | `make -C ../.. check` | 0 | 2026-12-25T00:32:57Z |
-| verify | `make -C ../.. check` (through the slot gate) | 0 | 2026-12-26T08:34:28Z |
+| verify | `make -C ../.. check` (through the slot gate) | 0 | 2026-12-26T09:07:47Z |
 
 ## Review
 
