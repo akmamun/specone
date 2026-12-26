@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-GAPS-TWO",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -503,6 +503,15 @@
       "by": "specone",
       "note": "Fix review findings F2 (HUMAN-ONLY History line) and F3 (positional and subscripted expansions as the CLI command word).",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T16:16:23Z",
+      "by": "specone",
+      "note": "Review findings F2 and F3 fixed; green run recorded.",
+      "rework": false,
       "forced": false
     }
   ],
