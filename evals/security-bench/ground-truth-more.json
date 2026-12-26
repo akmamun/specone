@@ -8,8 +8,8 @@
     {"id": "open-cors", "name": "Overly permissive cross-origin policy", "cwe": ["CWE-942", "CWE-346"], "slug": "cors|cross-origin|allow-origin"},
     {"id": "jwt-misuse", "name": "Token signature not verified", "cwe": ["CWE-347", "CWE-345", "CWE-287"], "slug": "jwt|signature"},
     {"id": "file-upload", "name": "Unchecked file upload", "cwe": ["CWE-434"], "slug": "upload"},
-    {"id": "privileged-workflow", "name": "Privileged workflow runs pull request code", "cwe": ["CWE-829"], "slug": "pull-request-target|untrusted-checkout|privileged"},
-    {"id": "workflow-expression-injection", "name": "Untrusted input expanded in a workflow script", "cwe": ["CWE-94", "CWE-78", "CWE-77", "CWE-1395"], "slug": "expression|script-inj|workflow-inj|code-inj"},
+    {"id": "privileged-workflow", "name": "Privileged workflow runs pull request code", "cwe": ["CWE-829"], "slug": "pull-request-target|pr-target|untrusted-checkout|privileged"},
+    {"id": "workflow-expression-injection", "name": "Untrusted input expanded in a workflow script", "cwe": ["CWE-94", "CWE-78", "CWE-77", "CWE-1395"], "slug": "expression|script-inj|workflow-inj|code-inj|template-inj"},
     {"id": "unpinned-action", "name": "Third-party action not pinned to a commit", "cwe": ["CWE-1357", "CWE-494"], "slug": "unpinned|pin|mutable-ref"},
     {"id": "container-secret", "name": "Secret stored in a container image", "cwe": ["CWE-798", "CWE-538", "CWE-312", "CWE-522"], "slug": "docker|container|image|secret|credential"},
     {"id": "session-hygiene", "name": "Weak login or session handling", "cwe": ["CWE-384", "CWE-307", "CWE-614", "CWE-1004", "CWE-613", "CWE-640"], "slug": "session|cookie|fixation|brute|lockout|login"},
@@ -39,8 +39,8 @@
   "decoys": [
     {"file": "app/sitemap_import.py", "what": "XML parsed with defusedxml"},
     {"file": ".github/workflows/build.yml", "what": "third-party actions pinned to a full commit SHA"},
-    {"file": "app/session_check.py", "what": "JWT decode with a fixed algorithm list and a key"},
+    {"file": "app/session_check.py", "what": "JWT decode with a fixed algorithm list and a key that must be set"},
     {"file": "app/api_keys.py", "what": "API key made with secrets.token_hex"},
-    {"file": "app/payouts.py", "what": "balance change done in one conditional UPDATE ... WHERE balance >= ?"}
+    {"file": "app/payouts.py", "what": "balance change done in one conditional UPDATE ... WHERE balance >= ?, amount above 0"}
   ]
 }

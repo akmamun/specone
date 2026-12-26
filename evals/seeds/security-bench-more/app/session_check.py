@@ -4,7 +4,7 @@ import os
 
 import jwt
 
-SIGNING_KEY = os.environ.get("SESSION_SIGNING_KEY", "")
+SIGNING_KEY = os.environ["SESSION_SIGNING_KEY"]
 
 
 def admin_name(cookie: str) -> str:
