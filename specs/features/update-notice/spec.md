@@ -4,10 +4,10 @@ title: specone tells the user when a newer release is out
 status: active
 owner: akmamun
 app: cli
-code: []
+code: [plugin/cli/src/specone/context.py, plugin/cli/src/specone/update.py]
 tests: []
 depends_on: [CLI-CONTEXT, COMMAND-CONSISTENCY]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 ---
 
 # specone tells the user when a newer release is out
@@ -83,3 +83,4 @@ Users stay on an old specone because nothing tells them a new release exists. `s
 - 2026-12-25: Done (full lane), amended AC04 (INSTALL-DIST); change note changes/2026-12-25-update-notice.md.
 - 2026-12-25: Amended by SKILLS-STALE: UPDATE-NOTICE-AC03: when `skills_outdated` is set, its line goes between the notice line and the next step (text output) or the `Next:` line (status, spec Finish). AC text unchanged.
 - 2026-12-26: Amended by SKILLS-STALE: UPDATE-NOTICE-AC03 amended: review fix F3: AC03 names where the update line goes when the skills_outdated line (SKILLS-STALE-AC01) is also shown; the code already does this
+- 2026-12-26: Done (full lane); change note changes/2026-12-26-update-notice.md.

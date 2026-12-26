@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "UPDATE-NOTICE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -424,6 +424,40 @@
       "move_index": 38,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "SLOTS=3 SPECONE_TEST_JOBS=3 /private/tmp/claude-501/s/199906662870/scratchpad/slot.sh make -C ../.. check",
+      "command_sha256": "75ff7def65c3a6ae615463f808b6610ab9f8c7dc62942ab95a92cb91315aacb5",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "bc3c4e8da6142acdde6df164d56f9971328b335f",
+      "dirty": false,
+      "duration_s": 10.156,
+      "started_at": "2026-12-26T08:36:52Z",
+      "output_tail": "missing ruff: run make setup\nmake: *** [check] Error 2\n",
+      "move_index": 40,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "BIN=~/coding_agent/.venv/bin/ SLOTS=3 SPECONE_TEST_JOBS=3 /private/tmp/claude-501/s/199906662870/scratchpad/slot.sh make -C ../.. check",
+      "command_sha256": "1fc4a3361bf16187d96f6af0d066e4b5fe55cd7de2e32125042e663032267a1f",
+      "cwd": "plugin/cli",
+      "exit_code": null,
+      "timed_out": true,
+      "matched": false,
+      "commit": "bc3c4e8da6142acdde6df164d56f9971328b335f",
+      "dirty": false,
+      "duration_s": 900.128,
+      "started_at": "2026-12-26T08:37:16Z",
+      "output_tail": "",
+      "move_index": 40,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -783,6 +817,15 @@
       "note": "green: sync fixes",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-26T08:36:39Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -792,21 +835,21 @@
     "UPDATE-NOTICE-AC04": "91e97aaa06b539628f3ccee3255d62cf9218c38f95cd34dafb35666c4f7204af"
   },
   "last_review": {
-    "commit": "0a931a628a533fb2b968fbd0b068045fcc0b5d3b",
-    "at": "2026-12-26T08:31:21Z"
+    "commit": "bc3c4e8da6142acdde6df164d56f9971328b335f",
+    "at": "2026-12-26T08:36:27Z"
   },
   "knowledge": {
-    "at": "2026-12-25T09:17:53Z",
+    "at": "2026-12-26T08:38:08Z",
     "by": "specone",
-    "summary": null,
-    "nothing_new": true,
-    "reason": "Nothing new: the amended AC text only follows code that INSTALL-DIST built, reviewed and recorded in the knowledge base in v0.33; UPDATE-NOTICE adds no code of its own in this close, and the existing knowledge entries for its files still hold.",
-    "move_index": 30
+    "summary": "patterns/update-notice.md: added \"How a network call keeps a hard time limit\" (update.py _fetch_within, daemon thread joined with DEADLINE_S)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 40
   },
   "previous_hash_version": 2,
   "last_sync": {
-    "commit": "546da7d389161dab2a790c0fc917934535d3387d",
-    "ac_sha256": "f2b086ab0139db2feb0a518d5436a48b7e8d695f20676b2a4a3a5a9074da869c",
-    "at": "2026-12-25T08:40:12Z"
+    "commit": "bc3c4e8da6142acdde6df164d56f9971328b335f",
+    "ac_sha256": "baf6cdf29a81d8aaa84d3da93d0f775e5b8ae27203112b11eee72a54d20aa3e9",
+    "at": "2026-12-26T08:36:28Z"
   }
 }
