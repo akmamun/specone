@@ -109,3 +109,4 @@ last_reviewed: 2026-12-24
 - 2026-12-23: SKILL-INIT-AC03 amended: FINISH-TOUCHES (2026-12-23): ACs updated to today's behavior; owner re-approval
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-skill-init.md.
 - 2026-12-25: SKILL-INIT-AC06 amended: fix: release eval init/01-confirm-stack questions check fails: the scripted approve answer fires on the final status message
+- 2026-12-26: Review fix F2: the knowledge-curator agent and the done step refuse a replace or drop `file` whose real path, links followed, leaves the app's knowledge folder (AC text unchanged).

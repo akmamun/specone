@@ -44,7 +44,8 @@ caller gives you the app name, its path, the token budget and one mode:
   `action` is missing. For `replace` and `drop`, `"file"` is the entry's
   file relative to the app's knowledge folder (for example `patterns.md`
   or `patterns/pattern-paths.md`): a `.md` file inside that folder, never
-  absolute and never with `..`. For `add`, `patterns.md` still means the
+  absolute, never with `..`, and its real path (links followed) still
+  inside that folder. For `add`, `patterns.md` still means the
   spec's own `patterns/<spec-id-lower>.md`.
 
   When nothing new was learned and nothing is stale, return no items and
