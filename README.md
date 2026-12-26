@@ -186,7 +186,7 @@ can often accept it with Tab ([details](docs/guide.md#what-you-do)).
 
 ## How it works
 
-Four stages, with checkpoints the CLI enforces:
+Four stages, with CLI-enforced checkpoints:
 
 ```text
 Spec  →  Approve  →  Build  →  Ship
@@ -294,7 +294,7 @@ the whole project or one folder; the dependency check is always project-wide.
 - **Fixes:** you pick what to fix; each item not picked needs your reason. A reproducible code finding goes through `/specone:fix` with a test that fails first. Other picked items and upgrades (each after your yes) go on a `fix/secure-<date>` branch, not committed, for your review. Each open item gets one `/specone:fix` command. An advisory with no fixed version can be replaced (or removed), mitigated in code, or waived with a reason. A SARIF report goes to `.specone/reports/`.
 - **Weekly:** `specone init --audit-schedule` adds a weekly dependency check ([details](#check-every-pull-request)).
 - **Limits:** an AI review can miss problems. A package whose lockfile does not record its registry is sent to OSV, unless the project sets a private registry or index, or `[audit] private_packages` covers it.
-- **What it does not check:** secrets in git history (use GitHub secret scanning or gitleaks), IaC and container misconfiguration, DAST, SBOM and license checks, and a security review in the review Action ([what specone checks and what it does not](docs/security.md#what-specone-checks-and-what-it-does-not)).
+- **What it does not check:** secrets in git history (use GitHub secret scanning or gitleaks), IaC and container misconfiguration, DAST, SBOM and license checks, and a security review in the review Action. See [what specone checks and what it does not](docs/security.md#what-specone-checks-and-what-it-does-not).
 
 ```text
 1 code issue (1 critical) and 1 vulnerable package (1 high).

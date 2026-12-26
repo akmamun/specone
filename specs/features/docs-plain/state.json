@@ -172,6 +172,23 @@
       "output_tail": "python3 scripts/test_spec.py \"DOCS-PLAIN\"\nOK: 2 modules, 42 tests, 3 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "503e1ede900a1ccaa0c2e12d0299133529a8e323",
+      "dirty": false,
+      "duration_s": 352.426,
+      "started_at": "2026-12-26T05:31:20Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_security_coverage (exit 1) ====\n...........F.........\n======================================================================\nFAIL: test_SECURITY_COVERAGE_AC04_new_text_is_short_and_plain (tests.test_security_coverage.ReadmeAC04.test_SECURITY_COVERAGE_AC04_new_text_is_short_and_plain) (file='readme', sentence='- **What it does not check:** secrets in git history (use Gi')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_coverage.py\", line 506, in test_SECURITY_COVERAGE_AC04_new_text_is_short_and_plain\n    self.assertLessEqual(len(sentence.split()), 40)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 41 not less than or equal to 40\n\n----------------------------------------------------------------------\nRan 21 tests in 0.079s\n\nFAILED (failures=1)\nFAILED: 1 of 263 modules failed (263 modules, 6016 tests, 3 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
