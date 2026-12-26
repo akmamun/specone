@@ -757,7 +757,7 @@ WRITES = (">>", ">")
 SPECONE_WORD = re.compile(r"\bspecone\b", re.IGNORECASE)
 RAW_KEYWORD = re.compile(r"\b(approve|waive|accept|owner|state\s+merge)\b|--force(?![\w-])")
 RAW_QUOTES = re.compile(r"[\\\"']")
-RAW_VARIABLE = re.compile(r"\$(?:[A-Za-z_]|\{[A-Za-z_])")  # GUARD-GAPS-TWO-AC05
+RAW_VARIABLE = re.compile(r"\$(?:[A-Za-z_0-9@*]|\{[A-Za-z_0-9@*])")  # GUARD-GAPS-TWO-AC05
 RAW_HUMAN_WORD = re.compile(r"\b(approve|waive|accept|owner|state\s+merge)\b")
 # APPROVE-PR-AC06: an agent never approves a pull request on GitHub, since
 # `specone approve --pr` would record that review as the owner's approval.
@@ -1624,15 +1624,19 @@ def _command_index(words: list[str]) -> int | None:
 
 
 # GUARD-GAPS-TWO-AC05: a word that is only a variable expansion (`$P`, `${P}`;
-# shlex has dropped the quotes of `"$P"`), and the builtins whose arguments
-# are assignments.
-VARIABLE_WORD = re.compile(r"\$(?:([A-Za-z_][A-Za-z0-9_]*)|\{([A-Za-z_][A-Za-z0-9_]*)\})")
+# shlex has dropped the quotes of `"$P"`), a positional or special parameter
+# (`$1`, `${10}`, `$@`) or an array element (`${A[0]}`) (review F3), and the
+# builtins whose arguments are assignments.
+VARIABLE_WORD = re.compile(
+    r"\$(?:([A-Za-z_][A-Za-z0-9_]*|[0-9@*])"
+    r"|\{([A-Za-z_][A-Za-z0-9_]*|[0-9]+|[@*])(?:\[[^\]]*\])?\})"
+)
 DECLARE_WORDS = frozenset({"export", "declare", "local", "readonly", "typeset"})
 VARIABLE_CLI = "the specone CLI kept in a shell variable"
 
 
 def _variable_name(word: str) -> str | None:
-    """The variable a word that is only `$NAME` or `${NAME}` expands, or None."""
+    """The variable a word that is only `$NAME`, `${NAME}`, `$1` or `${A[0]}` expands, or None."""
     found = VARIABLE_WORD.fullmatch(word)
     return (found[1] or found[2]) if found else None
 
