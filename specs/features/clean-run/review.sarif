@@ -226,7 +226,8 @@
         },
         {
           "ruleId": "spec-compliance/ac04-release-delete-order",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "On POSIX the code now deletes the lock file before it releases the lock, but CLEAN-RUN-AC04 still says the run releases the lock and then deletes the file, so the AC text no longer matches the code."
           },
@@ -255,11 +256,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T01:31:25Z",
             "seen_commit": "6c414392be08977f0db8883519aa47652de8c69e",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T09:14:07Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c9588328a43459cebc17bb095653445c05851001",
+              "at": "2026-12-26T09:14:07Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "d5351457c9834b850cd6b0f9e47ee277d660c73bfef34d5ee07e0831ec473674"
@@ -268,7 +274,8 @@
         },
         {
           "ruleId": "spec-compliance/windows-lock-order-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "No test covers the Windows order of the amended AC04 (release the lock first, then delete the file): KilledRunCleanupAC04Test, which holds the only order test, is skipped on win32."
           },
@@ -297,11 +304,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T09:11:43Z",
             "seen_commit": "3ba056d701cc9690be4de98adbef27cad9f8956a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T09:14:07Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c9588328a43459cebc17bb095653445c05851001",
+              "at": "2026-12-26T09:14:07Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "09703e8359b1d5c498af92c468aba035fae1da20e73316835c24bd59be5c862c"
@@ -310,7 +322,8 @@
         },
         {
           "ruleId": "spec-compliance/own-lock-test-comment-old-order",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The test comment still gives the old order (releases it and deletes the file), but amended AC04 and _drop_lock delete the file first and then release the lock."
           },
@@ -339,11 +352,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T09:11:43Z",
             "seen_commit": "3ba056d701cc9690be4de98adbef27cad9f8956a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T09:14:07Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c9588328a43459cebc17bb095653445c05851001",
+              "at": "2026-12-26T09:14:07Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "09703e8359b1d5c498af92c468aba035fae1da20e73316835c24bd59be5c862c"
@@ -354,13 +372,13 @@
       "properties": {
         "spec_id": "CLEAN-RUN",
         "last_review": {
-          "commit": "3ba056d701cc9690be4de98adbef27cad9f8956a",
+          "commit": "c9588328a43459cebc17bb095653445c05851001",
           "spec_sha256": "7e1168cfddddefda3d732d99c700bf4a51f3b82a9ad0ca43614f88f116fb018a",
           "ac_sha256": "f563cdf96c0fdfee62e5d8c82f9760d2518d7c72dd8ac48cbf6c9d011a7c7445",
-          "at": "2026-12-26T09:11:43Z",
+          "at": "2026-12-26T09:14:08Z",
           "lenses": {
-            "spec-compliance": "3ba056d701cc9690be4de98adbef27cad9f8956a",
-            "security": "3ba056d701cc9690be4de98adbef27cad9f8956a"
+            "spec-compliance": "c9588328a43459cebc17bb095653445c05851001",
+            "security": "c9588328a43459cebc17bb095653445c05851001"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
