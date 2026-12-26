@@ -693,7 +693,7 @@ class LockOrderWindowsAC04Test(unittest.TestCase):
         held = contextlib.ExitStack()
         seen: list[bool] = []
         held.callback(lambda: seen.append(path.exists()))
-        with mock.patch.object(checkout.sys, "platform", "win32"):
+        with mock.patch.object(sys, "platform", "win32"):
             checkout._drop_lock(held, path)
         self.assertEqual(seen, [True])
         self.assertFalse(path.exists())
