@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "UPDATE-NOTICE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -407,6 +407,23 @@
       "move_index": 38,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPDATE-NOTICE",
+      "command_sha256": "53e34681385ac498ce314c2b6017a3336b12244620242f228ebed08dad641f0c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "af655fecdd0a838c157bb4548fac6e4b69d5f8e3",
+      "dirty": false,
+      "duration_s": 2.668,
+      "started_at": "2026-12-26T08:35:08Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPDATE-NOTICE\"\nOK: 2 modules, 25 tests, 5 workers (load 29.0 on 10 CPUs)\n",
+      "move_index": 38,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -756,6 +773,15 @@
       "by": "specone",
       "note": "review fixes: sync mismatches (CI case, submodule fallback)",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T08:35:12Z",
+      "by": "specone",
+      "note": "green: sync fixes",
+      "rework": false,
       "forced": false
     }
   ],
