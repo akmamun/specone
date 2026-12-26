@@ -1037,8 +1037,8 @@
     }
   ],
   "last_review": {
-    "commit": "d8fc2ff6c1281c5f0bc6cc3aea409f28058c3df6",
-    "at": "2026-12-26T08:03:43Z"
+    "commit": "396cc857ebf1e19a908373f35a22bc294dff62c6",
+    "at": "2026-12-26T08:06:11Z"
   },
   "knowledge": {
     "at": "2026-12-25T09:17:13Z",
@@ -1049,9 +1049,9 @@
     "move_index": 34
   },
   "last_sync": {
-    "commit": "546da7d389161dab2a790c0fc917934535d3387d",
+    "commit": "396cc857ebf1e19a908373f35a22bc294dff62c6",
     "ac_sha256": "540cd12de31d44328966b9c509c36ed745503f6c353e3e9dc58f5f56368f930f",
-    "at": "2026-12-25T08:40:23Z"
+    "at": "2026-12-26T08:06:16Z"
   },
   "previous_ac_hashes": {
     "GUARD-WINDOWS-AC01": "be614b56b9297c3ca23e15fe4819d61f4d0b3bee39d33f26a75cf10a4aa73d17",
