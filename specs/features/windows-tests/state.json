@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "WINDOWS-TESTS",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -23,7 +23,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=WINDOWS-TESTS",
+      "command_sha256": "6fc02068f94b82978dfd7fbc23ac96cb93ad8d5cb2af57aedbbe10dcc31b278c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f205009615ce675256eaa82f6d837f99d2631b51",
+      "dirty": false,
+      "duration_s": 12.221,
+      "started_at": "2026-12-26T19:51:50Z",
+      "output_tail": "python3 scripts/test_spec.py \"WINDOWS-TESTS\"\nOK: 3 modules, 52 tests, 3 workers\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -69,6 +87,16 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T19:52:05Z",
+      "by": "specone",
+      "note": "test portability fix, Windows-only failure; proof is the PR Windows CI",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ]
 }
