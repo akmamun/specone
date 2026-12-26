@@ -256,7 +256,8 @@ def parse_report(out: str, expected: int) -> list[dict[str, Any]]:
     return rows
 
 
-# Each line boundary str.splitlines() knows, as the table is read back with it.
+# Each line boundary str.splitlines() knows, as the table is read back with it:
+# the three of RELEASE-EVAL-DEBUG-AC02 and the rest (RELEASE-EVAL Constraints).
 LINE_BREAK = re.compile("\r\n|[\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029]")
 
 

@@ -87,3 +87,4 @@ last_reviewed: 2026-12-25
 - 2026-12-25: Done (full lane), amended AC01, AC02 (EVAL-FLAKY); change note changes/2026-12-25-release-eval-debug-2.md.
 - 2026-12-25: RELEASE-EVAL-DEBUG-AC02 amended: fix: failed_cell escapes a pipe but not a line break in a failed-check label, so a newline would end the CHANGELOG Evals table row (review F1, table-label-newline-not-escaped)
 - 2026-12-25: Done (quick lane); change note changes/2026-12-25-release-eval-debug-3.md.
+- 2026-12-26: Amended by RELEASE-EVAL: RELEASE-EVAL-DEBUG-AC02: the `Failed checks` cell also writes as one space every other line boundary `str.splitlines()` knows, as the RELEASE-EVAL Constraints say (review F1). AC text unchanged.
