@@ -277,3 +277,35 @@ class GrownEntriesAC04Test(SkipCase):
         write_state(root, SPEC, state="verifying", lane="quick")
         self.assertEqual(self.scope(root)["reuse"], first["reuse"])
         self.assertIs(first["reuse"], True)
+
+    def test_REVIEW_SKIP_AC04_bad_entry_with_only_spec_change_blocks(self) -> None:
+        # REVIEW-SKIP-AC04: a bad entry added in a commit that changes only
+        # spec.md still blocks reuse in scope, the done guard and the sync.
+        cases = {
+            "tests ..": ("tests: [tests/test_a.py]", "tests: [tests/test_a.py, ../t.py]"),
+            "tests absolute": ("tests: [tests/test_a.py]", "tests: [tests/test_a.py, /t.py]"),
+            "code ..": ("code: [src/a.py]", "code: [src/a.py, ../x.py]"),
+        }
+        for name, (old, new) in cases.items():
+            with self.subTest(case=name):
+                root = self.reviewed("[src/a.py]", "[tests/test_a.py]")
+                self.cli(root, "findings", "synced", SPEC)
+                self.grow(root, old, new)
+                self.assertIs(self.reuse(root), False, name)
+                self.assertFalse(self.at_head(root), name)
+                self.assertIs(self.scope(root, "--full")["sync_reuse"], False, name)
+
+    def test_REVIEW_SKIP_AC04_bad_review_commit_never_reaches_git(self) -> None:
+        # REVIEW-SKIP-AC04: the commit read back from review.sarif or state.json
+        # must be a full commit ID before `git show` sees it (CWE-88).
+        from specone import findings, secrets
+        from specone.project import load_project
+        from specone.state import find_spec
+
+        root = self.reviewed("[src/a.py]", "[tests/test_a.py]")
+        project = load_project(str(root))
+        spec = find_spec(project, SPEC)
+        with mock.patch.object(secrets, "git", wraps=secrets.git) as git:
+            for commit in ("--output=/tmp/x", "HEAD", "abc"):
+                self.assertIs(findings.same_reuse_spec(project, spec, "0" * 64, commit), False)
+            git.assert_not_called()
