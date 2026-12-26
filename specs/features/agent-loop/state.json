@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AGENT-LOOP",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -492,6 +492,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-26T06:49:10Z",
+      "by": "specone",
+      "note": "spec sync: owner chose change the spec; Constraints describe six code details the ACs leave open (no AC text changed)",
+      "rework": true,
       "forced": false
     }
   ],
