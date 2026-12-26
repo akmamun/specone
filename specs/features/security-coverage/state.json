@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-COVERAGE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -435,16 +435,25 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-26T15:49:14Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "462a1f82607e3366187aa244b0eef91c69528d60",
-    "at": "2026-12-25T17:02:23Z"
+    "commit": "01237744718b2415d14193c2dd1636ebacb94d8e",
+    "at": "2026-12-26T15:49:05Z"
   },
   "last_sync": {
-    "commit": "462a1f82607e3366187aa244b0eef91c69528d60",
+    "commit": "01237744718b2415d14193c2dd1636ebacb94d8e",
     "ac_sha256": "e11998eecfa30466be5484ea73d33093b01d72a8658594561ab4bd6729507db9",
-    "at": "2026-12-25T17:02:30Z"
+    "at": "2026-12-26T15:49:06Z"
   },
   "knowledge": {
     "at": "2026-12-25T18:08:37Z",

@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.32.0",
+          "version": "0.33.0",
           "rules": [
             {
               "id": "spec-compliance/ai-case-test-misses-prompt"
@@ -220,13 +220,13 @@
       "properties": {
         "spec_id": "SECURITY-COVERAGE",
         "last_review": {
-          "commit": "462a1f82607e3366187aa244b0eef91c69528d60",
-          "spec_sha256": "29347cda33cdcc5e79f2b11959c9a537bdec1b67c3bd6eb7ce01271460bda9d2",
+          "commit": "01237744718b2415d14193c2dd1636ebacb94d8e",
+          "spec_sha256": "b7f0d15b6a9c3a6fa08ecb5b587c2df84356afac74584456d8fa385ee6967f13",
           "ac_sha256": "e11998eecfa30466be5484ea73d33093b01d72a8658594561ab4bd6729507db9",
-          "at": "2026-12-25T17:02:23Z",
+          "at": "2026-12-26T15:49:05Z",
           "lenses": {
-            "spec-compliance": "462a1f82607e3366187aa244b0eef91c69528d60",
-            "security": "462a1f82607e3366187aa244b0eef91c69528d60"
+            "spec-compliance": "01237744718b2415d14193c2dd1636ebacb94d8e",
+            "security": "01237744718b2415d14193c2dd1636ebacb94d8e"
           },
           "base_from": "last_review",
           "dirty_lenses": []
