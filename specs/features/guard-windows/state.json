@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-WINDOWS",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -997,6 +997,15 @@
       "by": "specone",
       "note": "review fix F11 green",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-26T05:12:43Z",
+      "by": "akmamun",
+      "note": "owner: one more fix round for F12",
+      "rework": true,
       "forced": false
     }
   ],
