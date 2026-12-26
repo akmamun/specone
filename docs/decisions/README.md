@@ -67,3 +67,4 @@ before D0037 say "fspec", specone's old name. The latest is D0060.
 | [D0058](0058-push-with-consent.md) | specone pushes only after the user's yes | accepted | - |
 | [D0059](0059-owner-slash-commands.md) | The owner's steps are user commands | accepted | - |
 | [D0060](0060-plugin-ships-only-read-templates.md) | The plugin ships only the templates a skill reads | accepted | - |
+| [D0061](0061-plain-us-english-docs.md) | User docs are plain US English, checked in make check | accepted | - |

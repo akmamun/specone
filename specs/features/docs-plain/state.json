@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-PLAIN",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -419,6 +419,15 @@
       "by": "specone",
       "note": "",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-26T11:44:20Z",
+      "by": "specone",
+      "note": "verify failed: D0061 and task 3.2 review",
+      "rework": true,
       "forced": false
     }
   ],
