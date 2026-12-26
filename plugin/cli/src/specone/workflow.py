@@ -1036,12 +1036,14 @@ def _review_at_head(project: Project, spec: Spec) -> tuple[bool, str]:
     last = load_last_review(spec)
     if last is None or "commit" not in last:  # task reviews alone are not the end review
         return False, "no review recorded in review.sarif; run the review step"
-    from specone.findings import review_paths, review_untouched, same_review_spec
+    from specone.findings import review_paths, review_untouched, same_reuse_spec, same_review_spec
 
     head = secrets.git_text(project.root, "rev-parse", "--verify", "-q", "HEAD")
     # A commit of runtime files only (state, review.sarif, knowledge) keeps the
     # review current, as `findings scope` reuses it (recheck round 3).
-    same_spec = same_review_spec(last, spec)
+    same_spec = same_review_spec(last, spec) or same_reuse_spec(  # REVIEW-SKIP-AC04
+        project, spec, last.get("ac_sha256"), last.get("commit")
+    )
 
     answers: dict[object, bool] = {}  # the lenses normally share the last review's commit
 

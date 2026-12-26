@@ -71,7 +71,7 @@ A spec's last review can be reused when later changes do not touch the spec's fi
 - Owner decision: CLI reuse only. No cheaper model, no fewer lenses, no change to the review skill.
 - Similar tools: Bazel and pytest caches skip tests whose inputs did not change; GitHub required checks skip by path filter. specone reuses a review the same way, with inputs taken from paths, commit scopes and AC citations.
 - AC04 follows the common carry-forward rule of code review tools (Gerrit copies an approval to a new patch set that changes no reviewed content; GitHub dismisses an approval only on a change in the reviewed files): a list that only grew changes no reviewed file. It never trusts an agent's word, because AI agents write both the entries and the code: the CLI checks the entries against git itself.
-- Not a duplicate of FILL-KEEPS-APPROVAL: that spec keeps the owner's approval valid by never adding `tests` entries to an approved spec; AC04 keeps the last review valid when `map --fill` adds `code` entries.
+- Not a duplicate of FILL-KEEPS-APPROVAL: that spec keeps the owner's approval valid by never adding `tests` entries to an approved spec; AC04 keeps the last review valid when `map --fill` adds `code` or `tests` entries (the `tests` list is in the AC hash, so a list that only grew is checked against the hash taken with the list at C).
 - No new state field; the rule only reads git, `spec.md` and `review.sarif`, so the same tree gives the same answer.
 - No new dependency.
 - Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.

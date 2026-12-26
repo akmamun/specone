@@ -977,6 +977,45 @@ def same_review_spec(last: dict[str, Any], spec: Spec) -> bool:
     return bool(last.get("spec_sha256") == spec_sha256(spec))
 
 
+def same_reuse_spec(project: Project, spec: Spec, stored: object, commit: object) -> bool:
+    """Tells whether the ACs and test fields still match a stored AC hash, for reuse.
+
+    Besides an equal hash, a `tests` list that only grew since `commit`
+    counts as the same (REVIEW-SKIP-AC04): the hash is taken again with the
+    `tests` list `spec.md` had at `commit`, and it must equal `stored`. A
+    changed AC or `test` field, or a removed `tests` entry, still differs.
+
+    Args:
+        project: The project.
+        spec: The spec.
+        stored: The recorded `ac_sha256`.
+        commit: The commit that hash was recorded at.
+
+    Returns:
+        True when the spec still matches the stored hash.
+    """
+    from specone.approve import _json_hash, test_fields  # approve imports state peers
+
+    if not isinstance(stored, str):
+        return False
+    if stored == spec_ac_sha256(spec):
+        return True
+    if not isinstance(commit, str):
+        return False
+    raw = secrets.git(project.root, "show", f"{commit}:./{spec.rel_path}")
+    if raw is None:
+        return False
+    from specone.spec import parse_spec
+
+    before = test_fields(parse_spec(raw.decode("utf-8", errors="replace"), spec.path, project.root))
+    now = test_fields(spec)
+    if before["test"] != now["test"] or not set(before["tests"] or []) <= set(now["tests"] or []):
+        return False
+    section = ac_section_text(spec.path.read_text(encoding="utf-8", errors="replace"))
+    fields = {"test": now["test"], "tests": before["tests"]}
+    return hashlib.sha256(f"{section}\0{_json_hash(fields)}".encode()).hexdigest() == stored
+
+
 def spec_sha256(spec: Spec) -> str:
     """Returns the SHA-256 of the whole `spec.md` file.
 
@@ -2769,9 +2808,13 @@ def _sync_reuse(project: Project, spec: Spec, ac_sha: str) -> bool:
         change in the spec's own files since that commit.
     """
     last = load_state(project, cast(str, spec.id)).get("last_sync")
-    if not isinstance(last, dict) or last.get("ac_sha256") != ac_sha:
+    if not isinstance(last, dict):
         return False
     commit = last.get("commit")
+    if last.get("ac_sha256") != ac_sha and not same_reuse_spec(
+        project, spec, last.get("ac_sha256"), commit
+    ):
+        return False
     paths = review_paths(project, commit)  # None for a bad or missing commit
     return paths is not None and review_untouched(project, spec, cast(str, commit), None, paths)
 
@@ -2884,7 +2927,14 @@ def _scope(
         changed, left_out = _kept_files(project, spec, base, changed)
     shown = [p for p in changed if p not in secret]
     reuse = False
-    if reuse_ok and last is not None and not spec_changed:
+    if (
+        reuse_ok
+        and last is not None
+        and (  # REVIEW-SKIP-AC04: a `tests` list that only grew keeps the review
+            not spec_changed
+            or same_reuse_spec(project, spec, last.get("ac_sha256"), last.get("commit"))
+        )
+    ):
         # REVIEW-REUSE-AC01, AC02: every path since the review commit, renames
         # with both paths; a failed `git diff` (commit gone) never reuses.
         since = review_paths(project, last.get("commit"))

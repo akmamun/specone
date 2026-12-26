@@ -174,6 +174,22 @@
       "output_tail": "python3 scripts/test_spec.py \"REVIEW-SKIP\"\n==== FAILED cli: tests.test_review_skip (exit 1) ====\n..F...............\n======================================================================\nFAIL: test_REVIEW_SKIP_AC04_grown_tests_list_keeps_the_review (tests.test_review_skip.GrownEntriesAC04Test.test_REVIEW_SKIP_AC04_grown_tests_list_keeps_the_review)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_skip.py\", line 236, in test_REVIEW_SKIP_AC04_grown_tests_list_keeps_the_review\n    self.assertIs(self.reuse(root), True)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not True\n\n----------------------------------------------------------------------\nRan 18 tests in 44.611s\n\nFAILED (failures=1)\nFAILED: 1 of 4 modules failed (4 modules, 74 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
       "move_index": 16,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-SKIP",
+      "command_sha256": "344ebba24f9d5a46134fce20ddf38ac2e03ce962647faf606c47371987aa8bc4",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d1be83d82c0cd10bedea53517c5df6515d188ec2",
+      "dirty": true,
+      "duration_s": 62.481,
+      "started_at": "2026-12-26T13:07:10Z",
+      "output_tail": "python3 scripts/test_spec.py \"REVIEW-SKIP\"\nOK: 4 modules, 74 tests, 3 workers\n",
+      "move_index": 16,
+      "collection_error": false
     }
   ],
   "history": [
