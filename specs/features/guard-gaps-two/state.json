@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-GAPS-TWO",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -653,6 +653,15 @@
       "by": "specone",
       "note": "owner allowed one more fix round for F9 F10 and the long-command and CLI-value gaps",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T17:06:26Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
       "forced": false
     }
   ],
