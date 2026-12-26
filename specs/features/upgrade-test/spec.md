@@ -7,7 +7,7 @@ app: cli
 code: []
 tests: []
 depends_on: [SKILL-UPGRADE, INSTALL-ANY-TOOL, CLI-INIT, CLI-STATE]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 ---
 
 # CI proves an upgrade from the previous release keeps skills, specs and state
@@ -124,3 +124,4 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 - 2026-12-25: Amended by CI-WINDOWS-PR: UPGRADE-TEST-AC04 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
 - 2026-12-25: Done (full lane), amended AC04 (CI-WINDOWS-PR); change note changes/2026-12-25-upgrade-test.md.
 - 2026-12-26: Spec sync (owner choice): a Constraint names the tag fetch in every workflow job that runs the CLI suite (`release.yml` too) and the test that checks it; AC04 covers `ci.yml` only. No AC changed.
+- 2026-12-26: Done (full lane), spec sync (Constraint and History only); change note changes/2026-12-26-upgrade-test.md.
