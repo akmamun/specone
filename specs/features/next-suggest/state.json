@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "NEXT-SUGGEST",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -325,6 +325,22 @@
       "output_tail": "cret files\\n\\nspecone keeps agents away from secret files. They are `.env` and `.env.*`,\\nand keys (`*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `id_ed25519*`).\\nThe list also covers `credentials*`, `.npmrc`, `.netrc`, `.pypirc`, `.yarnrc.yml`,\\n`.git-credentials`, `pip.conf`, `pip.ini`, `*.tfvars`, `*.tfstate`,\\n`.pgpass`, `.dockercfg`, `.docker/config.json`, `.kube/config`, `*.jks`,\\n`*.keystore`, and every file under a `.ssh/`, `.aws/` or `secrets/` folder.\\nIt also covers `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`,\\n`postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`,\\n`*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`\\n(`github cli/hosts.yml` on Windows), and every file under a `.gnupg/` or\\n`.azure/` folder.\\n`.env.example`, `.env.sample` and `.env.template` are allowed. Add your own\\nfiles with `[secrets] files` in `.specone/config.toml` (see the\\n[guide](guide.md)): gitignore-style patterns such as `\"certs/\"` or\\n`\"*.secret.txt\"`. A tracked file with no secret in it, such as `pip.conf`,\\nstays refused until the project allows that one file with `!<path>`, such\\nas `\"!pip.conf\"`. `!` never opens a key file. Every skill says never to\\nopen secret files, and in Claude Code a hook and deny rules enforce it. How it\\nworks, its limits and other AI tools: [security](security.md#secret-files).\\n\\n## Network use\\n\\nFour commands use the network. `specone audit` sends package names and\\nversions to OSV (osv.dev). It never sends packages from a private registry,\\nthose in `[audit] private_packages`, or Go modules matching `GOPRIVATE` (also read\\nfrom `go env`) ([details](security.md#what-the-audit-checks)).\\n`specone approve --pr` reads the spec pull request from GitHub through `gh`,\\nwith your login. `specone next` asks GitHub\\'s releases API at most once a\\nday and sends no project data. `specone pr`, only after your yes, pushes the\\nspec branch and opens a pull request through `gh`. More:\\n[SECURITY.md](https://github.com/visieai/specone/blob/main/SECURITY.md).\\n' : install.md does not name 2.1.287\n\n======================================================================\nFAIL: test_NEXT_SUGGEST_AC07_section_names_mod_causes (tests.test_next_suggest_docs.ReopenFixTest.test_NEXT_SUGGEST_AC07_section_names_mod_causes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_next_suggest_docs.py\", line 164, in test_NEXT_SUGGEST_AC07_section_names_mod_causes\n    self.assertIn(phrase, body, f\"{TITLE} section does not name {phrase!r}\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '2.1.287' not found in ' the next: step can show as gray text in the claude code prompt. when it does not: - check that prompt suggestions is on in /config. - some sessions fetch no feature flags: amazon bedrock, google cloud\\'s agent platform, microsoft foundry, a claude apps gateway, or disable_telemetry or do_not_track set. there, claude code\\'s own suggestions are off by default. specone\\'s suggestion still shows. to turn claude code\\'s on too, set claude_code_enable_prompt_suggestion=true in your own shell before you start claude. do not put it in a project\\'s .claude/settings.json: that turns it on for every teammate. - the first session after an install or upgrade can have none. - claude code skips a suggestion in plan mode, after an error, with a cold prompt cache and in agent-team teammates\\' sessions. - the notice \"showing fewer prompt suggestions\" goes away when you use one. - the vs code extension and the desktop app show no specone suggestion. the next: line is still the command to type. ' : Prompt suggestion missing section does not name '2.1.287'\n\n----------------------------------------------------------------------\nRan 11 tests in 0.062s\n\nFAILED (failures=3)\nFAILED: 1 of 10 modules failed (10 modules, 216 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
       "move_index": 28,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=NEXT-SUGGEST",
+      "command_sha256": "77304e1a2cbbd97d190e402a59e5f6fb1272bf88d6381b300464ccdf08c7d184",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d502e86509d18d53991134d351e8ee590f6be7c7",
+      "dirty": false,
+      "duration_s": 6.86,
+      "started_at": "2026-12-26T00:07:37Z",
+      "output_tail": "python3 scripts/test_spec.py \"NEXT-SUGGEST\"\nOK: 10 modules, 216 tests, 3 workers\n",
+      "move_index": 28,
+      "collection_error": false
     }
   ],
   "history": [
@@ -579,6 +595,15 @@
       "at": "2026-12-26T00:05:02Z",
       "by": "specone",
       "note": "fix: troubleshooting causes, install minimum, done skill wording",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T00:08:07Z",
+      "by": "specone",
+      "note": "fix green: failing tests, fix, green",
       "rework": false,
       "forced": false
     }
