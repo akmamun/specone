@@ -12,6 +12,9 @@
               "id": "spec-compliance/contributing-ci-swap-meaning-changed"
             },
             {
+              "id": "spec-compliance/contributing-windows-shard-tense"
+            },
+            {
               "id": "spec-compliance/readme-quickstart-version-link-wording"
             },
             {
@@ -730,7 +733,8 @@
         },
         {
           "ruleId": "spec-compliance/contributing-ci-swap-meaning-changed",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The text now says the owner replaces the Windows required check (present tense), where before it said the two shards replaced it in v0.32; this changes the meaning and repeats the list of required checks just above it."
           },
@@ -759,14 +763,61 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T09:32:20Z",
             "seen_commit": "82ebc6d8743f779b7a277f13589eb5b095db05fb",
+            "fixed_at": "2026-12-26T09:54:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "989baa551e4f5877ec0ea4f7ae0bc3d4a3c009d4",
+              "at": "2026-12-26T09:54:19Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "3652e90b350e21503feab207b25df1e1c2dd363b2295c216faf659616185badf"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/contributing-windows-shard-tense",
+          "level": "note",
+          "message": {
+            "text": "The new sentence says the Windows shards 'replaced' the old check 'in v0.32' and then says 'the owner replaces' it, so one change is told twice in two tenses, and it adds a version claim the page did not make before."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "CONTRIBUTING.md"
+                },
+                "region": {
+                  "startLine": 298
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "contributing-windows-shard-tense",
+            "file": "CONTRIBUTING.md",
+            "line": 298,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "The new sentence says the Windows shards 'replaced' the old check 'in v0.32' and then says 'the owner replaces' it, so one change is told twice in two tenses, and it adds a version claim the page did not make before.",
+            "evidence": "CONTRIBUTING.md:298-302: \"The two Windows shards replaced `os-tests (windows-latest)` in v0.32: the owner replaces the required check `os-tests (windows-latest)` with `os-tests (windows-latest, 1)` and `os-tests (windows-latest, 2)` in the branch protection of `main` (CI-SPEED).\" AC04: \"no page says more or less than before\"; AC05 lists \"a sentence that is hard to read\". CI-SPEED-AC05 (test_ci_speed.py:346-355) pins only the three check names, 'branch protection' and 'main', so a one-tense sentence would still pass.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T09:54:19Z",
+            "seen_commit": "989baa551e4f5877ec0ea4f7ae0bc3d4a3c009d4",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "3652e90b350e21503feab207b25df1e1c2dd363b2295c216faf659616185badf"
+              "file_sha256": "7f47e727b8ecd4d2fc5f6a13019f4010c6e2a89d1a13216e4456440c7ef7c624"
             }
           }
         }
@@ -774,13 +825,13 @@
       "properties": {
         "spec_id": "DOCS-PLAIN",
         "last_review": {
-          "commit": "82ebc6d8743f779b7a277f13589eb5b095db05fb",
+          "commit": "989baa551e4f5877ec0ea4f7ae0bc3d4a3c009d4",
           "spec_sha256": "78656a8e895207f21f99c1bc137a381a846aed538091f2290b11b84839e9d532",
           "ac_sha256": "45673bb0f7ac22ce67129a8737a55512e5cff2ff4cdc748c56a65fcd25b6ebb5",
-          "at": "2026-12-26T09:32:21Z",
+          "at": "2026-12-26T09:54:20Z",
           "lenses": {
-            "spec-compliance": "82ebc6d8743f779b7a277f13589eb5b095db05fb",
-            "security": "82ebc6d8743f779b7a277f13589eb5b095db05fb"
+            "spec-compliance": "989baa551e4f5877ec0ea4f7ae0bc3d4a3c009d4",
+            "security": "989baa551e4f5877ec0ea4f7ae0bc3d4a3c009d4"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
