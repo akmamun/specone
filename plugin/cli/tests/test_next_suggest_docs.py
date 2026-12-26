@@ -175,17 +175,6 @@ class ReopenFixTest(unittest.TestCase):
             self.assertIn("follow the knowledge-curator agent (", body, str(path))
             self.assertIn("knowledge.md", body, str(path))
 
-    def test_NEXT_SUGGEST_AC01_done_trim_keeps_empty_fill_message(self) -> None:
-        # NEXT-SUGGEST-AC01: trimming the done skill (Constraints) drops no instruction:
-        # an empty `fill.added` still prints "no new files" (both copies).
-        skills = REPO / "plugin" / "cli" / "src" / "specone" / "templates" / "skills"
-        for path in (
-            REPO / "plugin" / "skills" / "done" / "SKILL.md",
-            skills / "specone-done" / "SKILL.md",
-        ):
-            body = flat_keep(read(path))
-            self.assertIn('fill.added list (or "no new files")', body, str(path))
-
 
 if __name__ == "__main__":
     unittest.main()

@@ -30,6 +30,9 @@
               "id": "spec-compliance/done-fill-empty-message-dropped"
             },
             {
+              "id": "spec-compliance/done-fill-test-cites-wrong-ac"
+            },
+            {
               "id": "spec-compliance/drift-human-next-step-ac03"
             },
             {
@@ -785,7 +788,8 @@
         },
         {
           "ruleId": "spec-compliance/done-fill-empty-message-dropped",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The trim to fit the size limit deleted the done skill's instruction to say \"no new files\" when `fill.added` is empty, in both copies. It did not move the instruction to an on-demand file, so an empty fill result now prints nothing."
           },
@@ -814,14 +818,61 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T07:03:10Z",
             "seen_commit": "6be0446eac3b9d65ec726d3323329bd342895e53",
+            "fixed_at": "2026-12-26T07:09:17Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "94331a8fbe401c08bfca3a4da3e693c969cff5f8",
+              "at": "2026-12-26T07:09:17Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "51e37a3affba61e984d317e9af3f85f938d3dcd2f966b34b8d5f2814e3e6c956"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/done-fill-test-cites-wrong-ac",
+          "level": "note",
+          "message": {
+            "text": "test_NEXT_SUGGEST_AC01_done_trim_keeps_empty_fill_message cites NEXT-SUGGEST-AC01, but AC01 says nothing about the done skill's `fill.added` \"no new files\" message. The test guards the Constraints' rule that a trim moves text and never deletes it, so the AC ID in its name can mislead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_next_suggest_docs.py"
+                },
+                "region": {
+                  "startLine": 178
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "done-fill-test-cites-wrong-ac",
+            "file": "plugin/cli/tests/test_next_suggest_docs.py",
+            "line": 178,
+            "ac": "NEXT-SUGGEST-AC01",
+            "summary": "test_NEXT_SUGGEST_AC01_done_trim_keeps_empty_fill_message cites NEXT-SUGGEST-AC01, but AC01 says nothing about the done skill's `fill.added` \"no new files\" message. The test guards the Constraints' rule that a trim moves text and never deletes it, so the AC ID in its name can mislead.",
+            "evidence": "Test at plugin/cli/tests/test_next_suggest_docs.py:178-187 asserts 'fill.added list (or \"no new files\")' in both done skills, and its comment says 'trimming the done skill (Constraints) drops no instruction'. AC01 (spec.md:87-105) covers only where the offer sits next to the Next line, the internal skills following the whole rule, and the done skill's knowledge-curator agent file. The trim rule is in Constraints (spec.md:326-328: text that does not fit goes to the on-demand parts with a pointer).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T07:09:17Z",
+            "seen_commit": "94331a8fbe401c08bfca3a4da3e693c969cff5f8",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "51e37a3affba61e984d317e9af3f85f938d3dcd2f966b34b8d5f2814e3e6c956"
+              "file_sha256": "c419c42dadc502330c5606aa8a722b50b78c1e6c123cd6651e2b114b0e024c57"
             }
           }
         }
@@ -829,13 +880,13 @@
       "properties": {
         "spec_id": "NEXT-SUGGEST",
         "last_review": {
-          "commit": "6be0446eac3b9d65ec726d3323329bd342895e53",
+          "commit": "94331a8fbe401c08bfca3a4da3e693c969cff5f8",
           "spec_sha256": "a3caa734e7e5a31135361bbea25489db87f950e9b2b4e1edeac7cedeb3603cd6",
           "ac_sha256": "628146c5d350a84459508d2269ba9adb18505babafc77d39319b74a7461c0ea0",
-          "at": "2026-12-26T07:03:11Z",
+          "at": "2026-12-26T07:09:18Z",
           "lenses": {
-            "security": "6be0446eac3b9d65ec726d3323329bd342895e53",
-            "spec-compliance": "6be0446eac3b9d65ec726d3323329bd342895e53"
+            "security": "94331a8fbe401c08bfca3a4da3e693c969cff5f8",
+            "spec-compliance": "94331a8fbe401c08bfca3a4da3e693c969cff5f8"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
