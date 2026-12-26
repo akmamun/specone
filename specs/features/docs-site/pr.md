@@ -4,6 +4,8 @@ feat(DOCS-SITE): Docs site on GitHub Pages
 
 DOCS-SITE-MORE (owner-approved, v0.33) amended DOCS-SITE-AC02. DOCS-SITE-AC02 amended: DOCS-SITE-AC02 menu list gains Quick start, Concepts, Commands, FAQ and Comparison (DOCS-SITE-MORE-AC01).
 
+End review fixes are spec text only: the Constraints say the Pages concurrency group is on the deploy job only, and that the README wording (DOCS-PLAIN) and the mkdocs.yml markdown extensions and mermaid script (ARCH-DOCS-AC06) belong to other specs; the change note and History say F4 was waived, not fixed. No AC text changed.
+
 ## Acceptance criteria
 
 | AC | Title | Tests |
@@ -19,17 +21,20 @@ DOCS-SITE-MORE (owner-approved, v0.33) amended DOCS-SITE-AC02. DOCS-SITE-AC02 am
 
 | Phase | Command | Exit code | Time |
 |---|---|---|---|
-| red | `make -C ../.. test-spec SPEC=DOCS-SITE` | 2 | 2026-12-24T12:10:23Z |
-| green | `make -C ../.. check` | 0 | 2026-12-25T00:51:24Z |
+| red | `make -C ../.. test-spec SPEC=DOCS-SITE` | 2 | 2026-12-25T11:22:58Z |
+| green | `make -C ../.. test-spec SPEC=DOCS-SITE` | 0 | 2026-12-26T12:21:52Z |
+| verify | `make -C ../.. check` | 0 | 2026-12-26T12:49:01Z |
 
 ## Review
 
-Review: 2 findings; by severity: blocker 0, major 0, minor 1, nit 1; by lens: security 1, spec-compliance 1; open 1, fixed 1, waived 0.
+Review: 5 findings; by severity: blocker 0, major 0, minor 2, nit 3; by lens: security 1, spec-compliance 4; open 0, fixed 4, waived 1. Waived: false-positive 1, accepted-risk 0, wont-fix 0.
 
 ## Waivers
 
-Waivers: none
+| ID | Slug | Type | Reason | By |
+|---|---|---|---|---|
+| F4 | readme-wording-out-of-scope | false-positive | README wording edits belong to DOCS-PLAIN; recorded in DOCS-SITE Constraints and History | akmamun |
 
 ## Change note
 
-[changes/2026-12-25-docs-site.md](changes/2026-12-25-docs-site.md)
+[changes/2026-12-26-docs-site.md](changes/2026-12-26-docs-site.md)
