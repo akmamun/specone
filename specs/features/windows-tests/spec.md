@@ -44,16 +44,22 @@ tests portable so the release can merge.
 - **And** each test still checks the AC it names: the install-check tests
   set the fake home through both `HOME` and `USERPROFILE`, the run-lock
   tests run their command from a program file instead of a multi-line
-  `python -c`, and the clean-run test releases the checkout lock the CLI
-  kept before the temporary folder is removed
-- **And** a test in this spec's `tests` list cites WINDOWS-TESTS-AC01 for
-  each of the three changes
+  `python -c`, and the clean-run test first asserts that the checkout lock
+  is still held after the failed removal (CLEAN-RUN-AC04), then releases it
+  in cleanup, before the temporary folder is removed
+- **And** no test in the three modules is newly skipped on Windows, and the
+  number of tests and assertions in each module is the same as before
+- **And** each of the three changes carries a comment citing
+  WINDOWS-TESTS-AC01 next to it; test names keep their original AC IDs
 
 ## Constraints and non-goals
 
 - Test changes only: no product file (`plugin/cli/src/**`, `scripts/**`)
   changes, so no shipped behavior changes. If a product file turns out to
   need a change, stop and ask the owner.
+- `make install-check` itself stays POSIX-only, as INSTALL-DIST says
+  (Windows not covered). This spec makes only its unit tests portable; it
+  does not make the child env set `USERPROFILE`.
 - The approved ACs of INSTALL-DIST, AGENT-LOOP and CLEAN-RUN are unchanged;
   their tests keep their AC IDs.
 - Proof on Windows is the pull request's CI run; the local check runs on
@@ -64,6 +70,12 @@ tests portable so the release can merge.
 
 - **Shard:** one of the two halves of the test suite that CI runs in
   parallel on Windows.
+- **POSIX:** the Unix-style rules Linux and macOS share.
+- **Run lock:** the per-worktree file lock of AGENT-LOOP-AC02.
+- **Checkout lock:** the lock file a clean run holds while its checkout
+  exists (CLEAN-RUN-AC04).
+- **cmd.exe:** the Windows command shell that `subprocess` uses with
+  `shell=True`.
 
 ## Open questions
 
@@ -71,3 +83,5 @@ tests portable so the release can merge.
 
 - 2026-12-27: Created from the v0.33.0 release pull request (#161) CI run:
   both Windows shards failed on these three modules.
+- 2026-12-27: Spec review: 5 findings applied (no new skips, the clean-run
+  lock assertion first, install-check stays POSIX-only, AC comments, Glossary).
