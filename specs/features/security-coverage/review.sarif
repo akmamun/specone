@@ -220,13 +220,13 @@
       "properties": {
         "spec_id": "SECURITY-COVERAGE",
         "last_review": {
-          "commit": "01237744718b2415d14193c2dd1636ebacb94d8e",
+          "commit": "82e110a9a3a5fa87502021d32e8d24d322609a46",
           "spec_sha256": "b7f0d15b6a9c3a6fa08ecb5b587c2df84356afac74584456d8fa385ee6967f13",
           "ac_sha256": "e11998eecfa30466be5484ea73d33093b01d72a8658594561ab4bd6729507db9",
-          "at": "2026-12-26T15:49:05Z",
+          "at": "2026-12-26T16:14:49Z",
           "lenses": {
-            "spec-compliance": "01237744718b2415d14193c2dd1636ebacb94d8e",
-            "security": "01237744718b2415d14193c2dd1636ebacb94d8e"
+            "spec-compliance": "82e110a9a3a5fa87502021d32e8d24d322609a46",
+            "security": "82e110a9a3a5fa87502021d32e8d24d322609a46"
           },
           "base_from": "last_review",
           "dirty_lenses": []
