@@ -331,5 +331,10 @@
   "last_review": {
     "commit": "ef9659a188d1069790180d045f052d99bec426fb",
     "at": "2026-12-26T09:55:53Z"
+  },
+  "last_sync": {
+    "commit": "9c6c7e7fde9c983e05af8129d8b1b402c7eba533",
+    "ac_sha256": "45673bb0f7ac22ce67129a8737a55512e5cff2ff4cdc748c56a65fcd25b6ebb5",
+    "at": "2026-12-26T09:56:23Z"
   }
 }
