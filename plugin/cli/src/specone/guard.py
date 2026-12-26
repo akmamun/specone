@@ -2165,13 +2165,28 @@ PS_ESCAPES = {
 PS_CODE_POINT = re.compile(r"u\{([0-9A-Fa-f]{1,6})\}")
 
 
+def _ps_literal(char: str, quote: str) -> str:
+    """An escaped character as the POSIX split keeps it literal (GUARD-WINDOWS review F10).
+
+    An escaped quote is a plain character to PowerShell, so it is written in
+    the other kind of quotes (closing and reopening a double-quoted part
+    around it), and two of them never join the words between them.
+    """
+    if char == "'" and not quote:
+        return '"\'"'
+    if char == '"':
+        return "'\"'" if not quote else '"\'"\'"'
+    return char
+
+
 def ps_unescape(command: str) -> str:
     """A PowerShell command with its backtick escapes read as PowerShell reads them.
 
     Outside single quotes a backtick before a line break joins the lines, one
     before `0abfnrtv` makes that control character, ``u{hex}`` makes that
     character (PowerShell 7), and one before any other character leaves just
-    that character, so ``.`env`` names `.env` (GUARD-WINDOWS review F8).
+    that character, so ``.`env`` names `.env` (GUARD-WINDOWS review F8). An
+    escaped quote stays a plain character (`_ps_literal`).
     Where the two versions differ, the reading that can name a file is kept:
     `e is a plain `e` (Windows PowerShell 5.1). Inside single quotes a
     backtick is literal.
@@ -2189,10 +2204,11 @@ def ps_unescape(command: str) -> str:
             code = PS_CODE_POINT.match(command, i + 1)
             point = int(code.group(1), 16) if code else -1
             if code and point <= sys.maxunicode and not 0xD800 <= point <= 0xDFFF:
-                out.append(chr(point))
+                out.append(_ps_literal(chr(point), quote))
                 i = code.end()
                 continue
-            out.append("" if following == "\n" else PS_ESCAPES.get(following, following))
+            plain = "" if following == "\n" else PS_ESCAPES.get(following, following)
+            out.append(_ps_literal(plain, quote))
             i += 2
             continue
         if char in "'\"" and quote in ("", char):

@@ -116,6 +116,26 @@ class DrivePathTest(unittest.TestCase):
         kept = "'`u{2e}' `u{zz} `u{110000} `u{d800}"
         self.assertEqual(guard.ps_unescape(kept), "'`u{2e}' u{zz} u{110000} u{d800}")
 
+    def test_GUARD_WINDOWS_AC01_escaped_quotes_never_merge_words(self) -> None:
+        # GUARD-WINDOWS-AC01 (review F10): an escaped quote is a plain
+        # character to PowerShell, so two of them never join the words between
+        # them into one, and a secret or proof file between them is still seen.
+        for quote in ("`'", '`"'):
+            with self.subTest(quote=quote):
+                command = f"Get-Content a{quote} .env {quote}b"
+                found = guard.named_secret("PowerShell", {"command": command}, ROOT, rules())
+                self.assertIsNotNone(found)
+        for quote in ("`'", '`"', "`u{27}", "`u{22}"):
+            with self.subTest(quote=quote):
+                command = (
+                    f"Set-Content -Value {quote}a -Path specs/features/a/state.json "
+                    f"-Encoding {quote}utf8"
+                )
+                write = {"command": command}
+                self.assertIsNotNone(guard.proof_file_write("PowerShell", write, ROOT))
+        inside = guard.shell_words(guard.ps_unescape('x "a`"b c" `\'d'))
+        self.assertEqual(inside, ["x", 'a"b c', "'d"])
+
 
 class SlashFormTest(unittest.TestCase):
     """GUARD-WINDOWS-AC02: backslash and slash paths match."""
