@@ -1547,10 +1547,11 @@ def _module_word(name: str, python: bool) -> bool:
 # FIX-BATCH-FOUR-AC07: words that run the next word as the command.
 WRAPPERS = frozenset(
     {
-        "env", "command", "exec", "sudo", "doas", "nohup", "setsid", "ionice", "time",
-        "timeout", "nice", "xargs", "uvx",
+        "env", "command", "exec", "sudo", "nohup", "time", "timeout", "nice", "xargs", "uvx",
     }
 )  # fmt: skip
+# GUARD-GAPS-TWO-AC05: more runners, counted as wrappers only in the variable scan (review F9).
+VARIABLE_WRAPPERS = WRAPPERS | {"doas", "setsid", "ionice"}
 RUN_WRAPPERS = frozenset({"uv", "pipx", "poetry"})  # followed by `run`
 # Shell words that come before a command: `if x; then rm y; fi`, `{ rm y; }`, `! rm y`.
 KEYWORDS = frozenset({"if", "then", "else", "elif", "while", "until", "do", "!", "{", "builtin"})
@@ -1592,17 +1593,22 @@ def _command_start(words: list[str]) -> int | None:
     return None
 
 
-def _command_index(words: list[str], start: int = 0, variables: bool = False) -> int | None:
+def _command_index(
+    words: list[str], start: int = 0, variables: bool = False, wrapped: bool = False
+) -> int | None:
     """The index of a simple command's command word, or None when it has none.
 
     The command word comes after variable assignments and the wrappers;
     a wrapper's option words and one value after each are skipped, and so is
     the duration of `timeout`, failing closed. One pass (FIX-BATCH-FOUR-AC07).
     With `variables`, a variable expansion stops the scan too, even where an
-    option value could stand, failing closed (GUARD-GAPS-TWO-AC05).
+    option value could stand, failing closed, and `doas`, `setsid` and
+    `ionice` are wrappers too; `wrapped` starts the scan inside a wrapper's
+    options, as after `uv ... run` (GUARD-GAPS-TWO-AC05, review F9, F10).
     """
     index = start
-    wrapped = after_option = duration = False
+    after_option = duration = False
+    wrappers = VARIABLE_WRAPPERS if variables else WRAPPERS
     while index < len(words):
         word = words[index]
         name = word.replace("\\", "/").rsplit("/", 1)[-1]
@@ -1614,7 +1620,7 @@ def _command_index(words: list[str], start: int = 0, variables: bool = False) ->
             pass  # `then specone ...`, `! specone ...` (final audit, third round)
         elif ASSIGNMENT.fullmatch(word):
             after_option = False
-        elif name in WRAPPERS:
+        elif name in wrappers:
             wrapped, after_option, duration = True, False, name == "timeout"
         elif name in RUN_WRAPPERS and index + 1 < len(words) and words[index + 1] == "run":
             wrapped, after_option, duration = True, False, False
@@ -1651,21 +1657,26 @@ def _cli_assignments(words: list[str]) -> list[str]:
 
     Bare `NAME=value` words at the start (after keywords), or assignments
     after `export`, `declare`, `local`, `readonly` or `typeset`, whose value's
-    last path part is `specone`. One pass.
+    last path part is exactly `specone`. One pass.
     """
     names: list[str] = []
     index = 0
     while index < len(words) and (words[index] in KEYWORDS or ASSIGNMENT.fullmatch(words[index])):
         name, equals, value = words[index].partition("=")
-        if equals and _cli_name(value):
+        if equals and _cli_value(value):
             names.append(name)
         index += 1
     if index < len(words) and words[index] in DECLARE_WORDS:
         for word in words[index + 1 :]:
             name, equals, value = word.partition("=")
-            if equals and ASSIGNMENT.fullmatch(word) and _cli_name(value):
+            if equals and ASSIGNMENT.fullmatch(word) and _cli_value(value):
                 names.append(name)
     return names
+
+
+def _cli_value(value: str) -> bool:
+    """Whether an assigned value's last path part is exactly `specone` (GUARD-GAPS-TWO-AC05)."""
+    return value.replace("\\", "/").rsplit("/", 1)[-1] == "specone"
 
 
 # GUARD-GAPS-AC01 prefixes that run the next word as the command; `flock`
@@ -1690,7 +1701,8 @@ def _variable_command(words: list[str]) -> int | None:
         if _variable_name(words[index]):
             return index
         runner = words[index].replace("\\", "/").rsplit("/", 1)[-1]
-        if runner in RUN_WRAPPERS:
+        in_run = runner in RUN_WRAPPERS
+        if in_run:
             try:  # `index` searches forward only, so this stays linear
                 index = words.index("run", index + 1) + 1
             except ValueError:
@@ -1706,7 +1718,8 @@ def _variable_command(words: list[str]) -> int | None:
                 index += 1
         else:
             return None
-        index = _command_index(words, index, variables=True)
+        # run options (`run --frozen "$P"`) are skipped as a wrapper's (review F10)
+        index = _command_index(words, index, variables=True, wrapped=in_run)
     return None
 
 
@@ -1841,7 +1854,7 @@ def _human_only(command: str, depth: int = 0) -> str | None:
     if len(command) > MAX_COMMAND:
         if "specone" in command.lower() or _raw_gh_review(command):
             return "a command too long to check"
-        return None
+        return _raw_variable_human_only(command)  # GUARD-GAPS-TWO-AC05 by text
     budget = [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS]  # shared by the command
     cli_names: set[str] = set()  # GUARD-GAPS-TWO-AC05: variables assigned the CLI
     variable_run = False

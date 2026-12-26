@@ -195,18 +195,19 @@ so `"$P" approve` got past it (AC05).
   effort): command substitution (`$(command -v specone) approve`),
   default-value expansions (`${P:-specone}`) and a variable holding a
   module form (`P="python3 -m specone"`); only a value whose last path
-  part is `specone` counts. A "variable expansion" in AND clause 1 is any
+  part is exactly `specone` counts (no other case, suffix or trailing `/`). A "variable expansion" in AND clause 1 is any
   plain expansion that can hold the CLI: a named one (`$P`, `${P}`), a
   positional or special parameter (`$1`, `${10}`, `$@`, `$*`) or an array
   element (`${A[0]}`) (review F3). It counts only as the command word,
-  after assignments, keywords, the wrappers (now also `doas`, `setsid`,
-  `ionice`), `eval`, `stdbuf` or `flock` with their options, and `uv`,
-  `pipx` or `poetry` options up to `run`, the same for both AC05 clauses
+  after assignments, keywords, the wrappers (in this scan only, also `doas`,
+  `setsid`, `ionice`), `eval`, `stdbuf` or `flock` with their options, and `uv`,
+  `pipx` or `poetry` options up to `run` and options after it, the same for both AC05 clauses
   (review F6-F8); a variable that is an argument of another
   command (`echo "$X" approve`, `git push "$REMOTE" next --force`) is not
   the CLI (review F5). On a line that cannot be split, AC05 is checked by
   text: such an expansion (`$NAME`, `${NAME}`, `$1`, `$@`) followed by a
-  human-only word is refused; an assignment is not.
+  human-only word is refused; an assignment is not. A command too long to
+  split is checked the same way by text.
 - Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.
 - No new dependency.
 
