@@ -4,6 +4,8 @@ feat(SKILL-INIT): /specone:init: set up and learn the project from its code
 
 The init evals now answer only the question that asks to approve, edit or reject the knowledge files (AC06). Each scripted approval rule matches only a line that holds a `?` or `Recommended:`. A closing message such as "Wrote the 4 approved knowledge files." followed by the `Next:` line no longer gets an answer, so it stays the last message for the next-step check and is not counted as a question.
 
+Each approval rule also needs the word `knowledge` or one of the four knowledge file names (`architecture.md`, `domain.md`, `integrations.md`, `product.md`), and the `knowledge` folder inside a path no longer counts, so a question such as "Write the stack to `.specone/knowledge/app/stack.md`?" gets no approval answer (review F4 and F5).
+
 The knowledge-curator agent and the done step's knowledge rules also say that a `replace` or `drop` item's file must be a `.md` file inside the app's knowledge folder, its real path (links followed) included (review F2).
 
 ## Acceptance criteria
@@ -23,11 +25,11 @@ The knowledge-curator agent and the done step's knowledge rules also say that a 
 |---|---|---|---|
 | red | `make -C ../.. test-spec SPEC=SKILL-INIT` | 2 | 2026-12-26T00:53:15Z |
 | green | `make -C ../.. test-spec SPEC=SKILL-INIT` | 0 | 2026-12-26T00:55:42Z |
-| verify | `make -C ../.. check` | 0 | 2026-12-26T11:52:54Z |
+| verify | `make -C ../.. check` | 0 | 2026-12-26T14:25:02Z |
 
 ## Review
 
-Review: 3 findings; by severity: blocker 0, major 0, minor 3, nit 0; by lens: security 1, spec-compliance 2; open 0, fixed 2, waived 1. Waived: false-positive 0, accepted-risk 1, wont-fix 0.
+Review: 5 findings; by severity: blocker 0, major 0, minor 5, nit 0; by lens: security 1, spec-compliance 4; open 0, fixed 4, waived 1. Waived: false-positive 0, accepted-risk 1, wont-fix 0.
 
 ## Waivers
 

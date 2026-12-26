@@ -117,3 +117,5 @@ last_reviewed: 2026-12-26
 - 2026-12-26: Done (full lane); change note changes/2026-12-26-skill-init.md.
 - 2026-12-26: Review F4 and spec sync: eval 06's approval rule names the four knowledge files instead of any `.md` file; Constraints name the specs that own the curator update mode, the done step's knowledge rules, the Next-line rules and the waiver question (AC text unchanged).
 - 2026-12-26: Spec sync: every init eval's approval rule needs the word `knowledge` or one of the four knowledge file names; a bare `file` or `draft` no longer gets the approval answer (AC text unchanged).
+- 2026-12-26: Review F5: the init approval rules no longer match the `knowledge` folder inside a path (AC text unchanged).
+- 2026-12-26: Done (full lane); change note changes/2026-12-26-skill-init.md.
