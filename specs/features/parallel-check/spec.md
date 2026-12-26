@@ -4,10 +4,10 @@ title: Two make check runs in one folder both pass
 status: active
 owner: akmamun
 app: cli
-code: []
+code: [Makefile]
 tests: []
 depends_on: [GUARD-COVERAGE, TEST-FAST, CI-DEDUP]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 ---
 
 # Two make check runs in one folder both pass
@@ -90,3 +90,4 @@ last_reviewed: 2026-12-25
 - 2026-12-25: Amended by CHECK-SPEED-BACK: PARALLEL-CHECK-AC03 amended: CHECK-SPEED-BACK (owner-approved): make coverage runs the CLI and review tests in one par_tests.py queue, so a test failure in either suite skips every report; a CLI failure no longer skips only the review part.
 - 2026-12-25: Done (full lane), amended AC03 (CHECK-SPEED-BACK); change note changes/2026-12-25-parallel-check.md.
 - 2026-12-26: Spec sync (owner choice): a Constraint says the data folders are named after the project folders, as `par_tests.py` names them (`cli` and `review` in this repo, as AC01 says). No AC changed.
+- 2026-12-26: Done (full lane); change note changes/2026-12-26-parallel-check.md.
