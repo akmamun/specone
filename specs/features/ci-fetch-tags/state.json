@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-FETCH-TAGS",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -573,11 +573,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-26T08:31:36Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
-    "at": "2026-12-25T19:08:00Z"
+    "commit": "3ea67644c21412592d7f89811497dacc1ee1d9b5",
+    "at": "2026-12-26T08:31:34Z"
   },
   "previous_ac_hashes": {
     "CI-FETCH-TAGS-AC01": "15db1f69af61af887e427d03f72293f43287180f32797eb321035e9e12aa5d33",
@@ -595,8 +604,8 @@
   },
   "previous_hash_version": 2,
   "last_sync": {
-    "commit": "546da7d389161dab2a790c0fc917934535d3387d",
+    "commit": "3ea67644c21412592d7f89811497dacc1ee1d9b5",
     "ac_sha256": "2a81c5137180c9f0b337646750bbfda95c9239603a25f4373cccce89263d7542",
-    "at": "2026-12-25T08:40:11Z"
+    "at": "2026-12-26T08:31:35Z"
   }
 }
