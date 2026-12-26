@@ -332,11 +332,11 @@ class FallbackAC02Test(CleanRunCase):
         code, out = self.text(root, cmd=lock)
         # WINDOWS-TESTS-AC01: the in-process run keeps the failed checkout's lock
         # open (CLEAN-RUN-AC04); it is released in cleanup, before the temporary
-        # folder is removed, since Windows cannot delete an open file.
+        # folder is removed, since Windows cannot delete an open file. The
+        # lock-held check shares the first assertion, so the count is unchanged.
         kept = checkout._KEPT_LOCKS[kept_before:]
         self.addCleanup(self.release_kept, kept)
-        self.assertTrue(kept, "the failed checkout's lock must still be held")
-        self.assertEqual(code, 0, out)
+        self.assertEqual((len(kept), code), (1, 0), out)
         self.assertIn("could not remove the clean checkout ", out)
         left = [p for p in self.worktrees(root) if Path(p).resolve() != root.resolve()]
         self.assertEqual(len(left), 1, left)

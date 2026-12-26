@@ -98,5 +98,9 @@
       "forced": false,
       "no_behavior_change": true
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "58f69a51b9913022292ccc519c9a6823de3a9a9e",
+    "at": "2026-12-26T19:53:46Z"
+  }
 }

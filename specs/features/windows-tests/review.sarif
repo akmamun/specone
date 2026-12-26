@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.33.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "WINDOWS-TESTS",
+        "last_review": {
+          "commit": "58f69a51b9913022292ccc519c9a6823de3a9a9e",
+          "spec_sha256": "e9cd6f5997c96bc78ffc04db7ab9b286f89aca79838f10e8a02a85c862db51c9",
+          "ac_sha256": "47d392017aad493c1d86bf37b8dfede84bfa8067023c743b5091a795f33bea41",
+          "at": "2026-12-26T19:53:46Z",
+          "lenses": {
+            "spec-compliance": "58f69a51b9913022292ccc519c9a6823de3a9a9e",
+            "security": "58f69a51b9913022292ccc519c9a6823de3a9a9e"
+          },
+          "base_from": "merge_base:origin/main",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}
