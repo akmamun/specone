@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "UPDATE-NOTICE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -356,6 +356,23 @@
       "dirty": false,
       "move_index": 35,
       "proven_by": "SKILLS-STALE"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "dd6e27b89d5bcaace95edd91d8439327e546c562",
+      "duration_s": 350.789,
+      "started_at": "2026-12-26T01:59:04Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 263 modules, 6016 tests, 3 workers\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 36,
+      "proven_by": "DOCS-SITE"
     }
   ],
   "history": [
@@ -687,6 +704,16 @@
       "note": "review fixes F3",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T02:05:09Z",
+      "by": "specone",
+      "note": "review fix F3, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "previous_ac_hashes": {
