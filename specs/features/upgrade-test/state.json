@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "UPGRADE-TEST",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -290,6 +290,39 @@
       "dirty": false,
       "move_index": 37,
       "proven_by": "CI-CACHE"
+    },
+    {
+      "phase": "green",
+      "command": "<project>/../../../.venv/bin/python -m pytest -q plugin/cli/tests/test_upgrade_release.py plugin/cli/tests/test_fetch_release_tag.py",
+      "command_sha256": "ba302ded157d253dc2b8e9e2125a2983f5d6b94e7b65ccd8513c2b38efd61635",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": false,
+      "commit": "059204aeedf246b940962572ba846e61d745fd0d",
+      "dirty": false,
+      "duration_s": 0.041,
+      "started_at": "2026-12-26T09:34:48Z",
+      "output_tail": "~/coding_agent/.venv/bin/python: No module named pytest\n",
+      "move_index": 38,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-TEST",
+      "command_sha256": "ddaad97798338ad52dcd3f06e1cc60f4b2d0c6dfe57bd36e1220e71b73b6dd05",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "059204aeedf246b940962572ba846e61d745fd0d",
+      "dirty": false,
+      "duration_s": 10.5,
+      "started_at": "2026-12-26T09:34:53Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-TEST\"\nOK: 2 modules, 17 tests, 5 workers (load 49.6 on 10 CPUs)\n",
+      "move_index": 38,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -640,6 +673,16 @@
       "note": "spec sync: owner chose a Constraints line and a History line for the release.yml tag fetch (no AC text changed)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T09:35:09Z",
+      "by": "specone",
+      "note": "spec sync fix, no behavior change: only the spec's Constraints and History changed",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
