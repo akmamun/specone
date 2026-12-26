@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-CHECKS",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -320,6 +320,22 @@
       "output_tail": "python3 scripts/test_spec.py \"SECURITY-CHECKS\"\n==== FAILED cli: tests.test_security_checks (exit 1) ====\nF..............................\n======================================================================\nFAIL: test_SECURITY_CHECKS_AC07_check_waiver_line_names_both_forms (tests.test_security_checks.DocsAC07.test_SECURITY_CHECKS_AC07_check_waiver_line_names_both_forms)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_checks.py\", line 752, in test_SECURITY_CHECKS_AC07_check_waiver_line_names_both_forms\n    self.assertIn(\"in Claude Code `/specone:waive <check ID> <reason>`\", line)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'in Claude Code `/specone:waive <check ID> <reason>`' not found in 'list each open check finding (`checks[]` with `waiver` null), one line each: `<severity> <rule> <file>[:<line>] <message>`; a waived one counts as waived. Its owner waiver is `/specone:waive <check ID> <reason>`. '\n\n----------------------------------------------------------------------\nRan 31 tests in 2.105s\n\nFAILED (failures=1)\nFAILED: 1 of 5 modules failed (5 modules, 229 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
       "move_index": 19,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-CHECKS",
+      "command_sha256": "1b8a38b1376cc931adbb90d1de9b2a835147c3d0467bf136728c1c9a1e54826e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2eddb22ce16fdad8bc786eaebcc66c99314d51da",
+      "dirty": false,
+      "duration_s": 10.202,
+      "started_at": "2026-12-26T00:03:58Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-CHECKS\"\nOK: 5 modules, 229 tests, 3 workers\n",
+      "move_index": 19,
+      "collection_error": false
     }
   ],
   "history": [
@@ -493,6 +509,15 @@
       "by": "akmamun",
       "note": "owner: one more fix round for F12",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T00:04:36Z",
+      "by": "specone",
+      "note": "review fix F12: failing test, fix, green",
+      "rework": false,
       "forced": false
     }
   ],
