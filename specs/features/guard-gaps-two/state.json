@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-GAPS-TWO",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -452,6 +452,15 @@
       "at": "2026-12-26T15:44:11Z",
       "by": "specone",
       "note": "fix: building AC05",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T16:04:20Z",
+      "by": "specone",
+      "note": "fix: AC05 built, green run recorded",
       "rework": false,
       "forced": false
     }
