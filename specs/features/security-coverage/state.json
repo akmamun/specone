@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-COVERAGE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -309,6 +309,23 @@
       "move_index": 22,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1b99314e2a648b2c86472952fc2c172b35ef7208",
+      "dirty": false,
+      "duration_s": 372.296,
+      "started_at": "2026-12-26T16:03:40Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 263 modules, 6039 tests, 3 workers\n",
+      "move_index": 23,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -521,6 +538,16 @@
       "note": "verify failed: check",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T16:13:31Z",
+      "by": "specone",
+      "note": "verify fix lint, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
