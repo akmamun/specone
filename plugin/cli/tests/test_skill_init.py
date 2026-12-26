@@ -664,20 +664,5 @@ class EvalAnswersAC06Test(unittest.TestCase):
         self.assertGreaterEqual(found, 22)
 
 
-class CuratorEditFileNotLinkAC02Test(unittest.TestCase):
-    """SKILL-INIT-AC02 (review F2): a curator edit never follows a link out of the folder."""
-
-    def test_SKILL_INIT_AC02_curator_edit_file_real_path_stays_in_folder(self) -> None:
-        # SKILL-INIT-AC02 (CWE-22): the knowledge-curator agent and the done
-        # step that applies its replace and drop items both refuse a `file`
-        # whose real path, with links followed, is outside the app's
-        # knowledge folder, so a link cannot steer an edit elsewhere.
-        from tests.test_knowledge_fresh_text import AGENT_COPIES, SKILL_COPIES, flat
-
-        for rel in AGENT_COPIES + SKILL_COPIES:
-            with self.subTest(copy=rel):
-                self.assertIn("links followed", flat(rel))
-
-
 if __name__ == "__main__":
     unittest.main()

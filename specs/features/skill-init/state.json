@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-INIT",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -416,6 +416,15 @@
       "note": "review fix F2 green, back to review",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-26T01:40:17Z",
+      "by": "specone",
+      "note": "review fixes F3 (F2 needs an owner decision)",
+      "rework": true,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -427,8 +436,8 @@
   },
   "previous_hash_version": 2,
   "last_review": {
-    "commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
-    "at": "2026-12-26T00:38:21Z"
+    "commit": "6c414392be08977f0db8883519aa47652de8c69e",
+    "at": "2026-12-26T01:31:27Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:19:12Z",

@@ -181,6 +181,9 @@ class FileInsideFolderAC02Test(unittest.TestCase):
                     near(text, "`..`", "knowledge folder"),
                     "the limit is not tied to the app's knowledge folder",
                 )
+                # The real path, links followed, must stay inside that folder too,
+                # so a link cannot steer an edit elsewhere (SKILL-INIT review F2).
+                self.assertIn("links followed", text)
         for rel in SKILL_COPIES:
             with self.subTest(copy=rel):
                 self.assertTrue(near(flat(rel), "`..`", "skip"), "an outside `file` is not skipped")
