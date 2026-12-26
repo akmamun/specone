@@ -230,7 +230,8 @@
         },
         {
           "ruleId": "spec-compliance/f4-fixed-vs-waived-wording",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The change note lists F4 under 'End review fixes' but also records F4 as waived as a false positive, so it is unclear whether F4 was fixed or waived."
           },
@@ -259,11 +260,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T12:24:05Z",
             "seen_commit": "5f4e2d7e48b85ebc467121bc293ed5f994468eca",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T12:25:42Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "95423ca4575148fe1093a26845a9e13358850ba5",
+              "at": "2026-12-26T12:25:42Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "cb27054033579bbd0eb20b20ef0b87fe2852532debc530ac7cb597bc4f69f842"
@@ -274,13 +280,13 @@
       "properties": {
         "spec_id": "DOCS-SITE",
         "last_review": {
-          "commit": "5f4e2d7e48b85ebc467121bc293ed5f994468eca",
-          "spec_sha256": "c827631d0173bc7470f423d8f1861f7e8d0312bb22d1b2679394fb7b2011db76",
+          "commit": "95423ca4575148fe1093a26845a9e13358850ba5",
+          "spec_sha256": "6e3bff8acbcd5a8396f2f6ea2385f496e641fdd912d73df4c52c1f923a2b230e",
           "ac_sha256": "b3481b7ca9f4c508127d75a74aac0fc5bdc7e7f8e5b9829960cf74cf662f98c8",
-          "at": "2026-12-26T12:24:06Z",
+          "at": "2026-12-26T12:25:42Z",
           "lenses": {
-            "spec-compliance": "5f4e2d7e48b85ebc467121bc293ed5f994468eca",
-            "security": "5f4e2d7e48b85ebc467121bc293ed5f994468eca"
+            "spec-compliance": "95423ca4575148fe1093a26845a9e13358850ba5",
+            "security": "95423ca4575148fe1093a26845a9e13358850ba5"
           },
           "base_from": "last_review",
           "dirty_lenses": []
