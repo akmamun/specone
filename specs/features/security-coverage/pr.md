@@ -1,8 +1,8 @@
-feat(SECURITY-COVERAGE): Wider security review checklist, more seeded cases and a plain coverage list
+fix(SECURITY-COVERAGE): Wider security review checklist, more seeded cases and a plain coverage list
 
 ## What changed
 
-The security reviewer (used by `/specone:security` and the spec review) now checks five more problem classes: weak login and session handling, untrusted text that steers an AI model, predictable random tokens, missing or leaky security logs, and race conditions on money or limits. Bench set 2 has one planted case per new class (16 targets, 5 decoys), scored by `make security-bench SET=more`. `docs/security.md` has a new "What specone checks and what it does not" section, and the README security section links it in plain words.
+Bench set 2 now matches SECURITY-COVERAGE-AC02 (no AC change). The decoy `app/session_check.py` reads its signing key with `os.environ["SESSION_SIGNING_KEY"]`, with no empty-key fallback, and the decoy `app/payouts.py` refuses an amount of 0 or less before the balance update. The ground truth slugs for the two workflow classes now also match the audit's rule IDs `checks/workflow/pr-target-checkout` and `checks/workflow/template-injection`; scored against the v0.33 set 2 report, the audit finds 16 of 16 targets. The bench numbers in `docs/security.md` wait for the owner's rerun.
 
 ## Acceptance criteria
 
@@ -17,8 +17,8 @@ The security reviewer (used by `/specone:security` and the spec review) now chec
 
 | Phase | Command | Exit code | Time |
 |---|---|---|---|
-| red | `make -C ../.. test-spec SPEC=SECURITY-COVERAGE` | 2 | 2026-12-25T14:45:36Z |
-| green | `make -C ../.. test-spec SPEC=SECURITY-COVERAGE` | 0 | 2026-12-25T17:01:59Z |
+| red | `make -C ../.. test-spec SPEC=SECURITY-COVERAGE` | 2 | 2026-12-26T15:47:08Z |
+| green | `make -C ../.. test-spec SPEC=SECURITY-COVERAGE` | 0 | 2026-12-26T15:47:29Z |
 
 ## Review
 
@@ -30,4 +30,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-26-security-coverage.md](changes/2026-12-26-security-coverage.md)
+[changes/2026-12-26-security-coverage-2.md](changes/2026-12-26-security-coverage-2.md)

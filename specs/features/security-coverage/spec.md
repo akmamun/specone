@@ -4,7 +4,7 @@ title: Wider security review checklist, more seeded cases and a plain coverage l
 status: active
 owner: akmamun
 app: cli
-code: [plugin/agents/reviewer-security.md, plugin/cli/src/specone/templates/skills/, plugin/cli/src/specone/templates/skill-releases.json, evals/security-bench/ground-truth-more.json, evals/seeds/security-bench-more/, docs/security.md, README.md, specs/features/security-harden/spec.md]
+code: [plugin/agents/reviewer-security.md, plugin/cli/src/specone/templates/skills/, plugin/cli/src/specone/templates/skill-releases.json, evals/security-bench/ground-truth-more.json, evals/seeds/security-bench-more/, docs/security.md, README.md, specs/features/security-harden/spec.md, CHANGELOG.md]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=SECURITY-COVERAGE
 depends_on: [SECURITY-HARDEN, SECURITY-BENCH, DOCS-PLAIN]
@@ -219,3 +219,4 @@ only).
   workflow classes the audit found but the scorer missed (its slugs lack the
   rule IDs `pr-target-checkout` and `template-injection`). The decoys are made
   safe and the slugs widened, as AC02 already requires.
+- 2026-12-26: Done (full lane); change note changes/2026-12-26-security-coverage-2.md.
