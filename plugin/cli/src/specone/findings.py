@@ -2530,8 +2530,9 @@ def review_untouched(
         paths: Every path changed since `commit` (`review_paths`).
 
     Returns:
-        True when every entry is good (a bad one is always False,
-        REVIEW-SKIP-AC04) and no path counts: none changed (besides runtime
+        True when every entry is good and kept (a bad one, or one lost or
+        rewritten since `commit`, is always False, REVIEW-SKIP-AC04) and no
+        path counts: none changed (besides runtime
         files, `review.sarif` and the spec's `spec.md`, `pr.md` and
         `changes/*.md`), or, with entries that keep every entry they had at
         `commit` (added entries alone count nothing), none is a secret
@@ -2559,9 +2560,15 @@ def review_untouched(
         if not entry.strip() or posix.is_absolute() or ".." in posix.parts:
             return False
     names = [p for p in paths if p != sarif and not not_proof_file(p, specs) and not done_file(p)]
+    # A lost or rewritten entry blocks reuse even when only `spec.md` changed
+    # (REVIEW-SKIP-AC04, REVIEW-REUSE-AC02); unchanged entries need no git call.
+    if (names or folder + "spec.md" in paths) and not _entries_kept(
+        _entries_at(project, spec, commit), code, tests
+    ):
+        return False
     if not names:
         return True
-    if CONFIG_FILE in names or not _entries_kept(_entries_at(project, spec, commit), code, tests):
+    if CONFIG_FILE in names:
         return False
     if any(secrets.is_secret(p) for p in paths):
         return False
