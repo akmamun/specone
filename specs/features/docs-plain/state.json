@@ -338,6 +338,23 @@
       "move_index": 7,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "f173de956a82476f55555526ad963f6d8f21d582",
+      "dirty": false,
+      "duration_s": 1099.427,
+      "started_at": "2026-12-26T11:19:19Z",
+      "output_tail": "0 source files\ncd review && ~/coding_agent/.venv/bin/mypy\nSuccess: no issues found in 81 source files\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 5 warning(s) in 235 spec(s)\n== coverage ==\n==== FAILED cli: tests.test_docs_plain (exit 1) ====\n..............F..........\n======================================================================\nFAIL: test_DOCS_PLAIN_AC05_this_spec_has_both_reviews (tests.test_docs_plain.ReviewRoundsTest.test_DOCS_PLAIN_AC05_this_spec_has_both_reviews)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_plain.py\", line 788, in test_DOCS_PLAIN_AC05_this_spec_has_both_reviews\n    self.assertEqual(review_problems(state, sarif), [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['finding F13 is open', 'finding F14 is open'] != []\n\nFirst list contains 2 additional elements.\nFirst extra element 0:\n'finding F13 is open'\n\n- ['finding F13 is open', 'finding F14 is open']\n+ []\n\n----------------------------------------------------------------------\nRan 25 tests in 1.168s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_knowledge_fresh_repo (exit 1) ====\n..F.\n======================================================================\nFAIL: test_ac03_no_per_spec_pattern_files_left (tests.test_knowledge_fresh_repo.KnowledgeFreshRepoTest.test_ac03_no_per_spec_pattern_files_left)\nKNOWLEDGE-FRESH-AC03: every per-spec pattern file is merged and removed.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_knowledge_fresh_repo.py\", line 33, in test_ac03_no_per_spec_pattern_files_left\n    self.assertEqual(left, [], f\"{len(left)} per-spec pattern files are not merged\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['.specone/knowledge/apps/cli/patterns/docs-plain.md'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'.specone/knowledge/apps/cli/patterns/docs-plain.md'\n\n- ['.specone/knowledge/apps/cli/patterns/docs-plain.md']\n+ [] : 1 per-spec pattern files are not merged\n\n----------------------------------------------------------------------\nRan 4 tests in 2.216s\n\nFAILED (failures=1)\nFAILED: 2 of 263 modules failed (263 modules, 6020 tests, 3 workers)\nmake[1]: *** [coverage] Error 1\nFAILED: coverage\nmake: *** [check] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
