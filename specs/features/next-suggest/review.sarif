@@ -836,7 +836,8 @@
         },
         {
           "ruleId": "spec-compliance/done-fill-test-cites-wrong-ac",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "test_NEXT_SUGGEST_AC01_done_trim_keeps_empty_fill_message cites NEXT-SUGGEST-AC01, but AC01 says nothing about the done skill's `fill.added` \"no new files\" message. The test guards the Constraints' rule that a trim moves text and never deletes it, so the AC ID in its name can mislead."
           },
@@ -865,11 +866,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T07:09:17Z",
             "seen_commit": "94331a8fbe401c08bfca3a4da3e693c969cff5f8",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T09:29:53Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "749fca34a5dcccba7146d212a2fec1483589a8b3",
+              "at": "2026-12-26T09:29:53Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "c419c42dadc502330c5606aa8a722b50b78c1e6c123cd6651e2b114b0e024c57"
@@ -880,13 +886,13 @@
       "properties": {
         "spec_id": "NEXT-SUGGEST",
         "last_review": {
-          "commit": "94331a8fbe401c08bfca3a4da3e693c969cff5f8",
+          "commit": "749fca34a5dcccba7146d212a2fec1483589a8b3",
           "spec_sha256": "a3caa734e7e5a31135361bbea25489db87f950e9b2b4e1edeac7cedeb3603cd6",
           "ac_sha256": "628146c5d350a84459508d2269ba9adb18505babafc77d39319b74a7461c0ea0",
-          "at": "2026-12-26T07:09:18Z",
+          "at": "2026-12-26T09:29:53Z",
           "lenses": {
-            "security": "94331a8fbe401c08bfca3a4da3e693c969cff5f8",
-            "spec-compliance": "94331a8fbe401c08bfca3a4da3e693c969cff5f8"
+            "security": "749fca34a5dcccba7146d212a2fec1483589a8b3",
+            "spec-compliance": "749fca34a5dcccba7146d212a2fec1483589a8b3"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
