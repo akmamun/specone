@@ -192,6 +192,8 @@ class VariableCliTest(unittest.TestCase):
             "export P=specone && $P next",
             "declare -x P=specone; ${P} status",
             'P=specone true; "${P}" map',
+            'P=specone; eval "$P" map',
+            "P=specone; stdbuf -oL $P next",
         ):
             self.assertIn(VARIABLE_REASON, reason(bash(command)), command)
 
@@ -207,6 +209,10 @@ class VariableCliTest(unittest.TestCase):
             '"${A[0]}" findings waive A F1': "findings waive",
             '"${1}" approve A "unclosed': "approve",
             'flock -w 5 /tmp/l "$P" approve A': "approve",
+            'uv --directory x run "$P" approve A': "approve",
+            'eval nohup "$P" approve A': "approve",
+            'doas -u root "$P" approve A': "approve",
+            'setsid -f "$P" approve A': "approve",
         }
         for command, name in cases.items():
             got = reason(bash(command))

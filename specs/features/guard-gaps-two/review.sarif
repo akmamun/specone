@@ -12,10 +12,19 @@
               "id": "security/variable-cli-positional-array-bypass"
             },
             {
+              "id": "security/variable-cli-unlisted-runner"
+            },
+            {
               "id": "spec-compliance/human-only-ac02-text-not-amended"
             },
             {
               "id": "spec-compliance/rsync-t-is-not-target-dir"
+            },
+            {
+              "id": "spec-compliance/runs-variable-skips-runner-prefixes"
+            },
+            {
+              "id": "spec-compliance/variable-command-misses-ac01-prefixes"
             },
             {
               "id": "spec-compliance/variable-forms-beyond-ac05"
@@ -172,7 +181,8 @@
         },
         {
           "ruleId": "spec-compliance/variable-forms-beyond-ac05",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The guard now refuses positional, special and array-element expansions (`$1`, `${10}`, `$@`, `$*`, `${A[0]}`) as a variable command word, and RAW_VARIABLE now matches `$0`-`$9`, `$@` and `$*` on lines that cannot be split, but the spec describes only named forms; only design.md was updated."
           },
@@ -201,11 +211,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T16:18:36Z",
             "seen_commit": "d888401c5db02544624750ea530614cdfc25d21a",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T16:37:58Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "2851151b75006386f14b09947ca517c30b2537be",
+              "at": "2026-12-26T16:37:58Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "473a15b2960ba405c8160ad564b0749c75b26819b20e735ec577c6b32acc045f"
@@ -214,7 +229,8 @@
         },
         {
           "ruleId": "spec-compliance/variable-start-not-command-word",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "`_human_only_words` treats any variable-expansion word before the first CLI word as the start of the CLI, not only the command word, so `echo \"$1\" approve` or `printf '%s' \"$@\" owner` is refused, though AC05 refuses only a call whose command word is the expansion."
           },
@@ -243,14 +259,145 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T16:18:36Z",
             "seen_commit": "d888401c5db02544624750ea530614cdfc25d21a",
+            "fixed_at": "2026-12-26T16:37:58Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "2851151b75006386f14b09947ca517c30b2537be",
+              "at": "2026-12-26T16:37:58Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "473a15b2960ba405c8160ad564b0749c75b26819b20e735ec577c6b32acc045f"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/runs-variable-skips-runner-prefixes",
+          "level": "error",
+          "message": {
+            "text": "The AC05 Then clause finds the variable command word with `_command_index` alone (`_runs_variable`), while AND clause 1 uses the new `_variable_command`, which also steps past eval/stdbuf/flock. With two ways to find the same command word, `P=specone; eval \"$P\" map` or `P=specone; stdbuf -oL $P map` runs the assigned variable as the command but is not refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1700
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "runs-variable-skips-runner-prefixes",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1700,
+            "ac": "GUARD-GAPS-TWO-AC05",
+            "summary": "The AC05 Then clause finds the variable command word with `_command_index` alone (`_runs_variable`), while AND clause 1 uses the new `_variable_command`, which also steps past eval/stdbuf/flock. With two ways to find the same command word, `P=specone; eval \"$P\" map` or `P=specone; stdbuf -oL $P map` runs the assigned variable as the command but is not refused.",
+            "evidence": "guard.py:1698-1701 `_runs_variable`: `index = _command_index(words); return index is not None and _variable_name(words[index]) in names` (called at guard.py:1866). `eval`/`stdbuf` are not in KEYWORDS or WRAPPERS (guard.py:1548-1553), so `_command_index` returns 0 and words[0] is not a variable. guard.py:1672-1695 `_variable_command` already skips `eval`, `stdbuf` and `flock` with their options. Fix: have `_runs_variable` reuse `_variable_command` and drop its own `_command_index` lookup.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T16:37:58Z",
+            "seen_commit": "2851151b75006386f14b09947ca517c30b2537be",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "473a15b2960ba405c8160ad564b0749c75b26819b20e735ec577c6b32acc045f"
+              "file_sha256": "28ec42caecb79fbcc23ec25a5772b3bcb8863ffc4b89d58440be894db4cfc2b3"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/variable-command-misses-ac01-prefixes",
+          "level": "error",
+          "message": {
+            "text": "`_variable_command` gives up at any word that is not `eval`, `stdbuf` or `flock` once `_command_index` has stopped. So `uv --directory x run \"$P\" approve`, which uses a prefix form GUARD-GAPS-AC01 lists, and `eval nohup \"$P\" approve` are allowed, though AND clause 1 says the prefixes and wrappers GUARD-GAPS-AC01 allows come before the variable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1685
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "variable-command-misses-ac01-prefixes",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1685,
+            "ac": "GUARD-GAPS-TWO-AC05",
+            "summary": "`_variable_command` gives up at any word that is not `eval`, `stdbuf` or `flock` once `_command_index` has stopped. So `uv --directory x run \"$P\" approve`, which uses a prefix form GUARD-GAPS-AC01 lists, and `eval nohup \"$P\" approve` are allowed, though AND clause 1 says the prefixes and wrappers GUARD-GAPS-AC01 allows come before the variable.",
+            "evidence": "guard.py:1614 counts `uv` as a wrapper only when the next word is `run`, so `_command_index` returns index 0 (`uv`) for `uv --directory x run ...`. Then guard.py:1684-1686 `if runner not in RUNNER_PREFIXES: return None`. After `eval`, the loop at guard.py:1681-1694 does not skip WRAPPERS (`nohup`). specs/features/guard-gaps/spec.md:76 lists `uv --directory x run specone state set A done --force` as a prefix form.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T16:37:58Z",
+            "seen_commit": "2851151b75006386f14b09947ca517c30b2537be",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "28ec42caecb79fbcc23ec25a5772b3bcb8863ffc4b89d58440be894db4cfc2b3"
+            }
+          }
+        },
+        {
+          "ruleId": "security/variable-cli-unlisted-runner",
+          "level": "warning",
+          "message": {
+            "text": "A variable holding the CLI is caught only right after the listed wrappers or after eval, stdbuf or flock. Behind another runner (for example `doas`, `setsid`, `ionice`), a human-only command such as `approve` gets past the guard, while a literal `specone` word in the same position is still refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1685
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "variable-cli-unlisted-runner",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1685,
+            "ac": "GUARD-GAPS-TWO-AC05",
+            "summary": "A variable holding the CLI is caught only right after the listed wrappers or after eval, stdbuf or flock. Behind another runner (for example `doas`, `setsid`, `ionice`), a human-only command such as `approve` gets past the guard, while a literal `specone` word in the same position is still refused.",
+            "evidence": "_variable_command: `runner = words[index]...; if runner not in RUNNER_PREFIXES: return None` (guard.py:1684-1686). RUNNER_PREFIXES = {eval, stdbuf, flock} (1668). WRAPPERS (1548-1550) has no doas, but _write_command treats doas as a wrapper (2091). _cli_starts (1512) finds a literal `specone` in any position. CWE-184. Fix: one shared runner list; or refuse a variable expansion followed by a human-only command name in any position, failing closed.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T16:37:59Z",
+            "seen_commit": "2851151b75006386f14b09947ca517c30b2537be",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "28ec42caecb79fbcc23ec25a5772b3bcb8863ffc4b89d58440be894db4cfc2b3"
             }
           }
         }
@@ -258,13 +405,13 @@
       "properties": {
         "spec_id": "GUARD-GAPS-TWO",
         "last_review": {
-          "commit": "d888401c5db02544624750ea530614cdfc25d21a",
-          "spec_sha256": "38d413a54b0b9c8ee6d6ce331b7a57e79757ee47cfa77d36dcfdd64dfa56f73a",
+          "commit": "2851151b75006386f14b09947ca517c30b2537be",
+          "spec_sha256": "d5704074b04f2e000d93c5fe15b135a07badef33b1f4067e35c0cfb363d6b384",
           "ac_sha256": "b2b9cb18b5775f2263f05ec47e10935ffc90b0273680aabc5047b1b07e9b1daf",
-          "at": "2026-12-26T16:18:36Z",
+          "at": "2026-12-26T16:37:59Z",
           "lenses": {
-            "spec-compliance": "d888401c5db02544624750ea530614cdfc25d21a",
-            "security": "d888401c5db02544624750ea530614cdfc25d21a"
+            "spec-compliance": "2851151b75006386f14b09947ca517c30b2537be",
+            "security": "2851151b75006386f14b09947ca517c30b2537be"
           },
           "base_from": "last_review",
           "dirty_lenses": []
