@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INSTALL-ANY-TOOL",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -28,7 +28,59 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=INSTALL-ANY-TOOL",
+      "command_sha256": "fc088083e0ff67f944749036d4696312f81fc873b5a804bfd38c55caeeff5e7e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": false,
+      "commit": "8788c9835b4c7bc2ef628e395b0ad696db28cbea",
+      "dirty": false,
+      "duration_s": 74.37,
+      "started_at": "2026-12-26T06:48:07Z",
+      "output_tail": "python3 scripts/test_spec.py \"INSTALL-ANY-TOOL\"\nOK: 11 modules, 370 tests, 3 workers\n",
+      "move_index": 4,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": null,
+      "timed_out": true,
+      "matched": false,
+      "commit": "8788c9835b4c7bc2ef628e395b0ad696db28cbea",
+      "dirty": false,
+      "duration_s": 900.122,
+      "started_at": "2026-12-26T06:49:32Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n",
+      "move_index": 4,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=INSTALL-ANY-TOOL",
+      "command_sha256": "fc088083e0ff67f944749036d4696312f81fc873b5a804bfd38c55caeeff5e7e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8788c9835b4c7bc2ef628e395b0ad696db28cbea",
+      "dirty": false,
+      "duration_s": 79.562,
+      "started_at": "2026-12-26T07:04:52Z",
+      "output_tail": "python3 scripts/test_spec.py \"INSTALL-ANY-TOOL\"\nOK: 11 modules, 370 tests, 3 workers\n",
+      "move_index": 4,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": "draft",
@@ -54,6 +106,15 @@
       "at": "2026-12-26T06:47:51Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-26T06:48:01Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
