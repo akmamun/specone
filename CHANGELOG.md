@@ -188,6 +188,19 @@ The detailed log of how 0.1.0 was built is in
   (CHECK-SPEED-BACK).
 - The linear-time trace test counts line events instead of timing them, so
   machine load cannot fail it (AGENT-LOOP).
+- The guard refuses the specone CLI kept in a shell variable: a call that
+  sets a variable to the CLI and runs it (`P=.../specone; "$P" map`) is
+  told to write the path in full, and `"$P" approve`, `findings waive`,
+  `audit waive`, `owner`, `state merge` or `--force` is refused even when
+  the variable was set elsewhere (GUARD-GAPS-TWO-AC05, found by the release
+  eval).
+- Security bench set 2 had two decoys with real flaws and missed two
+  workflow findings `specone audit` made; the decoys are fixed and the
+  scorer reads the audit's workflow rule IDs, so the bench now scores 16 of
+  16 with no decoy flagged (SECURITY-COVERAGE-AC02).
+- The DOCS-PLAIN-AC05 test checks that spec's own reviews only once it is
+  done, so an open DOCS-PLAIN finding no longer fails every other spec's
+  check (DOCS-PLAIN-AC05).
 
 ### Evals
 
