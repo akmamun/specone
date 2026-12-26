@@ -421,6 +421,17 @@ def review_problems(state: str, sarif: dict[str, Any] | None) -> list[str]:
     return problems
 
 
+def self_check(state: str, sarif: dict[str, Any] | None) -> tuple[str | None, list[str]]:
+    """DOCS-PLAIN-AC05: the check on this spec's own review.sarif, as (skip reason, problems).
+
+    The check runs only once the spec is done: while it is open for a fix or a
+    review, its review.sarif may hold open findings, so the test skips.
+    """
+    if state != "done":
+        return (f"DOCS-PLAIN-AC05: checked at done; this spec is {state or 'unknown'}", [])
+    return (None, review_problems(state, sarif))
+
+
 # --- Tests -----------------------------------------------------------------------
 
 
@@ -782,9 +793,7 @@ class ReviewRoundsTest(unittest.TestCase):
 
     def test_DOCS_PLAIN_AC05_self_check_skips_until_done(self) -> None:
         # DOCS-PLAIN-AC05: the self-check on this spec's own review.sarif runs only at done.
-        open_finding = {
-            "runs": [{"results": [{"properties": {"id": "F1", "status": "open"}}]}]
-        }
+        open_finding = {"runs": [{"results": [{"properties": {"id": "F1", "status": "open"}}]}]}
         skip, problems = self_check("reviewing", open_finding)
         self.assertIsNotNone(skip)
         self.assertIn("DOCS-PLAIN-AC05", skip or "")
@@ -794,11 +803,14 @@ class ReviewRoundsTest(unittest.TestCase):
         self.assertIn("finding F1 is open", problems)
 
     def test_DOCS_PLAIN_AC05_this_spec_has_both_reviews(self) -> None:
-        # DOCS-PLAIN-AC05: this spec's own review.sarif follows the rule.
+        # DOCS-PLAIN-AC05: this spec's own review.sarif follows the rule once it is done.
         state = json.loads(read(SPEC_DIR / "state.json")).get("state", "")
         path = SPEC_DIR / "review.sarif"
         sarif = json.loads(read(path)) if path.is_file() else None
-        self.assertEqual(review_problems(state, sarif), [])
+        skip, problems = self_check(state, sarif)
+        if skip:
+            self.skipTest(skip)
+        self.assertEqual(problems, [])
 
 
 if __name__ == "__main__":  # pragma: no cover

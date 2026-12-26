@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-PLAIN",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -519,6 +519,54 @@
       "output_tail": "python3 scripts/test_spec.py \"DOCS-PLAIN\"\n==== FAILED cli: tests.test_docs_plain (exit 1) ====\n..............E...........\n======================================================================\nERROR: test_DOCS_PLAIN_AC05_self_check_skips_until_done (tests.test_docs_plain.ReviewRoundsTest.test_DOCS_PLAIN_AC05_self_check_skips_until_done)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_plain.py\", line 788, in test_DOCS_PLAIN_AC05_self_check_skips_until_done\n    skip, problems = self_check(\"reviewing\", open_finding)\n                     ^^^^^^^^^^\nNameError: name 'self_check' is not defined\n\n----------------------------------------------------------------------\nRan 26 tests in 0.778s\n\nFAILED (errors=1)\nFAILED: 1 of 2 modules failed (2 modules, 49 tests, 5 workers (load 9.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
       "move_index": 22,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DOCS-PLAIN",
+      "command_sha256": "6f3daaac57b361bba87c632dda52713894744554e20b5b2ef63c2629a2bb174a",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d64350565bad9194c94edd5f7150e12a59ddebc1",
+      "dirty": true,
+      "duration_s": 1.515,
+      "started_at": "2026-12-26T18:14:00Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-PLAIN\"\nOK: 2 modules, 49 tests, 5 workers (load 20.0 on 10 CPUs)\n",
+      "move_index": 22,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DOCS-PLAIN",
+      "command_sha256": "6f3daaac57b361bba87c632dda52713894744554e20b5b2ef63c2629a2bb174a",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d64350565bad9194c94edd5f7150e12a59ddebc1",
+      "dirty": true,
+      "duration_s": 1.902,
+      "started_at": "2026-12-26T18:14:09Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-PLAIN\"\nOK: 2 modules, 49 tests, 5 workers (load 23.4 on 10 CPUs)\n",
+      "move_index": 22,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DOCS-PLAIN",
+      "command_sha256": "6f3daaac57b361bba87c632dda52713894744554e20b5b2ef63c2629a2bb174a",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d64350565bad9194c94edd5f7150e12a59ddebc1",
+      "dirty": true,
+      "duration_s": 0.941,
+      "started_at": "2026-12-26T18:14:18Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-PLAIN\"\nOK: 2 modules, 49 tests, 5 workers (load 21.9 on 10 CPUs)\n",
+      "move_index": 22,
+      "collection_error": false
     }
   ],
   "history": [
@@ -719,6 +767,15 @@
       "from": "planned",
       "to": "implementing",
       "at": "2026-12-26T18:13:33Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T18:14:25Z",
       "by": "specone",
       "note": "",
       "rework": false,
