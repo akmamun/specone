@@ -119,7 +119,8 @@
         },
         {
           "ruleId": "spec-compliance/ac03-notice-not-directly-above-next",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "When skills_outdated is set, the update notice is no longer directly above the next step or directly before the `Next:` line, as AC03 says. The spec records this only in History ('AC text unchanged'), so the AC text is no longer true."
           },
@@ -148,11 +149,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T19:09:09Z",
             "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T08:31:20Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0a931a628a533fb2b968fbd0b068045fcc0b5d3b",
+              "at": "2026-12-26T08:31:20Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "95bea0f264af817c3da5d36c25fed93ffb50d312391eeb56c778bef014888f8b"
@@ -163,19 +169,16 @@
       "properties": {
         "spec_id": "UPDATE-NOTICE",
         "last_review": {
-          "commit": "3845ad9780d86214c5d4b5b54710a40a16dfff62",
+          "commit": "0a931a628a533fb2b968fbd0b068045fcc0b5d3b",
           "spec_sha256": "99ebeefc563a30dc78b77359db489b157208277f1d0a1780b530a88b3b2fd07a",
           "ac_sha256": "baf6cdf29a81d8aaa84d3da93d0f775e5b8ae27203112b11eee72a54d20aa3e9",
-          "at": "2026-12-26T01:58:17Z",
+          "at": "2026-12-26T08:31:21Z",
           "lenses": {
-            "spec-compliance": "3845ad9780d86214c5d4b5b54710a40a16dfff62",
-            "security": "3845ad9780d86214c5d4b5b54710a40a16dfff62"
+            "spec-compliance": "0a931a628a533fb2b968fbd0b068045fcc0b5d3b",
+            "security": "0a931a628a533fb2b968fbd0b068045fcc0b5d3b"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

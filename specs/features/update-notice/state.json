@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "UPDATE-NOTICE",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -373,6 +373,23 @@
       "dirty": false,
       "move_index": 36,
       "proven_by": "DOCS-SITE"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=UPDATE-NOTICE",
+      "command_sha256": "53e34681385ac498ce314c2b6017a3336b12244620242f228ebed08dad641f0c",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0a931a628a533fb2b968fbd0b068045fcc0b5d3b",
+      "dirty": true,
+      "duration_s": 2.032,
+      "started_at": "2026-12-26T08:34:24Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPDATE-NOTICE\"\n==== FAILED cli: tests.test_update_notice (exit 1) ====\n.........F........F...\n======================================================================\nFAIL: test_UPDATE_NOTICE_AC04_no_gitmodules_entry_gives_no_submodule_line (tests.test_update_notice.HowAC04Test.test_UPDATE_NOTICE_AC04_no_gitmodules_entry_gives_no_submodule_line)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_update_notice.py\", line 295, in test_UPDATE_NOTICE_AC04_no_gitmodules_entry_gives_no_submodule_line\n    self.assertNotIn(\"git submodule\", text)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'git submodule' unexpectedly found in 'specone 99.0.0 is out (you have 0.31.0). Update: `git submodule update --remote vendor/specone`, then `.specone/bin/specone init` (docs/install.md)'\n\n======================================================================\nFAIL: test_UPDATE_NOTICE_AC02_env_ci_and_config_turn_it_off (tests.test_update_notice.OffAC02Test.test_UPDATE_NOTICE_AC02_env_ci_and_config_turn_it_off) (env={'CI': 'FALSE'})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_update_notice.py\", line 146, in test_UPDATE_NOTICE_AC02_env_ci_and_config_turn_it_off\n    self.assertFalse(self.cache_file().exists())\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 22 tests in 1.327s\n\nFAILED (failures=2)\nFAILED: 1 of 2 modules failed (2 modules, 25 tests, 5 workers (load 22.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 38,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -714,6 +731,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-26T08:31:25Z",
+      "by": "specone",
+      "note": "review fixes: sync mismatches (CI case, submodule fallback)",
+      "rework": true,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -723,8 +749,8 @@
     "UPDATE-NOTICE-AC04": "91e97aaa06b539628f3ccee3255d62cf9218c38f95cd34dafb35666c4f7204af"
   },
   "last_review": {
-    "commit": "3845ad9780d86214c5d4b5b54710a40a16dfff62",
-    "at": "2026-12-26T01:58:17Z"
+    "commit": "0a931a628a533fb2b968fbd0b068045fcc0b5d3b",
+    "at": "2026-12-26T08:31:21Z"
   },
   "knowledge": {
     "at": "2026-12-25T09:17:53Z",
