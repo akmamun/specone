@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-INIT",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -564,6 +564,15 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-26T12:39:18Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -575,8 +584,8 @@
   },
   "previous_hash_version": 2,
   "last_review": {
-    "commit": "2bc073630717ae563675e78ac05b5ec17bd58e0c",
-    "at": "2026-12-26T12:37:30Z"
+    "commit": "02cb31f14fd3afcdb845dc30db05bece0c4ae62b",
+    "at": "2026-12-26T12:38:59Z"
   },
   "knowledge": {
     "at": "2026-12-26T12:11:32Z",
@@ -587,8 +596,8 @@
     "move_index": 23
   },
   "last_sync": {
-    "commit": "db3cb531f2b1aaaf0b7027891f1ce75f36527408",
+    "commit": "02cb31f14fd3afcdb845dc30db05bece0c4ae62b",
     "ac_sha256": "4e9be094ca4f22da483e2b279a1a7bbd1f3f6341f558de6bfff623f22196b001",
-    "at": "2026-12-26T12:11:15Z"
+    "at": "2026-12-26T12:39:17Z"
   }
 }

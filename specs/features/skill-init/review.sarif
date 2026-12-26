@@ -230,7 +230,8 @@
         },
         {
           "ruleId": "spec-compliance/approval-regex-matches-knowledge-path",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The approval rule's `\\b(knowledge|...)\\b` lookahead also matches the `knowledge` folder in a path. A non-approval question such as \"Write the stack to `.specone/knowledge/app/stack.md`? Recommended: yes\" would get \"Approve all files.\", and the negative test list has no case like it."
           },
@@ -259,11 +260,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T12:37:29Z",
             "seen_commit": "2bc073630717ae563675e78ac05b5ec17bd58e0c",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T12:38:59Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "02cb31f14fd3afcdb845dc30db05bece0c4ae62b",
+              "at": "2026-12-26T12:38:59Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "41bbf2b040e320eac25143cd47c97a8e1b84b8540ee7512618e0c6cb973b49ff"
@@ -274,13 +280,13 @@
       "properties": {
         "spec_id": "SKILL-INIT",
         "last_review": {
-          "commit": "2bc073630717ae563675e78ac05b5ec17bd58e0c",
+          "commit": "02cb31f14fd3afcdb845dc30db05bece0c4ae62b",
           "spec_sha256": "838ff37653fa03f793b667a8dd690efcfe2618f33bb6b4b31802c470426627ab",
           "ac_sha256": "4e9be094ca4f22da483e2b279a1a7bbd1f3f6341f558de6bfff623f22196b001",
-          "at": "2026-12-26T12:37:30Z",
+          "at": "2026-12-26T12:38:59Z",
           "lenses": {
-            "spec-compliance": "2bc073630717ae563675e78ac05b5ec17bd58e0c",
-            "security": "2bc073630717ae563675e78ac05b5ec17bd58e0c"
+            "spec-compliance": "02cb31f14fd3afcdb845dc30db05bece0c4ae62b",
+            "security": "02cb31f14fd3afcdb845dc30db05bece0c4ae62b"
           },
           "base_from": "last_review",
           "dirty_lenses": []
