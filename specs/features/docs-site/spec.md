@@ -260,7 +260,8 @@ docs workflow's deploy job reports the URL `https://visieai.github.io/specone/`;
 - 2026-12-25: Amended by DOCS-SITE-MORE: DOCS-SITE-AC02 amended: DOCS-SITE-AC02 menu list gains Quick start, Concepts, Commands, FAQ and Comparison (DOCS-SITE-MORE-AC01).
 - 2026-12-26: Review fix F3: Constraints say the Pages concurrency group is on
   the deploy job only (AC text unchanged).
-- 2026-12-26: Review fix F4 and sync: Constraints say the README wording
+- 2026-12-26: Sync note for F4 (later waived as a false positive, not
+  fixed): Constraints say the README wording
   (DOCS-PLAIN) and the mkdocs.yml markdown extensions and mermaid script
   (ARCH-DOCS-AC06) belong to other specs (AC text unchanged).
 - 2026-12-26: Done (full lane), amended AC02 (DOCS-SITE-MORE); change note changes/2026-12-26-docs-site.md.
