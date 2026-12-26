@@ -150,10 +150,6 @@ class NoProjectSettingsTest(unittest.TestCase):
         self.assertEqual(project_settings_problems("x.md", warned), [])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class ReopenFixTest(unittest.TestCase):
     """NEXT-SUGGEST fix (2026-12-25): mod causes, the 2.1.287 minimum, done skill wording."""
 
@@ -178,3 +174,7 @@ class ReopenFixTest(unittest.TestCase):
             body = flat_keep(section(read(path), "Without subagents or hooks"))
             self.assertIn("follow the knowledge-curator agent (", body, str(path))
             self.assertIn("knowledge.md", body, str(path))
+
+
+if __name__ == "__main__":
+    unittest.main()

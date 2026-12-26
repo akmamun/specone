@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "NEXT-SUGGEST",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -605,6 +605,15 @@
       "by": "specone",
       "note": "fix green: failing tests, fix, green",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-26T00:57:04Z",
+      "by": "specone",
+      "note": "review fixes F13 F14 F15",
+      "rework": true,
       "forced": false
     }
   ],
