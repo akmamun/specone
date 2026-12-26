@@ -9,6 +9,8 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-26
+
 ### Added
 
 - One plugin source for every install: `visieai/specone#dist`. New
@@ -146,6 +148,13 @@ The detailed log of how 0.1.0 was built is in
   has one home, and no prose sentence runs over 40 words (DOCS-PLAIN).
 - The per-spec knowledge pattern files of this repository are merged into
   one `patterns.md` per app (KNOWLEDGE-FRESH).
+
+- Using specone from any AI tool is now a tested spec (INSTALL-ANY-TOOL,
+  no behavior change): pull specone into the repo, run
+  `specone init --tools <list>` to place the skills where each tool reads
+  them, and run it again safely; the slim `dist` branch, the portable
+  launcher and the portable skills' own `specone-<name>` commands are
+  covered by tests.
 
 ### Removed
 
@@ -1767,7 +1776,9 @@ The first release: an early preview.
 - The launchers find Python 3.11 or newer on stock macOS (where `python3`
   is 3.9), and the project launcher works after a uv or pipx install.
 
-[Unreleased]: https://github.com/visieai/specone/compare/v0.31.0...HEAD
+[Unreleased]: https://github.com/visieai/specone/compare/v0.33.0...HEAD
+[0.33.0]: https://github.com/visieai/specone/compare/v0.32.0...v0.33.0
+[0.32.0]: https://github.com/visieai/specone/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/visieai/specone/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/visieai/specone/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/visieai/specone/compare/v0.28.0...v0.29.0
