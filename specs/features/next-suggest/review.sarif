@@ -42,6 +42,15 @@
               "id": "spec-compliance/plugin-check-hooks-line-untested"
             },
             {
+              "id": "spec-compliance/reopen-tests-after-main-guard"
+            },
+            {
+              "id": "spec-compliance/reopen-tests-cite-wrong-ac"
+            },
+            {
+              "id": "spec-compliance/rules-guard-path-gone"
+            },
+            {
               "id": "task/run-alone-drops-human-only"
             }
           ]
@@ -626,21 +635,150 @@
               "file_sha256": "2c308073ca5d323cf61461ee939517ea147b9e57a576086c43dc5c867f541d83"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/reopen-tests-after-main-guard",
+          "level": "warning",
+          "message": {
+            "text": "The new ReopenFixTest class is defined after the `if __name__ == \"__main__\": unittest.main()` block at line 153, so running the file directly never runs its AC07 and AC01 tests. Only discovery runs them."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_next_suggest_docs.py"
+                },
+                "region": {
+                  "startLine": 157
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "reopen-tests-after-main-guard",
+            "file": "plugin/cli/tests/test_next_suggest_docs.py",
+            "line": 157,
+            "ac": null,
+            "summary": "The new ReopenFixTest class is defined after the `if __name__ == \"__main__\": unittest.main()` block at line 153, so running the file directly never runs its AC07 and AC01 tests. Only discovery runs them.",
+            "evidence": "test_next_suggest_docs.py:153-154 has `if __name__ == \"__main__\":` / `unittest.main()`, and `class ReopenFixTest(unittest.TestCase):` starts at line 157. unittest.main() runs and exits before Python defines the class.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T00:38:23Z",
+            "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c096287a66fb53ecb9fe0e0fdf5271c50453964f053f9b538bccb7a9eaa03c2b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/rules-guard-path-gone",
+          "level": "warning",
+          "message": {
+            "text": "AC04 and the `code:` front matter (line 7) still name `.specone/knowledge/apps/cli/patterns/rules-guard.md`, but that file no longer exists. The owner-forms text is now in patterns.md:90, and the AC04 test was moved there without changing the spec, so the spec no longer matches the repo."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/next-suggest/spec.md"
+                },
+                "region": {
+                  "startLine": 158
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "rules-guard-path-gone",
+            "file": "specs/features/next-suggest/spec.md",
+            "line": 158,
+            "ac": "NEXT-SUGGEST-AC04",
+            "summary": "AC04 and the `code:` front matter (line 7) still name `.specone/knowledge/apps/cli/patterns/rules-guard.md`, but that file no longer exists. The owner-forms text is now in patterns.md:90, and the AC04 test was moved there without changing the spec, so the spec no longer matches the repo.",
+            "evidence": "spec.md:158 says \"**And** `.specone/knowledge/apps/cli/patterns/rules-guard.md` says skills show the owner the slash command...\", and the spec has 2 matches for that path (lines 7 and 158). Only .specone/knowledge/apps/cli/patterns.md exists, and its line 90 holds the three owner forms. test_next_suggest_owner.py:175-176 reads patterns.md, with the comment \"KNOWLEDGE-FRESH-AC03 merged the per-spec rules-guard file into patterns.md.\"",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T00:38:23Z",
+            "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "dabc0fc7444ab7d134e67d69699d64e27fa4c2d6c85d5088597cf3826fbe12a7"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/reopen-tests-cite-wrong-ac",
+          "level": "note",
+          "message": {
+            "text": "New tests cite ACs whose text does not cover what they check, which could mislead. The README 2.1.287 check cites AC07, whose Given names only troubleshooting.md, guide.md and install.md. test_NEXT_SUGGEST_AC01_done_skill_names_agent_file_to_follow (line 171) cites AC01, which is about the offer above `Next:` and the run-alone rule, not the \"Without subagents or hooks\" wording."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_next_suggest_docs.py"
+                },
+                "region": {
+                  "startLine": 166
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "reopen-tests-cite-wrong-ac",
+            "file": "plugin/cli/tests/test_next_suggest_docs.py",
+            "line": 166,
+            "ac": null,
+            "summary": "New tests cite ACs whose text does not cover what they check, which could mislead. The README 2.1.287 check cites AC07, whose Given names only troubleshooting.md, guide.md and install.md. test_NEXT_SUGGEST_AC01_done_skill_names_agent_file_to_follow (line 171) cites AC01, which is about the offer above `Next:` and the run-alone rule, not the \"Without subagents or hooks\" wording.",
+            "evidence": "test_next_suggest_docs.py:166-169 checks `REPO / \"README.md\"` for \"2.1.287\" under NEXT-SUGGEST-AC07, but spec.md:220 says \"**Given** docs/troubleshooting.md, docs/guide.md and docs/install.md\". Lines 171-180 check the \"Without subagents or hooks\" section for \"follow the knowledge-curator agent (\" under NEXT-SUGGEST-AC01, but spec.md:87-102 (AC01) covers only the offer above the `Next:` line and the run-alone whole rule.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T00:38:23Z",
+            "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c096287a66fb53ecb9fe0e0fdf5271c50453964f053f9b538bccb7a9eaa03c2b"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "NEXT-SUGGEST",
         "last_review": {
-          "commit": "75030f59e187a957ffe2acff1f1599ad0007a146",
-          "spec_sha256": "dd867595f2d9c6a3c74e17d4d70f716d3ff8955be039b8ecc4d7595c0c7f9e9d",
+          "commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+          "spec_sha256": "dabc0fc7444ab7d134e67d69699d64e27fa4c2d6c85d5088597cf3826fbe12a7",
           "ac_sha256": "4e980f0c65641d9df80d111875ba9a338fff46f3d11de7ef66e59ebb7fd1e6a8",
-          "at": "2026-12-25T10:46:54Z",
+          "at": "2026-12-26T00:38:23Z",
           "lenses": {
-            "security": "75030f59e187a957ffe2acff1f1599ad0007a146",
-            "spec-compliance": "75030f59e187a957ffe2acff1f1599ad0007a146"
+            "security": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+            "spec-compliance": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f"
           },
           "base_from": "last_review",
-          "dirty_lenses": [],
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "2.4.3": "166e6a0b996e2d72f0082bfb103634c51dea2719",
             "2.2": "62b53c94dfb43fe8604c772c5a99d3a91a2c22d4",
