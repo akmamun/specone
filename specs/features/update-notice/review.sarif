@@ -12,6 +12,9 @@
               "id": "security/update-timeout-per-op"
             },
             {
+              "id": "spec-compliance/ac03-notice-not-directly-above-next"
+            },
+            {
               "id": "spec-compliance/skills-test-docstring-names-help"
             }
           ]
@@ -20,7 +23,8 @@
       "results": [
         {
           "ruleId": "security/update-timeout-per-op",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The 2-second timeout limits each socket operation, not the whole request, so a slow-drip response (or slow DNS, which this timeout does not cover) could keep `specone next` waiting far longer than the 2 seconds the module docstring promises."
           },
@@ -49,11 +53,16 @@
             "verified": false,
             "cwe": "CWE-400",
             "fix": "Read in chunks and stop once time.monotonic() is more than TIMEOUT_S past the start, or run the fetch in a daemon thread joined with TIMEOUT_S.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:10:49Z",
             "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-25T19:09:09Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+              "at": "2026-12-25T19:09:09Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "e9ac0b2b8a93df42e7ef8933b9944355be1834d22d7179a3e737b91a12542451"
@@ -62,7 +71,8 @@
         },
         {
           "ruleId": "spec-compliance/skills-test-docstring-names-help",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The module docstring says help, status and spec show the notice. Since the AC03 change (WAIVE-ONE-AC06), help does not, and the test checks only status (line 24)."
           },
@@ -91,14 +101,61 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:11:43Z",
             "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "fixed_at": "2026-12-25T19:09:09Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+              "at": "2026-12-25T19:09:09Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "434b62310f5922dfbfdf6ca9abe2c72536defeb0d7c86d890f3579127ab4add1"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac03-notice-not-directly-above-next",
+          "level": "warning",
+          "message": {
+            "text": "When skills_outdated is set, the update notice is no longer directly above the next step or directly before the `Next:` line, as AC03 says. The spec records this only in History ('AC text unchanged'), so the AC text is no longer true."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/context.py"
+                },
+                "region": {
+                  "startLine": 1850
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac03-notice-not-directly-above-next",
+            "file": "plugin/cli/src/specone/context.py",
+            "line": 1850,
+            "ac": "UPDATE-NOTICE-AC03",
+            "summary": "When skills_outdated is set, the update notice is no longer directly above the next step or directly before the `Next:` line, as AC03 says. The spec records this only in History ('AC text unchanged'), so the AC text is no longer true.",
+            "evidence": "context.py:1850-1853 loops over (\"update\", \"skills_outdated\") and puts each text line just before the last line. The skills_outdated line therefore sits between the notice and the next step. plugin/skills/spec/SKILL.md:272-273 and plugin/skills/status/SKILL.md:100-103 also put skills_outdated.text below the notice and right above `Next:`. The AC03 Then (spec.md:51) says the notice shows 'as one line directly above the next step'. The AC03 And (spec.md:53) says it is 'the line directly before the `Next:` line'. History (spec.md:84) says 'its line goes between the notice line and the next step ... AC text unchanged.'",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T19:09:09Z",
+            "seen_commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "434b62310f5922dfbfdf6ca9abe2c72536defeb0d7c86d890f3579127ab4add1"
+              "file_sha256": "95bea0f264af817c3da5d36c25fed93ffb50d312391eeb56c778bef014888f8b"
             }
           }
         }
@@ -106,13 +163,13 @@
       "properties": {
         "spec_id": "UPDATE-NOTICE",
         "last_review": {
-          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
-          "spec_sha256": "e240c2434e4a16589f8f834300c16a2e5169636496e7c958c03864f374eee169",
+          "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+          "spec_sha256": "eee8ad4400214b9033db82da20c680acb93228aff04ca9e699cb0a056bcdf9d8",
           "ac_sha256": "f2b086ab0139db2feb0a518d5436a48b7e8d695f20676b2a4a3a5a9074da869c",
-          "at": "2026-12-25T10:45:52Z",
+          "at": "2026-12-25T19:09:09Z",
           "lenses": {
-            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9",
-            "security": "0795e5607d8d126212b9648a766427dd549dbed9"
+            "spec-compliance": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+            "security": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021"
           },
           "base_from": "last_review",
           "dirty_lenses": [
