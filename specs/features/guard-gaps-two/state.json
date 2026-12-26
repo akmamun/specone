@@ -516,6 +516,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_guard_gaps_two (exit 1) ====\n......F.F...\n======================================================================\nFAIL: test_GUARD_GAPS_TWO_AC05_assigned_variable_run_is_refused (tests.test_guard_gaps_two.VariableCliTest.test_GUARD_GAPS_TWO_AC05_assigned_variable_run_is_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 202, in test_GUARD_GAPS_TWO_AC05_assigned_variable_run_is_refused\n    self.assertIn(VARIABLE_REASON, reason(bash(command)), command)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'write the specone CLI path in full; the guard cannot read a shell variable' not found in '' : P=specone eval \\$P map\n\n======================================================================\nFAIL: test_GUARD_GAPS_TWO_AC05_other_variables_and_text_are_allowed (tests.test_guard_gaps_two.VariableCliTest.test_GUARD_GAPS_TWO_AC05_other_variables_and_text_are_allowed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 255, in test_GUARD_GAPS_TWO_AC05_other_variables_and_text_are_allowed\n    self.assertEqual(reason(bash(command)), \"\", command)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone: this call keeps the specone CLI [126 chars]ble.' != ''\n- specone: this call keeps the specone CLI in a shell variable and runs it (GUARD-GAPS-TWO-AC05); write the specone CLI path in full; the guard cannot read a shell variable.\n : x=\"$(\"$P\" map)\"; P=specone\n\n----------------------------------------------------------------------\nRan 12 tests in 0.102s\n\nFAILED (failures=2)\nFAILED: 1 of 263 modules failed (263 modules, 6040 tests, 7 workers (load 3.3 on 10 CPUs))\nmake: *** [test] Error 1\n",
       "move_index": 30,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7512b749b35eb3c0d7002cc09f2a670055359015",
+      "dirty": true,
+      "duration_s": 212.735,
+      "started_at": "2026-12-26T17:50:02Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 263 modules, 6040 tests, 5 workers (load 11.7 on 10 CPUs)\n",
+      "move_index": 30,
+      "collection_error": false
     }
   ],
   "history": [

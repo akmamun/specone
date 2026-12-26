@@ -211,9 +211,12 @@ so `"$P" approve` got past it (AC05).
   text: such an expansion (`$NAME`, `${NAME}`, `$1`, `$@`) followed by a
   human-only word is refused; an assignment is not. A command too long to
   split is checked the same way by text. A CLI assignment counts for a
-  quoted command substitution later in the call (`x="$("$P" map)"`), but
-  not for its own simple command (`P=specone "$P" map`: bash expands `$P`
-  first) (spec sync).
+  quoted command substitution later in the call (`x="$("$P" map)"`) or in
+  its own part (failing closed), not for one in an earlier part
+  (`x="$("$P" map)"; P=specone`), and not for its own simple command
+  (`P=specone "$P" map`: bash expands `$P` first) unless the command runs
+  through `eval`, which expands it again (`P=specone eval \$P map`) (spec
+  sync, review F13, F14).
 - Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.
 - No new dependency.
 
@@ -247,3 +250,6 @@ so `"$P" approve` got past it (AC05).
 - 2026-12-26: Review sync: the AC05 Constraints say how an expansion in an
   option-value slot, a quoted command substitution and a same-command
   prefix assignment are read; no AC change.
+- 2026-12-26: Review F13, F14 and sync: the AC05 Constraints say a later
+  part's assignment does not count for a substitution, and a same-command
+  prefix counts through `eval`; no AC change.

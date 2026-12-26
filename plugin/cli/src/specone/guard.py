@@ -1737,10 +1737,21 @@ def _variable_command(words: list[str]) -> int | None:
     return None
 
 
-def _runs_variable(words: list[str], names: set[str]) -> bool:
-    """Tells whether a simple command's command word expands one of `names` (review F6)."""
+def _runs_variable(words: list[str], names: set[str], prefix: list[str]) -> bool:
+    """Tells whether a simple command's command word expands one of `names` (review F6).
+
+    A `prefix` name the same command assigns counts only after `eval`, which
+    expands its words again with the prefix in effect (review F14).
+    """
     index = _variable_command(words)
-    return index is not None and _variable_name(words[index]) in names
+    if index is None:
+        return False
+    name = _variable_name(words[index])
+    if name in names:
+        return True
+    return name in prefix and any(
+        word.replace("\\", "/").rsplit("/", 1)[-1] == "eval" for word in words[:index]
+    )
 
 
 # The CLI's top-level command names (GUARD-GAPS-AC01). A constant, so the hook
@@ -1873,6 +1884,7 @@ def _human_only(command: str, depth: int = 0, names: set[str] | None = None) -> 
     budget = [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS]  # shared by the command
     cli_names = names or set()  # GUARD-GAPS-TWO-AC05: variables assigned the CLI
     variable_run = False
+    seen: list[tuple[str, set[str]]] = []  # each part with the CLI variables set by its end
     for part in _parts(_ansi_c(command)):
         segments = _segments(part)
         specone_part = SPECONE_WORD.search(part) is not None
@@ -1894,6 +1906,7 @@ def _human_only(command: str, depth: int = 0, names: set[str] | None = None) -> 
             )
             if raw:
                 return raw
+            seen.append((part, set(cli_names)))
             continue
         gh_in_part = RAW_GH.search(part) is not None
         for split, _writes in segments:
@@ -1906,18 +1919,34 @@ def _human_only(command: str, depth: int = 0, names: set[str] | None = None) -> 
             if found:
                 return found
             # bash expands `"$P"` before a prefix `P=specone` of the same command applies
-            variable_run = variable_run or (bool(cli_names) and _runs_variable(words, cli_names))
-            cli_names.update(_cli_assignments(words))
+            same = _cli_assignments(words)
+            if cli_names or same:
+                variable_run = variable_run or _runs_variable(words, cli_names, same)
+            cli_names.update(same)
+        seen.append((part, set(cli_names)))
     for inner in quoted_substitutions(command):  # `"$(specone approve X)"` (final audit)
         if depth >= MAX_NESTING:
             return TOO_COMPLEX if "specone" in inner.lower() or _raw_gh_review(inner) else None
-        found = _human_only(inner, depth + 1, set(cli_names))  # the call's CLI variables
+        found = _human_only(inner, depth + 1, _names_before(inner, seen, cli_names))
         if found == VARIABLE_CLI:
             variable_run = True  # a human-only word in a later substitution still wins
         elif found:
             return found
     # A human-only word anywhere in the call wins over this reason (AC05).
     return VARIABLE_CLI if variable_run else None
+
+
+def _names_before(inner: str, seen: list[tuple[str, set[str]]], names: set[str]) -> set[str]:
+    """The CLI variables set by the end of the first part holding substitution `inner`.
+
+    An assignment in a later part does not count for it (GUARD-GAPS-TWO-AC05,
+    review F13); one in its own part does, and a substitution found in no
+    part (a heredoc body) gets all of the call's, failing closed.
+    """
+    for part, before in seen:
+        if ("$(" in part or "`" in part) and inner in _substitutions(part):
+            return set(before)
+    return set(names)
 
 
 def _guarded_names(name: str) -> tuple[set[str], set[str]]:
