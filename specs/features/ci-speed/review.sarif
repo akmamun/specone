@@ -67,13 +67,13 @@
       "properties": {
         "spec_id": "CI-SPEED",
         "last_review": {
-          "commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+          "commit": "6c414392be08977f0db8883519aa47652de8c69e",
           "spec_sha256": "bfc9bfe4ce07a48a7836927aaea55d07c1caa43c93cc7d314a53d41bbf16695b",
           "ac_sha256": "308edb8373e70282ddbb88d8b88b934fb33eb41744900fc132638161c7de0664",
-          "at": "2026-12-26T00:38:29Z",
+          "at": "2026-12-26T01:30:11Z",
           "lenses": {
-            "spec-compliance": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
-            "security": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f"
+            "spec-compliance": "6c414392be08977f0db8883519aa47652de8c69e",
+            "security": "6c414392be08977f0db8883519aa47652de8c69e"
           },
           "base_from": "last_review",
           "dirty_lenses": [
