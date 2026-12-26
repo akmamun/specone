@@ -84,6 +84,7 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 - The old CLI's templates come from `git archive`, which applies the tag's `.gitattributes` (`eol=lf`), so the copies have LF bytes on Windows too.
 - An untouched copy that a user's git checked out with CRLF (core.autocrlf without that attribute) matches no release and stays a `conflict`, by SKILL-UPGRADE's exact-byte rule; this is not tested here.
 - Each test uses its own temp folders for the archive and the project, and sets `HOME` (and `USERPROFILE` on Windows) to a temp folder. Tests share only read-only `git archive` reads of the repository, so they are safe to run in parallel.
+- Any other workflow job that runs the CLI suite, such as `release.yml`'s `check` job, also fetches the previous release tag with `python scripts/fetch_release_tag.py` before the tests, or the upgrade tests fail closed there; a test checks every workflow job, beyond AC04's `ci.yml` jobs.
 - No new dependency.
 
 ## Glossary
@@ -122,3 +123,4 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-upgrade-test.md.
 - 2026-12-25: Amended by CI-WINDOWS-PR: UPGRADE-TEST-AC04 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
 - 2026-12-25: Done (full lane), amended AC04 (CI-WINDOWS-PR); change note changes/2026-12-25-upgrade-test.md.
+- 2026-12-26: Spec sync (owner choice): a Constraint names the tag fetch in every workflow job that runs the CLI suite (`release.yml` too) and the test that checks it; AC04 covers `ci.yml` only. No AC changed.

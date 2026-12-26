@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "UPGRADE-TEST",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -631,6 +631,15 @@
       "rework": false,
       "forced": false,
       "amend_source": "CI-WINDOWS-PR"
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-26T09:34:43Z",
+      "by": "specone",
+      "note": "spec sync: owner chose a Constraints line and a History line for the release.yml tag fetch (no AC text changed)",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
