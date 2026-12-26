@@ -1663,6 +1663,38 @@ def _cli_assignments(words: list[str]) -> list[str]:
     return names
 
 
+# GUARD-GAPS-AC01 prefixes that run the next word as the command; `flock`
+# takes a lock file first, and some of its options take a value.
+RUNNER_PREFIXES = frozenset({"eval", "stdbuf", "flock"})
+FLOCK_VALUE_FLAGS = frozenset({"-w", "--wait", "--timeout", "-E", "--conflict-exit-code"})
+
+
+def _variable_command(words: list[str]) -> int | None:
+    """The index of a command word that is a variable expansion, or None (GUARD-GAPS-TWO-AC05).
+
+    The command word comes after the assignments, keywords and wrappers that
+    `_command_index` skips, and after `eval`, `stdbuf` or `flock` with their
+    options (and `flock`'s lock file). A variable that is an argument of some
+    other command (`echo "$X" approve`) is not one (review F5). One pass.
+    """
+    index = _command_index(words)
+    while index is not None and index < len(words):
+        if _variable_name(words[index]):
+            return index
+        runner = words[index].replace("\\", "/").rsplit("/", 1)[-1]
+        if runner not in RUNNER_PREFIXES:
+            return None
+        index += 1
+        lock = runner == "flock"
+        while index < len(words) and (words[index].startswith("-") or lock):
+            if not words[index].startswith("-"):
+                lock = False  # the lock file
+            elif runner == "flock" and words[index] in FLOCK_VALUE_FLAGS:
+                index += 1
+            index += 1
+    return None
+
+
 def _runs_variable(words: list[str], names: set[str]) -> bool:
     """Tells whether a simple command's command word expands one of `names`."""
     index = _command_index(words)
@@ -1709,9 +1741,10 @@ def _command_words(words: list[str], start: int, end: int) -> list[tuple[int, st
 
 def _human_only_words(words: list[str]) -> str | None:
     """Returns the human-only command one simple command runs, or None."""
-    # GUARD-GAPS-TWO-AC05: a variable expansion before the first CLI word may
-    # hold the CLI; its words are read as `specone`'s. Found before the `$` goes.
-    variables = [index + 1 for index, word in enumerate(words) if _variable_name(word)]
+    # GUARD-GAPS-TWO-AC05: a command word that is a variable expansion may hold
+    # the CLI; its words are read as `specone`'s. Found before the `$` goes.
+    variable = _variable_command(words)
+    variables = [] if variable is None else [variable + 1]
     # Bash reads `$"approve"` as the plain word; shlex keeps the `$` (GUARD-GAPS
     # review F2), so it is dropped before matching. `_ansi_c` already rewrote
     # each closed `$'...'`.

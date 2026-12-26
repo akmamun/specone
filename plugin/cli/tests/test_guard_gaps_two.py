@@ -206,7 +206,7 @@ class VariableCliTest(unittest.TestCase):
             'set -- specone; "$1" approve A': "approve",
             '"${A[0]}" findings waive A F1': "findings waive",
             '"${1}" approve A "unclosed': "approve",
-            'flock /tmp/l "$P" approve A': "approve",
+            'flock -w 5 /tmp/l "$P" approve A': "approve",
         }
         for command, name in cases.items():
             got = reason(bash(command))
