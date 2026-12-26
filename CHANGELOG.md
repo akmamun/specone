@@ -156,6 +156,11 @@ The detailed log of how 0.1.0 was built is in
   launcher and the portable skills' own `specone-<name>` commands are
   covered by tests.
 
+- A spec's last review still counts when its `code` or `tests` list only
+  grew, as `specone map --fill` does at done; the CLI checks the files under
+  the new entries against git itself, so a changed file still asks for a new
+  review (REVIEW-SKIP-AC04; the carry-forward rule of code review tools).
+
 ### Removed
 
 - `workflow.green_since_implementing` (unused) and the six never-run
