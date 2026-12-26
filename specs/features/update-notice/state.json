@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "UPDATE-NOTICE",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -875,6 +875,15 @@
       "at": "2026-12-26T08:36:39Z",
       "by": "specone",
       "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-26T10:29:33Z",
+      "by": "specone",
+      "note": "done",
       "rework": false,
       "forced": false
     }
