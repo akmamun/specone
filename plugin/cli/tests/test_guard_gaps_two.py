@@ -180,5 +180,49 @@ class GuardJsonTest(unittest.TestCase):
                 self.assertEqual(list(json.loads(text)), ["hookSpecificOutput"])
 
 
+VARIABLE_REASON = "write the specone CLI path in full; the guard cannot read a shell variable"
+
+
+class VariableCliTest(unittest.TestCase):
+    """GUARD-GAPS-TWO-AC05: the CLI kept in a shell variable is refused."""
+
+    def test_GUARD_GAPS_TWO_AC05_assigned_variable_run_is_refused(self) -> None:
+        for command in (
+            'P="/x/cli/bin/specone"; "$P" map',
+            "export P=specone && $P next",
+            "declare -x P=specone; ${P} status",
+            "P=specone true; \"${P}\" map",
+        ):
+            self.assertIn(VARIABLE_REASON, reason(bash(command)), command)
+
+    def test_GUARD_GAPS_TWO_AC05_human_only_after_expansion_is_refused(self) -> None:
+        cases = {
+            '"$P" approve A': "approve",
+            "${P} --root . findings waive A F1 --reason -": "findings waive",
+            'eval "${P}" owner approve A': "owner",
+            "stdbuf -oL $P state set A done --force": "--force",
+            'P=specone; "$P" approve A': "approve",
+            '"$P" approve A "unclosed': "approve",
+        }
+        for command, name in cases.items():
+            got = reason(bash(command))
+            self.assertIn(f"`{name}` is a human-only command", got, command)
+            self.assertNotIn(VARIABLE_REASON, got, command)
+
+    def test_GUARD_GAPS_TWO_AC05_other_variables_and_text_are_allowed(self) -> None:
+        for command in (
+            "P=specone",
+            'SRC=plugin/cli/src/specone; pytest "$SRC"',
+            "PYTHONPATH=src python3 -m pytest",
+            '"$P" next',
+            '"$P" approve --help',
+            '"$GIT" push --force',
+            '"$NPM" install --force',
+            'grep -rn "P=specone" docs',
+            'git commit -m "P=specone"',
+        ):
+            self.assertEqual(reason(bash(command)), "", command)
+
+
 if __name__ == "__main__":
     unittest.main()
