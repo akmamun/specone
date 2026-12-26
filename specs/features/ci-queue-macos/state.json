@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-QUEUE-MACOS",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -608,12 +608,21 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-26T08:10:21Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "fe11402ec5969236fccf51df6ae774ad7252565a",
   "last_review": {
-    "commit": "ae51facd3b0c22c2123d57b31b86351632cf6708",
-    "at": "2026-12-26T02:05:24Z"
+    "commit": "28e1000c89215711729258b6e32d0c77effb5b70",
+    "at": "2026-12-26T08:10:09Z"
   },
   "previous_ac_hashes": {
     "CI-QUEUE-MACOS-AC01": "fbfbc2711b56a08e053f47602d1910a4a5b94719da8dd0afb65f57db3a4184e8"
@@ -628,8 +637,8 @@
   },
   "previous_hash_version": 2,
   "last_sync": {
-    "commit": "546da7d389161dab2a790c0fc917934535d3387d",
+    "commit": "28e1000c89215711729258b6e32d0c77effb5b70",
     "ac_sha256": "032c437e47f9b1f6aed7e22fafddc63e07b174c913a63a9ff04946ab12b68405",
-    "at": "2026-12-25T08:39:48Z"
+    "at": "2026-12-26T08:10:21Z"
   }
 }
