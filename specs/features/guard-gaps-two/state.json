@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-GAPS-TWO",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -436,6 +436,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 263 modules, 6040 tests, 3 workers\n",
       "move_index": 24,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d196fdbf5512157d85b1746a7c13e77386c98b8c",
+      "dirty": true,
+      "duration_s": 259.963,
+      "started_at": "2026-12-26T17:09:44Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_guard_gaps_two (exit 1) ====\n......FF....\n======================================================================\nFAIL: test_GUARD_GAPS_TWO_AC05_assigned_variable_run_is_refused (tests.test_guard_gaps_two.VariableCliTest.test_GUARD_GAPS_TWO_AC05_assigned_variable_run_is_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 199, in test_GUARD_GAPS_TWO_AC05_assigned_variable_run_is_refused\n    self.assertIn(VARIABLE_REASON, reason(bash(command)), command)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'write the specone CLI path in full; the guard cannot read a shell variable' not found in '' : P=specone; stdbuf -o L \"$P\" map\n\n======================================================================\nFAIL: test_GUARD_GAPS_TWO_AC05_human_only_after_expansion_is_refused (tests.test_guard_gaps_two.VariableCliTest.test_GUARD_GAPS_TWO_AC05_human_only_after_expansion_is_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 224, in test_GUARD_GAPS_TWO_AC05_human_only_after_expansion_is_refused\n    self.assertIn(f\"`{name}` is a human-only command\", got, command)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`approve` is a human-only command' not found in '' : stdbuf -o L \"$P\" approve A\n\n----------------------------------------------------------------------\nRan 12 tests in 0.091s\n\nFAILED (failures=2)\nFAILED: 1 of 263 modules failed (263 modules, 6040 tests, 6 workers (load 4.1 on 10 CPUs))\nmake: *** [test] Error 1\n",
+      "move_index": 26,
+      "collection_error": false
     }
   ],
   "history": [
@@ -663,11 +679,20 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-26T17:09:29Z",
+      "by": "specone",
+      "note": "review fixes F11 and spec sync stdbuf separate option value",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "10ccbca5fbe233066332f2afb4833b7dd899e36d",
-    "at": "2026-12-26T16:49:34Z"
+    "commit": "d196fdbf5512157d85b1746a7c13e77386c98b8c",
+    "at": "2026-12-26T17:08:52Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:16:14Z",

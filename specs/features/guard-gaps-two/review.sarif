@@ -18,6 +18,9 @@
               "id": "security/variable-cli-unlisted-runner"
             },
             {
+              "id": "security/variable-scan-stops-at-specone-option-value"
+            },
+            {
               "id": "spec-compliance/human-only-ac02-text-not-amended"
             },
             {
@@ -427,7 +430,8 @@
         },
         {
           "ruleId": "spec-compliance/unwrap-redundant-doas",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "`_unwrap` still checks `name != \"doas\"` on its own, but this change adds `doas` to WRAPPERS, so the extra check can never matter and makes it look as if `doas` were not a wrapper."
           },
@@ -456,11 +460,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T16:49:34Z",
             "seen_commit": "10ccbca5fbe233066332f2afb4833b7dd899e36d",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T17:08:51Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "d196fdbf5512157d85b1746a7c13e77386c98b8c",
+              "at": "2026-12-26T17:08:51Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "54f2ba4750396e7f79bdb43f4f00d441cfc08334a7967f24a7ee408bf4b32e1a"
@@ -469,7 +478,8 @@
         },
         {
           "ruleId": "security/variable-cli-run-options-bypass",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "After `uv`/`pipx`/`poetry` options up to `run`, the scan restarts without wrapper state, so an option after `run` (such as `uv --directory x run --frozen \"$P\" approve A`) hides the variable command word and the human-only refusal is skipped."
           },
@@ -498,14 +508,61 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T16:49:35Z",
             "seen_commit": "10ccbca5fbe233066332f2afb4833b7dd899e36d",
+            "fixed_at": "2026-12-26T17:08:52Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "d196fdbf5512157d85b1746a7c13e77386c98b8c",
+              "at": "2026-12-26T17:08:52Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "54f2ba4750396e7f79bdb43f4f00d441cfc08334a7967f24a7ee408bf4b32e1a"
+            }
+          }
+        },
+        {
+          "ruleId": "security/variable-scan-stops-at-specone-option-value",
+          "level": "warning",
+          "message": {
+            "text": "In the variable scan, a wrapper option value that is literally `specone` (for example `sudo -u specone \"$P\" approve A` or `uv run --with specone \"$P\" approve A`) is taken as the CLI word. The variable command word after it is never checked, so a human-only command run through a variable gets past the guard."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1615
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "variable-scan-stops-at-specone-option-value",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1615,
+            "ac": "GUARD-GAPS-TWO-AC05",
+            "summary": "In the variable scan, a wrapper option value that is literally `specone` (for example `sudo -u specone \"$P\" approve A` or `uv run --with specone \"$P\" approve A`) is taken as the CLI word. The variable command word after it is never checked, so a human-only command run through a variable gets past the guard.",
+            "evidence": "`_command_index` checks `if _cli_name(word) or PYTHON.fullmatch(name) or (variables and _variable_name(word)): return index` (guard.py:1615) before the `elif wrapped and (after_option or duration)` value skip (guard.py:1628). `_variable_command` then sees `specone`, which is not in RUN_WRAPPERS or RUNNER_PREFIXES, and returns None (guard.py:1719-1720). `_cli_starts` starts after that `specone` word, and once the `$` is stripped (guard.py:1779) the command words are (`P`, `approve`), which do not match HUMAN_ONLY. `_runs_variable` (guard.py:1728) uses the same `_variable_command`, so the VARIABLE_CLI fallback at guard.py:1902 does not fire either.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "In the variable scan (`variables=True`), skip an option value before checking for the CLI name. Or have `_variable_command` keep scanning when the word it found is an option value. Or, when an expansion follows a CLI start directly, read the words after it as the CLI's words.",
+            "status": "open",
+            "first_seen": "2026-12-26T17:08:52Z",
+            "seen_commit": "d196fdbf5512157d85b1746a7c13e77386c98b8c",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "54f2ba4750396e7f79bdb43f4f00d441cfc08334a7967f24a7ee408bf4b32e1a"
+              "file_sha256": "05693c90ef1831c900abbc82d81f20e3f82a021ce7350595fbee9006ed0a1159"
             }
           }
         }
@@ -513,13 +570,13 @@
       "properties": {
         "spec_id": "GUARD-GAPS-TWO",
         "last_review": {
-          "commit": "10ccbca5fbe233066332f2afb4833b7dd899e36d",
-          "spec_sha256": "95655260f623c6a28a4ae3cd58577e54c6ed86969755731c2d7ffa9f0de4b3f6",
+          "commit": "d196fdbf5512157d85b1746a7c13e77386c98b8c",
+          "spec_sha256": "663cf158f8b68915b8816cb0134a0090aeeb2f9c36b8b7cd371e75e01b7b0af5",
           "ac_sha256": "b2b9cb18b5775f2263f05ec47e10935ffc90b0273680aabc5047b1b07e9b1daf",
-          "at": "2026-12-26T16:49:34Z",
+          "at": "2026-12-26T17:08:52Z",
           "lenses": {
-            "spec-compliance": "10ccbca5fbe233066332f2afb4833b7dd899e36d",
-            "security": "10ccbca5fbe233066332f2afb4833b7dd899e36d"
+            "spec-compliance": "d196fdbf5512157d85b1746a7c13e77386c98b8c",
+            "security": "d196fdbf5512157d85b1746a7c13e77386c98b8c"
           },
           "base_from": "last_review",
           "dirty_lenses": []

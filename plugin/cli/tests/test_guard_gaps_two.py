@@ -194,6 +194,7 @@ class VariableCliTest(unittest.TestCase):
             'P=specone true; "${P}" map',
             'P=specone; eval "$P" map',
             "P=specone; stdbuf -oL $P next",
+            'P=specone; stdbuf -o L "$P" map',
         ):
             self.assertIn(VARIABLE_REASON, reason(bash(command)), command)
 
@@ -214,6 +215,9 @@ class VariableCliTest(unittest.TestCase):
             'doas -u root "$P" approve A': "approve",
             'setsid -f "$P" approve A': "approve",
             'uv --directory x run --frozen "$P" approve A': "approve",
+            'stdbuf -o L "$P" approve A': "approve",
+            'sudo -u specone "$P" approve A': "approve",
+            'uv run --with specone "$P" approve A': "approve",
         }
         for command, name in cases.items():
             got = reason(bash(command))

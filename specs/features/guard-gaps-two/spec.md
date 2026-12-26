@@ -200,7 +200,8 @@ so `"$P" approve` got past it (AC05).
   positional or special parameter (`$1`, `${10}`, `$@`, `$*`) or an array
   element (`${A[0]}`) (review F3). It counts only as the command word,
   after assignments, keywords, the wrappers (in this scan only, also `doas`,
-  `setsid`, `ionice`), `eval`, `stdbuf` or `flock` with their options, and `uv`,
+  `setsid`, `ionice`; an option value, even `specone`, is skipped), `eval`,
+  `stdbuf` or `flock` with their options and option values, and `uv`,
   `pipx` or `poetry` options up to `run` and options after it, the same for both AC05 clauses
   (review F6-F8); a variable that is an argument of another
   command (`echo "$X" approve`, `git push "$REMOTE" next --force`) is not

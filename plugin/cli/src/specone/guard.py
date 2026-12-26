@@ -1612,9 +1612,14 @@ def _command_index(
     while index < len(words):
         word = words[index]
         name = word.replace("\\", "/").rsplit("/", 1)[-1]
-        if _cli_name(word) or PYTHON.fullmatch(name) or (variables and _variable_name(word)):
+        option = wrapped and word.startswith("-") and len(word) > 1
+        # in the variable scan an option value (`sudo -u specone "$P"`) is no CLI word (review F11)
+        value = variables and wrapped and (after_option or duration) and not option
+        if (variables and _variable_name(word)) or (
+            not value and (_cli_name(word) or PYTHON.fullmatch(name))
+        ):
             return index
-        if wrapped and word.startswith("-") and len(word) > 1:
+        if option:
             after_option = True
         elif not wrapped and word in KEYWORDS:
             pass  # `then specone ...`, `! specone ...` (final audit, third round)
@@ -1682,7 +1687,10 @@ def _cli_value(value: str) -> bool:
 # GUARD-GAPS-AC01 prefixes that run the next word as the command; `flock`
 # takes a lock file first, and some of its options take a value.
 RUNNER_PREFIXES = frozenset({"eval", "stdbuf", "flock"})
-FLOCK_VALUE_FLAGS = frozenset({"-w", "--wait", "--timeout", "-E", "--conflict-exit-code"})
+RUNNER_VALUE_FLAGS = {
+    "flock": frozenset({"-w", "--wait", "--timeout", "-E", "--conflict-exit-code"}),
+    "stdbuf": frozenset({"-i", "-o", "-e", "--input", "--output", "--error"}),  # spec sync
+}
 
 
 def _variable_command(words: list[str]) -> int | None:
@@ -1713,7 +1721,7 @@ def _variable_command(words: list[str]) -> int | None:
             while index < len(words) and (words[index].startswith("-") or lock):
                 if not words[index].startswith("-"):
                     lock = False  # the lock file
-                elif runner == "flock" and words[index] in FLOCK_VALUE_FLAGS:
+                elif words[index] in RUNNER_VALUE_FLAGS.get(runner, ()):
                     index += 1
                 index += 1
         else:
@@ -1809,8 +1817,9 @@ def _human_only_words(words: list[str]) -> str | None:
     if command is not None and force_from(command) is not None and help_from(command) is None:
         return "--force"  # only the specone command's own `--force` (FIX-BATCH-FOUR-AC07)
     starts = _cli_starts(words)
-    first = starts[0] if starts else len(words) + 1
-    starts = [start for start in variables if start < first] + starts
+    for start in variables:  # also after a CLI word that was an option value (review F11)
+        if start not in starts:
+            bisect.insort(starts, start)
     for position, start in enumerate(starts):
         end = starts[position + 1] - 1 if position + 1 < len(starts) else len(words)
         names = _command_words(words, start, end)
