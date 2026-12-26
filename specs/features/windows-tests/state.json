@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "WINDOWS-TESTS",
+  "state": "spec_review",
+  "lane": "full",
+  "approval": null,
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-26T19:48:04Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-26T19:48:31Z",
+      "by": "specone",
+      "note": "fix: AC ready for approval",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}
