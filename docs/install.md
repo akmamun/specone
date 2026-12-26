@@ -8,7 +8,8 @@ itself off.
 
 ## Quick install
 
-**Claude Code** (2.1.275 or later), in Claude Code:
+**Claude Code** (2.1.275 or later; 2.1.287 or later for the `Next:` prompt
+suggestion), in Claude Code:
 
 ```text
 /plugin install specone --marketplace visieai/specone#dist

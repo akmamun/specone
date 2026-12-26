@@ -219,7 +219,8 @@ Spec  →  Approve  →  Build  →  Ship
 
 - Python 3.11 or newer, and git. No other Python packages
   ([fix an old Python](docs/troubleshooting.md#specone-needs-python-311-or-newer)).
-- Claude Code 2.1.275 or later for the plugin; uv or pipx for the CLI
+- Claude Code 2.1.275 or later for the plugin (2.1.287 or later for the
+  `Next:` prompt suggestion); uv or pipx for the CLI
   ([docs/install.md](docs/install.md)).
 - `gh` (GitHub CLI) only for `specone pr` and `specone approve --pr`.
 - The network only for `specone audit` and the daily update check

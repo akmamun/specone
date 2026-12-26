@@ -175,9 +175,10 @@ Follow **Blocked and handoff** in [knowledge.md](knowledge.md).
 
 ## Without subagents or hooks
 
-Follow this section in [knowledge.md](knowledge.md)
+Follow the knowledge-curator agent file
 (`${CLAUDE_PLUGIN_ROOT}/agents/knowledge-curator.md`, or
-`references/knowledge-curator.md`).
+`references/knowledge-curator.md`) as this section in
+[knowledge.md](knowledge.md) says.
 
 ## Finish
 

@@ -172,6 +172,9 @@ The `Next:` step can show as gray text in the Claude Code prompt. When it
 does not:
 
 - Check that **Prompt suggestions** is on in `/config`.
+- specone's suggestion comes from a plugin mod. Claude Code older than
+  2.1.287 runs no mods, and `allowManagedModsOnly` or `disableAllHooks` in
+  your settings stops it from loading. The rest of specone still works.
 - Some sessions fetch no feature flags: Amazon Bedrock, Google Cloud's
   Agent Platform, Microsoft Foundry, a Claude apps gateway, or
   `DISABLE_TELEMETRY` or `DO_NOT_TRACK` set. There, Claude Code's own

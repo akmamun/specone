@@ -152,3 +152,29 @@ class NoProjectSettingsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReopenFixTest(unittest.TestCase):
+    """NEXT-SUGGEST fix (2026-12-25): mod causes, the 2.1.287 minimum, done skill wording."""
+
+    def test_NEXT_SUGGEST_AC07_section_names_mod_causes(self) -> None:
+        # NEXT-SUGGEST-AC07: an old Claude Code (no mods) and the managed settings that block it.
+        body = flat_keep(section(read(DOCS / "troubleshooting.md"), TITLE))
+        for phrase in ("2.1.287", "allowmanagedmodsonly", "disableallhooks"):
+            self.assertIn(phrase, body, f"{TITLE} section does not name {phrase!r}")
+
+    def test_NEXT_SUGGEST_AC07_install_and_readme_name_mod_minimum(self) -> None:
+        # NEXT-SUGGEST-AC07: docs/install.md and the README name the mod's 2.1.287 minimum.
+        for page in (DOCS / "install.md", REPO / "README.md"):
+            self.assertIn("2.1.287", read(page), f"{page.name} does not name 2.1.287")
+
+    def test_NEXT_SUGGEST_AC01_done_skill_names_agent_file_to_follow(self) -> None:
+        # NEXT-SUGGEST-AC01: the done skill (both copies) names the agent file to follow.
+        skills = REPO / "plugin" / "cli" / "src" / "specone" / "templates" / "skills"
+        for path in (
+            REPO / "plugin" / "skills" / "done" / "SKILL.md",
+            skills / "specone-done" / "SKILL.md",
+        ):
+            body = flat_keep(section(read(path), "Without subagents or hooks"))
+            self.assertIn("follow the knowledge-curator agent file", body, str(path))
+            self.assertIn("knowledge.md", body, str(path))
