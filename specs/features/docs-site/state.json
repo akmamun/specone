@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-SITE",
-  "state": "verifying",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -385,6 +385,23 @@
       "move_index": 23,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DOCS-SITE",
+      "command_sha256": "c71eaeb579d5262a60734da96bd0defdd4c0d2dfad7f79ad0c6c222a5459601c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d6c7cce768e7a689fa8277408f1c7784c6c704cf",
+      "dirty": false,
+      "duration_s": 44.415,
+      "started_at": "2026-12-26T12:21:52Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-SITE\"\nOK: 3 modules, 95 tests, 3 workers\n",
+      "move_index": 24,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -600,6 +617,25 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-26T12:11:31Z",
+      "by": "specone",
+      "note": "done refused: map --fill added .github/workflows/docs.yml to code:, review needed at HEAD",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T12:22:52Z",
+      "by": "specone",
+      "note": "front matter code: entry from map --fill only, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
