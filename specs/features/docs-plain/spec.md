@@ -350,3 +350,8 @@ as before. The reviews of AC05 check that by reading.
   AC02 check now reads HTML comments (only AC04 drops them) and treats a
   hyphen as a word break, so `non-robust` fails.
 - 2026-12-26: Done (full lane); change note changes/2026-12-26-docs-plain.md.
+- 2026-12-27: Reopened (fix), no AC change: the AC05 test of this spec's own
+  review state read the live `review.sarif` in every state, so an open
+  DOCS-PLAIN finding failed every other spec's `make check`. The test now
+  checks this spec's reviews only once the spec is `done`, when AC05 says
+  both reviews are complete; the rule itself stays tested with fixtures.

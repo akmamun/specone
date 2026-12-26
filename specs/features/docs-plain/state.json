@@ -1,30 +1,9 @@
 {
   "schema_version": 1,
   "id": "DOCS-PLAIN",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-24T19:51:46Z",
-    "hash": "8237417190aa8e3b9ad3ab3ba715ca1efbc1cdeae04628d07ca92b4e8b8be35e",
-    "ac_hashes": {
-      "DOCS-PLAIN-AC01": "eb12dc4819f060bdcb88b55e17385a395f274881b99ac1a849f5c25c3b220617",
-      "DOCS-PLAIN-AC02": "bb8d785ce70107979cc207748fbae0b1239c4da4789fd6c9db0daa143a87358a",
-      "DOCS-PLAIN-AC03": "06764272d0ae5cec480877639a9888434101b823b3381b9a2defb0dd7091982d",
-      "DOCS-PLAIN-AC04": "e47f9931b1d23912ec779c2a7ca3dd58e9beb6c7fecb82c8d3ef2235845882ec",
-      "DOCS-PLAIN-AC05": "56de1daffa3063d3c952802d58e97c9d627d312440513b049564c01be75fc431"
-    },
-    "hash_version": 2,
-    "test_hash": "c8eddbd1cb4faa12b85bd1e0b25053237e99c7e78125614d511abca910a190fc",
-    "test_field_hashes": {
-      "test": "2e4c426e1faba33bf5fc8b67cfe46eae791d10e02d1e05caad772d6739bbd263",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -662,6 +641,24 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-26T18:09:35Z",
+      "by": "specone",
+      "note": "fix: test_DOCS_PLAIN_AC05_this_spec_has_both_reviews reads DOCS-PLAIN's live review state, so an open DOCS-PLAIN finding fails every other spec's make check",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-26T18:09:52Z",
+      "by": "specone",
+      "note": "fix: no AC change, ready for approval",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -680,5 +677,13 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 16
-  }
+  },
+  "previous_ac_hashes": {
+    "DOCS-PLAIN-AC01": "eb12dc4819f060bdcb88b55e17385a395f274881b99ac1a849f5c25c3b220617",
+    "DOCS-PLAIN-AC02": "bb8d785ce70107979cc207748fbae0b1239c4da4789fd6c9db0daa143a87358a",
+    "DOCS-PLAIN-AC03": "06764272d0ae5cec480877639a9888434101b823b3381b9a2defb0dd7091982d",
+    "DOCS-PLAIN-AC04": "e47f9931b1d23912ec779c2a7ca3dd58e9beb6c7fecb82c8d3ef2235845882ec",
+    "DOCS-PLAIN-AC05": "56de1daffa3063d3c952802d58e97c9d627d312440513b049564c01be75fc431"
+  },
+  "previous_hash_version": 2
 }
