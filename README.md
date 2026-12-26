@@ -17,7 +17,7 @@ you asked. specone checks it by code and asks you only for decisions ([why spec-
 **Agents:** Claude Code (native plugin, the verified path), plus Codex,
 Copilot, Cursor and seven more ([what works where](#supported-ai-tools)).
 
-**Status:** version 0.32.0, see [Versions](#versions).
+**Status:** version 0.33.0, see [Versions](#versions).
 
 **Contents:**
 
@@ -65,7 +65,7 @@ Other agents use the same skills, copied into the project.
    (or [pipx](docs/install.md#one-person-uv-or-pipx)):
 
    ```sh
-   uv tool install "git+https://github.com/visieai/specone.git@v0.32.0#subdirectory=plugin/cli"
+   uv tool install "git+https://github.com/visieai/specone.git@v0.33.0#subdirectory=plugin/cli"
    ```
 
 2. Set up the project once. Name your agent, such as `codex` or `cursor`
@@ -376,7 +376,7 @@ your LLM provider. Details, and turning the update check off:
 
 ## Versions
 
-Releases follow semantic versioning; v0.32.0 is the latest stable.
+Releases follow semantic versioning; v0.33.0 is the latest stable.
 Nothing stable breaks without a notice one release ahead
 ([what is stable](docs/contract.md)).
 

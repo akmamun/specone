@@ -9,7 +9,7 @@ paid evals are in [CONTRIBUTING.md](../CONTRIBUTING.md#maintainer-workflow-batch
 Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 [history up to 2026-12-11](archive/PROGRESS-history-2026-12.md).
 
-## Current state (2026-12-25)
+## Current state (2026-12-26)
 
 - **Release:** v0.32.0 (2026-12-24, PR #151, tag on `c50e1908`; `dist` and
   `dist-v0.32.0` pushed by the release workflow). Earlier releases: the
@@ -20,7 +20,7 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   v0.33.0 on, from one source, `visieai/specone#dist` (INSTALL-DIST).
 - **Installs:** user and project plugin scopes and the `specone` on PATH
   run v0.32.0. After v0.33.0, a pinned install (`#dist-v...`) moves once to
-  `#dist` (CHANGELOG `[Unreleased]`, "Changed").
+  `#dist` (CHANGELOG `[0.33.0]`, "Changed").
 - **Batch:** v0.33.0, built on the integration branch `v033`, **in final
   checks**. Plan: [2026-12-24-v033-plan.md](proposals/2026-12-24-v033-plan.md)
   (accepted 2026-12-24, widened 2026-12-25 to every gap and issue found).
@@ -30,12 +30,26 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 Specs: CI-QUEUE-LINUX, CI-WINDOWS-PR, CHECK-SPEED-BACK, RELEASE-EVAL-DEBUG,
 EVAL-FLAKY, INSTALL-DIST, DOCS-SITE-MORE, REMOVE-UNUSED, DIST-COMPLETE,
 DIST-SIZE, SECURITY-HARDEN, AGENT-LOOP, ARCH-DOCS, NEXT-SUGGEST, E2E-FIXES,
-DOCS-PLAIN, KNOWLEDGE-FRESH, the P1 fix (SKILL-INIT-AC06), and the gap
+DOCS-PLAIN, KNOWLEDGE-FRESH, SECURITY-CHECKS, SECURITY-COVERAGE, the P1 fix (SKILL-INIT-AC06), and the gap
 fixes from the 2026-12-25 audit: REVIEW-SMOKE-MAC, SUBMODULE-SLIM,
 SKILLS-STALE, CLI-WORKFLOW-AC10 (testrun timeout), CLI-MAP-AC06/AC07 with
 MAP-FILL-BRANCH, CLEAN-RUN-AC04, AGENT-LOOP-AC04, RELEASE-EVAL-DEBUG-AC02
 and REMOVE-UNUSED-AC06. The CHANGELOG `[Unreleased]` section lists each
 user-visible change.
+
+### Release prep (2026-12-26)
+
+- On branch `close/rel` (from `v033`): `make release VERSION=0.33.0` bumped
+  every version file and the docs that name the latest release;
+  CHANGELOG `## [Unreleased]` became `## [0.33.0] - 2026-12-26` with a fresh
+  empty Unreleased, and the compare links for 0.32.0 and 0.33.0 were added.
+  The `### Evals` table is still empty.
+- Still to do: merge the remaining `close/*` lanes and `close/rel` into
+  `v033` (re-run `make release VERSION=0.33.0` if a merge brings back an
+  old version; move any new `[Unreleased]` entries into `[0.33.0]`); the
+  owner's paid `make release-eval` (fills the Evals table) and paid
+  `make security-bench SET=more`; `make release-check`; the live checks
+  below; the PR; the tag; the pilot updates.
 
 ### Done (2026-12-25)
 
@@ -78,7 +92,7 @@ user-visible change.
    skills and agents, Fable batch audit; fix what they find in the batch.
 5. Security alert pages (standing rule below), then `make release-check`
    (includes `dist-size`, the changelog and the eval table).
-6. Release commit: rename `## [Unreleased]` to `## [0.33.0] - <date>`, bump
+6. Release commit (done on `close/rel`, 2026-12-26): rename `## [Unreleased]` to `## [0.33.0] - <date>`, bump
    `__version__`; the owner runs `make release-eval` (paid), which fills the
    CHANGELOG `### Evals` table.
 7. Owner approves the push; PR `v033` into `main` through the merge queue;

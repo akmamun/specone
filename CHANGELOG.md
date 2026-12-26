@@ -9,6 +9,8 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-26
+
 ### Added
 
 - One plugin source for every install: `visieai/specone#dist`. New
@@ -1767,7 +1769,9 @@ The first release: an early preview.
 - The launchers find Python 3.11 or newer on stock macOS (where `python3`
   is 3.9), and the project launcher works after a uv or pipx install.
 
-[Unreleased]: https://github.com/visieai/specone/compare/v0.31.0...HEAD
+[Unreleased]: https://github.com/visieai/specone/compare/v0.33.0...HEAD
+[0.33.0]: https://github.com/visieai/specone/compare/v0.32.0...v0.33.0
+[0.32.0]: https://github.com/visieai/specone/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/visieai/specone/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/visieai/specone/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/visieai/specone/compare/v0.28.0...v0.29.0
