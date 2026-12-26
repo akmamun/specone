@@ -664,7 +664,8 @@ def unchanged_since(project: Project, spec: Spec, commit: object, head: str) -> 
     A commit that touches only specone's own files, caches or `review.sarif`
     (the files `findings scope` leaves out, CLI-FINDINGS-AC05) keeps a verify
     run current (recheck round 3), and so does one of only shared batch files
-    (DONE-SHARED-FILES-AC01). Rename detection is off, so a rename lists both
+    (DONE-SHARED-FILES-AC01) or done-step edits of the spec's own `spec.md`
+    (DONE-LEAN-AC03). Rename detection is off, so a rename lists both
     paths (DONE-SHARED-FILES-AC03).
 
     Args:
@@ -707,8 +708,9 @@ def _shared_file(project: Project, spec: Spec, name: str, commits: tuple[str, st
 
     Returns:
         True for any spec's `pr.md` or `changes/<name>.md`, another spec's
-        `review.sarif`, or another spec's `spec.md` with the same AC and
-        test-field hashes at both commits. Paths match by exact text only.
+        `review.sarif`, another spec's `spec.md` with the same AC and
+        test-field hashes at both commits, or the spec's own `spec.md` as
+        `_own_spec_kept` allows (DONE-LEAN-AC03). Paths match by exact text only.
     """
     specs = relative(project.specs_dir, project.root).strip("/")
     prefix = f"{specs}/" if specs and specs != "." else ""
@@ -728,7 +730,36 @@ def _shared_file(project: Project, spec: Spec, name: str, commits: tuple[str, st
     if len(parts) == 2 and parts[1] == "spec.md" and name != spec.rel_path:
         before, after = (_spec_hashes(project, name, commit) for commit in commits)
         return before is not None and before == after
+    if name == spec.rel_path:
+        return _own_spec_kept(project, spec, commits)
     return False
+
+
+def _own_spec_kept(project: Project, spec: Spec, commits: tuple[str, str]) -> bool:
+    """Tells whether the spec's own `spec.md` changed only as the done step does (DONE-LEAN-AC03).
+
+    Reads only git: `spec.md` at the run's commit and at HEAD.
+
+    Args:
+        project: The project.
+        spec: The spec whose proof is checked.
+        commits: The recorded commit and HEAD.
+
+    Returns:
+        True when the AC and test-field hashes are the same at both commits,
+        no `code` or `tests` entry at HEAD is bad (empty, absolute or with
+        `..`), and each list keeps every entry it had at the run's commit
+        (REVIEW-SKIP-AC04).
+    """
+    from specone.findings import _entries_at, _entries_kept, bad_entry  # findings imports us
+
+    before, after = (_spec_hashes(project, spec.rel_path, commit) for commit in commits)
+    if before is None or before != after:
+        return False
+    now = _entries_at(project, spec, commits[1])
+    if now is None or any(bad_entry(entry) for entry in (*now[0], *now[1])):
+        return False
+    return _entries_kept(_entries_at(project, spec, commits[0]), now[0], now[1])
 
 
 def _spec_hashes(

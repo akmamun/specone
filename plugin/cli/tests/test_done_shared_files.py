@@ -294,11 +294,12 @@ class OtherFilesStaleVerifyAC02Test(VerifySide):
                 _code, payload = self.skip_proven(root)
                 self.assertNotIn("skipped", payload, f"rename {old} kept the verify run")
 
-    def test_DONE_SHARED_FILES_AC02_own_spec_md_does_not_keep_verify(self) -> None:
-        # DONE-SHARED-FILES-AC02: B's own spec.md counts only for the review.
+    def test_DONE_SHARED_FILES_AC02_own_spec_md_ac_change_does_not_keep_verify(self) -> None:
+        # DONE-SHARED-FILES-AC02 (amended by DONE-LEAN-AC03): B's own spec.md
+        # keeps the verify run only with unchanged AC hashes; an AC edit does not.
         root, c = self.base()
         self.verifying(root, [proof_run("verify", PASS, c)])
-        own = (root / spec_rel(SPEC)).read_text("utf-8") + "\n- 2026-12-22: Done.\n"
+        own = (root / spec_rel(SPEC)).read_text("utf-8").replace("Behaviour 1", "Behaviour one", 1)
         commit_files(root, {**shared_change(), spec_rel(SPEC): own})
         _code, payload = self.skip_proven(root)
         self.assertNotIn("skipped", payload)

@@ -1,9 +1,9 @@
 # Architecture (cli)
 
-- An app's `check` replaces test, lint and typecheck in verify; done then needs passing verify runs of `check` and the spec's `test` at HEAD; red and green never use it (DONE-LEAN). <!-- source: plugin/cli/src/specone/workflow.py:827, updated: 2026-12-06 -->
-- With `check` set, `test_proven` accepts a clean passing `green` or `verify` run of the spec's `test` at HEAD, newer than its last failure; `--skip-proven` then records nothing (DONE-LEAN). <!-- source: plugin/cli/src/specone/workflow.py:898, updated: 2026-12-14 -->
-- `testrun` runs commands from the app folder (`app_path`). <!-- source: plugin/cli/src/specone/workflow.py:2675, updated: 2026-12-06 -->
-- A command that could not start (`not_started`) counts as neither red nor green. <!-- source: plugin/cli/src/specone/workflow.py:2828, updated: 2026-12-06 -->
+- An app's `check` replaces test, lint and typecheck in verify; done needs passing verify runs of `check` and `test` at HEAD or done-step files only since (DONE-LEAN-AC03). <!-- source: plugin/cli/src/specone/workflow.py:838, updated: 2026-12-27 -->
+- `test_proven` accepts a clean passing `green`/`verify` run of the spec's `test` at HEAD (or done-step files only since), newer than its last failure; `--skip-proven` then records nothing. <!-- source: plugin/cli/src/specone/workflow.py:929, updated: 2026-12-27 -->
+- `testrun` runs commands from the app folder (`app_path`). <!-- source: plugin/cli/src/specone/workflow.py:2707, updated: 2026-12-27 -->
+- A command that could not start (`not_started`) counts as neither red nor green. <!-- source: plugin/cli/src/specone/workflow.py:2859, updated: 2026-12-27 -->
 - Guards match runs by `command_sha256`; only pre-v0.21.0 runs without a hash match by masked text (RUN-HASH). <!-- source: plugin/cli/src/specone/workflow.py:523, updated: 2026-12-12 -->
 - The done guard needs a test command (spec `test`, app `test` or `check`; else forceable `done_test_missing`) and a clean tree (`dirty_feature_files`). Dirty runs and `dirty_lenses` do not count. Its end-review check ignores the spec's `pr.md` and `changes/<name>.md` (`done_file` in `findings.py`, DONE-LEAN). <!-- source: plugin/cli/src/specone/workflow.py:1431, updated: 2026-12-14 -->
 - Done step 0 and the done guard (`_major_guard`) stop on an open major finding (SKILL-WORDING-AC04). <!-- source: plugin/cli/src/specone/findings.py:1045, updated: 2026-12-26 -->

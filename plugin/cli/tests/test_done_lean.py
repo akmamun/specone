@@ -7,6 +7,11 @@ commit, as the `test` proof. `specone testrun --phase verify --skip-proven`
 records nothing and returns `skipped: "proven"` with the `proof` when such a
 run exists, and runs the test as usual otherwise. The verify skill passes the
 flag in every copy.
+
+DONE-LEAN-AC03: done-step edits do not make the verify run stale. After the
+runs passed at commit C, a commit of only the spec's own `spec.md` (same AC
+and test-field hashes, `code` entries kept), `pr.md` or `changes/*.md` keeps
+each run at C counting as at HEAD, for the done guard and `--skip-proven`.
 """
 
 from __future__ import annotations
@@ -382,6 +387,148 @@ class SkillTextProvenTest(unittest.TestCase):
             with self.subTest(copy=name):
                 self.assertIn("--skip-proven", normalize(text))
         self.assertEqual(copies["portable"], copies["generated"])
+
+
+CODE_LINE = "code: [src.py]\n"
+HISTORY = "- Created.\n"
+
+
+def with_code(spec_text: str, line: str = CODE_LINE) -> str:
+    """Adds a `code:` line after the owner line of a spec's front matter."""
+    head, sep, rest = spec_text.partition("\nowner: ")
+    owner, nl, tail = rest.partition("\n")
+    return f"{head}{sep}{owner}{nl}{line}{tail}"
+
+
+class DoneStepFilesTest(GitProject):
+    """DONE-LEAN-AC03: done-step files do not make the verify run stale."""
+
+    def at_c(self, command: str = SPEC_TEST) -> tuple[Path, str, str]:
+        """Commits DEMO with `code: [src.py]` and returns root, C and the spec path."""
+        root = self.project(
+            spec=with_code(with_test(spec_md(SPEC), command)),
+            config=CHECK_CONFIG,
+            extra={"tests/test_demo.py": f"# covers {AC1} and {AC2}\n", "src.py": "x = 1\n"},
+        )
+        git(root, "init", "-q", "-b", "main")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "base")
+        spec_path = next(root.glob("specs/features/*/spec.md"))
+        return root, git(root, "rev-parse", "HEAD").strip(), str(spec_path)
+
+    def done_commit(self, root: Path, spec_path: str, old: str, new: str, **files: str) -> str:
+        """Edits `spec.md` (`old` to `new`), writes more files, commits; returns HEAD."""
+        path = Path(spec_path)
+        text = path.read_text(encoding="utf-8")
+        self.assertIn(old, text)
+        path.write_text(text.replace(old, new, 1), encoding="utf-8")
+        for rel, body in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(body, encoding="utf-8")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "done step")
+        return git(root, "rev-parse", "HEAD").strip()
+
+    def proof(self, root: Path, phase: str, first: str, command: str = SPEC_TEST) -> None:
+        """Records the passing `check` run and the spec `test` proof at commit C."""
+        check_ok = {**verify_run("make check"), "commit": first, "dirty": False}
+        self.set_runs(root, [check_ok, proof_run(phase, command, first)])
+
+    def folder(self, spec_path: str) -> str:
+        """The spec folder, project-relative."""
+        return Path(spec_path).parent.name
+
+    def test_DONE_LEAN_AC03_done_accepts_runs_at_c_after_done_step_commit(self) -> None:
+        # DONE-LEAN-AC03: a History line, an added `code` entry (as map --fill),
+        # pr.md and changes/*.md committed after C keep the runs at C current.
+        for phase in ("green", "verify"):
+            with self.subTest(phase=phase):
+                root, first, spec_path = self.at_c()
+                self.ready_for_done(root)
+                self.proof(root, phase, first)
+                rel = f"specs/features/{self.folder(spec_path)}"
+                self.done_commit(
+                    root,
+                    spec_path,
+                    HISTORY,
+                    HISTORY + "- Done.\n",
+                    **{f"{rel}/pr.md": "# PR\n", f"{rel}/changes/note.md": "note\n"},
+                )
+                self.done_commit(root, spec_path, CODE_LINE, "code: [src.py, other.py]\n")
+                code, payload = self.move(root, SPEC, "done")
+                self.assertEqual(code, 0, payload)
+                self.assertEqual(read_state(root, SPEC)["state"], "done")
+
+    def test_DONE_LEAN_AC03_skip_proven_uses_run_at_c(self) -> None:
+        # DONE-LEAN-AC03: --skip-proven treats the run at C as at HEAD after a
+        # done-step commit: skipped "proven", the run at C as proof, nothing recorded.
+        root, first, spec_path = self.at_c(PASS)
+        runs = [proof_run("verify", PASS, first)]
+        write_state(root, SPEC, state="verifying", history=path_to("verifying"), runs=runs)
+        self.done_commit(root, spec_path, HISTORY, HISTORY + "- Done.\n")
+        argv = ["testrun", SPEC, "--phase", "verify", "--skip-proven", "--root", str(root)]
+        code, payload = json_out(argv)
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(payload.get("skipped"), "proven", payload)
+        self.assertEqual(payload.get("proof", {}).get("commit"), first, payload)
+        self.assertEqual(read_state(root, SPEC)["runs"], runs)
+
+    def test_DONE_LEAN_AC03_other_changes_still_make_runs_stale(self) -> None:
+        # DONE-LEAN-AC03: a removed, rewritten or bad (absolute, `..`) code
+        # entry, a changed tests or test field, an AC change or another feature
+        # file since C still raises done_verify_missing.
+        cases = {
+            "removed": (CODE_LINE, "code: []\n", {}),
+            "rewritten": (CODE_LINE, "code: [./src.py]\n", {}),
+            "absolute": (CODE_LINE, "code: [src.py, /etc/x.py]\n", {}),
+            "dotdot": (CODE_LINE, "code: [src.py, ../x.py]\n", {}),
+            "tests": (CODE_LINE, CODE_LINE + "tests: [tests/]\n", {}),
+            "test": (f"test: '{SPEC_TEST}'", "test: 'pytest -x'", {}),
+            "ac": (f"### {AC1}: Behaviour 1\n", f"### {AC1}: Behaviour one\n", {}),
+            "other": (HISTORY, HISTORY + "- Done.\n", {"src.py": "x = 3\n"}),
+        }
+        for case, (old, new, files) in cases.items():
+            with self.subTest(case=case):
+                root, first, spec_path = self.at_c()
+                self.ready_for_done(root)
+                self.proof(root, "verify", first)
+                self.done_commit(root, spec_path, old, new, **files)
+                code, payload = self.move(root, SPEC, "done")
+                self.assertEqual(code, 1, payload)
+                self.refusal(payload, "done_verify_missing")
+                self.assertNotEqual(read_state(root, SPEC)["state"], "done")
+
+    def test_DONE_LEAN_AC03_later_failed_run_spoils_run_at_c(self) -> None:
+        # DONE-LEAN-AC03: a later failed run of the same command still spoils
+        # the run at C after a done-step commit (DONE-LEAN-AC02).
+        root, first, spec_path = self.at_c()
+        self.ready_for_done(root)
+        head = self.done_commit(root, spec_path, HISTORY, HISTORY + "- Done.\n")
+        check_ok = {**verify_run("make check"), "commit": first, "dirty": False}
+        failed = {**proof_run("verify", SPEC_TEST, head), "matched": False, "exit_code": 1}
+        self.set_runs(root, [check_ok, proof_run("green", SPEC_TEST, first), failed])
+        code, payload = self.move(root, SPEC, "done")
+        self.assertEqual(code, 1, payload)
+        self.refusal(payload, "done_verify_missing")
+
+    def test_DONE_LEAN_AC03_answer_depends_only_on_git_and_files(self) -> None:
+        # DONE-LEAN-AC03: the answer reads only git, spec.md and state.json: no
+        # agent claim; the same tree gives the same answer each time.
+        root, first, spec_path = self.at_c()
+        write_state(root, SPEC, state="verifying", history=path_to("verifying"))
+        self.proof(root, "verify", first)
+        self.done_commit(root, spec_path, HISTORY, HISTORY + "- Done.\n")
+        self.assertEqual([self.problems(root) for _ in range(2)], [[], []])
+
+    def problems(self, root: Path) -> list[str]:
+        """The done guard's verify problems for DEMO, read from disk."""
+        from specone.project import load_project
+        from specone.state import find_spec, load_state
+        from specone.workflow import verify_problems
+
+        project = load_project(str(root))
+        spec = find_spec(project, SPEC)
+        return verify_problems(project, spec, load_state(project, SPEC, spec=spec))
 
 
 if __name__ == "__main__":

@@ -2501,6 +2501,15 @@ def _entries_at(project: Project, spec: Spec, commit: str) -> list[list[str]] | 
     return [parsed.list_field("code"), parsed.list_field("tests")]
 
 
+def bad_entry(entry: str) -> bool:
+    """Tells whether a `code` or `tests` entry is empty, absolute or has `..` (REVIEW-SKIP-AC04).
+
+    Review reuse and the done-step `spec.md` rule (DONE-LEAN-AC03) share it.
+    """
+    posix = PurePosixPath(entry)
+    return not entry.strip() or posix.is_absolute() or ".." in posix.parts
+
+
 def _entries_kept(before: list[list[str]] | None, code: list[str], tests: list[str]) -> bool:
     """Tells whether each list at HEAD keeps every entry it had at the review (REVIEW-SKIP-AC04).
 
@@ -2555,10 +2564,8 @@ def review_untouched(
 
     # A bad entry blocks reuse even when only `spec.md` changed (REVIEW-SKIP-AC04).
     code, tests = spec.list_field("code"), spec.list_field("tests")
-    for entry in (*code, *tests):
-        posix = PurePosixPath(entry)
-        if not entry.strip() or posix.is_absolute() or ".." in posix.parts:
-            return False
+    if any(bad_entry(entry) for entry in (*code, *tests)):
+        return False
     names = [p for p in paths if p != sarif and not not_proof_file(p, specs) and not done_file(p)]
     # A lost or rewritten entry blocks reuse even when only `spec.md` changed
     # (REVIEW-SKIP-AC04, REVIEW-REUSE-AC02); unchanged entries need no git call.
