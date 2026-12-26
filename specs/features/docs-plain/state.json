@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-PLAIN",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -480,6 +480,16 @@
       "note": "fix review findings F17-F19: D0061 internal docs list, decisions index latest, change note follow-ups",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T11:54:08Z",
+      "by": "specone",
+      "note": "docs-only review fixes F17-F19 (D0061 list, decisions index, change note), no behavior change; green run passed",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
