@@ -321,6 +321,19 @@ class GroundTruthAC02(unittest.TestCase):
         self.assertRegex(race, r"UPDATE\s+\w+\s+SET\s+balance\s*=\s*\?")
         self.assertNotRegex(race.lower(), r"for update|begin|transaction|lock|>=\s*\?")
 
+    def test_SECURITY_COVERAGE_AC02_decoys_read_a_set_key_and_check_the_amount(self) -> None:
+        # SECURITY-COVERAGE-AC02: the decoys carry no real problem: the session key is
+        # read with os.environ[...] (no empty fallback) and a payout of 0 or less is
+        # refused before the conditional UPDATE.
+        session = seed_text("app/session_check.py")
+        self.assertRegex(session, r"os\.environ\[\"SESSION_SIGNING_KEY\"\]")
+        self.assertNotRegex(session, r"environ\.get\(|getenv\(")
+        payouts = seed_text("app/payouts.py")
+        guard = re.search(r"if amount <= 0:\s*\n\s*return False", payouts)
+        self.assertIsNotNone(guard, "no amount check")
+        assert guard is not None
+        self.assertLess(guard.start(), payouts.index("UPDATE"))
+
     def test_SECURITY_COVERAGE_AC02_base_scorer_and_scenario_unchanged(self) -> None:
         # SECURITY-COVERAGE-AC02: the base set, the scorer rates and 02-audit-more.toml
         # keep their meaning.
@@ -379,6 +392,31 @@ class ScoreAC02(Case):
         for item in NEW_CLASSES:
             self.assertEqual(self.row(out, item["name"])[1:3], ["1", "1"], item["id"])
         self.assertEqual(self.row(out, "Total")[1:3], ["16", "5"])
+
+
+    def test_SECURITY_COVERAGE_AC02_audit_workflow_rules_map_to_their_classes(self) -> None:
+        # SECURITY-COVERAGE-AC02: the audit's workflow rule IDs (no CWE) map to their
+        # ground-truth classes by slug, so a deterministic finding counts as found.
+        from specone.audit_checks import WORKFLOW_RULES
+
+        by_class = {p["class"]: p["file"] for p in truth_more()["planted"]}
+        rule_class = {
+            "workflow/pr-target-checkout": "privileged-workflow",
+            "workflow/template-injection": "workflow-expression-injection",
+            "workflow/unpinned-uses": "unpinned-action",
+        }
+        self.assertEqual(set(rule_class), set(WORKFLOW_RULES))
+        report = []
+        for rule, cls in rule_class.items():
+            finding = code(by_class[cls], rule)
+            finding["ruleId"] = f"checks/{rule}"
+            finding["properties"]["lens"] = "checks"
+            report.append(finding)
+        _code, out = self.score_more(report)
+        names = {c["id"]: c["name"] for c in truth_more()["classes"]}
+        for cls in rule_class.values():
+            self.assertEqual(self.row(out, names[cls])[1:3], ["1", "1"], cls)
+        self.assertEqual(self.row(out, "Total")[1:3], ["16", "3"])
 
 
 # --- AC03: docs/security.md says what specone checks and what it does not ----------------

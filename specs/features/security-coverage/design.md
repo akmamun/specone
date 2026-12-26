@@ -26,7 +26,15 @@ section gets one "What it does not check" bullet (26 of 30 lines).
 
 Rejected: a new rule engine or CLI check (out of scope; SECURITY-CHECKS
 owns deterministic checks); editing the knowledge checklist template or
-`SKILL.md` (Constraints keep them unchanged). Risks: the reviewer file
+`SKILL.md` (Constraints keep them unchanged).
+
+Fix (2026-12-26): two decoys were not clean (an empty-string key fallback
+in `session_check.py`, no amount check in `payouts.py`) and the audit
+rules `workflow/pr-target-checkout` and `workflow/template-injection` did
+not match their class slugs; the fix is data only (seed text and two slug
+regexes), the scorer stays unchanged.
+
+Risks: the reviewer file
 byte budget, hint words or class names leaking into seed text (`safe`, `insecure`), and a merge conflict in
 `docs/security.md` with SECURITY-CHECKS, which fills `Deterministic checks`
 later.
@@ -68,5 +76,7 @@ None.
 - [x] 1.2 Add the five checklist lines, run make skills and make skill-releases (covers: SECURITY-COVERAGE-AC01; reuse: "What to check" bullets (plugin/agents/reviewer-security.md:34))
 - [x] 2.1 Write failing tests for SECURITY-COVERAGE-AC02 and update the AC08 counts (covers: SECURITY-COVERAGE-AC02; reuse: truth_more, found_more, class_cwe (plugin/cli/tests/test_security_harden_bench.py:66, :89, :98))
 - [x] 2.2 Add the five planted files, two decoys and ground truth entries (covers: SECURITY-COVERAGE-AC02; reuse: seed style of evals/seeds/security-bench-more/app/session_check.py:1)
+- [x] 2.3 Fix (2026-12-26): write failing tests that the audit workflow rule IDs map to their classes through the scorer and that the two decoys have no empty-key fallback and check the amount (covers: SECURITY-COVERAGE-AC02; reuse: class_of (scripts/security_bench.py:142), seed_text (plugin/cli/tests/test_security_harden_bench.py:88))
+- [ ] 2.4 Fix (2026-12-26): read the signing key with os.environ[...] in app/session_check.py, refuse amount <= 0 in app/payouts.py, add pr-target and template-inj to the two workflow slugs (covers: SECURITY-COVERAGE-AC02; reuse: rule names (plugin/cli/src/specone/audit_checks.py:44))
 - [x] 3.1 Write failing tests for SECURITY-COVERAGE-AC03 and SECURITY-COVERAGE-AC04 (covers: SECURITY-COVERAGE-AC03, SECURITY-COVERAGE-AC04; reuse: sentences (plugin/cli/tests/test_security_harden_text.py:47))
 - [x] 3.2 Write the docs/security.md section and the README bullet (covers: SECURITY-COVERAGE-AC03, SECURITY-COVERAGE-AC04; reuse: section layout of docs/security.md:86)
