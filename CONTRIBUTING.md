@@ -295,8 +295,10 @@ DOCS-PLAIN-AC04 sentence rule fails on a sentence over 40 words, and prints
   cancels its older run; a merge-queue run is never cancelled. The required
   checks in the branch protection of `main` are `check (3.11)`,
   `check (3.15)`, `os-tests (macos-latest)`, `os-tests (windows-latest, 1)`,
-  `os-tests (windows-latest, 2)` and `mass`. The two Windows shards
-  replaced `os-tests (windows-latest)` in v0.32.
+  `os-tests (windows-latest, 2)` and `mass`. The owner replaces the
+  required check `os-tests (windows-latest)` with
+  `os-tests (windows-latest, 1)` and `os-tests (windows-latest, 2)` in the
+  branch protection of `main` (CI-SPEED).
 - A `v*` tag runs `.github/workflows/release.yml`: checks, the `dist`
   branch and a GitHub Release with that version's CHANGELOG section. It
   also tags the `dist` commit `dist-vX.Y.Z` (`scripts/slim_tag.sh`) and
