@@ -29,7 +29,7 @@ feat(DOCS-PLAIN): Plain, consistent user docs, checked in make check
 
 ## Review
 
-Review: 16 findings; by severity: blocker 0, major 4, minor 8, nit 4; by lens: spec-compliance 5, task 11; open 2, fixed 14, waived 0.
+Review: 24 findings; by severity: blocker 0, major 4, minor 11, nit 9; by lens: spec-compliance 13, task 11; open 0, fixed 24, waived 0.
 
 ## Waivers
 

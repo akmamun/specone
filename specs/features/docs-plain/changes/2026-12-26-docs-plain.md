@@ -3,8 +3,8 @@
 - Type: feature
 - Date: 2026-12-26
 - Spec: `specs/features/docs-plain/spec.md`
-- Commit range: 3eca7329..53838668
-- Review: 24 findings; by severity: blocker 0, major 4, minor 11, nit 9; by lens: spec-compliance 13, task 11; fixed 21, open 3 (F22, F23 and F24, fixed and waiting for the next review), waived 0.
+- Commit range: 3eca7329..dee1e55e
+- Review: 24 findings; by severity: blocker 0, major 4, minor 11, nit 9; by lens: spec-compliance 13, task 11; open 0, fixed 24, waived 0.
 
 ## What changed
 
