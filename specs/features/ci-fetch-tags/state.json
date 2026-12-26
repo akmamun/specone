@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-FETCH-TAGS",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -537,6 +537,15 @@
       "rework": false,
       "forced": false,
       "amend_source": "CI-WINDOWS-PR"
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-26T08:30:04Z",
+      "by": "specone",
+      "note": "spec sync: owner chose change the spec; Constraints describe four code details the ACs leave open (no AC text changed)",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {

@@ -79,11 +79,11 @@ The time gain is small because the repository is small; the main gain is that fe
 
 ## Constraints and non-goals
 
-- The script uses only the Python standard library and `git`; no new dependency. It reads remote tags with `git ls-remote --tags origin "v*"` and fetches one with `git fetch --no-tags --depth=1 origin +refs/tags/<tag>:refs/tags/<tag>`; a missing `__version__` line is a plain error exit 1.
-- The `changes`, `mass` and `review-smoke` jobs are unchanged (no test asserts it).
+- The script uses only the Python standard library and `git`; no new dependency. It reads remote tags with `git ls-remote --tags origin "v*"` and fetches one with `git fetch --no-tags --depth=1 origin +refs/tags/<tag>:refs/tags/<tag>`; a missing or unreadable version file, a missing `__version__` line or a `__version__` that is not `X.Y.Z` is a plain error exit 1. Every error goes to stderr as `fetch_release_tag: <message>`.
+- The `mass` and `review-smoke` jobs are unchanged (no test asserts it). The `changes` job no longer exists: CI-SPEED removed it.
 - Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.
-- The script retries a failed `ls-remote` or `fetch` up to 3 times in total, as `actions/checkout` retries its own fetch. Each attempt has a 60 s timeout; a timeout counts as a failed attempt.
-- The script prints only tag names and git's stderr; it never prints a URL with a token. `persist-credentials: false` stays: `origin` is public, so no login is needed.
+- The script retries a failed `ls-remote` or `fetch` up to 3 times in total, as `actions/checkout` retries its own fetch, and waits 5 s between attempts. Each attempt has a 60 s timeout; a timeout counts as a failed attempt.
+- The script prints only tag names and git's stderr; it never prints a URL with a token: any `user:token@` in a URL in git's stderr is printed as `***@`. `persist-credentials: false` stays: `origin` is public, so no login is needed.
 - A pull request from a fork checks out the base repository's merge ref, so `origin` is the base repository and holds the release tags.
 - A pull request's merge commit and a merge-queue commit are never tagged, so `HEAD` is not a release there. The rule still skips a tag on `HEAD` for local runs.
 - The version cap stands in for `--merged HEAD`. In CI, `HEAD` contains the newest tag on `main`, because release tags are made on `main` after the release pull request merges. A tag above `HEAD`'s version, such as one made after an old branch forked, is never picked.
@@ -93,7 +93,7 @@ The time gain is small because the repository is small; the main gain is that fe
 - Windows `os-tests` runs steps with bash, and the step calls Python directly, so it needs no shell features.
 - Local runs never fetch: the tests read only local tags, so a full clone behaves as before.
 - Amends UPGRADE-TEST, through `specone amend` and the owner's approval once this spec is approved: UPGRADE-TEST-AC04 (the line "both jobs' checkouts set `fetch-depth: 0`" and the no-tag message), its Constraint on `fetch-depth: 0` ("a tag-only fetch is not enough") and its Glossary entry Previous release ("that `HEAD` contains"). It has a History line now.
-- Out of scope: the `changes` job (its diff needs the base commit; CI-HYGIENE), the release workflow and `make skill-releases`, which reads every tag on a maintainer's machine.
+- Out of scope: the release workflow and `make skill-releases`, which reads every tag on a maintainer's machine.
 
 ## Glossary
 
@@ -118,3 +118,4 @@ The time gain is small because the repository is small; the main gain is that fe
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-ci-fetch-tags.md.
 - 2026-12-25: Amended by CI-WINDOWS-PR: CI-FETCH-TAGS-AC01 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
 - 2026-12-25: Done (full lane), amended AC01 (CI-WINDOWS-PR); change note changes/2026-12-25-ci-fetch-tags.md.
+- 2026-12-26: Spec sync: Constraints now describe what the code does and the ACs leave open: the 5 s wait between retries, the credential mask in git's stderr, the other version-file errors and the `fetch_release_tag:` stderr prefix; the `changes` job is gone (CI-SPEED). ACs unchanged.
