@@ -9,6 +9,9 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "spec-compliance/readme-quickstart-version-link-wording"
+            },
+            {
               "id": "spec-compliance/readme-unlisted-sections-shrunk"
             },
             {
@@ -527,18 +530,60 @@
               "file_sha256": "06dcd8ae1acc0a383831f5dfe0e8778c79907c32b511be7464953520ca4b1246"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/readme-quickstart-version-link-wording",
+          "level": "note",
+          "message": {
+            "text": "The new Quick start text reads 'Install the plugin once from specone's GitHub marketplace (Claude Code version: [Requirements](#requirements)):'. The nested parentheses and colons make it hard to read, and AC05 lists a hard-to-read sentence as a finding."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 44
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "readme-quickstart-version-link-wording",
+            "file": "README.md",
+            "line": 44,
+            "ac": "DOCS-PLAIN-AC05",
+            "summary": "The new Quick start text reads 'Install the plugin once from specone's GitHub marketplace (Claude Code version: [Requirements](#requirements)):'. The nested parentheses and colons make it hard to read, and AC05 lists a hard-to-read sentence as a finding.",
+            "evidence": "README.md:43-44 now reads '(Claude Code\\nversion: [Requirements](#requirements)):'. A plainer form would be '(for the lowest Claude Code version, see [Requirements](#requirements)):'. AC05 (spec.md:201-205): 'records each finding ... a sentence that is hard to read'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T07:04:55Z",
+            "seen_commit": "d8add49f9b3382bfd3d351d5d92374889af7eac7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "a368882825f0b2ba662df86d6155e79256501b5be262f18590c5011c4ec5f554"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "DOCS-PLAIN",
         "last_review": {
-          "commit": "e3aeb2db3789ec325ea530581fb0da3e7299506f",
-          "spec_sha256": "596f945dc73761b3c0e5ca53c2926577866021d6a620613e08fc4347d413432a",
+          "commit": "d8add49f9b3382bfd3d351d5d92374889af7eac7",
+          "spec_sha256": "2c52bcc30dae85068a2887f9044ce0cf6364334c230f7562e16159577b68af3a",
           "ac_sha256": "45673bb0f7ac22ce67129a8737a55512e5cff2ff4cdc748c56a65fcd25b6ebb5",
-          "at": "2026-12-26T06:49:49Z",
+          "at": "2026-12-26T07:04:56Z",
           "lenses": {
-            "spec-compliance": "e3aeb2db3789ec325ea530581fb0da3e7299506f",
-            "security": "e3aeb2db3789ec325ea530581fb0da3e7299506f"
+            "spec-compliance": "d8add49f9b3382bfd3d351d5d92374889af7eac7",
+            "security": "d8add49f9b3382bfd3d351d5d92374889af7eac7"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

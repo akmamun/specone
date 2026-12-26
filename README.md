@@ -40,8 +40,8 @@ projects are each tested end to end in CI on fixture projects.
 
 ### Claude Code
 
-Install the plugin once from specone's GitHub marketplace (Claude Code
-version: [Requirements](#requirements)):
+Install the plugin once from specone's GitHub marketplace.
+[Requirements](#requirements) lists the Claude Code version.
 
 ```text
 /plugin install specone --marketplace visieai/specone#dist
