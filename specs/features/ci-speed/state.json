@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-SPEED",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -397,6 +397,22 @@
       "move_index": 20,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CI-SPEED",
+      "command_sha256": "311ede653d87f3519f8d8f6a88e99634348a84ed76b5c79e1069d5ac42bc4a46",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7d5c92f641b19ce9779c68aad89724c62ababe10",
+      "dirty": false,
+      "duration_s": 70.936,
+      "started_at": "2026-12-26T07:25:10Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-SPEED\"\nOK: 15 modules, 191 tests, 5 workers (load 92.4 on 10 CPUs)\n",
+      "move_index": 21,
+      "collection_error": false
     }
   ],
   "history": [
@@ -591,6 +607,16 @@
       "note": "sync fix: CONTRIBUTING.md branch-protection line to match AC05 (owner choice)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T07:26:25Z",
+      "by": "specone",
+      "note": "docs-only sync fix: CONTRIBUTING.md branch-protection line now matches AC05; no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
