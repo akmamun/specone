@@ -56,7 +56,8 @@
       "results": [
         {
           "ruleId": "task/readme-pr-check-wrong-command",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The README now says `specone init --pr-check` adds `specone validate --require-tests --from-state implementing`, but the workflow it writes runs `specone validate --require-tests` with no `--from-state`."
           },
@@ -85,11 +86,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T13:31:54Z",
             "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T07:40:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.4",
+              "commit": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
+              "at": "2026-12-26T07:40:54Z"
+            },
             "waiver": null,
             "task": "2.4",
             "baseline": {
@@ -99,7 +105,8 @@
         },
         {
           "ruleId": "task/readme-security-limits-meaning-changed",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The Security check Limits line dropped one of the two exceptions. It now says an unrecorded-registry package is sent unless `[audit] private_packages` covers it. Both the old text and security.md say a private registry or index setting also keeps it from being sent."
           },
@@ -128,11 +135,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T13:31:54Z",
             "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T07:40:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.4",
+              "commit": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
+              "at": "2026-12-26T07:40:54Z"
+            },
             "waiver": null,
             "task": "2.4",
             "baseline": {
@@ -142,7 +154,8 @@
         },
         {
           "ruleId": "task/readme-unlisted-sections-shrunk",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "AC04 lists only five README sections that may shrink to a summary and a link. How it works, Why spec-driven, How specone fits and In a team were cut anyway, and their facts were not moved anywhere with a link left behind."
           },
@@ -171,11 +184,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T13:31:54Z",
             "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T07:40:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.4",
+              "commit": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
+              "at": "2026-12-26T07:40:54Z"
+            },
             "waiver": null,
             "task": "2.4",
             "baseline": {
@@ -185,7 +203,8 @@
         },
         {
           "ruleId": "task/readme-init-steps-lost",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The 'Any other agent' setup step lost its concrete steps, and no other user doc has them: confirm the stack with `specone stack detect --write --confirmed`, fill the TODO notes in `.specone/knowledge/`, and commit the skills folder."
           },
@@ -214,11 +233,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T13:31:54Z",
             "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T07:40:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.4",
+              "commit": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
+              "at": "2026-12-26T07:40:54Z"
+            },
             "waiver": null,
             "task": "2.4",
             "baseline": {
@@ -228,7 +252,8 @@
         },
         {
           "ruleId": "task/readme-go-stdlib-fact-lost",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The Security check Dependencies bullet dropped two facts. One says the Go standard library is checked at the `toolchain` or `go` version in `go.mod`, and security.md does not state it. The other says private-registry packages are listed by name only."
           },
@@ -257,11 +282,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T13:31:54Z",
             "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T07:40:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.4",
+              "commit": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
+              "at": "2026-12-26T07:40:54Z"
+            },
             "waiver": null,
             "task": "2.4",
             "baseline": {
@@ -271,7 +301,8 @@
         },
         {
           "ruleId": "task/readme-security-fixes-yes-dropped",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The Fixes bullet no longer says that each upgrade waits for your yes, or that each open item gets one `/specone:fix` command."
           },
@@ -300,11 +331,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T13:31:54Z",
             "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T07:40:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.4",
+              "commit": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
+              "at": "2026-12-26T07:40:54Z"
+            },
             "waiver": null,
             "task": "2.4",
             "baseline": {
@@ -314,7 +350,8 @@
         },
         {
           "ruleId": "task/readme-cache-paths-lost",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The per-OS cache folder paths were dropped from Security and performance and were not moved to security.md, the section's home under AC04."
           },
@@ -343,11 +380,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T13:31:54Z",
             "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T07:40:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.4",
+              "commit": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
+              "at": "2026-12-26T07:40:54Z"
+            },
             "waiver": null,
             "task": "2.4",
             "baseline": {
@@ -357,7 +399,8 @@
         },
         {
           "ruleId": "task/readme-plain-words-trigger-lost",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Quick start dropped the fact that you can describe a feature in plain words and specone usually picks it up. No other user page says this."
           },
@@ -386,11 +429,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T13:31:54Z",
             "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T07:40:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.4",
+              "commit": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
+              "at": "2026-12-26T07:40:54Z"
+            },
             "waiver": null,
             "task": "2.4",
             "baseline": {
@@ -400,7 +448,8 @@
         },
         {
           "ruleId": "task/readme-team-approver-meaning",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "In a team now says a team can 'approve each spec in one pull request' and no longer says that another person approves. It also dropped the spec-reviewer check that happens before self-approval."
           },
@@ -429,11 +478,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T13:31:54Z",
             "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T07:40:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.4",
+              "commit": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
+              "at": "2026-12-26T07:40:54Z"
+            },
             "waiver": null,
             "task": "2.4",
             "baseline": {
@@ -686,7 +740,7 @@
           "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
-            "2.4": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
+            "2.4": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
             "1.4": "a5f02b7d09d2fd34e44ddc2f36d6638cc33b9494",
             "3.2": "a5f02b7d09d2fd34e44ddc2f36d6638cc33b9494"
           },
@@ -695,6 +749,10 @@
               {
                 "commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
                 "at": "2026-12-25T13:31:54Z"
+              },
+              {
+                "commit": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
+                "at": "2026-12-26T07:40:54Z"
               }
             ],
             "1.4": [
