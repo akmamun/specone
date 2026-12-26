@@ -216,7 +216,11 @@ so `"$P" approve` got past it (AC05).
   (`x="$("$P" map)"; P=specone`), and not for its own simple command
   (`P=specone "$P" map`: bash expands `$P` first) unless the command runs
   through `eval`, which expands it again (`P=specone eval \$P map`) (spec
-  sync, review F13, F14).
+  sync, review F13, F14). Each copy of a repeated substitution is read at
+  its own place (`x="$("$P" map)"; P=specone; y="$("$P" map)"` is
+  refused), in one pass over the parts (review F15, F16). A substitution in
+  an unquoted heredoc body counts every CLI variable the call assigns,
+  wherever the assignment is (failing closed; review sync).
 - Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.
 - No new dependency.
 
@@ -253,3 +257,7 @@ so `"$P" approve` got past it (AC05).
 - 2026-12-26: Review F13, F14 and sync: the AC05 Constraints say a later
   part's assignment does not count for a substitution, and a same-command
   prefix counts through `eval`; no AC change.
+- 2026-12-27: Review F15, F16 and sync: the AC05 Constraints say each copy
+  of a substitution is read at its own place in one pass, and a
+  substitution in an unquoted heredoc body counts every CLI variable the
+  call assigns (fails closed); no AC change.

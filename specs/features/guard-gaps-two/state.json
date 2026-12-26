@@ -548,6 +548,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_guard_gaps_two (exit 1) ====\n......F.F....\n======================================================================\nFAIL: test_GUARD_GAPS_TWO_AC05_assigned_variable_run_is_refused (tests.test_guard_gaps_two.VariableCliTest.test_GUARD_GAPS_TWO_AC05_assigned_variable_run_is_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 203, in test_GUARD_GAPS_TWO_AC05_assigned_variable_run_is_refused\n    self.assertIn(VARIABLE_REASON, reason(bash(command)), command)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'write the specone CLI path in full; the guard cannot read a shell variable' not found in '' : x=\"$(\"$P\" map)\"; P=specone; y=\"$(\"$P\" map)\"\n\n======================================================================\nFAIL: test_GUARD_GAPS_TWO_AC05_many_substitutions_stay_linear (tests.test_guard_gaps_two.VariableCliTest.test_GUARD_GAPS_TWO_AC05_many_substitutions_stay_linear)\nReview F15: assignments and distinct substitutions are read in one pass.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 271, in test_GUARD_GAPS_TWO_AC05_many_substitutions_stay_linear\n    self.assertLess(work(800) / work(200), RATIO_LIMIT)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 15.638003699651025 not less than 8\n\n----------------------------------------------------------------------\nRan 13 tests in 3.793s\n\nFAILED (failures=2)\nFAILED: 1 of 263 modules failed (263 modules, 6041 tests, 3 workers)\nmake: *** [test] Error 1\n",
       "move_index": 32,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "595d1241a22775342384a24ce32ad455be06ef09",
+      "dirty": true,
+      "duration_s": 526.783,
+      "started_at": "2026-12-26T18:15:10Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 263 modules, 6041 tests, 3 workers\n",
+      "move_index": 32,
+      "collection_error": false
     }
   ],
   "history": [
