@@ -238,8 +238,14 @@ class HowAC04Test(unittest.TestCase):
             ),
         }
         env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE_")}
+        # The submodule path comes from .gitmodules (init's submodule_cli).
+        gitmodules_cli = root.resolve() / "tools" / "specone" / "plugin" / "cli" / "bin" / "specone"
         for where, how in cases.items():
-            with self.subTest(where=str(where)), mock.patch.dict(os.environ, env, clear=True):
+            with (
+                self.subTest(where=str(where)),
+                mock.patch.dict(os.environ, env, clear=True),
+                mock.patch("specone.init.submodule_cli", return_value=gitmodules_cli),
+            ):
                 text = update.notice_text("99.0.0", "0.31.0", where, root)
                 self.assertEqual(text, f"specone 99.0.0 is out (you have 0.31.0). Update: {how}")
 

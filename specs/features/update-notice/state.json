@@ -390,6 +390,23 @@
       "move_index": 38,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPDATE-NOTICE",
+      "command_sha256": "53e34681385ac498ce314c2b6017a3336b12244620242f228ebed08dad641f0c",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "ac3f59004108ec6121459253534c0998755fd16e",
+      "dirty": false,
+      "duration_s": 2.884,
+      "started_at": "2026-12-26T08:34:41Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPDATE-NOTICE\"\n==== FAILED cli: tests.test_update_notice (exit 1) ====\n.............F........\n======================================================================\nFAIL: test_UPDATE_NOTICE_AC04_text_per_install_type (tests.test_update_notice.HowAC04Test.test_UPDATE_NOTICE_AC04_text_per_install_type) (where='/work/app/tools/specone/plugin/cli/src/specone')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_update_notice.py\", line 244, in test_UPDATE_NOTICE_AC04_text_per_install_type\n    self.assertEqual(text, f\"specone 99.0.0 is out (you have 0.31.0). Update: {how}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'spec[41 chars]te: `uv tool install --force \"git+https://gith[113 chars].md)' != 'spec[41 chars]te: `git submodule update --remote tools/speco[51 chars].md)'\n- specone 99.0.0 is out (you have 0.31.0). Update: `uv tool install --force \"git+https://github.com/visieai/specone.git@v99.0.0#subdirectory=plugin/cli\"`, then `specone init` (pipx and `@dist`: docs/install.md)\n+ specone 99.0.0 is out (you have 0.31.0). Update: `git submodule update --remote tools/specone`, then `.specone/bin/specone init` (docs/install.md)\n\n\n----------------------------------------------------------------------\nRan 22 tests in 1.770s\n\nFAILED (failures=1)\nFAILED: 1 of 2 modules failed (2 modules, 25 tests, 5 workers (load 24.2 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 38,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
