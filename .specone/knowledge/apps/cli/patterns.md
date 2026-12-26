@@ -144,6 +144,12 @@
 - Helper: `_raw_human_only` (`RAW_KEYWORD`) and `_gh_review_approves` (skips `GH_VALUE_FLAGS` values) stay linear (CWE-407), with a timing test; `_command_names` reads command names without imports; the CLI sets `allow_abbrev` off
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/cli.py`
 
+## How the guard reads the CLI kept in a shell variable
+
+- Use: `plugin/cli/src/specone/guard.py:1888` (`_human_only` reads the parts in order once; `_CliNames` keeps the CLI variables set so far, as a view over the outer call, never copied)
+- Helper: each quoted substitution is checked at its own part against the names set by then (a later assignment does not count); one no part held (an unquoted heredoc body) gets all the call's names, failing closed. A human-only word wins over `VARIABLE_CLI`. Keep it linear: test counted work, not wall time
+- Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/tests/test_guard_gaps_two.py`
+
 ## How the guard tells prose heredocs from commands
 
 - Use: `plugin/cli/src/specone/guard.py:478` (`_text_heredocs` drops a body only when every command is a `_text_reader`: bare `cat`, `tee`, `specone`, or `git`/`gh` with a `TEXT_SUBCOMMANDS` entry)
