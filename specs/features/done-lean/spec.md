@@ -4,11 +4,11 @@ title: The done step needs no second review and verify runs tests once
 status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/findings.py, plugin/skills/verify/SKILL.md, plugin/skills/done/SKILL.md, docs/cli-json.md, docs/schemas/testrun-1.schema.json, plugin/cli/src/specone/templates/skills/specone-done/SKILL.md, plugin/cli/src/specone/templates/skills/specone-verify/SKILL.md]
+code: [plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/findings.py, plugin/skills/verify/SKILL.md, plugin/skills/done/SKILL.md, docs/cli-json.md, docs/schemas/testrun-1.schema.json, plugin/cli/src/specone/templates/skills/specone-done/SKILL.md, plugin/cli/src/specone/templates/skills/specone-verify/SKILL.md, specs/features/cli-workflow/spec.md, specs/features/done-shared-files/spec.md, specs/features/verify-check/spec.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [VERIFY-CHECK, HARDENING, SKILL-DONE]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-27
 ---
 
 # The done step needs no second review and verify runs tests once
@@ -148,3 +148,4 @@ done ran the full check a second time (AC03).
   proving run, `--skip-proven`, the amended at-HEAD rule, bad `code`
   entries, a Requirement and Purpose line, the doc-check gap moved to
   Constraints).
+- 2026-12-27: Done (full lane); change note changes/2026-12-27-done-lean.md.

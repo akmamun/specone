@@ -1,7 +1,7 @@
 # Architecture (cli)
 
-- An app's `check` replaces test, lint and typecheck in verify; done then needs passing verify runs of `check` and the spec's `test` at HEAD, or with only done-step files changed since (DONE-LEAN-AC03); red and green never use it (DONE-LEAN). <!-- source: plugin/cli/src/specone/workflow.py:838, updated: 2026-12-27 -->
-- With `check` set, `test_proven` accepts a clean passing `green` or `verify` run of the spec's `test` at HEAD, newer than its last failure; `--skip-proven` then records nothing (DONE-LEAN). <!-- source: plugin/cli/src/specone/workflow.py:898, updated: 2026-12-14 -->
+- An app's `check` replaces test, lint and typecheck in verify; done needs passing verify runs of `check` and `test` at HEAD or done-step files only since (DONE-LEAN-AC03). <!-- source: plugin/cli/src/specone/workflow.py:838, updated: 2026-12-27 -->
+- `test_proven` accepts a clean passing `green`/`verify` run of the spec's `test` at HEAD (or done-step files only since), newer than its last failure; `--skip-proven` then records nothing. <!-- source: plugin/cli/src/specone/workflow.py:929, updated: 2026-12-27 -->
 - `testrun` runs commands from the app folder (`app_path`). <!-- source: plugin/cli/src/specone/workflow.py:2707, updated: 2026-12-27 -->
 - A command that could not start (`not_started`) counts as neither red nor green. <!-- source: plugin/cli/src/specone/workflow.py:2859, updated: 2026-12-27 -->
 - Guards match runs by `command_sha256`; only pre-v0.21.0 runs without a hash match by masked text (RUN-HASH). <!-- source: plugin/cli/src/specone/workflow.py:523, updated: 2026-12-12 -->
