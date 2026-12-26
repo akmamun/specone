@@ -12,6 +12,9 @@
               "id": "spec-compliance/ac01-ac02-name-removed-changes-job"
             },
             {
+              "id": "spec-compliance/precondition-direct-push-untested-stale"
+            },
+            {
               "id": "spec-compliance/spec-text-push-trigger-stale"
             }
           ]
@@ -68,7 +71,8 @@
         },
         {
           "ruleId": "spec-compliance/spec-text-push-trigger-stale",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "CI-FAST's Purpose, scenario, Requirements and Constraints still say the CI run on a push to main is removed. That contradicts amended AC03, ci.yml and the CI-HYGIENE text changed in this diff, which says CI-QUEUE-LINUX added a push to main."
           },
@@ -97,14 +101,61 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T01:31:23Z",
             "seen_commit": "6c414392be08977f0db8883519aa47652de8c69e",
+            "fixed_at": "2026-12-26T02:05:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ae51facd3b0c22c2123d57b31b86351632cf6708",
+              "at": "2026-12-26T02:05:23Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ea46e7fcae3646b77de15bf54df4e7e4e1cf04487236798e988a892377416d7d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/precondition-direct-push-untested-stale",
+          "level": "warning",
+          "message": {
+            "text": "The Precondition still says a direct push to `main` is not tested by CI. Amended AC03 and ci.yml now run the `ci` workflow on every push to `main`, so the sentence is untrue."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-fast/spec.md"
+                },
+                "region": {
+                  "startLine": 99
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "precondition-direct-push-untested-stale",
+            "file": "specs/features/ci-fast/spec.md",
+            "line": 99,
+            "ac": null,
+            "summary": "The Precondition still says a direct push to `main` is not tested by CI. Amended AC03 and ci.yml now run the `ci` workflow on every push to `main`, so the sentence is untrue.",
+            "evidence": "spec.md:97-100: \"Precondition: branch protection on `main` requires the merge queue ... A direct push to `main` is not tested by CI; that is a repository setting outside this spec.\" But AC03 (spec.md:73-76) says the triggers include \"`push` to `main` ... the `push` trigger has `branches: [main]`\", and .github/workflows/ci.yml:9-10 has `push:` / `branches: [main]` (comment at ci.yml:7-8: \"every push to main runs the whole workflow\"). A direct push to main is therefore tested by CI, after it lands.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T02:05:23Z",
+            "seen_commit": "ae51facd3b0c22c2123d57b31b86351632cf6708",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "ea46e7fcae3646b77de15bf54df4e7e4e1cf04487236798e988a892377416d7d"
+              "file_sha256": "5d7abaac5d656f9258b118d6e6781ea7eddbeb1dfb558b667c656fdca9ba364a"
             }
           }
         }
@@ -112,13 +163,13 @@
       "properties": {
         "spec_id": "CI-FAST",
         "last_review": {
-          "commit": "6c414392be08977f0db8883519aa47652de8c69e",
-          "spec_sha256": "ea46e7fcae3646b77de15bf54df4e7e4e1cf04487236798e988a892377416d7d",
+          "commit": "ae51facd3b0c22c2123d57b31b86351632cf6708",
+          "spec_sha256": "5d7abaac5d656f9258b118d6e6781ea7eddbeb1dfb558b667c656fdca9ba364a",
           "ac_sha256": "cfa8079338a44c7fd8a2328e0ff5a783bd80ecbadc4ce61edaf3247ee6bca951",
-          "at": "2026-12-26T01:31:23Z",
+          "at": "2026-12-26T02:05:23Z",
           "lenses": {
-            "spec-compliance": "6c414392be08977f0db8883519aa47652de8c69e",
-            "security": "6c414392be08977f0db8883519aa47652de8c69e"
+            "spec-compliance": "ae51facd3b0c22c2123d57b31b86351632cf6708",
+            "security": "ae51facd3b0c22c2123d57b31b86351632cf6708"
           },
           "base_from": "last_review",
           "dirty_lenses": [
