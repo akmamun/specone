@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-QUEUE-MACOS",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -306,6 +306,23 @@
       "move_index": 29,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "c967a4eb569e3afe13cb3a4f486a2a068a564529",
+      "duration_s": 348.366,
+      "started_at": "2026-12-26T02:05:45Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 263 modules, 6016 tests, 3 workers\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 30,
+      "proven_by": "CI-FAST"
     }
   ],
   "history": [
@@ -581,6 +598,16 @@
       "note": "review fixes F6",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T02:11:41Z",
+      "by": "specone",
+      "note": "review fix F6, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "fe11402ec5969236fccf51df6ae774ad7252565a",
