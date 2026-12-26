@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLEAN-RUN",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -437,6 +437,22 @@
       "output_tail": "python3 scripts/test_spec.py \"CLEAN-RUN\"\n==== FAILED cli: tests.test_clean_run (exit 1) ====\n.........................F......\n======================================================================\nFAIL: test_CLEAN_RUN_AC04_sweep_deletes_free_lock_while_holding_it (tests.test_clean_run.KilledRunCleanupAC04Test.test_CLEAN_RUN_AC04_sweep_deletes_free_lock_while_holding_it)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_clean_run.py\", line 676, in test_CLEAN_RUN_AC04_sweep_deletes_free_lock_while_holding_it\n    self.assertEqual(seen, [False])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [True] != [False]\n\nFirst differing element 0:\nTrue\nFalse\n\n- [True]\n+ [False]\n\n----------------------------------------------------------------------\nRan 32 tests in 13.355s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 32 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
       "move_index": 29,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLEAN-RUN",
+      "command_sha256": "34c3079d5c7ccacedd4f0e289c4d6312778e4a3ca24f9ecbb8621ff9a8cedba6",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "017ec09d7b60189aaa9c8f74b980bfb9ab2b4659",
+      "dirty": false,
+      "duration_s": 25.116,
+      "started_at": "2026-12-26T00:41:51Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLEAN-RUN\"\nOK: 1 modules, 32 tests, 3 workers\n",
+      "move_index": 29,
+      "collection_error": false
     }
   ],
   "history": [
@@ -700,6 +716,15 @@
       "by": "specone",
       "note": "review fixes F3",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T00:42:25Z",
+      "by": "specone",
+      "note": "review fix F3 green, back to review",
+      "rework": false,
       "forced": false
     }
   ],
