@@ -144,13 +144,33 @@ class NextSuggestModTest(unittest.TestCase):
                 self.assertIsNone(re.fullmatch(source, command))
 
     def test_NEXT_SUGGEST_AC05_shell_forms_stay_strict(self) -> None:
-        # NEXT-SUGGEST-AC05 (F9): `! ` forms still refuse shell redirection.
+        # NEXT-SUGGEST-AC05 (F9): `! ` forms still refuse shell redirection, so a
+        # `<placeholder>` template (not a runnable command) gets no suggestion.
         source = self.known_form()
         for command in (
             "! specone approve <ID>",
             "! specone findings waive ABC F1 --type <type> --reason <text>",
             "! rm -rf ~",
             "! specone approve ABC && rm -rf ~",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNone(re.fullmatch(source, command))
+
+    def test_NEXT_SUGGEST_AC05_cli_form_takes_quoted_arguments(self) -> None:
+        # NEXT-SUGGEST-AC05: a real specone CLI command with quoted arguments
+        # is a known form; a quote that could expand or end early is not.
+        source = self.known_form()
+        for command in (
+            "! specone findings waive ABC F1 --type accepted-risk --reason 'test only (no input)'",
+            '! .specone/bin/specone new "Export users to CSV?"',
+        ):
+            with self.subTest(command=command):
+                self.assertIsNotNone(re.fullmatch(source, command))
+        for command in (
+            '! specone new "$(rm -rf ~)"',
+            "! specone new 'a' && rm -rf ~",
+            '! specone new "unclosed',
+            "! specone new 'a' > out.txt",
         ):
             with self.subTest(command=command):
                 self.assertIsNone(re.fullmatch(source, command))

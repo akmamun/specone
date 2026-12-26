@@ -374,6 +374,38 @@
       "output_tail": "python3 scripts/test_spec.py \"NEXT-SUGGEST\"\nOK: 10 modules, 216 tests, 5 workers (load 17.2 on 10 CPUs)\n",
       "move_index": 35,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=NEXT-SUGGEST",
+      "command_sha256": "77304e1a2cbbd97d190e402a59e5f6fb1272bf88d6381b300464ccdf08c7d184",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "dc0bbcbd4dd4f32ea815c6f719bda2fceb3f6232",
+      "dirty": true,
+      "duration_s": 18.359,
+      "started_at": "2026-12-26T06:51:08Z",
+      "output_tail": "python3 scripts/test_spec.py \"NEXT-SUGGEST\"\n==== FAILED cli: tests.test_next_suggest_mod (exit 1) ====\nFF............\n======================================================================\nFAIL: test_NEXT_SUGGEST_AC05_cli_form_takes_quoted_arguments (tests.test_next_suggest_mod.NextSuggestModTest.test_NEXT_SUGGEST_AC05_cli_form_takes_quoted_arguments) (command=\"! specone findings waive ABC F1 --type accepted-risk --reason 'test only (no input)'\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_next_suggest_mod.py\", line 168, in test_NEXT_SUGGEST_AC05_cli_form_takes_quoted_arguments\n    self.assertIsNotNone(re.fullmatch(source, command))\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: unexpectedly None\n\n======================================================================\nFAIL: test_NEXT_SUGGEST_AC05_cli_form_takes_quoted_arguments (tests.test_next_suggest_mod.NextSuggestModTest.test_NEXT_SUGGEST_AC05_cli_form_takes_quoted_arguments) (command='! .specone/bin/specone new \"Export users to CSV?\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_next_suggest_mod.py\", line 168, in test_NEXT_SUGGEST_AC05_cli_form_takes_quoted_arguments\n    self.assertIsNotNone(re.fullmatch(source, command))\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: unexpectedly None\n\n----------------------------------------------------------------------\nRan 13 tests in 1.634s\n\nFAILED (failures=2)\nFAILED: 1 of 10 modules failed (10 modules, 217 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 37,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=NEXT-SUGGEST",
+      "command_sha256": "77304e1a2cbbd97d190e402a59e5f6fb1272bf88d6381b300464ccdf08c7d184",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "dc0bbcbd4dd4f32ea815c6f719bda2fceb3f6232",
+      "dirty": true,
+      "duration_s": 16.373,
+      "started_at": "2026-12-26T06:51:31Z",
+      "output_tail": "python3 scripts/test_spec.py \"NEXT-SUGGEST\"\nOK: 10 modules, 217 tests, 3 workers\n",
+      "move_index": 37,
+      "collection_error": false
     }
   ],
   "history": [
@@ -704,6 +736,24 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-26T06:51:02Z",
+      "by": "specone",
+      "note": "sync mismatch fix: AC05 CLI form takes quoted arguments; placeholder templates documented in Constraints",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T06:51:52Z",
+      "by": "specone",
+      "note": "sync mismatch fixed: AC05 CLI form takes quoted arguments; Constraints say placeholder templates get no suggestion",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_sync": {
@@ -712,8 +762,8 @@
     "at": "2026-12-25T11:04:21Z"
   },
   "last_review": {
-    "commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
-    "at": "2026-12-26T00:38:23Z"
+    "commit": "dc0bbcbd4dd4f32ea815c6f719bda2fceb3f6232",
+    "at": "2026-12-26T06:49:37Z"
   },
   "previous_ac_hashes": {
     "NEXT-SUGGEST-AC01": "a138b2b18217fbffaa99030bb7ad84a527332208386ab48b0e32141a8eb873d9",

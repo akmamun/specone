@@ -7,7 +7,10 @@ const NEXT_LINE = /(?:^|\n)Next: `([^`\n]+)`\s*$/;
 
 // Only a known form is offered: a specone skill or CLI command, or the
 // security skill's commit command; no shell tail (same source in Python re).
-const KNOWN_FORM = /^(?:\/specone:[a-z][a-z0-9-]*(?: [^`\r\n]+)?|\$specone-[a-z][a-z0-9-]*(?: [^`\r\n]+)?|! (?:\.specone\/bin\/)?specone(?: [A-Za-z0-9_.,:=@\/-]+)+|! git add -u(?: && git add (?:\.\/)?\.{0,2}[A-Za-z0-9_,:=@][A-Za-z0-9_.,:=@-]*(?:\/\.{0,2}[A-Za-z0-9_,:=@][A-Za-z0-9_.,:=@-]*)*(?: (?:\.\/)?\.{0,2}[A-Za-z0-9_,:=@][A-Za-z0-9_.,:=@-]*(?:\/\.{0,2}[A-Za-z0-9_,:=@][A-Za-z0-9_.,:=@-]*)*)*)? && git commit -m "fix: security fixes [0-9]{8}")$/;
+// CLI arguments may be quoted ('...' or "..." with no $, backtick, \ or !);
+// `<`, `>`, `|`, `&`, `;` and `$` stay out, so a `<placeholder>` template is
+// not a runnable command and gets no suggestion.
+const KNOWN_FORM = /^(?:\/specone:[a-z][a-z0-9-]*(?: [^`\r\n]+)?|\$specone-[a-z][a-z0-9-]*(?: [^`\r\n]+)?|! (?:\.specone\/bin\/)?specone(?: (?:[A-Za-z0-9_.,:=@\/-]|'[^'\r\n]*'|"[^"$`\\!\r\n]*")+)+|! git add -u(?: && git add (?:\.\/)?\.{0,2}[A-Za-z0-9_,:=@][A-Za-z0-9_.,:=@-]*(?:\/\.{0,2}[A-Za-z0-9_,:=@][A-Za-z0-9_.,:=@-]*)*(?: (?:\.\/)?\.{0,2}[A-Za-z0-9_,:=@][A-Za-z0-9_.,:=@-]*(?:\/\.{0,2}[A-Za-z0-9_,:=@][A-Za-z0-9_.,:=@-]*)*)*)? && git commit -m "fix: security fixes [0-9]{8}")$/;
 
 let pending = null;
 

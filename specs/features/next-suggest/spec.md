@@ -314,6 +314,14 @@ count of replies whose suggestion equals that command.
   get no specone suggestion; the live check covers only the terminal.
 - The mod never submits a prompt, never runs a command and never writes a
   setting; it only proposes text the user may take.
+- A "specone CLI command" in AC05 is one the shell runs as it is: its
+  arguments use plain path and option characters or quoted text (`'...'`,
+  or `"..."` with no `$`, backtick, `\` or `!`). A command with `<`, `>`,
+  `|`, `&`, `;` or `$` outside quotes is refused, so a template with
+  placeholders, such as the blocker `owner_command`
+  `! <launcher> findings waive <ID> F1 --type <type> --reason <text>` from
+  AC04, gets no suggestion: the owner fills in the values first, and the
+  `Next:` line still shows it.
 - No change to what `specone next` picks as the next step.
 - The five route skills (spec, done, implement, review, verify) stay at or
   under the SKILL-TRIM-AC01 limit; text that does not fit goes to the
