@@ -12,6 +12,9 @@
               "id": "security/checkout-top-unmasked"
             },
             {
+              "id": "spec-compliance/ac04-release-delete-order"
+            },
+            {
               "id": "spec-compliance/duplicate-os-lock-helper"
             },
             {
@@ -121,7 +124,8 @@
         },
         {
           "ruleId": "spec-compliance/orphan-lock-sweep-race",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The orphan-lock sweep can still take and delete a lock file that a concurrent run has just created. _drop_lock releases the lock before it unlinks the file, so the run's retry in _own_lock can take the lock and pass its path.exists() check just before the sweep deletes the file. The run is then left holding a lock on a file that no longer exists."
           },
@@ -150,11 +154,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T11:31:20Z",
             "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T01:31:25Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "6c414392be08977f0db8883519aa47652de8c69e",
+              "at": "2026-12-26T01:31:25Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "d018e3461a7138b52457f56a6607a9c41a05320b753918c0f66a7058897327c2"
@@ -208,21 +217,66 @@
               "file_sha256": "e92d5bc2189ac0a33dd3c0b54e40804f6951040f6aba88594b4425fc242b9fb6"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/ac04-release-delete-order",
+          "level": "warning",
+          "message": {
+            "text": "On POSIX the code now deletes the lock file before it releases the lock, but CLEAN-RUN-AC04 still says the run releases the lock and then deletes the file, so the AC text no longer matches the code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/checkout.py"
+                },
+                "region": {
+                  "startLine": 97
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac04-release-delete-order",
+            "file": "plugin/cli/src/specone/checkout.py",
+            "line": 97,
+            "ac": "CLEAN-RUN-AC04",
+            "summary": "On POSIX the code now deletes the lock file before it releases the lock, but CLEAN-RUN-AC04 still says the run releases the lock and then deletes the file, so the AC text no longer matches the code.",
+            "evidence": "checkout.py:97-101: `if sys.platform != \"win32\": _delete_lock_file(path, delete)` then `lock.close()`; the docstring at line 90 says \"Deletes the file while the lock is held, then releases it\". spec.md:78 (AC04): \"It takes the lock before `git worktree add` and keeps it until its checkout is removed; then it releases the lock and deletes the file\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T01:31:25Z",
+            "seen_commit": "6c414392be08977f0db8883519aa47652de8c69e",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d5351457c9834b850cd6b0f9e47ee277d660c73bfef34d5ee07e0831ec473674"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "CLEAN-RUN",
         "last_review": {
-          "commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+          "commit": "6c414392be08977f0db8883519aa47652de8c69e",
           "spec_sha256": "f07918df099993dd35c194a1cb9cf93d9f51b4d108e074002ad00eb2f3d387f7",
           "ac_sha256": "adcfbd2327868f25789345cfdbeada655e18b12213f8290a3f918a6a8d0eb86b",
-          "at": "2026-12-26T00:38:14Z",
+          "at": "2026-12-26T01:31:25Z",
           "lenses": {
-            "spec-compliance": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
-            "security": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f"
+            "spec-compliance": "6c414392be08977f0db8883519aa47652de8c69e",
+            "security": "6c414392be08977f0db8883519aa47652de8c69e"
           },
           "base_from": "last_review",
-          "dirty_lenses": [],
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "1.2": "8131a024b4f9b1eef7219b31bb2f823337c6c86b",
             "1.3": "8131a024b4f9b1eef7219b31bb2f823337c6c86b"

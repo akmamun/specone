@@ -75,7 +75,7 @@ How measured: CLI tests for AC01 to AC03; in the next batch, count the verify ru
 - **Given** `git worktree list` shows worktrees whose folder name starts with `specone-run-` and whose parent folder is the current system temp folder (`tempfile.gettempdir()`; both paths compared after resolving links)
 - **When** a testrun tries a clean checkout (AC01) in a git repository with a HEAD commit; the cleanup runs before the `.gitmodules` and app-folder checks of AC02
 - **Then** before the run makes its own checkout, each such checkout whose run is gone is removed with `git worktree remove --force`, and its lock file is deleted; `git worktree list` no longer shows it, also when its folder was already deleted
-- **And** each run holds an OS lock on its lock file (Glossary). It takes the lock before `git worktree add` and keeps it until its checkout is removed; then it releases the lock and deletes the file
+- **And** each run holds an OS lock on its lock file (Glossary). It takes the lock before `git worktree add` and keeps it until its checkout is removed; then it deletes the file while it still holds the lock, and then releases the lock (on Windows, which cannot delete an open file, it releases the lock first and then deletes the file)
 - **And** a run is gone when its lock can be taken: the OS frees the lock when the process ends, also after SIGKILL, a crash or a restart. A checkout with no lock file (made by an older specone) is gone when its folder is missing or was last changed more than 24 hours ago
 - **And** a lock file whose lock can be taken and whose checkout is not in `git worktree list` is deleted too
 - **And** a checkout whose lock is held, a checkout without a lock file that is younger than 24 hours, and every other worktree are never touched; a removal that fails is skipped, and the cleanup adds nothing to the text or the run record
@@ -118,3 +118,4 @@ How measured: CLI tests for AC01 to AC03; in the next batch, count the verify ru
 - 2026-12-23: CLEAN-RUN-AC01 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-clean-run.md.
 - 2026-12-25: CLEAN-RUN-AC04 amended: fix: a testrun killed outright (SIGKILL, crash, restart) leaves its specone-run-* clean checkout registered in git worktree list forever
+- 2026-12-26: CLEAN-RUN-AC04 amended: CLEAN-RUN-AC04 amended: review finding F5: the lock file is deleted while the lock is still held, then the lock is released (on Windows the lock is released first), so a run that takes the lock after the release finds no file (review fix F3)
