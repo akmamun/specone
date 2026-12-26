@@ -15,10 +15,16 @@
               "id": "security/powershell-backtick-escape"
             },
             {
+              "id": "security/powershell-escaped-quote-merges-words"
+            },
+            {
               "id": "spec-compliance/ac03-pr-clause-untested-under-own-id"
             },
             {
               "id": "spec-compliance/ac03-step-check-ignores-matrix-os"
+            },
+            {
+              "id": "spec-compliance/powershell-escapes-not-in-spec"
             },
             {
               "id": "task/links-first-drops-drive-at-root"
@@ -378,7 +384,8 @@
         },
         {
           "ruleId": "security/powershell-backtick-escape",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "ps_unescape reads only the PowerShell 7 escapes: it turns `e into ESC and leaves `u{...} as text, but Windows PowerShell 5.1 reads `e as a plain e and PowerShell 7 reads `u{2e} as '.', so `Get-Content .`env` (5.1), `Set-Content specs/features/a/stat`e.json x` (5.1) and `Get-Content \"`u{2e}env\"` (7) still name a secret or proof file without a refusal."
           },
@@ -407,14 +414,103 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Read `e as a plain e (the 5.1 reading; the 7 reading names an ESC file, never a secret) and decode `u{hex} to its character, so both PowerShell versions are covered fail closed.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:12:41Z",
             "seen_commit": "669f73a3415761ebba67792a79c83d7f75865a94",
+            "fixed_at": "2026-12-25T19:09:08Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+              "at": "2026-12-25T19:09:08Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "11a0523ab2239a67a2fd385ae06b11c694f8902ba5bef393ce11f416e57826c9"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/powershell-escapes-not-in-spec",
+          "level": "warning",
+          "message": {
+            "text": "The test cites GUARD-WINDOWS-AC01 but checks PowerShell escape reading. AC01 never mentions that, and GUARD-WINDOWS's spec does not describe the new guard behavior in ps_unescape (`u{hex} read as a character, `e read as a plain e) anywhere."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_guard_windows.py"
+                },
+                "region": {
+                  "startLine": 103
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "powershell-escapes-not-in-spec",
+            "file": "plugin/cli/tests/test_guard_windows.py",
+            "line": 103,
+            "ac": "GUARD-WINDOWS-AC01",
+            "summary": "The test cites GUARD-WINDOWS-AC01 but checks PowerShell escape reading. AC01 never mentions that, and GUARD-WINDOWS's spec does not describe the new guard behavior in ps_unescape (`u{hex} read as a character, `e read as a plain e) anywhere.",
+            "evidence": "test_guard_windows.py:103 test_GUARD_WINDOWS_AC01_powershell_escapes_of_both_versions_fail_closed checks 'Get-Content .`env', '`u{2e}env' and guard.ps_unescape(...) == \"'`u{2e}' u{zz} u{110000} u{d800}\". guard.py:2150-2176 adds this behavior ('No `e: ... Windows PowerShell 5.1 reads it as a plain `e'; '``u{hex}`` makes that character'). spec.md:38-45 AC01 says only: 'Given ... a drive path ... Then the path counts as absolute, with its drive, and is never split at the drive colon'. A search for backtick|escape|powershell|u\\{ in specs/features/guard-windows/*.md finds no match.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-25T19:09:07Z",
+            "seen_commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "11a0523ab2239a67a2fd385ae06b11c694f8902ba5bef393ce11f416e57826c9"
+              "file_sha256": "b7d7d1e2249d77e584c2af84a10d6c81b3d3cdfd0663ccedd18d7e7e0655a735"
+            }
+          }
+        },
+        {
+          "ruleId": "security/powershell-escaped-quote-merges-words",
+          "level": "error",
+          "message": {
+            "text": "ps_unescape turns a backtick-escaped quote (a backtick before ' or \", or `u{27} / `u{22}) into a bare quote, so the POSIX split that runs next reads it as an opening quote and merges several PowerShell arguments into one word. A secret or proof file name inside that word can then slip past the whole-word secret and proof-write checks."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2192
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "security",
+            "severity": "major",
+            "slug": "powershell-escaped-quote-merges-words",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2192,
+            "ac": null,
+            "summary": "ps_unescape turns a backtick-escaped quote (a backtick before ' or \", or `u{27} / `u{22}) into a bare quote, so the POSIX split that runs next reads it as an opening quote and merges several PowerShell arguments into one word. A secret or proof file name inside that word can then slip past the whole-word secret and proof-write checks.",
+            "evidence": "guard.py:2191-2192 `out.append(chr(point))` for `u{hex}` and guard.py:2195 `out.append(... PS_ESCAPES.get(following, following))` emit a bare ' or \" without changing `quote`. The output goes to shell_words -> shlex.split(spaced, posix=True) (guard.py:305) through named_secret (guard.py:679), and through powershell_command into _bash_writes (guard.py:2427, 2555). The fallback at guard.py:307 runs only when the quotes are unbalanced. _path_secret (guard.py:160-185) matches the whole word, so a name inside a merged word containing spaces does not match.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "In ps_unescape, keep an escaped quote from acting as a quote for the POSIX split (for example, emit it backslash-escaped or as a placeholder). Or tokenize PowerShell arguments with a PowerShell-aware splitter instead of shlex. Add a test where backtick-escaped quotes surround a secret file name.",
+            "status": "open",
+            "first_seen": "2026-12-25T19:09:08Z",
+            "seen_commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b5d69facb38c56b266657a8748668572958c49e9cfda61d188dab6fc2ffc61f8"
             }
           }
         }
@@ -422,16 +518,19 @@
       "properties": {
         "spec_id": "GUARD-WINDOWS",
         "last_review": {
-          "commit": "669f73a3415761ebba67792a79c83d7f75865a94",
+          "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
           "spec_sha256": "d21e9914c9aad7c021ef679cc8ecdaacebc8df294b02237bc9b53b71acb4550c",
           "ac_sha256": "540cd12de31d44328966b9c509c36ed745503f6c353e3e9dc58f5f56368f930f",
-          "at": "2026-12-25T12:10:32Z",
+          "at": "2026-12-25T19:09:08Z",
           "lenses": {
-            "spec-compliance": "669f73a3415761ebba67792a79c83d7f75865a94",
-            "security": "669f73a3415761ebba67792a79c83d7f75865a94"
+            "spec-compliance": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+            "security": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021"
           },
           "base_from": "last_review",
-          "dirty_lenses": [],
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "5.1": "11a98eaa3d0f4fb4170a15f069678d8155347841",
             "5.2": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
