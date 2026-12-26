@@ -98,10 +98,11 @@ for _stem in (
     for _end in ("e", "es", "ed", "ing"):
         BRITISH[_stem + _end] = _us + _end
 BANNED = {**PLAIN, **BRITISH}
+# A whole word: a hyphen is a word break, so `non-robust` is caught (AC02).
 PHRASE = re.compile(
-    r"(?<![\w-])("
+    r"(?<!\w)("
     + "|".join(re.escape(w) for w in sorted(BANNED, key=len, reverse=True))
-    + r")(?![\w-])",
+    + r")(?!\w)",
     re.IGNORECASE,
 )
 SPEC_ID = re.compile(r"\b[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\b")
@@ -154,10 +155,9 @@ def prose_lines(text: str, code: str = "") -> list[tuple[int, str]]:
     """DOCS-PLAIN-AC02: (line number, prose) for each line a person reads as text.
 
     Leaves out fenced blocks, code spans (each replaced by `code`), link
-    targets, reference definitions, `>` lines, text in double quotes, HTML
-    comments and spec or AC IDs.
+    targets, reference definitions, `>` lines, text in double quotes and
+    spec or AC IDs. HTML comments stay: AC02 does not leave them out.
     """
-    text = COMMENT.sub(lambda m: "\n" * m.group(0).count("\n"), text)
     out: list[tuple[int, str]] = []
     fence: str | None = None
     for number, line in enumerate(text.splitlines(), 1):
@@ -205,8 +205,9 @@ PINNED: tuple[tuple[str, str], ...] = ()
 def paragraphs(text: str) -> list[tuple[int, str]]:
     """(first line, joined prose) per paragraph; table rows and headings dropped (AC04).
 
-    HTML comments are already gone (`prose_lines`); any other line is prose.
+    HTML comments are dropped here, as AC04 says; any other line is prose.
     """
+    text = COMMENT.sub(lambda m: "\n" * m.group(0).count("\n"), text)
     paras: list[tuple[int, str]] = []
     current: list[str] = []
     start = 0
@@ -492,7 +493,6 @@ class WordCheckTest(unittest.TestCase):
                 "> behaviour in a quote block",
                 'The CLI prints "no behaviour found".',
                 "See INPUT-ROBUST-AC02.",
-                "<!-- behaviour -->",
                 "[a link](docs/behaviour.md)",
             ]
         )
@@ -501,9 +501,22 @@ class WordCheckTest(unittest.TestCase):
         self.assertEqual(
             bad,
             [
-                "sample.md:10: behaviour -> behavior",
-                "sample.md:10: robust -> reliable, or say what it handles",
-                "sample.md:10: \u2014 (em dash) -> a comma, colon or new sentence",
+                "sample.md:9: behaviour -> behavior",
+                "sample.md:9: robust -> reliable, or say what it handles",
+                "sample.md:9: \u2014 (em dash) -> a comma, colon or new sentence",
+            ],
+        )
+
+    def test_DOCS_PLAIN_AC02_comments_and_hyphen_joined_words_fail(self) -> None:
+        # DOCS-PLAIN-AC02: an HTML comment is prose for AC02, and a hyphen is a word break.
+        text = "<!-- a seamless note -->\nA non-robust, well-organised page."
+        found = [p.split(": ", 1)[1] for p in phrase_problems("s.md", text)]
+        self.assertEqual(
+            found,
+            [
+                "seamless -> smooth, or drop it",
+                "robust -> reliable, or say what it handles",
+                "organised -> organized",
             ],
         )
 

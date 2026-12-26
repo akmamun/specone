@@ -533,7 +533,8 @@
         },
         {
           "ruleId": "spec-compliance/readme-quickstart-version-link-wording",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The new Quick start text reads 'Install the plugin once from specone's GitHub marketplace (Claude Code version: [Requirements](#requirements)):'. The nested parentheses and colons make it hard to read, and AC05 lists a hard-to-read sentence as a finding."
           },
@@ -562,11 +563,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T07:04:55Z",
             "seen_commit": "d8add49f9b3382bfd3d351d5d92374889af7eac7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T07:18:54Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "12b3e8cfceddbcb29849c47d1b00d636e9e2b907",
+              "at": "2026-12-26T07:18:54Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "a368882825f0b2ba662df86d6155e79256501b5be262f18590c5011c4ec5f554"
@@ -577,13 +583,13 @@
       "properties": {
         "spec_id": "DOCS-PLAIN",
         "last_review": {
-          "commit": "d8add49f9b3382bfd3d351d5d92374889af7eac7",
+          "commit": "12b3e8cfceddbcb29849c47d1b00d636e9e2b907",
           "spec_sha256": "2c52bcc30dae85068a2887f9044ce0cf6364334c230f7562e16159577b68af3a",
           "ac_sha256": "45673bb0f7ac22ce67129a8737a55512e5cff2ff4cdc748c56a65fcd25b6ebb5",
-          "at": "2026-12-26T07:04:56Z",
+          "at": "2026-12-26T07:18:55Z",
           "lenses": {
-            "spec-compliance": "d8add49f9b3382bfd3d351d5d92374889af7eac7",
-            "security": "d8add49f9b3382bfd3d351d5d92374889af7eac7"
+            "spec-compliance": "12b3e8cfceddbcb29849c47d1b00d636e9e2b907",
+            "security": "12b3e8cfceddbcb29849c47d1b00d636e9e2b907"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

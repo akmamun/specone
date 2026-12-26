@@ -24,7 +24,7 @@ Copilot, Cursor and seven more ([what works where](#supported-ai-tools)).
 - [Quick start](#quick-start) ·
   [Example](#example-one-feature-from-idea-to-pull-request) ·
   [How it works](#how-it-works) · [Requirements](#requirements) ·
-  [What's new](#whats-new-in-v033) · [Settings](#optional-settings)
+  [What's new](#whats-new-in-v032) · [Settings](#optional-settings)
 - [Commands](#commands) · [Security check](#security-check) ·
   [Supported AI tools](#supported-ai-tools) · [In a team](#in-a-team) ·
   [CI checks](#check-every-pull-request)
@@ -227,16 +227,22 @@ Spec  →  Approve  →  Build  →  Ship
   ([Privacy](#privacy)).
 - macOS, Linux or Windows; CI tests all three.
 
-## What's new in v0.33
+## What's new in v0.32
 
-- `specone audit` also finds committed secret files and secret values,
-  risky GitHub workflow steps and unchecked ecosystems, with no AI.
-- The plugin has one source, `visieai/specone#dist`. An install pinned to
-  `#dist-v<version>` must move once ([Upgrade](docs/install.md#upgrade)).
-- In Claude Code, the prompt suggestion is the `Next:` command.
-- `specone next` warns when your skill copies are older than the CLI.
+- `specone init --replace-skills` places the new skill when you edited a
+  copy (yours goes to `.specone/backup/`); untouched skills a release no
+  longer ships are removed.
+- `specone audit`: `[audit] private_packages` and `GOPRIVATE` keep names
+  off OSV, and the Go standard library is checked. An advisory with no fix
+  can be replaced, mitigated or waived; only you store a waiver
+  (`/specone:waive <advisory ID> <reason>`, for 30 days).
+- The security report uses four severities: critical, high, medium, low.
+- Questions come as a picker, or as lettered text with a recommended
+  answer; `yes` accepts every recommendation.
+- Red and green runs run only the spec's own tests; the full suite runs in
+  verify.
 
-[Full list, with the behavior changes](CHANGELOG.md).
+Full list, with the behavior changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Optional settings
 
@@ -258,18 +264,14 @@ Day to day you use only the chat commands.
 
 ### In your AI tool
 
+Every skill, with its Codex form and what it does:
+[docs/commands.md](docs/commands.md#skills). A stopped run (a question,
+your approval) goes on with the same command. The security check has its
+own section below:
+
 | Codex | Claude Code | What it does |
 |---|---|---|
-| `$specone-spec <idea or ID>` | `/specone:spec <idea or ID>` | Build a feature, or resume a spec |
-| `$specone-fix <bug>` | `/specone:fix <bug>` | Fix a bug, test first |
-| `$specone-status` | `/specone:status` | Show your specs and what waits for you |
-| `$specone-help` | `/specone:help` | List the commands |
 | `$specone-security [folder]` | `/specone:security [folder]` | Check code and dependencies |
-| `$specone-init` | `/specone:init` | Set up again, or change settings |
-| `specone approve <ID>` (terminal) | `/specone:approve [<ID>...]` | Approve a spec's ACs (only you) |
-
-Every command, with waive: [docs/commands.md](docs/commands.md#skills).
-A stopped run (a question, your approval) goes on with the same command.
 
 ### In a terminal and CI
 

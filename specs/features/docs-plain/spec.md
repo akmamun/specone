@@ -340,3 +340,11 @@ as before. The reviews of AC05 check that by reading.
   rest. Its install lines are allowed only in headings, the sections with
   an INSTALL-DIST-AC02 fix and a paragraph that links install.md; tests
   check both rules.
+- 2026-12-26: Review sync fixes (no AC change): the README "What's new"
+  section is the v0.32 one again, as at the baseline (it is written at
+  release). The README command table keeps only the `/specone:security`
+  row, which README-SECURITY-AC01 pins, and links commands.md. The
+  README's `uv tool install` line stays as a named copy: INSTALL-DIST-AC01
+  pins it unchanged, and the AC03 test clause allows a README copy. The
+  AC02 check now reads HTML comments (only AC04 drops them) and treats a
+  hyphen as a word break, so `non-robust` fails.
