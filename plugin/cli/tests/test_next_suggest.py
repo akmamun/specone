@@ -342,7 +342,7 @@ WAIT_PARTS = {
     "review": "findings.md",
     "verify": "failures.md",
 }
-SAMPLE_WAIT ="Review agents are still running.\nWaiting for them; I will go on by myself."
+SAMPLE_WAIT = "Review agents are still running.\nWaiting for them; I will go on by myself."
 
 
 def waiting_paragraphs(path: Path) -> list[str]:

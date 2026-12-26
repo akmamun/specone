@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "NEXT-SUGGEST",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -869,6 +869,15 @@
       "by": "specone",
       "note": "green",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-26T07:36:01Z",
+      "by": "specone",
+      "note": "owner allowed one more fix round for F17",
+      "rework": true,
       "forced": false
     }
   ],
