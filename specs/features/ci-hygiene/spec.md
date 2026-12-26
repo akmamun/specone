@@ -109,7 +109,8 @@ adds one test that every version and pin agree.
 
 - No new GitHub Action or dependency.
 - No script sorts the changed paths: the step conditions read only the
-  event name (CI-SPEED-AC01), so there is nothing that can fail open.
+  event name and the matrix OS (CI-SPEED-AC01, CI-QUEUE-LINUX), so there is
+  nothing that can fail open.
 - The `RELEASE_SHA` placeholder itself stays: the FORK-SECURITY-AC07 tests
   expect `visieai/specone/review@RELEASE_SHA`. The `TODO(owner)` note in the
   FORK-SECURITY design is replaced by this spec.
@@ -166,3 +167,4 @@ adds one test that every version and pin agree.
 - 2026-12-25: Amended by CI-WINDOWS-PR: CI-HYGIENE-AC02, CI-HYGIENE-AC03 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
 - 2026-12-25: Done (full lane), amended AC02, AC03 (CI-WINDOWS-PR); change note changes/2026-12-25-ci-hygiene.md.
 - 2026-12-26: Review fix F3: Purpose, scenario, Requirements and Constraints follow the amended AC02 and AC03 (Windows test steps on pull requests, macOS skipped in the merge queue, push to `main`); AC text unchanged.
+- 2026-12-26: Review fix F4: the constraint on step conditions names the matrix OS too (CI-QUEUE-LINUX); AC text unchanged.

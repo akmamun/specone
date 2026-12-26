@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-HYGIENE",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -542,12 +542,21 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-26T01:38:18Z",
+      "by": "specone",
+      "note": "review fixes F4",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "0aab2ba7361eae546d16a244a1e88feab4fa6ab0",
   "last_review": {
-    "commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
-    "at": "2026-12-26T00:38:27Z"
+    "commit": "6c414392be08977f0db8883519aa47652de8c69e",
+    "at": "2026-12-26T01:31:24Z"
   },
   "knowledge": {
     "at": "2026-12-25T09:16:30Z",

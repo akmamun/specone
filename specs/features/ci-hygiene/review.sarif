@@ -9,6 +9,9 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "spec-compliance/constraint-step-conditions-event-only"
+            },
+            {
               "id": "spec-compliance/os-tests-test-name-stale"
             },
             {
@@ -119,7 +122,8 @@
         },
         {
           "ruleId": "spec-compliance/spec-requirements-stale-after-windows-pr",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Several parts of the spec still say that a pull request skips all OS test steps and that the merge queue runs every step: Purpose, the scenario, Requirements and the Constraints (the CLI-WINDOWS-AC03 note, 'No change to the CI triggers' and the 'CI on other branches' line). ci.yml runs the Windows steps on pull requests, skips the macOS steps in merge_group and also runs on a push to main (amended AC02 and AC03)."
           },
@@ -148,14 +152,61 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T19:09:10Z",
             "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+            "fixed_at": "2026-12-26T01:31:24Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "6c414392be08977f0db8883519aa47652de8c69e",
+              "at": "2026-12-26T01:31:24Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4c05eedfd723d793afd95dac717a0773981126ae4e0dc4eb0297c377bef4accb"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/constraint-step-conditions-event-only",
+          "level": "note",
+          "message": {
+            "text": "A constraint still says the step conditions read only the event name, but the os-tests step conditions now also read matrix.os."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-hygiene/spec.md"
+                },
+                "region": {
+                  "startLine": 111
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "constraint-step-conditions-event-only",
+            "file": "specs/features/ci-hygiene/spec.md",
+            "line": 111,
+            "ac": null,
+            "summary": "A constraint still says the step conditions read only the event name, but the os-tests step conditions now also read matrix.os.",
+            "evidence": "spec.md:111-112: \"No script sorts the changed paths: the step conditions read only the event name (CI-SPEED-AC01)\". .github/workflows/ci.yml:114 (same at 120, 124, 127, 135): \"if: matrix.os != 'macos-latest' || (github.event_name != 'pull_request' && github.event_name != 'merge_group')\", and ci.yml:94 runs-on also checks matrix.os.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T01:31:24Z",
+            "seen_commit": "6c414392be08977f0db8883519aa47652de8c69e",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "4c05eedfd723d793afd95dac717a0773981126ae4e0dc4eb0297c377bef4accb"
+              "file_sha256": "f758cd61b69b3ccfb997f8ebd10d97a26dca228714e0f0a98fbcd176b29d83dc"
             }
           }
         }
@@ -163,13 +214,13 @@
       "properties": {
         "spec_id": "CI-HYGIENE",
         "last_review": {
-          "commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
-          "spec_sha256": "4c05eedfd723d793afd95dac717a0773981126ae4e0dc4eb0297c377bef4accb",
+          "commit": "6c414392be08977f0db8883519aa47652de8c69e",
+          "spec_sha256": "f758cd61b69b3ccfb997f8ebd10d97a26dca228714e0f0a98fbcd176b29d83dc",
           "ac_sha256": "11b67457d9fe6bc20c2e80cef5ed2ced42cdb9cd7cdb98736d1c9e6a9184267c",
-          "at": "2026-12-26T00:38:27Z",
+          "at": "2026-12-26T01:31:24Z",
           "lenses": {
-            "spec-compliance": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
-            "security": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f"
+            "spec-compliance": "6c414392be08977f0db8883519aa47652de8c69e",
+            "security": "6c414392be08977f0db8883519aa47652de8c69e"
           },
           "base_from": "last_review",
           "dirty_lenses": [
