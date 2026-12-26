@@ -8,7 +8,7 @@ code: [plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/checkout.py, p
 test: make -C ../.. test-spec SPEC=CLEAN-RUN
 tests: [plugin/cli/tests/]
 depends_on: [CLI-WORKFLOW, VERIFY-ONCE, GREEN-ONCE, PARALLEL-CHECK, CLI-HARDENING, HARDENING]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-26
 ---
 
 # Verify runs in a clean checkout of HEAD
@@ -119,3 +119,4 @@ How measured: CLI tests for AC01 to AC03; in the next batch, count the verify ru
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-clean-run.md.
 - 2026-12-25: CLEAN-RUN-AC04 amended: fix: a testrun killed outright (SIGKILL, crash, restart) leaves its specone-run-* clean checkout registered in git worktree list forever
 - 2026-12-26: CLEAN-RUN-AC04 amended: CLEAN-RUN-AC04 amended: review finding F5: the lock file is deleted while the lock is still held, then the lock is released (on Windows the lock is released first), so a run that takes the lock after the release finds no file (review fix F3)
+- 2026-12-26: Done (quick lane); change note changes/2026-12-26-clean-run.md.
