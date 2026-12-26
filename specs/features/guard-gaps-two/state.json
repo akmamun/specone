@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-GAPS-TWO",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -853,6 +853,15 @@
       "by": "specone",
       "note": "owner allowed a fix round for F15 (measured 13x slower on 64k commands) and F16",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T18:24:01Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
       "forced": false
     }
   ],
