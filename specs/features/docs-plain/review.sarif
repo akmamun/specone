@@ -18,6 +18,9 @@
               "id": "spec-compliance/sentence-rule-drops-angle-lines"
             },
             {
+              "id": "task/install-without-it-ambiguous"
+            },
+            {
               "id": "task/readme-cache-paths-lost"
             },
             {
@@ -31,6 +34,9 @@
             },
             {
               "id": "task/readme-pr-check-wrong-command"
+            },
+            {
+              "id": "task/readme-quickstart-repeats-languages"
             },
             {
               "id": "task/readme-security-fixes-yes-dropped"
@@ -578,6 +584,92 @@
               "file_sha256": "a368882825f0b2ba662df86d6155e79256501b5be262f18590c5011c4ec5f554"
             }
           }
+        },
+        {
+          "ruleId": "task/install-without-it-ambiguous",
+          "level": "note",
+          "message": {
+            "text": "\"Without it\" comes right after two things (Python 3.11 or newer, and git), but the launcher message it describes is only about a missing Python, so the reader cannot tell which one \"it\" means."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/install.md"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "install-without-it-ambiguous",
+            "file": "docs/install.md",
+            "line": 3,
+            "ac": "DOCS-PLAIN-AC05",
+            "summary": "\"Without it\" comes right after two things (Python 3.11 or newer, and git), but the launcher message it describes is only about a missing Python, so the reader cannot tell which one \"it\" means.",
+            "evidence": "docs/install.md:3-5: \"specone needs Python 3.11 or newer and git. Without it, every launcher stops with \"specone needs Python 3.11 or newer: install it from https://www.python.org/downloads/\"\". AC05 asks the final review to catch a sentence that is hard to read. Suggested wording: \"Without Python 3.11 or newer, every launcher stops with ...\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T07:39:19Z",
+            "seen_commit": "a5f02b7d09d2fd34e44ddc2f36d6638cc33b9494",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "3.2",
+            "baseline": {
+              "file_sha256": "2c54fe6a1ba097a832c6beb1a9719e67d7f166656aece7bdca9c1c89d0e3c2b7"
+            }
+          }
+        },
+        {
+          "ruleId": "task/readme-quickstart-repeats-languages",
+          "level": "note",
+          "message": {
+            "text": "The first two sentences of Quick start list \"Python, Node and Go\" twice in a row, which reads as repetitive."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 37
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "readme-quickstart-repeats-languages",
+            "file": "README.md",
+            "line": 37,
+            "ac": "DOCS-PLAIN-AC05",
+            "summary": "The first two sentences of Quick start list \"Python, Node and Go\" twice in a row, which reads as repetitive.",
+            "evidence": "README.md:37-39: \"specone works with Python, Node (JavaScript and TypeScript) and Go projects. Python, Node and Go projects are each tested end to end in CI on fixture projects.\" If GO-FIXTURE-AC06 pins the second sentence, shorten the first one instead (for example, drop the list from it).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T07:39:19Z",
+            "seen_commit": "a5f02b7d09d2fd34e44ddc2f36d6638cc33b9494",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "3.2",
+            "baseline": {
+              "file_sha256": "9817948d35767d8547b32bca3c123a92994464fb3d7c2a6dc73418a609c42b25"
+            }
+          }
         }
       ],
       "properties": {
@@ -594,13 +686,27 @@
           "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
-            "2.4": "6793299d6ad4b509e416f672b7b15e580d80b5fc"
+            "2.4": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
+            "1.4": "a5f02b7d09d2fd34e44ddc2f36d6638cc33b9494",
+            "3.2": "a5f02b7d09d2fd34e44ddc2f36d6638cc33b9494"
           },
           "task_rounds": {
             "2.4": [
               {
                 "commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
                 "at": "2026-12-25T13:31:54Z"
+              }
+            ],
+            "1.4": [
+              {
+                "commit": "a5f02b7d09d2fd34e44ddc2f36d6638cc33b9494",
+                "at": "2026-12-26T07:39:18Z"
+              }
+            ],
+            "3.2": [
+              {
+                "commit": "a5f02b7d09d2fd34e44ddc2f36d6638cc33b9494",
+                "at": "2026-12-26T07:39:19Z"
               }
             ]
           }
