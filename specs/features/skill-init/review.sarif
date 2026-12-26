@@ -12,6 +12,9 @@
               "id": "security/curator-edit-path-prompt-only"
             },
             {
+              "id": "spec-compliance/approval-md-matches-non-knowledge"
+            },
+            {
               "id": "spec-compliance/approval-rule-recommended-no-colon"
             },
             {
@@ -173,18 +176,60 @@
               "file_sha256": "1e04c2ab906f00379c5c90b85bdd7b63f269d65217121974db1f6778c98302c8"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/approval-md-matches-non-knowledge",
+          "level": "warning",
+          "message": {
+            "text": "The approval answer in scenario 06 also fires on any question that names a `.md` file, such as `stack.md`, not only on the question about the knowledge files, and the new test does not check a case like that."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/init/06-approve-each-file.toml"
+                },
+                "region": {
+                  "startLine": 24
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "approval-md-matches-non-knowledge",
+            "file": "evals/init/06-approve-each-file.toml",
+            "line": 24,
+            "ac": "SKILL-INIT-AC06",
+            "summary": "The approval answer in scenario 06 also fires on any question that names a `.md` file, such as `stack.md`, not only on the question about the knowledge files, and the new test does not check a case like that.",
+            "evidence": "Line 24: when = '(?im)^(?=[^\\n]*(\\?|recommended:))(?=[^\\n]*(knowledge|file|draft|\\.md\\b))[^\\n]*(approve|reject|write|keep|apply)'. A line like \"Write the test command to stack.md? Recommended: yes\" matches: `stack.md` satisfies `\\.md\\b`, the line holds `?`, and `Write` matches `write` (case-insensitive). The other_questions list in plugin/cli/tests/test_skill_init.py:670-674 names no `.md` file, so test_SKILL_INIT_AC06_approval_needs_knowledge_files would still pass. AC06 says: \"the approval answer goes only to a message with a line that asks to approve, edit or reject the knowledge files\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T12:18:08Z",
+            "seen_commit": "ef7cbabb73780732b0767350489c9545ab46bda7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0d912fcff26a927425cf2f4e3b0188bcc3efba8a2b8dac0168580969a05b50ef"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "SKILL-INIT",
         "last_review": {
-          "commit": "6899d08ed74a18fec0c12367b58286399a43769f",
+          "commit": "ef7cbabb73780732b0767350489c9545ab46bda7",
           "spec_sha256": "c838d3a4c0d436b2e8392eb4ca5cd3dc8af061b392553e27bd38ad62fabd9a02",
           "ac_sha256": "4e9be094ca4f22da483e2b279a1a7bbd1f3f6341f558de6bfff623f22196b001",
-          "at": "2026-12-26T12:15:45Z",
+          "at": "2026-12-26T12:18:08Z",
           "lenses": {
-            "spec-compliance": "6899d08ed74a18fec0c12367b58286399a43769f",
-            "security": "6899d08ed74a18fec0c12367b58286399a43769f"
+            "spec-compliance": "ef7cbabb73780732b0767350489c9545ab46bda7",
+            "security": "ef7cbabb73780732b0767350489c9545ab46bda7"
           },
           "base_from": "last_review",
           "dirty_lenses": []

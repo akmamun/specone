@@ -671,6 +671,7 @@ class EvalAnswersAC06Test(unittest.TestCase):
             "Shall I apply `node --test`? Recommended: yes",
             "Write the stack? Recommended: yes",
             "Keep the test command `python3 -m unittest`?",
+            "Write the test command to stack.md? Recommended: yes",
         ]
         found = 0
         for stem, scenario in scenarios().items():

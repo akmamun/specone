@@ -75,6 +75,10 @@ last_reviewed: 2026-12-26
 - Each drafted knowledge file stays within `knowledge.file_token_budget` tokens (default 1,500, estimated as characters / 4). The knowledge eval checks this on a fixture project with more than 500 files.
 - This spec owns the `knowledge-curator` agent file (`plugin/agents/knowledge-curator.md`), because init is built before done. SKILL-DONE reuses it.
 - Not for: writing specs for existing behavior (D0032).
+- Some text in this spec's `code` files is owned and tested by other specs, so it has no AC here:
+  - KNOWLEDGE-FRESH-AC02: the curator's update mode (it reads the entries that cite files the spec changed and returns `replace` or `drop` items, whose `file` stays inside the app's knowledge folder, links followed), the pattern heading rule (a short "how we do X here" title of at most 80 characters with balanced backticks), and the done step's rules in `plugin/skills/done/knowledge.md` and its copy (apply `replace` and `drop` items, skip an item whose `old` is not found or whose `file` leaves the folder, check or drop each `knowledge_source_moved` entry that cites a changed file).
+  - NEXT-SUGGEST-AC01: the done step's "Without subagents or hooks" section and the rule that the offer and any question sit above the `Next:` line, which stays the last line; NEXT-SUGGEST-AC03: `then` is a banned condition word; NEXT-SUGGEST-AC08: a reply that only waits for the skill's own running agents ends with a plain waiting line and no `Next:` line, so AC03's last message is the one sent once no agent is running.
+  - CLEAR-QUESTIONS-AC05 and AUDIT-NO-FIX: the waiver question in the shared `questions.md` (and its copy); a waiver in the security skill takes no reason type.
 
 ## Glossary
 
@@ -111,3 +115,4 @@ last_reviewed: 2026-12-26
 - 2026-12-25: SKILL-INIT-AC06 amended: fix: release eval init/01-confirm-stack questions check fails: the scripted approve answer fires on the final status message
 - 2026-12-26: Review fix F2: the knowledge-curator agent and the done step refuse a replace or drop `file` whose real path, links followed, leaves the app's knowledge folder (AC text unchanged).
 - 2026-12-26: Done (full lane); change note changes/2026-12-26-skill-init.md.
+- 2026-12-26: Review F4 and spec sync: eval 06's approval rule names the four knowledge files instead of any `.md` file; Constraints name the specs that own the curator update mode, the done step's knowledge rules, the Next-line rules and the waiver question (AC text unchanged).
