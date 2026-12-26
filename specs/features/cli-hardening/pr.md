@@ -2,7 +2,9 @@ feat(CLI-HARDENING): CLI hardening from the v0.21.0 audit
 
 ## What changed
 
-CI-WINDOWS-PR (owner-approved, v0.33) amended CLI-HARDENING-AC09. CLI-HARDENING-AC09 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
+CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved, v0.33) amended CLI-HARDENING-AC09: a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to `main` and the manual run; `ci.yml` also runs on a push to `main`.
+
+The code for the amended text was built, tested and reviewed under CI-WINDOWS-PR; review fixes F2 to F4 of this close were fixed in their own commits. This note closes CLI-HARDENING again with an end review at the current ACs, a spec sync and one verify run of `make -C ../.. check`.
 
 ## Acceptance criteria
 
@@ -24,12 +26,12 @@ CI-WINDOWS-PR (owner-approved, v0.33) amended CLI-HARDENING-AC09. CLI-HARDENING-
 
 | Phase | Command | Exit code | Time |
 |---|---|---|---|
-| red | `make -C ../.. test` | 2 | 2026-12-13T05:29:05Z |
-| green | `make -C ../.. check` | 0 | 2026-12-25T00:32:57Z |
+| red | `make -C ../.. test-spec SPEC=CLI-HARDENING` | 2 | 2026-12-25T11:21:31Z |
+| green | `make -C ../.. test-spec SPEC=CLI-HARDENING` | 0 | 2026-12-25T11:29:12Z |
 
 ## Review
 
-Review: 4 findings; by severity: blocker 0, major 0, minor 3, nit 1; by lens: security 1, spec-compliance 3; open 3, fixed 1, waived 0.
+Review: 4 findings; by severity: blocker 0, major 0, minor 3, nit 1; by lens: security 1, spec-compliance 3; open 0, fixed 4, waived 0.
 
 ## Waivers
 
@@ -37,4 +39,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-25-cli-hardening.md](changes/2026-12-25-cli-hardening.md)
+[changes/2026-12-26-cli-hardening.md](changes/2026-12-26-cli-hardening.md)

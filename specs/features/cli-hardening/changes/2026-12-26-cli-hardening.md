@@ -1,16 +1,16 @@
 # Change note: CLI hardening from the v0.21.0 audit (CLI-HARDENING)
 
 - Type: feature
-- Date: 2026-12-25
+- Date: 2026-12-26
 - Spec: `specs/features/cli-hardening/spec.md`
 - Commit range: 3eca7329..HEAD
-- Review: 4 findings; by severity: blocker 0, major 0, minor 3, nit 1; by lens: security 1, spec-compliance 3; open 3, fixed 1, waived 0.
+- Review: 4 findings; by severity: blocker 0, major 0, minor 3, nit 1; by lens: security 1, spec-compliance 3; open 0, fixed 4, waived 0.
 
 ## What changed
 
-CI-WINDOWS-PR (owner-approved, v0.33) amended CLI-HARDENING-AC09. CLI-HARDENING-AC09 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
+CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved, v0.33) amended CLI-HARDENING-AC09: a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to `main` and the manual run; `ci.yml` also runs on a push to `main`.
 
-The code for the amended text was built, tested and reviewed under CI-WINDOWS-PR; this note closes CLI-HARDENING again on that work, with an end review and spec sync of this spec at the current ACs and one verify run of `make -C ../.. check`.
+The code for the amended text was built, tested and reviewed under CI-WINDOWS-PR; review fixes F2 to F4 of this close were fixed in their own commits. This note closes CLI-HARDENING again with an end review at the current ACs, a spec sync and one verify run of `make -C ../.. check`.
 
 ## Acceptance criteria
 
@@ -31,7 +31,8 @@ The code for the amended text was built, tested and reviewed under CI-WINDOWS-PR
 ## Decisions made during the work
 
 - The ACs changed through `specone amend` from CI-WINDOWS-PR; the owner (akmamun) re-approved them on 2026-12-25.
-- No waivers and no forced moves.
+- No waivers.
+- No forced moves.
 
 ## Follow-ups
 

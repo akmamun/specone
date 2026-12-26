@@ -4,7 +4,7 @@
   "id": "CLI-HARDENING",
   "entries": [],
   "summary": {
-    "recorded_at": "2026-12-25T09:16:50Z",
+    "recorded_at": "2026-12-26T06:08:20Z",
     "questions": 0,
     "spec_findings": 0,
     "tokens": null,
@@ -20,8 +20,8 @@
         "security": 1
       },
       "by_status": {
-        "open": 3,
-        "fixed": 1,
+        "open": 0,
+        "fixed": 4,
         "waived": 0
       },
       "waived_by_type": {
@@ -31,16 +31,16 @@
         "untyped": 0
       }
     },
-    "rework_loops": 4,
+    "rework_loops": 5,
     "forced_moves": 0,
     "seconds_per_state": {
       "draft": 73.0,
       "spec_review": 18910.0,
       "approved": 10586.0,
       "planned": 1.0,
-      "implementing": 6708.0,
-      "reviewing": 5218.0,
-      "verifying": 59713.0,
+      "implementing": 7473.0,
+      "reviewing": 32637.0,
+      "verifying": 77348.0,
       "done": 942475.0
     },
     "acs": 11,
@@ -49,7 +49,7 @@
     "lane": "full",
     "tokens_by_step": null,
     "agent_runs": null,
-    "build_seconds": 0.0,
-    "verify_rounds_total": 0
+    "build_seconds": 45819.0,
+    "verify_rounds_total": 1
   }
 }
