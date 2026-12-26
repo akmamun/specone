@@ -6,8 +6,14 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
+          "version": "0.33.0",
           "rules": [
+            {
+              "id": "security/variable-cli-positional-array-bypass"
+            },
+            {
+              "id": "spec-compliance/human-only-ac02-text-not-amended"
+            },
             {
               "id": "spec-compliance/rsync-t-is-not-target-dir"
             }
@@ -61,20 +67,104 @@
               "file_sha256": "17d377cb73c35f45fe69e899f0064856c859e6e5fa8ec07574876db0178b9456"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/human-only-ac02-text-not-amended",
+          "level": "warning",
+          "message": {
+            "text": "The HUMAN-ONLY History line says AC05 amends AC02 but records \"No AC text change\". This spec's Constraints say the amended AC text changes through `specone amend` after approval. HUMAN-ONLY-AC02 is no longer true for a specone command run through a CLI variable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/human-only/spec.md"
+                },
+                "region": {
+                  "startLine": 212
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "human-only-ac02-text-not-amended",
+            "file": "specs/features/human-only/spec.md",
+            "line": 212,
+            "ac": "GUARD-GAPS-TWO-AC05",
+            "summary": "The HUMAN-ONLY History line says AC05 amends AC02 but records \"No AC text change\". This spec's Constraints say the amended AC text changes through `specone amend` after approval. HUMAN-ONLY-AC02 is no longer true for a specone command run through a CLI variable.",
+            "evidence": "human-only/spec.md:212 \"Amended by GUARD-GAPS-TWO-AC05 (AC02): ... No AC text change.\" HUMAN-ONLY-AC02 (human-only/spec.md:70-76): \"When a Bash call runs any other specone command ... Then the hook prints nothing and the call goes on\". GUARD-GAPS-TWO spec.md:165-170: \"through AC05, HUMAN-ONLY-AC02 ... Each gets a History line; the AC text changes through `specone amend` after approval.\" The spec's state.json records an approval. `P=specone; \"$P\" map` is now denied: guard.py:1837 `return VARIABLE_CLI if variable_run else None`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T16:06:52Z",
+            "seen_commit": "7fa3f0c448e6e432cfb46080d8c52333b232d0bc",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "36656800688467dde2c6b761b5bc58b90edbbe3320121e164456885f348bc37e"
+            }
+          }
+        },
+        {
+          "ruleId": "security/variable-cli-positional-array-bypass",
+          "level": "warning",
+          "message": {
+            "text": "The variable-command-word check only matches $NAME or ${NAME} with a name that starts with a letter, so a human-only command run through a positional parameter or an array element that holds the CLI (\"$1\" after `set --`, or \"${A[0]}\") is not refused by AND clause 1."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1629
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "variable-cli-positional-array-bypass",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1629,
+            "ac": "GUARD-GAPS-TWO-AC05",
+            "summary": "The variable-command-word check only matches $NAME or ${NAME} with a name that starts with a letter, so a human-only command run through a positional parameter or an array element that holds the CLI (\"$1\" after `set --`, or \"${A[0]}\") is not refused by AND clause 1.",
+            "evidence": "VARIABLE_WORD = re.compile(r\"\\$(?:([A-Za-z_][A-Za-z0-9_]*)|\\{([A-Za-z_][A-Za-z0-9_]*)\\})\") at guard.py:1629 and RAW_VARIABLE = re.compile(r\"\\$(?:[A-Za-z_]|\\{[A-Za-z_])\") at guard.py:760 (used at guard.py:1018). _human_only_words (guard.py:1710) only treats words matched by _variable_name as a possible CLI start. guard.py:1714 then strips the `$`, so `$1` or `${A[0]}` followed by `approve` is not checked as a CLI command. The spec's Constraints (spec.md:190-200) do not list this form as an accepted gap.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Also treat positional and special parameters ($1-$9, ${N}, $@, $*) and subscripted expansions (${NAME[...]}) as variable command words in VARIABLE_WORD and RAW_VARIABLE, or record them as a known best-effort gap in the spec's Constraints.",
+            "status": "open",
+            "first_seen": "2026-12-26T16:06:52Z",
+            "seen_commit": "7fa3f0c448e6e432cfb46080d8c52333b232d0bc",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "3cf1b88b42e90b13e6937c9554b40bd8622656eed239fbba9987543634f42b0a"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "GUARD-GAPS-TWO",
         "last_review": {
-          "commit": "931e5fe642c9c745b0b448a78b3af328302ac553",
-          "spec_sha256": "8610d29061837c3ea39a1e6342470e4d5850b4127d6e5c28b4ea47f760eacc3a",
-          "ac_sha256": "d5eae44fa6bb59e15233daa76549ecd0d027677e40774037f53ec12f8c6e9cca",
-          "at": "2026-12-24T06:14:05Z",
+          "commit": "7fa3f0c448e6e432cfb46080d8c52333b232d0bc",
+          "spec_sha256": "38d413a54b0b9c8ee6d6ce331b7a57e79757ee47cfa77d36dcfdd64dfa56f73a",
+          "ac_sha256": "b2b9cb18b5775f2263f05ec47e10935ffc90b0273680aabc5047b1b07e9b1daf",
+          "at": "2026-12-26T16:06:52Z",
           "lenses": {
-            "spec-compliance": "931e5fe642c9c745b0b448a78b3af328302ac553",
-            "security": "931e5fe642c9c745b0b448a78b3af328302ac553"
+            "spec-compliance": "7fa3f0c448e6e432cfb46080d8c52333b232d0bc",
+            "security": "7fa3f0c448e6e432cfb46080d8c52333b232d0bc"
           },
-          "base_from": "last_review",
+          "base_from": "merge_base:origin/main",
           "dirty_lenses": []
         }
       }

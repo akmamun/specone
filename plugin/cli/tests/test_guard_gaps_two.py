@@ -203,6 +203,9 @@ class VariableCliTest(unittest.TestCase):
             "stdbuf -oL $P state set A done --force": "--force",
             'P=specone; "$P" approve A': "approve",
             '"$P" approve A "unclosed': "approve",
+            'set -- specone; "$1" approve A': "approve",
+            '"${A[0]}" findings waive A F1': "findings waive",
+            '"${1}" approve A "unclosed': "approve",
         }
         for command, name in cases.items():
             got = reason(bash(command))
