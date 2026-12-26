@@ -4,11 +4,11 @@ title: Plain, consistent user docs, checked in make check
 status: active
 owner: akmamun
 app: cli
-code: [CONTRIBUTING.md, README.md, SECURITY.md, review/README.md, CHANGELOG.md, docs/README.md, docs/index.md, docs/install.md, docs/guide.md, docs/USE_CASES.md, docs/spec-format.md, docs/contract.md, docs/security.md, docs/troubleshooting.md, docs/quickstart.md, docs/concepts.md, docs/commands.md, docs/faq.md, docs/comparison.md, docs/cli-json.md]
+code: [CONTRIBUTING.md, README.md, SECURITY.md, review/README.md, CHANGELOG.md, docs/README.md, docs/index.md, docs/install.md, docs/guide.md, docs/USE_CASES.md, docs/spec-format.md, docs/contract.md, docs/security.md, docs/troubleshooting.md, docs/quickstart.md, docs/concepts.md, docs/commands.md, docs/faq.md, docs/comparison.md, docs/cli-json.md, docs/decisions/0061-plain-us-english-docs.md, docs/decisions/README.md]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=DOCS-PLAIN
 depends_on: [INSTALL-DIST, DOCS-SITE-MORE, REMOVE-UNUSED, E2E-FIXES, DIST-SIZE, SECURITY-HARDEN, AGENT-LOOP, NEXT-SUGGEST, ARCH-DOCS]
-last_reviewed: 2026-12-26
+last_reviewed: 2026-12-27
 ---
 
 # Plain, consistent user docs, checked in make check
@@ -355,3 +355,4 @@ as before. The reviews of AC05 check that by reading.
   DOCS-PLAIN finding failed every other spec's `make check`. The test now
   checks this spec's reviews only once the spec is `done`, when AC05 says
   both reviews are complete; the rule itself stays tested with fixtures.
+- 2026-12-27: Done (full lane); change note changes/2026-12-27-docs-plain.md.

@@ -1,16 +1,13 @@
-feat(DOCS-PLAIN): Plain, consistent user docs, checked in make check
+fix(DOCS-PLAIN): AC05 self-check runs only when the spec is done
 
 ## What changed
 
-- CONTRIBUTING.md has a short "Writing docs" guide: US English, short
-  sentences, active voice, one home per fact.
-- `make check` runs a doc check. It fails on a filler word, a British
-  spelling, an em dash or a sentence over 40 words, and names the file and
-  line.
-- Each repeated fact (install line, Python and Claude Code versions, tool
-  list, spec states) has one home page; other pages link to it.
-- The README and user docs are rewritten in plain US English without
-  changing what they say. The README is 2,500 words or fewer.
+- The DOCS-PLAIN-AC05 test of this spec's own review state now runs only
+  once the spec is `done`. Before, it read the live `review.sarif` in
+  every state, so an open DOCS-PLAIN finding failed `make check` for every
+  other spec.
+- A new test checks that the self-check skips for a state that is not
+  `done`, even with an open finding. No AC was added or changed.
 
 ## Acceptance criteria
 
@@ -24,8 +21,8 @@ feat(DOCS-PLAIN): Plain, consistent user docs, checked in make check
 
 ## Red and green
 
-- Red: phase red, `make -C ../.. test-spec SPEC=DOCS-PLAIN`, exit 2, 2026-12-25T08:35:22Z (1.0 s).
-- Green: phase green, `make -C ../.. test-spec SPEC=DOCS-PLAIN`, exit 0, 2026-12-26T09:30:48Z (2.0 s).
+- Red: phase red, `make -C ../.. test-spec SPEC=DOCS-PLAIN`, exit 2, 2026-12-26T18:13:45Z (1.6 s).
+- Green: phase green, `make -C ../.. test-spec SPEC=DOCS-PLAIN`, exit 0, 2026-12-26T18:14:18Z (0.9 s).
 
 ## Review
 
@@ -37,4 +34,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-26-docs-plain.md](changes/2026-12-26-docs-plain.md)
+[changes/2026-12-27-docs-plain.md](changes/2026-12-27-docs-plain.md)

@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.32.0",
+          "version": "0.33.0",
           "rules": [
             {
               "id": "spec-compliance/change-note-fixed-count-premature"
@@ -1251,13 +1251,13 @@
       "properties": {
         "spec_id": "DOCS-PLAIN",
         "last_review": {
-          "commit": "dee1e55eedf98002d6e3626b62bd3bf5b63a5eaa",
-          "spec_sha256": "3c49d3aa2dd215abf7e8bfc592cc291976d2babc475e958215540d9404263a3d",
+          "commit": "75456dc538699870307b1d86ee293434bfaa5955",
+          "spec_sha256": "aaada4e88f91f7523cf42df0a8c645f5b5837b3c9f421ef60c0e9969b15bf061",
           "ac_sha256": "45673bb0f7ac22ce67129a8737a55512e5cff2ff4cdc748c56a65fcd25b6ebb5",
-          "at": "2026-12-26T12:01:35Z",
+          "at": "2026-12-26T18:16:02Z",
           "lenses": {
-            "spec-compliance": "dee1e55eedf98002d6e3626b62bd3bf5b63a5eaa",
-            "security": "dee1e55eedf98002d6e3626b62bd3bf5b63a5eaa"
+            "spec-compliance": "75456dc538699870307b1d86ee293434bfaa5955",
+            "security": "75456dc538699870307b1d86ee293434bfaa5955"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
