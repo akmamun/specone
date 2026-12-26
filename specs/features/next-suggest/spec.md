@@ -4,7 +4,7 @@ title: The next command shows as Claude Code's prompt suggestion
 status: active
 owner: akmamun
 app: cli
-code: [plugin/skills/spec/SKILL.md, plugin/skills/spec/review-and-approval.md, plugin/skills/status/SKILL.md, plugin/skills/fix/SKILL.md, plugin/skills/init/SKILL.md, plugin/skills/security/SKILL.md, plugin/skills/done/SKILL.md, plugin/skills/implement/SKILL.md, plugin/skills/plan/SKILL.md, plugin/skills/review/SKILL.md, plugin/skills/verify/SKILL.md, plugin/hooks/hooks.json, plugin/hooks/next-suggest.js, plugin/cli/tests/test_host_superpowers.py, plugin/cli/src/specone/context.py, docs/cli-json.md, docs/schemas/next-1.schema.json, docs/troubleshooting.md, docs/guide.md, docs/install.md, .specone/knowledge/apps/cli/patterns/rules-guard.md, CONTRIBUTING.md]
+code: [plugin/skills/spec/SKILL.md, plugin/skills/spec/review-and-approval.md, plugin/skills/status/SKILL.md, plugin/skills/fix/SKILL.md, plugin/skills/init/SKILL.md, plugin/skills/security/SKILL.md, plugin/skills/done/SKILL.md, plugin/skills/implement/SKILL.md, plugin/skills/plan/SKILL.md, plugin/skills/review/SKILL.md, plugin/skills/verify/SKILL.md, plugin/hooks/hooks.json, plugin/hooks/next-suggest.js, plugin/cli/tests/test_host_superpowers.py, plugin/cli/src/specone/context.py, docs/cli-json.md, docs/schemas/next-1.schema.json, docs/troubleshooting.md, docs/guide.md, docs/install.md, README.md, .specone/knowledge/apps/cli/patterns.md, CONTRIBUTING.md]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=NEXT-SUGGEST
 depends_on: [NEXT-HINT, NEXT-ONE-STEP, OWNER-COMMANDS, OWNER-NEXT, HUMAN-COMMANDS, SKILL-SECURE, SECURE-VIA-SPEC, HOST-SUPERPOWERS, SECURITY-HARDEN]
@@ -97,6 +97,9 @@ count of replies whose suggestion equals that command.
   skill's **Tell the human the next step** says: the whole rule (the `Next:`
   line form, the offer above it, the human-only steps), not only its
   human-only part
+- **And** the done skill's "Without subagents or hooks" section (both
+  copies) names the knowledge-curator agent file as the file to follow,
+  with knowledge.md
 - **And** a test checks each of the ten texts in both copies: the offer
   sentence names its place above the `Next:` line, no text tells the agent
   to ask or offer after it, and each internal skill points to the whole rule
@@ -155,7 +158,7 @@ count of replies whose suggestion equals that command.
   `owner_command` table and the paragraph that says it is null with copied
   Claude Code skills) and the `owner_command` description in
   `docs/schemas/next-1.schema.json` document the new value
-- **And** `.specone/knowledge/apps/cli/patterns/rules-guard.md` says skills
+- **And** `.specone/knowledge/apps/cli/patterns.md` says skills
   show the owner the slash command in the plugin, `! <launcher> ...` with
   copied Claude Code skills, and the bare command in other tools
 
@@ -217,7 +220,8 @@ count of replies whose suggestion equals that command.
 
 ### NEXT-SUGGEST-AC07: Troubleshooting names why a suggestion is missing
 
-- **Given** docs/troubleshooting.md, docs/guide.md and docs/install.md
+- **Given** docs/troubleshooting.md, docs/guide.md, docs/install.md and
+  README.md
 - **When** a person looks up a missing prompt suggestion
 - **Then** docs/troubleshooting.md has a section "Prompt suggestion missing"
   that says: check **Prompt suggestions** in `/config`; in a session that
@@ -230,7 +234,10 @@ count of replies whose suggestion equals that command.
   error, with a cold prompt cache and in agent-team teammates' sessions; the
   notice "Showing fewer prompt suggestions" goes away when you use one; the
   VS Code extension and the Desktop app show no specone suggestion; the
-  `Next:` line is still the command to type
+  `Next:` line is still the command to type; it also names the two causes
+  of no specone suggestion at all: Claude Code older than 2.1.287, which
+  runs no mods, and `allowManagedModsOnly` or `disableAllHooks`
+- **And** docs/install.md and README.md name the mod's 2.1.287 minimum
 - **And** it never tells a person to write the variable into a project's
   `.claude/settings.json` (it would turn suggestions on for every teammate)
 - **And** docs/guide.md and docs/install.md each link that section, and a
@@ -369,3 +376,4 @@ count of replies whose suggestion equals that command.
   README name the mod's 2.1.287 minimum next to specone's own; the done
   skill's "Without subagents or hooks" names the agent file as the file to
   follow with that section. ACs unchanged.
+- 2026-12-26: NEXT-SUGGEST-AC01, NEXT-SUGGEST-AC04, NEXT-SUGGEST-AC07 amended: review fixes F14 F15: AC04 names .specone/knowledge/apps/cli/patterns.md (KNOWLEDGE-FRESH-AC03 merged rules-guard.md into it); AC07 adds README.md, the two no-mod causes and the 2.1.287 minimum in docs/install.md and README.md; AC01 adds the done skill's "Without subagents or hooks" agent-file wording. All already built and tested by the 2026-12-25 reopen fix
