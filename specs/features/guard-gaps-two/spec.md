@@ -22,7 +22,9 @@ because only the module name `specone` is read. An agent can write
 file as `state.json`, and it can write a proof file with `dd of=`,
 `truncate`, `ln -sf`, `rsync` or `git mv`. And `specone guard --json`
 prints two JSON documents when it refuses a call. This fix closes all
-three.
+three. The v0.33 release eval found a fourth: an agent kept the CLI in a
+shell variable (`P=.../specone; "$P" map`), which the guard did not read,
+so `"$P" approve` got past it (AC05).
 
 ## Users and scenarios
 
@@ -42,6 +44,9 @@ three.
   system shall refuse it.
 - When `specone guard --json` runs, the system shall print exactly one
   JSON document.
+- When a Bash call runs the CLI through a shell variable assigned the CLI
+  in the same call, or runs a variable command word with a human-only
+  command or a specone command and `--force`, the system shall refuse it.
 
 ## Acceptance criteria
 
@@ -111,11 +116,42 @@ three.
   only the deny object for a refused call and nothing for an allowed one
   (SECRET-GUARD-AC03 unchanged)
 
+### GUARD-GAPS-TWO-AC05: The CLI kept in a shell variable is refused
+
+- **Given** the PreToolUse hook and a Bash call that assigns a shell
+  variable a value whose last path part is `specone`
+  (`P=".../cli/bin/specone"`, `export P=specone`) and later in the same
+  call runs that variable as a command word (`"$P" map`, `$P next`,
+  `${P} approve`); an assignment counts only in command position: a bare
+  `NAME=value` word before a command word or alone, or after `export`,
+  `declare`, `local`, `readonly` or `typeset`
+- **When** `specone guard` checks the call
+- **Then** the hook denies it, whatever the specone command, with a reason
+  that contains `write the specone CLI path in full; the guard cannot read
+  a shell variable`
+- **And** a call whose command word is a variable expansion (`$P`, `"$P"`,
+  `${P}`, `"${P}"`), after the global flags, prefixes and wrappers that
+  GUARD-GAPS-AC01 allows before the `specone` word, followed by a
+  human-only command (`approve`, `findings waive`, `findings accept`,
+  `audit waive`, `owner`, `state merge`), or by a specone command name and
+  then `--force`, is denied as HUMAN-ONLY-AC01 denies `specone approve`,
+  also when the variable was set outside the call; when both this clause
+  and the Then apply, this clause's reason is used; `"$P" approve --help`
+  is allowed as in HUMAN-ONLY-AC02
+- **And** these are allowed as before: a bare CLI assignment that no
+  command word of the call uses (`P=specone`,
+  `SRC=plugin/cli/src/specone; pytest "$SRC"`), other values
+  (`PYTHONPATH=src`), `"$P" next` with no CLI assignment in the call,
+  `"$GIT" push --force`, `"$NPM" install --force`, and the text
+  `P=specone` outside command position (`grep -rn "P=specone" docs`,
+  `git commit -m "P=specone"`)
+
 ## Expected outcome
 
 - Measure: the three command-check repros (the module form, the upper-case
   proof file, the five extra tools) are refused, and `specone guard --json`
-  output parses as one JSON document; each is a test that fails before the
+  output parses as one JSON document, and the release-eval repro
+  (`P=.../specone; "$P" map`) and `"$P" approve` are refused; each is a test that fails before the
   fix and passes after it. The existing guard tests (`test_guard*.py`)
   still pass unchanged.
 
@@ -126,7 +162,11 @@ three.
   `specone.<anything>` and the package's `__main__.py`), HUMAN-ONLY-AC06
   (any letter case; `dd`, `truncate`, `ln`, `rsync`, `git mv` added), and
   the GUARD-GAPS constraint that `python3 -m specone.__main__ ...` and other
-  submodule forms are not caught. Each gets a History line; the AC text
+  submodule forms are not caught; and, through AC05, HUMAN-ONLY-AC02 (a
+  specone command run through a variable assigned the CLI in the same call
+  is refused, whatever the command) and the HUMAN-ONLY best-effort
+  non-goal (a variable holding the CLI is now caught in these forms).
+  Each gets a History line; the AC text
   changes through `specone amend` after approval.
 - `rsync` of a whole folder (`rsync -a src/ specs/features/login/`) is not
   caught: the guard cannot see the file names inside the source folder.
@@ -143,9 +183,21 @@ three.
 - The `decision` field is optional in `guard-1.schema.json`, a
   non-breaking change; `docs/cli-json.md` says what `--json` prints.
 - Scope in `guard.py`: only the human-only module forms (AC01), proof-file
-  letter case (AC02), the extra write tools (AC03) and `--json` (AC04).
+  letter case (AC02), the extra write tools (AC03), `--json` (AC04) and
+  the CLI kept in a shell variable (AC05).
   Secret-file rules, including refused writes to `.specone/config.toml`,
   are SECRET-LIST-AC06's and are not restated here.
+- AC05 comes from the v0.33 release eval (fix/01-new-owning-spec): the
+  agent kept the CLI in `P=...` and ran `"$P" map`, which the skills already
+  forbid; the guard did not see it, and `"$P" approve` got past it. A
+  variable set in an earlier call is caught only before a human-only word
+  (AND clause 1); its value is not known to the guard. Not caught (best
+  effort): command substitution (`$(command -v specone) approve`),
+  default-value expansions (`${P:-specone}`) and a variable holding a
+  module form (`P="python3 -m specone"`); only a value whose last path
+  part is `specone` counts. On a line that cannot be split, AC05 is
+  checked by text: `$NAME` or `${NAME}` followed by a human-only word is
+  refused; an assignment is not.
 - Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.
 - No new dependency.
 
@@ -169,3 +221,10 @@ three.
   stdin).
 - 2026-12-23: Redundancy pass: no AC change; a Constraint fixes the `guard.py` boundary with SECRET-LIST (secret-file rules stay there) and the test budget.
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-guard-gaps-two.md.
+- 2026-12-26: Reopened (fix): the guard misses the CLI kept in a shell
+  variable, found by the v0.33 release eval; AC05 added, owner choice "Fix in v0.33".
+- 2026-12-26: Spec review of AC05: 9 findings applied (assignment only
+  when the call runs the variable, `--force` only after a specone command
+  name, command position, help words and wrappers, module-form values out
+  of scope, which reason wins, Requirement and Scope lines, the unsplittable
+  line, the HUMAN-ONLY-AC02 amendment).
