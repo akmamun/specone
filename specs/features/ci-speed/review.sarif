@@ -10,6 +10,12 @@
           "rules": [
             {
               "id": "spec-compliance/mass-comment-no-manual-run"
+            },
+            {
+              "id": "spec-compliance/residual-risk-stale"
+            },
+            {
+              "id": "spec-compliance/title-full-os-in-queue"
             }
           ]
         }
@@ -62,18 +68,102 @@
               "file_sha256": "5b6d9ce3c3822bcb5908a2080b4088442e7e2dff6f8ba5af1705275137a8c2aa"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/residual-risk-stale",
+          "level": "warning",
+          "message": {
+            "text": "The residual-risk constraint still says a pull request gets no Windows result before it is queued, and that a queued macOS job may wait for a macOS runner. The amended ACs say Windows runs on every pull request and macOS reports from Linux in the merge queue."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-speed/spec.md"
+                },
+                "region": {
+                  "startLine": 82
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "residual-risk-stale",
+            "file": "specs/features/ci-speed/spec.md",
+            "line": 82,
+            "ac": null,
+            "summary": "The residual-risk constraint still says a pull request gets no Windows result before it is queued, and that a queued macOS job may wait for a macOS runner. The amended ACs say Windows runs on every pull request and macOS reports from Linux in the merge queue.",
+            "evidence": "Line 82 says: 'a pull request gets no macOS, Windows or fixture result before it is queued ... A queued macOS job may wait for a free macOS runner (the reason for CI-QUEUE-MACOS)'. AC01 (line 43) says: 'both Windows entries run on windows-latest on every event (CI-WINDOWS-PR)', and the macOS entry runs on ubuntu-latest on pull_request and merge_group. AC02 (line 52) says that in merge_group the macOS entry runs on ubuntu-latest with its steps skipped. The Purpose was updated on line 18 to match, but line 82 was not.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T11:44:30Z",
+            "seen_commit": "55c2b75ec6dfd177cb86fc596d848eab3756839b",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ee300be758fbbf169808e84142877a92351f13e6fe9996bc505ace9b9528fb9d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/title-full-os-in-queue",
+          "level": "note",
+          "message": {
+            "text": "The title 'full OS tests in the merge queue' could mislead now that the merge queue reports macOS from Linux, and the real macOS tests only run on a push to main or a manual run."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-speed/spec.md"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "title-full-os-in-queue",
+            "file": "specs/features/ci-speed/spec.md",
+            "line": 14,
+            "ac": null,
+            "summary": "The title 'full OS tests in the merge queue' could mislead now that the merge queue reports macOS from Linux, and the real macOS tests only run on a push to main or a manual run.",
+            "evidence": "Line 3 (frontmatter title) and line 14: 'Faster CI: quick pull request checks, full OS tests in the merge queue'. Line 24: in the merge queue, 'os-tests (macos-latest) reports from Linux with its steps skipped (CI-QUEUE-LINUX)'. Line 25: macOS runs on a macOS runner only on a push to main or a manual run.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T11:44:30Z",
+            "seen_commit": "55c2b75ec6dfd177cb86fc596d848eab3756839b",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ee300be758fbbf169808e84142877a92351f13e6fe9996bc505ace9b9528fb9d"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "CI-SPEED",
         "last_review": {
-          "commit": "8ddb6b597b42b76ef2b2489abf13982a3e60c698",
-          "spec_sha256": "bfc9bfe4ce07a48a7836927aaea55d07c1caa43c93cc7d314a53d41bbf16695b",
+          "commit": "55c2b75ec6dfd177cb86fc596d848eab3756839b",
+          "spec_sha256": "ee300be758fbbf169808e84142877a92351f13e6fe9996bc505ace9b9528fb9d",
           "ac_sha256": "308edb8373e70282ddbb88d8b88b934fb33eb41744900fc132638161c7de0664",
-          "at": "2026-12-26T11:43:14Z",
+          "at": "2026-12-26T11:44:31Z",
           "lenses": {
-            "spec-compliance": "8ddb6b597b42b76ef2b2489abf13982a3e60c698",
-            "security": "8ddb6b597b42b76ef2b2489abf13982a3e60c698"
+            "spec-compliance": "55c2b75ec6dfd177cb86fc596d848eab3756839b",
+            "security": "55c2b75ec6dfd177cb86fc596d848eab3756839b"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

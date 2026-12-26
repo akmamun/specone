@@ -1,4 +1,4 @@
-"""CI-SPEED: quick pull request checks, full OS tests in the merge queue.
+"""CI-SPEED: quick pull request checks, full checks in the merge queue.
 
 Reads `.github/workflows/ci.yml` and `CONTRIBUTING.md` as text (no YAML
 library), like the other CI tests; expressions are evaluated with the small

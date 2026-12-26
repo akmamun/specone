@@ -1,6 +1,6 @@
 ---
 id: CI-SPEED
-title: Faster CI: quick pull request checks, full OS tests in the merge queue
+title: Faster CI: quick pull request checks, full checks in the merge queue
 status: active
 owner: akmamun
 app: cli
@@ -11,7 +11,7 @@ depends_on: [CI-FAST, CI-HYGIENE, CI-DEDUP, CI-QUEUE-MACOS, CI-DOCS-FAST, CI-WIN
 last_reviewed: 2026-12-25
 ---
 
-# Faster CI: quick pull request checks, full OS tests in the merge queue
+# Faster CI: quick pull request checks, full checks in the merge queue
 
 ## Purpose
 
@@ -79,7 +79,7 @@ Every pull request to `main` runs the full CI twice: once on `pull_request` and 
 - Amends approved ACs. Each gets a History line, and the amend applies only through `specone amend` after this spec is approved (D0034): CI-HYGIENE-AC01, AC02 and AC03 (the `changes` job and `scripts/ci_changes.py` are removed: every pull request now skips the OS steps, so the docs-only check has no use); CI-DEDUP-AC02 (`mass` no longer needs `changes`); CI-QUEUE-MACOS-AC01 and CI-DOCS-FAST-AC01 and AC02 (macOS runs on macOS in the merge queue and on Linux, steps skipped, on every pull request); CI-WINDOWS-FAST-AC02 (the Windows step adds `--shard`); CI-FETCH-TAGS-AC01 (its `os-tests` step takes AC01's condition); CLI-HARDENING-AC09 (the OS steps' condition is the event, not `changes`); CLI-WINDOWS-AC03 (the macOS and Windows tests run in the merge queue, not on a pull request).
 - Not amended: CI-FAST-AC01 to AC03, CI-DEDUP-AC01 and AC03, CI-CACHE-AC01 and AC02 (the same OS and Python setups are still cached), TEST-WORKERS and SLOW-TESTS (they apply per shard).
 - Owner step, outside the repo: before the pull request that makes this change enters the merge queue, the owner replaces `os-tests (windows-latest)` with the two shard names in the required checks of `main`. Until then the old name never reports and the queue waits. The merge-queue ruleset (response timeout 60 minutes) is unchanged.
-- Residual risk, accepted by the owner: a pull request gets no macOS, Windows or fixture result before it is queued. A failure shows in the merge queue, which drops the pull request; the fix is pushed and queued again. A queued macOS job may wait for a free macOS runner (the reason for CI-QUEUE-MACOS); the queue's 60-minute response timeout covers the 15-minute waits seen so far.
+- Residual risk, accepted by the owner: a pull request gets no fixture, tool-check or benchmark result before it is queued, and no real macOS result before it lands. A fixture failure shows in the merge queue, which drops the pull request; the fix is pushed and queued again. A macOS failure shows on the push to `main` or a manual run and is fixed in a follow-up pull request (CI-QUEUE-LINUX). The queue's 60-minute response timeout covers the Windows runner waits seen so far.
 - Why skipped steps and not a skipped job: a job skipped by a job-level `if:` does not expand its matrix, so `os-tests (macos-latest)` would never report and the pull request could not enter the queue. Running on Linux with skipped steps keeps every check name reporting in seconds (the CI-DOCS-FAST pattern).
 - Similar tools: GitHub's merge-queue docs require the `merge_group` trigger and say the queue waits for the required checks to report. Large projects (Rust with bors, many merge-queue users) run the full OS matrix only in the queue. pytest-split and Jest `--shard` split tests over runners; specone splits by position over the size-sorted list (round robin), with no stored timing file to keep. Keep it simple: 2 fixed shards.
 - `review-smoke`, `release.yml` and `cache-warm.yml` are unchanged.
