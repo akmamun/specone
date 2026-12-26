@@ -137,6 +137,7 @@ class OffAC02Test(UpdateCase):
             {"SPECONE_NO_UPDATE_CHECK": "1"},
             {"SPECONE_NO_UPDATE_CHECK": "yes"},
             {"CI": "true"},
+            {"CI": "FALSE"},
         ]
         for extra in cases:
             with self.subTest(env=extra), mock.patch.dict(os.environ, extra):
@@ -237,8 +238,14 @@ class HowAC04Test(unittest.TestCase):
             ),
         }
         env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE_")}
+        # The submodule path comes from .gitmodules (init's submodule_cli).
+        gitmodules_cli = root.resolve() / "tools" / "specone" / "plugin" / "cli" / "bin" / "specone"
         for where, how in cases.items():
-            with self.subTest(where=str(where)), mock.patch.dict(os.environ, env, clear=True):
+            with (
+                self.subTest(where=str(where)),
+                mock.patch.dict(os.environ, env, clear=True),
+                mock.patch("specone.init.submodule_cli", return_value=gitmodules_cli),
+            ):
                 text = update.notice_text("99.0.0", "0.31.0", where, root)
                 self.assertEqual(text, f"specone 99.0.0 is out (you have 0.31.0). Update: {how}")
 
@@ -282,6 +289,17 @@ class HowAC04Test(unittest.TestCase):
             "`git submodule update --remote vendor/specone`, then `.specone/bin/specone init`",
             text,
         )
+
+    def test_UPDATE_NOTICE_AC04_no_gitmodules_entry_gives_no_submodule_line(self) -> None:
+        # A project copy below the root with no specone entry in .gitmodules:
+        # the submodule path comes only from .gitmodules, so no submodule line.
+        root = Path("/work/app")
+        where = root / "vendor" / "specone" / "plugin" / "cli" / "src" / "specone"
+        env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE_")}
+        with mock.patch.dict(os.environ, env, clear=True):
+            text = update.notice_text("99.0.0", "0.31.0", where, root)
+        self.assertNotIn("git submodule", text)
+        self.assertIn('`uv tool install --force "git+https://github.com/visieai/specone.git', text)
 
     def test_UPDATE_NOTICE_AC04_checkout_at_root_is_not_a_submodule(self) -> None:
         # Running from a specone checkout at the project root (no .gitmodules

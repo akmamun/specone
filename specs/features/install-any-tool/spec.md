@@ -1,13 +1,13 @@
 ---
 id: INSTALL-ANY-TOOL
 title: Use specone from any AI tool: pull into the repo, place skills
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [specone, plugin/cli/src/specone/tools.py, scripts/dist.py]
 tests: [plugin/cli/tests/test_tools.py, plugin/cli/tests/test_dist.py, plugin/cli/tests/test_init.py, plugin/cli/tests/test_packaging.py]
 depends_on: [CLI-INIT, PLUGIN-BASE]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-26
 ---
 
 # Use specone from any AI tool: pull into the repo, place skills
@@ -74,7 +74,8 @@ Not every team uses Claude Code. A team using Codex, Cursor, Gemini or Copilot c
 - More tools (Windsurf, Cline, OpenCode, Aider, Zed): each one with a documented skills or rules folder is added to `--tools` after its official docs are read and recorded (first Constraints line); the others rely on `AGENTS.md`. docs/install.md has the one tools table (REMOVE-UNUSED-AC04), with the install line, the skills folder, how to start and the support level per tool (easy-on-every-platform items 3 and 4).
 - Confirmed by the owner (2026-12-01): a link that init wrote and that the file system turned into a plain file (no symlink support) is replaced by a copy, not reported as `conflict`; the `tools_ignored` check runs only when skills are placed or re-checked.
 - When the repository has `core.symlinks=false` and init places linked skills, init warns `symlinks_disabled`: git then shows the links as changed, and `git add -A` would replace them with copies for everyone; add only the paths init prints.
-- This spec has `app: plugin` but owns CLI code (`tools.py`, `test_tools.py`). It stays one spec: the root launcher (AC01), placing skills (AC02, AC03) and the install eval test one feature, and a split would leave a one-AC spec.
+- This spec has `app: cli` and owns CLI code (`tools.py`, `test_tools.py`) plus the root launcher `specone` and `scripts/dist.py`. It stays one spec: getting specone into a repository (AC01, AC04, AC05) and placing its skills for each tool (AC02, AC03, AC06) are one install feature, and splitting them would leave specs that each describe only half of one install.
+- Owned by other specs (2026-12-26): this spec's code and test files also hold behavior that its ACs do not describe and that other specs own. Agent detection by marker paths (`detect_tools`) is INIT-AGENTS-AC01. Counting outdated skill copies (`outdated_copies`) is SKILLS-STALE-AC01. The `--replace-skills` backup folder `.specone/backup/skills/<UTC stamp>[-n]/<tool folder>/`, its staging and undo, and the `backup` key of an item's JSON are INIT-CONFLICT-HELP and BACKUP-LIGHT. Retired skill folders and init's own dangling links are SKILL-CLEANUP-AC02 and AC03. The text report that leaves out unchanged paths is E2E-FIXES-AC03; AC03's "reports unchanged" holds for `--json`. The `skills_conflict` reasons and the exact `--replace-skills` command are INIT-CONFLICT-HELP-AC01. `dist.py size` and its budget are DIST-SIZE-AC01. Dropping `plugin/README.md` from dist, the rewritten `plugin/cli/README.md` and GitHub blob links for files that do not ship are DIST-SIZE-AC03 and DIST-COMPLETE-AC02. The root launcher's hand-off to `plugin/cli/bin/specone` with `/bin/sh` (it tries `python3`, `python` and `py -3`) is PLUGIN-BASE-AC02. Tests in `test_dist.py` and `test_init.py` for release workflow steps, the CI OS matrix, Dependabot entries and secret deny rules check DIST-SMOKE-AC03, CI-SPEED-AC02, DOCS-SITE-AC05 and SECRET-GUARD-AC04. A review of this spec checks only AC01 to AC06 against the code; the baseline build changes no code, so its own diff starts at `branch_base`.
 
 ## Glossary
 
@@ -110,3 +111,4 @@ Not every team uses Claude Code. A team using Codex, Cursor, Gemini or Copilot c
 - 2026-12-25: Amended by DIST-SIZE-AC03: INSTALL-ANY-TOOL-AC04: plugin/README.md no longer ships on dist, so the test test_INSTALL_ANY_TOOL_AC04_dist_readme_has_no_dead_links checks only the root README. AC text unchanged.
 - 2026-12-25: Amended by DIST-COMPLETE-AC02: INSTALL-ANY-TOOL-AC04: the test test_INSTALL_ANY_TOOL_AC04_dist_readme_has_no_dead_links now expects a GitHub link for a README link to a file that does not ship, instead of its bare label. AC text unchanged.
 - 2026-12-25: `tests:` no longer names `evals/install-any-tool/` (deleted by REMOVE-UNUSED-AC05); it names `test_init.py` and `test_packaging.py`, which test AC01 and AC05 (owner decision). No AC changed.
+- 2026-12-26: Done (full lane); change note changes/2026-12-26-install-any-tool.md.

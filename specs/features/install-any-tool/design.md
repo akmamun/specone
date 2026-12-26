@@ -278,6 +278,19 @@ skip with a reason when it is missing.
 - [x] 6.4 Docs: README install section, `cli-json.md`, ARCHITECTURE, research note, CHANGELOG, PROGRESS (covers: INSTALL-ANY-TOOL-AC01, INSTALL-ANY-TOOL-AC02)
 - [x] 6.5 Run `make check` and `specone validate INSTALL-ANY-TOOL --require-tests` (covers: INSTALL-ANY-TOOL-AC01, INSTALL-ANY-TOOL-AC02, INSTALL-ANY-TOOL-AC03)
 
+### Phase 7: Baseline build (2026-12-26)
+
+The spec was re-approved on 2026-12-25 as a baseline of shipped code
+(History: AC04 to AC06 added and amended since the 2026-12-01 plan). The
+code and tests exist; this phase confirms them through the pipeline and
+changes no code unless a run shows a gap.
+
+- [x] 7.1 Confirm the tests of AC01 to AC03 (`test_tools.py`, `test_init.py`, `test_packaging.py`) name their AC and run on red; a test that passes on red is "behavior already exists" (covers: INSTALL-ANY-TOOL-AC01, INSTALL-ANY-TOOL-AC02, INSTALL-ANY-TOOL-AC03; reuse: root launcher test (plugin/cli/tests/test_tools.py:237))
+- [x] 7.2 Confirm the `make dist` tests in `test_dist.py` (slim branch, message `dist: build from <branch> <sha12>`, `unchanged` re-run, no push, exit 1 without a commit) (covers: INSTALL-ANY-TOOL-AC04; reuse: dist branch test (plugin/cli/tests/test_dist.py:263))
+- [x] 7.3 Confirm the portable launcher test (`test_INSTALL_ANY_TOOL_AC05_dist_submodule_runs_init`: submodule on `dist`, commit, `git clone --recursive`, `.specone/bin/specone --version` exits 0) (covers: INSTALL-ANY-TOOL-AC05; reuse: submodule test (plugin/cli/tests/test_dist.py:377))
+- [x] 7.4 Confirm the portable command-name tests in `test_tools.py` (`specone-<name>`, the one plain rule, agent names kept, owner-only `/specone:waive` and `/specone:approve` kept) (covers: INSTALL-ANY-TOOL-AC06; reuse: render_portable test (plugin/cli/tests/test_tools.py:400))
+- [x] 7.5 Green run of the spec's own tests; fix only a gap a run shows, in the files listed above (covers: INSTALL-ANY-TOOL-AC01, INSTALL-ANY-TOOL-AC02, INSTALL-ANY-TOOL-AC03, INSTALL-ANY-TOOL-AC04, INSTALL-ANY-TOOL-AC05, INSTALL-ANY-TOOL-AC06; new pattern: no code change planned, only the recorded runs)
+
 ## Build notes (2026-12-01)
 
 - Built test-first: `tests/test_tools.py` (21 tests), 3 new tests in

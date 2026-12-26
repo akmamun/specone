@@ -212,7 +212,7 @@
 ## How the update check stays off in tests
 
 - Use: `plugin/cli/tests/__init__.py:25` (sets `SPECONE_NO_UPDATE_CHECK` by default)
-- Helper: `update.py` also skips with `CI` or `[updates] check = false`; only `specone next` asks GitHub (`TIMEOUT_S` 2, failures silent)
+- Helper: `update.py` also skips with `CI` or `[updates] check = false`; only `specone next` asks GitHub (`TIMEOUT_S` 2, failures silent); `_fetch_within` (`plugin/cli/src/specone/update.py:132`) runs the request in a daemon thread joined with `DEADLINE_S`, so DNS and a slow body stay in the limit; tests patch `update.DEADLINE_S`
 - Paths: `plugin/cli/tests/__init__.py`, `plugin/cli/src/specone/update.py`
 
 ## How init detects apps and ecosystems
