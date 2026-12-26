@@ -27,6 +27,9 @@
               "id": "spec-compliance/ac03-step-check-ignores-matrix-os"
             },
             {
+              "id": "spec-compliance/f11-backslash-separator-not-in-spec"
+            },
+            {
               "id": "spec-compliance/powershell-escapes-not-in-spec"
             },
             {
@@ -531,7 +534,8 @@
         },
         {
           "ruleId": "security/powershell-backslash-merges-words",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "PowerShell commands are split with POSIX shlex rules, where a backslash before a space joins two PowerShell arguments into one word. A secret file name placed after a word ending in a backslash is then checked as part of a merged path and missed by both the raw and the unescaped pass. For the proof-file and config write checks, the backtick escape u{5c} brings the backslash back after the separator replacement and has the same effect."
           },
@@ -560,14 +564,61 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "For PowerShell, do not let shlex treat a backslash as an escape: for example, split the PowerShell text with backslashes already changed to `/` (as powershell_command does) also for named_secret, and after ps_unescape change any decoded backslash (from u{5c}) to `/` too. Add tests for `x\\ .env`, `x\\ .`env` and `x`u{5c} state.json`.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T01:31:26Z",
             "seen_commit": "6c414392be08977f0db8883519aa47652de8c69e",
+            "fixed_at": "2026-12-26T02:11:54Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "1dba7f51e7cf8bae3498b502108db781cd8bb684",
+              "at": "2026-12-26T02:11:54Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2f9975e70d6b08b2e49408bfe51f59232916497f4f18b5ae43e2e4827e615168"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/f11-backslash-separator-not-in-spec",
+          "level": "warning",
+          "message": {
+            "text": "The PowerShell secret check now runs every command through powershell_command, which reads each backslash as a `/` separator (review F11). That changes the decision for paths with no drive letter, such as `Get-Content x\\ .env`, which is now refused. The spec does not describe this: its Constraints allow only the backtick-escape exception, and History has no F11 line."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 677
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "f11-backslash-separator-not-in-spec",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 677,
+            "ac": null,
+            "summary": "The PowerShell secret check now runs every command through powershell_command, which reads each backslash as a `/` separator (review F11). That changes the decision for paths with no drive letter, such as `Get-Content x\\ .env`, which is now refused. The spec does not describe this: its Constraints allow only the backtick-escape exception, and History has no F11 line.",
+            "evidence": "Diff guard.py:9-15 replaces `if tool == \"PowerShell\" and isinstance(command, str) and \"`\" in command: words += _bash_secret_words(ps_unescape(command), rules)` with an unconditional `words += _bash_secret_words(powershell_command(command), rules)`. powershell_command is `ps_unescape(command.replace(\"\\\\\", \"/\"))` (guard.py:2232), and _ps_literal now returns \"/\" for an escaped backslash (guard.py:2177-2178). The new test test_GUARD_WINDOWS_AC01_backslash_before_space_never_merges_words (tests/test_guard_windows.py) asserts that `Get-Content x\\ .env` names a secret. specs/features/guard-windows/spec.md:64 says: \"No change to which paths are secret, to the rules, or to any decision for a path without a drive letter, except that a PowerShell command is read with its backtick escapes as PowerShell reads them\". Line 65 covers only backtick escapes (F8, F10). History (lines 82-89) has no F11 entry.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T02:11:53Z",
+            "seen_commit": "1dba7f51e7cf8bae3498b502108db781cd8bb684",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "2f9975e70d6b08b2e49408bfe51f59232916497f4f18b5ae43e2e4827e615168"
+              "file_sha256": "61dc9f5d926ffc5630450f20b48597df794559a5c03a0cab2c4584ae63d31aef"
             }
           }
         }
@@ -575,19 +626,16 @@
       "properties": {
         "spec_id": "GUARD-WINDOWS",
         "last_review": {
-          "commit": "6c414392be08977f0db8883519aa47652de8c69e",
+          "commit": "1dba7f51e7cf8bae3498b502108db781cd8bb684",
           "spec_sha256": "5755adb68b6adf17ecf6dc2c9c1b253ad8dccb7376939f09b1d9113ea8ee331e",
           "ac_sha256": "540cd12de31d44328966b9c509c36ed745503f6c353e3e9dc58f5f56368f930f",
-          "at": "2026-12-26T01:31:26Z",
+          "at": "2026-12-26T02:11:54Z",
           "lenses": {
-            "spec-compliance": "6c414392be08977f0db8883519aa47652de8c69e",
-            "security": "6c414392be08977f0db8883519aa47652de8c69e"
+            "spec-compliance": "1dba7f51e7cf8bae3498b502108db781cd8bb684",
+            "security": "1dba7f51e7cf8bae3498b502108db781cd8bb684"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "5.1": "11a98eaa3d0f4fb4170a15f069678d8155347841",
             "5.2": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
