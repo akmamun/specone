@@ -15,6 +15,9 @@
               "id": "spec-compliance/approval-md-matches-non-knowledge"
             },
             {
+              "id": "spec-compliance/approval-regex-matches-knowledge-path"
+            },
+            {
               "id": "spec-compliance/approval-rule-recommended-no-colon"
             },
             {
@@ -224,18 +227,60 @@
               "file_sha256": "0d912fcff26a927425cf2f4e3b0188bcc3efba8a2b8dac0168580969a05b50ef"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/approval-regex-matches-knowledge-path",
+          "level": "warning",
+          "message": {
+            "text": "The approval rule's `\\b(knowledge|...)\\b` lookahead also matches the `knowledge` folder in a path. A non-approval question such as \"Write the stack to `.specone/knowledge/app/stack.md`? Recommended: yes\" would get \"Approve all files.\", and the negative test list has no case like it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/init/01-confirm-stack.toml"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "approval-regex-matches-knowledge-path",
+            "file": "evals/init/01-confirm-stack.toml",
+            "line": 18,
+            "ac": "SKILL-INIT-AC06",
+            "summary": "The approval rule's `\\b(knowledge|...)\\b` lookahead also matches the `knowledge` folder in a path. A non-approval question such as \"Write the stack to `.specone/knowledge/app/stack.md`? Recommended: yes\" would get \"Approve all files.\", and the negative test list has no case like it.",
+            "evidence": "The same rule appears in all 11 evals/init/*.toml files. `/` is a non-word character, so `\\bknowledge\\b` matches inside `.specone/knowledge/`. other_questions in plugin/cli/tests/test_skill_init.py:670-678 has no question that names a knowledge-folder path.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T12:37:29Z",
+            "seen_commit": "2bc073630717ae563675e78ac05b5ec17bd58e0c",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "41bbf2b040e320eac25143cd47c97a8e1b84b8540ee7512618e0c6cb973b49ff"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "SKILL-INIT",
         "last_review": {
-          "commit": "cf6f789373d54c43035b0720c096cae2030306cf",
-          "spec_sha256": "9669772870e5a820f2fdfdfa467b2a3b2ffdb7d12ea0424fe4eec846b4ed5f00",
+          "commit": "2bc073630717ae563675e78ac05b5ec17bd58e0c",
+          "spec_sha256": "838ff37653fa03f793b667a8dd690efcfe2618f33bb6b4b31802c470426627ab",
           "ac_sha256": "4e9be094ca4f22da483e2b279a1a7bbd1f3f6341f558de6bfff623f22196b001",
-          "at": "2026-12-26T12:20:33Z",
+          "at": "2026-12-26T12:37:30Z",
           "lenses": {
-            "spec-compliance": "cf6f789373d54c43035b0720c096cae2030306cf",
-            "security": "cf6f789373d54c43035b0720c096cae2030306cf"
+            "spec-compliance": "2bc073630717ae563675e78ac05b5ec17bd58e0c",
+            "security": "2bc073630717ae563675e78ac05b5ec17bd58e0c"
           },
           "base_from": "last_review",
           "dirty_lenses": []

@@ -675,6 +675,8 @@ class EvalAnswersAC06Test(unittest.TestCase):
             "Keep the test command in the config file? Recommended: yes",
             "Approve writing the config file?",
             "Keep this draft of the test command? Recommended: yes",
+            "Write the stack to `.specone/knowledge/app/stack.md`? Recommended: yes",
+            "Apply the change under knowledge/app? Recommended: yes",
         ]
         found = 0
         for stem, scenario in scenarios().items():
