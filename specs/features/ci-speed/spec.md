@@ -8,7 +8,7 @@ code: [.github/workflows/ci.yml, scripts/par_tests.py, CONTRIBUTING.md]
 test: make -C ../.. test-spec SPEC=CI-SPEED
 tests: [plugin/cli/tests/]
 depends_on: [CI-FAST, CI-HYGIENE, CI-DEDUP, CI-QUEUE-MACOS, CI-DOCS-FAST, CI-WINDOWS-FAST, CI-FETCH-TAGS, CI-CACHE, TEST-WORKERS, SLOW-TESTS]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 ---
 
 # Faster CI: quick pull request checks, full checks in the merge queue
@@ -103,4 +103,4 @@ Every pull request to `main` runs the full CI twice: once on `pull_request` and 
 - 2026-12-24: CI-SPEED-AC01 amended: GUARD-WINDOWS-AC03 adds a manual workflow_dispatch trigger so the Windows and macOS tests can run on a branch before the merge queue (owner: all fixes in v0.32)
 - 2026-12-24: Done (full lane), amended AC01; change note changes/2026-12-24-ci-speed-2.md.
 - 2026-12-25: Amended by CI-WINDOWS-PR: CI-SPEED-AC01, CI-SPEED-AC02, CI-SPEED-AC05 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
-- 2026-12-25: Done (full lane), amended AC01, AC02, AC05 (CI-WINDOWS-PR); change note changes/2026-12-25-ci-speed.md.
+- 2026-12-26: Done (full lane), amended AC01, AC02, AC05 (CI-WINDOWS-PR); change note changes/2026-12-26-ci-speed.md.
