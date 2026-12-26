@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "NEXT-SUGGEST",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -470,6 +470,22 @@
       "output_tail": "t only the app name, its path (app.path), the token budget (below), the spec path, the files the branch changed (git diff --name-only <merge-base>..head) and the app\\'s knowledge file paths (knowledge[].path of step 0\\'s context). it returns items (action, file, text, old, source, updated, scope) or a reason why nothing is new. then, without asking: follow [knowledge.md](knowledge.md) (items, checks, record). 4. stack. run specone stack detect --app <app> --json (no --write). show each entry of the app\\'s changed list as one line <name>: <old> -> <new> (<source>). empty changed: write nothing. otherwise, or with no stack.md yet (changed is null), run specone stack detect --app <app> --write --confirmed --json. 5. metrics. run in step 2; it writes <spec folder>/metrics.json. 6. pr text. write pr.md next to spec.md. first line, a conventional commit title: feat(<id>): <title> (fix(<id>): ... for a fix). with a ticket from step 2, the next line is ticket: <value>, right below the title. then write the sections of pr text in [change-note-rules.md](change-note-rules.md), always all of them. the red and green runs come from runs in specone state get <id> --json. 7. move to done. run specone branch <id> --dry-run --json and keep its branch. outside git, skip both commits. commit first, still in verifying: check git branch --show-current is that branch, stage the files this step wrote (spec, change note, pr.md, knowledge files, stack.md, stack-deps.md), <spec folder>/state.json, <spec folder>/metrics.json and review.sarif, and commit with docs(<id>): done, change note and knowledge; \"nothing to commit\" is not a failure. when the first commit fails, the spec stays in verifying: show the error and stop with status refused. then run specone state set <id> done --by specone --note \"done\" --json. never pass --force: a forced done would break the proof. if the guard refuses, the spec stays in verifying: show each refusal code and message (for open_blockers also the finding ids and /specone:spec <id>), say the files stay and the next run rewrites them, and stop with status refused; the next /specone:spec <id> runs verify again. 8. commit. check git branch --show-current is still that branch and stage the same three state files. when head is step 7\\'s commit, run git commit --amend --no-edit; else make a new commit docs(<id>): done. when the amend or the new commit fails, show the error and the exact git add and git commit lines to run, and stop with status refused. never stage another path. never run git push, gh pr create or any other command that opens a pr. commit only in steps 7 and 8. a blocked spec is never moved by this step. ## blocked and handoff follow blocked and handoff in [knowledge.md](knowledge.md). ## without subagents or hooks follow the knowledge-curator agent (${claude_plugin_root}/agents/knowledge-curator.md, or references/knowledge-curator.md) per knowledge.md. ## finish list the files this step wrote and committed. then say one line: \"branch <branch> is ready (the spec\\'s branch, such as feat/<id-lower>): push it and open a pr titled with the first line of specs/features/<id-lower>/pr.md, the rest as the description.\" when /specone:spec runs this step, return to it only: {\"step\": \"done\", \"status\": \"ok\" | \"refused\" | \"stopped\", \"summary\": \"<= 300 words\", \"next\": \"<from specone next>\"} (stopped: the user stopped at a question or the state was not verifying). agents still running: see while agents are still running in [change-note-rules.md](change-note-rules.md). when run alone, show the next step from specone next --json per the spec skill\\'s tell the human the next step: any offer above the next: line, the last line; never offer a human-only step. ' : <project>/plugin/skills/done/SKILL.md\n\n----------------------------------------------------------------------\nRan 12 tests in 0.387s\n\nFAILED (failures=1)\nFAILED: 1 of 10 modules failed (10 modules, 219 tests, 5 workers (load 220.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
       "move_index": 41,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=NEXT-SUGGEST",
+      "command_sha256": "77304e1a2cbbd97d190e402a59e5f6fb1272bf88d6381b300464ccdf08c7d184",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3e31e061ca6b3701636b3f90f1a92ab92d14b0ee",
+      "dirty": false,
+      "duration_s": 16.828,
+      "started_at": "2026-12-26T07:07:15Z",
+      "output_tail": "python3 scripts/test_spec.py \"NEXT-SUGGEST\"\nOK: 10 modules, 219 tests, 5 workers (load 218.1 on 10 CPUs)\n",
+      "move_index": 41,
+      "collection_error": false
     }
   ],
   "history": [
@@ -844,6 +860,15 @@
       "by": "specone",
       "note": "review fix F16: done skill says no new files when fill.added is empty",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T07:07:33Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
       "forced": false
     }
   ],
