@@ -2,7 +2,14 @@
   "schema": "specone.metrics/1",
   "schema_version": 1,
   "id": "SKILL-INIT",
-  "entries": [],
+  "entries": [
+    {
+      "kind": "question",
+      "value": "SKILL-INIT F2 (security minor, CWE-22): only prompt text keeps a curator replace/drop target inside .specone/knowledge/apps/<app>/. The fix (CLI applies or checks replace/drop item paths: reject absolute, `..`, non-.md and real paths outside the folder) is new CLI behavior no approved AC covers. Fix it or change the spec? Recommended: add an AC (SKILL-INIT or KNOWLEDGE-FRESH) for a CLI path check and build it test first; needs your approval.",
+      "step": "review",
+      "at": "2026-12-26T05:23:50Z"
+    }
+  ],
   "summary": {
     "recorded_at": "2026-12-24T01:14:58Z",
     "questions": 0,

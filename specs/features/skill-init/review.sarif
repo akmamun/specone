@@ -73,7 +73,7 @@
           "ruleId": "security/curator-edit-path-prompt-only",
           "level": "warning",
           "message": {
-            "text": "Only prompt text, not the CLI, keeps the target file of a curator replace or drop item inside the app's knowledge folder. The new symlink wording is also prompt-only. So text planted in branch code could still steer a knowledge edit to a Markdown file outside that folder."
+            "text": "Only prompt text, not the CLI, keeps the target file of a curator replace or drop item inside the app's knowledge folder (symlink rule included), so text planted in branch code could steer a knowledge edit to a Markdown file outside that folder."
           },
           "locations": [
             {
@@ -95,14 +95,14 @@
             "file": "plugin/agents/knowledge-curator.md",
             "line": 47,
             "ac": null,
-            "summary": "Only prompt text, not the CLI, keeps the target file of a curator replace or drop item inside the app's knowledge folder. The new symlink wording is also prompt-only. So text planted in branch code could still steer a knowledge edit to a Markdown file outside that folder.",
-            "evidence": "knowledge-curator.md:44-48: \"`\"file\"` is the entry's file relative to the app's knowledge folder ... never absolute, never with `..`, and its real path (links followed) still inside that folder\". plugin/skills/done/knowledge.md:20-25 has the same rule, also as prompt text only. The CLI does not apply curator items, and `specone knowledge record` only records a summary. The only path checks in plugin/cli/src/specone/knowledge.py (`_resolve`, lines 134-152) are for resolving citations.",
+            "summary": "Only prompt text, not the CLI, keeps the target file of a curator replace or drop item inside the app's knowledge folder (symlink rule included), so text planted in branch code could steer a knowledge edit to a Markdown file outside that folder.",
+            "evidence": "knowledge-curator.md:44-48: \"For `replace` and `drop`, `\"file\"` is the entry's file relative to the app's knowledge folder ... never absolute, never with `..`, and its real path (links followed) still inside that folder.\" plugin/skills/done/knowledge.md:20-25 has the done skill apply the items itself and repeats the rule as prompt text only. `specone knowledge record` (knowledge.md:42-46) only records a summary. No CLI code in plugin/cli/src applies or checks replace/drop item paths.",
             "verified": false,
             "cwe": "CWE-22",
-            "fix": "Have the CLI apply or validate replace/drop items, for example with a `specone knowledge apply` command that resolves each `file` and refuses any path outside the app's knowledge folder or any non-.md file. Or have `knowledge record` check that every changed path stays inside that folder.",
+            "fix": "Have the CLI apply replace/drop items (or check them before they are applied): resolve the path, reject absolute paths, `..`, non-.md files and any real path outside .specone/knowledge/apps/<app>/.",
             "status": "open",
             "first_seen": "2026-12-25T19:09:06Z",
-            "seen_commit": "6c414392be08977f0db8883519aa47652de8c69e",
+            "seen_commit": "fba7f057633c22e64ff14346760b91b07d8cde96",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -113,7 +113,8 @@
         },
         {
           "ruleId": "spec-compliance/real-path-test-wrong-ac",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "CuratorEditFileNotLinkAC02Test cites SKILL-INIT-AC02, but that AC's Then is about drafting knowledge with cited sources and never mentions curator replace or drop edits. The rule it tests belongs to KNOWLEDGE-FRESH-AC02, and its test of the same limit in test_knowledge_fresh_text.py is the place to extend."
           },
@@ -142,11 +143,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T01:31:26Z",
             "seen_commit": "6c414392be08977f0db8883519aa47652de8c69e",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T04:06:56Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "fba7f057633c22e64ff14346760b91b07d8cde96",
+              "at": "2026-12-26T04:06:56Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "1e04c2ab906f00379c5c90b85bdd7b63f269d65217121974db1f6778c98302c8"
@@ -157,19 +163,16 @@
       "properties": {
         "spec_id": "SKILL-INIT",
         "last_review": {
-          "commit": "6c414392be08977f0db8883519aa47652de8c69e",
+          "commit": "fba7f057633c22e64ff14346760b91b07d8cde96",
           "spec_sha256": "09e2bfd1b860c6555a45feb8103334de85df6bbe6d2b2bcdfafdbba36318108e",
           "ac_sha256": "4e9be094ca4f22da483e2b279a1a7bbd1f3f6341f558de6bfff623f22196b001",
-          "at": "2026-12-26T01:31:27Z",
+          "at": "2026-12-26T04:06:56Z",
           "lenses": {
-            "spec-compliance": "6c414392be08977f0db8883519aa47652de8c69e",
-            "security": "6c414392be08977f0db8883519aa47652de8c69e"
+            "spec-compliance": "fba7f057633c22e64ff14346760b91b07d8cde96",
+            "security": "fba7f057633c22e64ff14346760b91b07d8cde96"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
