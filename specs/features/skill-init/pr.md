@@ -25,7 +25,7 @@ The knowledge-curator agent and the done step's knowledge rules also say that a 
 |---|---|---|---|
 | red | `make -C ../.. test-spec SPEC=SKILL-INIT` | 2 | 2026-12-26T00:53:15Z |
 | green | `make -C ../.. test-spec SPEC=SKILL-INIT` | 0 | 2026-12-26T00:55:42Z |
-| verify | `make -C ../.. check` | 0 | 2026-12-26T14:25:02Z |
+| verify | `make -C ../.. check` | 0 | 2026-12-26T14:49:06Z |
 
 ## Review
 
