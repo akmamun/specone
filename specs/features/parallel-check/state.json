@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PARALLEL-CHECK",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -675,6 +675,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-26T11:24:24Z",
+      "by": "specone",
+      "note": "spec sync: owner chose a Constraints line and a History line for the data folders named after the project folders (no AC text changed)",
+      "rework": true,
       "forced": false
     }
   ],
