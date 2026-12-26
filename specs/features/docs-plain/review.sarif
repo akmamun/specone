@@ -9,6 +9,12 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "spec-compliance/readme-unlisted-sections-shrunk"
+            },
+            {
+              "id": "spec-compliance/sentence-rule-drops-angle-lines"
+            },
+            {
               "id": "task/readme-cache-paths-lost"
             },
             {
@@ -425,24 +431,105 @@
               "file_sha256": "bfa6beafbacf5aa79184bab1e5c63f13f26c4925e72e296646cb9e4366802ce7"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/sentence-rule-drops-angle-lines",
+          "level": "warning",
+          "message": {
+            "text": "paragraphs() drops every prose line that starts with '<' (any HTML-looking line, not just HTML comments), so a long sentence on such a line is never checked by the 40-word rule; AC04 does not describe this exclusion."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_docs_plain.py"
+                },
+                "region": {
+                  "startLine": 215
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "sentence-rule-drops-angle-lines",
+            "file": "plugin/cli/tests/test_docs_plain.py",
+            "line": 215,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "paragraphs() drops every prose line that starts with '<' (any HTML-looking line, not just HTML comments), so a long sentence on such a line is never checked by the 40-word rule; AC04 does not describe this exclusion.",
+            "evidence": "test_docs_plain.py:215 `if not stripped or stripped.startswith((\"|\", \"#\", \"<\")):` skips the line. HTML comments are already removed in prose_lines() at line 160 (`text = COMMENT.sub(...)`), so the '<' check only drops other HTML lines. AC04 (spec.md:181-185): 'prose is the AC02 prose without table rows, headings and HTML comments'. Other HTML lines are not on that list.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T05:31:01Z",
+            "seen_commit": "391c1e52b08bc54d7c2d8dc38597217125f32c9d",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "64c1bf3f59e3a839ce97e02d33ce565f8821d3f6b1c5ffc3047caaef4d904c12"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/readme-unlisted-sections-shrunk",
+          "level": "error",
+          "message": {
+            "text": "Two README sections that AC04 does not list as allowed to shrink still lost meaning with nothing moved or linked. 'How specone fits' no longer says specone also writes specs and plans ('does that too'), that the ACs frozen by hash are the approved ones, or that the spec format is specone-defined. 'Why spec-driven' dropped 'puts the what before the how'."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 331
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "readme-unlisted-sections-shrunk",
+            "file": "README.md",
+            "line": 331,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "Two README sections that AC04 does not list as allowed to shrink still lost meaning with nothing moved or linked. 'How specone fits' no longer says specone also writes specs and plans ('does that too'), that the ACs frozen by hash are the approved ones, or that the spec format is specone-defined. 'Why spec-driven' dropped 'puts the what before the how'.",
+            "evidence": "Diff .specone/state/DOCS-PLAIN.task-2.4.review.diff lines 843-859. Old text: 'specone does that too, and adds checks by code: approved ACs frozen by hash ...' and 'open and versioned, but specone-defined, not an industry standard'. Now README.md:331-338: 'specone adds checks by code: ACs frozen by hash ...' and 'open and versioned, but not an industry standard'. Old line 829: 'Spec-driven development puts the \"what\" before the \"how\"'. Now README.md:322: 'You agree on what to build before the agent writes code.' AC04: 'every heading, link target, command, table, number and fact stays ... no page says more or less than before'. The only sections allowed to shrink are Optional settings, Check every pull request, Security and performance, Privacy and Commands. 'How it works' (README.md:187-216) and 'In a team' (README.md:342-347) now keep their facts.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T05:31:01Z",
+            "seen_commit": "391c1e52b08bc54d7c2d8dc38597217125f32c9d",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "06dcd8ae1acc0a383831f5dfe0e8778c79907c32b511be7464953520ca4b1246"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "DOCS-PLAIN",
         "last_review": {
-          "commit": "6c414392be08977f0db8883519aa47652de8c69e",
+          "commit": "391c1e52b08bc54d7c2d8dc38597217125f32c9d",
           "spec_sha256": "596f945dc73761b3c0e5ca53c2926577866021d6a620613e08fc4347d413432a",
           "ac_sha256": "45673bb0f7ac22ce67129a8737a55512e5cff2ff4cdc748c56a65fcd25b6ebb5",
-          "at": "2026-12-26T01:30:16Z",
+          "at": "2026-12-26T05:31:01Z",
           "lenses": {
-            "spec-compliance": "6c414392be08977f0db8883519aa47652de8c69e",
-            "security": "6c414392be08977f0db8883519aa47652de8c69e"
+            "spec-compliance": "391c1e52b08bc54d7c2d8dc38597217125f32c9d",
+            "security": "391c1e52b08bc54d7c2d8dc38597217125f32c9d"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "2.4": "6793299d6ad4b509e416f672b7b15e580d80b5fc"
           },
