@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-PLAIN",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -455,11 +455,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-26T11:47:16Z",
+      "by": "specone",
+      "note": "fix review findings F17-F19: D0061 internal docs list, decisions index latest, change note follow-ups",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "dca47a885e6ea3c0048c898c72edd6e9849a50ea",
-    "at": "2026-12-26T10:13:30Z"
+    "commit": "11291272f795dacbd88599dab30d3b7013634b12",
+    "at": "2026-12-26T11:46:52Z"
   },
   "last_sync": {
     "commit": "9c6c7e7fde9c983e05af8129d8b1b402c7eba533",

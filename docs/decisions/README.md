@@ -4,7 +4,7 @@ One file per decision, ADR format (`docs/decisions/TEMPLATE.md`). A
 newer decision overrides older text. Each file's Status line has the
 details; this table is the index. Number 0052 is unused (withdrawn); the
 review Action's own early decisions are in [review/](review/). Decisions
-before D0037 say "fspec", specone's old name. The latest is D0060.
+before D0037 say "fspec", specone's old name. The latest is D0061.
 
 | No. | Title | Status | Changed or superseded by |
 |---|---|---|---|

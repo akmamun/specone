@@ -38,7 +38,5 @@
 
 ## Follow-ups
 
-- D0061 (writing rules) is not written yet: adding it here would change
-  the reviewed diff. Record it in a follow-up docs commit.
-- Nits F13 and F14 (task 3.2) are fixed in the docs but stay open until
-  the next task 3.2 review records them.
+- None. D0061 (writing rules) is written in this change, and nits F13
+  and F14 (task 3.2) are fixed and closed by a fresh task 3.2 review.

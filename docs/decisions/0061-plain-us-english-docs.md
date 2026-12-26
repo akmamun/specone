@@ -31,8 +31,8 @@ back. D0013 sets the standards for code; the docs had none.
    `make check` and fails it on a filler word, a British spelling, an em
    dash or a sentence over 40 words. It does not only warn.
 5. Internal docs keep their text: decisions, proposals, archive, history,
-   research, PROGRESS.md, ROADMAP.md and PROJECT_BRIEF.md. CHANGELOG
-   entries before v0.33 stay as released.
+   research, PROGRESS.md, ROADMAP.md, pilot-notes.md and
+   PROJECT_BRIEF.md. CHANGELOG entries before v0.33 stay as released.
 
 ## Consequences
 

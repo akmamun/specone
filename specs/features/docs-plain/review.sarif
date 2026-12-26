@@ -9,10 +9,19 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "spec-compliance/changenote-d0061-followup-stale"
+            },
+            {
               "id": "spec-compliance/contributing-ci-swap-meaning-changed"
             },
             {
               "id": "spec-compliance/contributing-windows-shard-tense"
+            },
+            {
+              "id": "spec-compliance/d0061-internal-docs-list-differs"
+            },
+            {
+              "id": "spec-compliance/decisions-readme-latest-stale"
             },
             {
               "id": "spec-compliance/readme-quickstart-version-link-wording"
@@ -647,7 +656,8 @@
         },
         {
           "ruleId": "task/install-without-it-ambiguous",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "\"Without it\" comes right after two things (Python 3.11 or newer, and git), but the launcher message it describes is only about a missing Python, so the reader cannot tell which one \"it\" means."
           },
@@ -676,11 +686,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T07:39:19Z",
             "seen_commit": "a5f02b7d09d2fd34e44ddc2f36d6638cc33b9494",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T11:46:52Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.2",
+              "commit": "11291272f795dacbd88599dab30d3b7013634b12",
+              "at": "2026-12-26T11:46:52Z"
+            },
             "waiver": null,
             "task": "3.2",
             "baseline": {
@@ -690,7 +705,8 @@
         },
         {
           "ruleId": "task/readme-quickstart-repeats-languages",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The first two sentences of Quick start list \"Python, Node and Go\" twice in a row, which reads as repetitive."
           },
@@ -719,11 +735,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T07:39:19Z",
             "seen_commit": "a5f02b7d09d2fd34e44ddc2f36d6638cc33b9494",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T11:46:52Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.2",
+              "commit": "11291272f795dacbd88599dab30d3b7013634b12",
+              "at": "2026-12-26T11:46:52Z"
+            },
             "waiver": null,
             "task": "3.2",
             "baseline": {
@@ -826,25 +847,151 @@
               "file_sha256": "7f47e727b8ecd4d2fc5f6a13019f4010c6e2a89d1a13216e4456440c7ef7c624"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/changenote-d0061-followup-stale",
+          "level": "warning",
+          "message": {
+            "text": "The change note's Follow-ups section says D0061 is not written yet, but this same diff adds docs/decisions/0061-plain-us-english-docs.md, so the note is now wrong."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/docs-plain/changes/2026-12-26-docs-plain.md"
+                },
+                "region": {
+                  "startLine": 41
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "changenote-d0061-followup-stale",
+            "file": "specs/features/docs-plain/changes/2026-12-26-docs-plain.md",
+            "line": 41,
+            "ac": "DOCS-PLAIN-AC01",
+            "summary": "The change note's Follow-ups section says D0061 is not written yet, but this same diff adds docs/decisions/0061-plain-us-english-docs.md, so the note is now wrong.",
+            "evidence": "changes/2026-12-26-docs-plain.md:41-42: \"D0061 (writing rules) is not written yet: adding it here would change the reviewed diff. Record it in a follow-up docs commit.\" docs/decisions/0061-plain-us-english-docs.md exists (Status: accepted) and docs/decisions/README.md:70 lists it. spec.md:293 (answered open question): \"Record the writing rules as a decision (D0061) at done\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T11:46:51Z",
+            "seen_commit": "11291272f795dacbd88599dab30d3b7013634b12",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1169abc38e30db38a75797c1689b2ef1678f2c790b664d11d9cf8fc58cb589f2"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/decisions-readme-latest-stale",
+          "level": "warning",
+          "message": {
+            "text": "The decisions index still says the latest decision is D0060 after this diff adds D0061 to its table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/decisions/README.md"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F18",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "decisions-readme-latest-stale",
+            "file": "docs/decisions/README.md",
+            "line": 7,
+            "ac": null,
+            "summary": "The decisions index still says the latest decision is D0060 after this diff adds D0061 to its table.",
+            "evidence": "docs/decisions/README.md:7: \"The latest is D0060.\" Same file, line 70: \"| [D0061](0061-plain-us-english-docs.md) | User docs are plain US English, checked in make check | accepted | - |\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T11:46:51Z",
+            "seen_commit": "11291272f795dacbd88599dab30d3b7013634b12",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b0f43e7d7e704b9f91eb8b5ada3212a3183411eb7bb446844bd3d4cd56c469f4"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/d0061-internal-docs-list-differs",
+          "level": "warning",
+          "message": {
+            "text": "D0061 item 5 lists the internal docs that keep their text, but it leaves out pilot-notes.md, which the spec's constraint lists, so the decision and the spec disagree."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/decisions/0061-plain-us-english-docs.md"
+                },
+                "region": {
+                  "startLine": 33
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F19",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "d0061-internal-docs-list-differs",
+            "file": "docs/decisions/0061-plain-us-english-docs.md",
+            "line": 33,
+            "ac": null,
+            "summary": "D0061 item 5 lists the internal docs that keep their text, but it leaves out pilot-notes.md, which the spec's constraint lists, so the decision and the spec disagree.",
+            "evidence": "0061-plain-us-english-docs.md:33-34: \"Internal docs keep their text: decisions, proposals, archive, history, research, PROGRESS.md, ROADMAP.md and PROJECT_BRIEF.md.\" spec.md:265-266: \"Internal docs keep their text: decisions, proposals, archive, history, research, PROGRESS.md, ROADMAP.md, pilot-notes.md and PROJECT_BRIEF.md\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T11:46:51Z",
+            "seen_commit": "11291272f795dacbd88599dab30d3b7013634b12",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "83535f04f58c735acc90fcdd8032f7aec335a5e4225a1504b3e707c154f86b10"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "DOCS-PLAIN",
         "last_review": {
-          "commit": "dca47a885e6ea3c0048c898c72edd6e9849a50ea",
-          "spec_sha256": "78656a8e895207f21f99c1bc137a381a846aed538091f2290b11b84839e9d532",
+          "commit": "11291272f795dacbd88599dab30d3b7013634b12",
+          "spec_sha256": "c20165c5f59372a7327acf6b0c593abdb1fb0b19b3faf3805995e188701ae0ae",
           "ac_sha256": "45673bb0f7ac22ce67129a8737a55512e5cff2ff4cdc748c56a65fcd25b6ebb5",
-          "at": "2026-12-26T10:13:30Z",
+          "at": "2026-12-26T11:46:52Z",
           "lenses": {
-            "spec-compliance": "dca47a885e6ea3c0048c898c72edd6e9849a50ea",
-            "security": "dca47a885e6ea3c0048c898c72edd6e9849a50ea"
+            "spec-compliance": "11291272f795dacbd88599dab30d3b7013634b12",
+            "security": "11291272f795dacbd88599dab30d3b7013634b12"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
             "2.4": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
             "1.4": "a5f02b7d09d2fd34e44ddc2f36d6638cc33b9494",
-            "3.2": "a5f02b7d09d2fd34e44ddc2f36d6638cc33b9494"
+            "3.2": "11291272f795dacbd88599dab30d3b7013634b12"
           },
           "task_rounds": {
             "2.4": [
@@ -867,6 +1014,10 @@
               {
                 "commit": "a5f02b7d09d2fd34e44ddc2f36d6638cc33b9494",
                 "at": "2026-12-26T07:39:19Z"
+              },
+              {
+                "commit": "11291272f795dacbd88599dab30d3b7013634b12",
+                "at": "2026-12-26T11:46:52Z"
               }
             ]
           }
