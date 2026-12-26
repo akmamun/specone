@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "DONE-LEAN",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-26T18:12:43Z",
+    "hash": "5930205736e98f529f476bfd453667f56e9bb6e881f48a0ee236753ded2a75c4",
+    "ac_hashes": {
+      "DONE-LEAN-AC01": "01f0c8efa9c22f47f790169663ce3ff2d3886e570c9985d0f6ef8ace4f4160b2",
+      "DONE-LEAN-AC02": "e648692791d12b19a83361f2040ed9ba3cca229120d1c8268692c4615579ce8a",
+      "DONE-LEAN-AC03": "7f6e59f408e7b2ad41d717b9609702a2b2beedfc102f4b809d75b563f892a691"
+    },
+    "hash_version": 2,
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -334,6 +353,22 @@
       "dirty": false,
       "move_index": 25,
       "proven_by": "AMENDED-BY"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "912e992aa5c65321d083f722b5be6e3b437b0f30",
+      "dirty": true,
+      "duration_s": 532.189,
+      "started_at": "2026-12-26T18:15:27Z",
+      "output_tail": "0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : {'schema': 'specone.move/1', 'ok': False, 'id': 'DEMO', 'from': 'verifying', 'to': 'done', 'moved': False, 'rework': False, 'forced': False, 'no_behavior_change': False, 'refusals': [{'code': 'done_verify_missing', 'message': 'the last passing verify run of `make check` is not at the current HEAD commit; run `specone testrun DEMO --phase verify --cmd \"make check\"`', 'forceable': True}], 'allowed': ['spec_review', 'implementing', 'done', 'blocked', 'cancelled'], 'state': {'id': 'DEMO', 'state': 'verifying', 'lane': 'full', 'approval': None, 'blocked_from': None, 'question': None, 'runs': [{'phase': 'verify', 'command': 'make check', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': '727eab6c0339b51a11c647757d6f92576f4fa318', 'dirty': False, 'duration_s': 0.5, 'started_at': '2026-12-01T10:00:00Z', 'output_tail': '', 'move_index': 7}, {'phase': 'verify', 'command': 'pytest -q', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': '727eab6c0339b51a11c647757d6f92576f4fa318', 'dirty': False, 'duration_s': 0.5, 'started_at': '2026-12-01T10:00:00Z', 'output_tail': '', 'move_index': 7, 'command_sha256': 'c3b206874e8a7a233c1954889847b7d584a619e7ae1a29c44cfa2f1b06214867'}], 'history': [{'from': None, 'to': 'draft', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'draft', 'to': 'spec_review', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'spec_review', 'to': 'approved', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'approved', 'to': 'planned', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'planned', 'to': 'implementing', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'implementing', 'to': 'reviewing', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'reviewing', 'to': 'verifying', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}], 'knowledge': {'at': '2026-12-01T11:00:00Z', 'by': 'specone', 'summary': None, 'nothing_new': True, 'reason': 'test', 'move_index': 7}, 'last_review': {'commit': '727eab6c0339b51a11c647757d6f92576f4fa318', 'at': '2026-12-26T18:20:07Z'}}}\n\n======================================================================\nFAIL: test_DONE_LEAN_AC03_skip_proven_uses_run_at_c (tests.test_done_lean.DoneStepFilesTest.test_DONE_LEAN_AC03_skip_proven_uses_run_at_c)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_lean.py\", line 472, in test_DONE_LEAN_AC03_skip_proven_uses_run_at_c\n    self.assertEqual(payload.get(\"skipped\"), \"proven\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'proven' : {'schema': 'specone.testrun/1', 'ok': True, 'id': 'DEMO', 'run': {'phase': 'verify', 'command': '/opt/homebrew/opt/python@3.15/bin/python3.15 -c \"raise SystemExit(0)\"', 'command_sha256': '30f5d8887f8ff87b684174829883f477808397e0ff89c9fb1fcbea3ed219fd07', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': 'c91c601b6f854c857e64f4ab29f09d2e78e59e28', 'dirty': False, 'duration_s': 0.037, 'started_at': '2026-12-26T18:20:16Z', 'output_tail': '', 'move_index': 7, 'collection_error': False}, 'claim': {'folder': '/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp0wcavyyh', 'branch': 'main', 'tool': 'unknown', 'at': '2026-12-26T18:20:16Z', 'history': [], 'stalled': False}}\n\n----------------------------------------------------------------------\nRan 20 tests in 22.188s\n\nFAILED (failures=4)\nFAILED: 2 of 263 modules failed (263 modules, 6044 tests, 3 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 31,
+      "collection_error": false
     }
   ],
   "history": [
@@ -589,6 +624,33 @@
       "at": "2026-12-26T18:09:51Z",
       "by": "specone",
       "note": "fix: AC ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-26T18:12:43Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-26T18:14:18Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-26T18:14:18Z",
+      "by": "specone",
+      "note": "",
       "rework": false,
       "forced": false
     }
