@@ -119,9 +119,9 @@
         },
         {
           "ruleId": "spec-compliance/ac04-concurrency-job-level",
-          "level": "warning",
+          "level": "note",
           "message": {
-            "text": "The Pages concurrency group moved from the workflow level to the deploy job only, and the AC04 test now requires that placement, but AC04 only says 'the workflow has concurrency: group: pages', so the spec does not describe the behavior the code and test now enforce."
+            "text": "The Pages concurrency group is on the deploy job only, and the AC04 test now requires that placement, but AC04 only says 'the workflow has concurrency: group: pages', so the spec does not describe the behavior the code and test enforce."
           },
           "locations": [
             {
@@ -138,19 +138,19 @@
           "properties": {
             "id": "F3",
             "lens": "spec-compliance",
-            "severity": "minor",
+            "severity": "nit",
             "slug": "ac04-concurrency-job-level",
             "file": ".github/workflows/docs.yml",
             "line": 51,
             "ac": "DOCS-SITE-AC04",
-            "summary": "The Pages concurrency group moved from the workflow level to the deploy job only, and the AC04 test now requires that placement, but AC04 only says 'the workflow has concurrency: group: pages', so the spec does not describe the behavior the code and test now enforce.",
-            "evidence": "docs.yml:48-53 puts `concurrency: group: pages / cancel-in-progress: false` under the `deploy` job, with a comment saying the group is on this job only so a pull-request build never replaces a waiting deploy. The diff removes the top-level `concurrency:` block. plugin/cli/tests/test_docs_site.py (test_DOCS_SITE_AC04_concurrency_never_cancels) now runs `assertEqual(block(self.text, \"concurrency\"), [], \"concurrency is workflow-wide\")`, reads the group from job_block(deploy), and requires none in job_block(build). The spec at specs/features/docs-site/spec.md:146-147 says only: 'And the workflow has `concurrency: group: pages` with `cancel-in-progress: false`, so a deploy is never cut off halfway'. It does not mention placing the group on the deploy job only, or the rule about pull-request builds.",
+            "summary": "The Pages concurrency group is on the deploy job only, and the AC04 test now requires that placement, but AC04 only says 'the workflow has concurrency: group: pages', so the spec does not describe the behavior the code and test enforce.",
+            "evidence": "docs.yml:51-53 puts 'concurrency: group: pages / cancel-in-progress: false' under the deploy job, with a comment at lines 48-50: 'The group is on this job only, so a pull-request build never replaces a deploy that waits for its turn.' test_docs_site.py:316 asserts that block(self.text, 'concurrency') == [] ('concurrency is workflow-wide'), lines 318-319 require the group on the deploy job, and line 320 requires none on the build job. spec.md:146-147 (AC04) says only: 'the workflow has `concurrency: group: pages` with `cancel-in-progress: false`, so a deploy is never cut off halfway'. It does not say where the group goes or that pull-request builds are left out of it.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T19:09:07Z",
-            "seen_commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+            "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -163,13 +163,13 @@
       "properties": {
         "spec_id": "DOCS-SITE",
         "last_review": {
-          "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+          "commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
           "spec_sha256": "2b5650c15e83c80731cba69b0d925f6d123adda1160c08d98305d1e4dc137859",
           "ac_sha256": "b3481b7ca9f4c508127d75a74aac0fc5bdc7e7f8e5b9829960cf74cf662f98c8",
-          "at": "2026-12-25T19:09:07Z",
+          "at": "2026-12-26T00:38:20Z",
           "lenses": {
-            "spec-compliance": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
-            "security": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021"
+            "spec-compliance": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+            "security": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f"
           },
           "base_from": "last_review",
           "dirty_lenses": [
