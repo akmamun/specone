@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-GAPS-TWO",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -553,6 +553,15 @@
       "by": "specone",
       "note": "Fix review findings F4 (variable forms in Constraints) and F5 (only the command word, after allowed prefixes, counts as a CLI variable) and the sync mismatch.",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T16:35:52Z",
+      "by": "specone",
+      "note": "Review findings F4 and F5 and the sync mismatch fixed; green run recorded.",
+      "rework": false,
       "forced": false
     }
   ],
