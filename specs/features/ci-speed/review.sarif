@@ -15,6 +15,9 @@
               "id": "spec-compliance/residual-risk-stale"
             },
             {
+              "id": "spec-compliance/stale-amends-line-macos-windows"
+            },
+            {
               "id": "spec-compliance/title-full-os-in-queue"
             }
           ]
@@ -71,7 +74,8 @@
         },
         {
           "ruleId": "spec-compliance/residual-risk-stale",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The residual-risk constraint still says a pull request gets no Windows result before it is queued, and that a queued macOS job may wait for a macOS runner. The amended ACs say Windows runs on every pull request and macOS reports from Linux in the merge queue."
           },
@@ -100,11 +104,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T11:44:30Z",
             "seen_commit": "55c2b75ec6dfd177cb86fc596d848eab3756839b",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T11:45:48Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "83a2bb101e497df11ff04a1634e3a5dc679b564c",
+              "at": "2026-12-26T11:45:48Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "ee300be758fbbf169808e84142877a92351f13e6fe9996bc505ace9b9528fb9d"
@@ -113,7 +122,8 @@
         },
         {
           "ruleId": "spec-compliance/title-full-os-in-queue",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The title 'full OS tests in the merge queue' could mislead now that the merge queue reports macOS from Linux, and the real macOS tests only run on a push to main or a manual run."
           },
@@ -142,14 +152,61 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T11:44:30Z",
             "seen_commit": "55c2b75ec6dfd177cb86fc596d848eab3756839b",
+            "fixed_at": "2026-12-26T11:45:48Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "83a2bb101e497df11ff04a1634e3a5dc679b564c",
+              "at": "2026-12-26T11:45:48Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ee300be758fbbf169808e84142877a92351f13e6fe9996bc505ace9b9528fb9d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/stale-amends-line-macos-windows",
+          "level": "warning",
+          "message": {
+            "text": "The 'Amends approved ACs' constraint still says macOS runs on macOS in the merge queue and that the macOS and Windows tests run in the merge queue and not on a pull request. The amended AC01 and AC02 now say the opposite, so the spec contradicts itself."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-speed/spec.md"
+                },
+                "region": {
+                  "startLine": 79
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "stale-amends-line-macos-windows",
+            "file": "specs/features/ci-speed/spec.md",
+            "line": 79,
+            "ac": "CI-SPEED-AC02",
+            "summary": "The 'Amends approved ACs' constraint still says macOS runs on macOS in the merge queue and that the macOS and Windows tests run in the merge queue and not on a pull request. The amended AC01 and AC02 now say the opposite, so the spec contradicts itself.",
+            "evidence": "spec.md:79 vs AC02 spec.md:52 (macOS entry on ubuntu-latest in merge_group) and AC01 spec.md:43 (Windows on windows-latest on every event).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T11:45:48Z",
+            "seen_commit": "83a2bb101e497df11ff04a1634e3a5dc679b564c",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "ee300be758fbbf169808e84142877a92351f13e6fe9996bc505ace9b9528fb9d"
+              "file_sha256": "b77015a54ad779ef00567ff67c7ad959ca99da3fb6b1d6f4ca768bde18887b90"
             }
           }
         }
@@ -157,13 +214,13 @@
       "properties": {
         "spec_id": "CI-SPEED",
         "last_review": {
-          "commit": "55c2b75ec6dfd177cb86fc596d848eab3756839b",
-          "spec_sha256": "ee300be758fbbf169808e84142877a92351f13e6fe9996bc505ace9b9528fb9d",
+          "commit": "83a2bb101e497df11ff04a1634e3a5dc679b564c",
+          "spec_sha256": "b77015a54ad779ef00567ff67c7ad959ca99da3fb6b1d6f4ca768bde18887b90",
           "ac_sha256": "308edb8373e70282ddbb88d8b88b934fb33eb41744900fc132638161c7de0664",
-          "at": "2026-12-26T11:44:31Z",
+          "at": "2026-12-26T11:45:48Z",
           "lenses": {
-            "spec-compliance": "55c2b75ec6dfd177cb86fc596d848eab3756839b",
-            "security": "55c2b75ec6dfd177cb86fc596d848eab3756839b"
+            "spec-compliance": "83a2bb101e497df11ff04a1634e3a5dc679b564c",
+            "security": "83a2bb101e497df11ff04a1634e3a5dc679b564c"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
