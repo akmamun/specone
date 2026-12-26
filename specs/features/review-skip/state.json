@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-SKIP",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -273,6 +273,24 @@
       "from": "approved",
       "to": "implementing",
       "at": "2026-12-26T12:46:02Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T12:51:11Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-26T12:51:15Z",
       "by": "specone",
       "note": "",
       "rework": false,
