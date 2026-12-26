@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-FETCH-TAGS",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -343,6 +343,23 @@
       "dirty": false,
       "move_index": 21,
       "proven_by": "CI-CACHE"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CI-FETCH-TAGS",
+      "command_sha256": "f1798567becca080ced2a6c3aad0ebede1b5971014505d7cfaeba6869c6e1c26",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "63bd91f0654c48d48127df96419b8bc37ae56d85",
+      "dirty": false,
+      "duration_s": 6.759,
+      "started_at": "2026-12-26T08:30:12Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-FETCH-TAGS\"\nOK: 2 modules, 17 tests, 5 workers (load 48.1 on 10 CPUs)\n",
+      "move_index": 22,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -546,6 +563,16 @@
       "note": "spec sync: owner chose change the spec; Constraints describe four code details the ACs leave open (no AC text changed)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T08:30:24Z",
+      "by": "specone",
+      "note": "spec sync fix, no behavior change: only the spec's Constraints and History changed",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
