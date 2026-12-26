@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-GAPS-TWO",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -753,6 +753,15 @@
       "by": "specone",
       "note": "review fixes: sync mismatches (CLI assignment into quoted substitutions; variable in wrapper option-value slot; same-command prefix assignment)",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T17:39:28Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
       "forced": false
     }
   ],
