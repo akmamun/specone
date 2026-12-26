@@ -24,7 +24,7 @@ Review and sync fixes; the ACs did not change in this round (the AC03 text was a
 |---|---|---|---|
 | red | `make -C ../.. test-spec SPEC=UPDATE-NOTICE` | 2 | 2.0 s |
 | green | `make -C ../.. test-spec SPEC=UPDATE-NOTICE` | 0 | 2.7 s |
-| verify | `make -C ../.. check` (through the test slot gate) | 0 | 1057.1 s |
+| verify | `make -C ../.. check` | 0 | 1703.8 s |
 
 ## Review
 
