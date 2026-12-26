@@ -206,6 +206,22 @@
       "output_tail": "python3 scripts/test_spec.py \"REVIEW-SKIP\"\n==== FAILED cli: tests.test_review_skip (exit 1) ====\n.FFFF.................\n======================================================================\nFAIL: test_REVIEW_SKIP_AC04_bad_entry_with_only_spec_change_blocks (tests.test_review_skip.GrownEntriesAC04Test.test_REVIEW_SKIP_AC04_bad_entry_with_only_spec_change_blocks) (case='tests ..')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_skip.py\", line 294, in test_REVIEW_SKIP_AC04_bad_entry_with_only_spec_change_blocks\n    self.assertIs(self.reuse(root), False, name)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not False : tests ..\n\n======================================================================\nFAIL: test_REVIEW_SKIP_AC04_bad_entry_with_only_spec_change_blocks (tests.test_review_skip.GrownEntriesAC04Test.test_REVIEW_SKIP_AC04_bad_entry_with_only_spec_change_blocks) (case='tests absolute')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_skip.py\", line 294, in test_REVIEW_SKIP_AC04_bad_entry_with_only_spec_change_blocks\n    self.assertIs(self.reuse(root), False, name)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not False : tests absolute\n\n======================================================================\nFAIL: test_REVIEW_SKIP_AC04_bad_entry_with_only_spec_change_blocks (tests.test_review_skip.GrownEntriesAC04Test.test_REVIEW_SKIP_AC04_bad_entry_with_only_spec_change_blocks) (case='code ..')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_skip.py\", line 294, in test_REVIEW_SKIP_AC04_bad_entry_with_only_spec_change_blocks\n    self.assertIs(self.reuse(root), False, name)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not False : code ..\n\n======================================================================\nFAIL: test_REVIEW_SKIP_AC04_bad_review_commit_never_reaches_git (tests.test_review_skip.GrownEntriesAC04Test.test_REVIEW_SKIP_AC04_bad_review_commit_never_reaches_git)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_skip.py\", line 311, in test_REVIEW_SKIP_AC04_bad_review_commit_never_reaches_git\n    git.assert_not_called()\n    ~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/unittest/mock.py\", line 947, in assert_not_called\n    raise AssertionError(msg)\nAssertionError: Expected 'git' to not have been called. Called 3 times.\nCalls: [call(PosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp84k806h9'), 'show', '--output=/tmp/x:./specs/features/demo/spec.md'),\n call(PosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp84k806h9'), 'show', 'HEAD:./specs/features/demo/spec.md'),\n call(PosixPath('/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp84k806h9'), 'show', 'abc:./specs/features/demo/spec.md')].\n\n----------------------------------------------------------------------\nRan 20 tests in 51.970s\n\nFAILED (failures=4)\nFAILED: 1 of 4 modules failed (4 modules, 76 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
       "move_index": 18,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-SKIP",
+      "command_sha256": "344ebba24f9d5a46134fce20ddf38ac2e03ce962647faf606c47371987aa8bc4",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1f7798667484ec360be231c243725d0fe1d324a6",
+      "dirty": true,
+      "duration_s": 62.867,
+      "started_at": "2026-12-26T13:35:54Z",
+      "output_tail": "python3 scripts/test_spec.py \"REVIEW-SKIP\"\nOK: 4 modules, 76 tests, 3 workers\n",
+      "move_index": 18,
+      "collection_error": false
     }
   ],
   "history": [
