@@ -70,7 +70,7 @@
           "ruleId": "security/curator-edit-path-prompt-only",
           "level": "warning",
           "message": {
-            "text": "Only prompt text, not the CLI, keeps the target file of a curator replace/drop item inside the app's knowledge folder, and symlinks are not covered, so text planted in branch code could steer a knowledge edit to a Markdown file outside that folder."
+            "text": "Only prompt text, not the CLI, keeps the target file of a curator replace/drop item inside the app's knowledge folder. Symlinks are not covered. So text planted in branch code could steer a knowledge edit to a Markdown file outside that folder."
           },
           "locations": [
             {
@@ -92,14 +92,14 @@
             "file": "plugin/agents/knowledge-curator.md",
             "line": 47,
             "ac": null,
-            "summary": "Only prompt text, not the CLI, keeps the target file of a curator replace/drop item inside the app's knowledge folder, and symlinks are not covered, so text planted in branch code could steer a knowledge edit to a Markdown file outside that folder.",
-            "evidence": "knowledge-curator.md:44-47 says the `file` of a replace/drop item is 'a `.md` file inside that folder, never absolute and never with `..`'. plugin/skills/done/knowledge.md:20-24 tells the main agent to 'Apply each `replace` and `drop` item in the file it names' and to skip absolute or `..` paths, again only as prompt text. A Grep under plugin/cli/**/*.py for \"replace\"/\"drop\" found no code that checks or applies these items, and neither prompt says to resolve symlinks before editing.",
+            "summary": "Only prompt text, not the CLI, keeps the target file of a curator replace/drop item inside the app's knowledge folder. Symlinks are not covered. So text planted in branch code could steer a knowledge edit to a Markdown file outside that folder.",
+            "evidence": "plugin/agents/knowledge-curator.md:44-48: `\"file\"` is 'a `.md` file inside that folder, never absolute and never with `..`'. plugin/skills/done/knowledge.md:20-26 tells the done skill to apply each replace/drop in the named file and skip absolute, `..` or non-`.md` paths. This is prose only. No code under plugin/cli/src/specone applies or checks curator items (a search for \"replace\"/\"drop\" in plugin/cli/**/*.py found only unrelated uses). Neither file says what to do when the target is a symlink that resolves outside the folder.",
             "verified": false,
             "cwe": "CWE-22",
-            "fix": "Move the apply step for replace/drop items into the specone CLI. Resolve the target path (following symlinks) and refuse any path outside .specone/knowledge/apps/<app>/ or any file that is not .md. Or at least tell the done skill to resolve the real path before editing.",
+            "fix": "Apply replace/drop items through a CLI command. It should resolve the target with realpath and reject it unless the result is a `.md` file under .specone/knowledge/apps/<app>/, and refuse symlinks. Or at least add a symlink rule to both prompt files.",
             "status": "open",
             "first_seen": "2026-12-25T19:09:06Z",
-            "seen_commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+            "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -112,16 +112,19 @@
       "properties": {
         "spec_id": "SKILL-INIT",
         "last_review": {
-          "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+          "commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
           "spec_sha256": "edf09571866b7d8708ab2628867008e3125ef5cb12bb1277bb5513511f6a411d",
           "ac_sha256": "4e9be094ca4f22da483e2b279a1a7bbd1f3f6341f558de6bfff623f22196b001",
-          "at": "2026-12-25T19:09:06Z",
+          "at": "2026-12-26T00:38:21Z",
           "lenses": {
-            "spec-compliance": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
-            "security": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021"
+            "spec-compliance": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+            "security": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
