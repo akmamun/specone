@@ -2,7 +2,9 @@ feat(CI-HYGIENE): CI hygiene: docs-only PRs, evals lint, one version everywhere
 
 ## What changed
 
-CI-WINDOWS-PR (owner-approved, v0.33) amended CI-HYGIENE-AC02, CI-HYGIENE-AC03. CI-HYGIENE-AC02, CI-HYGIENE-AC03 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
+CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved, v0.33) amended CI-HYGIENE-AC02 and CI-HYGIENE-AC03: a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to `main` and the manual run; `ci.yml` also runs on a push to `main`.
+
+The code for the amended text was built, tested and reviewed under CI-WINDOWS-PR. Review fixes F3 and F4 brought the spec's Purpose, scenario, Requirements and Constraints in line with the amended AC02 and AC03 (Windows test steps on pull requests, macOS skipped in the merge queue, the push to `main`, the matrix OS in step conditions); AC text and behavior unchanged. This note closes CI-HYGIENE again with an end review at the current ACs, a spec sync and one verify run of `make -C ../.. check`.
 
 ## Acceptance criteria
 
@@ -20,11 +22,11 @@ CI-WINDOWS-PR (owner-approved, v0.33) amended CI-HYGIENE-AC02, CI-HYGIENE-AC03. 
 | Phase | Command | Exit code | Time |
 |---|---|---|---|
 | red | `make -C ../.. test` | 2 | 2026-12-12T11:10:58Z |
-| green | `make -C ../.. check` | 0 | 2026-12-25T00:32:57Z |
+| green | `make -C ../.. test` | 0 | 2026-12-26T01:41:12Z |
 
 ## Review
 
-Review: 2 findings; by severity: blocker 0, major 0, minor 1, nit 1; by lens: spec-compliance 2; open 1, fixed 1, waived 0.
+Review: 4 findings; by severity: blocker 0, major 0, minor 2, nit 2; by lens: spec-compliance 4; open 0, fixed 4, waived 0.
 
 ## Waivers
 
@@ -32,4 +34,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-25-ci-hygiene.md](changes/2026-12-25-ci-hygiene.md)
+[changes/2026-12-26-ci-hygiene.md](changes/2026-12-26-ci-hygiene.md)
