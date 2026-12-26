@@ -9,7 +9,7 @@ paid evals are in [CONTRIBUTING.md](../CONTRIBUTING.md#maintainer-workflow-batch
 Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 [history up to 2026-12-11](archive/PROGRESS-history-2026-12.md).
 
-## Current state (2026-12-26)
+## Current state (2026-12-27)
 
 - **Release:** v0.32.0 (2026-12-24, PR #151, tag on `c50e1908`; `dist` and
   `dist-v0.32.0` pushed by the release workflow). Earlier releases: the
@@ -21,8 +21,13 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 - **Installs:** user and project plugin scopes and the `specone` on PATH
   run v0.32.0. After v0.33.0, a pinned install (`#dist-v...`) moves once to
   `#dist` (CHANGELOG `[0.33.0]`, "Changed").
-- **Batch:** v0.33.0, built on the integration branch `v033`, **in final
-  checks**. Plan: [2026-12-24-v033-plan.md](proposals/2026-12-24-v033-plan.md)
+- **Batch:** v0.33.0, built on the integration branch `v033`, **ready to
+  release**: every spec done, `make check` green (6,049 tests), release eval
+  5 of 5 scenarios that ran passed (the Go one skipped), security bench set 2 at 16
+  of 16 with no decoy flagged. Late fixes from the release checks:
+  GUARD-GAPS-TWO-AC05, SECURITY-COVERAGE (bench data), DONE-LEAN-AC03 and the
+  DOCS-PLAIN AC05 test. Next: push `v033`, one PR, CI, merge, tag v0.33.0,
+  then pilot updates. Plan: [2026-12-24-v033-plan.md](proposals/2026-12-24-v033-plan.md)
   (accepted 2026-12-24, widened 2026-12-25 to every gap and issue found).
 
 ## v0.33.0 batch (final checks, release next)
