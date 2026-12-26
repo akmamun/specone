@@ -459,7 +459,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    written as `'\''`. The `Next:` line follows its own rules.
    Then list each open check finding (`checks[]` with `waiver` null), one
    line each: `<severity> <rule> <file>[:<line>] <message>`; a waived one
-   counts as waived. Its owner waiver is `/specone:waive <check ID> <reason>`.
+   counts as waived. Its owner waiver is, in Claude Code `/specone:waive <check ID> <reason>`,
+   in other tools `specone audit waive '<check ID>' --reason '<reason>'` (also when
+   this skill is named `specone-security`).
 
 ## Blocked and handoff
 

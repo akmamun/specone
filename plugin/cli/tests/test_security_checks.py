@@ -744,6 +744,14 @@ class DocsAC07(unittest.TestCase):
         portable = (PORTABLE / "SKILL.md").read_text(encoding="utf-8")
         self.assertEqual(portable, portable_skill_text("security"))
 
+    def test_SECURITY_CHECKS_AC07_check_waiver_line_names_both_forms(self) -> None:
+        # Review F12: the open check finding line gives the waiver for every tool (AC05).
+        text = squash(SKILL.read_text(encoding="utf-8"))
+        start = text.index("list each open check finding")
+        line = text[start : text.index("## ", start)]
+        self.assertIn("in Claude Code `/specone:waive <check ID> <reason>`", line)
+        self.assertIn("specone audit waive '<check ID>' --reason '<reason>'", line)
+
 
 if __name__ == "__main__":
     unittest.main()
