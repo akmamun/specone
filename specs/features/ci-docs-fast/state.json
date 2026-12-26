@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-DOCS-FAST",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -307,6 +307,23 @@
       "move_index": 21,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CI-DOCS-FAST",
+      "command_sha256": "6debfaeddfc1ce8a2ba5897736bcf2a33141577af6cc1f5ded524bc94a4434fc",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3003d13621c5730d9e593d47fffc4fd85c174b41",
+      "dirty": false,
+      "duration_s": 0.563,
+      "started_at": "2026-12-26T00:27:21Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-DOCS-FAST\"\nOK: 1 modules, 4 tests, 3 workers\n",
+      "move_index": 21,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -502,6 +519,16 @@
       "note": "review fixes F3",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T00:27:54Z",
+      "by": "specone",
+      "note": "review fix F3, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
