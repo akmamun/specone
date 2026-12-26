@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/line-break-set-wider-than-spec",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "LINE_BREAK replaces every str.splitlines() boundary (\\v, \\f, \\x1c-\\x1e, \\x85, \\u2028, \\u2029), but RELEASE-EVAL-DEBUG-AC02 (which RELEASE-EVAL-AC02 points to for the Failed checks column) lists only `\\r\\n`, `\\n` or `\\r`, so the spec does not describe this behavior."
           },
@@ -46,11 +47,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T19:09:11Z",
             "seen_commit": "4e0dce3e94547f0d823d0347d015fe465f14d9cd",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T10:56:16Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "905a8b9f0d906101568c4bcbc2e8e81a5be1c2cc",
+              "at": "2026-12-26T10:56:16Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "666e6834fa95a2f678a29acff710e3a2cbef521ff6d4f67b1e0436e9369879f6"
@@ -61,13 +67,13 @@
       "properties": {
         "spec_id": "RELEASE-EVAL",
         "last_review": {
-          "commit": "4e0dce3e94547f0d823d0347d015fe465f14d9cd",
+          "commit": "905a8b9f0d906101568c4bcbc2e8e81a5be1c2cc",
           "spec_sha256": "17986257bc47d03d328a352e240bf8f16f7c0e449d5779883ee99304fbc79945",
           "ac_sha256": "d54c30aa2f4354508036c9b4886f5420352e7fb0eaa2731a4a00eefa9d69c41b",
-          "at": "2026-12-26T02:12:24Z",
+          "at": "2026-12-26T10:56:16Z",
           "lenses": {
-            "spec-compliance": "4e0dce3e94547f0d823d0347d015fe465f14d9cd",
-            "security": "4e0dce3e94547f0d823d0347d015fe465f14d9cd"
+            "spec-compliance": "905a8b9f0d906101568c4bcbc2e8e81a5be1c2cc",
+            "security": "905a8b9f0d906101568c4bcbc2e8e81a5be1c2cc"
           },
           "base_from": "last_review",
           "dirty_lenses": []
