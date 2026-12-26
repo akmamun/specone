@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-HYGIENE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -303,6 +303,23 @@
       "dirty": false,
       "move_index": 22,
       "proven_by": "CI-CACHE"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "44b2b6ede5ab401df3de1c16a154d6e98ba699f3",
+      "dirty": false,
+      "duration_s": 378.446,
+      "started_at": "2026-12-26T01:07:58Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 263 modules, 6016 tests, 3 workers\n",
+      "move_index": 23,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -515,6 +532,16 @@
       "note": "review fixes F3",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T01:14:17Z",
+      "by": "specone",
+      "note": "review fix F3, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "0aab2ba7361eae546d16a244a1e88feab4fa6ab0",
