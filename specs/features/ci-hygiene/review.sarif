@@ -170,7 +170,8 @@
         },
         {
           "ruleId": "spec-compliance/constraint-step-conditions-event-only",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A constraint still says the step conditions read only the event name, but the os-tests step conditions now also read matrix.os."
           },
@@ -199,11 +200,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T01:31:24Z",
             "seen_commit": "6c414392be08977f0db8883519aa47652de8c69e",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T01:58:13Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "3845ad9780d86214c5d4b5b54710a40a16dfff62",
+              "at": "2026-12-26T01:58:13Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f758cd61b69b3ccfb997f8ebd10d97a26dca228714e0f0a98fbcd176b29d83dc"
@@ -214,13 +220,13 @@
       "properties": {
         "spec_id": "CI-HYGIENE",
         "last_review": {
-          "commit": "6c414392be08977f0db8883519aa47652de8c69e",
-          "spec_sha256": "f758cd61b69b3ccfb997f8ebd10d97a26dca228714e0f0a98fbcd176b29d83dc",
+          "commit": "3845ad9780d86214c5d4b5b54710a40a16dfff62",
+          "spec_sha256": "e990d43f571d009a28e750c5483a6387114702b8b0ea6ecd7640eff10ad3847a",
           "ac_sha256": "11b67457d9fe6bc20c2e80cef5ed2ced42cdb9cd7cdb98736d1c9e6a9184267c",
-          "at": "2026-12-26T01:31:24Z",
+          "at": "2026-12-26T01:58:13Z",
           "lenses": {
-            "spec-compliance": "6c414392be08977f0db8883519aa47652de8c69e",
-            "security": "6c414392be08977f0db8883519aa47652de8c69e"
+            "spec-compliance": "3845ad9780d86214c5d4b5b54710a40a16dfff62",
+            "security": "3845ad9780d86214c5d4b5b54710a40a16dfff62"
           },
           "base_from": "last_review",
           "dirty_lenses": [
