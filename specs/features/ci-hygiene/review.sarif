@@ -121,7 +121,7 @@
           "ruleId": "spec-compliance/spec-requirements-stale-after-windows-pr",
           "level": "warning",
           "message": {
-            "text": "The spec's Requirements, Purpose, scenario and the CLI-WINDOWS-AC03 constraint still say that a pull request skips the OS test steps and that the merge queue runs every step. ci.yml runs the Windows steps on pull requests and skips the macOS steps in merge_group (amended AC02 and AC03), so this text is no longer true."
+            "text": "Several parts of the spec still say that a pull request skips all OS test steps and that the merge queue runs every step: Purpose, the scenario, Requirements and the Constraints (the CLI-WINDOWS-AC03 note, 'No change to the CI triggers' and the 'CI on other branches' line). ci.yml runs the Windows steps on pull requests, skips the macOS steps in merge_group and also runs on a push to main (amended AC02 and AC03)."
           },
           "locations": [
             {
@@ -143,14 +143,14 @@
             "file": "specs/features/ci-hygiene/spec.md",
             "line": 34,
             "ac": null,
-            "summary": "The spec's Requirements, Purpose, scenario and the CLI-WINDOWS-AC03 constraint still say that a pull request skips the OS test steps and that the merge queue runs every step. ci.yml runs the Windows steps on pull requests and skips the macOS steps in merge_group (amended AC02 and AC03), so this text is no longer true.",
-            "evidence": "spec.md:34-37: 'When a pull request runs CI, the system shall skip the OS test steps ... When any other event (such as the merge queue) runs CI, the system shall run every step.' spec.md:20-23 and 28-29 say the same: 'skipped on every pull request and run in the merge queue', 'The merge queue still runs them in full'. spec.md:118-120: 'on a pull request ... the macOS and Windows jobs still run and report but skip their test steps'. ci.yml:114/120/124/127/135 step if: \"matrix.os != 'macos-latest' || (github.event_name != 'pull_request' && github.event_name != 'merge_group')\", so the Windows steps run on pull_request and the macOS steps skip in merge_group. This matches amended AC03 (spec.md:70-72): 'in merge_group every step runs except the macOS entry's steps after checkout'.",
+            "summary": "Several parts of the spec still say that a pull request skips all OS test steps and that the merge queue runs every step: Purpose, the scenario, Requirements and the Constraints (the CLI-WINDOWS-AC03 note, 'No change to the CI triggers' and the 'CI on other branches' line). ci.yml runs the Windows steps on pull requests, skips the macOS steps in merge_group and also runs on a push to main (amended AC02 and AC03).",
+            "evidence": "spec.md:34-37 Requirements: 'When a pull request runs CI, the system shall skip the OS test steps ... When any other event (such as the merge queue) runs CI, the system shall run every step.' spec.md:20-23 Purpose and spec.md:28-29 scenario ('The merge queue still runs them in full'). spec.md:114 'No change to the CI triggers'. spec.md:118-120 'on a pull request ... the macOS and Windows jobs still run and report but skip their test steps'. spec.md:124-125 'CI on other branches is not needed: pull_request and merge_group check everything'. ci.yml:9-10 adds 'push: branches: [main]'. ci.yml:114-135 steps use 'if: matrix.os != 'macos-latest' || (github.event_name != 'pull_request' && github.event_name != 'merge_group')', so Windows runs on pull requests and macOS skips in merge_group. Amended AC03 (spec.md:70-72) already states the merge_group macOS exception.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T19:09:10Z",
-            "seen_commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+            "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -163,13 +163,13 @@
       "properties": {
         "spec_id": "CI-HYGIENE",
         "last_review": {
-          "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+          "commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
           "spec_sha256": "4c05eedfd723d793afd95dac717a0773981126ae4e0dc4eb0297c377bef4accb",
           "ac_sha256": "11b67457d9fe6bc20c2e80cef5ed2ced42cdb9cd7cdb98736d1c9e6a9184267c",
-          "at": "2026-12-25T19:09:10Z",
+          "at": "2026-12-26T00:38:27Z",
           "lenses": {
-            "spec-compliance": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
-            "security": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021"
+            "spec-compliance": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+            "security": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f"
           },
           "base_from": "last_review",
           "dirty_lenses": [
