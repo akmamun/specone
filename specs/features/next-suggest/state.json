@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "NEXT-SUGGEST",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -341,6 +341,23 @@
       "output_tail": "python3 scripts/test_spec.py \"NEXT-SUGGEST\"\nOK: 10 modules, 216 tests, 3 workers\n",
       "move_index": 28,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a9bfc2e5f4c4ba50be2171168fc62878f7e4a447",
+      "dirty": false,
+      "duration_s": 586.381,
+      "started_at": "2026-12-26T00:57:11Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 263 modules, 6016 tests, 3 workers\n",
+      "move_index": 30,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -615,6 +632,16 @@
       "note": "review fixes F13 F14 F15",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T01:07:03Z",
+      "by": "specone",
+      "note": "review fix F13, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_sync": {
