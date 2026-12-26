@@ -8,7 +8,7 @@ code: [scripts/release_eval.py, CONTRIBUTING.md]
 test: make -C ../.. test-spec SPEC=RELEASE-EVAL-DEBUG
 tests: [plugin/cli/tests/]
 depends_on: [RELEASE-EVAL, QA-MASS]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 ---
 
 # release-eval keeps failed transcripts, names failed checks and runs scenarios in parallel
@@ -86,5 +86,5 @@ last_reviewed: 2026-12-25
 - 2026-12-25: Amended by EVAL-FLAKY: RELEASE-EVAL-DEBUG-AC01, RELEASE-EVAL-DEBUG-AC02 amended: EVAL-FLAKY (v0.33): AC01 the second runner call keeps transcripts in build/release-eval/rerun, the printed wall time sums both calls, and the transcript message names both folders and covers a `flaky` row; AC02 a FAIL row lists both runs' failed checks once each, a `flaky` row its first run's.
 - 2026-12-25: Done (full lane), amended AC01, AC02 (EVAL-FLAKY); change note changes/2026-12-25-release-eval-debug-2.md.
 - 2026-12-25: RELEASE-EVAL-DEBUG-AC02 amended: fix: failed_cell escapes a pipe but not a line break in a failed-check label, so a newline would end the CHANGELOG Evals table row (review F1, table-label-newline-not-escaped)
-- 2026-12-25: Done (quick lane); change note changes/2026-12-25-release-eval-debug-3.md.
 - 2026-12-26: Amended by RELEASE-EVAL: RELEASE-EVAL-DEBUG-AC02: the `Failed checks` cell also writes as one space every other line boundary `str.splitlines()` knows, as the RELEASE-EVAL Constraints say (review F1). AC text unchanged.
+- 2026-12-26: Done (quick lane); change note changes/2026-12-26-release-eval-debug.md.
