@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INSTALL-ANY-TOOL",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -117,6 +117,16 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T07:06:32Z",
+      "by": "specone",
+      "note": "baseline build, no behavior change: the shipped code already meets AC01-AC06; the spec's 370 tests passed on red (behavior already exists) and on green at 8788c983",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "previous_ac_hashes": {
