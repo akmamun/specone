@@ -10,6 +10,9 @@
           "rules": [
             {
               "id": "spec-compliance/ac01-ac02-name-removed-changes-job"
+            },
+            {
+              "id": "spec-compliance/spec-text-push-trigger-stale"
             }
           ]
         }
@@ -62,18 +65,60 @@
               "file_sha256": "ff1874edb38955c66bd87c12c09099fb446904f9e77c058bcbd6bdc808e57672"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/spec-text-push-trigger-stale",
+          "level": "warning",
+          "message": {
+            "text": "CI-FAST's Purpose, scenario, Requirements and Constraints still say the CI run on a push to main is removed. That contradicts amended AC03, ci.yml and the CI-HYGIENE text changed in this diff, which says CI-QUEUE-LINUX added a push to main."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-fast/spec.md"
+                },
+                "region": {
+                  "startLine": 38
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "spec-text-push-trigger-stale",
+            "file": "specs/features/ci-fast/spec.md",
+            "line": 38,
+            "ac": "CI-FAST-AC03",
+            "summary": "CI-FAST's Purpose, scenario, Requirements and Constraints still say the CI run on a push to main is removed. That contradicts amended AC03, ci.yml and the CI-HYGIENE text changed in this diff, which says CI-QUEUE-LINUX added a push to main.",
+            "evidence": "The Requirement at spec.md:38-39 says \"When a commit is pushed to `main`, the system shall not start the `ci` workflow.\" The Purpose at lines 22-24 says the spec \"drops the repeated run on `main`\". The scenario at lines 29-30 says \"the commit that lands is not tested a third time\". The Constraints at lines 82-84 say \"the OS jobs no longer run on a push to `main`\" and at lines 89-91 say \"the `push` trigger is removed\". Amended AC03 (lines 71-74) says the triggers include \"`push` to `main` (CI-QUEUE-LINUX: the real macOS tests run after the merge)\". History line 139 records that amendment. Line 48 of the CI-HYGIENE diff says \"CI-QUEUE-LINUX later added a push to `main`\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T01:31:23Z",
+            "seen_commit": "6c414392be08977f0db8883519aa47652de8c69e",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ea46e7fcae3646b77de15bf54df4e7e4e1cf04487236798e988a892377416d7d"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "CI-FAST",
         "last_review": {
-          "commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+          "commit": "6c414392be08977f0db8883519aa47652de8c69e",
           "spec_sha256": "ea46e7fcae3646b77de15bf54df4e7e4e1cf04487236798e988a892377416d7d",
           "ac_sha256": "cfa8079338a44c7fd8a2328e0ff5a783bd80ecbadc4ce61edaf3247ee6bca951",
-          "at": "2026-12-26T00:38:27Z",
+          "at": "2026-12-26T01:31:23Z",
           "lenses": {
-            "spec-compliance": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
-            "security": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f"
+            "spec-compliance": "6c414392be08977f0db8883519aa47652de8c69e",
+            "security": "6c414392be08977f0db8883519aa47652de8c69e"
           },
           "base_from": "last_review",
           "dirty_lenses": [

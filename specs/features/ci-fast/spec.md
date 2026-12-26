@@ -20,14 +20,15 @@ test suites in one process, while Linux already uses one worker per test
 file (TEST-FAST). CI also runs three times for one change: on the pull
 request, in the merge queue, and again on the push to `main`. The merge
 queue has already tested the exact commit that lands. This spec makes the OS
-jobs use the parallel runner, caches pip downloads, and drops the repeated
-run on `main`.
+jobs use the parallel runner and caches pip downloads. It first dropped the
+repeated run on `main`; CI-QUEUE-LINUX later added the push to `main` back,
+so the real macOS tests run after the merge (amended AC03).
 
 ## Users and scenarios
 
 - A contributor opens a pull request and gets every check result sooner.
-- The owner merges through the merge queue; the commit that lands is not
-  tested a third time.
+- The owner merges through the merge queue; after it lands, the push to
+  `main` runs the real macOS tests (CI-QUEUE-LINUX).
 
 ## Requirements
 
@@ -35,8 +36,9 @@ run on `main`.
   with `scripts/par_tests.py`.
 - When a CI job installs the dev tools, the system shall cache pip
   downloads.
-- When a commit is pushed to `main`, the system shall not start the `ci`
-  workflow.
+- When a commit is pushed to `main`, the system shall start the `ci`
+  workflow, so the real macOS tests run after the merge (CI-QUEUE-LINUX,
+  amended AC03).
 
 ## Acceptance criteria
 
@@ -80,17 +82,18 @@ run on `main`.
 ## Constraints and non-goals
 
 - This spec replaces two parts of the approved CLI-WINDOWS-AC03: the OS
-  jobs no longer run on a push to `main` (the merge queue covers it), and
-  they run the tests with `scripts/par_tests.py` instead of
+  jobs first stopped running on a push to `main` (CI-QUEUE-LINUX later
+  added that push back, amended AC03), and they run the tests with `scripts/par_tests.py` instead of
   `python -m unittest`. The rest of that AC stays: both OSes, Python 3.11,
   hashed dev tools, and a failed job fails the run. As CI-HYGIENE did,
   CLI-WINDOWS gets a History line and its AC text stays as approved; the
   owner approves this change with CI-FAST (D0034).
 - This spec also replaces the CI-HYGIENE constraint "No change to the CI
-  triggers": the `push` trigger is removed. The required check names are
+  triggers": the `push` trigger was removed, and CI-QUEUE-LINUX later added
+  a push to `main` back (amended AC03). The required check names are
   unchanged, a docs-only pull request still reports the `os-tests` checks,
-  and CI-HYGIENE-AC03 still holds for `merge_group` (its `push` example no
-  longer occurs). CI-HYGIENE gets a History line.
+  and CI-HYGIENE-AC03 still holds for `merge_group` and the push to `main`.
+  CI-HYGIENE gets a History line.
 - Precondition: branch protection on `main` requires the merge queue
   (checked 2026-12-18, rule `merge_queue`), so no commit lands untested. A
   direct push to `main` is not tested by CI; that is a repository setting
@@ -139,3 +142,4 @@ run on `main`.
 - 2026-12-25: Amended by CI-QUEUE-LINUX: CI-FAST-AC03 amended: CI-QUEUE-LINUX (owner-approved): ci.yml also runs on a push to main, for the real macOS tests.
 - 2026-12-25: Done (full lane), amended AC03 (CI-QUEUE-LINUX); change note changes/2026-12-25-ci-fast.md.
 - 2026-12-25: Amended by CI-SPEED: CI-FAST-AC01, CI-FAST-AC02 amended: CI-SPEED-AC01 removed the changes job: AC01 now names the shared os-tests step condition and AC02 no longer names the changes job. Behavior unchanged (owner-approved, review finding CI-FAST F1).
+- 2026-12-26: Review fix F2: Purpose, scenario, Requirements and Constraints follow the amended AC03 (CI-QUEUE-LINUX added the push to `main` back); AC text unchanged.

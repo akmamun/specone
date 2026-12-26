@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-FAST",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -473,11 +473,20 @@
       "rework": false,
       "forced": false,
       "amend_source": "CI-SPEED"
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-26T01:31:49Z",
+      "by": "specone",
+      "note": "review fixes F2",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
-    "at": "2026-12-26T00:38:27Z"
+    "commit": "6c414392be08977f0db8883519aa47652de8c69e",
+    "at": "2026-12-26T01:31:23Z"
   },
   "knowledge": {
     "at": "2026-12-24T12:33:43Z",
