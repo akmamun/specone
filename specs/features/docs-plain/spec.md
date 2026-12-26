@@ -33,20 +33,20 @@ spec is done.
 
 ## Expected outcome
 
-| Measure | Before (2026-12-25, this branch) | After |
+| Measure | Before (baseline 63d99f2c) | After |
 |---|---|---|
 | Filler phrases and British spellings (AC02 list) in the checked files | 5 (`behaviour` 2, `labelled` 1, `customise` 1, `recognised` 1); 0 filler phrases outside spec IDs; 0 em dashes | 0, by test |
-| Prose sentences over 40 words in the rewritten pages | 69 | 0, except text pinned by an approved AC (AC04 list), by test |
-| Prose sentences over 30 words in the rewritten pages | 132 | at most 30 |
-| Average prose sentence length in the rewritten pages | 19.4 words | 15 words or fewer |
-| README.md word count | 4,089 | 2,500 or fewer |
+| Prose sentences over 40 words in the rewritten pages | 12 | 0, except text pinned by an approved AC (AC04 list), by test |
+| Prose sentences over 30 words in the rewritten pages | 72 | at most 30 |
+| Average prose sentence length in the rewritten pages | 13.9 words | 15 words or fewer |
+| README.md word count | 3,674 | 2,500 or fewer |
 | Repeated facts written out in more than one page | 7 facts in 30 places (AC03 table; before DOCS-SITE-MORE adds concepts.md and commands.md) | 7 facts, each written out once in its home; the copies AC03 names are kept equal by test |
 
-How measured: the sentence rule of AC04 over the rewritten pages (13 files
-today, before INSTALL-DIST, DOCS-SITE-MORE and ARCH-DOCS land); `wc -w` for
-the README; the AC02 check for the phrase count. The before numbers are
-re-measured once those specs are done and recorded in this table before
-the rewrite starts.
+How measured: the AC04 test's own extractor over the 18 rewritten pages
+at baseline commit 63d99f2c, after INSTALL-DIST, DOCS-SITE-MORE and
+ARCH-DOCS landed; `wc -w` for the README; the AC02 check for the phrase
+count. History (2026-12-25) records these before numbers and the after
+numbers.
 
 Not checked by a script: whether a page reads naturally and says the same
 as before. The reviews of AC05 check that by reading.

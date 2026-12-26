@@ -28,8 +28,10 @@ back. D0013 sets the standards for code; the docs had none.
 3. The README stays a GitHub overview of 2,500 words or fewer. The docs
    site holds the detail.
 4. A stdlib test, `plugin/cli/tests/test_docs_plain.py`, runs in
-   `make check` and fails it on a filler word, a British spelling, an em
-   dash or a sentence over 40 words. It does not only warn.
+   `make check`. It fails on a filler word, a British spelling or an em
+   dash in the checked files. It also fails on a prose sentence over 40
+   words in a rewritten page, except text an approved AC pins.
+   `docs/cli-json.md` gets no sentence rule. The test does not only warn.
 5. Internal docs keep their text: decisions, proposals, archive, history,
    research, PROGRESS.md, ROADMAP.md, pilot-notes.md and
    PROJECT_BRIEF.md. CHANGELOG entries before v0.33 stay as released.

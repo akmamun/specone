@@ -9,6 +9,9 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "spec-compliance/change-note-open-count-contradicts-followups"
+            },
+            {
               "id": "spec-compliance/changenote-d0061-followup-stale"
             },
             {
@@ -19,6 +22,9 @@
             },
             {
               "id": "spec-compliance/d0061-internal-docs-list-differs"
+            },
+            {
+              "id": "spec-compliance/d0061-sentence-rule-scope-overstated"
             },
             {
               "id": "spec-compliance/decisions-readme-latest-stale"
@@ -850,7 +856,8 @@
         },
         {
           "ruleId": "spec-compliance/changenote-d0061-followup-stale",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The change note's Follow-ups section says D0061 is not written yet, but this same diff adds docs/decisions/0061-plain-us-english-docs.md, so the note is now wrong."
           },
@@ -879,11 +886,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T11:46:51Z",
             "seen_commit": "11291272f795dacbd88599dab30d3b7013634b12",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T11:56:16Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3",
+              "at": "2026-12-26T11:56:16Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "1169abc38e30db38a75797c1689b2ef1678f2c790b664d11d9cf8fc58cb589f2"
@@ -892,7 +904,8 @@
         },
         {
           "ruleId": "spec-compliance/decisions-readme-latest-stale",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The decisions index still says the latest decision is D0060 after this diff adds D0061 to its table."
           },
@@ -921,11 +934,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T11:46:51Z",
             "seen_commit": "11291272f795dacbd88599dab30d3b7013634b12",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T11:56:16Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3",
+              "at": "2026-12-26T11:56:16Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b0f43e7d7e704b9f91eb8b5ada3212a3183411eb7bb446844bd3d4cd56c469f4"
@@ -934,7 +952,8 @@
         },
         {
           "ruleId": "spec-compliance/d0061-internal-docs-list-differs",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "D0061 item 5 lists the internal docs that keep their text, but it leaves out pilot-notes.md, which the spec's constraint lists, so the decision and the spec disagree."
           },
@@ -963,14 +982,103 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T11:46:51Z",
             "seen_commit": "11291272f795dacbd88599dab30d3b7013634b12",
+            "fixed_at": "2026-12-26T11:56:16Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3",
+              "at": "2026-12-26T11:56:16Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "83535f04f58c735acc90fcdd8032f7aec335a5e4225a1504b3e707c154f86b10"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/change-note-open-count-contradicts-followups",
+          "level": "note",
+          "message": {
+            "text": "The Review line still says 'open 2', but the new Follow-ups text (line 41) says nits F13 and F14 are fixed and closed. The change note contradicts itself."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/docs-plain/changes/2026-12-26-docs-plain.md"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F20",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "change-note-open-count-contradicts-followups",
+            "file": "specs/features/docs-plain/changes/2026-12-26-docs-plain.md",
+            "line": 7,
+            "ac": "DOCS-PLAIN-AC05",
+            "summary": "The Review line still says 'open 2', but the new Follow-ups text (line 41) says nits F13 and F14 are fixed and closed. The change note contradicts itself.",
+            "evidence": "Line 7 says 'open 2, fixed 14, waived 0.' Lines 41-42 say 'None. D0061 (writing rules) is written in this change, and nits F13 and F14 (task 3.2) are fixed and closed by a fresh task 3.2 review.' In specs/features/docs-plain/review.sarif, F13 and F14 are both 'fixed'. The file now holds 16 'fixed' and 3 'open' results, so the line 7 counts no longer match the recorded review.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T11:56:16Z",
+            "seen_commit": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "83535f04f58c735acc90fcdd8032f7aec335a5e4225a1504b3e707c154f86b10"
+              "file_sha256": "145de33c89e1dd29acae742e28cdcbdeb6b1c459c60ee3b2d24f5e5e22652def"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/d0061-sentence-rule-scope-overstated",
+          "level": "note",
+          "message": {
+            "text": "D0061 item 4 says the doc test fails make check on 'a sentence over 40 words' with no limit on where. The spec applies that rule only to the rewritten pages, skips pinned text, and leaves cli-json.md out."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/decisions/0061-plain-us-english-docs.md"
+                },
+                "region": {
+                  "startLine": 31
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F21",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "d0061-sentence-rule-scope-overstated",
+            "file": "docs/decisions/0061-plain-us-english-docs.md",
+            "line": 31,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "D0061 item 4 says the doc test fails make check on 'a sentence over 40 words' with no limit on where. The spec applies that rule only to the rewritten pages, skips pinned text, and leaves cli-json.md out.",
+            "evidence": "D0061:30-32 says 'A stdlib test, plugin/cli/tests/test_docs_plain.py, runs in make check and fails it on a filler word, a British spelling, an em dash or a sentence over 40 words.' Spec AC04 says 'a test fails on a prose sentence over 40 words in a rewritten page, except the pinned text listed in Constraints'. Constraints say docs/cli-json.md gets 'no rewrite and no sentence rule'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T11:56:16Z",
+            "seen_commit": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "eb99b3219ecb9f8b7b6a9e818f806c772bb8677996023406338b2df8fdfc5ae3"
             }
           }
         }
@@ -978,20 +1086,20 @@
       "properties": {
         "spec_id": "DOCS-PLAIN",
         "last_review": {
-          "commit": "11291272f795dacbd88599dab30d3b7013634b12",
+          "commit": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3",
           "spec_sha256": "c20165c5f59372a7327acf6b0c593abdb1fb0b19b3faf3805995e188701ae0ae",
           "ac_sha256": "45673bb0f7ac22ce67129a8737a55512e5cff2ff4cdc748c56a65fcd25b6ebb5",
-          "at": "2026-12-26T11:46:52Z",
+          "at": "2026-12-26T11:56:16Z",
           "lenses": {
-            "spec-compliance": "11291272f795dacbd88599dab30d3b7013634b12",
-            "security": "11291272f795dacbd88599dab30d3b7013634b12"
+            "spec-compliance": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3",
+            "security": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
             "2.4": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
             "1.4": "a5f02b7d09d2fd34e44ddc2f36d6638cc33b9494",
-            "3.2": "11291272f795dacbd88599dab30d3b7013634b12"
+            "3.2": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3"
           },
           "task_rounds": {
             "2.4": [
@@ -1018,6 +1126,10 @@
               {
                 "commit": "11291272f795dacbd88599dab30d3b7013634b12",
                 "at": "2026-12-26T11:46:52Z"
+              },
+              {
+                "commit": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3",
+                "at": "2026-12-26T11:56:17Z"
               }
             ]
           }

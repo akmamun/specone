@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-PLAIN",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -387,6 +387,22 @@
       "output_tail": "python3 scripts/test_spec.py \"DOCS-PLAIN\"\nOK: 2 modules, 46 tests, 3 workers\n",
       "move_index": 10,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DOCS-PLAIN",
+      "command_sha256": "6f3daaac57b361bba87c632dda52713894744554e20b5b2ef63c2629a2bb174a",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3",
+      "dirty": true,
+      "duration_s": 1.635,
+      "started_at": "2026-12-26T11:56:56Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-PLAIN\"\nOK: 2 modules, 46 tests, 5 workers (load 105.7 on 10 CPUs)\n",
+      "move_index": 12,
+      "collection_error": false
     }
   ],
   "history": [
@@ -490,11 +506,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-26T11:56:48Z",
+      "by": "specone",
+      "note": "review fixes F20, F21 and the Expected outcome table",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "11291272f795dacbd88599dab30d3b7013634b12",
-    "at": "2026-12-26T11:46:52Z"
+    "commit": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3",
+    "at": "2026-12-26T11:56:16Z"
   },
   "last_sync": {
     "commit": "9c6c7e7fde9c983e05af8129d8b1b402c7eba533",

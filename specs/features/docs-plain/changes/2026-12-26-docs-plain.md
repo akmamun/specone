@@ -4,7 +4,7 @@
 - Date: 2026-12-26
 - Spec: `specs/features/docs-plain/spec.md`
 - Commit range: 3eca7329..53838668
-- Review: 16 findings; by severity: blocker 0, major 4, minor 8, nit 4; by lens: spec-compliance 5, task 11; open 2, fixed 14, waived 0.
+- Review: 21 findings; by severity: blocker 0, major 4, minor 11, nit 6; by lens: spec-compliance 10, task 11; open 0 once the fixes for F20 and F21 are reviewed, fixed 21, waived 0.
 
 ## What changed
 
