@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-DOCS-FAST",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -476,11 +476,20 @@
       "rework": false,
       "forced": false,
       "amend_source": "CI-WINDOWS-PR"
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-26T00:00:17Z",
+      "by": "specone",
+      "note": "review fixes F3",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
-    "at": "2026-12-25T10:46:26Z"
+    "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+    "at": "2026-12-25T19:09:10Z"
   },
   "previous_ac_hashes": {
     "CI-DOCS-FAST-AC01": "effe99699652d48bfcc2c86b11036637ca27dfbaa2859572e16c4539ca573efc",

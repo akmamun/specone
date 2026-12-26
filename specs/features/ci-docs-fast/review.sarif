@@ -117,9 +117,9 @@
         },
         {
           "ruleId": "spec-compliance/constraints-stale-triggers",
-          "level": "warning",
+          "level": "note",
           "message": {
-            "text": "The Constraints say ci.yml runs only on pull_request and merge_group and that the CI-FAST-AC03 and CI-CACHE-AC01 tests pin `on:` to those two; since CI-QUEUE-LINUX and GUARD-WINDOWS-AC03 ci.yml also runs on a push to main and workflow_dispatch. The Purpose (line 17) and the requirement line also still say every os-tests entry runs on ubuntu-latest on a pull request, while since CI-WINDOWS-PR the Windows entries run on windows-latest. AC text is correct; only the prose is stale."
+            "text": "Line 53 in Constraints still says the merge queue runs every step (fail closed). Since CI-QUEUE-LINUX, the macOS entry skips every step after checkout in the merge queue, as AC01 and ci.yml say. The AC text is correct; only this line is out of date."
           },
           "locations": [
             {
@@ -136,24 +136,24 @@
           "properties": {
             "id": "F3",
             "lens": "spec-compliance",
-            "severity": "minor",
+            "severity": "nit",
             "slug": "constraints-stale-triggers",
             "file": "specs/features/ci-docs-fast/spec.md",
             "line": 53,
             "ac": null,
-            "summary": "The Constraints say ci.yml runs only on pull_request and merge_group and that the CI-FAST-AC03 and CI-CACHE-AC01 tests pin `on:` to those two; since CI-QUEUE-LINUX and GUARD-WINDOWS-AC03 ci.yml also runs on a push to main and workflow_dispatch. The Purpose (line 17) and the requirement line also still say every os-tests entry runs on ubuntu-latest on a pull request, while since CI-WINDOWS-PR the Windows entries run on windows-latest. AC text is correct; only the prose is stale.",
-            "evidence": "spec.md:53 '`ci.yml` runs only on `pull_request` and `merge_group`'; ci.yml:9-15 'push: branches: [main]' and 'workflow_dispatch:'; ci.yml:94 runs-on sends only the macOS entry to ubuntu-latest.",
+            "summary": "Line 53 in Constraints still says the merge queue runs every step (fail closed). Since CI-QUEUE-LINUX, the macOS entry skips every step after checkout in the merge queue, as AC01 and ci.yml say. The AC text is correct; only this line is out of date.",
+            "evidence": "spec.md:53: \"the runner and the step conditions read only the event name, so they cannot disagree, and the merge queue runs every step (fail closed).\" AC01 (spec.md:38): \"the macOS entry on `pull_request` or `merge_group` -> `ubuntu-latest`, every step after checkout skipped\". ci.yml:94 runs-on maps macOS on merge_group to 'ubuntu-latest', and ci.yml:114,120,124,127,135 use `if: matrix.os != 'macos-latest' || (github.event_name != 'pull_request' && github.event_name != 'merge_group')`, so the macOS steps are skipped in the merge queue.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T10:46:25Z",
-            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "seen_commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "e23dc8f272a61c3ac723db07f74848e44452957c6110b7fb5b0ba7c437c0fd73"
+              "file_sha256": "064540a8421ec57f0e51039358f560c0a1ebd79359e246a29a6bc8066429d9af"
             }
           }
         }
@@ -161,13 +161,13 @@
       "properties": {
         "spec_id": "CI-DOCS-FAST",
         "last_review": {
-          "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
-          "spec_sha256": "e23dc8f272a61c3ac723db07f74848e44452957c6110b7fb5b0ba7c437c0fd73",
+          "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+          "spec_sha256": "064540a8421ec57f0e51039358f560c0a1ebd79359e246a29a6bc8066429d9af",
           "ac_sha256": "7f3e6489a927ac4d57b8090f2624ce4e288402d11059efa76941f32ec80de333",
-          "at": "2026-12-25T10:46:26Z",
+          "at": "2026-12-25T19:09:10Z",
           "lenses": {
-            "spec-compliance": "0795e5607d8d126212b9648a766427dd549dbed9",
-            "security": "0795e5607d8d126212b9648a766427dd549dbed9"
+            "spec-compliance": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+            "security": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021"
           },
           "base_from": "last_review",
           "dirty_lenses": [
