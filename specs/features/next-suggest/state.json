@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "NEXT-SUGGEST",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -406,6 +406,22 @@
       "output_tail": "python3 scripts/test_spec.py \"NEXT-SUGGEST\"\nOK: 10 modules, 217 tests, 3 workers\n",
       "move_index": 37,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=NEXT-SUGGEST",
+      "command_sha256": "77304e1a2cbbd97d190e402a59e5f6fb1272bf88d6381b300464ccdf08c7d184",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c3b40ac8014bc895be07eaa9cfb4f37f698fdf82",
+      "dirty": true,
+      "duration_s": 20.607,
+      "started_at": "2026-12-26T06:54:51Z",
+      "output_tail": "ules of step 2 for exit codes and `validate` apply. Any failed run: go to \"When a check fails\"; else go on with step 3. - Neither the spec\\'s front matter `test` nor the app\\'s `test` is set: verify fails at once, unless `app.check` is set. Read **No test command** in [failures.md](failures.md) and follow it. - `app.lint` or `app.typecheck` is null: that check is `skipped`. Tell the user, naming the missing key (`[[apps]].lint` or `[[apps]].typecheck`). 2. **Run each check once, through the CLI:** test, lint and typecheck, each as `specone testrun <ID> --phase verify --cmd \"<command>\" --json`, all three calls in one message, so they run in parallel. The test check passes its command with `--cmd` too, plus `--skip-proven`. Never run a check command yourself, before or after: the CLI\\'s recorded run is the only result. Then run `specone validate <ID> --require-tests --json`. - A check passes only with exit code 0. - `validate` fails on any `error` issue. Its `forced_move` warnings name each forced move since the approval: show them to the user; they are warnings, not a failed check. - Run every check, even after one fails, so one round shows every failure. Any failed check: go to \"When a check fails\". 3. **Spec sync.** Only when every check passed (a failing build makes every AC look unbuilt). - Run `specone findings scope <ID> --full --json`: it writes the whole final diff of the branch since main, without secret files, to `diff_file`. Never build it yourself with git. With `sync_reuse` true, start no sync agent, say \"spec sync reused (no change since the clean sync)\" in one line and go to step 4. When `diff_file` is null, report \"no code change found for the ACs\" as a mismatch (below). - Start a fresh read-only `specone:reviewer-spec-compliance` agent in sync mode. Give it only the spec path, the ACs (`spec.acs` from step 1\\'s `specone context <ID> --json`) and the `diff_file`. It returns `mismatches`, each on its own line: - behavior in the diff that no AC describes, as `<file>:<line>: <what it does>`; - an AC whose Then clause the code does not do, as `<AC ID>: <what is missing>`. Without subagents, do the comparison yourself as its sync mode says. - A clean sync (an empty `mismatches` list): run `specone findings synced <ID> --json`. A mismatch is the owner\\'s choice: follow **Mismatches** in [failures.md](failures.md). 4. **Pass.** Every check passed or was skipped (lint and typecheck only, never with `app.check`) and there is no mismatch: the spec stays in `verifying`, ready for the done step. Report one line per check: `pass` or `skipped` (with the missing key), then any `forced_move` warnings. ## When a check fails Follow **When a check fails** in [failures.md](failures.md). It ends with this step run again from step 1. ## Blocked and handoff Follow **Blocked and handoff** in [failures.md](failures.md). ## Without subagents or hooks Follow this section in [failures.md](failures.md) (`${CLAUDE_PLUGIN_ROOT}/agents/reviewer-spec-compliance.md`, or `references/reviewer-spec-compliance.md`). ## Finish When `specone-spec` runs this step, return to it only: `{\"step\": \"verify\", \"status\": \"ok\" | \"failed\" | \"blocked\" | \"stopped\", \"summary\": \"<= 300 words\", \"next\": \"done\" | \"implement\" | \"spec\"}`. `ok` with `done` when everything passed; `failed` with `implement` after a failed round or a \"change the code\" answer; `stopped` with `spec` after \"change the spec\" or \"change the AC\" (the spec stays in `verifying`; `specone-spec` reopens it); `stopped` when no test command is configured or the user cancelled. When run alone, show the next step from `specone next --json` per the spec skill\\'s **Tell the human the next step**: any offer above the `Next:` line, the last line; never offer a human-only step.'\n\n----------------------------------------------------------------------\nRan 14 tests in 0.557s\n\nFAILED (failures=8)\nFAILED: 1 of 10 modules failed (10 modules, 218 tests, 5 workers (load 243.2 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 39,
+      "collection_error": false
     }
   ],
   "history": [
@@ -754,6 +770,15 @@
       "note": "sync mismatch fixed: AC05 CLI form takes quoted arguments; Constraints say placeholder templates get no suggestion",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-26T06:53:53Z",
+      "by": "specone",
+      "note": "spec sync: NEXT-SUGGEST-AC08 (done, implement, review and verify SKILL.md point to the waiting-line rule)",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_sync": {
@@ -762,8 +787,8 @@
     "at": "2026-12-25T11:04:21Z"
   },
   "last_review": {
-    "commit": "dc0bbcbd4dd4f32ea815c6f719bda2fceb3f6232",
-    "at": "2026-12-26T06:49:37Z"
+    "commit": "c3b40ac8014bc895be07eaa9cfb4f37f698fdf82",
+    "at": "2026-12-26T06:53:49Z"
   },
   "previous_ac_hashes": {
     "NEXT-SUGGEST-AC01": "a138b2b18217fbffaa99030bb7ad84a527332208386ab48b0e32141a8eb873d9",

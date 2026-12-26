@@ -784,13 +784,13 @@
       "properties": {
         "spec_id": "NEXT-SUGGEST",
         "last_review": {
-          "commit": "dc0bbcbd4dd4f32ea815c6f719bda2fceb3f6232",
-          "spec_sha256": "68f8b965681a326fdfd87f2fac7c32a0a5fb2f328bef35ffd4d4d16e9798270e",
+          "commit": "c3b40ac8014bc895be07eaa9cfb4f37f698fdf82",
+          "spec_sha256": "a3caa734e7e5a31135361bbea25489db87f950e9b2b4e1edeac7cedeb3603cd6",
           "ac_sha256": "628146c5d350a84459508d2269ba9adb18505babafc77d39319b74a7461c0ea0",
-          "at": "2026-12-26T06:49:37Z",
+          "at": "2026-12-26T06:53:49Z",
           "lenses": {
-            "security": "dc0bbcbd4dd4f32ea815c6f719bda2fceb3f6232",
-            "spec-compliance": "dc0bbcbd4dd4f32ea815c6f719bda2fceb3f6232"
+            "security": "c3b40ac8014bc895be07eaa9cfb4f37f698fdf82",
+            "spec-compliance": "c3b40ac8014bc895be07eaa9cfb4f37f698fdf82"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

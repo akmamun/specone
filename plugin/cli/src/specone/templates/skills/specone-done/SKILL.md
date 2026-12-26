@@ -82,7 +82,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 ## Steps
 
-0. **Preflight.** Write nothing in this step.
+0. **Preflight.**
    - Run `specone context <ID> --json` once and keep it (state, lane and
      `trace` come from it): the state must be `verifying`. Any other: write nothing, say
      it and stop (status `stopped`).
@@ -103,9 +103,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    not AC lines, so the approval stays valid.
    Then run `specone map --fill <ID> --json`. It adds each file the spec's
    own commits changed on its branch, or on the checked-out build branch, to
-   the front matter `code:` or `tests:` (CLI-MAP-AC05, AC06, AC07);
-   never edit those two lists by hand. Show its `fill.added` list (or "no
-   new files"). An approved spec's `tests:` is never changed (the approval
+   the front matter `code:` or `tests:`;
+   never edit those two lists by hand. Show its `fill.added` list. An approved spec's `tests:` is never changed (the approval
    covers it): show each path in `fill.tests_left_out` and say it can be
    added only with a new approval. If it exits 1 (outside git, no merge base with the main
    branch, or an old branch), say its message and go on.
@@ -133,8 +132,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    Show each entry of the app's `changed` list as one line
    `<name>: <old> -> <new> (<source>)`. Empty `changed`: write nothing.
    Otherwise, or with no `stack.md` yet (`changed` is null), run
-   `specone stack detect --app <app> --write --confirmed --json` (it
-   rewrites `stack.md` and `stack-deps.md` from the project's files).
+   `specone stack detect --app <app> --write --confirmed --json`.
 5. **Metrics.** Run in step 2; it writes `<spec folder>/metrics.json`.
 6. **PR text.** Write `pr.md` next to `spec.md`. First line, a
    Conventional Commit title: `feat(<ID>): <title>` (`fix(<ID>): ...` for a
@@ -143,7 +141,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    [change-note-rules.md](change-note-rules.md), always all of them. The
    red and green runs come from `runs` in `specone state get <ID> --json`.
 7. **Move to done.** Run `specone branch <ID> --dry-run --json` and keep
-   its `branch` (it switches nothing). Outside git, skip both commits.
+   its `branch`. Outside git, skip both commits.
    Commit first, still in `verifying`: check `git branch --show-current` is
    that `branch`, stage the files this step wrote (spec, change note,
    `pr.md`, knowledge files, `stack.md`, `stack-deps.md`),
@@ -153,8 +151,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    not a failure. When the first commit fails, the spec stays in
    `verifying`: show the error and stop with status `refused`. Then run
    `specone state set <ID> done --by specone --note "done" --json`. Never
-   pass `--force`: a forced done would break the proof. Its own files keep
-   the end review current. If the guard refuses, the spec stays in
+   pass `--force`: a forced done would break the proof. If the guard refuses, the spec stays in
    `verifying`: show each refusal `code` and `message` (for
    `open_blockers` also the finding IDs and `specone-spec <ID>`), say the
    files stay and the next run rewrites them, and stop with status
@@ -190,6 +187,9 @@ When `specone-spec` runs this step, return to it only:
 `{"step": "done", "status": "ok" | "refused" | "stopped", "summary": "<= 300 words", "next": "<from specone next>"}`
 (`stopped`: the user stopped at a question or the state was not
 `verifying`).
+
+Agents still running: see **While agents are still running** in
+[change-note-rules.md](change-note-rules.md).
 
 When run alone, show the next step from `specone next --json` per the
 spec skill's **Tell the human the next step**: any offer above the

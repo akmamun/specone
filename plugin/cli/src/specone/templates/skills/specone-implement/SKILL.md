@@ -87,7 +87,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `implementing`: write nothing, print the state and the step from
      `specone next --json`, and return.
    - Quick lane in `implementing` and `state.last_run` is a matched `green`
-     run (an earlier run stopped after green): run no agent and no test;
+     run: run no agent and no test;
      only make the move of step 9.
 2. **Branch.** Run `specone branch <ID> --json`. The CLI picks the spec's
    branch (`feat/<id-lower>`, or `fix/<id-lower>` for a fix; an existing
@@ -125,7 +125,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    `specone testrun <ID> --phase red --json`. It runs the spec's own tests
    (the CLI narrows the app's `test` to them when it can); the full suite
    runs once, in verify. Never add `--cmd` to it when the app has a `test`
-   command: a red run of another command does not count (CLI-WORKFLOW-AC05).
+   command: a red run of another command does not count.
    - Tests for code that does not exist yet, a run that does not count
      (`run.collection_error`, a `SyntaxError`, a `timed_out` run) or a new
      test that passes on red: read **Red run problems** in
@@ -156,8 +156,7 @@ the scope, and a plan task's commit has the trailer line `Task: <n>`:
   `specone-fix`; `refactor(<ID>): <summary>` for a change with no new
   behavior).
 
-Every commit also stages `<spec folder>/state.json` (the recorded runs and
-reviews; D.3), so a `git reset` or `git stash` never loses them.
+Every commit also stages `<spec folder>/state.json`, so a `git reset` or `git stash` never loses them.
 
 ## Quick lane
 
@@ -166,8 +165,7 @@ AC: `specone trace <ID> --json` must show each AC tested before the red
 run (step 6 rules, 3 attempts); then the code, then green (step 8 rules)
 and the move to `verifying`. In a tool with subagents, a fresh
 `specone:test-writer` writes the tests and, after the red run, a fresh
-`specone:implementer` writes the code; give each no task number (the
-quick lane has none). Without subagents, this session does both. Branch and
+`specone:implementer` writes the code; give each no task number. Without subagents, this session does both. Branch and
 commits as in step 2 and
 **Commits** (`Task: quick`). After each commit, run
 `specone lane <ID> quick --check --json`: it counts the changed files of the
@@ -189,6 +187,9 @@ Follow **Without subagents or hooks** in [when-stuck.md](when-stuck.md) (it uses
 When `specone-spec` runs this step, return to it only:
 `{"step": "implement", "status": "ok" | "blocked" | "stopped" | "outgrown" | "replan", "summary": "<= 300 words", "next": "review"}`
 (plus `reason` with `replan`).
+
+Agents still running: see **While agents are still running** in
+[when-stuck.md](when-stuck.md).
 
 When run alone, show the next step from `specone next --json` per the
 spec skill's **Tell the human the next step**: any offer above the

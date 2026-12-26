@@ -112,8 +112,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      warnings, not a failed check.
    - Run every check, even after one fails, so one round shows every
      failure. Any failed check: go to "When a check fails".
-3. **Spec sync.** Only when every check passed (a failing build makes every
-   AC look unbuilt).
+3. **Spec sync.** Only when every check passed.
    - Run `specone findings scope <ID> --full --json`: it writes the whole
      final diff of the branch since main, without secret files, to
      `diff_file`. Never build it yourself with git. With `sync_reuse` true, start no sync agent, say
@@ -162,6 +161,9 @@ failed round or a "change the code" answer; `stopped` with `spec` after
 "change the spec" or "change the AC" (the spec stays in `verifying`;
 `/specone:spec` reopens it); `stopped` when no test command is configured or
 the user cancelled.
+
+Agents still running: see **While agents are still running** in
+[failures.md](failures.md).
 
 When run alone, show the next step from `specone next --json` per the
 spec skill's **Tell the human the next step**: any offer above the

@@ -336,7 +336,13 @@ NO_NEXT = re.compile(
     r"(?i)\b(no|without( a)?|never( add)?( a)?|not( add| end with)?( a)?|omit( the)?|skip( the)?)"
     r"\s+`Next:`"
 )
-SAMPLE_WAIT = "Review agents are still running.\nWaiting for them; I will go on by myself."
+WAIT_PARTS = {
+    "done": "change-note-rules.md",
+    "implement": "when-stuck.md",
+    "review": "findings.md",
+    "verify": "failures.md",
+}
+SAMPLE_WAIT ="Review agents are still running.\nWaiting for them; I will go on by myself."
 
 
 def waiting_paragraphs(path: Path) -> list[str]:
@@ -384,6 +390,18 @@ class WaitingReplyTest(unittest.TestCase):
                     any(GO_ON.search(p) and re.search(r"(?i)\bline\b", p) for p in found),
                     f"waiting text does not say to end with a go-on-by-itself line: {found}",
                 )
+
+    def test_NEXT_SUGGEST_AC08_skill_md_points_to_waiting_part(self) -> None:
+        # covers: NEXT-SUGGEST-AC08 (a skill whose waiting text is in an on-demand part
+        # points to that section from SKILL.md, so the agent is sent to the rule)
+        heading = "While agents are still running"
+        for skill, part in WAIT_PARTS.items():
+            for name, path in copy_paths(skill).items():
+                with self.subTest(text=name):
+                    part_text = (path.parent / part).read_text(encoding="utf-8")
+                    self.assertIn(f"## {heading}", part_text)
+                    body = normalize(path.read_text(encoding="utf-8"))
+                    self.assertIn(f"**{heading}** in [{part}]({part})", body)
 
     def test_NEXT_SUGGEST_AC08_mod_finds_no_command_in_waiting_reply(self) -> None:
         # covers: NEXT-SUGGEST-AC08 (the mod's parser, AC06, finds no command in a
