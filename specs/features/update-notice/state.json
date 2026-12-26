@@ -458,6 +458,23 @@
       "move_index": 40,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "BIN=~/coding_agent/.venv/bin/ SLOTS=3 SPECONE_TEST_JOBS=3 /private/tmp/claude-501/s/199906662870/scratchpad/slot.sh make -C ../.. check",
+      "command_sha256": "1fc4a3361bf16187d96f6af0d066e4b5fe55cd7de2e32125042e663032267a1f",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "f2c8a7a84a671d4d12ee6012972be10e2b7d1adb",
+      "dirty": false,
+      "duration_s": 1139.413,
+      "started_at": "2026-12-26T08:54:41Z",
+      "output_tail": "== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 5 warning(s) in 235 spec(s)\n== coverage ==\n==== FAILED cli: tests.test_slow_tests (exit 1) ====\n...............F........\n======================================================================\nFAIL: test_SLOW_TESTS_AC02_passing_run_lists_after_ok_and_exits_zero (tests.test_slow_tests.SlowestListTest.test_SLOW_TESTS_AC02_passing_run_lists_after_ok_and_exits_zero)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slow_tests.py\", line 279, in test_SLOW_TESTS_AC02_passing_run_lists_after_ok_and_exits_zero\n    self.assertEqual([r.rsplit(\".\", 1)[1] for r in rows], [\"test_b\", \"test_c\", \"test_a\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['test_b', 'test_a', 'test_c'] != ['test_b', 'test_c', 'test_a']\n\nFirst differing element 1:\n'test_a'\n'test_c'\n\n- ['test_b', 'test_a', 'test_c']\n+ ['test_b', 'test_c', 'test_a']\n\n----------------------------------------------------------------------\nRan 24 tests in 18.960s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_knowledge_fresh_repo (exit 1) ====\n..F.\n======================================================================\nFAIL: test_ac03_no_per_spec_pattern_files_left (tests.test_knowledge_fresh_repo.KnowledgeFreshRepoTest.test_ac03_no_per_spec_pattern_files_left)\nKNOWLEDGE-FRESH-AC03: every per-spec pattern file is merged and removed.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_knowledge_fresh_repo.py\", line 33, in test_ac03_no_per_spec_pattern_files_left\n    self.assertEqual(left, [], f\"{len(left)} per-spec pattern files are not merged\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['.specone/knowledge/apps/cli/patterns/update-notice.md'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'.specone/knowledge/apps/cli/patterns/update-notice.md'\n\n- ['.specone/knowledge/apps/cli/patterns/update-notice.md']\n+ [] : 1 per-spec pattern files are not merged\n\n----------------------------------------------------------------------\nRan 4 tests in 2.743s\n\nFAILED (failures=1)\nFAILED: 2 of 263 modules failed (263 modules, 6017 tests, 3 workers)\nmake[1]: *** [coverage] Error 1\nFAILED: coverage\nmake: *** [check] Error 1\n",
+      "move_index": 40,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -839,9 +856,9 @@
     "at": "2026-12-26T08:36:27Z"
   },
   "knowledge": {
-    "at": "2026-12-26T08:38:08Z",
+    "at": "2026-12-26T09:15:47Z",
     "by": "specone",
-    "summary": "patterns/update-notice.md: added \"How a network call keeps a hard time limit\" (update.py _fetch_within, daemon thread joined with DEADLINE_S)",
+    "summary": "patterns.md: replaced the Helper line of \"How the update check stays off in tests\" to name `_fetch_within` (daemon thread joined with DEADLINE_S); per-spec pattern files are merged in this repo (KNOWLEDGE-FRESH-AC03)",
     "nothing_new": false,
     "reason": null,
     "move_index": 40
