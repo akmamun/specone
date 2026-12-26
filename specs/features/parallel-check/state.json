@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PARALLEL-CHECK",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -437,6 +437,23 @@
       "move_index": 24,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=PARALLEL-CHECK",
+      "command_sha256": "74c9f8fdbf82919285bbbb48de735c7afd68febc2ee7ed614874dac9d888ab24",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7613f77acd84e4b719ca0c1702abdd4eb4107cb2",
+      "dirty": false,
+      "duration_s": 1.797,
+      "started_at": "2026-12-26T11:24:42Z",
+      "output_tail": "python3 scripts/test_spec.py \"PARALLEL-CHECK\"\nOK: 1 modules, 10 tests, 5 workers (load 77.7 on 10 CPUs)\n",
+      "move_index": 27,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -685,6 +702,16 @@
       "note": "spec sync: owner chose a Constraints line and a History line for the data folders named after the project folders (no AC text changed)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T11:25:16Z",
+      "by": "specone",
+      "note": "spec sync fix, no behavior change: only the spec's Constraints and History changed",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
