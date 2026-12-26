@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-HARDENING",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -661,6 +661,15 @@
       "at": "2026-12-25T19:08:14Z",
       "by": "specone",
       "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-26T06:29:27Z",
+      "by": "specone",
+      "note": "done",
       "rework": false,
       "forced": false
     }
