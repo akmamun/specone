@@ -206,3 +206,123 @@ class NextSpeedTest(SkipCase):
         code, payload = self.cli(root, "next", SPEC)
         self.assertEqual(code, 0, payload)
         self.assertIn("run the review (none is current)", payload["reason"])
+
+
+class GrownEntriesAC04Test(SkipCase):
+    """REVIEW-SKIP-AC04: entries that only grew keep the review."""
+
+    def grow(self, root: Path, old: str, new: str, files: dict[str, str] | None = None) -> None:
+        """Rewrites B's entries in a commit of another spec, with extra files."""
+        path = root / spec_rel(SPEC)
+        text = path.read_text("utf-8").replace(old, new, 1)
+        self.commit(root, {spec_rel(SPEC): text, **(files or {})}, THEIRS)
+
+    def test_REVIEW_SKIP_AC04_grown_entries_keep_the_review(self) -> None:
+        # REVIEW-SKIP-AC04: added entries (any order) alone: scope, done guard and sync reuse.
+        root = self.reviewed("[src/a.py]")
+        self.cli(root, "findings", "synced", SPEC)
+        self.grow(root, "code: [src/a.py]", "code: [src/z.py, src/a.py]", {"src/b.py": "y = 2\n"})
+        self.assertIs(self.reuse(root), True)
+        self.assertTrue(self.at_head(root))
+        self.assertIs(self.scope(root, "--full")["sync_reuse"], True)
+
+    def test_REVIEW_SKIP_AC04_grown_tests_list_keeps_the_review(self) -> None:
+        # REVIEW-SKIP-AC04: a `tests` list that only grew (it is in the AC hash)
+        # still reuses in scope, the done guard and the sync.
+        root = self.reviewed("[src/a.py]", "[tests/test_a.py]")
+        self.cli(root, "findings", "synced", SPEC)
+        old, new = "tests: [tests/test_a.py]", "tests: [tests/test_z.py, tests/test_a.py]"
+        self.grow(root, old, new, {"src/b.py": "y = 2\n"})
+        self.assertIs(self.reuse(root), True)
+        self.assertTrue(self.at_head(root))
+        self.assertIs(self.scope(root, "--full")["sync_reuse"], True)
+
+    def test_REVIEW_SKIP_AC04_removed_tests_entry_blocks(self) -> None:
+        # REVIEW-SKIP-AC04: a removed `tests` entry still blocks reuse.
+        root = self.reviewed("[src/a.py]", "[tests/test_a.py, tests/test_c.py]")
+        old, new = "tests: [tests/test_a.py, tests/test_c.py]", "tests: [tests/test_a.py]"
+        self.grow(root, old, new, {"src/b.py": "y = 2\n"})
+        self.assertIs(self.reuse(root), False)
+        self.assertFalse(self.at_head(root))
+
+    def test_REVIEW_SKIP_AC04_added_entry_file_changed_blocks(self) -> None:
+        # REVIEW-SKIP-AC04: the AC01 rule runs with HEAD's entries: a changed file
+        # under an added entry is a kept file.
+        root = self.reviewed("[src/a.py]")
+        self.grow(root, "code: [src/a.py]", "code: [src/a.py, src/z.py]", {"src/z.py": "z = 1\n"})
+        self.assertIs(self.reuse(root), False)
+        self.assertFalse(self.at_head(root))
+
+    def test_REVIEW_SKIP_AC04_removed_rewritten_bad_or_test_change_blocks(self) -> None:
+        # REVIEW-SKIP-AC04: a removed, renamed or bad entry, or a changed `test`
+        # field, still blocks reuse (REVIEW-REUSE-AC02).
+        cases = {
+            "removed": ("code: [src/a.py, src/c.py]", "code: [src/a.py]"),
+            "rewritten": ("code: [src/a.py, src/c.py]", "code: [src/a.py, src/d.py]"),
+            "bad": ("code: [src/a.py, src/c.py]", "code: [src/a.py, src/c.py, ../x.py]"),
+            "test field": ("owner: tester\n", "owner: tester\ntest: make other\n"),
+        }
+        for name, (old, new) in cases.items():
+            with self.subTest(case=name):
+                root = self.reviewed("[src/a.py, src/c.py]")
+                self.grow(root, old, new, {"src/b.py": "y = 2\n"})
+                self.assertIs(self.reuse(root), False, name)
+
+    def test_REVIEW_SKIP_AC04_same_tree_same_answer(self) -> None:
+        # REVIEW-SKIP-AC04: only git, spec.md and review.sarif count: the same
+        # tree gives the same answer, and state.json claims change nothing.
+        root = self.reviewed("[src/a.py]")
+        self.grow(root, "code: [src/a.py]", "code: [src/a.py, src/z.py]", {"src/b.py": "y = 2\n"})
+        first = self.scope(root)
+        write_state(root, SPEC, state="verifying", lane="quick")
+        self.assertEqual(self.scope(root)["reuse"], first["reuse"])
+        self.assertIs(first["reuse"], True)
+
+    def test_REVIEW_SKIP_AC04_bad_entry_with_only_spec_change_blocks(self) -> None:
+        # REVIEW-SKIP-AC04: a bad entry added in a commit that changes only
+        # spec.md still blocks reuse in scope, the done guard and the sync.
+        cases = {
+            "tests ..": ("tests: [tests/test_a.py]", "tests: [tests/test_a.py, ../t.py]"),
+            "tests absolute": ("tests: [tests/test_a.py]", "tests: [tests/test_a.py, /t.py]"),
+            "code ..": ("code: [src/a.py]", "code: [src/a.py, ../x.py]"),
+        }
+        for name, (old, new) in cases.items():
+            with self.subTest(case=name):
+                root = self.reviewed("[src/a.py]", "[tests/test_a.py]")
+                self.cli(root, "findings", "synced", SPEC)
+                self.grow(root, old, new)
+                self.assertIs(self.reuse(root), False, name)
+                self.assertFalse(self.at_head(root), name)
+                self.assertIs(self.scope(root, "--full")["sync_reuse"], False, name)
+
+    def test_REVIEW_SKIP_AC04_lost_entry_with_only_spec_change_blocks(self) -> None:
+        # REVIEW-SKIP-AC04: a removed, renamed or rewritten `code` entry in a
+        # commit that changes only spec.md still blocks reuse in scope, the
+        # done guard and the sync (REVIEW-REUSE-AC02).
+        cases = {
+            "removed": ("code: [src/a.py, src/c.py]", "code: [src/a.py]"),
+            "renamed": ("code: [src/a.py, src/c.py]", "code: [src/a.py, src/d.py]"),
+        }
+        for name, (old, new) in cases.items():
+            with self.subTest(case=name):
+                root = self.reviewed("[src/a.py, src/c.py]")
+                self.cli(root, "findings", "synced", SPEC)
+                self.grow(root, old, new)
+                self.assertIs(self.reuse(root), False, name)
+                self.assertFalse(self.at_head(root), name)
+                self.assertIs(self.scope(root, "--full")["sync_reuse"], False, name)
+
+    def test_REVIEW_SKIP_AC04_bad_review_commit_never_reaches_git(self) -> None:
+        # REVIEW-SKIP-AC04: the commit read back from review.sarif or state.json
+        # must be a full commit ID before `git show` sees it (CWE-88).
+        from specone import findings, secrets
+        from specone.project import load_project
+        from specone.state import find_spec
+
+        root = self.reviewed("[src/a.py]", "[tests/test_a.py]")
+        project = load_project(str(root))
+        spec = find_spec(project, SPEC)
+        with mock.patch.object(secrets, "git", wraps=secrets.git) as git:
+            for commit in ("--output=/tmp/x", "HEAD", "abc"):
+                self.assertIs(findings.same_reuse_spec(project, spec, "0" * 64, commit), False)
+            git.assert_not_called()

@@ -215,10 +215,11 @@ class NoReuseAC02Test(ReuseCase):
     def test_REVIEW_REUSE_AC02_entry_list_changed(self) -> None:
         # REVIEW-REUSE-AC02: `code` or `tests` differs from the one at C (ACs
         # unchanged). `tests` is a hashed test field, so it also reads as a
-        # spec change; `code` is not.
+        # spec change; `code` is not. A list that only grew keeps the review
+        # (REVIEW-SKIP-AC04), so each case rewrites the entry.
         for old, new, spec_changed in (
-            ("code: [src/a.py]", "code: [src/a.py, src/z.py]", False),
-            ("tests: [tests/t.py]", "tests: [tests/t.py, tests/u.py]", True),
+            ("code: [src/a.py]", "code: [src/z.py]", False),
+            ("tests: [tests/t.py]", "tests: [tests/u.py]", True),
         ):
             with self.subTest(new=new):
                 root = self.reviewed_b()

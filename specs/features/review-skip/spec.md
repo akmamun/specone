@@ -4,11 +4,11 @@ title: Skip a re-review when nothing of the spec changed
 status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/workflow.py, docs/cli-json.md]
+code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/workflow.py, docs/cli-json.md, specs/features/review-reuse/spec.md]
 test: make -C ../.. test-spec SPEC=REVIEW-SKIP
 tests: [plugin/cli/tests/]
 depends_on: [REVIEW-REUSE, REVIEW-SCOPE, EARLY-SYNC, CLI-FINDINGS, CLI-WORKFLOW, DONE-LEAN, PROOF-INPUTS, HARDENING]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-26
 ---
 
 # Skip a re-review when nothing of the spec changed
@@ -55,13 +55,23 @@ A spec's last review can be reused when later changes do not touch the spec's fi
 - **And** `sync_reuse` is true by the same rule from `last_sync`'s commit, with the same AC hash, so a clean spec sync is reused and no sync agent starts
 - **And** `findings scope`, the done guard and the spec sync call one shared function, so they never disagree
 
+### REVIEW-SKIP-AC04: Entries that only grew keep the review
+
+- **Given** spec B with an end review at commit C, B's ACs and `test` unchanged, and B's `code` or `tests` entries at HEAD that keep every entry they had at C and add one or more (as `specone map --fill` does at done)
+- **When** `findings scope B --json`, the done guard or the spec sync checks whether B's last review still counts
+- **Then** the added entries alone do not block reuse: the rule of AC01 runs with B's entries at HEAD, so a file under an added entry that changed since C is a kept file and blocks reuse
+- **And** a removed, renamed or rewritten entry, a bad entry (absolute or with `..`), or a changed `test` field still blocks reuse, as in REVIEW-REUSE-AC02
+- **And** the answer depends only on git, `spec.md` and `review.sarif`: no agent's claim is read, and the same tree gives the same answer
+
 ## Constraints and non-goals
 
 - Proofs stay at least as strong. Reuse now also needs that no changed file names B's AC IDs or was changed by B's commits, which is stricter than today for specs with entries. For specs with no entries it allows reuse when only other specs' commits changed files that B never touched and that never name B; those changes are reviewed by their own specs, and DRIFT-CHECK lists B's ACs to that review when a changed file names them. Commits with no spec scope, merge conflict fixes and the config still block reuse.
 - Known gap, as accepted in REVIEW-REUSE: code B depends on but never touched or named does not force B's review again. Verify's full `check` and the mid-batch and final reviews of the whole diff cover it.
-- Amends REVIEW-REUSE-AC01 (reuse also needs no changed file that names B's AC IDs or was changed by B's commits), REVIEW-REUSE-AC02 (its clause "when B lists no `code` and no `tests`, `reuse` is true only when no file changed") and REVIEW-REUSE-AC03 (the done guard uses the new rule), and EARLY-SYNC-AC01 (`sync_reuse` uses the new rule). Each gets a History line; the amend applies only through `specone amend` after approval (D0034).
+- Amends REVIEW-REUSE-AC01 (reuse also needs no changed file that names B's AC IDs or was changed by B's commits), REVIEW-REUSE-AC02 (its clause "when B lists no `code` and no `tests`, `reuse` is true only when no file changed") and REVIEW-REUSE-AC03 (the done guard uses the new rule), and EARLY-SYNC-AC01 (`sync_reuse` uses the new rule). AC04 also amends REVIEW-REUSE-AC02 and this spec's AC01 ("entries changed" no longer blocks reuse when the entries only grew); REVIEW-REUSE gets an `Amended by REVIEW-SKIP-AC04` History line. Each gets a History line; the amend applies only through `specone amend` after approval (D0034).
 - Owner decision: CLI reuse only. No cheaper model, no fewer lenses, no change to the review skill.
 - Similar tools: Bazel and pytest caches skip tests whose inputs did not change; GitHub required checks skip by path filter. specone reuses a review the same way, with inputs taken from paths, commit scopes and AC citations.
+- AC04 follows the common carry-forward rule of code review tools (Gerrit copies an approval to a new patch set that changes no reviewed content; GitHub dismisses an approval only on a change in the reviewed files): a list that only grew changes no reviewed file. It never trusts an agent's word, because AI agents write both the entries and the code: the CLI checks the entries against git itself.
+- Not a duplicate of FILL-KEEPS-APPROVAL: that spec keeps the owner's approval valid by never adding `tests` entries to an approved spec; AC04 keeps the last review valid when `map --fill` adds `code` or `tests` entries (the `tests` list is in the AC hash, so a list that only grew is checked against the hash taken with the list at C).
 - No new state field; the rule only reads git, `spec.md` and `review.sarif`, so the same tree gives the same answer.
 - No new dependency.
 - Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.
@@ -78,3 +88,5 @@ A spec's last review can be reused when later changes do not touch the spec's fi
 
 - 2026-12-23: Created (owner: all 8 improvements in v0.32).
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-review-skip.md.
+- 2026-12-26: Reopened as a fix: `map --fill` at done adds `code:`/`tests:` entries, which made the last review stale although no reviewed file changed (SKILL-INIT, v0.33 close). New REVIEW-SKIP-AC04.
+- 2026-12-26: Done (quick lane); change note changes/2026-12-26-review-skip.md.

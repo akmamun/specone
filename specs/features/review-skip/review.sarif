@@ -6,21 +6,227 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
-          "rules": []
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "security/git-option-injection-reuse-commit"
+            },
+            {
+              "id": "spec-compliance/ac04-tests-growth-still-blocks"
+            },
+            {
+              "id": "spec-compliance/bad-tests-entry-spec-only-reuses"
+            },
+            {
+              "id": "spec-compliance/duplicated-ac-hash-formula"
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "spec-compliance/ac04-tests-growth-still-blocks",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A `tests` list that only grew still blocks reuse because `same_review_spec` compares an AC hash that includes the `tests` list, so AC04 holds only for `code` growth, and no test covers `tests` growth."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 2842
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "ac04-tests-growth-still-blocks",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 2842,
+            "ac": "REVIEW-SKIP-AC04",
+            "summary": "A `tests` list that only grew still blocks reuse because `same_review_spec` compares an AC hash that includes the `tests` list, so AC04 holds only for `code` growth, and no test covers `tests` growth.",
+            "evidence": "AC04 Given: \"B's `code` or `tests` entries at HEAD that keep every entry they had at C and add one or more\"; Then: \"the added entries alone do not block reuse\". Code: `spec_ac_sha256` hashes `f\"{section}\\0{test_hash(spec)}\"` (findings.py:966). `test_hash` hashes `test_fields(spec)`, which returns `{\"test\": ..., \"tests\": [...]}` (approve.py:314-341). `_scope` sets `spec_changed = last is None or not same_review_spec(last, spec)` (findings.py:2842) and checks reuse only when `not spec_changed` (findings.py:2887). The `_entries_kept` check at findings.py:2515 is never reached for `tests` growth. Tests: test_review_skip.py:220-256 only grow `code:` entries.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T12:53:14Z",
+            "seen_commit": "3b4e1b964c5fe6228f24b635b7f53987716d235b",
+            "fixed_at": "2026-12-26T13:33:35Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "22c7d9b32a811c38941ad6c50e265d5fda0b9a03",
+              "at": "2026-12-26T13:33:35Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "08e4029e518041240ae3b57ae1c3f6324fc7621f4c287e9a9fe086979f87ea29"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/bad-tests-entry-spec-only-reuses",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "If a commit changes only spec.md and adds a bad `tests` entry (absolute or with `..`) to a list that otherwise only grew, reuse is true, but AC04 says a bad entry still blocks reuse."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 2547
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "bad-tests-entry-spec-only-reuses",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 2547,
+            "ac": "REVIEW-SKIP-AC04",
+            "summary": "If a commit changes only spec.md and adds a bad `tests` entry (absolute or with `..`) to a list that otherwise only grew, reuse is true, but AC04 says a bad entry still blocks reuse.",
+            "evidence": "same_reuse_spec only checks that the old `tests` entries are a subset of the new ones and that the hash matches, so it returns True. review_untouched then leaves out spec.md as a done_file and returns True at `if not names: return True`, before the bad-entry loop. No test covers a bad entry in `tests` with only spec.md changed.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T13:33:35Z",
+            "seen_commit": "22c7d9b32a811c38941ad6c50e265d5fda0b9a03",
+            "fixed_at": "2026-12-26T14:05:46Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "d2dcc3ab9840e561c982766584fa55e79400e878",
+              "at": "2026-12-26T14:05:46Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "607832f5e39a49548ec8d6727976695948f8f354d96c8ae956ca5c837d8fbe30"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/duplicated-ac-hash-formula",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "same_reuse_spec writes the AC-hash formula of spec_ac_sha256 again, and it reads spec.md at a commit the same way _entries_at does, instead of reusing those helpers."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1016
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "duplicated-ac-hash-formula",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1016,
+            "ac": "REVIEW-SKIP-AC04",
+            "summary": "same_reuse_spec writes the AC-hash formula of spec_ac_sha256 again, and it reads spec.md at a commit the same way _entries_at does, instead of reusing those helpers.",
+            "evidence": "findings.py:1014-1016 repeats spec_ac_sha256 (findings.py:965-966); findings.py:1005-1010 repeats _entries_at (findings.py:2484-2493). If one formula changes, the other stops matching silently.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T13:33:35Z",
+            "seen_commit": "22c7d9b32a811c38941ad6c50e265d5fda0b9a03",
+            "fixed_at": "2026-12-26T14:05:46Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "d2dcc3ab9840e561c982766584fa55e79400e878",
+              "at": "2026-12-26T14:05:46Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "607832f5e39a49548ec8d6727976695948f8f354d96c8ae956ca5c837d8fbe30"
+            }
+          }
+        },
+        {
+          "ruleId": "security/git-option-injection-reuse-commit",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A commit value from review.sarif or state.json goes into `git show` without the COMMIT_RE check, so a crafted value starting with `-` becomes a git option."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1005
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "security",
+            "severity": "major",
+            "slug": "git-option-injection-reuse-commit",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1005,
+            "ac": "REVIEW-SKIP-AC04",
+            "summary": "A commit value from review.sarif or state.json goes into `git show` without the COMMIT_RE check, so a crafted value starting with `-` becomes a git option.",
+            "evidence": "findings.py:1003-1005 checks only isinstance(commit, str) before `secrets.git(project.root, \"show\", f\"{commit}:./{spec.rel_path}\")`. Callers: _sync_reuse (state.json last_sync.commit), findings.py:2935 and workflow.py:1044-1045 (review.sarif). secrets.py:151-153 documents COMMIT_RE as the check for state-file values. CWE-88. Fix: require secrets.COMMIT_RE.fullmatch(commit) before git show.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T13:33:36Z",
+            "seen_commit": "22c7d9b32a811c38941ad6c50e265d5fda0b9a03",
+            "fixed_at": "2026-12-26T14:05:47Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "d2dcc3ab9840e561c982766584fa55e79400e878",
+              "at": "2026-12-26T14:05:47Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "607832f5e39a49548ec8d6727976695948f8f354d96c8ae956ca5c837d8fbe30"
+            }
+          }
+        }
+      ],
       "properties": {
         "spec_id": "REVIEW-SKIP",
         "last_review": {
-          "commit": "faa17eef7cd4a3647723519dc91db6b6cbcbfa72",
-          "spec_sha256": "5bc08729037e4a2dfcc3856f5cfd8e57aeaa2ffff0939a658d7197bce11c1448",
-          "ac_sha256": "bf6d7b99736946b19a65be6406f8e831d1c3ed193618cca33aff3c1b34aa67c0",
-          "at": "2026-12-24T06:14:39Z",
+          "commit": "d0c629591fa44d248c3f358493f5f30b23e86b87",
+          "spec_sha256": "445b2728e92765e3a1fccbb09638bfdeb8c7ad6420230b45931db9acf1de7eb3",
+          "ac_sha256": "238a759dec575cc3a18f59e40e91ff6c682125cd3a1ac6108f5a64bec236f0cf",
+          "at": "2026-12-26T14:25:00Z",
           "lenses": {
-            "spec-compliance": "faa17eef7cd4a3647723519dc91db6b6cbcbfa72",
-            "security": "faa17eef7cd4a3647723519dc91db6b6cbcbfa72"
+            "spec-compliance": "d0c629591fa44d248c3f358493f5f30b23e86b87",
+            "security": "d0c629591fa44d248c3f358493f5f30b23e86b87"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
