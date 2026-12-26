@@ -214,13 +214,13 @@
       "properties": {
         "spec_id": "DOCS-SITE",
         "last_review": {
-          "commit": "7ed34d5d9322e97d1cd9b685c036b67765056863",
+          "commit": "30761f35d3d7affbb3fa38c1e5293d4deed79ac6",
           "spec_sha256": "fd3d9a87ddc70be119388e2ef0008155963fa094b8615264a9cc2e1e416b14a8",
           "ac_sha256": "b3481b7ca9f4c508127d75a74aac0fc5bdc7e7f8e5b9829960cf74cf662f98c8",
-          "at": "2026-12-26T10:14:34Z",
+          "at": "2026-12-26T10:31:15Z",
           "lenses": {
-            "spec-compliance": "7ed34d5d9322e97d1cd9b685c036b67765056863",
-            "security": "7ed34d5d9322e97d1cd9b685c036b67765056863"
+            "spec-compliance": "30761f35d3d7affbb3fa38c1e5293d4deed79ac6",
+            "security": "30761f35d3d7affbb3fa38c1e5293d4deed79ac6"
           },
           "base_from": "last_review",
           "dirty_lenses": []
