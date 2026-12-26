@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PARALLEL-CHECK",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -712,11 +712,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-26T11:26:31Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
-    "at": "2026-12-25T19:07:58Z"
+    "commit": "824f30d74126e8fa4477f2bf2ee23e94c942b668",
+    "at": "2026-12-26T11:26:21Z"
   },
   "previous_ac_hashes": {
     "PARALLEL-CHECK-AC01": "1964aa28103d56d3af5b91b6333ea6a008755f8375e2b3fe4df93100a726c550",
@@ -732,8 +741,8 @@
     "move_index": 23
   },
   "last_sync": {
-    "commit": "546da7d389161dab2a790c0fc917934535d3387d",
+    "commit": "824f30d74126e8fa4477f2bf2ee23e94c942b668",
     "ac_sha256": "e9547c008df3b1d3c1ab1294ad16fcfb5b64f6f841afd90e36c79fb3337f8f2d",
-    "at": "2026-12-25T08:40:11Z"
+    "at": "2026-12-26T11:26:22Z"
   }
 }
