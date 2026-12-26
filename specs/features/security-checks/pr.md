@@ -33,10 +33,22 @@ feat(SECURITY-CHECKS): Deterministic security checks in specone audit
 | red | `make -C ../.. test-spec SPEC=SECURITY-CHECKS` (in `plugin/cli`) | 2 | 2026-12-25T17:59:10Z |
 | green | `make -C ../.. test-spec SPEC=SECURITY-CHECKS` (in `plugin/cli`) | 0 | 2026-12-25T17:59:37Z |
 | verify | `make -C ../.. check` (in `plugin/cli`) | 0 | 2026-12-25T18:00:18Z |
+| verify | `make -C ../.. test-spec SPEC=SECURITY-CHECKS` (in `plugin/cli`) | 0 | 2026-12-25T18:14:50Z |
+| green | `make -C ../.. test-spec SPEC=SECURITY-CHECKS` (in `plugin/cli`) | 2 | 2026-12-25T18:25:06Z |
+| green | `make -C ../.. test-spec SPEC=SECURITY-CHECKS` (in `plugin/cli`) | 0 | 2026-12-25T18:26:41Z |
+| green | `make -C ../.. test-spec SPEC=SECURITY-CHECKS` (in `plugin/cli`) | 0 | 2026-12-25T18:32:40Z |
+| red | `make -C ../.. test-spec SPEC=SECURITY-CHECKS` (in `plugin/cli`) | 2 | 2026-12-26T00:03:36Z |
+| green | `make -C ../.. test-spec SPEC=SECURITY-CHECKS` (in `plugin/cli`) | 0 | 2026-12-26T00:03:58Z |
+| red | `make -C ../.. test-spec SPEC=SECURITY-CHECKS` (in `plugin/cli`) | 2 | 2026-12-26T06:53:08Z |
+| green | `make -C ../.. test-spec SPEC=SECURITY-CHECKS` (in `plugin/cli`) | 0 | 2026-12-26T06:53:41Z |
+| verify | `make -C ../.. check` (in `plugin/cli`) | 2 | 2026-12-26T06:56:04Z |
+| verify | `make -C ../.. test-spec SPEC=SECURITY-CHECKS` (in `plugin/cli`) | 0 | 2026-12-26T06:56:09Z |
+| verify | `make -C ../.. check` (in `plugin/cli`) | timeout | 2026-12-26T06:56:40Z |
+| verify | `make -C ../.. check` (in `plugin/cli`) | 0 | 2026-12-26T07:12:00Z |
 
 ## Review
 
-Review: 11 findings; by severity: blocker 0, major 2, minor 6, nit 3; by lens: security 4, spec-compliance 7; open 0, fixed 11, waived 0.
+Review: 12 findings; by severity: blocker 0, major 2, minor 7, nit 3; by lens: security 4, spec-compliance 8; open 0, fixed 12, waived 0.
 
 ## Waivers
 

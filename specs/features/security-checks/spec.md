@@ -4,7 +4,7 @@ title: Deterministic security checks in specone audit
 status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/audit.py, plugin/cli/src/specone/owner.py, plugin/skills/security/, plugin/cli/src/specone/templates/skills/specone-security/, docs/schemas/audit-1.schema.json, docs/cli-json.md, docs/security.md, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/audit_checks.py, plugin/cli/src/specone/secrets.py, plugin/skills/waive/SKILL.md, specs/features/audit-safe-install/spec.md, specs/features/cli-audit/spec.md, specs/features/more-lockfiles/spec.md, specs/features/secret-list/spec.md, specs/features/waiver-human/spec.md, specs/features/waiver-store/spec.md]
+code: [plugin/cli/src/specone/audit.py, plugin/cli/src/specone/owner.py, plugin/skills/security/, plugin/cli/src/specone/templates/skills/specone-security/, docs/schemas/audit-1.schema.json, docs/cli-json.md, docs/security.md, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/audit_checks.py, plugin/cli/src/specone/secrets.py, plugin/skills/waive/SKILL.md, specs/features/audit-safe-install/spec.md, specs/features/cli-audit/spec.md, specs/features/more-lockfiles/spec.md, specs/features/secret-list/spec.md, specs/features/waiver-human/spec.md, specs/features/waiver-store/spec.md, CHANGELOG.md, plugin/cli/src/specone/templates/skills/specone-done/questions.md, plugin/cli/src/specone/templates/skills/specone-fix/questions.md, plugin/cli/src/specone/templates/skills/specone-implement/questions.md, plugin/cli/src/specone/templates/skills/specone-init/questions.md, plugin/cli/src/specone/templates/skills/specone-plan/questions.md, plugin/cli/src/specone/templates/skills/specone-review/questions.md, plugin/cli/src/specone/templates/skills/specone-spec/questions.md, plugin/cli/src/specone/templates/skills/specone-verify/questions.md, plugin/skills/done/questions.md, plugin/skills/fix/questions.md, plugin/skills/implement/questions.md, plugin/skills/init/questions.md, plugin/skills/plan/questions.md, plugin/skills/review/questions.md, plugin/skills/spec/questions.md, plugin/skills/verify/questions.md]
 test: make -C ../.. test-spec SPEC=SECURITY-CHECKS
 tests: []
 depends_on: [CLI-AUDIT, WAIVER-STORE, WAIVER-HUMAN, SECRET-LIST]
@@ -147,3 +147,4 @@ Expected outcome: a committed token, a committed `.env` file, an unpinned or inj
 - 2026-12-25: Created.
 - 2026-12-26: Done (full lane); change note changes/2026-12-26-security-checks.md.
 - 2026-12-26: Constraints: the `--sarif` `report` object and text line count check results (spec sync); the security skill drops a code finding that `checks[]` already reports. AC text unchanged.
+- 2026-12-26: Done again (full lane) after the spec-sync and final-check fixes; change note changes/2026-12-26-security-checks.md.
