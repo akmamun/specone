@@ -1,14 +1,14 @@
 ---
 id: DOCS-PLAIN
 title: Plain, consistent user docs, checked in make check
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [CONTRIBUTING.md, README.md, SECURITY.md, review/README.md, CHANGELOG.md, docs/README.md, docs/index.md, docs/install.md, docs/guide.md, docs/USE_CASES.md, docs/spec-format.md, docs/contract.md, docs/security.md, docs/troubleshooting.md, docs/quickstart.md, docs/concepts.md, docs/commands.md, docs/faq.md, docs/comparison.md]
+code: [CONTRIBUTING.md, README.md, SECURITY.md, review/README.md, CHANGELOG.md, docs/README.md, docs/index.md, docs/install.md, docs/guide.md, docs/USE_CASES.md, docs/spec-format.md, docs/contract.md, docs/security.md, docs/troubleshooting.md, docs/quickstart.md, docs/concepts.md, docs/commands.md, docs/faq.md, docs/comparison.md, docs/cli-json.md]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=DOCS-PLAIN
 depends_on: [INSTALL-DIST, DOCS-SITE-MORE, REMOVE-UNUSED, E2E-FIXES, DIST-SIZE, SECURITY-HARDEN, AGENT-LOOP, NEXT-SUGGEST, ARCH-DOCS]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 ---
 
 # Plain, consistent user docs, checked in make check
@@ -348,3 +348,4 @@ as before. The reviews of AC05 check that by reading.
   pins it unchanged, and the AC03 test clause allows a README copy. The
   AC02 check now reads HTML comments (only AC04 drops them) and treats a
   hyphen as a word break, so `non-robust` fails.
+- 2026-12-26: Done (full lane); change note changes/2026-12-26-docs-plain.md.
