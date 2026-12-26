@@ -193,6 +193,9 @@ docs workflow's deploy job reports the URL `https://visieai.github.io/specone/`;
   passing; the new tests are stdlib text tests and never run `mkdocs`.
 - Only links in the menu pages change (AC03). Page text otherwise stays as
   it is. README.md keeps its relative links, which work on GitHub.
+- The `concurrency: group: pages` of AC04 sits on the `deploy` job only, not
+  on the whole workflow: a pull-request build then never takes the place of a
+  deploy that waits for its turn. The `build` job has no concurrency group.
 - The docs workflow is not a required branch-protection check: it runs only
   when docs change, so a required check would block other pull requests.
 - If the owner has not set the Pages source yet, the deploy job fails with a
@@ -250,3 +253,5 @@ docs workflow's deploy job reports the URL `https://visieai.github.io/specone/`;
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-docs-site.md.
 - 2026-12-25: Amended by DOCS-SITE-MORE: DOCS-SITE-AC02 amended: DOCS-SITE-AC02 menu list gains Quick start, Concepts, Commands, FAQ and Comparison (DOCS-SITE-MORE-AC01).
 - 2026-12-25: Done (full lane), amended AC02 (DOCS-SITE-MORE); change note changes/2026-12-25-docs-site.md.
+- 2026-12-26: Review fix F3: Constraints say the Pages concurrency group is on
+  the deploy job only (AC text unchanged).
