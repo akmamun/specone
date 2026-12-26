@@ -9,6 +9,9 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "spec-compliance/code-list-names-other-spec-design"
+            },
+            {
               "id": "spec-compliance/dist-size-outcome-scenario-not-pointed"
             },
             {
@@ -120,18 +123,60 @@
               "at": "2026-12-25T09:57:20Z"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/code-list-names-other-spec-design",
+          "level": "note",
+          "message": {
+            "text": "The front matter `code:` now lists specs/features/review-smoke-mac/design.md, the REVIEW-SMOKE-MAC plan. No SUBMODULE-SLIM AC needs it, and the Constraints say only docs/install.md, the launcher hint and their tests change. `map --fill` added it because commit 0a7751c5 (test(SUBMODULE-SLIM)) also carried the REVIEW-SMOKE-MAC plan."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/submodule-slim/spec.md"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "code-list-names-other-spec-design",
+            "file": "specs/features/submodule-slim/spec.md",
+            "line": 7,
+            "ac": null,
+            "summary": "The front matter `code:` now lists specs/features/review-smoke-mac/design.md, the REVIEW-SMOKE-MAC plan. No SUBMODULE-SLIM AC needs it, and the Constraints say only docs/install.md, the launcher hint and their tests change. `map --fill` added it because commit 0a7751c5 (test(SUBMODULE-SLIM)) also carried the REVIEW-SMOKE-MAC plan.",
+            "evidence": "specs/features/submodule-slim/spec.md:7; git show --stat 0a7751c5 lists specs/features/review-smoke-mac/design.md",
+            "verified": false,
+            "cwe": null,
+            "fix": "Drop the entry from `code:` (owner call, since `map --fill` re-adds files of the spec's own commits), or accept it as history of the mixed commit.",
+            "status": "open",
+            "first_seen": "2026-12-26T06:10:05Z",
+            "seen_commit": "e44da3a2a748e23274959faabe381180ee0a00b7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "32aa9ba5a183ea0c5f8729a9f9e5133fb5051e24086fe68bd09a1cc12362165f"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "SUBMODULE-SLIM",
         "last_review": {
-          "commit": "3845ad9780d86214c5d4b5b54710a40a16dfff62",
-          "spec_sha256": "b56b9d46a8908194783735d1aedd8f44373498fc644b6b2d680b411309777633",
+          "commit": "e44da3a2a748e23274959faabe381180ee0a00b7",
+          "spec_sha256": "32aa9ba5a183ea0c5f8729a9f9e5133fb5051e24086fe68bd09a1cc12362165f",
           "ac_sha256": "be021deeeef025b271350697cb029fda51d2ea059ee8d06d0e0b766b11018901",
-          "at": "2026-12-26T01:58:15Z",
+          "at": "2026-12-26T06:10:05Z",
           "lenses": {
-            "security": "3845ad9780d86214c5d4b5b54710a40a16dfff62",
-            "spec-compliance": "3845ad9780d86214c5d4b5b54710a40a16dfff62"
+            "security": "e44da3a2a748e23274959faabe381180ee0a00b7",
+            "spec-compliance": "e44da3a2a748e23274959faabe381180ee0a00b7"
           },
           "base_from": "last_review",
           "dirty_lenses": [
