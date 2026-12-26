@@ -22,7 +22,7 @@ The code for the amended text was built, tested and reviewed under CI-QUEUE-LINU
 
 ## Review
 
-Review: 3 findings; by severity: blocker 0, major 0, minor 2, nit 1; by lens: spec-compliance 3; open 1, fixed 2, waived 0.
+Review: 3 findings; by severity: blocker 0, major 0, minor 2, nit 1; by lens: spec-compliance 3; open 0, fixed 3, waived 0.
 
 ## Waivers
 

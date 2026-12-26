@@ -23,7 +23,7 @@
     }
   ],
   "summary": {
-    "recorded_at": "2026-12-26T06:07:53Z",
+    "recorded_at": "2026-12-26T06:10:14Z",
     "questions": 3,
     "spec_findings": 0,
     "tokens": null,
@@ -38,8 +38,8 @@
         "spec-compliance": 3
       },
       "by_status": {
-        "open": 1,
-        "fixed": 2,
+        "open": 0,
+        "fixed": 3,
         "waived": 0
       },
       "waived_by_type": {
