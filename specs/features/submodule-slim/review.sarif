@@ -125,16 +125,19 @@
       "properties": {
         "spec_id": "SUBMODULE-SLIM",
         "last_review": {
-          "commit": "e8d757ea6b8dca0eb496a73229b38f003ef4610c",
-          "spec_sha256": "40f22d2c740cf77befd9702222fb07667e94ebbd037aae86f14875957b58ac91",
+          "commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+          "spec_sha256": "b56b9d46a8908194783735d1aedd8f44373498fc644b6b2d680b411309777633",
           "ac_sha256": "be021deeeef025b271350697cb029fda51d2ea059ee8d06d0e0b766b11018901",
-          "at": "2026-12-25T11:06:25Z",
+          "at": "2026-12-26T00:38:25Z",
           "lenses": {
-            "security": "e8d757ea6b8dca0eb496a73229b38f003ef4610c",
-            "spec-compliance": "e8d757ea6b8dca0eb496a73229b38f003ef4610c"
+            "security": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+            "spec-compliance": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
