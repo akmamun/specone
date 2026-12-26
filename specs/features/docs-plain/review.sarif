@@ -781,7 +781,8 @@
         },
         {
           "ruleId": "spec-compliance/contributing-windows-shard-tense",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The new sentence says the Windows shards 'replaced' the old check 'in v0.32' and then says 'the owner replaces' it, so one change is told twice in two tenses, and it adds a version claim the page did not make before."
           },
@@ -810,11 +811,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T09:54:19Z",
             "seen_commit": "989baa551e4f5877ec0ea4f7ae0bc3d4a3c009d4",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T09:55:53Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ef9659a188d1069790180d045f052d99bec426fb",
+              "at": "2026-12-26T09:55:53Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "7f47e727b8ecd4d2fc5f6a13019f4010c6e2a89d1a13216e4456440c7ef7c624"
@@ -825,13 +831,13 @@
       "properties": {
         "spec_id": "DOCS-PLAIN",
         "last_review": {
-          "commit": "989baa551e4f5877ec0ea4f7ae0bc3d4a3c009d4",
+          "commit": "ef9659a188d1069790180d045f052d99bec426fb",
           "spec_sha256": "78656a8e895207f21f99c1bc137a381a846aed538091f2290b11b84839e9d532",
           "ac_sha256": "45673bb0f7ac22ce67129a8737a55512e5cff2ff4cdc748c56a65fcd25b6ebb5",
-          "at": "2026-12-26T09:54:20Z",
+          "at": "2026-12-26T09:55:53Z",
           "lenses": {
-            "spec-compliance": "989baa551e4f5877ec0ea4f7ae0bc3d4a3c009d4",
-            "security": "989baa551e4f5877ec0ea4f7ae0bc3d4a3c009d4"
+            "spec-compliance": "ef9659a188d1069790180d045f052d99bec426fb",
+            "security": "ef9659a188d1069790180d045f052d99bec426fb"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
