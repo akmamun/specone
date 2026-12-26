@@ -38,6 +38,12 @@
       "value": "CONTRIBUTING.md added to code",
       "step": null,
       "at": "2026-12-24T11:58:42Z"
+    },
+    {
+      "kind": "question",
+      "value": "GUARD-WINDOWS hit review_round_limit (3 end-review fix rounds). Open: F12 minor (spec Constraints/History do not describe the F11 fix that reads each PowerShell backslash as a `/` separator). Recommended: allow one more fix round for a spec-text-only fix (Constraints + History line, AC text unchanged).",
+      "step": "review",
+      "at": "2026-12-26T02:12:13Z"
     }
   ],
   "summary": {
