@@ -176,5 +176,5 @@ class ReopenFixTest(unittest.TestCase):
             skills / "specone-done" / "SKILL.md",
         ):
             body = flat_keep(section(read(path), "Without subagents or hooks"))
-            self.assertIn("follow the knowledge-curator agent file", body, str(path))
+            self.assertIn("follow the knowledge-curator agent (", body, str(path))
             self.assertIn("knowledge.md", body, str(path))
