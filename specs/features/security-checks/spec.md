@@ -4,7 +4,7 @@ title: Deterministic security checks in specone audit
 status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/audit.py, plugin/cli/src/specone/owner.py, plugin/skills/security/, plugin/cli/src/specone/templates/skills/specone-security/, docs/schemas/audit-1.schema.json, docs/cli-json.md, docs/security.md, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/audit_checks.py, plugin/cli/src/specone/secrets.py, plugin/skills/waive/SKILL.md, specs/features/audit-safe-install/spec.md, specs/features/cli-audit/spec.md, specs/features/more-lockfiles/spec.md, specs/features/secret-list/spec.md, specs/features/waiver-human/spec.md, specs/features/waiver-store/spec.md]
+code: [plugin/cli/src/specone/audit.py, plugin/cli/src/specone/owner.py, plugin/skills/security/, plugin/cli/src/specone/templates/skills/specone-security/, docs/schemas/audit-1.schema.json, docs/cli-json.md, docs/security.md, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/audit_checks.py, plugin/cli/src/specone/secrets.py, plugin/skills/waive/SKILL.md, specs/features/audit-safe-install/spec.md, specs/features/cli-audit/spec.md, specs/features/more-lockfiles/spec.md, specs/features/secret-list/spec.md, specs/features/waiver-human/spec.md, specs/features/waiver-store/spec.md, CHANGELOG.md, plugin/cli/src/specone/templates/skills/specone-done/questions.md, plugin/cli/src/specone/templates/skills/specone-fix/questions.md, plugin/cli/src/specone/templates/skills/specone-implement/questions.md, plugin/cli/src/specone/templates/skills/specone-init/questions.md, plugin/cli/src/specone/templates/skills/specone-plan/questions.md, plugin/cli/src/specone/templates/skills/specone-review/questions.md, plugin/cli/src/specone/templates/skills/specone-spec/questions.md, plugin/cli/src/specone/templates/skills/specone-verify/questions.md, plugin/skills/done/questions.md, plugin/skills/fix/questions.md, plugin/skills/implement/questions.md, plugin/skills/init/questions.md, plugin/skills/plan/questions.md, plugin/skills/review/questions.md, plugin/skills/spec/questions.md, plugin/skills/verify/questions.md]
 test: make -C ../.. test-spec SPEC=SECURITY-CHECKS
 tests: []
 depends_on: [CLI-AUDIT, WAIVER-STORE, WAIVER-HUMAN, SECRET-LIST]
@@ -103,6 +103,8 @@ Expected outcome: a committed token, a committed `.env` file, an unpinned or inj
 - Secret values are never printed, logged, hashed into an ID or stored. The check ID holds only the rule, the path and the line.
 - Rule IDs: `secret-file`, `secret-value/<kind>`, `workflow/unpinned-uses`, `workflow/pr-target-checkout`, `workflow/template-injection`.
 - Each new finding is in `checks`, not in `advisories` or `packages`; `checked` still counts OSV queries; `next` counts only advisories, as before.
+- With `--sarif`, the JSON `report` object also counts the check results (`checks`), so `advisories` there is the results minus the code findings and the checks, and the text report line adds `<n> check finding(s)`, as `docs/cli-json.md` says. This is part of the report format; AC05 text unchanged.
+- The security skill drops a code finding (its own scan) at a `file` and `line` that a `checks[]` item already reports, so the same problem is not listed or put in the SARIF report twice.
 - `--issue` (the weekly issue) lists advisories only, as before; check findings stay out of it in this spec.
 - When OSV cannot be reached, the run still exits 1 with `specone.error/1`, as CLI-AUDIT says; the checks are not shown then.
 - Waivers use the existing file and rules (WAIVER-STORE): 30 days, owner only, the guard refuses an agent's `audit waive`. A moved line changes the check ID, so its waiver no longer applies; this matches gitleaks fingerprints.
@@ -144,3 +146,5 @@ Expected outcome: a committed token, a committed `.env` file, an unpinned or inj
 
 - 2026-12-25: Created.
 - 2026-12-26: Done (full lane); change note changes/2026-12-26-security-checks.md.
+- 2026-12-26: Constraints: the `--sarif` `report` object and text line count check results (spec sync); the security skill drops a code finding that `checks[]` already reports. AC text unchanged.
+- 2026-12-26: Done again (full lane) after the spec-sync and final-check fixes; change note changes/2026-12-26-security-checks.md.

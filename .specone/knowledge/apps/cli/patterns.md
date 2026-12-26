@@ -389,3 +389,9 @@
 - Use: `plugin/cli/tests/test_docs_plain.py:184` (`phrase_problems`: filler words, British spelling and em dashes, one `<file>:<line>: <phrase> -> <form to use>` line each)
 - Helper: the checked files are `ROOT_FILES` plus the mkdocs nav (`checked_files`); a sentence over 40 words fails unless `pinned` (another spec's test pins it); add a new user page to the nav and it is checked
 - Paths: `plugin/cli/tests/test_docs_plain.py`, `CONTRIBUTING.md`
+
+## How a clean run holds and frees its checkout lock
+
+- Use: `plugin/cli/src/specone/checkout.py:116` (`_own_lock`: takes the run's OS lock on `<git common dir>/specone/clean-runs/<name>.lock` without waiting, through `state.locked(wait=False)`; a lock it cannot take, or a file a sweep deleted, falls back at once with "cannot lock the clean checkout: <reason>", no retry)
+- Helper: `_drop_lock` deletes the file while the lock is held, then releases it (Windows: release, then delete); `_remove_killed` sweeps `specone-run-*` checkouts whose lock is free before each clean run; a checkout that could not be removed keeps its lock in `_KEPT_LOCKS` until the process ends. Never use a pid file
+- Paths: `plugin/cli/src/specone/checkout.py`, `plugin/cli/src/specone/state.py`

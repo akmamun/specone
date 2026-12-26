@@ -32,6 +32,11 @@ PREFIX = "specone-run-"
 # (CLEAN-RUN-AC04).
 STALE_SECONDS = 24 * 60 * 60
 
+# The locks of this process's checkouts that could not be removed: held until
+# the process ends, when the OS frees them and the next run's sweep removes the
+# checkout (CLEAN-RUN-AC04).
+_KEPT_LOCKS: list[contextlib.ExitStack] = []
+
 
 @dataclass
 class Checkout:
@@ -87,7 +92,7 @@ def _take_lock(path: Path) -> contextlib.ExitStack:
 
 
 def _drop_lock(lock: contextlib.ExitStack, path: Path, *, delete: bool = True) -> None:
-    """Deletes the file while the lock is held, then releases it (CLEAN-RUN-AC04).
+    """Deletes the lock file while the lock is held, then releases the lock (CLEAN-RUN-AC04).
 
     A run that takes the lock after the release then finds no file and takes
     a new one. Windows cannot delete an open file, so there the lock is
@@ -112,21 +117,16 @@ def _own_lock(path: Path) -> contextlib.ExitStack:
     """Takes the run's own lock and checks its file is still there (CLEAN-RUN-AC04).
 
     Another run's sweep may hold or delete a free lock file between its
-    creation and the lock: a held lock is tried again once after a short
-    wait, and a lock on a deleted file, which protects nothing, is taken
-    again once.
+    creation and the lock; the run then cannot lock its lock file and falls
+    back, with no retry.
 
     Raises:
-        OSError: When the lock cannot be taken.
+        OSError: When the lock cannot be taken or its file was deleted.
     """
-    try:
-        lock = _take_lock(path)
-    except OSError:  # a sweep may hold the new file for a moment
-        time.sleep(0.05)
-        lock = _take_lock(path)
+    lock = _take_lock(path)
     if not path.exists():
         lock.close()
-        lock = _take_lock(path)
+        raise OSError("the lock file was deleted")
     return lock
 
 
@@ -231,21 +231,33 @@ def _remove(top: Path, checkout: Checkout) -> None:
             _unlink(link)
     except OSError as err:
         checkout.cleanup_error = f"cannot remove a link: {err.strerror or err}"
+        _keep(checkout)
         return
     checkout.links = []
     if secrets.git(top, "worktree", "remove", "--force", str(path)) is None:
         checkout.cleanup_error = "git worktree remove failed"
-        _release(checkout, delete=False)  # the next run removes it (CLEAN-RUN-AC04)
+        _keep(checkout)
         return
     with contextlib.suppress(OSError):
         path.rmdir()  # git removes it; an empty folder left behind goes too
     _release(checkout)
 
 
-def _release(checkout: Checkout, *, delete: bool = True) -> None:
-    """Releases the run's own lock and deletes its file (CLEAN-RUN-AC04)."""
+def _release(checkout: Checkout) -> None:
+    """Deletes the run's own lock file and releases its lock (CLEAN-RUN-AC04)."""
     if checkout.lock is not None and checkout.lock_path is not None:
-        _drop_lock(checkout.lock, checkout.lock_path, delete=delete)
+        _drop_lock(checkout.lock, checkout.lock_path)
+    checkout.lock = None
+
+
+def _keep(checkout: Checkout) -> None:
+    """Keeps the run's own lock while its checkout remains (CLEAN-RUN-AC04).
+
+    The lock is held until the process ends; the OS then frees it, so the
+    next run's sweep finds the run gone and removes the checkout.
+    """
+    if checkout.lock is not None:
+        _KEPT_LOCKS.append(checkout.lock)
     checkout.lock = None
 
 
@@ -289,12 +301,12 @@ def _prepare(project_root: Path, app_rel: str, checkout: Checkout) -> Path:
         return top
     checkout.path, checkout.head = path, head
     try:
-        inner = project_root.resolve().relative_to(top.resolve())
+        root: Path | None = path / project_root.resolve().relative_to(top.resolve())
     except ValueError:
-        checkout.reason = "the project is not inside the git work tree"
-        return top
-    root = path / inner
-    if not (root / app_rel).is_dir():
+        # The project lies outside the checkout, so its app folder is not
+        # in HEAD there either (an AC02 fallback cause).
+        root = None
+    if root is None or not (root / app_rel).is_dir():
         checkout.reason = f"the app folder {app_rel} is not in HEAD"
         return top
     for rel in linked_folders(top):

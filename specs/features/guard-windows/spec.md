@@ -8,7 +8,7 @@ code: [plugin/cli/src/specone/guard.py, .github/workflows/ci.yml, CONTRIBUTING.m
 test: make -C ../.. test-spec SPEC=GUARD-WINDOWS
 tests: [plugin/cli/tests/]
 depends_on: [SECRET-LIST, SECRET-GUARD, HUMAN-ONLY, CLI-WINDOWS, CI-SPEED]
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 ---
 
 # The secret guard reads Windows paths like POSIX ones
@@ -88,3 +88,4 @@ Expected outcome: the guard decides the same way on Windows as on Linux and macO
 - 2026-12-25: Done (full lane), amended AC03 (CI-WINDOWS-PR); change note changes/2026-12-25-guard-windows.md.
 - 2026-12-26: Review fixes F9 and F10: an escaped quote in a PowerShell command no longer joins words; Constraints describe how the guard reads PowerShell escapes (AC text unchanged).
 - 2026-12-26: Review fix F12: Constraints say the secret check reads each backslash in a PowerShell command as a `/` separator, the review F11 fix (AC text unchanged).
+- 2026-12-26: Done (full lane), review fixes F8 to F12; change note changes/2026-12-26-guard-windows.md.

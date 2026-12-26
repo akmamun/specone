@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-WINDOWS",
-  "state": "reviewing",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -631,6 +631,91 @@
       "move_index": 43,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=GUARD-WINDOWS",
+      "command_sha256": "b58f00a9cd9c912859a3f27894b3b2c37f8d4974b9391a3d47a9d1d81ce1f691",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "cbe1cc0801a12c7f33ee02b907ecfef1f6b1c84c",
+      "dirty": false,
+      "duration_s": 2.223,
+      "started_at": "2026-12-26T08:06:42Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-WINDOWS\"\nOK: 5 modules, 64 tests, 5 workers (load 181.9 on 10 CPUs)\n",
+      "move_index": 44,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "SLOTS=3 SPECONE_TEST_JOBS=3 /private/tmp/claude-501/s/199906662870/scratchpad/slot.sh make -C ../.. check",
+      "command_sha256": "75ff7def65c3a6ae615463f808b6610ab9f8c7dc62942ab95a92cb91315aacb5",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "cbe1cc0801a12c7f33ee02b907ecfef1f6b1c84c",
+      "dirty": false,
+      "duration_s": 61.815,
+      "started_at": "2026-12-26T08:06:42Z",
+      "output_tail": "missing ruff: run make setup\nmake: *** [check] Error 2\n",
+      "move_index": 44,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "SLOTS=3 SPECONE_TEST_JOBS=3 /private/tmp/claude-501/s/199906662870/scratchpad/slot.sh make -C ../.. check BIN=~/coding_agent/.venv/bin/",
+      "command_sha256": "314b3bb557858e1eadaf2130d1cdd255e347e399bd2ca72cd8c09d6147d8b010",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "cbe1cc0801a12c7f33ee02b907ecfef1f6b1c84c",
+      "dirty": false,
+      "duration_s": 1741.122,
+      "started_at": "2026-12-26T08:07:58Z",
+      "output_tail": "     2    94%   84-85, 92, 185, 278-282\nsrc/specone_review/evalsuite/systems.py       140      2     26      2    98%   248, 295\nsrc/specone_review/findings.py                 40      2      0      0    95%   30-31\nsrc/specone_review/fork.py                    334      4    110      4    98%   230, 373, 672, 792\nsrc/specone_review/gitcmd.py                   82      2     32      3    96%   80, 133->exit, 165\nsrc/specone_review/github.py                  322     15     42      0    96%   592, 607-609, 627-633, 674-675, 689-690\nsrc/specone_review/github_fake.py             140      4     28      3    96%   243-244, 257->256, 260-261\nsrc/specone_review/incremental.py             114      3     26      1    97%   320, 335-336\nsrc/specone_review/inputs.py                  108      1     18      1    98%   145\nsrc/specone_review/llm.py                     148      5     22      4    95%   207->212, 225, 236, 300-301, 303\nsrc/specone_review/mapping.py                 177      5     40      5    95%   215, 290, 305, 324, 361\nsrc/specone_review/outputs.py                  21      2      8      2    86%   18, 34\nsrc/specone_review/prompts.py                  77      1     10      1    98%   162\nsrc/specone_review/publish.py                 220      2     66      2    99%   109, 512\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     450     12    112      7    96%   189, 201, 490, 563->575, 647, 744->742, 1047-1053, 1130\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/secrets.py                 217     32     98     12    83%   165-167, 169-171, 176, 178-192, 194-196, 227->219, 239, 255, 297-298, 314, 316-317, 373->371, 375->371, 427\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5420    248   1496    126    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 5 warning(s) in 235 spec(s)\n",
+      "move_index": 44,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=GUARD-WINDOWS",
+      "command_sha256": "b58f00a9cd9c912859a3f27894b3b2c37f8d4974b9391a3d47a9d1d81ce1f691",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "dd5a25117ccf7fec4f78fa7edd1a283f5c47e767",
+      "dirty": false,
+      "duration_s": 4.547,
+      "started_at": "2026-12-26T08:39:19Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-WINDOWS\"\nOK: 5 modules, 64 tests, 3 workers\n",
+      "move_index": 45,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "dd5a25117ccf7fec4f78fa7edd1a283f5c47e767",
+      "dirty": false,
+      "duration_s": 1221.369,
+      "started_at": "2026-12-26T08:47:21Z",
+      "output_tail": "     2    94%   84-85, 92, 185, 278-282\nsrc/specone_review/evalsuite/systems.py       140      2     26      2    98%   248, 295\nsrc/specone_review/findings.py                 40      2      0      0    95%   30-31\nsrc/specone_review/fork.py                    334      4    110      4    98%   230, 373, 672, 792\nsrc/specone_review/gitcmd.py                   82      2     32      3    96%   80, 133->exit, 165\nsrc/specone_review/github.py                  322     15     42      0    96%   592, 607-609, 627-633, 674-675, 689-690\nsrc/specone_review/github_fake.py             140      4     28      3    96%   243-244, 257->256, 260-261\nsrc/specone_review/incremental.py             114      3     26      1    97%   320, 335-336\nsrc/specone_review/inputs.py                  108      1     18      1    98%   145\nsrc/specone_review/llm.py                     148      5     22      4    95%   207->212, 225, 236, 300-301, 303\nsrc/specone_review/mapping.py                 177      5     40      5    95%   215, 290, 305, 324, 361\nsrc/specone_review/outputs.py                  21      2      8      2    86%   18, 34\nsrc/specone_review/prompts.py                  77      1     10      1    98%   162\nsrc/specone_review/publish.py                 220      2     66      2    99%   109, 512\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     450     12    112      7    96%   189, 201, 490, 563->575, 647, 744->742, 1047-1053, 1130\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/secrets.py                 217     32     98     12    83%   165-167, 169-171, 176, 178-192, 194-196, 227->219, 239, 255, 297-298, 314, 316-317, 373->371, 375->371, 427\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5420    248   1496    126    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 5 warning(s) in 235 spec(s)\n",
+      "move_index": 45,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -1034,24 +1119,42 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-26T08:37:21Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-26T09:08:01Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "1dba7f51e7cf8bae3498b502108db781cd8bb684",
-    "at": "2026-12-26T02:11:54Z"
+    "commit": "396cc857ebf1e19a908373f35a22bc294dff62c6",
+    "at": "2026-12-26T08:06:11Z"
   },
   "knowledge": {
-    "at": "2026-12-25T09:17:13Z",
+    "at": "2026-12-26T08:38:39Z",
     "by": "specone",
-    "summary": null,
-    "nothing_new": true,
-    "reason": "Nothing new: the amended AC text only follows code that CI-WINDOWS-PR built, reviewed and recorded in the knowledge base in v0.33; GUARD-WINDOWS adds no code of its own in this close, and the existing knowledge entries for its files still hold.",
-    "move_index": 34
+    "summary": "architecture.md: added powershell_command entry (backslash read as /, backtick escapes as PowerShell reads them)\narchitecture.md: shortened the COMMAND_TOOLS and _knowledge_issues entries to stay in the file token budget",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 45
   },
   "last_sync": {
-    "commit": "546da7d389161dab2a790c0fc917934535d3387d",
+    "commit": "396cc857ebf1e19a908373f35a22bc294dff62c6",
     "ac_sha256": "540cd12de31d44328966b9c509c36ed745503f6c353e3e9dc58f5f56368f930f",
-    "at": "2026-12-25T08:40:23Z"
+    "at": "2026-12-26T08:06:16Z"
   },
   "previous_ac_hashes": {
     "GUARD-WINDOWS-AC01": "be614b56b9297c3ca23e15fe4819d61f4d0b3bee39d33f26a75cf10a4aa73d17",

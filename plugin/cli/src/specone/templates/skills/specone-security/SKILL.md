@@ -148,7 +148,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    `specone:reviewer-security` in verify mode. Give it "audit mode", the
    audited path, the tool-call limit and the Grep rule of step 2, and, per
    first-pass finding, only `file`, `line` and `summary`. Keep only the findings it
-   reproduced. Tell the user how many were dropped.
+   reproduced. Tell the user how many were dropped. Step 4 then drops a
+   code finding that `checks[]` already reports.
 4. **Dependencies.** Run `specone audit --json` (schema `specone.audit/1`).
    This step shows no advisory line: it only collects the result, and every
    advisory is first shown in the step 5 list, after the summary line.
@@ -186,6 +187,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    Also collect `checks[]` (the CLI's deterministic check findings: secret
    files, secret values, workflow rules); never open the file a `secret-file`
    finding names, and never look up a `secret-value` finding's value.
+   Drop each code finding whose `file` and `line` a `checks[]` item already
+   reports (a `secret-file` item: its `file`), so it is not in the step 5
+   list or the step 8 report twice; tell the user how many were dropped.
    - Exit 1 with `specone.error/1`: `specone audit` exits 1 for any reason
      (offline, a bad `[audit] public_registries` or `GOPRIVATE` value, an
      unexpected OSV answer). First show the summary line "<n> code issues

@@ -8,7 +8,7 @@ code: [plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/checkout.py, p
 test: make -C ../.. test-spec SPEC=CLEAN-RUN
 tests: [plugin/cli/tests/]
 depends_on: [CLI-WORKFLOW, VERIFY-ONCE, GREEN-ONCE, PARALLEL-CHECK, CLI-HARDENING, HARDENING]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-26
 ---
 
 # Verify runs in a clean checkout of HEAD
@@ -88,7 +88,7 @@ How measured: CLI tests for AC01 to AC03; in the next batch, count the verify ru
 - Only `node_modules`, `.venv` and `venv` are linked (dependency folders that `HEAVY_FOLDERS` already names). Caches and build output are not linked, so two runs never write to the same build folder. Secret files and other git-ignored files are never copied or linked.
 - Red runs and plain green runs stay in the work tree. Reason: test-driven work runs them before the commit (the implement skill commits after its green run). Rejected option: clean checkout for every phase (reason: red and green would run without the new tests and code).
 - Git submodules: `git worktree add` does not check them out, so a HEAD with `.gitmodules` falls back (AC02). Git LFS files are checked out as `git worktree add` gives them.
-- A run killed outright (SIGKILL, a crash, a machine restart) leaves its checkout registered in `git worktree list`. The next clean run in the same repository removes it once its lock is free; a checkout from an older specone, with no lock file, is removed once it is 24 hours old (AC04). With `clean_run` off no cleanup runs; a checkout under another temp folder is not found (`git worktree remove` clears it). No cleanup daemon is added. Rejected option: a pid file (reason: a pid can be reused by another process, and a pid check differs on Windows; an OS file lock is freed when the process ends on every platform). The lock files live in the repository's git folder, not in the shared temp folder, so another user cannot hold them.
+- A run killed outright (SIGKILL, a crash, a machine restart) leaves its checkout registered in `git worktree list`. The next clean run in the same repository removes it once its lock is free; a checkout from an older specone, with no lock file, is removed once it is 24 hours old (AC04). With `clean_run` off no cleanup runs; a checkout under another temp folder is not found (`git worktree remove` clears it). When a run cannot remove its own checkout (AC02), it keeps its lock and lock file until its process ends; the OS then frees the lock, and the next clean run removes that checkout as a gone run's (AC04). No cleanup daemon is added. Rejected option: a pid file (reason: a pid can be reused by another process, and a pid check differs on Windows; an OS file lock is freed when the process ends on every platform). The lock files live in the repository's git folder, not in the shared temp folder, so another user cannot hold them.
 - The checkout is made from the project's own repository; no clone, no network.
 - Standard: CI services and GitHub required checks test a fresh checkout of one commit; Bazel runs tests in a sandbox. `git worktree` is git's own way to have several checkouts of one repository. Spec Kit, Kiro and OpenSpec do not run tests.
 - Code: a new module `checkout.py` makes, links and removes the checkout; `run_testrun` picks the folder. No change to `_execute`.
@@ -119,3 +119,4 @@ How measured: CLI tests for AC01 to AC03; in the next batch, count the verify ru
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-clean-run.md.
 - 2026-12-25: CLEAN-RUN-AC04 amended: fix: a testrun killed outright (SIGKILL, crash, restart) leaves its specone-run-* clean checkout registered in git worktree list forever
 - 2026-12-26: CLEAN-RUN-AC04 amended: CLEAN-RUN-AC04 amended: review finding F5: the lock file is deleted while the lock is still held, then the lock is released (on Windows the lock is released first), so a run that takes the lock after the release finds no file (review fix F3)
+- 2026-12-26: Done (quick lane); change note changes/2026-12-26-clean-run.md.

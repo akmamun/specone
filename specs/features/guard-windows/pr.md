@@ -2,7 +2,7 @@ feat(GUARD-WINDOWS): The secret guard reads Windows paths like POSIX ones
 
 ## What changed
 
-CI-WINDOWS-PR (owner-approved, v0.33) amended GUARD-WINDOWS-AC03. GUARD-WINDOWS-AC03 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
+The guard now reads a PowerShell command the way PowerShell does, so an escape cannot hide a secret path. Backtick escapes are read as PowerShell reads them (F8). An escaped quote never joins words (F10). A backslash is a path separator, never an escape, so `Get-Content x\ .env` is refused (F11, F12). The escape tests name AC01, and the AC03 tests check each matrix entry and the pull request run (F6, F7, F9). No AC text changed.
 
 ## Acceptance criteria
 
@@ -16,12 +16,12 @@ CI-WINDOWS-PR (owner-approved, v0.33) amended GUARD-WINDOWS-AC03. GUARD-WINDOWS-
 
 | Phase | Command | Exit code | Time |
 |---|---|---|---|
-| red | `make -C ../.. test-spec SPEC=GUARD-WINDOWS` | 2 | 2026-12-24T15:24:53Z |
-| green | `make -C ../.. check` | 0 | 2026-12-25T00:32:57Z |
+| red | `make -C ../.. test-spec SPEC=GUARD-WINDOWS` | 2 | 2026-12-26T01:39:03Z |
+| green | `make -C ../.. test` | 0 | 2026-12-26T05:24:01Z |
 
 ## Review
 
-Review: 8 findings; by severity: blocker 0, major 2, minor 6, nit 0; by lens: security 2, spec-compliance 2, task 4; open 3, fixed 5, waived 0.
+Review: 12 findings; by severity: blocker 0, major 4, minor 8, nit 0; by lens: security 4, spec-compliance 4, task 4; open 0, fixed 12, waived 0.
 
 ## Waivers
 
@@ -29,4 +29,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-25-guard-windows.md](changes/2026-12-25-guard-windows.md)
+[changes/2026-12-26-guard-windows.md](changes/2026-12-26-guard-windows.md)

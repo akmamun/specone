@@ -10,6 +10,7 @@ checkout cannot be made, the run falls back to the work tree and says why.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import shutil
@@ -602,7 +603,7 @@ class KilledRunCleanupAC04Test(unittest.TestCase):
 
     def test_CLEAN_RUN_AC04_run_holds_own_lock_then_deletes_it(self) -> None:
         # CLEAN-RUN-AC04: the run holds an OS lock on its own lock file while
-        # its checkout exists, then releases it and deletes the file.
+        # its checkout exists, then deletes the file and releases the lock.
         seen = self.clean_run()
         self.assertIsNotNone(seen.root, seen.reason)
         assert seen.path is not None
@@ -611,6 +612,21 @@ class KilledRunCleanupAC04Test(unittest.TestCase):
         self.assertIn(own, self.own_held)
         self.assertFalse(own.exists())
         self.assertFalse(self.listed(seen.path), self.worktrees())
+
+    def test_CLEAN_RUN_AC04_own_lock_kept_while_checkout_remains(self) -> None:
+        # CLEAN-RUN-AC04: the run keeps its lock until its checkout is removed;
+        # when the removal fails it neither releases the lock nor deletes the file.
+        from specone import checkout
+
+        with checkout.clean_checkout(self.root, "app") as seen:
+            self.assertIsNotNone(seen.root, seen.reason)
+            assert seen.path is not None
+            git(self.root, "worktree", "lock", str(seen.path))
+        self.assertEqual(seen.cleanup_error, "git worktree remove failed")
+        own = self.lock_file(seen.path.name)
+        self.assertTrue(own.exists())
+        self.assertFalse(self.can_lock(own))
+        self.assertTrue(self.listed(seen.path), self.worktrees())
 
     def test_CLEAN_RUN_AC04_own_lock_failure_falls_back(self) -> None:
         # CLEAN-RUN-AC04: when the run cannot create its lock file, it makes no
@@ -636,20 +652,21 @@ class KilledRunCleanupAC04Test(unittest.TestCase):
 
         self.enterContext(mock.patch.object(checkout, "_take_lock", take))
 
-    def test_CLEAN_RUN_AC04_own_lock_tried_again_when_a_sweep_holds_it(self) -> None:
-        # CLEAN-RUN-AC04: another run's sweep may hold the new lock file for a
-        # moment; the run tries again once and still makes its checkout.
+    def test_CLEAN_RUN_AC04_own_lock_held_by_a_sweep_falls_back(self) -> None:
+        # CLEAN-RUN-AC04: when another run's sweep holds the new lock file, the
+        # run cannot lock it, makes no checkout and falls back without a retry.
         def busy(_real: Any, _path: Path) -> Any:
             raise OSError("the lock file is busy")
 
         self.sweep_once(busy)
         seen = self.clean_run()
-        self.assertIsNotNone(seen.root, seen.reason)
-        self.assertEqual(len(self.own_held), 1, self.own_locks)
+        self.assertIsNone(seen.root)
+        self.assertEqual(seen.reason, "cannot lock the clean checkout: the lock file is busy")
+        self.assertEqual(list(self.temp.iterdir()), [])
 
-    def test_CLEAN_RUN_AC04_own_lock_taken_again_when_a_sweep_deleted_it(self) -> None:
+    def test_CLEAN_RUN_AC04_own_lock_file_deleted_by_a_sweep_falls_back(self) -> None:
         # CLEAN-RUN-AC04: a lock on a file a sweep deleted protects nothing; the
-        # run takes the lock again, on a file that exists.
+        # run makes no checkout and falls back.
         def deleted(real: Any, path: Path) -> Any:
             lock = real(path)
             path.unlink()
@@ -657,10 +674,9 @@ class KilledRunCleanupAC04Test(unittest.TestCase):
 
         self.sweep_once(deleted)
         seen = self.clean_run()
-        self.assertIsNotNone(seen.root, seen.reason)
-        assert seen.path is not None
-        own = self.lock_file(seen.path.name)
-        self.assertEqual(self.own_held, [own], self.own_locks)
+        self.assertIsNone(seen.root)
+        self.assertEqual(seen.reason, "cannot lock the clean checkout: the lock file was deleted")
+        self.assertEqual(list(self.temp.iterdir()), [])
 
     def test_CLEAN_RUN_AC04_sweep_deletes_free_lock_while_holding_it(self) -> None:
         # CLEAN-RUN-AC04: a sweep deletes a free lock file before it releases
@@ -674,6 +690,27 @@ class KilledRunCleanupAC04Test(unittest.TestCase):
         held.callback(lambda: seen.append(path.exists()))
         checkout._drop_lock(held, path)
         self.assertEqual(seen, [False])
+        self.assertFalse(path.exists())
+
+
+class LockOrderWindowsAC04Test(unittest.TestCase):
+    """CLEAN-RUN-AC04: on Windows the lock is released before the file is deleted."""
+
+    def test_CLEAN_RUN_AC04_windows_releases_lock_then_deletes_file(self) -> None:
+        # CLEAN-RUN-AC04: Windows cannot delete an open file, so the run
+        # releases the lock first and then deletes the file.
+        from specone import checkout
+
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        path = tmp / "specone-run-win.lock"
+        path.write_text("", encoding="utf-8")
+        held = contextlib.ExitStack()
+        seen: list[bool] = []
+        held.callback(lambda: seen.append(path.exists()))
+        with mock.patch.object(sys, "platform", "win32"):
+            checkout._drop_lock(held, path)
+        self.assertEqual(seen, [True])
         self.assertFalse(path.exists())
 
 

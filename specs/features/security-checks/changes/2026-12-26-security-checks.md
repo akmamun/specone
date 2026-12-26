@@ -4,7 +4,7 @@
 - Date: 2026-12-26
 - Spec: `specs/features/security-checks/spec.md`
 - Commit range: 3eca7329..HEAD
-- Review: 11 findings; by severity: blocker 0, major 2, minor 6, nit 3; by lens: security 4, spec-compliance 7; open 0, fixed 11, waived 0.
+- Review: 12 findings; by severity: blocker 0, major 2, minor 7, nit 3; by lens: security 4, spec-compliance 8; open 0, fixed 12, waived 0.
 
 ## What changed
 
@@ -27,7 +27,8 @@
 - The secret-value patterns moved into `secrets.SECRET_VALUE_KINDS`; `SECRET_VALUE_RE` is built from them, so masking is unchanged. Each pattern is searched on its own, because the joined regex took 19 s on this repository.
 - The checks run in a worker thread while the OSV lookup waits on the network. An OSV error still exits 1 and the check results are dropped.
 - History amend lines (AC text unchanged) were added during the build for SECRET-LIST-AC07, AUDIT-SAFE-INSTALL-AC01, MORE-LOCKFILES-AC02 and MORE-LOCKFILES-AC03: the lockfile code still never opens the files those ACs name, but the value scan reads every listed file. Their tests leave the value scan out (scan budget 0). The amend lines for CLI-AUDIT, WAIVER-STORE and WAIVER-HUMAN came with the spec.
-- Review F1 to F11 (major F2 quadratic private-key search, major F5 duplicate file reader) were all fixed, test-first where behavior changed. No waivers, no forced moves.
+- Review F1 to F12 (major F2 quadratic private-key search, major F5 duplicate file reader) were all fixed, test-first where behavior changed. No waivers, no forced moves.
+- After the first done, the spec sync and the final check led to two Constraints lines (AC text unchanged): the `--sarif` `report` object and the text line count check results, and the security skill drops a code finding at a `file:line` that `checks[]` already reports, so it is not listed or put in the SARIF report twice.
 
 ## Follow-ups
 
