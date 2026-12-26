@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "NEXT-SUGGEST",
-  "state": "approved",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -358,6 +358,22 @@
       "move_index": 30,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=NEXT-SUGGEST",
+      "command_sha256": "77304e1a2cbbd97d190e402a59e5f6fb1272bf88d6381b300464ccdf08c7d184",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e3aeb2db3789ec325ea530581fb0da3e7299506f",
+      "dirty": false,
+      "duration_s": 19.863,
+      "started_at": "2026-12-26T06:47:16Z",
+      "output_tail": "python3 scripts/test_spec.py \"NEXT-SUGGEST\"\nOK: 10 modules, 216 tests, 5 workers (load 17.2 on 10 CPUs)\n",
+      "move_index": 35,
+      "collection_error": false
     }
   ],
   "history": [
@@ -660,6 +676,34 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-26T06:47:01Z",
+      "by": "specone",
+      "note": "fix reopen after AC amend approval: design.md stands",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-26T06:47:01Z",
+      "by": "specone",
+      "note": "review fixes F13 F14 F15 already built; AC amend approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T06:47:40Z",
+      "by": "specone",
+      "note": "review fixes F13 F14 F15 already built and green; AC01 AC04 AC07 amend approved, no code change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_sync": {
