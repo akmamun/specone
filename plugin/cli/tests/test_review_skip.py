@@ -295,6 +295,23 @@ class GrownEntriesAC04Test(SkipCase):
                 self.assertFalse(self.at_head(root), name)
                 self.assertIs(self.scope(root, "--full")["sync_reuse"], False, name)
 
+    def test_REVIEW_SKIP_AC04_lost_entry_with_only_spec_change_blocks(self) -> None:
+        # REVIEW-SKIP-AC04: a removed, renamed or rewritten `code` entry in a
+        # commit that changes only spec.md still blocks reuse in scope, the
+        # done guard and the sync (REVIEW-REUSE-AC02).
+        cases = {
+            "removed": ("code: [src/a.py, src/c.py]", "code: [src/a.py]"),
+            "renamed": ("code: [src/a.py, src/c.py]", "code: [src/a.py, src/d.py]"),
+        }
+        for name, (old, new) in cases.items():
+            with self.subTest(case=name):
+                root = self.reviewed("[src/a.py, src/c.py]")
+                self.cli(root, "findings", "synced", SPEC)
+                self.grow(root, old, new)
+                self.assertIs(self.reuse(root), False, name)
+                self.assertFalse(self.at_head(root), name)
+                self.assertIs(self.scope(root, "--full")["sync_reuse"], False, name)
+
     def test_REVIEW_SKIP_AC04_bad_review_commit_never_reaches_git(self) -> None:
         # REVIEW-SKIP-AC04: the commit read back from review.sarif or state.json
         # must be a full commit ID before `git show` sees it (CWE-88).

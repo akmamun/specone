@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-SKIP",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -222,6 +222,22 @@
       "output_tail": "python3 scripts/test_spec.py \"REVIEW-SKIP\"\nOK: 4 modules, 76 tests, 3 workers\n",
       "move_index": 18,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-SKIP",
+      "command_sha256": "344ebba24f9d5a46134fce20ddf38ac2e03ce962647faf606c47371987aa8bc4",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d2dcc3ab9840e561c982766584fa55e79400e878",
+      "dirty": true,
+      "duration_s": 59.116,
+      "started_at": "2026-12-26T14:06:03Z",
+      "output_tail": "python3 scripts/test_spec.py \"REVIEW-SKIP\"\n==== FAILED cli: tests.test_review_skip (exit 1) ====\n.....FF...............\n======================================================================\nFAIL: test_REVIEW_SKIP_AC04_lost_entry_with_only_spec_change_blocks (tests.test_review_skip.GrownEntriesAC04Test.test_REVIEW_SKIP_AC04_lost_entry_with_only_spec_change_blocks) (case='removed')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_skip.py\", line 311, in test_REVIEW_SKIP_AC04_lost_entry_with_only_spec_change_blocks\n    self.assertIs(self.reuse(root), False, name)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not False : removed\n\n======================================================================\nFAIL: test_REVIEW_SKIP_AC04_lost_entry_with_only_spec_change_blocks (tests.test_review_skip.GrownEntriesAC04Test.test_REVIEW_SKIP_AC04_lost_entry_with_only_spec_change_blocks) (case='renamed')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_skip.py\", line 311, in test_REVIEW_SKIP_AC04_lost_entry_with_only_spec_change_blocks\n    self.assertIs(self.reuse(root), False, name)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not False : renamed\n\n----------------------------------------------------------------------\nRan 21 tests in 56.603s\n\nFAILED (failures=2)\nFAILED: 1 of 4 modules failed (4 modules, 77 tests, 5 workers (load 42.7 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 20,
+      "collection_error": false
     }
   ],
   "history": [
@@ -395,11 +411,20 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-26T14:06:00Z",
+      "by": "specone",
+      "note": "",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "22c7d9b32a811c38941ad6c50e265d5fda0b9a03",
-    "at": "2026-12-26T13:33:36Z"
+    "commit": "d2dcc3ab9840e561c982766584fa55e79400e878",
+    "at": "2026-12-26T14:05:47Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:15:53Z",

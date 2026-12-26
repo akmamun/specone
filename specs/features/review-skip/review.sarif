@@ -74,7 +74,8 @@
         },
         {
           "ruleId": "spec-compliance/bad-tests-entry-spec-only-reuses",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "If a commit changes only spec.md and adds a bad `tests` entry (absolute or with `..`) to a list that otherwise only grew, reuse is true, but AC04 says a bad entry still blocks reuse."
           },
@@ -103,11 +104,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T13:33:35Z",
             "seen_commit": "22c7d9b32a811c38941ad6c50e265d5fda0b9a03",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T14:05:46Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "d2dcc3ab9840e561c982766584fa55e79400e878",
+              "at": "2026-12-26T14:05:46Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "607832f5e39a49548ec8d6727976695948f8f354d96c8ae956ca5c837d8fbe30"
@@ -116,7 +122,8 @@
         },
         {
           "ruleId": "spec-compliance/duplicated-ac-hash-formula",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "same_reuse_spec writes the AC-hash formula of spec_ac_sha256 again, and it reads spec.md at a commit the same way _entries_at does, instead of reusing those helpers."
           },
@@ -145,11 +152,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T13:33:35Z",
             "seen_commit": "22c7d9b32a811c38941ad6c50e265d5fda0b9a03",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T14:05:46Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "d2dcc3ab9840e561c982766584fa55e79400e878",
+              "at": "2026-12-26T14:05:46Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "607832f5e39a49548ec8d6727976695948f8f354d96c8ae956ca5c837d8fbe30"
@@ -158,7 +170,8 @@
         },
         {
           "ruleId": "security/git-option-injection-reuse-commit",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A commit value from review.sarif or state.json goes into `git show` without the COMMIT_RE check, so a crafted value starting with `-` becomes a git option."
           },
@@ -187,11 +200,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T13:33:36Z",
             "seen_commit": "22c7d9b32a811c38941ad6c50e265d5fda0b9a03",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T14:05:47Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "d2dcc3ab9840e561c982766584fa55e79400e878",
+              "at": "2026-12-26T14:05:47Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "607832f5e39a49548ec8d6727976695948f8f354d96c8ae956ca5c837d8fbe30"
@@ -202,13 +220,13 @@
       "properties": {
         "spec_id": "REVIEW-SKIP",
         "last_review": {
-          "commit": "22c7d9b32a811c38941ad6c50e265d5fda0b9a03",
+          "commit": "d2dcc3ab9840e561c982766584fa55e79400e878",
           "spec_sha256": "445b2728e92765e3a1fccbb09638bfdeb8c7ad6420230b45931db9acf1de7eb3",
           "ac_sha256": "238a759dec575cc3a18f59e40e91ff6c682125cd3a1ac6108f5a64bec236f0cf",
-          "at": "2026-12-26T13:33:36Z",
+          "at": "2026-12-26T14:05:47Z",
           "lenses": {
-            "spec-compliance": "22c7d9b32a811c38941ad6c50e265d5fda0b9a03",
-            "security": "22c7d9b32a811c38941ad6c50e265d5fda0b9a03"
+            "spec-compliance": "d2dcc3ab9840e561c982766584fa55e79400e878",
+            "security": "d2dcc3ab9840e561c982766584fa55e79400e878"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
