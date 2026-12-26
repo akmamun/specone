@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-CHECKS",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -469,11 +469,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-26T00:01:59Z",
+      "by": "akmamun",
+      "note": "owner: one more fix round for F12",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "44fedcb54a021ac5cded2ff57da9f72c096762df",
-    "at": "2026-12-25T18:34:37Z"
+    "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+    "at": "2026-12-25T19:09:08Z"
   },
   "last_sync": {
     "commit": "cb894e007a247bcaaed4418882675475fd4ea89e",

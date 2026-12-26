@@ -580,7 +580,7 @@
           "ruleId": "spec-compliance/check-waiver-other-tools",
           "level": "warning",
           "message": {
-            "text": "The open check finding line gives only the Claude Code waiver `/specone:waive <check ID> <reason>`; in other tools (and the specone-security copy) there is no `/specone:waive`, so the owner gets no command they can type. The advisory waiver lines just above give both forms."
+            "text": "The open check finding line gives only the Claude Code waiver /specone:waive; other tools (and the specone-security copy) get no command they can type."
           },
           "locations": [
             {
@@ -601,15 +601,15 @@
             "slug": "check-waiver-other-tools",
             "file": "plugin/skills/security/SKILL.md",
             "line": 459,
-            "ac": "SECURITY-CHECKS-AC05",
-            "summary": "The open check finding line gives only the Claude Code waiver `/specone:waive <check ID> <reason>`; in other tools (and the specone-security copy) there is no `/specone:waive`, so the owner gets no command they can type. The advisory waiver lines just above give both forms.",
-            "evidence": "plugin/skills/security/SKILL.md:452-459: advisories get `/specone:waive` in Claude Code and `specone audit waive <ID> --reason '<their reason>'` elsewhere; the check-finding line names only `/specone:waive <check ID> <reason>`. AC05 says `specone audit waive <check ID> --reason <reason>` stores such a waiver.",
+            "ac": "SECURITY-CHECKS-AC07",
+            "summary": "The open check finding line gives only the Claude Code waiver /specone:waive; other tools (and the specone-security copy) get no command they can type.",
+            "evidence": "SKILL.md:459 reads 'Its owner waiver is `/specone:waive <check ID> <reason>`.' with no other-tools form. The advisory waiver lines at SKILL.md:452-454 give 'in Claude Code `/specone:waive <ID> <their reason>`, in other tools `specone audit waive <ID> --reason '<their reason>'` (also when this skill is named `specone-security`)'. SECURITY-CHECKS-AC05 (specs/features/security-checks/spec.md:80) says both '`specone audit waive <check ID> --reason <reason>` and `/specone:waive <check ID> <reason>` store a waiver'. AC07 (spec.md:93,97) covers the skill and its portable copy specone-security.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-25T18:34:15Z",
-            "seen_commit": "44fedcb54a021ac5cded2ff57da9f72c096762df",
+            "seen_commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -622,13 +622,13 @@
       "properties": {
         "spec_id": "SECURITY-CHECKS",
         "last_review": {
-          "commit": "44fedcb54a021ac5cded2ff57da9f72c096762df",
+          "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
           "spec_sha256": "e1628e3b53058548b023b6e01d06dc69dd868c0ad874ffcfce329e7ecb4b1191",
           "ac_sha256": "64ececb908b93049ea55552c86a145a473a7a1c6a02ccb175214098bfabb9e16",
-          "at": "2026-12-25T18:34:37Z",
+          "at": "2026-12-25T19:09:08Z",
           "lenses": {
-            "spec-compliance": "44fedcb54a021ac5cded2ff57da9f72c096762df",
-            "security": "44fedcb54a021ac5cded2ff57da9f72c096762df"
+            "spec-compliance": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+            "security": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021"
           },
           "base_from": "last_review",
           "dirty_lenses": [
