@@ -18,8 +18,9 @@ last_reviewed: 2026-12-26
 The owner asked on 2026-12-25 for the README and the other docs to agree
 with each other and to read as plain English a person would write. Today
 the user docs hold almost no AI-style filler words, but many sentences are
-long and packed: 132 prose sentences run over 30 words, one README sentence
-has 121 words, and the README is 4,089 words. The same facts (the install
+long and packed: in the pages to rewrite, 72 prose sentences run over 30
+words and 12 run over 40, and the README is 3,674 words (baseline
+63d99f2c). The same facts (the install
 line, Python and Claude Code versions, the tool list, the spec states) are
 written out in several pages, so one change can leave another page wrong.
 Nothing tells a contributor how to write a doc, and nothing stops filler or
@@ -40,7 +41,7 @@ spec is done.
 | Prose sentences over 30 words in the rewritten pages | 72 | at most 30 |
 | Average prose sentence length in the rewritten pages | 13.9 words | 15 words or fewer |
 | README.md word count | 3,674 | 2,500 or fewer |
-| Repeated facts written out in more than one page | 7 facts in 30 places (AC03 table; before DOCS-SITE-MORE adds concepts.md and commands.md) | 7 facts, each written out once in its home; the copies AC03 names are kept equal by test |
+| Repeated facts written out in more than one page | 7 facts in 30 places (AC03 table, counted before baseline 63d99f2c; DOCS-SITE-MORE then added concepts.md and commands.md) | 7 facts, each written out once in its home; the copies AC03 names are kept equal by test |
 
 How measured: the AC04 test's own extractor over the 18 rewritten pages
 at baseline commit 63d99f2c, after INSTALL-DIST, DOCS-SITE-MORE and

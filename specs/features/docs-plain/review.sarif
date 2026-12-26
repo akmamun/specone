@@ -9,6 +9,9 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "spec-compliance/change-note-fixed-count-premature"
+            },
+            {
               "id": "spec-compliance/change-note-open-count-contradicts-followups"
             },
             {
@@ -30,10 +33,16 @@
               "id": "spec-compliance/decisions-readme-latest-stale"
             },
             {
+              "id": "spec-compliance/purpose-stale-before-numbers"
+            },
+            {
               "id": "spec-compliance/readme-quickstart-version-link-wording"
             },
             {
               "id": "spec-compliance/readme-unlisted-sections-shrunk"
+            },
+            {
+              "id": "spec-compliance/repeated-facts-row-baseline-wording"
             },
             {
               "id": "spec-compliance/sentence-rule-drops-angle-lines"
@@ -1000,7 +1009,8 @@
         },
         {
           "ruleId": "spec-compliance/change-note-open-count-contradicts-followups",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The Review line still says 'open 2', but the new Follow-ups text (line 41) says nits F13 and F14 are fixed and closed. The change note contradicts itself."
           },
@@ -1029,11 +1039,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T11:56:16Z",
             "seen_commit": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T11:59:24Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "adb377137827161a85a7e7326131774880378f4b",
+              "at": "2026-12-26T11:59:24Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "145de33c89e1dd29acae742e28cdcbdeb6b1c459c60ee3b2d24f5e5e22652def"
@@ -1042,7 +1057,8 @@
         },
         {
           "ruleId": "spec-compliance/d0061-sentence-rule-scope-overstated",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "D0061 item 4 says the doc test fails make check on 'a sentence over 40 words' with no limit on where. The spec applies that rule only to the rewritten pages, skips pinned text, and leaves cli-json.md out."
           },
@@ -1071,14 +1087,145 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T11:56:16Z",
             "seen_commit": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3",
+            "fixed_at": "2026-12-26T11:59:24Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "adb377137827161a85a7e7326131774880378f4b",
+              "at": "2026-12-26T11:59:24Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "eb99b3219ecb9f8b7b6a9e818f806c772bb8677996023406338b2df8fdfc5ae3"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/purpose-stale-before-numbers",
+          "level": "note",
+          "message": {
+            "text": "Purpose still gives the old before numbers (132 sentences over 30 words, README 4,089 words), but the updated Expected outcome table now uses the baseline numbers 72 and 3,674."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/docs-plain/spec.md"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F22",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "purpose-stale-before-numbers",
+            "file": "specs/features/docs-plain/spec.md",
+            "line": 21,
+            "ac": null,
+            "summary": "Purpose still gives the old before numbers (132 sentences over 30 words, README 4,089 words), but the updated Expected outcome table now uses the baseline numbers 72 and 3,674.",
+            "evidence": "spec.md:21-22 'many sentences are long and packed: 132 prose sentences run over 30 words, one README sentence has 121 words, and the README is 4,089 words'; spec.md:40 '| Prose sentences over 30 words in the rewritten pages | 72 | at most 30 |' and spec.md:42 '| README.md word count | 3,674 | 2,500 or fewer |'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T11:59:24Z",
+            "seen_commit": "adb377137827161a85a7e7326131774880378f4b",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "eb99b3219ecb9f8b7b6a9e818f806c772bb8677996023406338b2df8fdfc5ae3"
+              "file_sha256": "4f37ddc8591adfbe0ae4b68dd15ae206b253ec8aba61fb602cbc92b4173a049b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/repeated-facts-row-baseline-wording",
+          "level": "note",
+          "message": {
+            "text": "The column header now reads 'Before (baseline 63d99f2c)', which the spec says is after DOCS-SITE-MORE landed, but the repeated-facts row still says its count is from 'before DOCS-SITE-MORE adds concepts.md and commands.md'."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/docs-plain/spec.md"
+                },
+                "region": {
+                  "startLine": 43
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F23",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "repeated-facts-row-baseline-wording",
+            "file": "specs/features/docs-plain/spec.md",
+            "line": 43,
+            "ac": null,
+            "summary": "The column header now reads 'Before (baseline 63d99f2c)', which the spec says is after DOCS-SITE-MORE landed, but the repeated-facts row still says its count is from 'before DOCS-SITE-MORE adds concepts.md and commands.md'.",
+            "evidence": "spec.md:36 '| Measure | Before (baseline 63d99f2c) | After |'; spec.md:43 '7 facts in 30 places (AC03 table; before DOCS-SITE-MORE adds concepts.md and commands.md)'; spec.md:45-47 'at baseline commit 63d99f2c, after INSTALL-DIST, DOCS-SITE-MORE and ARCH-DOCS landed'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T11:59:24Z",
+            "seen_commit": "adb377137827161a85a7e7326131774880378f4b",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4f37ddc8591adfbe0ae4b68dd15ae206b253ec8aba61fb602cbc92b4173a049b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/change-note-fixed-count-premature",
+          "level": "note",
+          "message": {
+            "text": "The review line says all 21 findings are fixed, but it also says open reaches 0 only once the fixes for F20 and F21 are reviewed, so it counts those two as fixed before the review that would confirm them."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/docs-plain/changes/2026-12-26-docs-plain.md"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F24",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "change-note-fixed-count-premature",
+            "file": "specs/features/docs-plain/changes/2026-12-26-docs-plain.md",
+            "line": 7,
+            "ac": null,
+            "summary": "The review line says all 21 findings are fixed, but it also says open reaches 0 only once the fixes for F20 and F21 are reviewed, so it counts those two as fixed before the review that would confirm them.",
+            "evidence": "changes/2026-12-26-docs-plain.md:7 '- Review: 21 findings; ... open 0 once the fixes for F20 and F21 are reviewed, fixed 21, waived 0.'",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T11:59:24Z",
+            "seen_commit": "adb377137827161a85a7e7326131774880378f4b",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "908c61f8e381b7c6e7cba2af0df16f319aa3b8053926ee61a54231ea7349225d"
             }
           }
         }
@@ -1086,20 +1233,20 @@
       "properties": {
         "spec_id": "DOCS-PLAIN",
         "last_review": {
-          "commit": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3",
-          "spec_sha256": "c20165c5f59372a7327acf6b0c593abdb1fb0b19b3faf3805995e188701ae0ae",
+          "commit": "adb377137827161a85a7e7326131774880378f4b",
+          "spec_sha256": "4f37ddc8591adfbe0ae4b68dd15ae206b253ec8aba61fb602cbc92b4173a049b",
           "ac_sha256": "45673bb0f7ac22ce67129a8737a55512e5cff2ff4cdc748c56a65fcd25b6ebb5",
-          "at": "2026-12-26T11:56:16Z",
+          "at": "2026-12-26T11:59:24Z",
           "lenses": {
-            "spec-compliance": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3",
-            "security": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3"
+            "spec-compliance": "adb377137827161a85a7e7326131774880378f4b",
+            "security": "adb377137827161a85a7e7326131774880378f4b"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
             "2.4": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
             "1.4": "a5f02b7d09d2fd34e44ddc2f36d6638cc33b9494",
-            "3.2": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3"
+            "3.2": "adb377137827161a85a7e7326131774880378f4b"
           },
           "task_rounds": {
             "2.4": [
@@ -1130,6 +1277,10 @@
               {
                 "commit": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3",
                 "at": "2026-12-26T11:56:17Z"
+              },
+              {
+                "commit": "adb377137827161a85a7e7326131774880378f4b",
+                "at": "2026-12-26T11:59:25Z"
               }
             ]
           }
