@@ -208,10 +208,16 @@ The detailed log of how 0.1.0 was built is in
 
 ### Evals
 
-<!-- The owner's paid `make release-eval` fills this table. -->
+Built dist from aaacef8cb9c5, 1 run per scenario, a failed scenario run once more, model main.
 
 | Scenario | Result | Agent calls | Previous result | Previous calls | Failed checks |
 |---|---|---|---|---|---|
+| init/01-confirm-stack | pass | 3 | FAIL | 6 | - |
+| spec/05-valid-draft | pass | 3 | pass | 3 | - |
+| spec-review/01-po-review | pass | 4 | pass | 3 | - |
+| fix/01-new-owning-spec | pass | 2 | pass | 2 | - |
+| secure/01-no-spec-needed | pass | 3 | pass | 4 | - |
+| build/13-go-quick-lane | skipped | 0 | skipped | 0 | - |
 
 ## [0.32.0] - 2026-12-24
 
