@@ -14,15 +14,15 @@
       "properties": {
         "spec_id": "DONE-LEAN",
         "last_review": {
-          "commit": "838f5ebf6a7bd07ddd266dd38a042b097d2e6d7e",
+          "commit": "24649a9fdf5bcaeee336c7a294e80c035bf1c3be",
           "spec_sha256": "0d1e70aabe487662e1a4f8149aaf6c9f3ce016fe50941eda611faa2b3849cdd3",
           "ac_sha256": "545c3573f5590430333f065b71cf5ef3adf3f2ad5664e6dbcdef564cb1ab1080",
-          "at": "2026-12-26T18:45:23Z",
+          "at": "2026-12-26T19:03:29Z",
           "lenses": {
-            "spec-compliance": "838f5ebf6a7bd07ddd266dd38a042b097d2e6d7e",
-            "security": "838f5ebf6a7bd07ddd266dd38a042b097d2e6d7e"
+            "spec-compliance": "24649a9fdf5bcaeee336c7a294e80c035bf1c3be",
+            "security": "24649a9fdf5bcaeee336c7a294e80c035bf1c3be"
           },
-          "base_from": "merge_base:origin/main",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }
