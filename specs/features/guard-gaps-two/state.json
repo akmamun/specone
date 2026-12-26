@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-GAPS-TWO",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -803,6 +803,15 @@
       "by": "specone",
       "note": "owner allowed a last fix round for F12 F13 F14 and the sync mismatch",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T17:53:39Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
       "forced": false
     }
   ],
