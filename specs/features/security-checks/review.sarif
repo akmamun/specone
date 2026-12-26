@@ -628,19 +628,16 @@
       "properties": {
         "spec_id": "SECURITY-CHECKS",
         "last_review": {
-          "commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
-          "spec_sha256": "e1628e3b53058548b023b6e01d06dc69dd868c0ad874ffcfce329e7ecb4b1191",
+          "commit": "2834705fc01517a21bceb1a07d54cb8c2afe058d",
+          "spec_sha256": "24c00e0c7c2af4713cc7100bc97bc4871c1bcf3179ecec6f63acdb21198f08d9",
           "ac_sha256": "64ececb908b93049ea55552c86a145a473a7a1c6a02ccb175214098bfabb9e16",
-          "at": "2026-12-26T00:38:23Z",
+          "at": "2026-12-26T06:55:36Z",
           "lenses": {
-            "spec-compliance": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
-            "security": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f"
+            "spec-compliance": "2834705fc01517a21bceb1a07d54cb8c2afe058d",
+            "security": "2834705fc01517a21bceb1a07d54cb8c2afe058d"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
