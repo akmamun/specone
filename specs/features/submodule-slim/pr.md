@@ -3,6 +3,7 @@ fix(SUBMODULE-SLIM): the launcher hint for an empty submodule gives the slim tea
 ## What changed
 
 - SUBMODULE-SLIM-AC01 (its teammate lines, now also in the launcher): when specone is a git submodule in `tools/specone` and that folder is empty, the launcher's hint gives the slim teammate lines, `git clone --depth 1 -b dist https://github.com/visieai/specone.git tools/specone` then `git submodule update --init --depth 1`, plus the local-folder pair with `protocol.file.allow=always`. Before, it gave `git submodule update --init --recursive`, which fetches every specone branch. AC text unchanged; the spec's Constraints and `code` name the launcher.
+- End review: the spec's `code` list no longer names another spec's plan (F3), and DIST-SIZE's History says its teammate outcome row and third scenario point to SUBMODULE-SLIM. No behavior change.
 
 ## Acceptance criteria
 
@@ -20,7 +21,7 @@ fix(SUBMODULE-SLIM): the launcher hint for an empty submodule gives the slim tea
 
 ## Review
 
-Review: 2 findings; by severity: blocker 0, major 0, minor 2, nit 0; by lens: spec-compliance 2; open 0, fixed 2, waived 0.
+Review: 3 findings; by severity: blocker 0, major 0, minor 2, nit 1; by lens: spec-compliance 3; open 0, fixed 3, waived 0.
 
 ## Waivers
 

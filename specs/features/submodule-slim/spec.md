@@ -190,3 +190,6 @@ branch `main`; a superproject made with the docs lines of DIST-SIZE-AC05;
   fetches every specone branch; it now gives the AC01 teammate lines and
   the local-folder pair. Constraints and `code` updated; ACs unchanged.
 - 2026-12-26: Done (quick lane); change note changes/2026-12-26-submodule-slim.md.
+- 2026-12-26: Done again (quick lane) after the end review: F3 fixed (the
+  `code` list no longer names another spec's plan) and DIST-SIZE's outcome
+  row and scenario point here; change note changes/2026-12-26-submodule-slim.md.
