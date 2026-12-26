@@ -10,6 +10,7 @@ checkout cannot be made, the run falls back to the work tree and says why.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import shutil
@@ -602,7 +603,7 @@ class KilledRunCleanupAC04Test(unittest.TestCase):
 
     def test_CLEAN_RUN_AC04_run_holds_own_lock_then_deletes_it(self) -> None:
         # CLEAN-RUN-AC04: the run holds an OS lock on its own lock file while
-        # its checkout exists, then releases it and deletes the file.
+        # its checkout exists, then deletes the file and releases the lock.
         seen = self.clean_run()
         self.assertIsNotNone(seen.root, seen.reason)
         assert seen.path is not None
@@ -674,6 +675,27 @@ class KilledRunCleanupAC04Test(unittest.TestCase):
         held.callback(lambda: seen.append(path.exists()))
         checkout._drop_lock(held, path)
         self.assertEqual(seen, [False])
+        self.assertFalse(path.exists())
+
+
+class LockOrderWindowsAC04Test(unittest.TestCase):
+    """CLEAN-RUN-AC04: on Windows the lock is released before the file is deleted."""
+
+    def test_CLEAN_RUN_AC04_windows_releases_lock_then_deletes_file(self) -> None:
+        # CLEAN-RUN-AC04: Windows cannot delete an open file, so the run
+        # releases the lock first and then deletes the file.
+        from specone import checkout
+
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        path = tmp / "specone-run-win.lock"
+        path.write_text("", encoding="utf-8")
+        held = contextlib.ExitStack()
+        seen: list[bool] = []
+        held.callback(lambda: seen.append(path.exists()))
+        with mock.patch.object(checkout.sys, "platform", "win32"):
+            checkout._drop_lock(held, path)
+        self.assertEqual(seen, [True])
         self.assertFalse(path.exists())
 
 

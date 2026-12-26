@@ -87,7 +87,7 @@ def _take_lock(path: Path) -> contextlib.ExitStack:
 
 
 def _drop_lock(lock: contextlib.ExitStack, path: Path, *, delete: bool = True) -> None:
-    """Deletes the file while the lock is held, then releases it (CLEAN-RUN-AC04).
+    """Deletes the lock file while the lock is held, then releases the lock (CLEAN-RUN-AC04).
 
     A run that takes the lock after the release then finds no file and takes
     a new one. Windows cannot delete an open file, so there the lock is

@@ -21,7 +21,13 @@
               "id": "spec-compliance/orphan-lock-sweep-race"
             },
             {
+              "id": "spec-compliance/own-lock-test-comment-old-order"
+            },
+            {
               "id": "spec-compliance/silent-cleanup-test-weak"
+            },
+            {
+              "id": "spec-compliance/windows-lock-order-untested"
             }
           ]
         }
@@ -259,24 +265,105 @@
               "file_sha256": "d5351457c9834b850cd6b0f9e47ee277d660c73bfef34d5ee07e0831ec473674"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/windows-lock-order-untested",
+          "level": "warning",
+          "message": {
+            "text": "No test covers the Windows order of the amended AC04 (release the lock first, then delete the file): KilledRunCleanupAC04Test, which holds the only order test, is skipped on win32."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_clean_run.py"
+                },
+                "region": {
+                  "startLine": 406
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "windows-lock-order-untested",
+            "file": "plugin/cli/tests/test_clean_run.py",
+            "line": 406,
+            "ac": "CLEAN-RUN-AC04",
+            "summary": "No test covers the Windows order of the amended AC04 (release the lock first, then delete the file): KilledRunCleanupAC04Test, which holds the only order test, is skipped on win32.",
+            "evidence": "test_clean_run.py:406 skipIf win32 is on the class that holds test_CLEAN_RUN_AC04_sweep_deletes_free_lock_while_holding_it (line 665). That test does not patch sys.platform, so it runs only the non-Windows branch. checkout.py:100-101 has a separate win32 branch after lock.close(). AC04 (spec.md:78) names the Windows order.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T09:11:43Z",
+            "seen_commit": "3ba056d701cc9690be4de98adbef27cad9f8956a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "09703e8359b1d5c498af92c468aba035fae1da20e73316835c24bd59be5c862c"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/own-lock-test-comment-old-order",
+          "level": "note",
+          "message": {
+            "text": "The test comment still gives the old order (releases it and deletes the file), but amended AC04 and _drop_lock delete the file first and then release the lock."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_clean_run.py"
+                },
+                "region": {
+                  "startLine": 605
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "own-lock-test-comment-old-order",
+            "file": "plugin/cli/tests/test_clean_run.py",
+            "line": 605,
+            "ac": "CLEAN-RUN-AC04",
+            "summary": "The test comment still gives the old order (releases it and deletes the file), but amended AC04 and _drop_lock delete the file first and then release the lock.",
+            "evidence": "test_clean_run.py:604-605 comment vs spec.md:78 and checkout.py:97-99.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T09:11:43Z",
+            "seen_commit": "3ba056d701cc9690be4de98adbef27cad9f8956a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "09703e8359b1d5c498af92c468aba035fae1da20e73316835c24bd59be5c862c"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "CLEAN-RUN",
         "last_review": {
-          "commit": "6c414392be08977f0db8883519aa47652de8c69e",
-          "spec_sha256": "f07918df099993dd35c194a1cb9cf93d9f51b4d108e074002ad00eb2f3d387f7",
-          "ac_sha256": "adcfbd2327868f25789345cfdbeada655e18b12213f8290a3f918a6a8d0eb86b",
-          "at": "2026-12-26T01:31:25Z",
+          "commit": "3ba056d701cc9690be4de98adbef27cad9f8956a",
+          "spec_sha256": "7e1168cfddddefda3d732d99c700bf4a51f3b82a9ad0ca43614f88f116fb018a",
+          "ac_sha256": "f563cdf96c0fdfee62e5d8c82f9760d2518d7c72dd8ac48cbf6c9d011a7c7445",
+          "at": "2026-12-26T09:11:43Z",
           "lenses": {
-            "spec-compliance": "6c414392be08977f0db8883519aa47652de8c69e",
-            "security": "6c414392be08977f0db8883519aa47652de8c69e"
+            "spec-compliance": "3ba056d701cc9690be4de98adbef27cad9f8956a",
+            "security": "3ba056d701cc9690be4de98adbef27cad9f8956a"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "1.2": "8131a024b4f9b1eef7219b31bb2f823337c6c86b",
             "1.3": "8131a024b4f9b1eef7219b31bb2f823337c6c86b"
