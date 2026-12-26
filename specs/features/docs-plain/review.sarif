@@ -583,13 +583,13 @@
       "properties": {
         "spec_id": "DOCS-PLAIN",
         "last_review": {
-          "commit": "12b3e8cfceddbcb29849c47d1b00d636e9e2b907",
-          "spec_sha256": "2c52bcc30dae85068a2887f9044ce0cf6364334c230f7562e16159577b68af3a",
+          "commit": "4971c5696529ac6ba2441ce128235cb7d6afc82a",
+          "spec_sha256": "78656a8e895207f21f99c1bc137a381a846aed538091f2290b11b84839e9d532",
           "ac_sha256": "45673bb0f7ac22ce67129a8737a55512e5cff2ff4cdc748c56a65fcd25b6ebb5",
-          "at": "2026-12-26T07:18:55Z",
+          "at": "2026-12-26T07:22:43Z",
           "lenses": {
-            "spec-compliance": "12b3e8cfceddbcb29849c47d1b00d636e9e2b907",
-            "security": "12b3e8cfceddbcb29849c47d1b00d636e9e2b907"
+            "spec-compliance": "4971c5696529ac6ba2441ce128235cb7d6afc82a",
+            "security": "4971c5696529ac6ba2441ce128235cb7d6afc82a"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
