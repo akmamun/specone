@@ -15,17 +15,19 @@ last_reviewed: 2026-12-25
 
 ## Purpose
 
-Every pull request to `main` runs the full CI twice: once on `pull_request` and again in the merge queue (`merge_group`). Each job takes 3 to 10 minutes; the Windows tests are the longest at 9 to 10 minutes. Yet the 18 pull request runs of 2026-12-10 to 2026-12-22 took 4.5 to 41.7 minutes (median 10.4), and the 12 merge-queue runs took 7.1 to 15.3 minutes (median 10.1), mostly waiting for macOS and Windows runners. The merge-queue run tests the exact commit that lands, so the pull request run only needs fast feedback. This change runs only lint, types and the Linux tests on a pull request. macOS, Windows and the fixture, tool-check and benchmark steps run once, in the merge queue. The Windows tests split over 2 runners, and a new push to a pull request cancels its older run. Expected outcome: the median pull request CI time drops from 10.4 to 6 minutes or less; the median merge-queue time stays at 10 minutes or less, with each Windows runner done in 6 minutes or less.
+Every pull request to `main` runs the full CI twice: once on `pull_request` and again in the merge queue (`merge_group`). Each job takes 3 to 10 minutes; the Windows tests are the longest at 9 to 10 minutes. Yet the 18 pull request runs of 2026-12-10 to 2026-12-22 took 4.5 to 41.7 minutes (median 10.4), and the 12 merge-queue runs took 7.1 to 15.3 minutes (median 10.1), mostly waiting for macOS and Windows runners. The merge-queue run tests the exact commit that lands, so the pull request run only needs fast feedback. This change runs only lint, types, the Linux tests and the Windows tests (CI-WINDOWS-PR) on a pull request. The fixture, tool-check and benchmark steps run in the merge queue, which reports macOS from a Linux runner; the real macOS tests run on every push to `main` and on the manual run (CI-QUEUE-LINUX). The Windows tests split over 2 runners, and a new push to a pull request cancels its older run. Expected outcome: the median pull request CI time drops from 10.4 to 6 minutes or less; the median merge-queue time stays at 10 minutes or less, with each Windows runner done in 6 minutes or less.
 
 ## Users and scenarios
 
-- A maintainer pushes to a pull request: `check (3.11)` and `check (3.15)` run the real checks; `os-tests` and `mass` report success in seconds on Linux, with their steps skipped.
+- A maintainer pushes to a pull request: `check (3.11)`, `check (3.15)` and both Windows shards run the real checks (CI-WINDOWS-PR); `os-tests (macos-latest)` and `mass` report success in seconds on Linux, with their steps skipped.
 - The maintainer pushes again before the run ends: the older pull request run is cancelled.
-- The pull request enters the merge queue: every job runs in full, macOS on a macOS runner and the Windows tests on 2 Windows runners at once.
+- The pull request enters the merge queue: `check`, `mass` and the Windows tests on 2 Windows runners run in full; `os-tests (macos-latest)` reports from Linux with its steps skipped (CI-QUEUE-LINUX).
+- A push to `main` or a manual run: every job runs in full, macOS on a macOS runner.
 
 ## Requirements
 
-- When CI runs on `pull_request`, the system shall run the `check` job in full and run `os-tests` and `mass` on `ubuntu-latest` with every step after checkout skipped.
+- When CI runs on `pull_request`, the system shall run the `check` job and both Windows `os-tests` entries in full, and run the macOS `os-tests` entry and `mass` on `ubuntu-latest` with every step after checkout skipped.
+- When CI runs on `merge_group`, the system shall run the macOS `os-tests` entry on `ubuntu-latest` with every step after checkout skipped, and every other job and step on its own runner OS.
 - When CI runs on any other event, the system shall run every job and step on its own runner OS.
 - When `par_tests.py` gets `--shard K/N`, the system shall run only the K-th of N disjoint parts of the work list.
 - When a newer run of the same pull request starts, the system shall cancel the older pull request run.
