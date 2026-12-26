@@ -149,6 +149,13 @@ The detailed log of how 0.1.0 was built is in
 - The per-spec knowledge pattern files of this repository are merged into
   one `patterns.md` per app (KNOWLEDGE-FRESH).
 
+- Using specone from any AI tool is now a tested spec (INSTALL-ANY-TOOL,
+  no behavior change): pull specone into the repo, run
+  `specone init --tools <list>` to place the skills where each tool reads
+  them, and run it again safely; the slim `dist` branch, the portable
+  launcher and the portable skills' own `specone-<name>` commands are
+  covered by tests.
+
 ### Removed
 
 - `workflow.green_since_implementing` (unused) and the six never-run
