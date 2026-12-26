@@ -637,20 +637,21 @@ class KilledRunCleanupAC04Test(unittest.TestCase):
 
         self.enterContext(mock.patch.object(checkout, "_take_lock", take))
 
-    def test_CLEAN_RUN_AC04_own_lock_tried_again_when_a_sweep_holds_it(self) -> None:
-        # CLEAN-RUN-AC04: another run's sweep may hold the new lock file for a
-        # moment; the run tries again once and still makes its checkout.
+    def test_CLEAN_RUN_AC04_own_lock_held_by_a_sweep_falls_back(self) -> None:
+        # CLEAN-RUN-AC04: when another run's sweep holds the new lock file, the
+        # run cannot lock it, makes no checkout and falls back without a retry.
         def busy(_real: Any, _path: Path) -> Any:
             raise OSError("the lock file is busy")
 
         self.sweep_once(busy)
         seen = self.clean_run()
-        self.assertIsNotNone(seen.root, seen.reason)
-        self.assertEqual(len(self.own_held), 1, self.own_locks)
+        self.assertIsNone(seen.root)
+        self.assertEqual(seen.reason, "cannot lock the clean checkout: the lock file is busy")
+        self.assertEqual(list(self.temp.iterdir()), [])
 
-    def test_CLEAN_RUN_AC04_own_lock_taken_again_when_a_sweep_deleted_it(self) -> None:
+    def test_CLEAN_RUN_AC04_own_lock_file_deleted_by_a_sweep_falls_back(self) -> None:
         # CLEAN-RUN-AC04: a lock on a file a sweep deleted protects nothing; the
-        # run takes the lock again, on a file that exists.
+        # run makes no checkout and falls back.
         def deleted(real: Any, path: Path) -> Any:
             lock = real(path)
             path.unlink()
@@ -658,10 +659,9 @@ class KilledRunCleanupAC04Test(unittest.TestCase):
 
         self.sweep_once(deleted)
         seen = self.clean_run()
-        self.assertIsNotNone(seen.root, seen.reason)
-        assert seen.path is not None
-        own = self.lock_file(seen.path.name)
-        self.assertEqual(self.own_held, [own], self.own_locks)
+        self.assertIsNone(seen.root)
+        self.assertEqual(seen.reason, "cannot lock the clean checkout: the lock file was deleted")
+        self.assertEqual(list(self.temp.iterdir()), [])
 
     def test_CLEAN_RUN_AC04_sweep_deletes_free_lock_while_holding_it(self) -> None:
         # CLEAN-RUN-AC04: a sweep deletes a free lock file before it releases

@@ -112,21 +112,16 @@ def _own_lock(path: Path) -> contextlib.ExitStack:
     """Takes the run's own lock and checks its file is still there (CLEAN-RUN-AC04).
 
     Another run's sweep may hold or delete a free lock file between its
-    creation and the lock: a held lock is tried again once after a short
-    wait, and a lock on a deleted file, which protects nothing, is taken
-    again once.
+    creation and the lock; the run then cannot lock its lock file and falls
+    back, with no retry.
 
     Raises:
-        OSError: When the lock cannot be taken.
+        OSError: When the lock cannot be taken or its file was deleted.
     """
-    try:
-        lock = _take_lock(path)
-    except OSError:  # a sweep may hold the new file for a moment
-        time.sleep(0.05)
-        lock = _take_lock(path)
+    lock = _take_lock(path)
     if not path.exists():
         lock.close()
-        lock = _take_lock(path)
+        raise OSError("the lock file was deleted")
     return lock
 
 
