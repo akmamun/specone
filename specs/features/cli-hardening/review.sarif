@@ -219,13 +219,13 @@
       "properties": {
         "spec_id": "CLI-HARDENING",
         "last_review": {
-          "commit": "3845ad9780d86214c5d4b5b54710a40a16dfff62",
-          "spec_sha256": "6440689046aa66bf6a76f6fb01a1ed5a3f4cd5eb3d3c6d902ac2ce3c95ff637c",
+          "commit": "e44da3a2a748e23274959faabe381180ee0a00b7",
+          "spec_sha256": "36488cb59bdf21c2c85c1df4bbf5b6b4bb06a4d71866a31d9d1c7ce576407ec5",
           "ac_sha256": "faa90a1b842f9c52f4744249494ab02fb0b674c3109ef90593ac89b83dca04e1",
-          "at": "2026-12-26T01:58:14Z",
+          "at": "2026-12-26T06:09:56Z",
           "lenses": {
-            "spec-compliance": "3845ad9780d86214c5d4b5b54710a40a16dfff62",
-            "security": "3845ad9780d86214c5d4b5b54710a40a16dfff62"
+            "spec-compliance": "e44da3a2a748e23274959faabe381180ee0a00b7",
+            "security": "e44da3a2a748e23274959faabe381180ee0a00b7"
           },
           "base_from": "last_review",
           "dirty_lenses": [
