@@ -56,6 +56,12 @@
       "value": "One AC per behavior: AC01 and AC04 both changed the same \"run alone\" text of the internal skills, and the spec had 8 ACs over the 7-AC limit. Fixed: AC04 folded into AC01, later ACs renumbered.",
       "step": null,
       "at": "2026-12-24T19:35:41Z"
+    },
+    {
+      "kind": "question",
+      "value": "The end review sent NEXT-SUGGEST back for fixes 3 rounds (review_round_limit). The last round had one nit, F17 (a test cited NEXT-SUGGEST-AC01 for the done skill's \"no new files\" message); its fix is committed (test moved to test_skill_trim.py citing SKILL-TRIM-AC02). Recommended: allow one more fix round (move to implementing with --force), record the green run and a fresh review.",
+      "step": "review",
+      "at": "2026-12-26T07:10:35Z"
     }
   ],
   "summary": {
