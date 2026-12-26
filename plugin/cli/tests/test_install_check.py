@@ -161,7 +161,9 @@ class InstallCheckTest(unittest.TestCase):
     def check(self, fake: FakeRun, claude: bool = True, network: bool = True) -> tuple[int, str]:
         out = io.StringIO()
         with (
-            mock.patch.dict(os.environ, {"HOME": self.real_home}),
+            # WINDOWS-TESTS-AC01: Path.home() reads USERPROFILE on Windows, so the
+            # stand-in real HOME is set through both HOME and USERPROFILE.
+            mock.patch.dict(os.environ, {"HOME": self.real_home, "USERPROFILE": self.real_home}),
             mock.patch.object(self.module, "run", fake),
             mock.patch.object(self.module, "have_claude", lambda: claude),
             mock.patch.object(self.module, "have_network", lambda: network),

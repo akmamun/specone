@@ -1,9 +1,26 @@
 {
   "schema_version": 1,
   "id": "WINDOWS-TESTS",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-26T19:50:04Z",
+    "hash": "ec7b7a810b8462900b9de5e249c077d9dc3fbfc9fe12f6dd514dee1cd133af9f",
+    "ac_hashes": {
+      "WINDOWS-TESTS-AC01": "ec7b7a810b8462900b9de5e249c077d9dc3fbfc9fe12f6dd514dee1cd133af9f"
+    },
+    "hash_version": 2,
+    "test_hash": "c5eb0fc126352e65d0a75bb6465d0285ba08ce4d8ed90c26a34fabf76173097a",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "e6c81e53668f598cf174ed01bb06e7ac443b4910fb463677995731e9e0747ad9"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +40,33 @@
       "at": "2026-12-26T19:48:31Z",
       "by": "specone",
       "note": "fix: AC ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-26T19:50:04Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-26T19:51:41Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-26T19:51:44Z",
+      "by": "specone",
+      "note": "",
       "rework": false,
       "forced": false
     }

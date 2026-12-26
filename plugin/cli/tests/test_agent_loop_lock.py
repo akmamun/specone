@@ -55,7 +55,11 @@ class RunLockCase(SharedProofCase):
         code = (
             f"import os, time\nf=open(r'{self.lines}','a'); f.write('ran\\n'); f.close()\n{wait}\n"
         )
-        return f"{PY} -c {shell_quote(code)}"
+        # WINDOWS-TESTS-AC01: cmd.exe cannot carry a multi-line `python -c`, so the
+        # program runs from a file.
+        program = self.tmp() / "command.py"
+        program.write_text(code, encoding="utf-8")
+        return f"{PY} {shell_quote(str(program))}"
 
     def start(self, root: Path, spec_id: str, command: str) -> subprocess.Popen[str]:
         """Starts `specone testrun <spec> --phase verify --skip-proven --json` as a process."""

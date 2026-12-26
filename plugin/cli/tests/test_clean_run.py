@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+from specone import checkout
 from specone.secrets import mask_local_paths
 from tests.flow_support import json_out, read_state, spec_md, write_state
 from tests.git_support import git, git_env
@@ -314,12 +315,27 @@ class FallbackAC02Test(CleanRunCase):
                 self.assertEqual(code, 1, payload)
                 self.assertIs(payload["run"]["matched"], False)
 
+    @staticmethod
+    def release_kept(kept: list[contextlib.ExitStack]) -> None:
+        """Releases the checkout locks this test's run kept (WINDOWS-TESTS-AC01)."""
+        for stack in kept:
+            stack.close()
+            if stack in checkout._KEPT_LOCKS:
+                checkout._KEPT_LOCKS.remove(stack)
+
     def test_CLEAN_RUN_AC02_removal_failure_keeps_result(self) -> None:
         # CLEAN-RUN-AC02: a locked checkout cannot be removed; the run still
         # passes and the text says so.
         root = self.repo(PLAIN_CONFIG.replace('path = "app"', 'path = "."') + "clean_run = true\n")
         lock = f"{PY} -c \"import subprocess; subprocess.run(['git', 'worktree', 'lock', '.'])\""
+        kept_before = len(checkout._KEPT_LOCKS)
         code, out = self.text(root, cmd=lock)
+        # WINDOWS-TESTS-AC01: the in-process run keeps the failed checkout's lock
+        # open (CLEAN-RUN-AC04); it is released in cleanup, before the temporary
+        # folder is removed, since Windows cannot delete an open file.
+        kept = checkout._KEPT_LOCKS[kept_before:]
+        self.addCleanup(self.release_kept, kept)
+        self.assertTrue(kept, "the failed checkout's lock must still be held")
         self.assertEqual(code, 0, out)
         self.assertIn("could not remove the clean checkout ", out)
         left = [p for p in self.worktrees(root) if Path(p).resolve() != root.resolve()]
