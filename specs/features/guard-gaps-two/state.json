@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-GAPS-TWO",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -340,6 +340,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 263 modules, 6040 tests, 5 workers (load 6.4 on 10 CPUs)\n",
       "move_index": 18,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d888401c5db02544624750ea530614cdfc25d21a",
+      "dirty": true,
+      "duration_s": 405.976,
+      "started_at": "2026-12-26T16:19:49Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_guard_gaps_two (exit 1) ====\n........F...\n======================================================================\nFAIL: test_GUARD_GAPS_TWO_AC05_other_variables_and_text_are_allowed (tests.test_guard_gaps_two.VariableCliTest.test_GUARD_GAPS_TWO_AC05_other_variables_and_text_are_allowed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 231, in test_GUARD_GAPS_TWO_AC05_other_variables_and_text_are_allowed\n    self.assertEqual(reason(bash(command)), \"\", command)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone: `approve` is a human-only comman[210 chars]ult.' != ''\n- specone: `approve` is a human-only command (approve, findings waive, audit waive, owner, --force, approving a pull request with gh); an agent never runs it. Ask the owner to type `/specone:approve [<ID>...] [--pr <N>] [--baseline]`, then check the result.\n : echo \"$1\" approve\n\n----------------------------------------------------------------------\nRan 12 tests in 0.059s\n\nFAILED (failures=1)\nFAILED: 1 of 263 modules failed (263 modules, 6040 tests, 3 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 20,
+      "collection_error": false
     }
   ],
   "history": [
@@ -513,11 +529,20 @@
       "note": "Review findings F2 and F3 fixed; green run recorded.",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-26T16:19:36Z",
+      "by": "specone",
+      "note": "Fix review findings F4 (variable forms in Constraints) and F5 (only the command word, after allowed prefixes, counts as a CLI variable) and the sync mismatch.",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "7fa3f0c448e6e432cfb46080d8c52333b232d0bc",
-    "at": "2026-12-26T16:06:52Z"
+    "commit": "d888401c5db02544624750ea530614cdfc25d21a",
+    "at": "2026-12-26T16:18:36Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:16:14Z",

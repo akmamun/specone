@@ -16,6 +16,12 @@
             },
             {
               "id": "spec-compliance/rsync-t-is-not-target-dir"
+            },
+            {
+              "id": "spec-compliance/variable-forms-beyond-ac05"
+            },
+            {
+              "id": "spec-compliance/variable-start-not-command-word"
             }
           ]
         }
@@ -70,7 +76,8 @@
         },
         {
           "ruleId": "spec-compliance/human-only-ac02-text-not-amended",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The HUMAN-ONLY History line says AC05 amends AC02 but records \"No AC text change\". This spec's Constraints say the amended AC text changes through `specone amend` after approval. HUMAN-ONLY-AC02 is no longer true for a specone command run through a CLI variable."
           },
@@ -99,11 +106,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T16:06:52Z",
             "seen_commit": "7fa3f0c448e6e432cfb46080d8c52333b232d0bc",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T16:18:36Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "d888401c5db02544624750ea530614cdfc25d21a",
+              "at": "2026-12-26T16:18:36Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "36656800688467dde2c6b761b5bc58b90edbbe3320121e164456885f348bc37e"
@@ -112,7 +124,8 @@
         },
         {
           "ruleId": "security/variable-cli-positional-array-bypass",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The variable-command-word check only matches $NAME or ${NAME} with a name that starts with a letter, so a human-only command run through a positional parameter or an array element that holds the CLI (\"$1\" after `set --`, or \"${A[0]}\") is not refused by AND clause 1."
           },
@@ -141,14 +154,103 @@
             "verified": false,
             "cwe": "CWE-184",
             "fix": "Also treat positional and special parameters ($1-$9, ${N}, $@, $*) and subscripted expansions (${NAME[...]}) as variable command words in VARIABLE_WORD and RAW_VARIABLE, or record them as a known best-effort gap in the spec's Constraints.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T16:06:52Z",
             "seen_commit": "7fa3f0c448e6e432cfb46080d8c52333b232d0bc",
+            "fixed_at": "2026-12-26T16:18:36Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "d888401c5db02544624750ea530614cdfc25d21a",
+              "at": "2026-12-26T16:18:36Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "3cf1b88b42e90b13e6937c9554b40bd8622656eed239fbba9987543634f42b0a"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/variable-forms-beyond-ac05",
+          "level": "warning",
+          "message": {
+            "text": "The guard now refuses positional, special and array-element expansions (`$1`, `${10}`, `$@`, `$*`, `${A[0]}`) as a variable command word, and RAW_VARIABLE now matches `$0`-`$9`, `$@` and `$*` on lines that cannot be split, but the spec describes only named forms; only design.md was updated."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1630
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "variable-forms-beyond-ac05",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1630,
+            "ac": "GUARD-GAPS-TWO-AC05",
+            "summary": "The guard now refuses positional, special and array-element expansions (`$1`, `${10}`, `$@`, `$*`, `${A[0]}`) as a variable command word, and RAW_VARIABLE now matches `$0`-`$9`, `$@` and `$*` on lines that cannot be split, but the spec describes only named forms; only design.md was updated.",
+            "evidence": "guard.py:1630-1633 VARIABLE_WORD; guard.py:760 RAW_VARIABLE. spec.md:132 AC05 AND clause names `$P`, `\"$P\"`, `${P}`, `\"${P}\"`; spec.md:198-200 Constraint names `$NAME` or `${NAME}`. The new behavior needs an AC amendment proposed under D0034.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T16:18:36Z",
+            "seen_commit": "d888401c5db02544624750ea530614cdfc25d21a",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "3cf1b88b42e90b13e6937c9554b40bd8622656eed239fbba9987543634f42b0a"
+              "file_sha256": "473a15b2960ba405c8160ad564b0749c75b26819b20e735ec577c6b32acc045f"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/variable-start-not-command-word",
+          "level": "warning",
+          "message": {
+            "text": "`_human_only_words` treats any variable-expansion word before the first CLI word as the start of the CLI, not only the command word, so `echo \"$1\" approve` or `printf '%s' \"$@\" owner` is refused, though AC05 refuses only a call whose command word is the expansion."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1714
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "variable-start-not-command-word",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1714,
+            "ac": "GUARD-GAPS-TWO-AC05",
+            "summary": "`_human_only_words` treats any variable-expansion word before the first CLI word as the start of the CLI, not only the command word, so `echo \"$1\" approve` or `printf '%s' \"$@\" owner` is refused, though AC05 refuses only a call whose command word is the expansion.",
+            "evidence": "guard.py:1714 scans every word for variables; guard.py:1752 prepends them as starts; guard.py:1766-1767 looks up HUMAN_ONLY. spec.md:132-137 AC05 AND clause covers a call whose command word is a variable expansion. `_command_index` (guard.py:1668) already finds the real command word.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T16:18:36Z",
+            "seen_commit": "d888401c5db02544624750ea530614cdfc25d21a",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "473a15b2960ba405c8160ad564b0749c75b26819b20e735ec577c6b32acc045f"
             }
           }
         }
@@ -156,15 +258,15 @@
       "properties": {
         "spec_id": "GUARD-GAPS-TWO",
         "last_review": {
-          "commit": "7fa3f0c448e6e432cfb46080d8c52333b232d0bc",
+          "commit": "d888401c5db02544624750ea530614cdfc25d21a",
           "spec_sha256": "38d413a54b0b9c8ee6d6ce331b7a57e79757ee47cfa77d36dcfdd64dfa56f73a",
           "ac_sha256": "b2b9cb18b5775f2263f05ec47e10935ffc90b0273680aabc5047b1b07e9b1daf",
-          "at": "2026-12-26T16:06:52Z",
+          "at": "2026-12-26T16:18:36Z",
           "lenses": {
-            "spec-compliance": "7fa3f0c448e6e432cfb46080d8c52333b232d0bc",
-            "security": "7fa3f0c448e6e432cfb46080d8c52333b232d0bc"
+            "spec-compliance": "d888401c5db02544624750ea530614cdfc25d21a",
+            "security": "d888401c5db02544624750ea530614cdfc25d21a"
           },
-          "base_from": "merge_base:origin/main",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }

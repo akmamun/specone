@@ -206,6 +206,7 @@ class VariableCliTest(unittest.TestCase):
             'set -- specone; "$1" approve A': "approve",
             '"${A[0]}" findings waive A F1': "findings waive",
             '"${1}" approve A "unclosed': "approve",
+            'flock /tmp/l "$P" approve A': "approve",
         }
         for command, name in cases.items():
             got = reason(bash(command))
@@ -223,6 +224,9 @@ class VariableCliTest(unittest.TestCase):
             '"$NPM" install --force',
             'grep -rn "P=specone" docs',
             'git commit -m "P=specone"',
+            'echo "$1" approve',
+            "printf '%s' \"$@\" owner",
+            'git push "$REMOTE" next --force',
         ):
             self.assertEqual(reason(bash(command)), "", command)
 
