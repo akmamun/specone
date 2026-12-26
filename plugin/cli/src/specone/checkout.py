@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import contextlib
 import os
+import sys
 import tempfile
 import time
 from collections.abc import Iterator
@@ -86,11 +87,22 @@ def _take_lock(path: Path) -> contextlib.ExitStack:
 
 
 def _drop_lock(lock: contextlib.ExitStack, path: Path, *, delete: bool = True) -> None:
-    """Releases the lock, then deletes the file (CLEAN-RUN-AC04).
+    """Deletes the file while the lock is held, then releases it (CLEAN-RUN-AC04).
 
-    The lock is released first: Windows cannot delete an open file.
+    A run that takes the lock after the release then finds no file and takes
+    a new one. Windows cannot delete an open file, so there the lock is
+    released first; another run that opened the file in between keeps it
+    open, and the delete then fails.
     """
+    if sys.platform != "win32":
+        _delete_lock_file(path, delete)
     lock.close()
+    if sys.platform == "win32":
+        _delete_lock_file(path, delete)
+
+
+def _delete_lock_file(path: Path, delete: bool) -> None:
+    """Deletes `path` when `delete` is set; a failure is skipped (CLEAN-RUN-AC04)."""
     if delete:
         with contextlib.suppress(OSError):
             path.unlink()

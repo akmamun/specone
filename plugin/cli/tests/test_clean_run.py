@@ -662,6 +662,20 @@ class KilledRunCleanupAC04Test(unittest.TestCase):
         own = self.lock_file(seen.path.name)
         self.assertEqual(self.own_held, [own], self.own_locks)
 
+    def test_CLEAN_RUN_AC04_sweep_deletes_free_lock_while_holding_it(self) -> None:
+        # CLEAN-RUN-AC04: a sweep deletes a free lock file before it releases
+        # the lock, so a new run never takes a lock on a file about to be deleted.
+        from specone import checkout
+
+        path = self.lock_dir() / "specone-run-free.lock"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        held = checkout._take_lock(path)
+        seen: list[bool] = []
+        held.callback(lambda: seen.append(path.exists()))
+        checkout._drop_lock(held, path)
+        self.assertEqual(seen, [False])
+        self.assertFalse(path.exists())
+
 
 class KilledRunQuietAC04Test(CleanRunCase):
     """CLEAN-RUN-AC04: the cleanup adds nothing to the text or the run record."""
