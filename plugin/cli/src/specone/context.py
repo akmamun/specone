@@ -1840,7 +1840,8 @@ def _run_next(args: argparse.Namespace, project: Project) -> Result:
         ]
     from specone import update
 
-    # UPDATE-NOTICE-AC03: one notice line directly above the next step; nothing else changes.
+    # UPDATE-NOTICE-AC03: one notice line directly above the next step, or above the
+    # skills_outdated line when that is set (SKILLS-STALE-AC01); nothing else changes.
     want = getattr(args, "update", True)
     data["update"] = update.check(project.config, project.root) if want else None
     data["skills_outdated"] = skills_outdated(project)
