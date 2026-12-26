@@ -47,7 +47,7 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     # One Pages deploy at a time; a running deploy is never cut off halfway.
     # The group is on this job only, so a pull-request build never replaces
-    # a deploy that waits for its turn.
+    # a deploy that waits for its turn (DOCS-SITE-AC04; spec Constraints).
     concurrency:
       group: pages
       cancel-in-progress: false
