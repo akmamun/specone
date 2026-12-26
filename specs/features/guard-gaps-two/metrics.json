@@ -26,6 +26,12 @@
       "value": "minor: AC04 --json with empty or invalid stdin not covered",
       "step": "spec_review",
       "at": "2026-12-23T00:40:26Z"
+    },
+    {
+      "kind": "question",
+      "value": "The end review sent GUARD-GAPS-TWO back for fixes 3 rounds (review_round_limit). Round 4 left F9 (nit, redundant doas check), F10 (minor, `uv --directory x run --frozen \"$P\" approve A` is allowed) and 3 sync mismatches (long command skips the AC05 variable check; doas/setsid/ionice widen the shared WRAPPERS list beyond AC05; CLI assignment value accepts .exe/.py/trailing slash/any case). Failing tests are committed. Allow one more fix round (recommended: yes; the fixes are small and scoped to AC05)?",
+      "step": "review",
+      "at": "2026-12-26T16:50:52Z"
     }
   ],
   "summary": {

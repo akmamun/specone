@@ -213,11 +213,14 @@ class VariableCliTest(unittest.TestCase):
             'eval nohup "$P" approve A': "approve",
             'doas -u root "$P" approve A': "approve",
             'setsid -f "$P" approve A': "approve",
+            'uv --directory x run --frozen "$P" approve A': "approve",
         }
         for command, name in cases.items():
             got = reason(bash(command))
             self.assertIn(f"`{name}` is a human-only command", got, command)
             self.assertNotIn(VARIABLE_REASON, got, command)
+        long_call = '"$P" approve A; echo ' + "x" * 64_001  # past the long-command limit
+        self.assertIn("is a human-only command", reason(bash(long_call)))
 
     def test_GUARD_GAPS_TWO_AC05_other_variables_and_text_are_allowed(self) -> None:
         for command in (
@@ -233,6 +236,9 @@ class VariableCliTest(unittest.TestCase):
             'echo "$1" approve',
             "printf '%s' \"$@\" owner",
             'git push "$REMOTE" next --force',
+            'P=x/specone.exe; "$P" map',
+            'P=x/SPECONE; "$P" map',
+            'P=plugin/cli/src/specone/; "$P" map',
         ):
             self.assertEqual(reason(bash(command)), "", command)
 

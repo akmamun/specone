@@ -12,6 +12,9 @@
               "id": "security/variable-cli-positional-array-bypass"
             },
             {
+              "id": "security/variable-cli-run-options-bypass"
+            },
+            {
               "id": "security/variable-cli-unlisted-runner"
             },
             {
@@ -22,6 +25,9 @@
             },
             {
               "id": "spec-compliance/runs-variable-skips-runner-prefixes"
+            },
+            {
+              "id": "spec-compliance/unwrap-redundant-doas"
             },
             {
               "id": "spec-compliance/variable-command-misses-ac01-prefixes"
@@ -277,7 +283,8 @@
         },
         {
           "ruleId": "spec-compliance/runs-variable-skips-runner-prefixes",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The AC05 Then clause finds the variable command word with `_command_index` alone (`_runs_variable`), while AND clause 1 uses the new `_variable_command`, which also steps past eval/stdbuf/flock. With two ways to find the same command word, `P=specone; eval \"$P\" map` or `P=specone; stdbuf -oL $P map` runs the assigned variable as the command but is not refused."
           },
@@ -306,11 +313,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T16:37:58Z",
             "seen_commit": "2851151b75006386f14b09947ca517c30b2537be",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T16:49:34Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "10ccbca5fbe233066332f2afb4833b7dd899e36d",
+              "at": "2026-12-26T16:49:34Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "28ec42caecb79fbcc23ec25a5772b3bcb8863ffc4b89d58440be894db4cfc2b3"
@@ -319,7 +331,8 @@
         },
         {
           "ruleId": "spec-compliance/variable-command-misses-ac01-prefixes",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "`_variable_command` gives up at any word that is not `eval`, `stdbuf` or `flock` once `_command_index` has stopped. So `uv --directory x run \"$P\" approve`, which uses a prefix form GUARD-GAPS-AC01 lists, and `eval nohup \"$P\" approve` are allowed, though AND clause 1 says the prefixes and wrappers GUARD-GAPS-AC01 allows come before the variable."
           },
@@ -348,11 +361,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T16:37:58Z",
             "seen_commit": "2851151b75006386f14b09947ca517c30b2537be",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-26T16:49:34Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "10ccbca5fbe233066332f2afb4833b7dd899e36d",
+              "at": "2026-12-26T16:49:34Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "28ec42caecb79fbcc23ec25a5772b3bcb8863ffc4b89d58440be894db4cfc2b3"
@@ -361,7 +379,8 @@
         },
         {
           "ruleId": "security/variable-cli-unlisted-runner",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A variable holding the CLI is caught only right after the listed wrappers or after eval, stdbuf or flock. Behind another runner (for example `doas`, `setsid`, `ionice`), a human-only command such as `approve` gets past the guard, while a literal `specone` word in the same position is still refused."
           },
@@ -390,14 +409,103 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-26T16:37:59Z",
             "seen_commit": "2851151b75006386f14b09947ca517c30b2537be",
+            "fixed_at": "2026-12-26T16:49:35Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "10ccbca5fbe233066332f2afb4833b7dd899e36d",
+              "at": "2026-12-26T16:49:35Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "28ec42caecb79fbcc23ec25a5772b3bcb8863ffc4b89d58440be894db4cfc2b3"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/unwrap-redundant-doas",
+          "level": "note",
+          "message": {
+            "text": "`_unwrap` still checks `name != \"doas\"` on its own, but this change adds `doas` to WRAPPERS, so the extra check can never matter and makes it look as if `doas` were not a wrapper."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2106
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "unwrap-redundant-doas",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2106,
+            "ac": "GUARD-GAPS-TWO-AC05",
+            "summary": "`_unwrap` still checks `name != \"doas\"` on its own, but this change adds `doas` to WRAPPERS, so the extra check can never matter and makes it look as if `doas` were not a wrapper.",
+            "evidence": "guard.py:1550 now lists \"doas\" in WRAPPERS; guard.py:2106 `if name not in WRAPPERS and name != \"doas\":`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T16:49:34Z",
+            "seen_commit": "10ccbca5fbe233066332f2afb4833b7dd899e36d",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "28ec42caecb79fbcc23ec25a5772b3bcb8863ffc4b89d58440be894db4cfc2b3"
+              "file_sha256": "54f2ba4750396e7f79bdb43f4f00d441cfc08334a7967f24a7ee408bf4b32e1a"
+            }
+          }
+        },
+        {
+          "ruleId": "security/variable-cli-run-options-bypass",
+          "level": "warning",
+          "message": {
+            "text": "After `uv`/`pipx`/`poetry` options up to `run`, the scan restarts without wrapper state, so an option after `run` (such as `uv --directory x run --frozen \"$P\" approve A`) hides the variable command word and the human-only refusal is skipped."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1708
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "variable-cli-run-options-bypass",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1708,
+            "ac": "GUARD-GAPS-TWO-AC05",
+            "summary": "After `uv`/`pipx`/`poetry` options up to `run`, the scan restarts without wrapper state, so an option after `run` (such as `uv --directory x run --frozen \"$P\" approve A`) hides the variable command word and the human-only refusal is skipped.",
+            "evidence": "guard.py:1693-1697 jumps past run, then guard.py:1709 calls _command_index(words, index, variables=True) with wrapped=False, so a leading --frozen returns early and _variable_command returns None.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T16:49:35Z",
+            "seen_commit": "10ccbca5fbe233066332f2afb4833b7dd899e36d",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "54f2ba4750396e7f79bdb43f4f00d441cfc08334a7967f24a7ee408bf4b32e1a"
             }
           }
         }
@@ -405,13 +513,13 @@
       "properties": {
         "spec_id": "GUARD-GAPS-TWO",
         "last_review": {
-          "commit": "2851151b75006386f14b09947ca517c30b2537be",
-          "spec_sha256": "d5704074b04f2e000d93c5fe15b135a07badef33b1f4067e35c0cfb363d6b384",
+          "commit": "10ccbca5fbe233066332f2afb4833b7dd899e36d",
+          "spec_sha256": "95655260f623c6a28a4ae3cd58577e54c6ed86969755731c2d7ffa9f0de4b3f6",
           "ac_sha256": "b2b9cb18b5775f2263f05ec47e10935ffc90b0273680aabc5047b1b07e9b1daf",
-          "at": "2026-12-26T16:37:59Z",
+          "at": "2026-12-26T16:49:34Z",
           "lenses": {
-            "spec-compliance": "2851151b75006386f14b09947ca517c30b2537be",
-            "security": "2851151b75006386f14b09947ca517c30b2537be"
+            "spec-compliance": "10ccbca5fbe233066332f2afb4833b7dd899e36d",
+            "security": "10ccbca5fbe233066332f2afb4833b7dd899e36d"
           },
           "base_from": "last_review",
           "dirty_lenses": []
