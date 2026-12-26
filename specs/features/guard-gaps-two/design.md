@@ -12,6 +12,7 @@ All changes stay in `guard.py`'s single linear pass.
 - AC02: `_proof_file` compares the base name and the `specs` folder name in lower case; `_copy_targets` does too; the long-command fallback searches the lower-cased command.
 - AC03: `_write_targets` adds `dd` (`of=` values), `truncate` (file arguments, `-s`/`-r` values skipped), `ln` (as `cp` with `-t`; one file argument means `./<basename>`), `rsync` (as `cp`, `-e` value skipped) and `git mv` (as `cp`, after git's `-C`/`-c` values; a `-C` folder is joined to each target).
 - AC04: `run` (the `--json` path) captures `hook_main`'s output in a `StringIO` and returns it as `decision` (the parsed deny object, or null), so only one JSON document is printed. `cli.main`'s bare `guard` path is untouched. `guard-1.schema.json` gets an optional `decision` (object or null); `docs/cli-json.md` says what `--json` prints.
+- AC05: `_human_only` keeps, for the whole call, the names a command-position assignment gives a value whose last path part is `specone` (`_cli_name`): bare `NAME=value` words at the start of a simple command, or assignments after `export`, `declare`, `local`, `readonly`, `typeset`. A simple command whose command word (after assignments, keywords and wrappers, found by a new `_command_index` that `_command_start` now reuses) is `$NAME` or `${NAME}` for such a name records a variable finding, returned only when no human-only word is found in the call. `_human_only_words` also counts a pure expansion word (`$P`, `${P}`, a positional or special parameter such as `$1` or `$@`, an array element such as `${A[0]}`, read from the words before the `$` is dropped) as a CLI start only when it is the command word (`_variable_command`: after `_command_index`, and after `eval`, `stdbuf` or `flock` with their options and lock file, or `uv`/`pipx`/`poetry` options up to `run`, the wrappers counting again after each; review F5-F8). The assignment check uses the same `_variable_command`, so both AC05 clauses read one command word; `doas`, `setsid` and `ionice` join the shared wrapper list, so `"$P" approve` and `"$P" state set A done --force` are refused as `specone ...` is. On a line that cannot be split, `_raw_human_only` also searches from the first `$NAME`/`${NAME}` (or `$1`, `${A[0]}`) for a human-only word (not `--force`). All linear.
 
 Rejected: probing the filesystem's case rule (SECRET-GUARD-AC03); parsing rsync folder sources (non-goal).
 
@@ -19,11 +20,12 @@ Rejected: probing the filesystem's case rule (SECRET-GUARD-AC03); parsing rsync 
 
 | File | Change | ACs |
 |---|---|---|
-| plugin/cli/src/specone/guard.py | module forms, case, write tools, `--json` decision | GUARD-GAPS-TWO-AC01, GUARD-GAPS-TWO-AC02, GUARD-GAPS-TWO-AC03, GUARD-GAPS-TWO-AC04 |
+| plugin/cli/src/specone/guard.py | module forms, case, write tools, `--json` decision, CLI in a shell variable | GUARD-GAPS-TWO-AC01, GUARD-GAPS-TWO-AC02, GUARD-GAPS-TWO-AC03, GUARD-GAPS-TWO-AC04, GUARD-GAPS-TWO-AC05 |
 | docs/schemas/guard-1.schema.json | optional `decision` | GUARD-GAPS-TWO-AC04 |
 | docs/cli-json.md | `--json` output | GUARD-GAPS-TWO-AC04 |
-| plugin/cli/tests/test_guard_gaps_two.py | New: AC tests (functions called in process) | GUARD-GAPS-TWO-AC01, GUARD-GAPS-TWO-AC02, GUARD-GAPS-TWO-AC03, GUARD-GAPS-TWO-AC04 |
-| specs/features/human-only/spec.md | amend AC01, AC06; History line | GUARD-GAPS-TWO-AC01, GUARD-GAPS-TWO-AC02, GUARD-GAPS-TWO-AC03 |
+| plugin/cli/tests/test_guard_gaps_two.py | New: AC tests (functions called in process) | GUARD-GAPS-TWO-AC01, GUARD-GAPS-TWO-AC02, GUARD-GAPS-TWO-AC03, GUARD-GAPS-TWO-AC04, GUARD-GAPS-TWO-AC05 |
+| docs/security.md | "What the hook does not stop": narrow the variable gap to the AC05 non-goals | GUARD-GAPS-TWO-AC05 |
+| specs/features/human-only/spec.md | amend AC01, AC06; History lines (AC02 amended by AC05) | GUARD-GAPS-TWO-AC01, GUARD-GAPS-TWO-AC02, GUARD-GAPS-TWO-AC03, GUARD-GAPS-TWO-AC05 |
 | specs/features/guard-gaps/spec.md | History line (submodule constraint) | GUARD-GAPS-TWO-AC01 |
 
 ## Stack check
@@ -56,3 +58,9 @@ None.
 ### 3. Records
 
 - [x] 3.1 Amend HUMAN-ONLY AC01/AC06 and add History lines (covers: GUARD-GAPS-TWO-AC01, GUARD-GAPS-TWO-AC03; reuse: specone amend (plugin/cli/src/specone/amend.py))
+
+### 4. CLI kept in a shell variable (fix)
+
+- [x] 4.1 Write failing tests for AC05: assigned variable refused with its reason, expansion before a human-only word or `--force` refused, allowed forms (covers: GUARD-GAPS-TWO-AC05; reuse: human_only (plugin/cli/src/specone/guard.py:1692))
+- [x] 4.2 Track CLI assignments and expansion command words in `_human_only`, `_human_only_words` and `_raw_human_only` (covers: GUARD-GAPS-TWO-AC05; reuse: _cli_name (plugin/cli/src/specone/guard.py:975), _command_start (plugin/cli/src/specone/guard.py:1560))
+- [x] 4.3 Narrow the docs/security.md variable sentence to the AC05 non-goals; HUMAN-ONLY History line (covers: GUARD-GAPS-TWO-AC05; reuse: docs/security.md)
