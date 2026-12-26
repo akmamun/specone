@@ -1,9 +1,33 @@
 {
   "schema_version": 1,
   "id": "NEXT-SUGGEST",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-26T06:45:14Z",
+    "hash": "2a71d0318825053289e77a2f0b1aa3c489d6e36000d07bd8686eeee8b869a0c6",
+    "ac_hashes": {
+      "NEXT-SUGGEST-AC01": "bd14a7c98ba7493667d0e435e4e2a975085a3c202bff3ee284d8a3567171b5b0",
+      "NEXT-SUGGEST-AC02": "8afabf77c4b46900f106b1895686d20ba7132033bb5c26302683538110d3adb0",
+      "NEXT-SUGGEST-AC03": "59aeaad210fd06da5c4158335162c81b448e36608d2d608d8df3e6cf3d2daefb",
+      "NEXT-SUGGEST-AC04": "2bdf65f5d137a6c48bd8cac5ce54d54b65f7a2d96a43d9f03dba427643f53e7c",
+      "NEXT-SUGGEST-AC05": "7a981997f418d0a9556b917a4cc84c924716d5e2c7eb7e63b60cef783792651b",
+      "NEXT-SUGGEST-AC06": "d31acd492ed4727a534d9faf05e3789c3e61a8b7e39fa13b38ebac3f0a052175",
+      "NEXT-SUGGEST-AC07": "335aee57ab98e9af9636cefcebe31dae1368c8dd7df00dc2119a0acad2b8d320",
+      "NEXT-SUGGEST-AC08": "88ef842f60d47db76ed38a6ef631cac0c6d84554dfa4541ba32e317a189e28ac"
+    },
+    "hash_version": 2,
+    "test_hash": "23ccd4ff7e8cdfdfefe83daf92a8721597fdf122f5ab966a38dfa26332e5f81b",
+    "test_field_hashes": {
+      "test": "9ca62dc812c7d84f819a93644ccbacb1f872d89311498f5460d4bf1163df52c0",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -626,6 +650,15 @@
       "by": "specone",
       "note": "review fixes F14 F15: AC04 names .specone/knowledge/apps/cli/patterns.md (KNOWLEDGE-FRESH-AC03 merged rules-guard.md into it); AC07 adds README.md, the two no-mod causes and the 2.1.287 minimum in docs/install.md and README.md; AC01 adds the done skill's \"Without subagents or hooks\" agent-file wording. All already built and tested by the 2026-12-25 reopen fix",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-26T06:45:14Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],
