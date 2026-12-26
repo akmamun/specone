@@ -290,6 +290,23 @@
       "move_index": 14,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=SUBMODULE-SLIM",
+      "command_sha256": "acc50d3abefe13a976432d1febb8b065d106179a4c9bb300138601332db0f7e0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a031618b5ee40ac13488135e0f6784d78e63f844",
+      "dirty": false,
+      "duration_s": 3.162,
+      "started_at": "2026-12-26T11:37:43Z",
+      "output_tail": "python3 scripts/test_spec.py \"SUBMODULE-SLIM\"\nOK: 1 modules, 7 tests, 3 workers\n",
+      "move_index": 14,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
