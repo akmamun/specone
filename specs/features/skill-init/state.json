@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-INIT",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -215,6 +215,23 @@
       "move_index": 19,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SKILL-INIT",
+      "command_sha256": "147837f6ca5453eab8856919bff3fc302e2cef0875e4c41e8147141a1486d872",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "68a6477872f1f0875f25642c16d87b964050965c",
+      "dirty": false,
+      "duration_s": 5.954,
+      "started_at": "2026-12-26T00:55:42Z",
+      "output_tail": "python3 scripts/test_spec.py \"SKILL-INIT\"\nOK: 2 modules, 51 tests, 3 workers\n",
+      "move_index": 19,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -389,6 +406,15 @@
       "by": "specone",
       "note": "review fixes F2",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T00:55:52Z",
+      "by": "specone",
+      "note": "review fix F2 green, back to review",
+      "rework": false,
       "forced": false
     }
   ],
