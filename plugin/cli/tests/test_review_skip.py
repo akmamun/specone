@@ -226,6 +226,25 @@ class GrownEntriesAC04Test(SkipCase):
         self.assertTrue(self.at_head(root))
         self.assertIs(self.scope(root, "--full")["sync_reuse"], True)
 
+    def test_REVIEW_SKIP_AC04_grown_tests_list_keeps_the_review(self) -> None:
+        # REVIEW-SKIP-AC04: a `tests` list that only grew (it is in the AC hash)
+        # still reuses in scope, the done guard and the sync.
+        root = self.reviewed("[src/a.py]", "[tests/test_a.py]")
+        self.cli(root, "findings", "synced", SPEC)
+        old, new = "tests: [tests/test_a.py]", "tests: [tests/test_z.py, tests/test_a.py]"
+        self.grow(root, old, new, {"src/b.py": "y = 2\n"})
+        self.assertIs(self.reuse(root), True)
+        self.assertTrue(self.at_head(root))
+        self.assertIs(self.scope(root, "--full")["sync_reuse"], True)
+
+    def test_REVIEW_SKIP_AC04_removed_tests_entry_blocks(self) -> None:
+        # REVIEW-SKIP-AC04: a removed `tests` entry still blocks reuse.
+        root = self.reviewed("[src/a.py]", "[tests/test_a.py, tests/test_c.py]")
+        old, new = "tests: [tests/test_a.py, tests/test_c.py]", "tests: [tests/test_a.py]"
+        self.grow(root, old, new, {"src/b.py": "y = 2\n"})
+        self.assertIs(self.reuse(root), False)
+        self.assertFalse(self.at_head(root))
+
     def test_REVIEW_SKIP_AC04_added_entry_file_changed_blocks(self) -> None:
         # REVIEW-SKIP-AC04: the AC01 rule runs with HEAD's entries: a changed file
         # under an added entry is a kept file.

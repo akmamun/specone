@@ -6,21 +6,68 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
-          "rules": []
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "spec-compliance/ac04-tests-growth-still-blocks"
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "spec-compliance/ac04-tests-growth-still-blocks",
+          "level": "error",
+          "message": {
+            "text": "A `tests` list that only grew still blocks reuse because `same_review_spec` compares an AC hash that includes the `tests` list, so AC04 holds only for `code` growth, and no test covers `tests` growth."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 2842
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "ac04-tests-growth-still-blocks",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 2842,
+            "ac": "REVIEW-SKIP-AC04",
+            "summary": "A `tests` list that only grew still blocks reuse because `same_review_spec` compares an AC hash that includes the `tests` list, so AC04 holds only for `code` growth, and no test covers `tests` growth.",
+            "evidence": "AC04 Given: \"B's `code` or `tests` entries at HEAD that keep every entry they had at C and add one or more\"; Then: \"the added entries alone do not block reuse\". Code: `spec_ac_sha256` hashes `f\"{section}\\0{test_hash(spec)}\"` (findings.py:966). `test_hash` hashes `test_fields(spec)`, which returns `{\"test\": ..., \"tests\": [...]}` (approve.py:314-341). `_scope` sets `spec_changed = last is None or not same_review_spec(last, spec)` (findings.py:2842) and checks reuse only when `not spec_changed` (findings.py:2887). The `_entries_kept` check at findings.py:2515 is never reached for `tests` growth. Tests: test_review_skip.py:220-256 only grow `code:` entries.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-26T12:53:14Z",
+            "seen_commit": "3b4e1b964c5fe6228f24b635b7f53987716d235b",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "08e4029e518041240ae3b57ae1c3f6324fc7621f4c287e9a9fe086979f87ea29"
+            }
+          }
+        }
+      ],
       "properties": {
         "spec_id": "REVIEW-SKIP",
         "last_review": {
-          "commit": "faa17eef7cd4a3647723519dc91db6b6cbcbfa72",
-          "spec_sha256": "5bc08729037e4a2dfcc3856f5cfd8e57aeaa2ffff0939a658d7197bce11c1448",
-          "ac_sha256": "bf6d7b99736946b19a65be6406f8e831d1c3ed193618cca33aff3c1b34aa67c0",
-          "at": "2026-12-24T06:14:39Z",
+          "commit": "3b4e1b964c5fe6228f24b635b7f53987716d235b",
+          "spec_sha256": "91713e1b4a3e8dc412f767647bb5f9f3d61267e52b7400b58b621b3b11f97693",
+          "ac_sha256": "238a759dec575cc3a18f59e40e91ff6c682125cd3a1ac6108f5a64bec236f0cf",
+          "at": "2026-12-26T12:53:14Z",
           "lenses": {
-            "spec-compliance": "faa17eef7cd4a3647723519dc91db6b6cbcbfa72",
-            "security": "faa17eef7cd4a3647723519dc91db6b6cbcbfa72"
+            "spec-compliance": "3b4e1b964c5fe6228f24b635b7f53987716d235b",
+            "security": "3b4e1b964c5fe6228f24b635b7f53987716d235b"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
