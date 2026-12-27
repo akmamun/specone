@@ -1,5 +1,16 @@
 # Proposal: owner steps that work in Codex
 
+## Review revision (2026-12-27)
+
+The [revised spec](../../specs/features/owner-input/spec.md) supersedes
+earlier examples below. Only visible multi-item security triage accepts
+one yes. Partial answers change the named rows only. Keep persistent
+waivers, no-fix choices and upgrade approvals separate. Require explicit
+IDs and reasons for high, critical and unknown-severity waivers.
+The local Codex CLI supports owner shell input. Hook installation alone
+does not establish active protection. Confirm each other host before
+claiming support.
+
 Status: proposed (2026-12-27). For the next checkpoint.
 
 ## Problem

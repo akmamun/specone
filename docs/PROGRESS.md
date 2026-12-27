@@ -11,6 +11,12 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 
 ## Current state (2026-12-27)
 
+- **OWNER-INPUT** on `track/owner-input` awaits owner reapproval after
+  the Codex review. The revised plan limits consent to visible security
+  items and adds hook dispatch and runtime checks. Keep `oi-guard`,
+  `oi-mod` and `oi-skills` paused until approval and planning, then
+  refresh them from the revised integration branch.
+
 - **Release:** v0.33.0 (2026-12-27, PR #161, tag on `754c66cf`; `dist` and
   `dist-v0.33.0` pushed by the release workflow; `make install-check` 8 of 8).
   Earlier releases: the [CHANGELOG](../CHANGELOG.md). Exceptions to "tags are

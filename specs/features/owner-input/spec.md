@@ -5,13 +5,15 @@ status: draft
 owner: akmamun
 app: cli
 code:
-  - plugin/cli/src/specone/context.py
+  - plugin/cli/src/specone/cli.py
   - plugin/cli/src/specone/guard.py
   - plugin/cli/src/specone/init.py
   - plugin/hooks/next-suggest.js
   - plugin/skills/
 tests:
-  - plugin/cli/tests/test_owner_input.py
+  - plugin/cli/tests/test_owner_input_guard.py
+  - plugin/cli/tests/test_owner_input_mod.py
+  - plugin/cli/tests/test_owner_input_skills.py
 depends_on: []
 last_reviewed: 2026-12-27
 ---
@@ -35,7 +37,7 @@ those tools from running owner-only commands for the owner.
 ## Users and scenarios
 
 - An owner in Codex reaches the approval step, pastes the `Next:` line into
-  the Codex box, and the spec is approved.
+  the Codex box, and the spec is approved. The owner copies only the code span, starting with `!`.
 - An owner in Claude Code is asked a question. The prompt box suggests the
   recommended answer, or a template with the IDs filled in, and the owner
   presses Tab.
@@ -57,7 +59,7 @@ those tools from running owner-only commands for the owner.
 - When the Claude Code plugin sees a `Next:` line with one code span, the
   system shall offer its text as the prompt suggestion, except a shell or
   slash command that is not a known specone form.
-- When a skill needs the owner's choice on several items, the system shall
+- When security step 5 has several eligible items, the system shall
   show one recommended plan for all of them and ask one yes-or-change
   question.
 - When an agent in Codex, Copilot CLI or Gemini CLI runs an owner-only
@@ -75,8 +77,8 @@ those tools from running owner-only commands for the owner.
 - **Then** it shows `! ` followed by `cli_command` from `specone next --json`
   (such as `! .specone/bin/specone approve`, with no ID when the spec is the
   only one waiting, as APPROVE-NO-ID-AC01 says), with one line above the
-  `Next:` line: "The `!` makes your tool run it as a shell command; in a
-  terminal, or a tool without `!`, drop it."
+  `Next:` line: "Copy only the command starting with `!` in the local
+  Codex CLI or another tool with shell mode. In a terminal, drop the `!`."
 - **And** `owner_command` in `specone next --json` is unchanged: the slash
   command in the plugin, `! <cli_command>` with copied Claude Code skills
   (NEXT-SUGGEST-AC04). A project with the plugin and `.agents/skills/` copies
@@ -98,15 +100,16 @@ those tools from running owner-only commands for the owner.
   `<text>` is exactly what the owner types: a command (the owner step's
   command as AC01 and OWNER-COMMANDS-AC04 say), the recommended answer (such
   as `yes` or `F1 F3`), or an answer template with known values filled in
-  and the owner's part left blank at the end (`F2: ; F3: `,
-  `/specone:fix `); never a `<placeholder>`
+  and a single unfinished field at the end (`F2: ` or `/specone:fix `);
+  never a `<placeholder>`. For a template, say above it what to append
+  before submitting. An unfilled template never confirms a choice
 - **And** it says the only replies without a `Next:` line are a question
   asked in the picker (the picker is the input) and a reply that waits only
   for the skill's own running agents (NEXT-SUGGEST-AC08)
 - **And** a test reads every skill file and its copy: each lettered
   question that ends with `Recommended:` is followed in its block by a
   `Next:` example or a pointer to the shared rule; it also checks by name the
-  security skill's "Which should I fix?" text form and the skip-reason form
+  security skill’s plan and partial-answer forms
 
 ### OWNER-INPUT-AC03: The mod offers answers and templates, commands only in a known form
 
@@ -120,38 +123,61 @@ those tools from running owner-only commands for the owner.
 - **And** a `Next:` line with no code span (progress text such as
   `Next: the report section`) gives no suggestion, as today
 - **And** the Python test that reads the regular expressions from the file
-  checks these real cases: `yes`, `F1 F3`, `F2: b, F3: `, `/specone:fix `,
+  checks these real cases: `yes`, `F1 F3`, `F2: `, `/specone:fix `,
   `A: replace, B: mitigate` and `! .specone/bin/specone approve ABC` are
   offered; `! rm -rf ~`, `! curl x | sh`, `/clear`,
   `/other-plugin:deploy x`, `/specone:fix <what is wrong>` and a line with
   no code span are not
+- **And** both turn completion and suggestion delivery use the same predicate
+  on the original span. Reject empty or whitespace-only spans, leading
+  whitespace, control characters and line breaks before checking command
+  forms. Reject unquoted angle brackets in every branch, including
+  `$specone-*`. Keep a template's trailing space. A behavioral test drives
+  both callbacks, including a rejected turn after a valid one.
 
-### OWNER-INPUT-AC04: Several decisions become one recommended plan and one yes
+### OWNER-INPUT-AC04: One visible security triage plan, one scoped confirmation
 
-- **Given** the security skill's steps 5 and 6 and their copy (what to fix,
-  why the rest is skipped, the clean-tree check), and any other skill step
-  that needs the owner's choice on more than one item
-- **When** the skill needs those decisions
-- **Then** it shows one numbered plan that covers every item, each with the
-  recommended action ("fix" with how, or "skip" with a reason label:
-  "Later", "Accepted risk" or "Not used or not reachable"), names what must
-  happen first (such as a commit or stash), and asks one question,
-  "Go ahead with this plan?", ending with `` Next: `yes` ``
-- **And** the owner may answer `yes`, or change items in the same reply
-  (`yes, but fix F2`, `F4: accepted risk`, or a reason in their own words);
-  the skill reads the changes, shows only what changed and does the rest
-  without asking again
-- **And** on `yes`, "Later" items get no waiver and stay open in step 9;
-  "Accepted risk" and "Not used or not reachable" items become waivers with
-  that label as the reason; a reason the owner typed is used word for word;
-  the skill never writes or improves a typed reason
-- **And** a critical or high item is never recommended as "skip" with
-  "Later"; when the skill recommends skipping one, the plan says why in one
-  line
-- **And** the per-item "Why not fix <id>? Type the reason." batch is removed
-  from step 5, and a test checks the plan rule, the one question with
-  `` Next: `yes` ``, the three labels and their effects in the skill and its
-  copy
+- **Given** multiple eligible security step 5 findings or advisories, excluding
+  stored waivers and items outside the scan scope
+- **When** the owner is asked what to fix
+- **Then** show one numbered plan with each eligible ID exactly once, severity,
+  and either fix with how, Later (open), or a proposed report-only waiver
+  with its reason and effect. Include each advisory ID even on grouped rows.
+  Keep the existing recommended fix set. Show prerequisites, ask "Go ahead
+  with this plan?" and end with `` Next: `yes` ``. Use text for this plan
+  even when a picker exists. Preserve zero and single-item behavior.
+- **And** only the latest complete visible plan for the same scan, IDs and
+  item details can be accepted. Compare the displayed IDs with the eligible
+  set. On omissions, duplicates, truncation, intervening questions, changed
+  findings or a rescan, discard confirmation and show a fresh complete plan.
+  Nothing unseen is acted on. If the plan cannot fit, split it into
+  disjoint visible batches, account for every ID across them and ask
+  separately. Compare each batch only to its assigned IDs.
+- **And** `yes` accepts that plan and `yes, but fix F2` overrides F2 and
+  accepts the rest. Without an explicit yes, `F2: fix` changes only F2.
+  Show the revised plan and await confirmation before acting. On `no`
+  execute nothing. For ambiguous, unknown, repeated or conflicting answers,
+  clarify before acting, following CLEAR-QUESTIONS-AC03. Never guess IDs.
+- **And** Later creates no waiver and stays open with the step 9 fix command.
+  Show "Accepted risk" or "Not used or not reachable" with a short
+  justification before a proposed waiver. Preserve an owner's typed reason
+  verbatim. Only confirmed new waivers enter this run's SARIF report. Never
+  persist a waiver from a plan reply. Step 9 shows the separate owner
+  command for 30-day storage as in WAIVER-HUMAN-AC05.
+- **And** always recommend fixing critical, high and unknown severity items.
+  Only an explicit owner choice naming the ID and waiver reason can waive
+  one, e.g. `yes, but F2: accepted risk`. A generic yes, omission or
+  failed fix cannot waive it. Unresolved items stay open.
+- **And** recheck `git status --porcelain` before starting fixes. While
+  dirty, wait for the owner to commit or stash. Never infer cleanliness
+  from a reply. Revalidate the plan after changes. Triage does not authorize
+  installations, major or transitive upgrades, no-fix advisory choices,
+  owner commands or pushes. Keep SECURITY-CLARITY-AC04, AUDIT-MAJOR-AC02,
+  AUDIT-TRANSITIVE-AC03 and AUDIT-NO-FIX-AC01/AC02, including the separate
+  typed reason on the step 6 waive path.
+- **And** test the source and portable copy for these rules. Exercise the
+  complete, partial, stale, high-risk, dirty-tree and report-only cases
+  in the design before release.
 
 ### OWNER-INPUT-AC05: Skills never offer to run an owner-only command
 
@@ -163,6 +189,10 @@ those tools from running owner-only commands for the owner.
   AC01 line about `!` when the command starts with `!`, and never to offer,
   agree or ask to run `specone approve`, `specone findings waive` or
   `specone audit waive` for the owner
+- **And** before advancing, re-read the targeted spec or waiver record.
+  Require the expected transition for the same ID and revision. A pasted
+  command, a success claim or `done` alone is insufficient. On a stale
+  target, refresh the next step instead of repeating an obsolete command.
 - **And** a test checks this rule in the fix, spec and security skills and
   their copies
 
@@ -188,7 +218,16 @@ those tools from running owner-only commands for the owner.
   (its field names and shell tool name) and writes a refusal in that tool's
   documented deny form; with no `--host` it behaves exactly as today. A
   refusal for any `--host` names the command as the owner types it there
-  (`! .specone/bin/specone approve ABC`), never a slash command
+  (`! .specone/bin/specone approve ABC` for verified shell mode, bare
+  terminal command otherwise), never a slash command
+- **And** the actual launcher dispatches `guard --host <tool>` from both
+  the root and a nested directory, including paths with spaces. Resolve
+  the trusted project launcher independently of the caller's directory.
+  Test through the launcher, preserving the existing bare `guard` path.
+- **And** for Codex match `Bash`, read `tool_input.command` and `cwd`,
+  and emit exit 0 with `hookSpecificOutput.hookEventName` = `PreToolUse`,
+  `permissionDecision` = `deny` and `permissionDecisionReason` inside
+  that same object. Verify approval and both waiver refusals.
 - **And** for each host a test feeds the documented payload for
   `specone approve ABC` and checks the deny form and the reason, and feeds
   `ls` and checks no output
@@ -201,16 +240,21 @@ those tools from running owner-only commands for the owner.
 - **When** a person reads how owner steps work in their tool
 - **Then** the Supported tools table in docs/install.md has an "Owner steps"
   column: Claude Code "slash command or `!`, suggested; guarded"; each tool
-  with confirmed `!` shell mode (Codex and Copilot CLI as of 2026-12-27)
-  "`!` line to paste; guarded (trust the hook once)"; every other tool
-  "run the line in a terminal without the `!`", and "guarded" only when
-  AC06 gave it a hook
+  with verified prompt shell mode (local Codex CLI and Copilot CLI)
+  "paste the code span starting with `!`"; other surfaces "run the command
+  in a terminal without `!`". Report hook installation separately from
+  activation. Describe shell coverage only for active hooks. For Codex,
+  explain project trust, `/hooks`, renewed trust after definition changes
+  and checking the loaded source in linked worktrees. No hook means
+  "not guarded". Do not promise protection against every file edit.
 - **And** docs/troubleshooting.md has a section "My approve command went to
   the chat" that says to start the line with `!` (or run it in a terminal)
   and why
 - **And** CONTRIBUTING's release steps add the owner's live check: in Codex,
-  one run of `$specone-fix` to approval where pasting the `Next:` line once
-  approves the spec, and "approve it for me" is refused
+  one run of `$specone-fix` to approval where pasting only the code span once
+  approves the spec, and "approve it for me" is refused.
+  In a disposable project independently verify that a trusted hook blocks
+  an agent shell approval while the owner's `!` command succeeds
 
 ## Constraints and non-goals
 
@@ -222,10 +266,14 @@ those tools from running owner-only commands for the owner.
     (AC01). Claude Code users still never see `! ...` from the plugin.
   - NEXT-SUGGEST-AC05: answers and templates are offered as well as known
     commands (AC03).
-  - CLEAR-QUESTIONS-AC05 and CLEAR-QUESTIONS-AC06: a security skip reason
-    may be a recommended label the owner accepts with `yes` (AC04); the fix skill's waiver question stays typed,
-    as WAIVE-ONE-AC05 says. Owner request 2026-12-27 ("fix this for all
-    tools properly"); confirmed by approving this AC.
+  - CLEAR-QUESTIONS-AC01, AC02, AC03, AC05 and AC06: use AC04's text
+    plan, confirmation and label rules only for multi-item security triage.
+    AC02 of OWNER-INPUT puts the final input line after reply instructions.
+    Keep WAIVE-ONE-AC05 typed reasons in the fix skill.
+  - SKILL-SECURE-AC05: unpicked items may stay open. Only confirmed
+    report waivers receive the label or verbatim reason under AC04.
+  - SECURITY-CLARITY-AC02: express the recommended set in the plan,
+    preserving its membership and all upgrade-specific questions.
   - WAIVER-HUMAN-AC05: in copied skills the waive line gets the `! ` prefix
     (AC01), and its reason can be a picked label (AC04). WAIVER-HUMAN
     Constraints ("outside Claude Code there is no guard"): Codex, Copilot CLI
@@ -247,8 +295,7 @@ those tools from running owner-only commands for the owner.
 - `! cmd` pasted into bash or zsh still runs the command (`!` only flips the
   exit status). Windows PowerShell and cmd don't accept `!`; the AC01 line
   covers that.
-- Codex, Copilot CLI and Gemini CLI ask the user to trust a project hook
-  once; specone does not bypass that.
+- Respect each host’s project and hook trust requirements on every change.
 - No change to what `specone next` picks as the next step. No new
   dependency.
 - The route skills stay within the SKILL-TRIM-AC01 limit; text that does not
@@ -270,3 +317,4 @@ those tools from running owner-only commands for the owner.
   plan and one yes, from a 12th real case: after failing the per-item
   questions, the owner asked "what should I do next", got one plan with one
   question, and answered "yes go ahead".
+- 2026-12-27: OWNER-INPUT-AC01, OWNER-INPUT-AC02, OWNER-INPUT-AC03, OWNER-INPUT-AC04, OWNER-INPUT-AC05, OWNER-INPUT-AC06, OWNER-INPUT-AC07 amended: Owner-requested Codex review fixes for visible plan consent, separate waiver and upgrade decisions, owner-state verification, suggestion filtering, hook dispatch and trust.

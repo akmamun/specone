@@ -2,31 +2,50 @@
 
 ## Host plan
 
-None.
+Keep all three build tracks paused until the revised OWNER-INPUT is
+approved and planned. Refresh each track from that revision before work.
 
 ## Approach
 
 Three tracks with disjoint files, built in separate worktrees and merged into
 `track/owner-input`:
 
-- **guard** (AC06): `guard.py` gets `--host codex|copilot|gemini`. A small
-  host table maps each tool's documented payload (field names, shell tool
-  name) to `tool_name`/`tool_input` and turns a refusal into the tool's
-  documented deny form. Human-only refusal reasons name
-  `! <launcher> <command>` for any `--host`. `init.py` writes one hook entry
-  per selected tool (merge into existing JSON, idempotent, `--dry-run`, bad
-  JSON gives a warning and the hook to add by hand). Each tool's docs are
-  re-read before writing its part; an unconfirmed tool gets no hook.
-- **mod** (AC03): `next-suggest.js` gets a second regex, `SAFE_TEXT`: text
-  starting with neither `!` nor `/`, with no `<` or `>` outside quotes. The
-  offer is `KNOWN_FORM.test(t) || SAFE_TEXT.test(t)`; `KNOWN_FORM`'s
-  `/specone:` branch also refuses `<` and `>`. Both regexes stay valid Python
-  `re`, read by the Python test.
-- **skills** (AC01, AC02, AC04, AC05, AC07): the shared finish rule (the
-  `Next:` line holds exactly what the owner types), the copied-skill `!` rule
-  replacing fix step 5's `specone-fix` text, the security plan-and-one-yes
-  form replacing step 5's per-item reasons, the never-run-for-the-owner rule,
-  the docs. `make skills` regenerates the portable copies.
+- **guard** (AC06). Extend the exact `raw == ["guard"]` fast path in
+  `cli.py` to dispatch the three supported hosts. Preserve bare guard
+  behavior and reject unsupported arguments. In `guard.py` normalize
+  each verified host payload before invoking existing checks. Map each
+  refusal back to its host format. For Codex use the AC06 JSON contract.
+  In `init.py` merge the hook idempotently, preserving unrelated entries.
+  Test dry runs and invalid files. Use a quoted launcher resolved from
+  the trusted project root. Test the installed entry from a nested
+  directory with spaces and verify the active source in linked worktrees.
+- **mod** (AC03). Use one predicate in both callbacks. Reject unsafe raw
+  spans before dispatching by prefix to the known command or answer
+  rule. Check angle brackets outside quotes across all branches. Keep
+  Python-compatible regex tests and drive both registered callbacks
+  with a stub mods API using the JS runtime in the plugin test environment.
+- **skills** (AC01, AC02, AC04, AC05, AC07). Update the shared finish
+  blocks, question rules, security steps 5, 6, 8 and 9, owner-state checks
+  and docs together. Rebuild portable copies with `make skills`. Preserve
+  separate upgrade, no-fix and persistent waiver decisions. Apply the
+  amendment list in the spec only after reapproval.
+
+### Security triage checks
+
+Use the same scenarios for the source and portable skill. Check actual
+actions, open IDs and SARIF waivers in a disposable project during the
+release check. Text assertions alone cannot prove conversational behavior.
+
+| Scenario | Expected result |
+|---|---|
+| F1 high fix, F2 low Later, F3 low report-only Accepted risk, then yes | Fix F1 if clean, leave F2 open, report F3 only. No persistent write. |
+| Same plan, yes but fix F2 | Fix F1 and F2, preserve only F3's report waiver. |
+| F2 only, no yes | Show revised plan. No actions until confirmed. |
+| Missing, repeated or new ID, stale scan, truncated reply | Reject old consent and present corrected scope. |
+| High, critical or unknown finding | A generic yes never waives it. Require its explicit ID and reason. |
+| Dirty tree or changed target | Wait, recheck and refresh stale decisions. |
+| Major, transitive or no-fix advisory | Keep the existing separate questions. |
+| Owner says done but approval is absent | Remain waiting for the same target. |
 
 `owner_command` in the CLI does not change (AC01's second And). Rejected:
 deciding the owner form from `.agents/skills` in `owner_ref` (it would show
@@ -35,23 +54,24 @@ deciding the owner form from `.agents/skills` in `owner_ref` (it would show
 ## Tasks
 
 - [ ] T1 guard track: `--host` mapping, owner-form refusals, init hooks (OWNER-INPUT-AC06); reuse: guard.py `hook_main` and `deny`
-- [ ] T2 mod track: `SAFE_TEXT`, `<`/`>` refused (OWNER-INPUT-AC03); reuse: next-suggest.js `KNOWN_FORM` and its Python regex test
-- [ ] T3 skills track: `!` rule in copied skills (OWNER-INPUT-AC01), finish rule (OWNER-INPUT-AC02), plan-and-one-yes (OWNER-INPUT-AC04), never-run rule (OWNER-INPUT-AC05), docs (OWNER-INPUT-AC07); reuse: the shared `finish-command`/`finish-step` blocks and `make skills`
+- [ ] T2 mod track: shared predicate and callback tests (OWNER-INPUT-AC03); reuse: next-suggest.js `KNOWN_FORM` and its Python regex test
+- [ ] T3 skills track: `!` rule in copied skills (OWNER-INPUT-AC01), finish rule (OWNER-INPUT-AC02), scoped plan confirmation (OWNER-INPUT-AC04), never-run rule (OWNER-INPUT-AC05), docs (OWNER-INPUT-AC07); reuse: the shared `finish-command`/`finish-step` blocks and `make skills`
 
 ## Files to change
 
 | File | Change | ACs |
 |---|---|---|
+| plugin/cli/src/specone/cli.py | dispatch host-specific guard calls | AC06 |
 | plugin/cli/src/specone/guard.py | `--host` payload and deny mapping; owner form in refusals | AC06 |
 | plugin/cli/src/specone/init.py | write the guard hook for codex, copilot, gemini | AC06 |
 | plugin/cli/tests/test_owner_input_guard.py | New: guard and init tests | AC06 |
-| plugin/hooks/next-suggest.js | `SAFE_TEXT`; `<`/`>` refused in `/specone:` | AC03 |
-| plugin/cli/tests/test_owner_input_mod.py | New: real-case regex tests | AC03 |
+| plugin/hooks/next-suggest.js | shared suggestion predicate and raw span checks | AC03 |
+| plugin/cli/tests/test_owner_input_mod.py | New: regex and callback tests | AC03 |
 | plugin/skills/**/SKILL.md and parts | finish rule, `!` rule, plan-and-yes, never-run rule | AC01, AC02, AC04, AC05 |
 | plugin/cli/src/specone/templates/skills/specone-*/ | regenerated by `make skills` | AC01, AC02, AC04, AC05 |
 | plugin/cli/tests/test_owner_input_skills.py | New: skill text tests | AC01, AC02, AC04, AC05, AC07 |
 | docs/install.md, docs/troubleshooting.md, README.md, CONTRIBUTING.md | owner-steps column, troubleshooting, live check | AC07 |
-| specs/features/{owner-commands,next-hint,next-suggest,clear-questions,waiver-human,cli-prompt-suggestions}/spec.md | Amended by OWNER-INPUT History lines | all |
+| specs/features/{owner-commands,next-hint,next-suggest,clear-questions,skill-secure,security-clarity,waiver-human,cli-prompt-suggestions}/spec.md | Amended by OWNER-INPUT History lines | all |
 
 ## Stack check
 
