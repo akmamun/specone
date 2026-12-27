@@ -34,9 +34,9 @@ deciding the owner form from `.agents/skills` in `owner_ref` (it would show
 
 ## Tasks
 
-- [ ] T1 guard track: `--host` mapping, owner-form refusals, init hooks (OWNER-INPUT-AC06)
-- [ ] T2 mod track: `SAFE_TEXT`, `<`/`>` refused (OWNER-INPUT-AC03)
-- [ ] T3 skills track: `!` rule in copied skills (OWNER-INPUT-AC01), finish rule (OWNER-INPUT-AC02), plan-and-one-yes (OWNER-INPUT-AC04), never-run rule (OWNER-INPUT-AC05), docs (OWNER-INPUT-AC07)
+- [ ] T1 guard track: `--host` mapping, owner-form refusals, init hooks (OWNER-INPUT-AC06); reuse: guard.py `hook_main` and `deny`
+- [ ] T2 mod track: `SAFE_TEXT`, `<`/`>` refused (OWNER-INPUT-AC03); reuse: next-suggest.js `KNOWN_FORM` and its Python regex test
+- [ ] T3 skills track: `!` rule in copied skills (OWNER-INPUT-AC01), finish rule (OWNER-INPUT-AC02), plan-and-one-yes (OWNER-INPUT-AC04), never-run rule (OWNER-INPUT-AC05), docs (OWNER-INPUT-AC07); reuse: the shared `finish-command`/`finish-step` blocks and `make skills`
 
 ## Files to change
 
