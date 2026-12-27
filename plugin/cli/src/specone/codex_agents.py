@@ -11,6 +11,7 @@ from pathlib import Path
 
 from specone import tools
 from specone.frontmatter import parse_frontmatter
+from specone.guard import _is_link
 from specone.secrets import read_text_bounded
 
 DIRECTORY = ".codex/agents"
@@ -72,16 +73,18 @@ def _render(role: str, skill: str) -> str | None:
 
 
 def unsafe_directory(path: Path) -> bool:
-    """Refuse symlinks, junctions and non-directories, allowing absent folders."""
+    """Refuse symlinks, junctions and non-directories, allowing absent folders.
+
+    The one real-folder check of init and the Codex roles (lstat, never
+    followed); junctions are told apart as the guard does.
+    """
     try:
         info = path.lstat()
     except FileNotFoundError:
         return False
     except OSError:
         return True
-    return not stat.S_ISDIR(info.st_mode) or bool(
-        getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
-    )
+    return not stat.S_ISDIR(info.st_mode) or _is_link(str(path))
 
 
 def plan(root: Path) -> list[Agent]:

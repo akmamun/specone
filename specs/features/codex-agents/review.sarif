@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.33.0",
+          "rules": [
+            {
+              "id": "security/codex-skills-git-env-override"
+            },
+            {
+              "id": "spec-compliance/codex-review-inline-fallback-gated"
+            },
+            {
+              "id": "spec-compliance/unsafe-directory-duplicates-is-real-dir"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/codex-review-inline-fallback-gated",
+          "level": "error",
+          "message": {
+            "text": "When Codex cannot delegate, a full-lane review has no inline per-lens checklist: the only fallback text that names references/reviewer-spec-compliance.md and the spec-compliance-then-security order is marked 'Outside Codex only' (portable copy templates/skills/specone-review/SKILL.md:130 too)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/review/SKILL.md"
+                },
+                "region": {
+                  "startLine": 127
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "codex-review-inline-fallback-gated",
+            "file": "plugin/skills/review/SKILL.md",
+            "line": 127,
+            "ac": "CODEX-AGENTS-AC02",
+            "summary": "When Codex cannot delegate, a full-lane review has no inline per-lens checklist: the only fallback text that names references/reviewer-spec-compliance.md and the spec-compliance-then-security order is marked 'Outside Codex only' (portable copy templates/skills/specone-review/SKILL.md:130 too).",
+            "evidence": "Codex bullet lines 107-110 say only 'Otherwise run that call inline'; line 127 gates the checklist bullet 'Outside Codex only'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T11:10:23Z",
+            "seen_commit": "051064b7b2aee3cda69e871c5b5d71cdb082cf2e",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4f608dbfad5775c5fdd64f317d57230518922accc8697b479a52f433d336a7da"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/unsafe-directory-duplicates-is-real-dir",
+          "level": "error",
+          "message": {
+            "text": "unsafe_directory is a second lstat real-folder helper next to init._is_real_dir (init.py:820); keep one."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/codex_agents.py"
+                },
+                "region": {
+                  "startLine": 74
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "unsafe-directory-duplicates-is-real-dir",
+            "file": "plugin/cli/src/specone/codex_agents.py",
+            "line": 74,
+            "ac": null,
+            "summary": "unsafe_directory is a second lstat real-folder helper next to init._is_real_dir (init.py:820); keep one.",
+            "evidence": "codex_agents.py:74 unsafe_directory and init.py:820 _is_real_dir both lstat a path for a real folder; init.py calls both.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T11:10:23Z",
+            "seen_commit": "051064b7b2aee3cda69e871c5b5d71cdb082cf2e",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e5f42992926f6c4f75e24b6a4a9b11ae29fc8da4ee01cd3ca1e31e55c6ece83a"
+            }
+          }
+        },
+        {
+          "ruleId": "security/codex-skills-git-env-override",
+          "level": "note",
+          "message": {
+            "text": "The free --codex-skills check runs git init and specone init in a temp folder without refusing GIT_DIR/GIT_WORK_TREE/GIT_INDEX_FILE/GIT_COMMON_DIR, unlike codex_continuation.fixture (scripts/codex_continuation.py:231-235)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/tool_live.py"
+                },
+                "region": {
+                  "startLine": 694
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "codex-skills-git-env-override",
+            "file": "scripts/tool_live.py",
+            "line": 694,
+            "ac": null,
+            "summary": "The free --codex-skills check runs git init and specone init in a temp folder without refusing GIT_DIR/GIT_WORK_TREE/GIT_INDEX_FILE/GIT_COMMON_DIR, unlike codex_continuation.fixture (scripts/codex_continuation.py:231-235).",
+            "evidence": "_codex_skills: runner._git(root, 'init', '-q') then tool_check._specone(root, 'init', '--tools', 'codex') with no env check.",
+            "verified": false,
+            "cwe": "CWE-668",
+            "fix": "Reuse the fixture's Git-override check before running git.",
+            "status": "open",
+            "first_seen": "2026-12-27T11:10:24Z",
+            "seen_commit": "051064b7b2aee3cda69e871c5b5d71cdb082cf2e",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c2a1ad8dacd6c6687781d13ca761b61194a062f70818191bd7cf0d8f2843eba2"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "CODEX-AGENTS",
+        "last_review": {
+          "commit": "051064b7b2aee3cda69e871c5b5d71cdb082cf2e",
+          "spec_sha256": "14f929008e99d1d34d894e4cdee6ab86704b823ce7f19c8c3be7d3c27d66e59b",
+          "ac_sha256": "6cd26b2867e5868b1f92b45cb0f6759c28d9a82050b05d420e362dc32361c431",
+          "at": "2026-12-27T11:10:24Z",
+          "lenses": {
+            "spec-compliance": "051064b7b2aee3cda69e871c5b5d71cdb082cf2e",
+            "security": "051064b7b2aee3cda69e871c5b5d71cdb082cf2e"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

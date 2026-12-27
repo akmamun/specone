@@ -817,21 +817,6 @@ def _knowledge_text(name: str, app: AppStack, date: str) -> str:
     return text.replace("{{APP}}", app.name).replace("{{PATH}}", app.path).replace("{{DATE}}", date)
 
 
-def _is_real_dir(path: Path) -> bool:
-    """Tells whether a path is a folder and not a symlink (lstat, never followed).
-
-    Args:
-        path: The path.
-
-    Returns:
-        True for a real folder.
-    """
-    try:
-        return stat.S_ISDIR(os.lstat(path).st_mode)
-    except OSError:
-        return False
-
-
 def _file(root: Path, path: str, content: str, mode: int | None = None) -> PlannedFile:
     """Plans a file: `skip` when the path exists, else `create`."""
     if os.path.lexists(root / path):
@@ -1742,7 +1727,8 @@ def plan_init(
             "git submodule or install the plugin, or keep .specone/bin/specone out of git"
         )
         warnings.append({"code": "launcher_absolute", "app": None, "files": [], "message": message})
-    if _is_real_dir(root / SPECIFY_DIR):  # P14-24 (CLI-INIT Constraints)
+    specify = root / SPECIFY_DIR
+    if specify.is_dir() and not codex_agents.unsafe_directory(specify):  # P14-24 (CLI-INIT)
         warnings.append(
             {
                 "code": "speckit_found",

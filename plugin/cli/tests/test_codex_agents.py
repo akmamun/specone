@@ -126,6 +126,13 @@ class CodexAgents(InitTestCase):
             terms = ("authoriz", "inline", "parent", "read-only", "owner", "next <id> --json")
             for term in (*terms, "stop on stale approval"):
                 self.assertTrue(term in guidance, f"Missing dispatch guidance for {term}")
+            # CODEX-AGENTS-AC02: without a role, Codex's review falls back to each
+            # lens's inline checklist, one lens after the other.
+            review = (root / ".agents/skills/specone-review/SKILL.md").read_text(encoding="utf-8")
+            codex = next(p for p in flat(review).split("- ") if p.startswith("Codex: for each"))
+            for lens in ("spec-compliance", "security"):
+                self.assertIn(f"references/reviewer-{lens}.md", codex)
+            self.assertIn("spec-compliance first", codex)
 
     def test_CODEX_AGENTS_AC03_linked_checkout(self) -> None:
         with temp_dir() as tmp:

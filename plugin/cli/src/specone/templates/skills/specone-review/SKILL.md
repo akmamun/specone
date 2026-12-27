@@ -110,7 +110,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - Codex: for each reviewer call below, including sync and second passes,
      use the matching read-only `specone-reviewer-spec-compliance` or
      `specone-reviewer-security` when authorized and available. Otherwise
-     run that call inline. For quick reviews pass `references/reviewer-security.md`.
+     run that call inline by `references/reviewer-spec-compliance.md` or
+     `references/reviewer-security.md`, spec-compliance first. For quick reviews pass `references/reviewer-security.md`.
    - In a tool with subagents, full lane: start
      `specone:reviewer-spec-compliance` and `specone:reviewer-security` in one
      message, so they run in parallel, each in a fresh read-only context.
