@@ -96,6 +96,23 @@
       "move_index": 7,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bc40b37598daca15d3d6ba4c3702bfb87e2edadf",
+      "dirty": false,
+      "duration_s": 7.371,
+      "started_at": "2026-12-27T15:40:29Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SELF\"\n==== FAILED cli: tests.test_guard_self (exit 1) ====\n................F.........\n======================================================================\nFAIL: test_GUARD_SELF_AC01_new_files_beside_the_launcher_are_refused (tests.test_guard_self.ReviewFixesTest.test_GUARD_SELF_AC01_new_files_beside_the_launcher_are_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 391, in test_GUARD_SELF_AC01_new_files_beside_the_launcher_are_refused\n    self.assertIn(SELF_REASON, reason(package))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'only `specone init` writes this file' not found in ''\n\n----------------------------------------------------------------------\nRan 26 tests in 1.461s\n\nFAILED (failures=1)\nFAILED: 1 of 3 modules failed (3 modules, 78 tests, 5 workers (load 144.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

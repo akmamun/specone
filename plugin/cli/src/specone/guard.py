@@ -2045,11 +2045,16 @@ def _self_parts(path: str) -> bool:
     Python puts the launcher's folder first on `sys.path`, so a new module
     there runs inside the launcher (review F9). Globs count too.
     """
-    parts = path.lower().split("/")[-3:]
+    every = path.lower().split("/")
+    # `.specone/bin/` and any file at any depth below it: a package there shadows a module.
+    if any(
+        _dot_part(".specone", top) and _dot_part("bin", sub)
+        for top, sub in itertools.pairwise(every)
+    ):
+        return True
+    parts = every[-3:]
     if len(parts) != 3:
         return False
-    if _dot_part(".specone", parts[0]) and _dot_part("bin", parts[1]):
-        return True
     return any(
         all(_dot_part(want, part) for want, part in zip(name, parts, strict=True))
         for name in SELF_PARTS
@@ -3101,7 +3106,7 @@ def proof_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> st
         command = tool_input.get("command")
         if not isinstance(command, str):
             return None
-        names = (*WRITE_GUARDED, *SELF_FILES)  # a long command: by name (review F7)
+        names = (*WRITE_GUARDED, *SELF_FILES, ".specone/bin/")  # long command: by name (F7)
         if tool == "PowerShell":  # review F11: the same restore, patch and move forms
             plain = powershell_command(command)
             found = _bash_writes(
@@ -3396,9 +3401,10 @@ def proof_file_reason(path: str) -> str:
     """The refusal reason for a write to a proof file (HUMAN-ONLY-AC06)."""
     if _self_parts(posixpath.normpath(path.replace("\\", "/"))):  # GUARD-SELF-AC01
         return (
-            f"specone: {path} is part of the specone guard (its launcher or hook file); "
-            "only `specone init` writes this file, so an agent never writes, moves or "
-            "removes it. If it must change, the owner may run `specone init` to rewrite it."
+            f"specone: {path} is part of the specone guard (its launcher, a file in "
+            "`.specone/bin/` the launcher could load, or its hook file); only `specone init` "
+            "writes this file, so an agent never writes, moves or removes it. If it must "
+            "change, the owner may run `specone init` to rewrite it."
         )
     if posixpath.basename(path.replace("\\", "/")).lower() == WAIVER_STORE:  # WAIVER-STORE-AC05
         return (

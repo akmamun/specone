@@ -203,3 +203,4 @@ these gaps, and keeps `specone init` able to write the files.
 
 - 2026-12-27: Created, from the v0.34 security audit (AT-01, AT-10); owner
   choice "address all valid issues in v0.34" and "Fix AT-01".
+- 2026-12-27: Review (security F9): AC01's guarded files also cover every file below `.specone/bin/`, since Python loads modules from the launcher's folder first; the refusal reason names that folder. Reads stay allowed. AC text unchanged.
