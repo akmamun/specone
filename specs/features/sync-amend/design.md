@@ -44,7 +44,7 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for amend from blocked, the self source and the skill texts (covers: SYNC-AMEND-AC01, SYNC-AMEND-AC02, SYNC-AMEND-AC03)
+- [x] 1.1 Write failing tests for amend from blocked, the self source and the skill texts (covers: SYNC-AMEND-AC01, SYNC-AMEND-AC02, SYNC-AMEND-AC03)
 - [ ] 1.2 Accept a blocked spec in `specone amend` (covers: SYNC-AMEND-AC01; reuse: `allowed_moves` (plugin/cli/src/specone/state.py:673))
 - [ ] 1.3 Let `--source` name the amended spec itself (covers: SYNC-AMEND-AC02; reuse: `amend_proof` (plugin/cli/src/specone/shared_proof.py:287))
 - [ ] 1.4 Update reopen step 3 and Mismatches, regenerate copies (covers: SYNC-AMEND-AC03; reuse: reopen step 3 (plugin/skills/spec/reopen.md:28))

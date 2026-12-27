@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SYNC-AMEND",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -25,7 +25,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SYNC-AMEND",
+      "command_sha256": "817f0095b3adf84a99e9ddca94b6e8b92614bb5ab3314922543b1bbd1e01cee2",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bc55b8d4231e8b2f4f67a562e40fc51c0c011fff",
+      "dirty": true,
+      "duration_s": 2.413,
+      "started_at": "2026-12-27T13:54:43Z",
+      "output_tail": "st first. - Change the spec: hand over to `specone-spec <ID>`. Its reopen route moves `verifying` to `spec_review` and clears the approval. Never edit `spec.md` yourself. - No answer now: `specone state set <ID> blocked --question - --json` (stdin: <text>) and stop. Leaving `blocked` later needs the user\\'s answer: `specone state set <ID> <state> --by specone --note - --json` (stdin: <the user\\'s answer>) (the CLI refuses it without `--note`). - There is no third choice: every mismatch ends in a code change, a spec change or `blocked`.'\n\n======================================================================\nFAIL: test_SYNC_AMEND_AC03_reopen_step3_self_source_then_fallback (tests.test_sync_amend.SkillTextAC03Test.test_SYNC_AMEND_AC03_reopen_step3_self_source_then_fallback) (folder='<project>/plugin/skills/spec')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_sync_amend.py\", line 244, in test_SYNC_AMEND_AC03_reopen_step3_self_source_then_fallback\n    self.assertRegex(step, r\"spec-sync \\\"change the spec\\\" answer\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: 'spec-sync \\\\\"change the spec\\\\\" answer' not found in ' (the user asks for one, or a step returns `next: \"spec\"`). By its state: - `approved` to `verifying`, or `done`: edit the ACs, run `specone validate <ID> --json` and fix its errors (at most 3 rounds), then run `specone amend <ID> --note - --json` (stdin: the reason). It adds the History line and moves the spec to `spec_review` (`done` through `draft`); the CLI clears the approval. Never show `specone amend` to the user; show the changed ACs. If it fails, show its `error` and go to **Finish**. - `draft`, `spec_review`: leave it. Edit the spec. - `blocked`, `cancelled`: make no move; as in step 2. When the change makes an approved AC of another spec A work differently, do not edit A\\'s AC text, amend or move A. Add one line to A\\'s History: `- <today>: Amended by <ID>: <A-ACnn>: <what changed>. AC text unchanged.` Never edit the state file. '\n\n======================================================================\nFAIL: test_SYNC_AMEND_AC03_reopen_step3_self_source_then_fallback (tests.test_sync_amend.SkillTextAC03Test.test_SYNC_AMEND_AC03_reopen_step3_self_source_then_fallback) (folder='<project>/plugin/cli/src/specone/templates/skills/specone-spec')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_sync_amend.py\", line 244, in test_SYNC_AMEND_AC03_reopen_step3_self_source_then_fallback\n    self.assertRegex(step, r\"spec-sync \\\"change the spec\\\" answer\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: 'spec-sync \\\\\"change the spec\\\\\" answer' not found in ' (the user asks for one, or a step returns `next: \"spec\"`). By its state: - `approved` to `verifying`, or `done`: edit the ACs, run `specone validate <ID> --json` and fix its errors (at most 3 rounds), then run `specone amend <ID> --note - --json` (stdin: the reason). It adds the History line and moves the spec to `spec_review` (`done` through `draft`); the CLI clears the approval. Never show `specone amend` to the user; show the changed ACs. If it fails, show its `error` and go to **Finish**. - `draft`, `spec_review`: leave it. Edit the spec. - `blocked`, `cancelled`: make no move; as in step 2. When the change makes an approved AC of another spec A work differently, do not edit A\\'s AC text, amend or move A. Add one line to A\\'s History: `- <today>: Amended by <ID>: <A-ACnn>: <what changed>. AC text unchanged.` Never edit the state file. '\n\n----------------------------------------------------------------------\nRan 9 tests in 1.806s\n\nFAILED (failures=15)\nFAILED: 1 of 1 modules failed (1 modules, 9 tests, 5 workers (load 17.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -60,6 +78,15 @@
       "at": "2026-12-27T13:49:07Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-27T13:49:08Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
