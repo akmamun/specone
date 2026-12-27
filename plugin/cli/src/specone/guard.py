@@ -36,6 +36,7 @@ import shlex
 import sys
 import tomllib
 from collections.abc import Callable, Container, Iterable
+from pathlib import Path
 from typing import IO, Any
 
 from specone import secrets
@@ -2837,7 +2838,7 @@ def deny(reason: str) -> dict[str, Any]:
     }
 
 
-def human_only_reason(name: str, command: str, host: str | None = None) -> str:
+def human_only_reason(name: str, command: str, host: str | None = None, cwd: str = "") -> str:
     """The refusal reason for a human-only command (HUMAN-ONLY-AC01).
 
     With a `host` (OWNER-INPUT-AC06) the owner command is the launcher form
@@ -2867,7 +2868,7 @@ def human_only_reason(name: str, command: str, host: str | None = None) -> str:
     if sub:  # OWNER-COMMANDS-AC04: `owner <x>` names only its own slash command
         name = sub.group(1) if sub.group(1) == "approve" else f"findings {sub.group(1)}"
     if host is not None and name not in ("--force", GH_REVIEW, GH_API):  # OWNER-INPUT-AC06
-        return f"{head} {_host_ask(host, _owner_commands(name, command))}"
+        return f"{head} {_host_ask(host, _owner_commands(name, command, cwd))}"
     if name in SLASH_COMMANDS:  # OWNER-COMMANDS-AC04: the owner types the slash command
         return f"{head} Ask the owner to type {SLASH_COMMANDS[name]}, then check the result."
     if name in ("--force", GH_REVIEW, GH_API):
@@ -2927,12 +2928,23 @@ def _owner_args(owner: str, command: str) -> list[str]:
     return []
 
 
-def _owner_commands(name: str, command: str) -> list[str]:
+def _owner_commands(name: str, command: str, cwd: str) -> list[str]:
     """The launcher commands the owner types for a refused call (OWNER-INPUT-AC06)."""
+    launcher = OWNER_CLI
+    # The hook process can run elsewhere. Use the host session's working
+    # directory, and keep a lookup failure from suppressing the refusal.
+    if cwd and os.path.isabs(cwd):
+        try:
+            root = secrets.find_project(cwd)
+            if root and (root / OWNER_CLI).is_file():
+                depth = len(Path(os.path.abspath(cwd)).relative_to(root).parts)
+                launcher = "../" * depth + OWNER_CLI
+        except (OSError, ValueError):
+            pass
     owner = _owner_name(name, command)
     if owner is None:
-        return [f"{OWNER_CLI} approve", f"{OWNER_CLI} findings waive"]
-    shown = shlex.join([OWNER_CLI, *OWNER_TYPED[owner], *_owner_args(owner, command)])
+        return [f"{launcher} approve", f"{launcher} findings waive"]
+    shown = shlex.join([launcher, *OWNER_TYPED[owner], *_owner_args(owner, command)])
     return [shown if len(shown) <= MAX_SHOWN else shown[:MAX_SHOWN] + " ..."]
 
 
@@ -3015,7 +3027,7 @@ def hook_main(stdin: IO[str], stdout: IO[str], host: str | None = None) -> int:
         ]
         if tool in COMMAND_TOOLS and isinstance(command, str):
             plain = powershell_command(command) if tool == "PowerShell" else command
-            checks.append(lambda: _maybe(human_only(plain), _human_only_deny(command, host)))
+            checks.append(lambda: _maybe(human_only(plain), _human_only_deny(command, host, where)))
         with secrets.active(rules):
             for check in checks:
                 try:  # an error in one check never skips the others (final audit)
@@ -3093,8 +3105,10 @@ def _setting_deny(path: str) -> dict[str, Any]:
     return deny(setting_reason(path))
 
 
-def _human_only_deny(command: str, host: str | None = None) -> Callable[[str], dict[str, Any]]:
-    return lambda name: deny(human_only_reason(name, command, host))
+def _human_only_deny(
+    command: str, host: str | None = None, cwd: str = ""
+) -> Callable[[str], dict[str, Any]]:
+    return lambda name: deny(human_only_reason(name, command, host, cwd))
 
 
 def run(args: Any, project: Any) -> Result:

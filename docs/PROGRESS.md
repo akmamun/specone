@@ -11,6 +11,20 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 
 ## Current state (2026-12-27)
 
+- **Codex handoff** on `fix/codex-handoff`: 1dec5026 fixes the generated
+  owner-only guidance and nested guard commands. The 183 focused tests,
+  Ruff, mypy and disposable root/nested launcher checks passed. This branch
+  is separate from ongoing integration on `track/owner-input`.
+- **Codex continuation** on the same branch: both approval paths consult
+  the current action for the same ID before asking again. Verified with
+  224 focused tests and 51 checks against a temporary copy of a607570a.
+  Codex still needs a turn to resume. See docs/troubleshooting.md for
+  the CLI copy shortcut. No native input prefill or live model run.
+- **CODEX-AGENTS** awaits owner approval. The full lane covers native roles,
+  authorized delegation with inline fallback, linked checkout setup and
+  an opt-in continuation check. Live model execution remains unverified.
+
+
 - **OWNER-INPUT** on `track/owner-input` awaits owner reapproval after
   the Codex review. The revised plan limits consent to visible security
   items and adds hook dispatch and runtime checks. Keep `oi-guard`,

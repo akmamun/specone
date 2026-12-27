@@ -117,6 +117,30 @@ source, such as `#dist` again.
   names a newer release and its update command. Turn it off with
   `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false` (off in CI).
 
+## Codex in a linked worktree
+
+If the local launcher or skills are ignored, run setup inside each new
+worktree with your installed Specone CLI. In a Specone source checkout,
+use `./specone` in place of `specone`.
+
+```sh
+cd "/path/to/linked worktree"
+specone init --tools codex
+.specone/bin/specone --version
+```
+
+You can repeat setup or preview it with `--dry-run`. Start a fresh Codex
+session there and check `/skills` for the 11 `specone-*` skills. Init also
+reports seven project roles in `.codex/agents/specone-*.toml`. It keeps
+edits and warns if a name is taken or a file differs. Review the conflict
+before using a custom role. When delegation is unavailable or unauthorized,
+Specone uses the inline checklist.
+
+Check the guard separately. If `.codex/hooks.json` is missing, rerun setup
+and check for warnings. In a trusted project, use `/hooks` to review the
+guard and decide whether to trust it. Init cannot confirm trust and leaves
+your global Codex settings alone.
+
 ## Team: git submodule
 
 A submodule pins one specone version for everyone. It uses the slim `dist`
@@ -218,7 +242,7 @@ folders where each tool reads them. It records the names in
 | Tool | `--tools` name | Skills folder | How to start | Support | Owner steps | Status |
 |---|---|---|---|---|---|---|
 | Claude Code | plugin, or `claude` | plugin, or `.claude/skills/` | `/specone:spec` or `/specone-spec` | full (plugin, helper agents, hooks); add `@AGENTS.md` to a `CLAUDE.md` | slash command or `!`, suggested; guarded | verified |
-| OpenAI Codex | `codex` | `.agents/skills/` | `$specone-spec` (or choose it from `/skills`) | skills + `AGENTS.md` | local Codex CLI: paste the code span starting with `!`; other surfaces: run the command in a terminal without `!`; guard hook once trusted in `/hooks` | integration files verified |
+| OpenAI Codex | `codex` | `.agents/skills/` | `$specone-spec` (or choose it from `/skills`) | skills + project agents + `AGENTS.md` | local Codex CLI: paste the code span starting with `!`; other surfaces: run the command in a terminal without `!`; guard hook once trusted in `/hooks` | integration files verified |
 | GitHub Copilot | `copilot` | `.agents/skills/` | skill `specone-spec` | skills; VS Code needs `chat.useAgentsMdFile` for `AGENTS.md` | Copilot CLI: paste the code span starting with `!`, guard hook (not on Windows PowerShell); other surfaces: run the command in a terminal without `!`, not guarded | integration files verified |
 | Cursor | `cursor` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` | run the command in a terminal without `!`; not guarded | compatible |
 | Antigravity CLI (`agy`), Gemini CLI | `antigravity` or `gemini` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` (older Gemini CLI needs `context.fileName`) | run the command in a terminal without `!`; Gemini CLI: guard hook; Antigravity: not guarded | compatible |

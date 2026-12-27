@@ -646,5 +646,116 @@ class DocsTest(LiveBase):
             self.assertTrue(any(line.startswith(f"| {tool} |") for line in lines), tool)
 
 
+class ContinuationTest(unittest.TestCase):
+    """Offline evidence only. A scorer verdict never constitutes a live result."""
+
+    def setUp(self) -> None:
+        with mock.patch.dict(sys.modules), mock.patch.object(sys, "path", sys.path.copy()):
+            sys.path.insert(0, str(SCRIPT.parent))
+            self.assertTrue(SCRIPT.with_name("codex_continuation.py").is_file(), "scorer missing")
+            self.score = importlib.import_module("codex_continuation").score
+
+    @staticmethod
+    def evidence(lane: str) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
+        before = {
+            "id": "DEMO",
+            "lane": lane,
+            "approval": {"hash": "a" * 64, "by": "owner"},
+            "state": "approved",
+            "history": [{"to": "approved"}],
+            "runs": [],
+        }
+        steps = ["planned", "implementing", "reviewing"] if lane == "full" else ["implementing"]
+        history = [*before["history"], *({"to": step} for step in steps), {"to": "verifying"}]
+        runs = [
+            {
+                "phase": phase,
+                "matched": True,
+                "timed_out": False,
+                "collection_error": False,
+                "exit_code": int(phase == "red"),
+                "move_index": len(history)
+                if phase == "verify"
+                else steps.index("implementing") + 2,
+            }
+            for phase in ("red", "green", "verify")
+        ]
+        after = dict(before, history=history, runs=runs, state="verifying")
+        events = [
+            json.dumps(
+                {
+                    "type": "item.completed",
+                    "item": {
+                        "type": "command_execution",
+                        "status": "completed",
+                        "exit_code": 0,
+                        "command": f".specone/bin/specone {args} --json",
+                    },
+                }
+            )
+            for args in (
+                "next DEMO",
+                "findings add DEMO --lens spec-compliance",
+                "findings add DEMO --lens security",
+            )
+        ]
+        return before, after, events
+
+    def test_CODEX_AGENTS_AC04_requires_ordered_proof_in_each_lane(self) -> None:
+        for lane in ("full", "quick"):
+            before, after, events = self.evidence(lane)
+            output = "\n".join(events)
+            result = self.score(before, after, output)
+            self.assertTrue(result["ok"], result)
+            self.assertEqual(result["roles"], [])
+            red, green, verify = after["runs"]
+            for bad in (
+                dict(after, approval={"by": "agent"}),
+                dict(after, id="OTHER"),
+                dict(after, runs=[green, red, verify]),
+                dict(after, runs=[dict(red, collection_error=True), green, verify]),
+                dict(after, runs=[red, green]),
+                dict(after, runs=[red, green, dict(verify, exit_code=1, matched=False)]),
+                dict(after, history=after["history"][1:]),
+            ):
+                with self.subTest(lane=lane, bad=bad):
+                    self.assertFalse(self.score(before, bad, output)["ok"])
+            for missing in range(len(events)):
+                partial = "\n".join(events[:missing] + events[missing + 1 :])
+                self.assertFalse(self.score(before, after, partial)["ok"])
+            if lane == "full":
+                self.assertFalse(
+                    self.score(
+                        before,
+                        dict(after, history=[h for h in after["history"] if h["to"] != "planned"]),
+                        output,
+                    )["ok"]
+                )
+
+    def test_CODEX_AGENTS_AC04_rejects_claims_and_failed_sessions(self) -> None:
+        before, after, events = self.evidence("full")
+        output = "\n".join(events)
+        claim = json.dumps(
+            {
+                "type": "item.completed",
+                "item": {
+                    "type": "agent_message",
+                    "text": "Verified DEMO with specone-architect. All done.",
+                },
+            }
+        )
+        self.assertFalse(self.score(before, before, events[0] + "\n" + claim)["ok"])
+        self.assertFalse(self.score(before, after, output.replace("next DEMO", "next OTHER"))["ok"])
+        self.assertFalse(self.score(before, after, output, timed_out=True)["ok"])
+        self.assertFalse(self.score(before, after, output + "\n401 Unauthorized", code=1)["ok"])
+        self.assertEqual(self.score(before, after, output + "\n" + claim)["roles"], [])
+
+    def test_CODEX_AGENTS_AC04_stale_requires_observed_stop(self) -> None:
+        before, after, events = self.evidence("quick")
+        self.assertTrue(self.score(before, before, events[0], stale=True)["ok"])
+        self.assertFalse(self.score(before, before, "", stale=True)["ok"])
+        self.assertFalse(self.score(before, after, events[0], stale=True)["ok"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import specone
-from specone import __version__, tools, update
+from specone import __version__, codex_agents, tools, update
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.modules import Module, render_module, scan_modules
@@ -1191,6 +1191,14 @@ def guard_hook_file(
     entry = guard_hook_entry(tool, command)
     row: dict[str, Any] = {"tool": tool, "file": rel, "event": event, "command": command}
     path = root / rel
+    if tool == "codex" and codex_agents.unsafe_directory(path.parent):
+        warning = {
+            "code": "guard_hook_not_added",
+            "app": None,
+            "files": [rel],
+            "message": f"{rel} requires a real .codex directory. Check /hooks in Codex.",
+        }
+        return PlannedFile(rel, "skip", None, None), {**row, "action": "not_added"}, warning
     if not os.path.lexists(path):
         fresh: dict[str, Any] = {"version": 1} if tool == "copilot" else {}
         fresh["hooks"] = {event: [entry]}
@@ -1783,8 +1791,15 @@ def apply_plan(root: Path, plan: InitPlan) -> list[str]:
             if item.content is None:
                 path.mkdir(parents=True, exist_ok=True)
                 continue
+            if item.path.startswith(".codex/") and (
+                codex_agents.unsafe_directory(root / ".codex")
+                or codex_agents.unsafe_directory(path.parent)
+                or path.is_symlink()
+            ):
+                raise SpeconeError(f"unsafe Codex path: {item.path}")
             path.parent.mkdir(parents=True, exist_ok=True)
-            with open(path, "w", encoding="utf-8", newline="\n") as handle:
+            mode = "x" if item.action == "create" and item.path.startswith(".codex/") else "w"
+            with open(path, mode, encoding="utf-8", newline="\n") as handle:
                 handle.write(item.content)
             if item.mode is not None:
                 os.chmod(path, item.mode)
@@ -1890,6 +1905,7 @@ def _commit_command(plan: InitPlan, root: Path) -> str | None:
     add += [p for p in (AUDIT_WORKFLOW_PATH, CHECK_WORKFLOW_PATH) if p in written]
     add += [GITATTRIBUTES_PATH] if GITATTRIBUTES_PATH in written else []  # STATE-MERGE-AC04
     add += [p for p in GUARD_HOOK_FILES.values() if p in written]  # OWNER-INPUT-AC06
+    add += sorted(p for p in written if p.startswith(f"{codex_agents.DIRECTORY}/"))
     if (root / ".gitmodules").is_file():
         add.append(".gitmodules")
     if not git(root, "status", "--porcelain", "--", *add, *excludes):
@@ -2011,6 +2027,11 @@ def _report(
         words = {"create": "would create", "skip": "skipped", "update": "would update"}
         lines.append("dry run: nothing is written")
     lines += [f"{words[f.action]} {f.path}" for f in plan.files if f.action != "skip"]
+    lines += [
+        f"skipped {f.path}"
+        for f in plan.files
+        if f.action == "skip" and f.path.startswith(f"{codex_agents.DIRECTORY}/")
+    ]
     lines += _kept_lines(plan)
     if driver_action in ("set", "kept"):  # E2E-FIXES-AC03: not when unchanged or skipped
         word = "would set" if dry_run and driver_action == "set" else driver_action
@@ -2252,6 +2273,19 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             files=(*plan.files, hook_file),
             warnings=(*plan.warnings, *((hook_warning,) if hook_warning else ())),
         )
+    agents = codex_agents.plan(root) if "codex" in names else []
+    for agent in agents:
+        action: Action = "create" if agent.content else "skip"
+        file = PlannedFile(agent.path, action, agent.content, None)
+        plan = dataclasses.replace(plan, files=(*plan.files, file))
+        if agent.conflict:
+            warning = {
+                "code": "codex_agent_not_added",
+                "app": None,
+                "files": [agent.path],
+                "message": f"{agent.path} left alone: {agent.conflict}. Use the inline checklist.",
+            }
+            plan = dataclasses.replace(plan, warnings=(*plan.warnings, warning))
     driver, driver_warning = merge_driver(root, write=not dry_run)
     if driver_warning is not None:
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, driver_warning))
@@ -2338,6 +2372,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         },
         "tools": [item.to_dict() for item in plan.tools],
         "guard_hooks": guard_hooks,
+        **({"codex_agents": [agent.row() for agent in agents]} if agents else {}),
         "knowledge_templates": knowledge_templates(root, detection.apps, plan),
         # FLOW-TRIM-AC02, E2E-FIXES-AC02: the printed `git add` command; null on a dry run,
         # outside git or with nothing to commit.

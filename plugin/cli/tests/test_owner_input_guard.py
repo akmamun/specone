@@ -315,7 +315,13 @@ class LauncherHookTest(unittest.TestCase):
             commands = {h["tool"]: h["command"] for h in payload["guard_hooks"]}
             for where in (root, nested):
                 out = self.run_hook(commands["codex"], codex(APPROVE, str(where)), where, root)
-                self.assertIn("! .specone/bin/specone approve ABC", reason_of("codex", out))
+                launcher = os.path.relpath(root / LAUNCHER, where)
+                self.assertIn(f"! {launcher} approve ABC", reason_of("codex", out))
+                for cmd in (WAIVE, AUDIT_WAIVE):
+                    refused = self.run_hook(commands["codex"], codex(cmd, str(where)), where, root)
+                    self.assertIn(
+                        f"! {launcher} {cmd.split()[1]} waive", reason_of("codex", refused)
+                    )
                 out = self.run_hook(commands["copilot"], copilot(APPROVE), where, root)
                 self.assertIn("approve ABC", reason_of("copilot", out))
                 out = self.run_hook(commands["gemini"], gemini(APPROVE), where, root)

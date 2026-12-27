@@ -185,6 +185,7 @@
               "secrets_config_invalid",
               "merge_driver_kept",
               "merge_driver_not_set",
+              "codex_agent_not_added",
               "guard_hook_not_added"
             ]
           },
@@ -328,6 +329,20 @@
           "path",
           "method"
         ],
+        "additionalProperties": false
+      }
+    },
+    "codex_agents": {
+      "description": "CODEX-AGENTS-AC01: only when Codex is selected. One entry per project role, including preview and conflicts.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string"},
+          "path": {"type": "string"},
+          "action": {"enum": ["create", "unchanged", "not_added"]}
+        },
+        "required": ["name", "path", "action"],
         "additionalProperties": false
       }
     },
