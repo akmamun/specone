@@ -125,12 +125,12 @@ class NextSuggestModTest(unittest.TestCase):
 
     def test_NEXT_SUGGEST_AC05_skill_forms_take_free_text(self) -> None:
         # NEXT-SUGGEST-AC05 (F9): skill commands are not shell, so they take
-        # any argument text without a backtick or a line break.
+        # any argument text without a backtick or a line break (OWNER-INPUT-AC03
+        # refuses unquoted `<` or `>` in a separate check, ANGLE_FREE).
         source = self.known_form()
         for command in (
             "/specone:spec Let users export (CSV)?",
             "/specone:spec it's done",
-            "/specone:waive ABC F1 <type> <reason>",
             '$specone-spec add a "dark mode"',
         ):
             with self.subTest(command=command):
@@ -176,11 +176,17 @@ class NextSuggestModTest(unittest.TestCase):
                 self.assertIsNone(re.fullmatch(source, command))
 
     def test_NEXT_SUGGEST_AC05_hooks_check_known_form(self) -> None:
-        # NEXT-SUGGEST-AC05: the form is checked before suggesting and before
-        # rewriting: KNOWN_FORM is used at least twice beyond its definition.
+        # NEXT-SUGGEST-AC05, amended by OWNER-INPUT-AC03: the form is checked
+        # before suggesting and before rewriting, through the one shared
+        # predicate `offerable` that uses KNOWN_FORM.
         self.known_form()
-        uses = re.findall(r"\bKNOWN_FORM\b", self.mod_text())
-        self.assertGreaterEqual(len(uses) - 1, 2, "KNOWN_FORM must guard suggest and rewrite")
+        text = self.mod_text()
+        body = re.search(r"(?s)function offerable\(.*?\n}\n", text)
+        self.assertIsNotNone(body, "the shared predicate `offerable` is missing")
+        assert body is not None
+        self.assertIn("KNOWN_FORM.test(", body.group(0))
+        uses = re.findall(r"\bofferable\(", text)
+        self.assertGreaterEqual(len(uses) - 1, 2, "offerable must guard suggest and rewrite")
 
     def test_NEXT_SUGGEST_AC06_parser_takes_last_line_command(self) -> None:
         # NEXT-SUGGEST-AC06: the code span's text, without backticks, from the last line.
