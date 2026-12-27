@@ -464,7 +464,8 @@
         },
         {
           "ruleId": "security/status-worktree-rename-misparse",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_status_paths skips the rename origin only when column X is R/C; for a work-tree rename (Y='R') whose old path starts with 'R' or 'C', it reads that path as a rename entry and drops the next real status entry, so a real change can leave the dirty list."
           },
@@ -493,11 +494,16 @@
             "verified": false,
             "cwe": "CWE-697",
             "fix": "Skip the origin when either column is R or C.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T13:46:37Z",
             "seen_commit": "de6552e6fab57828af2466b1c799544f4cd11d56",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T13:48:58Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "127e786a0d1269033d46343baaeb7abc4c1e7919",
+              "at": "2026-12-27T13:48:58Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "78e182aedd9b170205b2fe6362f652c57b835e2a16ab7c1caaba43d1dd473029"
@@ -508,13 +514,13 @@
       "properties": {
         "spec_id": "SHARED-TREE",
         "last_review": {
-          "commit": "de6552e6fab57828af2466b1c799544f4cd11d56",
+          "commit": "127e786a0d1269033d46343baaeb7abc4c1e7919",
           "spec_sha256": "e6e0cce285c2543d04f6a532f469e2057070bee8e22a35e659a94c146d63f693",
           "ac_sha256": "9ba07494fc25d7d35054f0abeae2af7e1c3232ae600ce2efb5886059c5574dda",
-          "at": "2026-12-27T13:46:37Z",
+          "at": "2026-12-27T13:48:58Z",
           "lenses": {
-            "spec-compliance": "de6552e6fab57828af2466b1c799544f4cd11d56",
-            "security": "de6552e6fab57828af2466b1c799544f4cd11d56"
+            "spec-compliance": "127e786a0d1269033d46343baaeb7abc4c1e7919",
+            "security": "127e786a0d1269033d46343baaeb7abc4c1e7919"
           },
           "base_from": "last_review",
           "dirty_lenses": []
