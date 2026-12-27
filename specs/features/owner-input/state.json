@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "OWNER-INPUT",
-  "state": "approved",
+  "state": "planned",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -82,6 +82,15 @@
       "at": "2026-12-27T09:02:52Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-27T09:07:19Z",
+      "by": "specone",
+      "note": "design.md after Codex review",
       "rework": false,
       "forced": false
     }
