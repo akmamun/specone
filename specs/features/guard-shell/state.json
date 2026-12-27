@@ -46,6 +46,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SHELL",
+      "command_sha256": "a82dd3d1118fe84f3052f86039077016561821e6f776db69b481fc8159657477",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "6ffd0ec773acd1d6d1468b292225cf06ff329ac0",
+      "dirty": false,
+      "duration_s": 13.832,
+      "started_at": "2026-12-27T16:26:09Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SHELL\"\n==== FAILED cli: tests.test_guard_shell (exit 1) ====\nF...............\n======================================================================\nFAIL: test_GUARD_SHELL_AC07_long_nested_command_is_decided_fast (tests.test_guard_shell.DocsAndBoundAC07Test.test_GUARD_SHELL_AC07_long_nested_command_is_decided_fast)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 296, in test_GUARD_SHELL_AC07_long_nested_command_is_decided_fast\n    self.assertLess(time.monotonic() - start, 1.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1.206038875039667 not less than 1.0\n\n----------------------------------------------------------------------\nRan 16 tests in 1.741s\n\nFAILED (failures=1)\nFAILED: 1 of 5 modules failed (5 modules, 74 tests, 5 workers (load 45.2 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

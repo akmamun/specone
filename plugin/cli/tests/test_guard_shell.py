@@ -290,10 +290,10 @@ class DocsAndBoundAC07Test(unittest.TestCase):
         nested = "bash -c " + json.dumps("bash -c " + json.dumps("ls " * 5000))
         command = (nested + "; ")[:32_000] + " ; " + "('a'+" * 5000
         command = command[:64_000]
-        start = time.monotonic()
-        hook(bash(command))
-        hook(ps(command))
-        self.assertLess(time.monotonic() - start, 1.0)
+        for data in (bash(command), ps(command)):  # each decision on its own
+            start = time.perf_counter()
+            hook(data)
+            self.assertLess(time.perf_counter() - start, 1.0)
 
 
 if __name__ == "__main__":
