@@ -187,6 +187,23 @@ class GoRunAC03(GoCopy):
         (folder / "spec.md").write_text(GREET_SPEC, encoding="utf-8")
         # The stored fixture test names no AC; the copy's test names GREET's AC.
         (project / "greet" / "greet_test.go").write_text(GREET_TEST, encoding="utf-8")
+        # GO-FIXTURE-AC03: E2E-FIXES refuses a red run outside implementing (the
+        # payload then has no `run`), so the copy's GREET is put in implementing
+        # first: its state file is written as `write_state` in
+        # plugin/cli/tests/flow_support.py writes one (that module needs the CLI
+        # test package on the path, so it is not imported here).
+        state = {
+            "schema_version": 1,
+            "id": "GREET",
+            "state": "implementing",
+            "lane": "full",
+            "approval": None,
+            "blocked_from": None,
+            "question": None,
+            "runs": [],
+            "history": [],
+        }
+        (folder / "state.json").write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
         _code, payload = self.specone(project, "testrun", "GREET", "--phase", "red")
         run = payload["run"]
         self.assertEqual((run["command"], run["scope"]), ("go test ./greet", "spec"))
