@@ -2008,7 +2008,14 @@ def _proof_file(value: str, cwd: str) -> str | None:
     on it is named `specs` or a `spec.md` sits next to it. A link is followed,
     so a link of another name to a proof file counts too (final audit).
     """
+    if value.startswith(SELF_ONLY):  # a `chmod` argument or a move source (GUARD-SELF-AC01)
+        return _self_file(value[1:], cwd)
+    if value.startswith(RESTORED):  # a path git restores from a revision (GUARD-SELF-AC03)
+        return _restored_guarded(value[1:], cwd)
     path = value.strip().strip("'\"").replace("\\", "/")
+    found = _self_file(path, cwd)
+    if found:
+        return found
     if _proof_name(path, cwd):
         return path
     raw = os.path.expanduser(_full(path, cwd))
@@ -2022,6 +2029,263 @@ def _proof_file(value: str, cwd: str) -> str | None:
     for one in reals:
         if one and one != full and _proof_name(one.replace("\\", "/"), ""):
             return path
+    return None
+
+
+# GUARD-SELF-AC01: the guard's own files, written only by `specone init`.
+SELF_FILES = (".specone/bin/specone", ".specone/bin/specone.cmd", ".github/hooks/specone.json")
+SELF_PARTS = tuple(tuple(name.split("/")) for name in SELF_FILES)
+SELF_ONLY = "\1"  # marks a target that counts only for SELF_FILES (`chmod`, a move source)
+RESTORED = "\2"  # marks a path git restores from a revision (GUARD-SELF-AC03)
+
+
+def _self_parts(path: str) -> bool:
+    """Whether a `/` path's last three parts are one of SELF_FILES, in any case, globs too."""
+    parts = path.lower().split("/")[-3:]
+    return any(
+        len(parts) == 3
+        and all(_glob_match(want, part) for want, part in zip(name, parts, strict=True))
+        for name in SELF_PARTS
+    )
+
+
+def _self_file(value: str, cwd: str) -> str | None:
+    """The full path when a value names the launcher or the specone hook file (GUARD-SELF-AC01).
+
+    Brace lists are expanded and a link is followed, as for proof files.
+    """
+    path = value.strip().strip("'\"").replace("\\", "/")
+    if not path:
+        return None
+    full = posixpath.normpath(_join(cwd.replace("\\", "/"), path) if cwd else path)
+    names = [full]
+    if "{" in full:
+        budget = [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS]
+        names = _expand_words([full], budget) or [full.translate(BRACE_MARKS)]
+    if not any(char in path for char in "*?[{"):
+        real = _realpath(os.path.expanduser(full))
+        if real and real != full:
+            names.append(real.replace("\\", "/"))
+    return full if any(_self_parts(name) for name in names) else None
+
+
+def _guarded_files(cwd: str) -> list[str]:
+    """The guarded files of the project around `cwd`, as full `/` paths (GUARD-SELF-AC03).
+
+    The launcher, the hook file and the waiver store count whether or not they
+    exist (a restore can create them); proof files are found under `specs/`.
+    """
+    if not cwd or not _absolute(cwd):
+        return []
+    try:
+        found = secrets.find_project(cwd)
+    except (OSError, ValueError):
+        found = None
+    root = (str(found) if found else cwd).replace("\\", "/").rstrip("/")
+    files = [f"{root}/{name}" for name in (*SELF_FILES, f".specone/{WAIVER_STORE}")]
+    specs = Path(root) / "specs"
+    try:
+        for name in PROOF_FILES:
+            files += [p.as_posix() for p in itertools.islice(specs.rglob(name), MAX_GUARDED)]
+    except (OSError, ValueError):
+        pass
+    return files
+
+
+MAX_GUARDED = 2000  # proof files of one name read for a restore check
+
+
+def _restored_guarded(value: str, cwd: str) -> str | None:
+    """The path when a restored path is a guarded file, a glob or a folder that holds one.
+
+    GUARD-SELF-AC03: `git checkout <rev> -- specs/` or `.` restores every proof
+    file below it.
+    """
+    path = value.strip().strip("'\"").replace("\\", "/")
+    if not path:
+        return None
+    if _self_file(path, cwd) or _proof_name(path, cwd):
+        return path
+    full = posixpath.normpath(_join(cwd.replace("\\", "/"), path) if cwd else path)
+    if "specs" in full.lower().split("/"):
+        return path
+    glob = any(char in path for char in GLOB_CHARS)
+    for guarded in _guarded_files(cwd):
+        if guarded == full or guarded.startswith(full.rstrip("/") + "/"):
+            return path
+        if glob and fnmatch.fnmatchcase(guarded, full):  # git's pathspec `*` spans folders
+            return path
+    return None
+
+
+GIT_CHECKOUT_VALUES = ("-b", "-B", "--orphan", "--conflict", "--pathspec-from-file")
+
+
+def _git_restore_targets(args: list[str]) -> list[str]:
+    """Paths `git checkout <rev> [--] <path>` or `git restore --source <rev>` restores.
+
+    GUARD-SELF-AC03: without a revision (dropping local changes) there are none.
+    Each path is marked RESTORED and joined to a `-C` folder.
+    """
+    where = ""
+    index = 0
+    while index < len(args) and args[index].startswith("-"):
+        if args[index] in GIT_VALUE_FLAGS and index + 1 < len(args):
+            if args[index] == "-C":
+                where = posixpath.join(where, args[index + 1])
+            index += 1
+        index += 1
+    sub, rest = (args[index], args[index + 1 :]) if index < len(args) else ("", [])
+    if sub == "checkout":
+        paths = _checkout_paths(rest)
+    elif sub == "restore":
+        paths = _restore_paths(rest)
+    else:
+        return []
+    return [RESTORED + posixpath.join(where, path) for path in paths]
+
+
+def _checkout_paths(rest: list[str]) -> list[str]:
+    """The paths of `git checkout <rev> [--] <path>...`, or [] with no revision."""
+    before, after, dashes = [], [], False
+    skip = False
+    for word in rest:
+        if skip:
+            skip = False
+        elif dashes:
+            after.append(word)
+        elif word == "--":
+            dashes = True
+        elif word in GIT_CHECKOUT_VALUES:
+            skip = True
+        elif not word.startswith("-"):
+            before.append(word)
+    if dashes:
+        return after if before else []
+    return before[1:]
+
+
+def _restore_paths(rest: list[str]) -> list[str]:
+    """The paths of `git restore` with `--source`/`-s` in any position, or [] without it."""
+    paths: list[str] = []
+    source = skip = dashes = False
+    for word in rest:
+        if skip:
+            skip = False
+        elif dashes or not word.startswith("-"):
+            paths.append(word)
+        elif word == "--":
+            dashes = True
+        elif word in ("--source", "-s"):
+            source = skip = True
+        elif word.startswith("--source=") or (word.startswith("-s") and len(word) > 2):
+            source = True
+    return paths if source else []
+
+
+def _self_targets(words: list[str]) -> list[str]:
+    """Targets that count only for the AC01 files, and git restores (GUARD-SELF-AC01, AC03).
+
+    `chmod`'s file arguments and the sources of `mv` and `git mv` are marked
+    SELF_ONLY; `git checkout`/`git restore` paths from a revision are marked
+    RESTORED.
+    """
+    words = _unwrap(words)
+    if not words:
+        return []
+    tool = words[0].rsplit("/", 1)[-1].lower()
+    args = [word for word in words[1:] if not word.startswith("-")]
+    if tool == "chmod":  # every word: a mode such as `-x` or `755` never names a file
+        return [SELF_ONLY + word for word in words[1:]]
+    if tool == "mv":
+        return [SELF_ONLY + word for word in args[:-1]]
+    if tool == "git":
+        found = _git_restore_targets(words[1:])
+        rest = list(itertools.dropwhile(lambda w: w != "mv", words[1:]))
+        if rest:
+            found += [SELF_ONLY + w for w in [w for w in rest[1:] if not w.startswith("-")][:-1]]
+        return found
+    return []
+
+
+PATCH_HEADER = re.compile(
+    r"(?:^|['\"\s])(?:diff --git a/(\S+) b/(\S+)|(?:---|\+\+\+) (\S+))", re.MULTILINE
+)
+PATCH_TOOL = re.compile(r"\bpatch\b|\bgit\b[^;&|\n]*\b(?:apply|am)\b")
+PATCH_INPUT = re.compile(r"(?<![<\d])<\s*['\"]?([^\s'\";&|<>()]+)")
+MAX_PATCH = 1024 * 1024  # bytes of a named patch file the guard reads (GUARD-SELF-AC03)
+
+
+def _patch_header_hit(text: str, root: str) -> str | None:
+    """The first guarded file a patch header names (`diff --git`, `---`, `+++`)."""
+    for match in PATCH_HEADER.finditer(text):
+        for name in match.groups():
+            if not name or name == "/dev/null":
+                continue
+            for path in (name, name.split("/", 1)[-1]):  # with and without `a/`, `b/`
+                if _self_parts(posixpath.normpath(path)) or _proof_name(path, root):
+                    return path
+    return None
+
+
+def _patch_files(words: list[str]) -> list[str]:
+    """The patch files `patch`, `git apply` or `git am` names by its arguments."""
+    words = _unwrap(words)
+    if not words:
+        return []
+    tool = words[0].rsplit("/", 1)[-1].lower()
+    if tool == "patch":
+        files: list[str] = []
+        for index, word in enumerate(words[1:], 1):
+            if word in ("-i", "--input") and index + 1 < len(words):
+                files.append(words[index + 1])
+            elif word.startswith("--input="):
+                files.append(word.split("=", 1)[1])
+            elif word.startswith("-i") and len(word) > 2:
+                files.append(word[2:])
+            elif not word.startswith("-"):
+                files.append(word)
+        return files
+    if tool == "git":
+        rest = list(itertools.dropwhile(lambda w: w not in ("apply", "am"), words[1:]))
+        return [w for w in rest[1:] if not w.startswith("-")]
+    return []
+
+
+def _patch_write(command: str, cwd: str) -> str | None:
+    """The guarded file a readable patch in a `patch`/`git apply`/`git am` call names.
+
+    GUARD-SELF-AC03: the command's own text (a heredoc or here-string) and
+    each named patch file inside the project of at most 1 MB are read; a
+    patch the guard cannot read is let through.
+    """
+    if not PATCH_TOOL.search(command):
+        return None
+    root = cwd.replace("\\", "/")
+    found = _patch_header_hit(command, root)
+    if found:
+        return found
+    if not cwd or not _absolute(cwd):
+        return None
+    base = os.path.realpath(secrets.find_project(cwd) or cwd)
+    for part in _parts(command):
+        names = [name for words, _ in (_segments(part) or []) for name in _patch_files(words)]
+        if PATCH_TOOL.search(part):
+            names += PATCH_INPUT.findall(part)
+        for name in names:
+            real = os.path.realpath(os.path.join(cwd, os.path.expanduser(name)))
+            if os.path.commonpath([real, base]) != base or not os.path.isfile(real):
+                continue
+            try:
+                if os.path.getsize(real) > MAX_PATCH:
+                    continue
+                with open(real, encoding="utf-8", errors="replace") as handle:
+                    text = handle.read(MAX_PATCH)
+            except OSError:
+                continue
+            found = _patch_header_hit(text, root)
+            if found:
+                return found
     return None
 
 
@@ -2815,7 +3079,8 @@ def proof_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> st
                 targets=_powershell_writes,
                 folder=_ps_folder,
             )
-        return _bash_writes(command, cwd)
+        # GUARD-SELF-AC01, AC03: `chmod`, move sources, git restores and readable patches.
+        return _bash_writes(command, cwd, more=_self_targets) or _patch_write(command, cwd)
     if tool not in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
         return None
     for key in PATH_KEYS[tool]:
@@ -2824,6 +3089,128 @@ def proof_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> st
             found = _proof_file(value, cwd)
             if found:
                 return found
+    return None
+
+
+# GUARD-SELF-AC02: hook files that also hold the user's own settings.
+SHARED_HOOK_FILES = (("codex", "hooks.json"), ("gemini", "settings.json"))
+GUARD_COMMAND = "guard --host"
+SHARED_HOOK_NAMES = (".codex/hooks.json", ".gemini/settings.json")
+
+
+def _shared_hook_file(value: str, cwd: str) -> str | None:
+    """The full path when a value names `.codex/hooks.json` or `.gemini/settings.json`."""
+    path = value.strip().strip("'\"").replace("\\", "/")
+    if not path:
+        return None
+    full = posixpath.normpath(_join(cwd.replace("\\", "/"), path) if cwd else path)
+    names = [full]
+    real = _realpath(os.path.expanduser(full))
+    if real and real != full:
+        names.append(real.replace("\\", "/"))
+    for name in names:
+        folder, base = name.lower().split("/")[-2:] if "/" in name else ("", name.lower())
+        if (folder.lstrip("."), base) in SHARED_HOOK_FILES and folder.startswith("."):
+            return full
+    return None
+
+
+def _specone_events(data: object) -> dict[str, Any]:
+    """The hook events whose list holds the specone guard hook, with that list."""
+    hooks = data.get("hooks") if isinstance(data, dict) else None
+    if not isinstance(hooks, dict):
+        return {}
+    found: dict[str, Any] = {}
+    for event, entries in hooks.items():
+        for entry in entries if isinstance(entries, list) else []:
+            handlers = entry.get("hooks") if isinstance(entry, dict) else None
+            for handler in [entry, *(handlers if isinstance(handlers, list) else [])]:
+                if not isinstance(handler, dict):
+                    continue
+                for key in ("command", "bash"):
+                    text = handler.get(key)
+                    if isinstance(text, str) and GUARD_COMMAND in text and "specone" in text:
+                        found[event] = entries
+    return found
+
+
+def _hook_text(path: str) -> str | None:
+    """A shared hook file's text: a regular file of at most 1 MB, else None."""
+    try:
+        if not os.path.isfile(path) or os.path.getsize(path) > MAX_PATCH:
+            return None
+        with open(path, encoding="utf-8") as handle:
+            return handle.read()
+    except (OSError, UnicodeError):
+        return None
+
+
+def _holds_hook(path: str) -> bool:
+    """Whether a shared hook file holds the specone guard hook."""
+    text = _hook_text(path)
+    try:
+        return text is not None and bool(_specone_events(json.loads(text)))
+    except (ValueError, RecursionError):
+        return False
+
+
+def hook_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str | None:
+    """Returns the shared hook file a call would change the specone hook in (GUARD-SELF-AC02).
+
+    Only a file that holds the specone hook is checked. Refused: an Edit or
+    MultiEdit whose old text holds `guard --host`; an Edit, MultiEdit or Write
+    after which a hook event that holds the specone hook is not the same (the
+    edit is applied to the file's text; an edit that cannot be applied, or a
+    result that is not JSON, counts as a change); and any shell or PowerShell
+    write to the file, whose result the guard cannot see.
+    """
+    if tool in COMMAND_TOOLS:
+        command = tool_input.get("command")
+        if not isinstance(command, str):
+            return None
+
+        def shared(value: str, where: str) -> str | None:
+            plain = value.lstrip(SELF_ONLY + RESTORED)
+            found = _shared_hook_file(plain, where)
+            return found if found and _holds_hook(found) else None
+
+        if tool == "PowerShell":
+            return _bash_writes(
+                powershell_command(command),
+                cwd,
+                shared,
+                SHARED_HOOK_NAMES,
+                _powershell_targets,
+                targets=_powershell_writes,
+                folder=_ps_folder,
+            )
+        return _bash_writes(command, cwd, shared, SHARED_HOOK_NAMES, _self_targets)
+    if tool not in ("Edit", "Write", "MultiEdit"):
+        return None
+    value = tool_input.get("file_path")
+    full = _shared_hook_file(value, cwd) if isinstance(value, str) else None
+    text = _hook_text(full) if full else None
+    if full is None or text is None:
+        return None
+    try:
+        before = _specone_events(json.loads(text))
+    except (ValueError, RecursionError):
+        return None
+    if not before:
+        return None
+    edits = tool_input.get("edits") if tool == "MultiEdit" else [tool_input]
+    for edit in edits if isinstance(edits, list) else []:
+        old = edit.get("old_string") if isinstance(edit, dict) else None
+        if isinstance(old, str) and GUARD_COMMAND in old:
+            return full
+    after = _after_write(tool, tool_input, text)
+    try:
+        data = json.loads(after[0]) if after else None
+    except (ValueError, RecursionError):
+        return full
+    hooks = data.get("hooks") if isinstance(data, dict) else None
+    if not isinstance(hooks, dict) or any(hooks.get(e) != entries for e, entries in before.items()):
+        return full
     return None
 
 
@@ -2962,6 +3349,12 @@ def _host_ask(host: str, commands: list[str]) -> str:
 
 def proof_file_reason(path: str) -> str:
     """The refusal reason for a write to a proof file (HUMAN-ONLY-AC06)."""
+    if _self_parts(posixpath.normpath(path.replace("\\", "/"))):  # GUARD-SELF-AC01
+        return (
+            f"specone: {path} is part of the specone guard (its launcher or hook file); "
+            "only `specone init` writes this file, so an agent never writes, moves or "
+            "removes it. If it must change, the owner may run `specone init` to rewrite it."
+        )
     if posixpath.basename(path.replace("\\", "/")).lower() == WAIVER_STORE:  # WAIVER-STORE-AC05
         return (
             f"specone: {path} holds the stored audit waivers; only the specone CLI writes "
@@ -2972,6 +3365,16 @@ def proof_file_reason(path: str) -> str:
         f"specone: {path} holds the approval or the findings and is written only by the "
         "specone CLI; an agent never edits it by hand. Use the specone command that "
         "records the change, or ask the owner."
+    )
+
+
+def hook_file_reason(path: str) -> str:
+    """The refusal reason for a change to a shared hook file's specone hook (GUARD-SELF-AC02)."""
+    return (
+        f"specone: {path} holds the specone guard hook; an agent never removes or changes "
+        "it, nor the other entries of its hook event, and never writes this file from a "
+        "shell. Other settings in it may be edited with Edit or Write. The owner may run "
+        "`specone init` to add the hook again."
     )
 
 
@@ -3024,6 +3427,7 @@ def hook_main(stdin: IO[str], stdout: IO[str], host: str | None = None) -> int:
             lambda: _maybe(named_secret(tool, tool_input, where, rules), decision),
             lambda: _maybe(proof_file_write(tool, tool_input, where), _proof_file_deny),
             lambda: _maybe(setting_write(tool, tool_input, where, rules), _setting_deny),
+            lambda: _maybe(hook_file_write(tool, tool_input, where), _hook_file_deny),
         ]
         if tool in COMMAND_TOOLS and isinstance(command, str):
             plain = powershell_command(command) if tool == "PowerShell" else command
@@ -3106,6 +3510,10 @@ def _setting_deny(path: str) -> dict[str, Any]:
     return deny(setting_reason(path))
 
 
+def _hook_file_deny(path: str) -> dict[str, Any]:
+    return deny(hook_file_reason(path))
+
+
 def _human_only_deny(
     command: str, host: str | None = None, cwd: str = ""
 ) -> Callable[[str], dict[str, Any]]:
@@ -3132,8 +3540,9 @@ def register(subparsers: Subparsers) -> None:
         subparsers,
         "guard",
         (
-            "PreToolUse hook: refuse secret files, human-only commands and proof-file "
-            "writes (reads hook JSON on stdin)"
+            "PreToolUse hook: refuse secret files, human-only commands, proof-file "
+            "writes and writes to the guard's own launcher and hook files (reads hook "
+            "JSON on stdin)"
         ),
         needs_config=False,
     )

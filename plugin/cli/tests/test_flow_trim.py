@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+from specone import owner as owner_mod
 from tests.flow_support import json_out, read_state, spec_md, write_state
 from tests.git_support import commit_all, git, git_env
 from tests.support import PY, run_cli
@@ -157,7 +158,10 @@ class OwnerExitZeroTest(ApproveCase):
             encoding="utf-8",
         )
         launcher.chmod(0o755)
-        code, out, err = owner(root, "approve", f"{DEMO}\n", "--exit-zero")
+        # Amended by GUARD-SELF-AC04: only a launcher equal to the one `specone init`
+        # writes runs; this test checks the arguments it gets, so the match is mocked.
+        with mock.patch.object(owner_mod, "_launcher_matches", return_value=True):
+            code, out, err = owner(root, "approve", f"{DEMO}\n", "--exit-zero")
         self.assertEqual(code, 0, (out, err))
         text = out + err
         self.assertIn("launcher args: owner approve", text)

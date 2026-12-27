@@ -444,3 +444,4 @@ security updates, and CodeQL default setup.
   `-FilePath`) resolve as PowerShell resolves them. No AC changed.
 - 2026-12-25: Done (full lane); change note changes/2026-12-25-security-harden.md.
 - 2026-12-25: Amended by SECURITY-COVERAGE: SECURITY-HARDEN-AC08: bench set 2 grows to 16 planted issues and 5 decoys; the `SET=more` target becomes 13 of 16 found. AC text unchanged.
+- 2026-12-27: Amended by GUARD-SELF-AC01, GUARD-SELF-AC06: SECURITY-HARDEN-AC02: the files the guard refuses writes to now also cover the launcher and `.github/hooks/specone.json` (GUARD-SELF-AC01). SECURITY-HARDEN-AC05: the owner steps run the project launcher only when it matches the one `specone init` would write, and otherwise run in the plugin's CLI with a warning (GUARD-SELF-AC04, documented by AC06). AC text unchanged.

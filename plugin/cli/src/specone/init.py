@@ -1214,7 +1214,8 @@ def guard_hook_file(
         manual = json.dumps({"hooks": {event: [entry]}})
         message = (
             f"{rel} is not a JSON object with a `hooks` object and a `{event}` list; "
-            f"left as is. Add the specone guard hook by hand: {manual}"
+            f"left as is. The owner adds the specone guard hook by hand, not the agent "
+            f"(GUARD-SELF-AC05): {manual}"
         )
         warning = {"code": "guard_hook_not_added", "app": None, "files": [rel], "message": message}
         return skip, {**row, "action": "not_added"}, warning
@@ -1242,7 +1243,10 @@ def _guard_hook_lines(rows: Sequence[dict[str, Any]], dry_run: bool) -> list[str
         elif row["action"] == "unchanged":
             lines.append(f"{row['file']} already has the specone guard {hook}")
         else:
-            lines.append(f"add the specone guard {hook} to {row['file']} by hand (see warning)")
+            lines.append(
+                f"the owner adds the specone guard {hook} to {row['file']} by hand, "
+                "not the agent (see warning)"
+            )
     return lines
 
 

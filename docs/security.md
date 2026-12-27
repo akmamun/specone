@@ -335,24 +335,47 @@ every new or changed waiver shows in the pull request diff. Outside Claude
 Code there is no hook, so that diff is the only check. In review, look at
 who waived what, and why.
 
+The guard also protects its own files. An agent cannot write, move,
+remove or `chmod` the launcher `.specone/bin/specone` (and
+`.specone/bin/specone.cmd`) or the Copilot CLI hook file
+`.github/hooks/specone.json`; only `specone init` writes them. In
+`.codex/hooks.json` and `.gemini/settings.json`, which also hold your own
+settings, an agent may edit other keys, but not the specone hook or the
+other entries of its hook event, and not the file from a shell. An agent
+also cannot bring back an old proof file or guard file from git.
+These are refused:
+`git checkout <rev> --` with a path (also without `--`), `git restore
+--source` with a revision, and a readable patch (`git apply`, `git am`, `patch`) whose
+header names one of these files are refused. `git checkout -- <path>` and
+`git restore <path>` without a revision, which drop local changes, still
+work.
+
 What the hook does not stop: it stops the forms agents normally type for
-the human-only commands, for writes to the proof files and for secret
-files. It is not a sandbox. A deliberate script can get past it, for
-example with `eval`, an interpreter such as `python -c`, or a renamed
-folder. A shell variable that holds the CLI is caught when it is set in the
-same call or comes before a human-only command (`"$P" approve`), but not
-through command substitution (`$(command -v specone) approve`), a default
-value (`${P:-specone}`) or a variable that holds `python3 -m specone`. In Codex, Copilot CLI and Gemini CLI the hook runs the project launcher
-`.specone/bin/specone`, so an agent that rewrites the launcher turns the
-guard off there. The real control is the pull request diff of `state.json`,
-`review.sarif` and `.specone/audit-waivers.toml`, reviewed by a person. The
-git identity on an approval records who ran it, but it does not prove a
-human did.
+the human-only commands, for writes to the proof files and the guard's own
+files, and for secret files. It is not a sandbox. A deliberate script can
+get past it, for example with `eval`, an interpreter such as `python -c`
+(also one that writes a guarded file), or a renamed folder. A shell
+variable that holds the CLI is caught when it is set in the same call or
+comes before a human-only command (`"$P" approve`), but not through command
+substitution (`$(command -v specone) approve`), a default value
+(`${P:-specone}`) or a variable that holds `python3 -m specone`. Also not
+checked: a patch the guard cannot read (a patch file outside the project, over 1 MB, or made
+by a command). In `relative` mode the launcher runs specone
+code inside the project, such as a `tools/specone` submodule; the guard
+does not protect that code, so an agent that changes it changes the guard
+in Codex, Copilot CLI and Gemini CLI. The real control is the pull request
+diff of `state.json`, `review.sarif`, `.specone/audit-waivers.toml` and the
+guard's own files, reviewed by a person. The git identity on an approval
+records who ran it, but it does not prove a human did.
 
 In a cloned repository, the owner steps (`/specone:approve`,
-`/specone:waive`) run the project's `.specone/bin/specone` launcher when it
-exists. So in a repository you do not trust, read that launcher before you
-approve, or run the installed `specone` yourself.
+`/specone:waive`) run the project's `.specone/bin/specone` launcher only
+when it matches the one specone writes for this project. Otherwise they
+run in the plugin's own CLI and warn that the launcher differs; run
+`specone init` to rewrite it. In `relative` mode the matching launcher
+still runs the specone code inside the project. So in a repository you do
+not trust, read that launcher and the code it runs before you approve, or
+run the installed `specone` yourself.
 
 ## Secret files
 

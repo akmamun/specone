@@ -51,7 +51,12 @@ def reason(data: dict[str, Any], host: str | None = None) -> str:
 
 
 def call(tool: str, cwd: str = "/project", **tool_input: Any) -> dict[str, Any]:
-    return {"hook_event_name": "PreToolUse", "cwd": cwd, "tool_name": tool, "tool_input": tool_input}
+    return {
+        "hook_event_name": "PreToolUse",
+        "cwd": cwd,
+        "tool_name": tool,
+        "tool_input": tool_input,
+    }
 
 
 def bash(command: str, cwd: str = "/project") -> dict[str, Any]:
@@ -250,7 +255,7 @@ class GitRestoreAC03Test(unittest.TestCase):
 
     def test_GUARD_SELF_AC03_readable_patches_naming_a_guarded_file_are_refused(self) -> None:
         header = "--- a/specs/features/x/state.json\n+++ b/specs/features/x/state.json\n"
-        (self.root / "fix.patch").write_text(header + "@@ -1 +1 @@\n-{}\n+{\"a\": 1}\n")
+        (self.root / "fix.patch").write_text(header + '@@ -1 +1 @@\n-{}\n+{"a": 1}\n')
         launcher = "diff --git a/.specone/bin/specone b/.specone/bin/specone\n"
         (self.root / "launcher.patch").write_text(launcher)
         for command in (
@@ -390,8 +395,9 @@ class DocsAC06Test(unittest.TestCase):
     def test_GUARD_SELF_AC06_cli_json_and_help(self) -> None:
         text = (REPO / "docs/cli-json.md").read_text(encoding="utf-8")
         row = next(line for line in text.splitlines() if line.startswith("| `specone.guard/1`"))
-        for phrase in (".specone/bin/specone", ".github/hooks/specone.json", "git restore --source"):
+        for phrase in (".specone/bin/specone", ".github/hooks/specone.json"):
             self.assertIn(phrase, row)
+        self.assertIn("git restore --source", row)
         code, out, _err = run_cli(["--help"])
         self.assertEqual(code, 0)
         self.assertIn("launcher", " ".join(out.split()))

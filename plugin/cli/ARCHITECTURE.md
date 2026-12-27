@@ -123,7 +123,7 @@ Imports inside a function that point up the table:
 - `context.py` → `init.py`
 - `findings.py` → `context.py`
 - `map.py` → `metrics.py`
-- `owner.py` → `cli.py`, `owner.py` → `context.py`
+- `owner.py` → `cli.py`, `owner.py` → `context.py`, `owner.py` → `init.py`
 - `project.py` → `tools.py`
 - `shared_proof.py` → `workflow.py`
 - `stack/` → `init.py`

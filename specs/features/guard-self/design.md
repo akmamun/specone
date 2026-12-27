@@ -25,6 +25,7 @@ Rejected: protecting `.claude/settings.json` (non-goal); reading interpreter scr
 | plugin/cli/src/specone/owner.py | run only the launcher init would write | GUARD-SELF-AC04 |
 | plugin/cli/src/specone/init.py | manual-hook message names the owner | GUARD-SELF-AC05 |
 | plugin/cli/tests/test_guard_self.py | New: AC tests | GUARD-SELF-AC01, GUARD-SELF-AC02, GUARD-SELF-AC03, GUARD-SELF-AC04, GUARD-SELF-AC05, GUARD-SELF-AC06 |
+| plugin/cli/ARCHITECTURE.md | list the in-function `owner.py` → `init.py` import | GUARD-SELF-AC04 |
 | docs/security.md | protected files, what is still open, cloned repository | GUARD-SELF-AC06 |
 | docs/cli-json.md | guard and init rows | GUARD-SELF-AC06 |
 | specs/features/human-only/spec.md | History lines (AC06, git-restore constraint) | GUARD-SELF-AC01, GUARD-SELF-AC03 |
@@ -46,13 +47,17 @@ None.
 
 ### 1. Failing tests (plugin/cli/tests/test_guard_self.py)
 
-- [ ] 1.1 Write failing tests for AC01 to AC03 refused and allowed forms (covers: GUARD-SELF-AC01, GUARD-SELF-AC02, GUARD-SELF-AC03; reuse: proof_file_write (plugin/cli/src/specone/guard.py:2804))
-- [ ] 1.2 Write failing tests for AC04 to AC06: launcher match, init allowed, docs (covers: GUARD-SELF-AC04, GUARD-SELF-AC05, GUARD-SELF-AC06; reuse: _delegate (plugin/cli/src/specone/owner.py:372))
+- [x] 1.1 Write failing tests for AC01 to AC03 refused and allowed forms (covers: GUARD-SELF-AC01, GUARD-SELF-AC02, GUARD-SELF-AC03; reuse: proof_file_write (plugin/cli/src/specone/guard.py:2804))
+- [x] 1.2 Write failing tests for AC04 to AC06: launcher match, init allowed, docs (covers: GUARD-SELF-AC04, GUARD-SELF-AC05, GUARD-SELF-AC06; reuse: _delegate (plugin/cli/src/specone/owner.py:372))
 
 ### 2. Code
 
-- [ ] 2.1 Self files, chmod and move sources in `_proof_file` (covers: GUARD-SELF-AC01; reuse: _proof_file (plugin/cli/src/specone/guard.py:2004))
-- [ ] 2.2 Shared hook file check (covers: GUARD-SELF-AC02; reuse: _after_write (plugin/cli/src/specone/guard.py:2779))
-- [ ] 2.3 Git restore and patch forms (covers: GUARD-SELF-AC03; reuse: _git_mv_targets (plugin/cli/src/specone/guard.py:2157))
-- [ ] 2.4 Owner steps compare the launcher; init message (covers: GUARD-SELF-AC04, GUARD-SELF-AC05; reuse: render_launcher (plugin/cli/src/specone/init.py:762))
-- [ ] 2.5 Docs and History lines (covers: GUARD-SELF-AC06; reuse: docs/security.md "What the hook does not stop")
+- [x] 2.1 Self files, chmod and move sources in `_proof_file` (covers: GUARD-SELF-AC01; reuse: _proof_file (plugin/cli/src/specone/guard.py:2004))
+- [x] 2.2 Shared hook file check (covers: GUARD-SELF-AC02; reuse: _after_write (plugin/cli/src/specone/guard.py:2779))
+- [x] 2.3 Git restore and patch forms (covers: GUARD-SELF-AC03; reuse: _git_mv_targets (plugin/cli/src/specone/guard.py:2157))
+- [x] 2.4 Owner steps compare the launcher; init message (covers: GUARD-SELF-AC04, GUARD-SELF-AC05; reuse: render_launcher (plugin/cli/src/specone/init.py:762))
+- [x] 2.5 Docs and History lines (covers: GUARD-SELF-AC06; reuse: docs/security.md "What the hook does not stop")
+
+## Auto-replans
+
+- plugin/cli/ARCHITECTURE.md
