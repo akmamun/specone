@@ -24,7 +24,7 @@ from tests.test_docs_site import (
     nav_pages,
     read,
 )
-from tests.test_docs_site_more import fenced_blocks, flat, headings, section
+from tests.test_docs_site_more import fenced_blocks, flat, headings, non_empty, section
 from tests.test_smoke_docs import SCHEME, broken_links, link_targets
 
 README = REPO / "README.md"
@@ -76,11 +76,6 @@ def part(title: str, text: str | None = None) -> str:
 def with_heading(title: str) -> str:
     """The README from `## title` to the next `##` heading, heading included."""
     return f"## {title}\n" + part(title)
-
-
-def non_empty(text: str) -> list[str]:
-    """The non-empty lines of a text."""
-    return [ln for ln in text.splitlines() if ln.strip()]
 
 
 def bases(text: str) -> set[str]:

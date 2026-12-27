@@ -70,6 +70,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DOCS-SITE-TIDY",
+      "command_sha256": "2aa89161168b2adf7c4daa7234b5d23736388666914d1b8a7575545264afd374",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4c0c837b073019dbb61db1c28548a24ce8227da1",
+      "dirty": false,
+      "duration_s": 1.137,
+      "started_at": "2026-12-27T17:21:01Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-SITE-TIDY\"\nOK: 7 modules, 199 tests, 5 workers (load 11.0 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -117,6 +134,28 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T17:21:03Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-27T17:24:37Z",
+      "by": "specone",
+      "note": "review fixes F1 F2; spec sync: install.md intro sentences no AC names",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "4c0c837b073019dbb61db1c28548a24ce8227da1",
+    "at": "2026-12-27T17:24:29Z"
+  }
 }

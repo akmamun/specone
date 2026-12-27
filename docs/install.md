@@ -4,9 +4,7 @@ specone needs Python 3.11 or newer and git. Without Python 3.11 or newer,
 every launcher stops with "specone needs Python 3.11 or newer: install it from
 https://www.python.org/downloads/" and names the Pythons it found. The
 plugin's guard hook then blocks every tool call (exit 2) instead of turning
-itself off. It runs on macOS, Linux and Windows, and CI tests all three.
-Python, Node (JavaScript and TypeScript) and Go projects are each tested end
-to end in CI on fixture projects.
+itself off.
 
 ## Quick install
 
