@@ -1,12 +1,33 @@
 ---
 id: QUESTIONS-ONCE
 title: Ship the question rules once, not in every skill
-status: draft
+status: active
 owner: akmamun
 app: cli
 code:
   - plugin/skills/
   - scripts/dist.py
+  - plugin/cli/src/specone/templates/skills/specone-done/SKILL.md
+  - plugin/cli/src/specone/templates/skills/specone-done/change-note-rules.md
+  - plugin/cli/src/specone/templates/skills/specone-done/knowledge.md
+  - plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md
+  - plugin/cli/src/specone/templates/skills/specone-implement/SKILL.md
+  - plugin/cli/src/specone/templates/skills/specone-implement/full-lane.md
+  - plugin/cli/src/specone/templates/skills/specone-implement/when-stuck.md
+  - plugin/cli/src/specone/templates/skills/specone-init/SKILL.md
+  - plugin/cli/src/specone/templates/skills/specone-plan/SKILL.md
+  - plugin/cli/src/specone/templates/skills/specone-review/SKILL.md
+  - plugin/cli/src/specone/templates/skills/specone-review/findings.md
+  - plugin/cli/src/specone/templates/skills/specone-security/SKILL.md
+  - plugin/cli/src/specone/templates/skills/specone-security/triage.md
+  - plugin/cli/src/specone/templates/skills/specone-security/upgrades.md
+  - plugin/cli/src/specone/templates/skills/specone-spec/SKILL.md
+  - plugin/cli/src/specone/templates/skills/specone-spec/review-and-approval.md
+  - plugin/cli/src/specone/templates/skills/specone-verify/SKILL.md
+  - plugin/cli/src/specone/templates/skills/specone-verify/failures.md
+  - plugin/cli/src/specone/tools.py
+  - specs/features/clear-questions/spec.md
+  - specs/features/codex-agents/review.sarif
 tests:
   - plugin/cli/tests/test_questions_once.py
 depends_on: [OWNER-INPUT]
@@ -112,3 +133,4 @@ change is made in one place.
 
 - 2026-12-27: Created from the OWNER-INPUT merge: dist 2264 KB over the
   2250 KB budget; owner chose dedupe.
+- 2026-12-27: Done (full lane); change note changes/2026-12-27-questions-once.md.

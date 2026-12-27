@@ -181,19 +181,19 @@
 
 ## How we hash a skill folder
 
-- Use: `plugin/cli/src/specone/tools.py:588` (`_release_hashes`: SHA-256 per file, POSIX paths, never follows links)
+- Use: `plugin/cli/src/specone/tools.py:604` (`_release_hashes`: SHA-256 per file, POSIX paths, never follows links)
 - Helper: `load_releases` returns `{}` on bad input
 - Paths: `plugin/cli/src/specone/tools.py`
 
 ## How we replace an installed folder and undo a failed swap
 
-- Use: `plugin/cli/src/specone/tools.py:1158` (`_update`: stage in `tempfile.mkdtemp`, re-check hashes, `os.replace`, put the old copy back on failure)
+- Use: `plugin/cli/src/specone/tools.py:1174` (`_update`: stage in `tempfile.mkdtemp`, re-check hashes, `os.replace`, put the old copy back on failure)
 - Helper: when the undo fails too, `_leftover_staging` makes it a conflict next run; build messages with `_restore_how`
 - Paths: `plugin/cli/src/specone/tools.py`
 
 ## How we tell that skill copies are older than the CLI
 
-- Use: `plugin/cli/src/specone/tools.py:1007` (`outdated_copies`: init's own `plan_tools` plan without `--replace-skills`; counts `update`/`remove` items, and `copy`/`link` only in a folder that already holds a planned `specone-*` entry; each copy once by real path, every tool folder named)
+- Use: `plugin/cli/src/specone/tools.py:1023` (`outdated_copies`: init's own `plan_tools` plan without `--replace-skills`; counts `update`/`remove` items, and `copy`/`link` only in a folder that already holds a planned `specone-*` entry; each copy once by real path, every tool folder named)
 - Helper: `skills_outdated` (`plugin/cli/src/specone/context.py:1924`) wraps it for `specone next` and gives None on any read error; add no version stamp to the copies, the release hash list already knows each earlier release
 - Paths: `plugin/cli/src/specone/tools.py`, `plugin/cli/src/specone/context.py`, `plugin/cli/tests/test_skills_stale.py`
 
@@ -229,7 +229,7 @@
 
 ## How init writes into user files and workflows
 
-- Use: `plugin/cli/src/specone/init.py:1354` (`_workflow_file`: renders a template, never changes an existing file, warns `_exists` or `_outdated`)
+- Use: `plugin/cli/src/specone/init.py:1482` (`_workflow_file`: renders a template, never changes an existing file, warns `_exists` or `_outdated`)
 - Helper: `write_claude_md` uses `O_EXCL` or `os.replace`; `PROMPT_SUGGESTION_KEY` is added only when absent; tests read workflows with `blocks`
 - Paths: `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_scheduled_audit.py`
 
@@ -241,7 +241,7 @@
 
 ## How init shows per-tool guidance
 
-- Use: `plugin/cli/src/specone/init.py:1814` (`_prompt_guidance`: one entry per selected tool, in JSON and text, also with `--dry-run`)
+- Use: `plugin/cli/src/specone/init.py:1952` (`_prompt_guidance`: one entry per selected tool, in JSON and text, also with `--dry-run`)
 - Helper: it only informs; no tool setting is written
 - Paths: `plugin/cli/src/specone/init.py`
 

@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.33.0",
+          "rules": [
+            {
+              "id": "spec-compliance/design-names-dist-not-tools"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/design-names-dist-not-tools",
+          "level": "note",
+          "message": {
+            "text": "The design (and the spec's code: list) say scripts/dist.py rewrites the reference for the portable copies, but the rewrite is _sibling_links/SKILL_FILE_RE in plugin/cli/src/specone/tools.py and scripts/dist.py is not changed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/questions-once/design.md"
+                },
+                "region": {
+                  "startLine": 31
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "design-names-dist-not-tools",
+            "file": "specs/features/questions-once/design.md",
+            "line": 31,
+            "ac": "QUESTIONS-ONCE-AC01",
+            "summary": "The design (and the spec's code: list) say scripts/dist.py rewrites the reference for the portable copies, but the rewrite is _sibling_links/SKILL_FILE_RE in plugin/cli/src/specone/tools.py and scripts/dist.py is not changed.",
+            "evidence": "design.md:31 names scripts/dist.py; the change is in tools.py (SKILL_FILE_RE, SIBLING_CODE_RE, _sibling_links); dist.py only calls render_portable.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T11:38:17Z",
+            "seen_commit": "ace05c8006673fc160393fb897bfe598c33f3ae2",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "a967322d0fa138d09792b106d34b389a90bd9393aeb14fa9147e3fbf50dd3004"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "QUESTIONS-ONCE",
+        "last_review": {
+          "commit": "ace05c8006673fc160393fb897bfe598c33f3ae2",
+          "spec_sha256": "de0f93d0e1e83294b5492948231749af17e4508cdef37ecb203b1180ab7fc838",
+          "ac_sha256": "fa56059814518c081aa7ad9e928244feb71eff3d52e9042b83e810874f951824",
+          "at": "2026-12-27T11:38:18Z",
+          "lenses": {
+            "spec-compliance": "ace05c8006673fc160393fb897bfe598c33f3ae2",
+            "security": "ace05c8006673fc160393fb897bfe598c33f3ae2"
+          },
+          "base_from": null,
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}

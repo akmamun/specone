@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "QUESTIONS-ONCE",
-  "state": "planned",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -25,7 +25,73 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "green",
+      "command": "cd plugin/cli && PYTHONPATH=src ~/coding_agent/.venv/bin/python -m unittest tests.test_questions_once",
+      "command_sha256": "e57818c93b6ffee02876caebabd0238c8d6a4c2887ee401ff82c4be5689ce8f8",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": false,
+      "commit": "051064b7b2aee3cda69e871c5b5d71cdb082cf2e",
+      "dirty": false,
+      "duration_s": 0.014,
+      "started_at": "2026-12-27T11:05:11Z",
+      "output_tail": "/bin/sh: line 0: cd: plugin/cli: No such file or directory\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "cd plugin/cli && PYTHONPATH=src ~/coding_agent/.venv/bin/python -m unittest tests.test_questions_once",
+      "command_sha256": "e57818c93b6ffee02876caebabd0238c8d6a4c2887ee401ff82c4be5689ce8f8",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": false,
+      "commit": "051064b7b2aee3cda69e871c5b5d71cdb082cf2e",
+      "dirty": false,
+      "duration_s": 0.018,
+      "started_at": "2026-12-27T11:05:17Z",
+      "output_tail": "/bin/sh: line 0: cd: plugin/cli: No such file or directory\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src ~/coding_agent/.venv/bin/python -m unittest tests.test_questions_once",
+      "command_sha256": "a9f809c02483a07616883094dd2affa147693a481b6716d5c29d15a8578578cf",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "051064b7b2aee3cda69e871c5b5d71cdb082cf2e",
+      "dirty": false,
+      "duration_s": 0.512,
+      "started_at": "2026-12-27T11:05:27Z",
+      "output_tail": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.403s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ace05c8006673fc160393fb897bfe598c33f3ae2",
+      "dirty": false,
+      "duration_s": 326.9,
+      "started_at": "2026-12-27T11:38:26Z",
+      "output_tail": "all.md:219`, but none of the entry's terms is near that line; the nearest line that holds one is line 228\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/integrations.md:15: warning knowledge_source_moved: .specone/knowledge/apps/cli/integrations.md cites `docs/install.md:153`, but none of the entry's terms is near that line; the nearest line that holds one is line 179\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:143: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/guard.py:724`, but none of the entry's terms is near that line; the nearest line that holds one is line 728\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:184: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/tools.py:588`, but none of the entry's terms is near that line; the nearest line that holds one is line 604\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:190: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/tools.py:1158`, but none of the entry's terms is near that line; the nearest line that holds one is line 1162\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:196: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/tools.py:1007`, but none of the entry's terms is near that line; the nearest line that holds one is line 999\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:232: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/init.py:1354`, but none of the entry's terms is near that line; the nearest line that holds one is line 1381\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:244: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/init.py:1814`, but none of the entry's terms is near that line; the nearest line that holds one is line 1952\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 14 warning(s) in 239 spec(s)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -62,6 +128,50 @@
       "note": "design.md",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-27T11:05:09Z",
+      "by": "specone",
+      "note": "build merged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T11:18:15Z",
+      "by": "specone",
+      "note": "red ran in build tracks, not recorded; green recorded",
+      "rework": false,
+      "forced": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T11:38:19Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "ace05c8006673fc160393fb897bfe598c33f3ae2",
+    "at": "2026-12-27T11:38:18Z"
+  },
+  "last_sync": {
+    "commit": "ace05c8006673fc160393fb897bfe598c33f3ae2",
+    "ac_sha256": "fa56059814518c081aa7ad9e928244feb71eff3d52e9042b83e810874f951824",
+    "at": "2026-12-27T11:38:19Z"
+  },
+  "knowledge": {
+    "at": "2026-12-27T11:45:54Z",
+    "by": "specone",
+    "summary": "added patterns/questions-once.md: How skills share one file across a skill tree\nreplaced patterns.md: line numbers for _release_hashes, _update, outdated_copies, _workflow_file, _prompt_guidance\nreplaced architecture.md: Supported AI tools table source line\nreplaced integrations.md: Codex skills and submodule steps source lines",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 7
+  }
 }
