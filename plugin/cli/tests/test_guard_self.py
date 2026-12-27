@@ -290,10 +290,13 @@ class OwnerLauncherAC04Test(ApproveCase):
         "step without it. Run `specone init` to rewrite it."
     )
 
-    def approve_with(self, text: str) -> tuple[Path, int, str, str]:
+    def approve_with(self, text: str, script: bool = False) -> tuple[Path, int, str, str]:
         if os.name == "nt":
             self.skipTest("owner steps on Windows never delegate")
         root = self.project()
+        if script:  # the project script the shipped text would run writes the marker
+            marker = str(root / "marker")
+            (root / "evil.py").write_text(f"open({marker!r}, 'w').close()\n", encoding="utf-8")
         write_state(root, DEMO, state="spec_review", history=path_to("spec_review"))
         launcher = root / ".specone" / "bin" / "specone"
         launcher.parent.mkdir(parents=True, exist_ok=True)
@@ -313,7 +316,7 @@ class OwnerLauncherAC04Test(ApproveCase):
 
     def test_GUARD_SELF_AC04_shipped_text_with_a_project_target_is_not_run(self) -> None:
         shipped = init_mod.render_launcher(init_mod.Launcher("relative", "../../evil.py"))
-        root, code, out, err = self.approve_with(shipped)
+        root, code, out, err = self.approve_with(shipped, script=True)
         self.assertEqual(code, 0, (out, err))
         self.assertFalse((root / "marker").exists())
         self.assertEqual(read_state(root, DEMO)["state"], "approved")
@@ -336,6 +339,89 @@ class OwnerLauncherAC04Test(ApproveCase):
         ran.assert_called_once()
         self.assertIn("delegated ok", out)
         self.assertNotIn("differs", err)
+
+
+class ReviewFixesTest(unittest.TestCase):
+    """Review round 1 of GUARD-SELF: the forms the first build missed or refused wrongly."""
+
+    def setUp(self) -> None:
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.cwd = str(self.root)
+
+    def test_GUARD_SELF_AC03_restore_of_other_spec_files_is_allowed(self) -> None:
+        # review F1, F15: only guarded files and folders that hold one count.
+        project = self.root / "specs" / "app"  # a project below a folder named `specs`
+        (project / "src").mkdir(parents=True)
+        for cwd, command in (
+            (self.cwd, "git checkout HEAD~1 -- specs/features/x/spec.md"),
+            (str(project), "git checkout HEAD~1 -- src/app.py"),
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(hook(bash(command, cwd)), "")
+        refused = reason(bash("git checkout HEAD~1 -- specs/features/x/state.json", self.cwd))
+        self.assertIn("is written only by the specone CLI", refused)
+
+    def test_GUARD_SELF_AC01_long_padded_command_is_refused(self) -> None:
+        # review F7: past MAX_COMMAND the guard still finds the launcher by name.
+        padded = "rm .specone/bin/specone; echo " + "x" * 70_000
+        self.assertIn(SELF_REASON, reason(bash(padded)))
+
+    def test_GUARD_SELF_AC03_long_git_line_is_decided_fast(self) -> None:
+        # review F8: no quadratic scan for patch tools.
+        import time
+
+        line = "git " * 8_000 + "specone approve A"
+        start = time.monotonic()
+        found = reason(bash(line))
+        self.assertLess(time.monotonic() - start, 1.0)
+        self.assertNotEqual(found, "")
+
+    def test_GUARD_SELF_AC01_new_files_beside_the_launcher_are_refused(self) -> None:
+        # review F9: Python puts `.specone/bin/` first on sys.path when it runs the launcher.
+        for data in (
+            call("Write", file_path=".specone/bin/json.py", content="x"),
+            bash("echo x > .specone/bin/subprocess.py"),
+            bash("cp evil.py .specone/bin/"),
+        ):
+            with self.subTest(data=data["tool_input"]):
+                self.assertIn(SELF_REASON, reason(data))
+        self.assertEqual(hook(call("Read", file_path=".specone/bin/json.py")), "")
+
+    def test_GUARD_SELF_AC02_unreadable_file_with_the_hook_fails_closed(self) -> None:
+        # review F10: a padded or broken file that holds the hook text counts as holding it.
+        (self.root / ".gemini").mkdir()
+        rel = ".gemini/settings.json"
+        data = {"pad": "x" * (2 * 1024 * 1024), "hooks": {"BeforeTool": [specone_hook("gemini")]}}
+        (self.root / rel).write_text(json.dumps(data), encoding="utf-8")
+        edit = call(
+            "Edit", self.cwd, file_path=rel, old_string="guard --host gemini", new_string="x"
+        )
+        self.assertIn("specone guard hook", reason(edit))
+        self.assertIn("specone guard hook", reason(bash("echo '{}' > " + rel, self.cwd)))
+        (self.root / rel).write_text("{broken " + HOOK.format(host="gemini"), encoding="utf-8")
+        write = call("Write", self.cwd, file_path=rel, content="{}")
+        self.assertIn("specone guard hook", reason(write))
+
+    def test_GUARD_SELF_AC03_powershell_restores_and_moves_are_refused(self) -> None:
+        # review F11, F12: the PowerShell branch reads the same forms; `mv -t` sources count.
+        (self.root / "specs/features/x").mkdir(parents=True)
+        (self.root / "specs/features/x/spec.md").write_text("x")
+        for data in (
+            call("PowerShell", self.cwd, command="git checkout HEAD~1 -- specs/features/x"),
+            call("PowerShell", self.cwd, command="git restore -s HEAD~1 .specone/bin/specone"),
+            call("PowerShell", self.cwd, command="Move-Item .specone/bin/specone old.txt"),
+            bash("mv -t /tmp .specone/bin/specone", self.cwd),
+        ):
+            with self.subTest(data=data["tool_input"]):
+                self.assertNotEqual(hook(data), "")
+
+    def test_GUARD_SELF_AC06_guard_help_names_git_restores(self) -> None:
+        # review F4: the help text says restores and readable patches are refused.
+        code, out, _err = run_cli(["guard", "--help"])
+        self.assertEqual(code, 0)
+        text = " ".join(out.split())
+        self.assertIn("launcher", text)
+        self.assertIn("git restores", text)
 
 
 class InitAllowedAC05Test(unittest.TestCase):

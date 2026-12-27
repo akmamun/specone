@@ -1,0 +1,756 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.33.0",
+          "rules": [
+            {
+              "id": "security/git-reset-restore-two-step"
+            },
+            {
+              "id": "security/hook-file-size-bypass"
+            },
+            {
+              "id": "security/launcher-check-run-race"
+            },
+            {
+              "id": "security/launcher-sys-path-shadowing"
+            },
+            {
+              "id": "security/long-command-skips-self-files"
+            },
+            {
+              "id": "security/mv-target-directory-source"
+            },
+            {
+              "id": "security/patch-tool-regex-quadratic"
+            },
+            {
+              "id": "security/planted-gitmodules-relative-launcher"
+            },
+            {
+              "id": "security/powershell-no-restore-patch-check"
+            },
+            {
+              "id": "security/restore-specs-ancestor-false-refusal"
+            },
+            {
+              "id": "spec-compliance/ac04-target-test-vacuous-marker"
+            },
+            {
+              "id": "spec-compliance/duplicate-guard-hook-detection"
+            },
+            {
+              "id": "spec-compliance/guard-help-omits-git-restores"
+            },
+            {
+              "id": "spec-compliance/restore-specs-folder-overrefuses"
+            },
+            {
+              "id": "spec-compliance/security-doc-double-refused"
+            },
+            {
+              "id": "spec-compliance/shared-hook-refuses-other-entry-removal"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/restore-specs-folder-overrefuses",
+          "level": "error",
+          "message": {
+            "text": "A git restore from a revision is refused for any path whose full absolute path has a `specs` part, so non-guarded files such as specs/features/x/spec.md, and any restore in a project below a folder named specs, are refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2110
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "restore-specs-folder-overrefuses",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2110,
+            "ac": "GUARD-SELF-AC03",
+            "summary": "A git restore from a revision is refused for any path whose full absolute path has a `specs` part, so non-guarded files such as specs/features/x/spec.md, and any restore in a project below a folder named specs, are refused.",
+            "evidence": "guard.py:2108-2111 checks `\"specs\" in full.lower().split(\"/\")` on the absolute path before the guarded-file checks.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Drop the blanket specs check; let _guarded_files and _proof_name decide.",
+            "status": "open",
+            "first_seen": "2026-12-27T15:15:41Z",
+            "seen_commit": "0b98b339c436cd83dacb2668ec7f4ee463751699",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b19c283d7b0e15a378c6fb159af54767c3a35da2110a59c2ca24e9be61a78e3e"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/duplicate-guard-hook-detection",
+          "level": "error",
+          "message": {
+            "text": "`_specone_events` repeats the hook-entry walk of `init._has_guard_hook`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3118
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "duplicate-guard-hook-detection",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3118,
+            "ac": "GUARD-SELF-AC02",
+            "summary": "`_specone_events` repeats the hook-entry walk of `init._has_guard_hook`.",
+            "evidence": "guard.py:3118 and init.py:1139 check the same keys and the same `guard --host` + `specone` rule.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Reuse init._has_guard_hook per event list.",
+            "status": "open",
+            "first_seen": "2026-12-27T15:15:41Z",
+            "seen_commit": "0b98b339c436cd83dacb2668ec7f4ee463751699",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b19c283d7b0e15a378c6fb159af54767c3a35da2110a59c2ca24e9be61a78e3e"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/shared-hook-refuses-other-entry-removal",
+          "level": "warning",
+          "message": {
+            "text": "The Edit/Write check refuses any difference in the specone hook event list, including removing or reordering the user's own other entries; the spec does not list that."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3212
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "shared-hook-refuses-other-entry-removal",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3212,
+            "ac": "GUARD-SELF-AC02",
+            "summary": "The Edit/Write check refuses any difference in the specone hook event list, including removing or reordering the user's own other entries; the spec does not list that.",
+            "evidence": "guard.py:3212 compares the event lists for equality.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T15:15:41Z",
+            "seen_commit": "0b98b339c436cd83dacb2668ec7f4ee463751699",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b19c283d7b0e15a378c6fb159af54767c3a35da2110a59c2ca24e9be61a78e3e"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/guard-help-omits-git-restores",
+          "level": "warning",
+          "message": {
+            "text": "The guard help text does not say git restores from a revision and readable patches are refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3543
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "guard-help-omits-git-restores",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3543,
+            "ac": "GUARD-SELF-AC06",
+            "summary": "The guard help text does not say git restores from a revision and readable patches are refused.",
+            "evidence": "guard.py:3543-3545 help text.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T15:15:41Z",
+            "seen_commit": "0b98b339c436cd83dacb2668ec7f4ee463751699",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b19c283d7b0e15a378c6fb159af54767c3a35da2110a59c2ca24e9be61a78e3e"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac04-target-test-vacuous-marker",
+          "level": "warning",
+          "message": {
+            "text": "The shipped-text test points TARGET at a script that is never created, so the marker check proves nothing."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_guard_self.py"
+                },
+                "region": {
+                  "startLine": 315
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac04-target-test-vacuous-marker",
+            "file": "plugin/cli/tests/test_guard_self.py",
+            "line": 315,
+            "ac": "GUARD-SELF-AC04",
+            "summary": "The shipped-text test points TARGET at a script that is never created, so the marker check proves nothing.",
+            "evidence": "test_guard_self.py:315 uses ../../evil.py, never written.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Create the project script so it writes the marker.",
+            "status": "open",
+            "first_seen": "2026-12-27T15:15:41Z",
+            "seen_commit": "0b98b339c436cd83dacb2668ec7f4ee463751699",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "81d2a1a6ff4b26913964bd664ac8cd1f3dfede60addcb16866ce7ea46d4f93b4"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/security-doc-double-refused",
+          "level": "note",
+          "message": {
+            "text": "The new paragraph says 'refused' twice in one sentence."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/security.md"
+                },
+                "region": {
+                  "startLine": 346
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "security-doc-double-refused",
+            "file": "docs/security.md",
+            "line": 346,
+            "ac": "GUARD-SELF-AC06",
+            "summary": "The new paragraph says 'refused' twice in one sentence.",
+            "evidence": "docs/security.md:346-349.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T15:15:41Z",
+            "seen_commit": "0b98b339c436cd83dacb2668ec7f4ee463751699",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "38edd3d5400c52b2b7a9baebf14010da0f92731c1ad42c43c31dfa67054e3f12"
+            }
+          }
+        },
+        {
+          "ruleId": "security/long-command-skips-self-files",
+          "level": "error",
+          "message": {
+            "text": "A Bash command longer than MAX_COMMAND that removes, moves or chmods the launcher or .github/hooks/specone.json is allowed: the long-command fallback searches only the proof-file names."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3083
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "security",
+            "severity": "major",
+            "slug": "long-command-skips-self-files",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3083,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "A Bash command longer than MAX_COMMAND that removes, moves or chmods the launcher or .github/hooks/specone.json is allowed: the long-command fallback searches only the proof-file names.",
+            "evidence": "proof_file_write passes the default names=WRITE_GUARDED; _bash_writes returns early for a long command before `more` runs.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Pass the self-file names too, and add a padded-command test.",
+            "status": "open",
+            "first_seen": "2026-12-27T15:15:41Z",
+            "seen_commit": "0b98b339c436cd83dacb2668ec7f4ee463751699",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b19c283d7b0e15a378c6fb159af54767c3a35da2110a59c2ca24e9be61a78e3e"
+            }
+          }
+        },
+        {
+          "ruleId": "security/patch-tool-regex-quadratic",
+          "level": "error",
+          "message": {
+            "text": "PATCH_TOOL runs on the whole command with no length cap and backtracks from every `git` word, so a long line of `git` words costs quadratic time before the human-only check runs."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2214
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "security",
+            "severity": "major",
+            "slug": "patch-tool-regex-quadratic",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2214,
+            "ac": "GUARD-SELF-AC03",
+            "summary": "PATCH_TOOL runs on the whole command with no length cap and backtracks from every `git` word, so a long line of `git` words costs quadratic time before the human-only check runs.",
+            "evidence": "PATCH_TOOL `\\bgit\\b[^;&|\\n]*\\b(?:apply|am)\\b` run by _patch_write on any command length.",
+            "verified": false,
+            "cwe": "CWE-1333",
+            "fix": "Cap _patch_write for long commands and find patch tools from segment words.",
+            "status": "open",
+            "first_seen": "2026-12-27T15:15:41Z",
+            "seen_commit": "0b98b339c436cd83dacb2668ec7f4ee463751699",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b19c283d7b0e15a378c6fb159af54767c3a35da2110a59c2ca24e9be61a78e3e"
+            }
+          }
+        },
+        {
+          "ruleId": "security/launcher-sys-path-shadowing",
+          "level": "error",
+          "message": {
+            "text": "Python puts the launcher's folder `.specone/bin/` first on sys.path; the guard protects only the launcher's own name, so an agent can add a module there that shadows a stdlib import and runs inside the host hooks and a matching owner step."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/templates/launcher.tmpl"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "security",
+            "severity": "major",
+            "slug": "launcher-sys-path-shadowing",
+            "file": "plugin/cli/src/specone/templates/launcher.tmpl",
+            "line": 12,
+            "ac": "GUARD-SELF-AC04",
+            "summary": "Python puts the launcher's folder `.specone/bin/` first on sys.path; the guard protects only the launcher's own name, so an agent can add a module there that shadows a stdlib import and runs inside the host hooks and a matching owner step.",
+            "evidence": "launcher.tmpl:12 `exec $py \"$0\"`; the launcher imports json, glob, shutil, subprocess; _self_parts matches only the three exact files.",
+            "verified": false,
+            "cwe": "CWE-427",
+            "fix": "Guard every path under .specone/bin/ (or run Python with -P).",
+            "status": "open",
+            "first_seen": "2026-12-27T15:15:41Z",
+            "seen_commit": "0b98b339c436cd83dacb2668ec7f4ee463751699",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "92d62650d385b09dd3a8b6f5a0656073969e3b3d079a5cc687f883431ca2729d"
+            }
+          }
+        },
+        {
+          "ruleId": "security/hook-file-size-bypass",
+          "level": "error",
+          "message": {
+            "text": "A shared hook file over 1 MB, or one that does not parse as JSON, counts as having no specone hook, so an agent can pad it with an allowed edit and then remove the hook."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3140
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "security",
+            "severity": "major",
+            "slug": "hook-file-size-bypass",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3140,
+            "ac": "GUARD-SELF-AC02",
+            "summary": "A shared hook file over 1 MB, or one that does not parse as JSON, counts as having no specone hook, so an agent can pad it with an allowed edit and then remove the hook.",
+            "evidence": "_hook_text returns None over MAX_PATCH; hook_file_write and _holds_hook then let the call through.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Fail closed on a file that cannot be read or parsed but holds the hook text.",
+            "status": "open",
+            "first_seen": "2026-12-27T15:15:41Z",
+            "seen_commit": "0b98b339c436cd83dacb2668ec7f4ee463751699",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b19c283d7b0e15a378c6fb159af54767c3a35da2110a59c2ca24e9be61a78e3e"
+            }
+          }
+        },
+        {
+          "ruleId": "security/powershell-no-restore-patch-check",
+          "level": "error",
+          "message": {
+            "text": "In PowerShell, git restores from a revision, readable patches and a Move-Item of the launcher are not refused: the PowerShell branch never calls _self_targets or _patch_write."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3074
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "security",
+            "severity": "major",
+            "slug": "powershell-no-restore-patch-check",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3074,
+            "ac": "GUARD-SELF-AC03",
+            "summary": "In PowerShell, git restores from a revision, readable patches and a Move-Item of the launcher are not refused: the PowerShell branch never calls _self_targets or _patch_write.",
+            "evidence": "proof_file_write's PowerShell branch passes more=_powershell_targets only.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Add _self_targets and _patch_write to the PowerShell branch, with tests.",
+            "status": "open",
+            "first_seen": "2026-12-27T15:15:41Z",
+            "seen_commit": "0b98b339c436cd83dacb2668ec7f4ee463751699",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b19c283d7b0e15a378c6fb159af54767c3a35da2110a59c2ca24e9be61a78e3e"
+            }
+          }
+        },
+        {
+          "ruleId": "security/mv-target-directory-source",
+          "level": "warning",
+          "message": {
+            "text": "`mv -t <dir> .specone/bin/specone` moves the launcher without a refusal: sources are all args but the last."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2201
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "mv-target-directory-source",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2201,
+            "ac": "GUARD-SELF-AC01",
+            "summary": "`mv -t <dir> .specone/bin/specone` moves the launcher without a refusal: sources are all args but the last.",
+            "evidence": "_self_targets marks args[:-1] for mv.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Mark every mv argument.",
+            "status": "open",
+            "first_seen": "2026-12-27T15:15:41Z",
+            "seen_commit": "0b98b339c436cd83dacb2668ec7f4ee463751699",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b19c283d7b0e15a378c6fb159af54767c3a35da2110a59c2ca24e9be61a78e3e"
+            }
+          }
+        },
+        {
+          "ruleId": "security/git-reset-restore-two-step",
+          "level": "warning",
+          "message": {
+            "text": "The docs say an agent cannot bring back an old proof file from git, but `git reset <rev> -- <file>` then `git checkout -- <file>` still does."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/security.md"
+                },
+                "region": {
+                  "startLine": 345
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "git-reset-restore-two-step",
+            "file": "docs/security.md",
+            "line": 345,
+            "ac": "GUARD-SELF-AC03",
+            "summary": "The docs say an agent cannot bring back an old proof file from git, but `git reset <rev> -- <file>` then `git checkout -- <file>` still does.",
+            "evidence": "_git_restore_targets reads only checkout and restore.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Narrow the docs sentence to the AC03 forms.",
+            "status": "open",
+            "first_seen": "2026-12-27T15:15:41Z",
+            "seen_commit": "0b98b339c436cd83dacb2668ec7f4ee463751699",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "38edd3d5400c52b2b7a9baebf14010da0f92731c1ad42c43c31dfa67054e3f12"
+            }
+          }
+        },
+        {
+          "ruleId": "security/launcher-check-run-race",
+          "level": "warning",
+          "message": {
+            "text": "The owner step compares the launcher and then runs the file by path, so a concurrent process can swap it in between."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/owner.py"
+                },
+                "region": {
+                  "startLine": 412
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "launcher-check-run-race",
+            "file": "plugin/cli/src/specone/owner.py",
+            "line": 412,
+            "ac": "GUARD-SELF-AC04",
+            "summary": "The owner step compares the launcher and then runs the file by path, so a concurrent process can swap it in between.",
+            "evidence": "owner.py reads launcher bytes, then subprocess.run([str(launcher), ...]).",
+            "verified": false,
+            "cwe": "CWE-367",
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T15:15:41Z",
+            "seen_commit": "0b98b339c436cd83dacb2668ec7f4ee463751699",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "19642fc8396c98a19f6c158571175009f231dacc884c4b1a4c8ea4a792083b0a"
+            }
+          }
+        },
+        {
+          "ruleId": "security/restore-specs-ancestor-false-refusal",
+          "level": "warning",
+          "message": {
+            "text": "Every revision restore is refused when any folder in the absolute path, also above the project, is named specs."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2110
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "restore-specs-ancestor-false-refusal",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2110,
+            "ac": "GUARD-SELF-AC03",
+            "summary": "Every revision restore is refused when any folder in the absolute path, also above the project, is named specs.",
+            "evidence": "guard.py:2110 checks specs on the absolute path.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Check only guarded files and folders that hold one.",
+            "status": "open",
+            "first_seen": "2026-12-27T15:15:41Z",
+            "seen_commit": "0b98b339c436cd83dacb2668ec7f4ee463751699",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b19c283d7b0e15a378c6fb159af54767c3a35da2110a59c2ca24e9be61a78e3e"
+            }
+          }
+        },
+        {
+          "ruleId": "security/planted-gitmodules-relative-launcher",
+          "level": "warning",
+          "message": {
+            "text": "In an absolute-mode project an agent can plant .gitmodules and a fake CLI, then run the allowed `specone init`, which rewrites the launcher to relative mode at the agent's code; the owner step's comparison accepts it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/owner.py"
+                },
+                "region": {
+                  "startLine": 391
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "planted-gitmodules-relative-launcher",
+            "file": "plugin/cli/src/specone/owner.py",
+            "line": 391,
+            "ac": "GUARD-SELF-AC04",
+            "summary": "In an absolute-mode project an agent can plant .gitmodules and a fake CLI, then run the allowed `specone init`, which rewrites the launcher to relative mode at the agent's code; the owner step's comparison accepts it.",
+            "evidence": "choose_launcher prefers submodule_cli; _launcher_file updates absolute to relative.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Document it in docs/security.md.",
+            "status": "open",
+            "first_seen": "2026-12-27T15:15:41Z",
+            "seen_commit": "0b98b339c436cd83dacb2668ec7f4ee463751699",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "19642fc8396c98a19f6c158571175009f231dacc884c4b1a4c8ea4a792083b0a"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "GUARD-SELF",
+        "last_review": {
+          "commit": "0b98b339c436cd83dacb2668ec7f4ee463751699",
+          "spec_sha256": "886d46bdf8216d1a593d19d048199357132072aab3f08ee485c5e73360e25ab3",
+          "ac_sha256": "9df686e2ce2b1a9d42b1c31c6d3ce5bc3b0fd85fa7e8eca30a8c3b0e7f494557",
+          "at": "2026-12-27T15:15:41Z",
+          "lenses": {
+            "spec-compliance": "0b98b339c436cd83dacb2668ec7f4ee463751699",
+            "security": "0b98b339c436cd83dacb2668ec7f4ee463751699"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}
