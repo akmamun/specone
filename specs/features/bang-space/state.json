@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "BANG-SPACE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -193,6 +193,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T15:15:55Z",
+      "by": "specone",
+      "note": "review clean after the verify fix",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -200,9 +209,9 @@
     "at": "2026-12-27T14:09:58Z"
   },
   "last_sync": {
-    "commit": "41b8fe6ba809bf9d3411be4759aa817bad5717e1",
+    "commit": "e8983ea330d3d59eb994ab605640f9d208c1cd33",
     "ac_sha256": "625778fb884539fe08e98aa4168ce8c06de258988617b2040452e66830c9974b",
-    "at": "2026-12-27T14:10:08Z"
+    "at": "2026-12-27T15:15:54Z"
   },
   "knowledge": {
     "at": "2026-12-27T14:09:13Z",

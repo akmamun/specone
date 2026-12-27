@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SHARED-TREE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -309,6 +309,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T15:15:55Z",
+      "by": "specone",
+      "note": "review clean after the verify fix",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -316,9 +325,9 @@
     "at": "2026-12-27T15:15:45Z"
   },
   "last_sync": {
-    "commit": "cce7f42599fd031e28c8ee358765aa74ae2d06ba",
+    "commit": "e8983ea330d3d59eb994ab605640f9d208c1cd33",
     "ac_sha256": "9ba07494fc25d7d35054f0abeae2af7e1c3232ae600ce2efb5886059c5574dda",
-    "at": "2026-12-27T13:54:38Z"
+    "at": "2026-12-27T15:15:55Z"
   },
   "knowledge": {
     "at": "2026-12-27T14:09:38Z",

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SYNC-AMEND",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -229,6 +229,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T15:15:56Z",
+      "by": "specone",
+      "note": "review clean after the verify fix",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -236,9 +245,9 @@
     "at": "2026-12-27T15:15:46Z"
   },
   "last_sync": {
-    "commit": "928d3f5e3c4a93d4527d864e4543a3535cd67dbe",
+    "commit": "e8983ea330d3d59eb994ab605640f9d208c1cd33",
     "ac_sha256": "51af41b26a641e3869e3e15ae186d4f9cd018d5a27e18d48febea4dafa101aea",
-    "at": "2026-12-27T14:07:45Z"
+    "at": "2026-12-27T15:15:55Z"
   },
   "knowledge": {
     "at": "2026-12-27T14:09:13Z",
