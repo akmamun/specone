@@ -4,7 +4,7 @@ title: A shorter README and an easier docs site
 status: draft
 owner: akmamun
 app: cli
-code: [README.md, mkdocs.yml, docs/index.md, docs/quickstart.md, docs/install.md, docs/security.md, docs/commands.md, plugin/cli/tests/]
+code: [README.md, mkdocs.yml, docs/index.md, docs/quickstart.md, docs/install.md, docs/security.md, docs/commands.md, docs/guide.md, docs/concepts.md, plugin/cli/tests/]
 tests: []
 depends_on: [DOCS-SITE, DOCS-SITE-MORE, DOCS-PLAIN, README-SECURITY, SECURITY-CLAIMS, OWNER-INPUT]
 last_reviewed: 2026-12-27
@@ -22,13 +22,18 @@ privacy. The docs site (`https://visieai.github.io/specone/`) opens on a
 list of links that repeats the sidebar. It has 10 top-level menu items
 with long labels and uses none of MkDocs Material's built-in navigation
 features. It shows an internal file path inside every Quick start output
-block, and its 7-column tools table scrolls sideways on a phone. This
-spec trims the README to at most 1,800 words by moving details to the
-docs pages that own them. It makes the site follow the standard shape of
-the uv and Material sites: what, install and first command on the home
-page, a short menu that starts with "Get started", previous and next
-links, search highlight, callout boxes, titled output blocks and an edit
-link on every page. All of it uses MkDocs Material 9.8.2, already pinned.
+block, and its 7-column tools table scrolls sideways on a phone.
+
+This spec trims the README to at most 1,200 words. Details move to the
+docs pages that own them. The README keeps what specone is, install,
+quick start, a short example, the "Where you type what" table, a short
+how-it-works paragraph, security and privacy, and links. It also keeps
+the short sections that approved ACs pin. The site takes the shape of the
+uv and Material sites. The home page shows what specone is, how to
+install it and the first command. A short menu starts with "Get started".
+Pages get previous and next links, search highlight, callout boxes,
+titled output blocks and an edit link. All of it uses MkDocs Material
+9.8.2, already pinned.
 
 ## Users and scenarios
 
@@ -46,8 +51,12 @@ link on every page. All of it uses MkDocs Material 9.8.2, already pinned.
 ## Requirements
 
 - When a person reads the README, the system shall show only the overview,
-  quick start, example and short sections that link the docs page with the
+  install and quick start, a short example, the "Where you type what"
+  table, a short how-it-works paragraph, security and privacy, links, and
+  the short sections approved ACs pin, each linking the docs page with the
   details.
+- When a fact leaves the README, the system shall keep it on the docs page
+  that owns it.
 - When a person opens the docs site home page, the system shall show what
   specone is, the install line and the first command.
 - When a person uses the docs site, the system shall show a short menu
@@ -81,9 +90,8 @@ link on every page. All of it uses MkDocs Material 9.8.2, already pinned.
   already are) and `docs/guide.md#optional-settings`
 - **And** every README link to `#privacy`, `#optional-settings` or
   `#security-and-performance` now points to `#security-and-privacy`
-- **And** the Contents list, from the line after `**Contents:**` to the
-  next blank line, is at most 3 source lines and links only headings that
-  exist
+- **And** the Contents list, from `**Contents:**` to the next blank line,
+  is at most 3 source lines and links only headings that exist
 
 ### DOCS-SITE-TIDY-AC02: The README Commands section keeps only the table and pinned lines
 
@@ -105,7 +113,8 @@ link on every page. All of it uses MkDocs Material 9.8.2, already pinned.
   heading, no one-row Codex and Claude Code table, and no launcher path
   paragraph; `docs/commands.md` gains one line naming
   `.specone/bin/specone` (Windows `.specone/bin/specone.cmd`) for use
-  without `specone` on PATH
+  without `specone` on PATH, and its "Skills" section gains the line that a
+  stopped run (a question, your approval) goes on with the same command
 - **And** the section is at most 20 non-empty lines
 
 ### DOCS-SITE-TIDY-AC03: The README security check is short; its details move to docs/security.md
@@ -142,41 +151,88 @@ link on every page. All of it uses MkDocs Material 9.8.2, already pinned.
 
 ### DOCS-SITE-TIDY-AC04: The README quick start and "Why spec-driven" are shorter
 
-- **Given** `README.md` and `docs/install.md`
-- **When** a test reads the "Any other agent" step 2 and the
-  `## Why spec-driven` section
-- **Then** step 2 keeps the `specone init --tools codex` block and says,
-  in at most 2 sentences after it, that a plain `specone init` finds the
-  agents and to follow the steps `specone init` prints, then commit what it
-  created
-- **And** `docs/install.md` holds the moved detail once: "Quick install",
-  which already says that init finds the agents and adds its `AGENTS.md`
-  section at the end, gains: check the detected stacks and test commands,
-  fix warnings, run `specone stack detect --write --confirmed`, fill the
-  TODO notes in `.specone/knowledge/`, commit what init created (skills
-  folder included), and the absolute GitHub link to
-  `plugin/cli/src/specone/templates/AGENTS.md`
+- **Given** `README.md`, `docs/install.md` and `docs/quickstart.md`
+- **When** a test reads the `## Quick start` and `## Why spec-driven`
+  sections
+- **Then** `## Quick start` keeps, in this order: the GO-FIXTURE-AC06
+  sentence "Python, Node and Go projects are each tested end to end in CI
+  on fixture projects"; `### Claude Code` with the one plugin install line,
+  one `/specone:spec` sample line and "The first run sets up the project,
+  with at most one question"; `### Any other agent` with step 1 (the one
+  uv line and the pipx link), step 2 (the `specone init --tools codex`
+  block and at most 2 sentences after it: a plain `specone init` finds the
+  agents; follow the steps it prints, then commit what it created) and
+  step 3 in one sentence naming `$specone-spec Add CSV export for the
+  current report` for Codex and "use the skill specone-spec" for other
+  agents (CODEX-SIMPLE-AC01); the one "Per-agent notes" paragraph linking
+  `docs/install.md#supported-ai-tools` (REMOVE-UNUSED-AC04); the
+  `$specone-help all` line (CODEX-COMMAND-DISCOVERY-AC01); the
+  "**Upgrading?**" bullet (INSTALL-DIST-AC01, with the
+  COMMAND-CONSISTENCY-AC04 upgrade sentence) and the "**No AI tool?**"
+  bullet (DOCS-GAPS-AC01), unchanged; and one line linking
+  `docs/install.md#team-git-submodule` (team),
+  `docs/install.md#pin-a-version` (pinned version),
+  `docs/install.md#windows` and `docs/install.md#remove` (uninstall)
+- **And** it has no `### Other ways to install` heading, no "A team?" or
+  "Stay on one release?" bullet, no step-3 table and no approve-paste
+  note, and the section is at most 230 words
+- **And** the moved detail has one home each: `docs/install.md` "Quick
+  install", which already says that init finds the agents and adds its
+  `AGENTS.md` section at the end, gains: check the detected stacks and test
+  commands, fix warnings, run `specone stack detect --write --confirmed`,
+  fill the TODO notes in `.specone/knowledge/`, commit what init created
+  (skills folder included), and the absolute GitHub link to
+  `plugin/cli/src/specone/templates/AGENTS.md`; `docs/quickstart.md` "2.
+  Start a feature" gains: you can also describe the feature in plain words
+  and specone usually picks it up (use `/specone:spec` to be sure), in
+  Codex plain words work even for advanced steps, and Codex lists the
+  skill under `/skills`; the approve-paste note is the AC11 list line
+  "paste the code span starting with `!`"; the plugin marketplace note is
+  `docs/install.md#claude-code-plugin`
 - **And** `## Why spec-driven` keeps SMOKE-DOCS-AC04 as approved (right
   before `## How specone fits with other spec tools`, the `**Why:**` link,
-  bullets naming its five points) and has at most 5 bullets
+  bullets naming its five points) and has at most 5 bullets; the dropped
+  points ("what" before "how", work in steps, not one prompt) move to
+  `docs/guide.md` "The idea" as one sentence
 
-### DOCS-SITE-TIDY-AC05: The README is at most 1,800 words and keeps every pinned line
+### DOCS-SITE-TIDY-AC05: The README is at most 1,200 words and keeps every pinned line
 
 - **Given** `README.md`
 - **When** a test counts its words as the DOCS-PLAIN word count does
   (`len(text.split())`, code blocks and tables included)
-- **Then** it has at most 1,800 words (2,500 before)
+- **Then** it has at most 1,200 words (2,500 before; the pinned lines
+  below are about 870 of them)
 - **And** these lines stay, with the meaning SECURITY-CLAIMS made exact:
   "Only you should approve." with the hook forms and "the pull request
-  diff ... is the control"; the "Secrets stay out" bullet with "in the
-  tools that have it", "keys, credentials and token files" and "not a
+  diff ... is the control"; the `**Secrets stay out:**` line (bullet or
+  paragraph) keeping, in one sentence with no period before it, "in the
+  tools that have it, a hook refuses agent calls that name keys,
+  credentials and token files", then "not a sandbox" and a
+  `([details](docs/install.md#secret-files)` link (SECRET-LIST-AC09 too), "keys, credentials and token files" and "not a
   sandbox"; "CLI refuses to mark a spec done without its proof" and "pull
   request diff shows a changed proof file"; no line says "Only you can
   approve.", "agents never open keys" or "a done guard the agent cannot
   skip"
-- **And** the existing README pins outside the cut sections still pass
-  (install lines, badges, Requirements, Supported AI tools, Upgrading and
-  No AI tool bullets, Check every pull request, the docs site link)
+- **And** these other README pins still pass: the CI badge on
+  `?event=merge_group` (CI-FAST-AC03) and the Python badge (DOCS-PLAIN-AC03);
+  the `**Why:**` line (SMOKE-DOCS-AC04); `**Status:** version <x.y.z>,`
+  that `scripts/release.py` bumps; one plugin line and one uv line equal to
+  `docs/install.md` (DOCS-PLAIN-AC03, INSTALL-DIST-AC01); `## Requirements`
+  with "Python 3.11 or newer", the Claude Code `2.1.275 or later` and
+  `2.1.287` versions (DOCS-PLAIN-AC03, NEXT-SUGGEST-AC07); the AC04 Quick
+  start lines; the "setup turns on prompt suggestions in Claude Code"
+  sentence (COMMAND-CONSISTENCY-AC04); `/specone:approve`
+  (OWNER-COMMANDS-AC04); the AC02 Commands lines; the AC03 Security check
+  lines; `## Supported AI tools` as REMOVE-UNUSED-AC04 pins it, with a README
+  link to `#supported-ai-tools`; `## How specone fits with other spec
+  tools` with its `docs/comparison.md` link (DOCS-SITE-MORE-AC06);
+  `## Check every pull request` with `--audit-schedule`, "60 days" and the
+  pause (SCHEDULED-AUDIT-AC04); `## Versions` that `docs/contract.md`
+  links; and the docs site link
+- **And** the README headings that docs pages link stay: `#quick-start`,
+  `#where-you-type-what`, `#commands`, `#supported-ai-tools`,
+  `#check-every-pull-request`, `#how-specone-fits-with-other-spec-tools`
+  and `#versions`
 
 ### DOCS-SITE-TIDY-AC06: The site home page shows what, install and first command
 
@@ -220,8 +276,10 @@ link on every page. All of it uses MkDocs Material 9.8.2, already pinned.
   `navigation.sections`: `navigation.footer`, `navigation.top`,
   `search.suggest`, `search.highlight`, `toc.follow` and
   `content.action.edit`
-- **And** it sets `edit_uri: edit/main/docs/`, and
-  `markdown_extensions` adds `admonition` and `pymdownx.details`
+- **And** it sets `edit_uri: edit/main/docs/`; `markdown_extensions` adds
+  only `admonition`, the existing `toc`, `tables`, `pymdownx.highlight` and
+  `pymdownx.superfences` (with the mermaid fence) stay unchanged, and no
+  other `pymdownx` extension (such as `pymdownx.details`) is added
 - **And** `plugins:` still lists only `search`, `font: false` stays, no
   new host is named, and `docs/requirements.txt` is unchanged
 
@@ -279,6 +337,70 @@ link on every page. All of it uses MkDocs Material 9.8.2, already pinned.
 - **And** `make check` passes with the updated stdlib docs tests, which
   never run `mkdocs`
 
+### DOCS-SITE-TIDY-AC13: The README example and "How it works" are short
+
+- **Given** `README.md`, `docs/quickstart.md`, `docs/guide.md` and
+  `docs/concepts.md`
+- **When** a test reads the README sections
+  `## Example: one feature, from idea to pull request` and
+  `## How it works`
+- **Then** the example is one `text` block (the `/specone:spec` line, one
+  question with its recommended answer, `yes`, the AC count with
+  `/specone:approve PWRESET`, the red and green runs, review, verify and
+  the push question), then the SECURITY-CLAIMS approval line, then the
+  "setup turns on prompt suggestions in Claude Code" sentence and a link to
+  `docs/quickstart.md`; it has no step-4 file tree, no AC Markdown sample
+  and no review Action step; the section, from its `##` heading to the
+  next `##` heading, is at most 170 words, counted as AC05 counts
+- **And** `## How it works` has no stage table and no code block: one
+  paragraph of at most 50 words (approved ACs are frozen; agents plan and
+  build; the CLI checks that each AC has a test seen failing, then
+  passing) linking `docs/guide.md#the-idea` and `docs/concepts.md`, then
+  the `**Secrets stay out:**` paragraph as AC05 pins it
+- **And** each cut fact has its home: `docs/quickstart.md` "5. Check the
+  result" says a done spec leaves these files: `spec.md`, `design.md`
+  (full lane only), `state.json`, `review.sarif`, `changes/` and `pr.md`,
+  replacing "three files"; the stage table is
+  `docs/guide.md` "The idea"; the AC format is
+  `docs/spec-format.md#acceptance-criteria`; the review Action report is
+  the README "Check every pull request" bullet and `review/README.md`;
+  accepting `Next:` with Tab is `docs/guide.md#what-you-do`; frozen ACs and
+  "only a person approves" are `docs/concepts.md` "Approval", which gains
+  the link to `troubleshooting.md#is-a-human-only-command-or-written-only-by-the-specone-cli`;
+  `docs/guide.md` "What the agent does" gains: each step runs in a fresh
+  agent until it needs your decision; `docs/concepts.md` "Red and green
+  runs" gains: the review and you judge whether a test really checks its AC
+
+### DOCS-SITE-TIDY-AC14: The other README sections are short and end in one link list
+
+- **Given** `README.md` and `docs/guide.md`
+- **When** a test reads its `##` sections
+- **Then** `## Requirements` has at most 4 bullets with the AC05 pins and
+  "No other Python packages"; its `gh` line goes (`docs/install.md#network-use`
+  names `gh`) and its network line goes (the AC01 section says it)
+- **And** `## How specone fits with other spec tools` is at most 6
+  non-empty lines with the AC05 pins and links `docs/comparison.md` and
+  `docs/install.md`; its layout and spec-format sentences go
+  (`docs/comparison.md` "Spec files" row, `docs/spec-format.md` intro, and
+  "frozen by hash" in `docs/concepts.md` "Approval")
+- **And** `## Check every pull request` keeps three bullets: In CI links
+  `docs/install.md#ci` and names `specone init --pr-check` with a link to
+  `docs/install.md#pull-request-check`; Free review links
+  `review/README.md`; Weekly keeps the SCHEDULED-AUDIT-AC04 words and links
+  `docs/install.md#weekly-dependency-check`; the `specone validate
+  --require-tests --from-state implementing` command is only in
+  `docs/install.md#ci`
+- **And** there is no `## In a team`, `## Support`, `## Contributing` or
+  `## License` heading; `## Learn more` is the last section and links the
+  docs site, `docs/guide.md`, the team workflow
+  (`docs/guide.md#in-a-team-someone-else-approves-the-spec-engineers-build`),
+  `docs/troubleshooting.md`, `docs/README.md` (every other doc page),
+  `CHANGELOG.md`, GitHub issues, `SECURITY.md` for private security reports,
+  `CONTRIBUTING.md` and the MIT `LICENSE`
+- **And** the dropped "In a team" text already has its home in
+  `docs/guide.md` "In a team" (the default `[reviewers] spec = "self"`
+  paragraph); guide.md is unchanged for it
+
 ## Constraints and non-goals
 
 - Amends these approved ACs, each by an `Amended by DOCS-SITE-TIDY`
@@ -297,12 +419,19 @@ link on every page. All of it uses MkDocs Material 9.8.2, already pinned.
   - DOCS-PLAIN-AC04: "every heading, link target ... stays, or moves",
     "Every README heading stays, so its anchors keep working" and "these
     sections shrink to a short summary and a link" become: the headings
-    AC01 and AC02 remove ("What's new in v<version>", "Optional settings",
-    "Security and performance", "Privacy", "In your AI tool", "In a
-    terminal and CI") are gone, each README link to them points to
-    `#security-and-privacy` or is dropped, and each removal and move (AC01
-    to AC04, and the index link list moving to the menu, AC06) is listed in
-    `MOVES`; the "What's new" text has its home in `CHANGELOG.md`.
+    AC01, AC02, AC04 and AC14 remove ("What's new in v<version>",
+    "Optional settings", "Security and performance", "Privacy", "In your
+    AI tool", "In a terminal and CI", "Other ways to install", "In a team",
+    "Support", "Contributing", "License") are gone, each README link to
+    them points to `#security-and-privacy` or `#learn-more` or is dropped,
+    and each removed heading and link target (AC01 to AC04, AC13, AC14, and
+    the index link list moving to the menu, AC06) is listed in `MOVES` as
+    (page, item) -> (home page, phrase); the test passes a move when the
+    home page holds the phrase as a heading, a link target or text, for
+    example (README.md, "Privacy") -> (docs/install.md, "## Network use")
+    and (README.md, "What's new in v<version>") -> (CHANGELOG.md,
+    "## [Unreleased]"); README anchors that are only re-pointed map to
+    (README.md, "## Security and privacy") or (README.md, "## Learn more").
   - README-SECURITY-AC01: "at most 30 source lines" becomes at most 8;
     "the `/specone:security` row of the command table stays" is dropped
     (the table goes; AC03 keeps the command forms in the section); "the
@@ -326,8 +455,13 @@ link on every page. All of it uses MkDocs Material 9.8.2, already pinned.
   line there would go stale; the README and `install.md` keep it.
 - Default: the "Support" cells of the tools table stay as they are;
   REMOVE-UNUSED-AC04 and TOOL-LIVE-AC05 pin their facts.
-- `pymdownx.details` is turned on with `admonition`, as the owner picked;
-  this spec adds no folded block.
+- No `pymdownx.details`: no page uses a folded block (owner choice
+  2026-12-27).
+- README cap: the owner asked for about 1,000 words "if possible and
+  covered properly". The pinned lines AC05 lists are about 870 words; a
+  trial draft with every pin and the AC04, AC13 and AC14 cuts measured
+  about 1,180, so the cap is 1,200. Going lower means amending more pins
+  or dropping the example.
 - Security statements may move but never become absolute again; each
   moved statement keeps the tool that enforces it (SECURITY-CLAIMS).
 - Kept: the file name `docs/USE_CASES.md` (owner choice 2026-12-27).
@@ -370,6 +504,13 @@ link on every page. All of it uses MkDocs Material 9.8.2, already pinned.
   detail once, to "Quick install"; AC09 keeps the SECURITY-HARDEN-AC05
   paragraph; AC02 names the real contract.md anchor and the launcher line;
   Requirement narrowed; Contents count defined; Glossary terms.
+- 2026-12-27 (changed ACs only): Findings applied: the DOCS-PLAIN-AC04
+  amend says how `MOVES` maps an item to a home page and phrase; AC08 keeps
+  the existing `pymdownx.highlight` and `superfences` and adds no other
+  `pymdownx` extension; AC04 links the four install.md anchors; AC05 quotes
+  the exact Secrets sentence; AC13 counts the whole Example section and
+  rewrites the quickstart "three files" sentence; AC14 names each CI bullet
+  link and relies on guide.md's existing team default; Purpose split.
 
 ## History
 
@@ -378,3 +519,8 @@ link on every page. All of it uses MkDocs Material 9.8.2, already pinned.
   menu, built-in features, callouts, output titles, tools table, edit
   link); owner picks 2026-12-27: trim the README by
   about half, site "follow others and standard", keep `USE_CASES.md`.
+- 2026-12-27: Revised for the owner's answers: README about 1,000 words
+  "if possible and covered properly" (cap 1,200, see Constraints; AC04
+  quick start rewritten, AC05 pins listed, new AC13 example and how it
+  works, new AC14 other sections and one link list, each cut fact with its
+  docs home); `pymdownx.details` dropped from AC08; one spec kept.
