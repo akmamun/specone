@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "OWNER-INPUT",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -225,6 +225,23 @@
       "duration_s": 226.015,
       "started_at": "2026-12-27T13:02:25Z",
       "output_tail": "*` checkouts; an unremoved checkout keeps its lock in `_KEPT_LOCKS`. Never use a pid file - Paths: `plugin/cli/src/specone/checkout.py`, `plugin/cli/src/specone/state.py` ## How a test stays portable to Windows <!-- source: plugin/cli/tests/test_agent_loop_lock.py:58, updated: 2026-12-27 --> - Use: `plugin/cli/tests/test_agent_loop_lock.py:58` (a multi-line program goes to a file, run as `python <file>`, since `cmd.exe` cannot carry a multi-line `python -c`) - Helper: a fake home sets both `HOME` and `USERPROFILE` (`plugin/cli/tests/test_install_check.py:164`); release an in-process lock in `addCleanup` before the temp folder goes (`plugin/cli/tests/test_clean_run.py:338`) - Paths: `plugin/cli/tests/test_agent_loop_lock.py`, `plugin/cli/tests/test_install_check.py`, `plugin/cli/tests/test_clean_run.py` ## How a test drives a red or green run <!-- source: plugin/cli/src/specone/workflow.py:2674, updated: 2026-12-27 --> - Use: `plugin/cli/src/specone/workflow.py:2674` (`testrun --phase red|green` refuses outside `implementing`, E2E-FIXES-AC07; the payload then has no `run`) - Helper: put the sample spec in `implementing` first: `write_state` (`plugin/cli/tests/flow_support.py:157`); a test outside the CLI test package writes the same default state file itself (`evals/mass/tests/test_go_fixture.py:190`) - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/tests/flow_support.py`, `evals/mass/tests/test_go_fixture.py` ## How skills share one file across a skill tree <!-- source: plugin/cli/src/specone/tools.py:562, updated: 2026-12-27 --> - Use: `plugin/cli/src/specone/tools.py:562` (`_sibling_links`: `SKILL_FILE_RE` turns `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/<f>` into `../specone-<skill>/<f>`; `SIBLING_CODE_RE` makes a code-span mention a Markdown link) - Helper: keep one copy (the question rules: `plugin/skills/spec/questions.md`) and name it in code form, never as a `]( ... )` link; the copies resolve because init writes every `specone-*` copy side by side. `refs`/`resolve` (`plugin/cli/tests/test_questions_once.py:78`) check that every reference in both trees resolves - Paths: `plugin/cli/src/specone/tools.py`, `plugin/skills/spec/questions.md`, `plugin/cli/tests/test_questions_once.py` ## How init plans and writes Codex roles <!-- source: plugin/cli/src/specone/codex_agents.py:91, updated: 2026-12-27 --> - Use: `plugin/cli/src/specone/codex_agents.py:91` (`plan`: seven `.codex/agents/specone-<role>.toml` files from the portable `references/<role>.md`; a differing file, a taken name or a missing reference is `not_added`) - Helper: `unsafe_directory` (`plugin/cli/src/specone/codex_agents.py:74`) is the one real-folder check, also for hook folders (`_unsafe_hook_folder`, `plugin/cli/src/specone/init.py:1156`); `apply_plan` checks again (`plugin/cli/src/specone/init.py:1793`) - Paths: `plugin/cli/src/specone/codex_agents.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_codex_agents.py` ## How the guard hooks into Codex, Copilot CLI and Gemini CLI <!-- source: plugin/cli/src/specone/guard.py:3055, updated: 2026-12-27 --> - Use: `plugin/cli/src/specone/guard.py:3055` (`host_payload` maps the payload through `HOST_SHELLS` to Claude Code\\'s shape, so every check runs unchanged; `host_deny` (`plugin/cli/src/specone/guard.py:3081`) writes the tool\\'s deny form; `cli.py` calls `hook_main` before the parser) - Helper: `guard_hook_file` (`plugin/cli/src/specone/init.py:1164`) adds one entry, keeps other hooks, and on bad JSON or a linked folder warns `guard_hook_not_added` instead of writing. A new host needs `HOSTS`, `HOST_SHELLS`, a `host_deny` branch and a hook entry - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_owner_input_guard.py`'\n\n----------------------------------------------------------------------\nRan 10 tests in 0.608s\n\nFAILED (failures=1)\nFAILED: 1 of 268 modules failed (268 modules, 6115 tests, 5 workers (load 5.6 on 10 CPUs))\nmake: *** [test] Error 1\n",
+      "move_index": 28,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2ed7111c4efd724201f3c4c9ba8087b5dd170240",
+      "dirty": false,
+      "duration_s": 225.336,
+      "started_at": "2026-12-27T13:06:59Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 268 modules, 6115 tests, 5 workers (load 5.7 on 10 CPUs)\n",
       "move_index": 28,
       "collection_error": false,
       "checkout": "clean"
@@ -482,6 +499,25 @@
       "by": "specone",
       "note": "verify failed: check",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T13:10:55Z",
+      "by": "specone",
+      "note": "verify fix check, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T13:11:11Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
       "forced": false
     }
   ],
