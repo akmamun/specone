@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SYNC-AMEND",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -158,10 +158,19 @@
       "note": "review fixes F1 F2 F3 F4 F5",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T14:06:02Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3 F4 F5 done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "76d1f4f9003696a694b2f4748f9137e8b0970392",
-    "at": "2026-12-27T14:01:25Z"
+    "commit": "590a5110f718746ede059abd49246abbac08237a",
+    "at": "2026-12-27T14:07:44Z"
   }
 }
