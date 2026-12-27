@@ -208,6 +208,17 @@ class ReviewFixesAC02Test(DirtyListCase):
         git(root, "add", "-N", new)
         self.assertIn("src/x.py", dirty_list(root) or [])
 
+    def test_SHARED_TREE_AC02_worktree_rename_keeps_the_next_entry(self) -> None:
+        # SHARED-TREE-AC02 (review F10): a work-tree rename whose old path starts with
+        # R or C never hides the next status entry, a real code change.
+        root = self.base()
+        commit_files(root, {"README.md": "# Readme\n", "src/y.py": "y = 1\n"})
+        new = spec_rel(OTHER, "changes/readme.md")
+        (root / "README.md").rename(root / new)
+        git(root, "add", "-N", new)
+        write(root, {"src/y.py": "y = 2\n"})
+        self.assertIn("src/y.py", dirty_list(root) or [])
+
     def test_SHARED_TREE_AC02_rename_leaves_review_scope_unchanged(self) -> None:
         # SHARED-TREE-AC02 (review F3): only the dirty list gains a rename's old path;
         # `changed_files` (review scope, quick-lane count) stays as before.
