@@ -39,8 +39,10 @@ those tools from running owner-only commands for the owner.
 - An owner in Claude Code is asked a question. The prompt box suggests the
   recommended answer, or a template with the IDs filled in, and the owner
   presses Tab.
-- An owner skips four security items and picks a reason for each from a
-  short list instead of typing four sentences.
+- An owner gets a security report with nine items. The skill shows one
+  plan (fix these, skip those with a reason) and asks "Go ahead?"; the owner
+  answers `yes`, or `yes, but fix F2`. Real case: an owner who couldn't
+  answer the per-item reason questions answered this form at once.
 - An agent in Codex, Copilot CLI or Gemini CLI tries to run
   `specone approve`, and a specone hook refuses it, as in Claude Code.
 
@@ -55,8 +57,9 @@ those tools from running owner-only commands for the owner.
 - When the Claude Code plugin sees a `Next:` line with one code span, the
   system shall offer its text as the prompt suggestion, except a shell or
   slash command that is not a known specone form.
-- When the owner skips security items, the system shall offer fixed reason
-  choices, and free text as one of them.
+- When a skill needs the owner's choice on several items, the system shall
+  show one recommended plan for all of them and ask one yes-or-change
+  question.
 - When an agent in Codex, Copilot CLI or Gemini CLI runs an owner-only
   command, the system shall refuse it through that tool's hook and name the
   command the owner types in that tool.
@@ -123,30 +126,32 @@ those tools from running owner-only commands for the owner.
   `/other-plugin:deploy x`, `/specone:fix <what is wrong>` and a line with
   no code span are not
 
-### OWNER-INPUT-AC04: Security skip reasons are picked, with free text as one choice
+### OWNER-INPUT-AC04: Several decisions become one recommended plan and one yes
 
-- **Given** the security skill's step 5 and its copy, after the owner picked
-  what to fix
-- **When** items are left that were not picked
-- **Then** the choices for each item are "Fix it too" (adds it to the fix
-  set), "Later" (no waiver; the item stays open in step 9), "Accepted risk"
-  and "Not used or not reachable" (each a waiver whose reason is that
-  label), plus free text (a waiver whose reason is the typed text, word for
-  word); the skill never writes or improves a reason
-- **And** in Claude Code each critical and high item gets its own picker
-  question, "Why not fix <id> (<short title>)?", at most 4 per picker, and
-  the medium, low and unknown items get one group question with the same
-  choices
-- **And** without the picker the choices are lettered `a` to `d`, the reply
-  lists the items one per line and ends with a `Next:` template holding each
-  item's ID, `b` filled in for medium and low items and an empty slot for
-  critical and high ones (`` Next: `F1: , F2: b, F3: b` ``); one answer may
-  cover a named group (`F7-F30: b`), as today
-- **And** an empty or unreadable slot gets the CLEAR-QUESTIONS-AC03 re-ask
-  once; after a second, the item is reported `Not fixed: waiting for your
-  choice` and gets no waiver
-- **And** a test checks the four labels and their effects, the per-item and
-  group questions, and the template rule in the skill and its copy
+- **Given** the security skill's steps 5 and 6 and their copy (what to fix,
+  why the rest is skipped, the clean-tree check), and any other skill step
+  that needs the owner's choice on more than one item
+- **When** the skill needs those decisions
+- **Then** it shows one numbered plan that covers every item, each with the
+  recommended action ("fix" with how, or "skip" with a reason label:
+  "Later", "Accepted risk" or "Not used or not reachable"), names what must
+  happen first (such as a commit or stash), and asks one question,
+  "Go ahead with this plan?", ending with `` Next: `yes` ``
+- **And** the owner may answer `yes`, or change items in the same reply
+  (`yes, but fix F2`, `F4: accepted risk`, or a reason in their own words);
+  the skill reads the changes, shows only what changed and does the rest
+  without asking again
+- **And** on `yes`, "Later" items get no waiver and stay open in step 9;
+  "Accepted risk" and "Not used or not reachable" items become waivers with
+  that label as the reason; a reason the owner typed is used word for word;
+  the skill never writes or improves a typed reason
+- **And** a critical or high item is never recommended as "skip" with
+  "Later"; when the skill recommends skipping one, the plan says why in one
+  line
+- **And** the per-item "Why not fix <id>? Type the reason." batch is removed
+  from step 5, and a test checks the plan rule, the one question with
+  `` Next: `yes` ``, the three labels and their effects in the skill and its
+  copy
 
 ### OWNER-INPUT-AC05: Skills never offer to run an owner-only command
 
@@ -217,9 +222,8 @@ those tools from running owner-only commands for the owner.
     (AC01). Claude Code users still never see `! ...` from the plugin.
   - NEXT-SUGGEST-AC05: answers and templates are offered as well as known
     commands (AC03).
-  - CLEAR-QUESTIONS-AC05 and CLEAR-QUESTIONS-AC06: only the security
-    skill's skip reason (step 5) may be a picked label and may have a
-    recommended choice (AC04); the fix skill's waiver question stays typed,
+  - CLEAR-QUESTIONS-AC05 and CLEAR-QUESTIONS-AC06: a security skip reason
+    may be a recommended label the owner accepts with `yes` (AC04); the fix skill's waiver question stays typed,
     as WAIVE-ONE-AC05 says. Owner request 2026-12-27 ("fix this for all
     tools properly"); confirmed by approving this AC.
   - WAIVER-HUMAN-AC05: in copied skills the waive line gets the `! ` prefix
@@ -262,3 +266,7 @@ those tools from running owner-only commands for the owner.
 
 - 2026-12-27: Created from docs/proposals/2026-12-27-codex-owner-steps.md
   (11 real cases from a pilot project, Claude Code and Codex).
+- 2026-12-27: AC04 changed from per-item reason pickers to one recommended
+  plan and one yes, from a 12th real case: after failing the per-item
+  questions, the owner asked "what should I do next", got one plan with one
+  question, and answered "yes go ahead".

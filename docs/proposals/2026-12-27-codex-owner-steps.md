@@ -143,3 +143,12 @@ is the slow part, not just the missing hint.
   `Next:` template like `F2: b, F3: b, F4: c`. **Owner decision needed:** step 5
   says reasons are the owner's typed words. A label the owner picks is the
   owner's choice, but this changes that rule.
+
+### Case 12: one plan and one question works
+
+After failing the per-item reason questions, the owner asked "what should I do
+next". The agent answered with one numbered plan (fix these, skip those, the
+tree must be clean first) and one question, "Shall I go ahead with this
+plan?". The owner answered "yes go ahead" right away. This replaces K: a
+skill that needs several decisions shows one recommended plan and asks one
+yes-or-change question (OWNER-INPUT-AC04).
