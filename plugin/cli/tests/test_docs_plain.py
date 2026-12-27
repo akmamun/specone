@@ -268,8 +268,70 @@ def pinned(sentence: str) -> bool:
 WHATS_NEW = re.compile(r"(What's new in v)\S+")
 WHATS_NEW_ANCHOR = re.compile(r"(#whats-new-in-v)\d+")
 
-# Items a rewrite moved to the page that owns them: (page, heading or target) -> new page.
-MOVES: dict[tuple[str, str], str] = {}
+# Items a rewrite moved to the page that owns them. DOCS-SITE-TIDY-AC05 amends the
+# DOCS-PLAIN-AC04 list to (page, heading or target) -> (home page, phrase): a move passes
+# when the home page holds the phrase as a heading, a link target or text.
+_LEARN = ("README.md", "## Learn more")
+_SECURITY = ("README.md", "## Security and privacy")
+_TEAM = ("docs/guide.md", "## In a team: someone else approves the spec, engineers build")
+_CHANGELOG = ("CHANGELOG.md", "## [Unreleased]")
+MOVES: dict[tuple[str, str], tuple[str, str]] = {
+    # DOCS-SITE-TIDY-AC01: What's new goes; three small sections become one.
+    ("README.md", "What's new in v<version>"): _CHANGELOG,
+    ("README.md", "README.md#whats-new-in-v<version>"): _CHANGELOG,
+    ("README.md", "Optional settings"): ("docs/guide.md", "## Optional settings"),
+    ("README.md", "README.md#optional-settings"): _SECURITY,
+    ("README.md", "Security and performance"): ("docs/security.md", "## Performance"),
+    ("README.md", "README.md#security-and-performance"): _SECURITY,
+    ("README.md", "Privacy"): ("docs/install.md", "## Network use"),
+    ("README.md", "README.md#privacy"): _SECURITY,
+    # DOCS-SITE-TIDY-AC02: the Commands subsections go to docs/commands.md.
+    ("README.md", "In your AI tool"): ("docs/commands.md", "## Skills"),
+    ("README.md", "In a terminal and CI"): ("docs/commands.md", "## CLI commands"),
+    # DOCS-SITE-TIDY-AC04: the other install ways are install.md links.
+    ("README.md", "Other ways to install"): ("docs/install.md", "## Team: git submodule"),
+    # DOCS-SITE-TIDY-AC13: the cut example and How it works facts.
+    ("README.md", "README.md#how-it-works"): ("README.md", "## How it works"),
+    ("README.md", "docs/guide.md#what-you-do"): ("docs/guide.md", "## What you do"),
+    (
+        "README.md",
+        "docs/troubleshooting.md#is-a-human-only-command-or-written-only-by-the-specone-cli",
+    ): (
+        "docs/concepts.md",
+        "troubleshooting.md#is-a-human-only-command-or-written-only-by-the-specone-cli",
+    ),
+    # DOCS-SITE-TIDY-AC14: the team, support, contributing and license sections.
+    ("README.md", "In a team"): _TEAM,
+    ("README.md", "README.md#in-a-team"): _TEAM,
+    ("README.md", "Support"): _LEARN,
+    ("README.md", "README.md#support"): _LEARN,
+    ("README.md", "Contributing"): _LEARN,
+    ("README.md", "README.md#contributing"): _LEARN,
+    ("README.md", "License"): _LEARN,
+    ("README.md", "README.md#license"): _LEARN,
+    ("README.md", "docs/spec-format.md"): ("docs/README.md", "(spec-format.md)"),
+    ("README.md", "docs/USE_CASES.md"): ("docs/README.md", "(USE_CASES.md)"),
+    ("README.md", "docs/cli-json.md"): ("docs/README.md", "(cli-json.md)"),
+    # DOCS-SITE-TIDY-AC06: the index link list moves to the menu.
+    ("docs/index.md", "On this site"): ("mkdocs.yml", "nav:"),
+    ("docs/index.md", "docs/concepts.md"): ("mkdocs.yml", "Concepts: concepts.md"),
+    ("docs/index.md", "docs/USE_CASES.md"): ("mkdocs.yml", "Use cases: USE_CASES.md"),
+    ("docs/index.md", "docs/guide.md"): ("mkdocs.yml", "Guide: guide.md"),
+    ("docs/index.md", "docs/spec-format.md"): ("mkdocs.yml", "Spec format: spec-format.md"),
+    ("docs/index.md", "docs/cli-json.md"): ("mkdocs.yml", "JSON output: cli-json.md"),
+    ("docs/index.md", "docs/contract.md"): ("mkdocs.yml", "Stability: contract.md"),
+    ("docs/index.md", "docs/security.md"): ("mkdocs.yml", "Security: security.md"),
+    ("docs/index.md", "docs/troubleshooting.md"): (
+        "mkdocs.yml",
+        "Troubleshooting: troubleshooting.md",
+    ),
+    ("docs/index.md", "docs/faq.md"): ("mkdocs.yml", "FAQ: faq.md"),
+    ("docs/index.md", "docs/comparison.md"): ("mkdocs.yml", "Comparison: comparison.md"),
+    ("docs/index.md", "https://github.com/visieai/specone/blob/main/CHANGELOG.md"): (
+        "mkdocs.yml",
+        "Changelog: https://github.com/visieai/specone/blob/main/CHANGELOG.md",
+    ),
+}
 
 
 def headings(text: str) -> list[str]:
@@ -629,6 +691,14 @@ class FactHomeTest(unittest.TestCase):
         for name, text in checked_texts():
             if name == "docs/troubleshooting.md":
                 problems += [f"{name}: install line {line!r}" for line in stray_install_lines(text)]
+            elif name == "docs/index.md":
+                # DOCS-SITE-TIDY-AC06 amends DOCS-PLAIN-AC03: the home page holds one named
+                # copy of the plugin line, equal to install.md, and no other install line.
+                install = install_lines(read(REPO / "docs" / "install.md"))
+                lines = install_lines(text)
+                plugin = [ln for ln in lines if "/plugin install" in ln and ln in install]
+                if len(plugin) != 1 or len(lines) != 1:
+                    problems.append(f"{name}: install lines {lines!r}, want the one plugin line")
             elif name not in ("docs/install.md", "README.md"):
                 problems += [f"{name}: install line {line!r}" for line in install_lines(text)]
             if name != "docs/install.md":
@@ -739,9 +809,15 @@ class PlainRewriteTest(unittest.TestCase):
                 if moved is None:
                     problems.append(f"{page}: {item!r} is gone")
                     continue
-                other = read(REPO / moved)
-                if item not in set(headings(other)) | targets(moved, other):
-                    problems.append(f"{page}: {item!r} moved to {moved}, which lacks it")
+                # DOCS-SITE-TIDY-AC05: the home page holds the phrase as a heading,
+                # a link target or text.
+                home, phrase = moved
+                other = read(REPO / home)
+                bare = phrase.lstrip("#").strip()
+                if not (
+                    bare in headings(other) or phrase in targets(home, other) or phrase in other
+                ):
+                    problems.append(f"{page}: {item!r} moved to {home}, which lacks {phrase!r}")
         self.assertGreater(compared, 0)
         self.assertEqual(problems, [], "\n" + "\n".join(problems))
 

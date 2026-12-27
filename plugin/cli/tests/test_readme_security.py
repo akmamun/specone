@@ -1,7 +1,12 @@
 """Tests for the README's security check section (spec: README-SECURITY).
 
 Every test name carries the AC it covers. Text checks join whitespace, so
-line wrapping never matters; only the 30-line limit counts source lines.
+line wrapping never matters; only the line limit counts source lines.
+
+DOCS-SITE-TIDY-AC03 amends AC01 (at most 8 lines, the link is
+`docs/security.md#run-the-security-check`, no command table row) and moves
+the AC02 facts and the AC04 example to the `## Run the security check`
+section of docs/security.md; AC03 stays in the README.
 """
 
 from __future__ import annotations
@@ -12,27 +17,31 @@ import unittest
 from tests.git_support import REPO
 
 README = (REPO / "README.md").read_text(encoding="utf-8")
+SECURITY_DOC = (REPO / "docs" / "security.md").read_text(encoding="utf-8")
 HEADINGS = [line for line in README.splitlines() if line.startswith("## ")]
 
 
-def section_lines() -> list[str]:
-    """The source lines from `## Security check` up to the next `## ` heading."""
-    lines = README.splitlines()
-    if "## Security check" not in lines:
+def section_lines(text: str = README, heading: str = "## Security check") -> list[str]:
+    """The source lines from `heading` up to the next `## ` heading."""
+    lines = text.splitlines()
+    if heading not in lines:
         return []
-    start = lines.index("## Security check")
+    start = lines.index(heading)
     ends = [i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")]
     return lines[start : ends[0] if ends else len(lines)]
 
 
 SECTION = " ".join(" ".join(section_lines()).split())
+# DOCS-SITE-TIDY-AC03: the moved facts and the example live in docs/security.md.
+MOVED_LINES = section_lines(SECURITY_DOC, "## Run the security check")
+MOVED = " ".join(" ".join(MOVED_LINES).split())
 
 
 def text_blocks() -> list[list[str]]:
-    """The fenced `text` blocks of the section, as lists of lines."""
+    """The fenced `text` blocks of the moved section, as lists of lines."""
     blocks: list[list[str]] = []
     current: list[str] | None = None
-    for line in section_lines():
+    for line in MOVED_LINES:
         if current is None and line.strip() == "```text":
             current = []
         elif current is not None and line.strip() == "```":
@@ -53,40 +62,41 @@ class ShortSectionAC01(unittest.TestCase):
         self.assertLess(HEADINGS.index("## Commands"), index)
 
     def test_README_SECURITY_AC01_at_most_30_lines_with_link(self) -> None:
-        self.assertLessEqual(len(section_lines()), 30)
-        self.assertIn("](docs/security.md)", SECTION)
-
-    def test_README_SECURITY_AC01_command_table_row_stays(self) -> None:
-        rows = [line for line in README.splitlines() if line.startswith("|")]
-        self.assertTrue(any("/specone:security" in row for row in rows), "no table row")
+        # DOCS-SITE-TIDY-AC03 amends README-SECURITY-AC01: at most 8 lines; the link to
+        # docs/security.md is docs/security.md#run-the-security-check. The command
+        # table row is dropped with the table (the section keeps the command forms).
+        self.assertLessEqual(len(section_lines()), 8)
+        self.assertIn("](docs/security.md#run-the-security-check)", SECTION)
 
 
 class AccurateAC02(unittest.TestCase):
     """README-SECURITY-AC02: it says what the check does, accurately."""
 
     def test_README_SECURITY_AC02_required_strings(self) -> None:
+        # DOCS-SITE-TIDY-AC03: read from docs/security.md, which needs no "docs/security.md".
         for words in (
             "OSV",
             "osv.dev",
             "/specone:fix",
             ".specone/reports/",
             "specone init --audit-schedule",
-            "docs/security.md",
-            "#check-every-pull-request",
+            "https://github.com/visieai/specone#check-every-pull-request",
             "[audit] private_packages",
             "fix/secure-",
         ):
             with self.subTest(words=words):
-                self.assertIn(words, SECTION)
+                self.assertIn(words, MOVED)
 
     def test_README_SECURITY_AC02_no_overclaim(self) -> None:
-        lower = SECTION.lower()
-        for words in ("every vulnerability", "all vulnerabilities", "fully secure"):
-            with self.subTest(words=words):
-                self.assertNotIn(words, lower)
+        # DOCS-SITE-TIDY-AC03: neither the README section nor the moved one overclaims.
+        for text in (SECTION, MOVED):
+            for words in ("every vulnerability", "all vulnerabilities", "fully secure"):
+                with self.subTest(words=words):
+                    self.assertNotIn(words, text.lower())
 
     def test_README_SECURITY_AC02_names_each_fact(self) -> None:
-        lower = SECTION.lower()
+        # DOCS-SITE-TIDY-AC03: the facts are in docs/security.md "Run the security check".
+        lower = MOVED.lower()
         for pattern in (
             r"read-only reviewer",
             r"second pass .*reproduce",

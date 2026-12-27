@@ -348,14 +348,14 @@ README = REPO / "README.md"
 INSTALL = REPO / "docs" / "install.md"
 CONTRACT = REPO / "docs" / "contract.md"
 TOOLS_ANCHOR = "#supported-ai-tools"
-# OWNER-INPUT-AC07 adds the "Owner steps" column.
+# OWNER-INPUT-AC07 added an "Owner steps" column; DOCS-SITE-TIDY-AC11 moves it to the
+# per-tool list under "Owner steps and the guard hook", so the table has 6 columns.
 TOOLS_COLUMNS = [
     "Tool",
     "--tools name",
     "Skills folder",
     "How to start",
     "Support",
-    "Owner steps",
     "Status",
 ]
 

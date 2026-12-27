@@ -28,18 +28,38 @@ CHANGELOG_URL = BLOB + "CHANGELOG.md"
 README_URL = "https://github.com/visieai/specone#readme"
 SHA_PIN = re.compile(r"^\s*-?\s*uses:\s*([\w.-]+/[\w./-]+)@(\S+)(.*)$", re.MULTILINE)
 
-# DOCS-SITE-MORE-AC01 amends the DOCS-SITE-AC02 menu list to this one.
+# DOCS-SITE-TIDY-AC07 amends the DOCS-SITE-AC02 and DOCS-SITE-MORE-AC01 menu list to
+# this one: (section, [(label, path)]); a top-level page is a one-entry section.
 NAV = [
-    ("Home", ["index.md"]),
-    ("Install", ["install.md"]),
-    ("Get started", ["quickstart.md", "concepts.md", "USE_CASES.md"]),
-    ("Guide", ["guide.md", "spec-format.md"]),
-    ("Reference", ["commands.md", "cli-json.md", "contract.md"]),
-    ("Security", ["security.md"]),
-    ("Troubleshooting", ["troubleshooting.md"]),
-    ("FAQ", ["faq.md"]),
-    ("Comparison", ["comparison.md"]),
-    ("Changelog", [CHANGELOG_URL]),
+    ("Home", [("Home", "index.md")]),
+    (
+        "Get started",
+        [
+            ("Quick start", "quickstart.md"),
+            ("Install", "install.md"),
+            ("Concepts", "concepts.md"),
+            ("Use cases", "USE_CASES.md"),
+        ],
+    ),
+    ("Guide", [("Guide", "guide.md"), ("Spec format", "spec-format.md")]),
+    (
+        "Reference",
+        [
+            ("Commands", "commands.md"),
+            ("JSON output", "cli-json.md"),
+            ("Stability", "contract.md"),
+            ("Changelog", CHANGELOG_URL),
+        ],
+    ),
+    (
+        "More",
+        [
+            ("Security", "security.md"),
+            ("Troubleshooting", "troubleshooting.md"),
+            ("FAQ", "faq.md"),
+            ("Comparison", "comparison.md"),
+        ],
+    ),
 ]
 EXCLUDED_FILES = {
     "README.md",
@@ -81,19 +101,29 @@ def top_value(text: str, key: str) -> str | None:
     return match.group(1).strip().strip("\"'") if match else None
 
 
-def nav(text: str) -> list[tuple[str, list[str]]]:
-    """Reads `nav:` as (title, [paths]) in order: `- T: path` or `- T:` + `- path` items."""
-    items: list[tuple[str, list[str]]] = []
+def nav_entries(text: str) -> list[tuple[str, list[tuple[str, str]]]]:
+    """Reads `nav:` as (section, [(label, path)]) in order (DOCS-SITE-TIDY-AC07).
+
+    `- T: path` at the top is a one-entry section labeled T; `- T:` starts a
+    section whose items are `- Label: path` (or a bare `- path`, labeled "").
+    """
+    items: list[tuple[str, list[tuple[str, str]]]] = []
     for line in block(text, "nav"):
         top = re.match(r"^  - ([^:]+):\s*(\S*)\s*$", line)
-        child = re.match(r"^\s{4,}- (\S+)\s*$", line)
+        child = re.match(r"^\s{4,}- (?:([^:]+?):\s+)?(\S+)\s*$", line)
         if top:
-            items.append((top.group(1).strip(), [top.group(2)] if top.group(2) else []))
+            title = top.group(1).strip()
+            items.append((title, [(title, top.group(2))] if top.group(2) else []))
         elif child and items:
-            items[-1][1].append(child.group(1))
+            items[-1][1].append(((child.group(1) or "").strip(), child.group(2)))
         else:
             raise AssertionError(f"unexpected nav line: {line!r}")
     return items
+
+
+def nav(text: str) -> list[tuple[str, list[str]]]:
+    """Reads `nav:` as (title, [paths]) in order, labels dropped."""
+    return [(title, [path for _, path in kids]) for title, kids in nav_entries(text)]
 
 
 def nav_pages() -> list[str]:
@@ -210,8 +240,8 @@ class MenuTest(unittest.TestCase):
 
     def test_DOCS_SITE_AC02_menu_order_and_files_exist(self) -> None:
         # DOCS-SITE-AC02: the exact menu, and every relative path is a file in docs/.
-        # DOCS-SITE-MORE-AC01: the menu is the amended NAV list above.
-        self.assertEqual(nav(self.text), NAV)
+        # DOCS-SITE-TIDY-AC07: the menu, labels and paths, is the amended NAV list above.
+        self.assertEqual(nav_entries(self.text), NAV)
         for page in nav_pages():
             with self.subTest(page=page):
                 self.assertTrue((DOCS / page).is_file())
@@ -223,14 +253,15 @@ class MenuTest(unittest.TestCase):
         self.assertEqual(patterns, expected)
 
     def test_DOCS_SITE_AC02_index_is_short_and_links_every_page(self) -> None:
-        # DOCS-SITE-AC02: index.md <= 40 non-empty lines, links all pages and the README.
+        # DOCS-SITE-AC02: index.md <= 40 non-empty lines. DOCS-SITE-TIDY-AC06 amends
+        # "links every other menu page" to: links Quick start, Install, Commands and
+        # the README; the sidebar lists the rest.
         text = read(DOCS / "index.md")
         self.assertLessEqual(len([ln for ln in text.splitlines() if ln.strip()]), 40)
         targets = {t.split("#")[0] for t in link_targets(text)}
-        for _, paths in NAV[1:]:
-            for page in paths:
-                with self.subTest(page=page):
-                    self.assertIn(page, targets)
+        for page in ("quickstart.md", "install.md", "commands.md"):
+            with self.subTest(page=page):
+                self.assertIn(page, targets)
         self.assertIn(README_URL, targets | set(link_targets(text)))
 
     def test_DOCS_SITE_AC02_index_repeats_no_readme_heading(self) -> None:

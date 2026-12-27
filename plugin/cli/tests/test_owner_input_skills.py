@@ -393,17 +393,24 @@ class NeverRunAC05(Base):
 
 class DocsAC07(Base):
     def test_OWNER_INPUT_AC07_install_owner_steps_column(self) -> None:
-        # OWNER-INPUT-AC07: the Supported tools table has an "Owner steps" column.
+        # OWNER-INPUT-AC07, amended by DOCS-SITE-TIDY-AC11: the "Owner steps" column is a
+        # per-tool list under "Owner steps and the guard hook", with the same words.
         text = (REPO / "docs" / "install.md").read_text("utf-8")
         header = next(line for line in text.splitlines() if line.startswith("| Tool | `--tools`"))
-        self.assertIn("Owner steps", header)
+        self.assertNotIn("Owner steps", header)
+        owner = text.split("### Owner steps and the guard hook", 1)[1].split("\n### ", 1)[0]
+        items = norm(" ".join(re.findall(r"(?m)^- .*(?:\n[ \t]+\S.*)*", owner)))
+        self.has(
+            items,
+            r"Claude Code.{0,40}slash command or `!`, suggested; guarded",
+            r"Codex.{0,80}paste the code span starting with `!`",
+            r"Copilot.{0,80}paste the code span starting with `!`",
+            r"run the command in a terminal without `!`",
+            r"not guarded",
+        )
         flat = norm(text)
         self.has(
             flat,
-            r"slash command or `!`, suggested; guarded",
-            r"paste the code span starting with `!`",
-            r"run the command in a terminal without `!`",
-            r"not guarded",
             r"installed.{0,80}active",
             r"/hooks",
             r"trust.{0,80}again.{0,80}change",

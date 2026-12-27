@@ -1,9 +1,39 @@
 {
   "schema_version": 1,
   "id": "DOCS-SITE-TIDY",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-27T16:57:53Z",
+    "hash": "9efa34b762f9c5ac0ad65fe593ca56653841f229c5670538dba4c8cca47331b2",
+    "ac_hashes": {
+      "DOCS-SITE-TIDY-AC01": "230000ed7e9b51090da18db50f29b84f89d5837564c02941dd9e891c7381b345",
+      "DOCS-SITE-TIDY-AC02": "9f20073c4879932a4972114597c3b499ecb230fbb6fd0b69149952cbacfddb6d",
+      "DOCS-SITE-TIDY-AC03": "e9e5ba8f206cd22a1cf4dc617cdb62fe4114b6f9b8952d6ae645c3c03eb4c3ca",
+      "DOCS-SITE-TIDY-AC04": "f706e7531c0c20d406b408ae762e115daa8d0969f4540e845f10c4120ab2c30a",
+      "DOCS-SITE-TIDY-AC05": "072340e0928e038e7c1a8756df62d243b9436e8fcfb8596505f8e0b45b92b1da",
+      "DOCS-SITE-TIDY-AC06": "b7e2a8092a345aeb90c821c7bd53d0d26ee6c449a7d9640afff1859f05490f92",
+      "DOCS-SITE-TIDY-AC07": "df6576204821012ef788ee18baa00b7880931315a25880453fdb116641167358",
+      "DOCS-SITE-TIDY-AC08": "5f455508589129cf43437bdee4366b7f0f817f7c23e5c64312c9c48f57773ac2",
+      "DOCS-SITE-TIDY-AC09": "e66c59aa11b1a477cd08a8c89a2001fe56c2389c51a6c17080e810e780d09797",
+      "DOCS-SITE-TIDY-AC10": "11d98bd0242dfca77146a82e664c101933e566dfc0cd6256fe3718b41b1bf4a3",
+      "DOCS-SITE-TIDY-AC11": "181d35dfeba3397f54b66f4db4636f10c0993d3574daa6f545abaa24fc5affed",
+      "DOCS-SITE-TIDY-AC12": "a79fcae4ad49e00cedf7c3faca14ff09bf6a336566098e49918e99e5f4200efe",
+      "DOCS-SITE-TIDY-AC13": "2b5d5958e01665f0d1db949e567c388bb73686f1c65ab41954be2d4c153d6ec8",
+      "DOCS-SITE-TIDY-AC14": "e9e2816df75c1a9031c10e085d9a963dfb8166fb00cc7dd7cde58566fab352b6"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +53,33 @@
       "at": "2026-12-27T16:34:55Z",
       "by": "specone",
       "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-27T16:57:53Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-27T17:06:57Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-27T17:07:07Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
