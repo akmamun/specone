@@ -104,6 +104,23 @@
       "move_index": 7,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "722877c7559f38739017376262c01fd7a7abfbae",
+      "dirty": false,
+      "duration_s": 346.766,
+      "started_at": "2026-12-27T17:33:28Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 272 modules, 6204 tests, 3 workers\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -169,10 +186,29 @@
       "note": "review fixes F1 F2; spec sync: install.md intro sentences no AC names",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T17:42:18Z",
+      "by": "specone",
+      "note": "review fix F1 F2, no behavior change; audit Limits label and pattern budget",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-27T17:44:05Z",
+      "by": "specone",
+      "note": "spec sync: the README fact \"Node covers JavaScript and TypeScript\" gets its install.md home (Requirement: a fact that leaves the README stays on its docs page)",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "4c0c837b073019dbb61db1c28548a24ce8227da1",
-    "at": "2026-12-27T17:24:29Z"
+    "commit": "722877c7559f38739017376262c01fd7a7abfbae",
+    "at": "2026-12-27T17:43:54Z"
   }
 }

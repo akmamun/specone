@@ -34,9 +34,9 @@ at its end between `<!-- specone -->` lines and changes nothing else in the
 file.
 
 Then follow the steps init prints: check the detected stacks and test
-commands, fix warnings, run `specone stack detect --write --confirmed`, fill
-the TODO notes in `.specone/knowledge/`, and commit what init created, skills
-folder included.
+commands (Node covers JavaScript and TypeScript), fix warnings, run
+`specone stack detect --write --confirmed`, fill the TODO notes in
+`.specone/knowledge/`, and commit what init created, skills folder included.
 
 ## Check it works
 

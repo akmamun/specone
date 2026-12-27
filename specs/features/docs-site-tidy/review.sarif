@@ -23,7 +23,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/dup-non-empty-helper",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "test_docs_site_tidy.py defines its own non_empty(), the same as non_empty() in test_docs_site_more.py, while the file already imports other helpers from that module; reuse the existing one."
           },
@@ -52,11 +53,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T17:24:29Z",
             "seen_commit": "4c0c837b073019dbb61db1c28548a24ce8227da1",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T17:43:54Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "722877c7559f38739017376262c01fd7a7abfbae",
+              "at": "2026-12-27T17:43:54Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "6c75ffe5aa5a398def294a31db51c59d7823995909a5e85d725357bce895c923"
@@ -65,7 +71,8 @@
         },
         {
           "ruleId": "spec-compliance/install-os-fact-repeated",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The new install.md intro sentence about macOS, Linux and Windows repeats install.md:229, and no AC names install.md's intro as a home; the spec sync also flags these intro sentences."
           },
@@ -94,11 +101,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T17:24:29Z",
             "seen_commit": "4c0c837b073019dbb61db1c28548a24ce8227da1",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T17:43:54Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "722877c7559f38739017376262c01fd7a7abfbae",
+              "at": "2026-12-27T17:43:54Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "ffcfd0b7f89d0dcee313f7b3ea7c0a8d3d8357cc6e4cba6f4088c8cd1c5ff66a"
@@ -109,7 +121,7 @@
           "ruleId": "security/readme-proof-claim-caveat-moved",
           "level": "note",
           "message": {
-            "text": "The README says each AC's red/green test is checked by the CLI, not the AI; the caveat that the review and the person judge whether a test really checks its AC moved to docs/concepts.md."
+            "text": "The README says the CLI, not the AI, checks the proof but leaves out that the review and the owner still judge whether a test really checks its AC."
           },
           "locations": [
             {
@@ -130,15 +142,15 @@
             "slug": "readme-proof-claim-caveat-moved",
             "file": "README.md",
             "line": 156,
-            "ac": "DOCS-SITE-TIDY-AC05",
-            "summary": "The README says each AC's red/green test is checked by the CLI, not the AI; the caveat that the review and the person judge whether a test really checks its AC moved to docs/concepts.md.",
-            "evidence": "README.md:156 and README.md:101; the caveat is now only in docs/concepts.md (as AC13 assigns).",
+            "ac": "DOCS-SITE-TIDY-AC13",
+            "summary": "The README says the CLI, not the AI, checks the proof but leaves out that the review and the owner still judge whether a test really checks its AC.",
+            "evidence": "README.md:156; the caveat lives in docs/concepts.md per AC13.",
             "verified": false,
             "cwe": null,
-            "fix": "Optional: drop 'not the AI' on line 156.",
+            "fix": "Optional clause or link to docs/concepts.md.",
             "status": "open",
             "first_seen": "2026-12-27T17:24:29Z",
-            "seen_commit": "4c0c837b073019dbb61db1c28548a24ce8227da1",
+            "seen_commit": "722877c7559f38739017376262c01fd7a7abfbae",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -151,15 +163,15 @@
       "properties": {
         "spec_id": "DOCS-SITE-TIDY",
         "last_review": {
-          "commit": "4c0c837b073019dbb61db1c28548a24ce8227da1",
+          "commit": "722877c7559f38739017376262c01fd7a7abfbae",
           "spec_sha256": "22b0ef46f0c3da17be54875e6429ec3a27431e0ad4364b2e4a32454722659f32",
           "ac_sha256": "efb7c2838d26248c8b545b32de3979cd73d2535929d41dc7693c0c22c08de459",
-          "at": "2026-12-27T17:24:29Z",
+          "at": "2026-12-27T17:43:54Z",
           "lenses": {
-            "spec-compliance": "4c0c837b073019dbb61db1c28548a24ce8227da1",
-            "security": "4c0c837b073019dbb61db1c28548a24ce8227da1"
+            "spec-compliance": "722877c7559f38739017376262c01fd7a7abfbae",
+            "security": "722877c7559f38739017376262c01fd7a7abfbae"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }
