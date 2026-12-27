@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SELF",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -42,6 +42,23 @@
       "duration_s": 5.219,
       "started_at": "2026-12-27T14:13:53Z",
       "output_tail": "e_refused) (data={'command': \"echo '{}' > .gemini/settings.json\"})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 197, in test_GUARD_SELF_AC02_shell_writes_are_refused\n    self.assertIn(\"specone guard hook\", reason(data))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone guard hook' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC02_shell_writes_are_refused (tests.test_guard_self.SharedHookFilesAC02Test.test_GUARD_SELF_AC02_shell_writes_are_refused) (data={'command': 'sed -i s/guard/none/ .codex/hooks.json'})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 197, in test_GUARD_SELF_AC02_shell_writes_are_refused\n    self.assertIn(\"specone guard hook\", reason(data))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone guard hook' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC02_shell_writes_are_refused (tests.test_guard_self.SharedHookFilesAC02Test.test_GUARD_SELF_AC02_shell_writes_are_refused) (data={'command': 'rm .codex/hooks.json'})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 197, in test_GUARD_SELF_AC02_shell_writes_are_refused\n    self.assertIn(\"specone guard hook\", reason(data))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone guard hook' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC02_shell_writes_are_refused (tests.test_guard_self.SharedHookFilesAC02Test.test_GUARD_SELF_AC02_shell_writes_are_refused) (data={'command': \"Set-Content .codex/hooks.json '{}'\"})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 197, in test_GUARD_SELF_AC02_shell_writes_are_refused\n    self.assertIn(\"specone guard hook\", reason(data))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone guard hook' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC02_shell_writes_are_refused (tests.test_guard_self.SharedHookFilesAC02Test.test_GUARD_SELF_AC02_shell_writes_are_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 198, in test_GUARD_SELF_AC02_shell_writes_are_refused\n    self.assertIn(\n    ~~~~~~~~~~~~~^\n        \"specone guard hook\", reason(host_call(\"codex\", \"rm .codex/hooks.json\", cwd), \"codex\")\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: 'specone guard hook' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SELF_AC02_writes_must_keep_the_event (tests.test_guard_self.SharedHookFilesAC02Test.test_GUARD_SELF_AC02_writes_must_keep_the_event)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 176, in test_GUARD_SELF_AC02_writes_must_keep_the_event\n    self.assertIn(\"specone guard hook\", reason(write(dropped)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone guard hook' not found in ''\n\n----------------------------------------------------------------------\nRan 19 tests in 0.860s\n\nFAILED (failures=50)\nFAILED: 1 of 2 modules failed (2 modules, 50 tests, 5 workers (load 6.6 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c08e8db1e4bc73d31ccb4c68bace7d597f78cbad",
+      "dirty": false,
+      "duration_s": 6.074,
+      "started_at": "2026-12-27T14:56:34Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SELF\"\nOK: 3 modules, 71 tests, 5 workers (load 94.0 on 10 CPUs)\n",
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
@@ -90,6 +107,15 @@
       "at": "2026-12-27T14:11:41Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T14:56:45Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
