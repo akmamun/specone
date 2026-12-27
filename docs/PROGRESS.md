@@ -11,26 +11,24 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 
 ## Current state (2026-12-27)
 
-- **Release:** v0.32.0 (2026-12-24, PR #151, tag on `c50e1908`; `dist` and
-  `dist-v0.32.0` pushed by the release workflow). Earlier releases: the
-  [CHANGELOG](../CHANGELOG.md). Exceptions to "tags are never moved": the
-  two v0.28.0 re-tags ([archive](archive/PROGRESS-v024-v032.md#current-state-as-of-2026-12-22-re-tags)).
+- **Release:** v0.33.0 (2026-12-27, PR #161, tag on `754c66cf`; `dist` and
+  `dist-v0.33.0` pushed by the release workflow; `make install-check` 8 of 8).
+  Earlier releases: the [CHANGELOG](../CHANGELOG.md). Exceptions to "tags are
+  never moved": the two v0.28.0 re-tags ([archive](archive/PROGRESS-v024-v032.md#current-state-as-of-2026-12-22-re-tags)).
 - **Phase:** the stable 0.x line (ROADMAP "Now"). One release per batch;
   no PyPI (D0049); installs only from the self-hosted marketplace. From
   v0.33.0 on, from one source, `visieai/specone#dist` (INSTALL-DIST).
-- **Installs:** user and project plugin scopes and the `specone` on PATH
-  run v0.32.0. After v0.33.0, a pinned install (`#dist-v...`) moves once to
-  `#dist` (CHANGELOG `[0.33.0]`, "Changed").
-- **Batch:** v0.33.0, built on the integration branch `v033`, **ready to
-  release**: every spec done, `make check` green (6,049 tests), release eval
-  5 of 5 scenarios that ran passed (the Go one skipped), security bench set 2 at 16
-  of 16 with no decoy flagged. Late fixes from the release checks:
-  GUARD-GAPS-TWO-AC05, SECURITY-COVERAGE (bench data), DONE-LEAN-AC03 and the
-  DOCS-PLAIN AC05 test. Next: push `v033`, one PR, CI, merge, tag v0.33.0,
-  then pilot updates. Plan: [2026-12-24-v033-plan.md](proposals/2026-12-24-v033-plan.md)
-  (accepted 2026-12-24, widened 2026-12-25 to every gap and issue found).
+- **Installs:** the user plugin scope runs v0.33.0 (from `#dist`). Pilot
+  update PRs are open: backend #427, website #264 (they supersede #426 and
+  #263).
+- **Batch:** v0.33.0 released. Late fixes from the release checks:
+  GUARD-GAPS-TWO-AC05, SECURITY-COVERAGE (bench data), DONE-LEAN-AC03, the
+  DOCS-PLAIN AC05 test, WINDOWS-TESTS (three test modules on Windows, first
+  seen on the release PR) and GO-FIXTURE-AC03 (a test only the merge queue's
+  `make mass` runs). Release checks: `make check` and `make mass` both
+  before the release push. Next: the owner picks the next batch.
 
-## v0.33.0 batch (final checks, release next)
+## v0.33.0 batch (released 2026-12-27)
 
 Specs: CI-QUEUE-LINUX, CI-WINDOWS-PR, CHECK-SPEED-BACK, RELEASE-EVAL-DEBUG,
 EVAL-FLAKY, INSTALL-DIST, DOCS-SITE-MORE, REMOVE-UNUSED, DIST-COMPLETE,
@@ -133,19 +131,13 @@ used by users). Dismiss alerts in test-only code (`evals/seeds/`,
   browser loads no file from `unpkg.com` (mermaid is vendored).
 - **Folder-trust prompt** for a committed `.claude/settings.json`
   (INSTALL-DIST): interactive; check once by hand.
-- **Push approval:** the owner approves the push of `v033` and the PR.
 - **4 vs 8 test workers (CHECK-SPEED-BACK):** run `gh workflow run ci --ref
   <branch>` once with `SPECONE_TEST_JOBS` 4 and once with 8; keep 8 only if
   neither `check (3.11)` nor `check (3.15)` is slower, else set the line in
   `ci.yml` back to 4 and amend AC03. Then compare `check (3.15)` with the
   slowest Windows shard on the next 3 queue runs (baseline 456 to 472 s;
   target 300 s or less).
-- **Tag** v0.33.0 on the merge commit, after `os-tests (macos-latest)` is
-  green on the push to `main` (`gh run list --workflow ci.yml --event push
-  --branch main`); also check `--event merge_group --limit 20` for runs
-  cancelled for lack of a runner.
-- **Pilots:** update specone in the pilot projects (worktree, HTTPS push)
-  and regenerate their skill copies.
+- **Pilots:** merge backend #427 and website #264, then close #426 and #263.
 - **Windows shard times on pull requests** (CI-WINDOWS-PR): check the next
   10 PR runs (`gh run view <id> --json jobs`).
 - **Owner setting:** restrict updates of `dist` to the release workflow.
