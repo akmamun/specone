@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "CODEX-AGENTS",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-27T12:13:02Z",
+    "hash": "3ddb2994bd628e2b4c40c8c4d07ab3f4cfbd8275f46a77d4669b98ae4fe4f61d",
+    "ac_hashes": {
+      "CODEX-AGENTS-AC01": "55e5f3a7a72d1bb0bc38558324ed7e80e607d6d0edd343c4b85f03e63c26ee45",
+      "CODEX-AGENTS-AC02": "fc84ac53fb5119a3897d92f142f06636459b1a6ff0a17e05b0b546a5de2f9bf1",
+      "CODEX-AGENTS-AC03": "1005e51d3166a8295177f4773008f16c76824d95c26991ff4b26240ade9c24fd",
+      "CODEX-AGENTS-AC04": "6b19d408b81247e2ffa65fdc6f6a8a2d9d2934020dc79944aac9bc13ff1ad6fe"
+    },
+    "hash_version": 2,
+    "test_hash": "fa396fef804e9043cbabb05f64ddea2c834c33f6aed7b2993cde6a9d61b85367",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "8a272c746395cddd48bb7dc65ec411881a050969914787606cceaa26ca241396"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -301,6 +321,15 @@
       "by": "specone",
       "note": "owner 2026-12-27: change the spec (AC amended to cover the built behavior)",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-27T12:13:02Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],
