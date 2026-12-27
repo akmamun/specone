@@ -55,7 +55,7 @@ class SyncAmendCase(AmendProofCase):
         fields.setdefault("move_index", VERIFY_INDEX)
         return clean_run(self.cmd, self.head(self.root), **fields)
 
-    def verifying(self, runs: list[dict[str, Any]], *, blocked: bool = False) -> None:
+    def in_verifying(self, runs: list[dict[str, Any]], *, blocked: bool = False) -> None:
         """DEMO approved and edited, in verifying (or blocked from it) with runs."""
         self.approved_then_edited()
         history = path_to("verifying")
@@ -133,7 +133,7 @@ class SelfSourceAC02Test(SyncAmendCase):
         for blocked in (False, True):
             with self.subTest(blocked=blocked):
                 run = self.own_run()
-                self.verifying([run], blocked=blocked)
+                self.in_verifying([run], blocked=blocked)
                 code, payload = self.cli(
                     self.root, "amend", SPEC, "--note", REASON, "--source", SPEC
                 )
@@ -154,7 +154,7 @@ class SelfSourceAC02Test(SyncAmendCase):
         source_run = clean_run(self.cmd, head, move_index=IMPL_INDEX)
         copy = self.own_run(proven_by=OTHER)
         self.source([source_run])
-        self.verifying([copy])
+        self.in_verifying([copy])
         code, out, err = self.amend("--source", SPEC)
         self.assertEqual(code, 0, out + err)
         # Review F1, F2: S's run no longer meets the rule while the copy itself is
@@ -166,7 +166,7 @@ class SelfSourceAC02Test(SyncAmendCase):
         for name, (runs, fields) in cases.items():
             with self.subTest(case=name):
                 self.source(runs, **fields)
-                self.verifying([{**copy, "started_at": runs[0]["started_at"]}])
+                self.in_verifying([{**copy, "started_at": runs[0]["started_at"]}])
                 code, out, err = self.amend("--source", SPEC)
                 self.assertEqual(code, 1, f"{name}: {out}{err}")
                 self.assertIn(REBUILD, out + err)
@@ -195,7 +195,7 @@ class SelfSourceAC02Test(SyncAmendCase):
         }
         for name, (runs, fields) in cases.items():
             with self.subTest(case=name):
-                self.verifying(runs)
+                self.in_verifying(runs)
                 if fields:
                     self.change(**fields)
                 before = self.snapshot()
@@ -211,7 +211,7 @@ class SelfSourceAC02Test(SyncAmendCase):
         # SYNC-AMEND-AC02 (And): after approval DEMO moves approved -> verifying with a
         # green run proven_by DEMO, never entering planned or implementing.
         run = self.own_run()
-        self.verifying([run])
+        self.in_verifying([run])
         code, out, err = self.amend("--source", SPEC)
         self.assertEqual(code, 0, out + err)
         code, payload = self.approve()
