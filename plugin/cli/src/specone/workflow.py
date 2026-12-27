@@ -49,6 +49,7 @@ from specone.shared_proof import (
     spoiled,
 )
 from specone.spec import (
+    MAX_SPEC_BYTES,
     SPEC_ID_MAX_LEN,
     SPEC_ID_MIN_LEN,
     SPEC_ID_RE,
@@ -1958,7 +1959,74 @@ def dirty_feature_files(project: Project, spec: Spec) -> list[str] | None:
     """
     from specone.context import uncommitted_files  # context imports this module
 
-    return outside_spec_folder(spec, uncommitted_files(project))
+    found = outside_spec_folder(spec, uncommitted_files(project))
+    if not found or DIRTY_UNKNOWN in found or DIRTY_OTHER_TREE in found:
+        return found
+    own = _own_entry_globs(spec)
+    return [
+        name
+        for name in found
+        if any(glob.fullmatch(name) for glob in own) or not _record_file(project, spec, name)
+    ]
+
+
+def _own_entry_globs(spec: Spec) -> list[Any]:
+    """The compiled `code` and `tests` entries of a spec (SHARED-TREE-AC02)."""
+    from specone import trace  # loaded only when a dirty list is computed
+    from specone.map import _without_comment  # map imports this module
+
+    entries = [_without_comment(e) for e in spec.list_field("code") + spec.list_field("tests")]
+    return [trace.compile_glob(trace.entry_glob(e)) for e in entries if e]
+
+
+def _record_file(project: Project, spec: Spec, name: str) -> bool:
+    """Tells whether an uncommitted path is another spec's record file (SHARED-TREE-AC01).
+
+    Record files are another spec's `review.sarif`, `pr.md`, `changes/<name>.md`
+    (one level) and its `spec.md` when the working copy's AC and test-field
+    hashes equal those at HEAD (the DONE-SHARED-FILES set without the state
+    files, which never count). Paths match by exact text, one folder below
+    `specs_dir`.
+
+    Args:
+        project: The project.
+        spec: The spec whose dirty list is computed.
+        name: A project-relative POSIX path from `git status`.
+
+    Returns:
+        True for a record file; False for anything else, also for a `spec.md`
+        that HEAD does not hold or whose working copy cannot be read or parsed.
+    """
+    specs = relative(project.specs_dir, project.root).strip("/")
+    prefix = f"{specs}/" if specs and specs != "." else ""
+    if not name.startswith(prefix):
+        return False
+    parts = name[len(prefix) :].split("/")
+    if name.startswith(Path(spec.rel_path).parent.as_posix() + "/"):
+        return False  # the own folder is handled by `outside_spec_folder`
+    if len(parts) == 2 and parts[1] in ("review.sarif", "pr.md"):
+        return True
+    if len(parts) == 3 and parts[1] == "changes" and parts[2].endswith(".md"):
+        return True
+    if len(parts) == 2 and parts[1] == "spec.md":
+        head = _spec_hashes(project, name, "HEAD")
+        return head is not None and head == _working_spec_hashes(project, name)
+    return False
+
+
+def _working_spec_hashes(
+    project: Project, name: str
+) -> tuple[dict[str, str], dict[str, str]] | None:
+    """The AC and test-field hashes of a working-copy `spec.md`, or None when unknown."""
+    path = project.root / name
+    try:
+        text = secrets.read_bounded(path, MAX_SPEC_BYTES).decode("utf-8")
+    except (OSError, UnicodeDecodeError, ValueError):
+        return None
+    parsed = parse_spec(text, path, project.root)
+    if parsed.frontmatter_error is not None:
+        return None
+    return (ac_hashes(parsed), test_field_hashes(parsed))
 
 
 def outside_spec_folder(spec: Spec, found: list[str] | None) -> list[str] | None:

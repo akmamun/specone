@@ -27,7 +27,7 @@ RECORD_FILES: dict[str, str | None] = {
     spec_rel(OTHER, "pr.md"): "# OTHER\n\nSummary.\n",
     spec_rel(OTHER, "changes/2026-12-27-other.md"): "# Change\n",
     spec_rel(OTHER, "changes/a.md"): "# Change a, edited\n",
-    spec_rel(OTHER): spec_md(OTHER) + "\n- 2026-12-27: Amended by DEMO: OTHER-AC01.\n",
+    spec_rel(OTHER): spec_md(OTHER) + "\n- 2026-12-27: Amended by DEMO: one more note.\n",
 }
 OTHER_AC = spec_md(OTHER).replace("- **Then**", "- **Then** now", 1)
 STILL_DIRTY: dict[str, tuple[str, str]] = {
@@ -234,4 +234,3 @@ class MapFillAC03Test(DirtyListCase):
         commit_files(root, {spec_rel(SPEC): own, "src/new.py": "n = 1\n"}, f"feat({SPEC}): w")
         self.fill(root)
         self.assertIn(f"code: [{SARIF}, src/new.py]", (root / spec_rel(SPEC)).read_text("utf-8"))
-

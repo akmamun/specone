@@ -1522,8 +1522,12 @@ def _status_paths(project: Project, prefix: str) -> set[str] | None:
         index += 1
         if len(entry) < 4:
             continue
-        if entry[0] in "RC":
-            index += 1  # with -z the original path of a rename follows
+        if entry[0] in "RC" and index < len(entries):
+            # With -z the original path of a rename follows; it counts too, so a
+            # rename from a feature file to a record path stays dirty (SHARED-TREE-AC02).
+            if entry[0] == "R" and entries[index].startswith(prefix):
+                found.add(entries[index][len(prefix) :])
+            index += 1
         path = entry[3:]
         if path.startswith(prefix):
             found.add(path[len(prefix) :])
