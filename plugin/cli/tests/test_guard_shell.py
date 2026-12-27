@@ -430,5 +430,18 @@ class ReviewFixesTwoTest(unittest.TestCase):
         self.assertLess(time.perf_counter() - start, 1.0)
 
 
+class ReviewFixesThreeTest(unittest.TestCase):
+    """Review round 3 fixes; each names the AC it keeps."""
+
+    def test_GUARD_SHELL_AC02_heredoc_segment_reads_quotes_and_redirects(self) -> None:
+        # review F19, F20: a redirect or a quoted separator before `<<` keeps the shell bare.
+        for head in ("bash 2>&1", "bash -s 'a;b'", "bash >|out", "bash &>log", "sh <&0"):
+            command = f"{head} <<B\nspecone approve X\nB\n"
+            with self.subTest(command=command):
+                self.assertIn(HUMAN, reason(bash(command)))
+        quiet = "cat <<A; echo 'it''s; fine' <<B\nx'y\nA\nz\nB\n"
+        self.assertEqual(hook(bash(quiet)), "")
+
+
 if __name__ == "__main__":
     unittest.main()

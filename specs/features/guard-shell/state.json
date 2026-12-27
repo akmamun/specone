@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SHELL",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -240,10 +240,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-27T16:48:57Z",
+      "by": "specone",
+      "note": "review fixes round 3 (heredoc segments)",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "82abfe0e937510087da306cb81e4a032ee212c72",
-    "at": "2026-12-27T16:44:23Z"
+    "commit": "708e0abfe2b69e7e5110835115031d5efbc997e5",
+    "at": "2026-12-27T16:48:56Z"
   }
 }

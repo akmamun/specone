@@ -18,6 +18,9 @@
               "id": "security/dotnet-write-joined-path"
             },
             {
+              "id": "security/heredoc-segment-quote-split"
+            },
+            {
               "id": "security/max-inner-fails-open"
             },
             {
@@ -55,6 +58,9 @@
             },
             {
               "id": "spec-compliance/heredoc-bare-once-per-line"
+            },
+            {
+              "id": "spec-compliance/heredoc-segment-ignores-quotes-redirects"
             },
             {
               "id": "spec-compliance/inner-cap-fails-open"
@@ -452,7 +458,8 @@
         },
         {
           "ruleId": "security/quoted-alternation-redos",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_search_alternation runs SEARCH_START.match at every separator, and the pattern's \\S* also consumes separators, so on a long command with no spaces each match scans to the end: quadratic work."
           },
@@ -481,11 +488,16 @@
             "verified": false,
             "cwe": "CWE-1333",
             "fix": "Stop the assignment value at a separator.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T16:32:39Z",
             "seen_commit": "82abfe0e937510087da306cb81e4a032ee212c72",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T16:48:56Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "708e0abfe2b69e7e5110835115031d5efbc997e5",
+              "at": "2026-12-27T16:48:56Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "78ee3be5f1d7874663a7a8a78f743cbf52a49093a8e44770d7abc20daad8fe39"
@@ -542,7 +554,8 @@
         },
         {
           "ruleId": "security/max-inner-fails-open",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Inner strings past MAX_INNER are refused only when they name specone; a string past the cap that reads a secret file or writes a proof file gets no checks."
           },
@@ -571,11 +584,16 @@
             "verified": false,
             "cwe": "CWE-693",
             "fix": "Refuse as too complex whenever inner[room:] is non-empty.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T16:32:39Z",
             "seen_commit": "82abfe0e937510087da306cb81e4a032ee212c72",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T16:48:56Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "708e0abfe2b69e7e5110835115031d5efbc997e5",
+              "at": "2026-12-27T16:48:56Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "78ee3be5f1d7874663a7a8a78f743cbf52a49093a8e44770d7abc20daad8fe39"
@@ -632,7 +650,8 @@
         },
         {
           "ruleId": "security/pipe-into-shell-gaps",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Only joins of exactly | or |& count; a pipe followed by a line break into a shell is missed, and /dev/fd/0 and /proc/self/fd/0 are not read as stdin."
           },
@@ -661,11 +680,16 @@
             "verified": false,
             "cwe": "CWE-693",
             "fix": "Ignore line breaks after a single |; treat /dev/fd/0 and /proc/self/fd/0 like /dev/stdin.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T16:32:39Z",
             "seen_commit": "82abfe0e937510087da306cb81e4a032ee212c72",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T16:48:56Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "708e0abfe2b69e7e5110835115031d5efbc997e5",
+              "at": "2026-12-27T16:48:56Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "78ee3be5f1d7874663a7a8a78f743cbf52a49093a8e44770d7abc20daad8fe39"
@@ -674,7 +698,8 @@
         },
         {
           "ruleId": "security/depth-limit-substring-bypass",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The past-depth and past-cap check removes only quotes and backslashes, so ANSI-C or locale quoting (spec$'o'ne) leaves spec$one and passes."
           },
@@ -703,11 +728,16 @@
             "verified": false,
             "cwe": "CWE-693",
             "fix": "Run _ansi_c and drop the $ before a quote before the test.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T16:32:39Z",
             "seen_commit": "82abfe0e937510087da306cb81e4a032ee212c72",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T16:48:56Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "708e0abfe2b69e7e5110835115031d5efbc997e5",
+              "at": "2026-12-27T16:48:56Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "78ee3be5f1d7874663a7a8a78f743cbf52a49093a8e44770d7abc20daad8fe39"
@@ -812,7 +842,8 @@
         },
         {
           "ruleId": "spec-compliance/heredoc-bare-once-per-line",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_shell_heredocs now decides once per line, from the words before that line's first `<<`, whether the heredocs go to a shell, so a heredoc fed to a shell later on the same line (`cat <<A; bash <<B`) is no longer checked."
           },
@@ -841,11 +872,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T16:44:23Z",
             "seen_commit": "82abfe0e937510087da306cb81e4a032ee212c72",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T16:48:56Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "708e0abfe2b69e7e5110835115031d5efbc997e5",
+              "at": "2026-12-27T16:48:56Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "78ee3be5f1d7874663a7a8a78f743cbf52a49093a8e44770d7abc20daad8fe39"
@@ -854,7 +890,8 @@
         },
         {
           "ruleId": "security/dotnet-appendalllines-dropped",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "appendalllines was removed from DOTNET_WRITE, so [IO.File]::AppendAllLines on a proof file is no longer refused."
           },
@@ -883,14 +920,103 @@
             "verified": false,
             "cwe": "CWE-693",
             "fix": "Put appendalllines back.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T16:44:24Z",
             "seen_commit": "82abfe0e937510087da306cb81e4a032ee212c72",
+            "fixed_at": "2026-12-27T16:48:56Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "708e0abfe2b69e7e5110835115031d5efbc997e5",
+              "at": "2026-12-27T16:48:56Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "78ee3be5f1d7874663a7a8a78f743cbf52a49093a8e44770d7abc20daad8fe39"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/heredoc-segment-ignores-quotes-redirects",
+          "level": "error",
+          "message": {
+            "text": "_shell_heredocs finds segment starts with a raw `[;&|(\\n]` regex that ignores quotes and redirections, so a bare shell with `2>&1`, `>|file` or a quoted `;` before its heredoc (for example `bash 2>&1 <<B`) is not seen as bare, and its heredoc body is not checked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3673
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F19",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "heredoc-segment-ignores-quotes-redirects",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3673,
+            "ac": "GUARD-SHELL-AC02",
+            "summary": "_shell_heredocs finds segment starts with a raw `[;&|(\\n]` regex that ignores quotes and redirections, so a bare shell with `2>&1`, `>|file` or a quoted `;` before its heredoc (for example `bash 2>&1 <<B`) is not seen as bare, and its heredoc body is not checked.",
+            "evidence": "guard.py:3664 SEGMENT_BREAK; guard.py:3673 breaks from finditer; `bash 2>&1 <<B` breaks after the & of 2>&1; `bash -s 'a;b' <<B` splits inside quotes and shlex fails.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T16:48:56Z",
+            "seen_commit": "708e0abfe2b69e7e5110835115031d5efbc997e5",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "78ee3be5f1d7874663a7a8a78f743cbf52a49093a8e44770d7abc20daad8fe39"
+              "file_sha256": "2d2727efb3d65eb66b87f9dac5c9f464abeae2f7a32ab49bbd419320b71c625d"
+            }
+          }
+        },
+        {
+          "ruleId": "security/heredoc-segment-quote-split",
+          "level": "warning",
+          "message": {
+            "text": "The heredoc-to-shell check finds the segment start with a regex that ignores quotes, so a separator inside a quoted or escaped argument of a bare shell (`bash -s 'a;b' <<A`) moves the start into the word; shlex fails or sees a non-shell word and the body is never checked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3673
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F20",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "heredoc-segment-quote-split",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3673,
+            "ac": "GUARD-SHELL-AC02",
+            "summary": "The heredoc-to-shell check finds the segment start with a regex that ignores quotes, so a separator inside a quoted or escaped argument of a bare shell (`bash -s 'a;b' <<A`) moves the start into the word; shlex fails or sees a non-shell word and the body is never checked.",
+            "evidence": "guard.py:3664 SEGMENT_BREAK; guard.py:3681-3684 shlex ValueError gives words = [] and not bare (fails open).",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Quote-aware segment scan, or fail closed when shlex raises.",
+            "status": "open",
+            "first_seen": "2026-12-27T16:48:56Z",
+            "seen_commit": "708e0abfe2b69e7e5110835115031d5efbc997e5",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2d2727efb3d65eb66b87f9dac5c9f464abeae2f7a32ab49bbd419320b71c625d"
             }
           }
         }
@@ -898,13 +1024,13 @@
       "properties": {
         "spec_id": "GUARD-SHELL",
         "last_review": {
-          "commit": "82abfe0e937510087da306cb81e4a032ee212c72",
-          "spec_sha256": "939870a7d9a4fc65c731ea88a12fd8b39179f66342b6982dc84673a1af74417b",
+          "commit": "708e0abfe2b69e7e5110835115031d5efbc997e5",
+          "spec_sha256": "563114f591fe77a9ccb88ec3fbe8d9976c8fd17b3d2d2e2644ce6036a8a031df",
           "ac_sha256": "32162b12568e93b2b206b5c7759af94a952db2cdd64553ba08c804d7e3f91181",
-          "at": "2026-12-27T16:44:23Z",
+          "at": "2026-12-27T16:48:56Z",
           "lenses": {
-            "spec-compliance": "82abfe0e937510087da306cb81e4a032ee212c72",
-            "security": "82abfe0e937510087da306cb81e4a032ee212c72"
+            "spec-compliance": "708e0abfe2b69e7e5110835115031d5efbc997e5",
+            "security": "708e0abfe2b69e7e5110835115031d5efbc997e5"
           },
           "base_from": "last_review",
           "dirty_lenses": []
