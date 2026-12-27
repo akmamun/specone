@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SHARED-TREE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -127,6 +127,23 @@
       "move_index": 9,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1dfd853056286d1f579bf871333fdacd59b23813",
+      "dirty": false,
+      "duration_s": 245.353,
+      "started_at": "2026-12-27T13:50:09Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 269 modules, 6134 tests, 5 workers (load 9.1 on 10 CPUs)\n",
+      "move_index": 12,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -237,6 +254,16 @@
       "note": "verify fix: rename_origins reads the prefix with secrets.git_text (MINORS-CLEANUP-AC02), no behavior change",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T13:54:29Z",
+      "by": "specone",
+      "note": "verify fix rename_origins git_text, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
