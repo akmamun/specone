@@ -231,11 +231,11 @@
     "at": "2026-12-27T15:15:54Z"
   },
   "knowledge": {
-    "at": "2026-12-27T14:09:13Z",
+    "at": "2026-12-27T15:42:54Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "No new project pattern: the change extends existing helpers (dirty list, amend proof, skill hint text) that the spec and its change note describe; no knowledge file states the changed facts.",
-    "move_index": 7
+    "reason": "knowledge was recorded before the verify fix; the fix (test helper rename, shorter pattern entry) adds nothing new",
+    "move_index": 10
   }
 }

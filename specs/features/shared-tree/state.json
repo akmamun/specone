@@ -347,11 +347,11 @@
     "at": "2026-12-27T15:15:55Z"
   },
   "knowledge": {
-    "at": "2026-12-27T14:09:38Z",
+    "at": "2026-12-27T15:42:55Z",
     "by": "specone",
-    "summary": "patterns.md: replaced \"How we check for uncommitted feature files\" (new line number; record files left out, rename origins count)",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 14
+    "summary": null,
+    "nothing_new": true,
+    "reason": "knowledge was recorded before the verify fix; the fix (test helper rename, shorter pattern entry) adds nothing new",
+    "move_index": 17
   }
 }
