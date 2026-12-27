@@ -511,7 +511,10 @@ These gaps remain. Each one has a control that holds when the tool does not.
   pip and uv allow it.
 - The guard is best effort on command text: it reads the command an agent
   types, not what a script does. Forms it does not read (a script that opens
-  the file itself, a command built at run time) get past it.
+  the file itself, a command built at run time) get past it; see what the
+  hook does not stop under [Stored waivers](#stored-waivers).
+- The release attestation covers only the release tarball, and repository
+  admins can bypass the tag ruleset; see [Check a release](#check-a-release).
 - Test commands in the spec and config run as trusted code, like a Makefile
   target ([what specone trusts](https://github.com/visieai/specone/blob/main/SECURITY.md#what-specone-trusts)).
 - The prompt suggestion for owner commands still needs the owner to accept it;
@@ -527,6 +530,7 @@ path rules from the Claude Code settings reference, checked 2026-12-27):
 ```json
 {
   "sandbox": {
+    "enabled": true,
     "filesystem": {
       "denyRead": [
         "./**/.env",
@@ -580,8 +584,12 @@ path rules from the Claude Code settings reference, checked 2026-12-27):
 }
 ```
 
-Add your own `[secrets] files` entries the same way. The sandbox has no
-exceptions, so `.env.example` is blocked too. The sandbox covers only the
+`"enabled": true` turns the sandbox on (`/sandbox` does the same); without
+it, `denyRead` blocks nothing. Add your own `[secrets] files` entries the
+same way. These entries cover the project only: secrets in your home
+folder need their own `~/` entries, though Claude Code hides common ones
+there by default. The sandbox has no exceptions, so `.env.example` is
+blocked too. The sandbox covers only the
 commands it runs, and Claude Code's docs say it is not a security boundary;
 for a hard boundary, run the agent in a container or a virtual machine.
 
@@ -590,13 +598,15 @@ for a hard boundary, run the agent in a container or a virtual machine.
 Some skill directories scan skill files with pattern rules. One listing gave
 specone's skills a "reads SSH private keys" finding. That text is the "Never
 open secret files" list in each skill and agent, which forbids reading them
-and is enforced by the guard in Claude Code. The list stays as it is: it is a
-defense, not a read.
+and is enforced by the guard in Claude Code (best effort, see
+[Known gaps](#known-gaps)). The list stays as it is: it is a defense, not a
+read.
 
 - That listing graded v0.31.0, not the current release.
 - `accept` was removed in v0.32.0; its listing is out of date.
 - `help` appears twice: once as the plugin skill and once as its portable
   copy (`specone-help`), made from the same file.
-- Node installs skip install scripts since v0.32.0, and Python installs
-  refuse source builds where the package manager allows it, else say the
-  install can run build code ([Known gaps](#known-gaps)).
+- Node installs skip install scripts since v0.32.0. Python installs follow
+  the same idea: the skills tell the agent to install wheels only where pip
+  and uv allow it, else to say the install can run build code. This is an
+  instruction, not a check ([Known gaps](#known-gaps)).

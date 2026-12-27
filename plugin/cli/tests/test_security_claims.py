@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+import textwrap
 import tomllib
 import unittest
 from pathlib import Path
@@ -16,6 +17,7 @@ from pathlib import Path
 from specone import secrets
 from specone.init import agents_section
 from tests.git_support import REPO
+from tests.test_scheduled_audit import run_scripts as scheduled_run_scripts
 
 SRC = REPO / "plugin" / "cli" / "src" / "specone"
 TEMPLATES = SRC / "templates"
@@ -260,25 +262,8 @@ def heredoc(script: str) -> tuple[str, str]:
 
 
 def run_scripts(text: str) -> list[str]:
-    """Every `run:` script of a workflow, its block indentation removed."""
-    scripts: list[str] = []
-    lines = text.splitlines()
-    for i, line in enumerate(lines):
-        found = re.match(r"^(\s*)(?:- )?run:\s*(.*)$", line)
-        if not found:
-            continue
-        value = found.group(2)
-        if value not in ("|", ">"):
-            scripts.append(value)
-            continue
-        body = []
-        for child in lines[i + 1 :]:
-            if child.strip() and len(child) - len(child.lstrip()) <= len(found.group(1)):
-                break
-            body.append(child)
-        depth = min(len(b) - len(b.lstrip()) for b in body if b.strip())
-        scripts.append("\n".join(b[depth:] for b in body) + "\n")
-    return scripts
+    """Every `run:` script of a workflow, dedented (`blocks` of test_scheduled_audit)."""
+    return [textwrap.dedent(script) + "\n" for script in scheduled_run_scripts(text)]
 
 
 class WorkflowInstall(unittest.TestCase):

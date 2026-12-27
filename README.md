@@ -239,8 +239,6 @@ Spec  →  Approve  →  Build  →  Ship
   (`/specone:waive <advisory ID> <reason>`, for 30 days).
 - Questions come as a picker, or as lettered text with a recommended
   answer; `yes` accepts every recommendation.
-- Red and green runs run only the spec's own tests; the full suite runs in
-  verify.
 
 Full list, with the behavior changes: [CHANGELOG.md](CHANGELOG.md).
 
@@ -326,6 +324,7 @@ skills folder and status](docs/install.md#supported-ai-tools).
 - Without a written target, an AI agent guesses what you meant and drifts on long tasks.
 - The spec is the contract: "done" means its testable criteria are met.
 - The spec stays in the repo and explains the code later.
+- specone adds checks by code: each criterion has a test seen failing, then passing. Reviews compare the code with the approved criteria.
 
 ## How specone fits with other spec tools
 
@@ -335,8 +334,7 @@ per AC seen red then green. The CLI refuses to mark a spec done without its
 proof, and the pull request diff shows a changed proof file. It also works alongside Spec Kit
 and Superpowers and checks their plans by code: [docs/install.md](docs/install.md).
 
-Its layout follows theirs: specs live in `specs/features/<id-lower>/`, each
-spec's `state.json` next to its `spec.md`. Settings and knowledge live in `.specone/`.
+Its layout follows theirs: specs live in `specs/features/<id-lower>/`. Settings and knowledge live in `.specone/`.
 The spec format is open and versioned, but specone-defined, not an industry standard:
 [docs/spec-format.md](docs/spec-format.md).
 [A detailed comparison](docs/comparison.md).
