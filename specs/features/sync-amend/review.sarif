@@ -295,15 +295,15 @@
             "slug": "reopen-spec-sync-bullet-order",
             "file": "plugin/skills/spec/reopen.md",
             "line": 38,
-            "ac": "SYNC-AMEND-AC03",
+            "ac": null,
             "summary": "The spec-sync bullet comes after the general `approved` to `verifying` bullet, so an agent reading top-down may take the plain amend path first.",
-            "evidence": "reopen.md:31 and reopen.md:38",
+            "evidence": "unchanged since the last review",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T14:07:44Z",
-            "seen_commit": "590a5110f718746ede059abd49246abbac08237a",
+            "seen_commit": "0fe92807bf7f9ad558ce4f986f31eb9a3ed0a8c6",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -316,13 +316,13 @@
       "properties": {
         "spec_id": "SYNC-AMEND",
         "last_review": {
-          "commit": "590a5110f718746ede059abd49246abbac08237a",
-          "spec_sha256": "57509b288809e6b2c9139067c99b9890dca4675729f456e2008e2c057c8fb80b",
+          "commit": "0fe92807bf7f9ad558ce4f986f31eb9a3ed0a8c6",
+          "spec_sha256": "78fb1ccffafc6b9c25874e079c48b3500e3e29effe52c3f095592b544e513a2d",
           "ac_sha256": "51af41b26a641e3869e3e15ae186d4f9cd018d5a27e18d48febea4dafa101aea",
-          "at": "2026-12-27T14:07:44Z",
+          "at": "2026-12-27T15:15:46Z",
           "lenses": {
-            "spec-compliance": "590a5110f718746ede059abd49246abbac08237a",
-            "security": "590a5110f718746ede059abd49246abbac08237a"
+            "spec-compliance": "0fe92807bf7f9ad558ce4f986f31eb9a3ed0a8c6",
+            "security": "0fe92807bf7f9ad558ce4f986f31eb9a3ed0a8c6"
           },
           "base_from": "last_review",
           "dirty_lenses": []
