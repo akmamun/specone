@@ -683,7 +683,8 @@
         },
         {
           "ruleId": "spec-compliance/table-line-refusal-unspecified",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Any added or removed table line in a .specone/config.toml hunk is refused, even when the hunk shows no key moves into or out of [secrets]; AC01 does not describe this, and the _secrets_hunk docstring still says a changed table line counts as being in the table it names."
           },
@@ -712,11 +713,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:59:04Z",
             "seen_commit": "9ae76e3836e39d31e00924172c09cc6cb3309966",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T16:00:05Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "4925cbfc42f76c1f172de65eaeeedda1674ab58a",
+              "at": "2026-12-27T16:00:05Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "01fc2f26ec3ab8711e8f08d82c22f7899d30d19620ddabcbf7d12edc286376bb"
@@ -727,7 +733,7 @@
           "ruleId": "spec-compliance/has-guard-hook-unused",
           "level": "note",
           "message": {
-            "text": "_has_guard_hook has no caller on this branch; GUARD-SELF (other branch) imports it."
+            "text": "_has_guard_hook has no caller on this branch (GUARD-SELF on another branch imports it)."
           },
           "locations": [
             {
@@ -749,14 +755,14 @@
             "file": "plugin/cli/src/specone/init.py",
             "line": 1152,
             "ac": null,
-            "summary": "_has_guard_hook has no caller on this branch; GUARD-SELF (other branch) imports it.",
+            "summary": "_has_guard_hook has no caller on this branch (GUARD-SELF on another branch imports it).",
             "evidence": "only its definition matches.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T15:59:04Z",
-            "seen_commit": "9ae76e3836e39d31e00924172c09cc6cb3309966",
+            "seen_commit": "4925cbfc42f76c1f172de65eaeeedda1674ab58a",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -769,13 +775,13 @@
       "properties": {
         "spec_id": "HOST-FILE-TOOLS",
         "last_review": {
-          "commit": "9ae76e3836e39d31e00924172c09cc6cb3309966",
+          "commit": "4925cbfc42f76c1f172de65eaeeedda1674ab58a",
           "spec_sha256": "67d0dfa91a5c8cd2b54e593446354864f9af2b1747025eb51be4f10c95b7fb4f",
           "ac_sha256": "06b59fca645ce43ec89cad281bc27849412d295a5794ee0194c1dc5f99e54eca",
-          "at": "2026-12-27T15:59:04Z",
+          "at": "2026-12-27T16:00:06Z",
           "lenses": {
-            "spec-compliance": "9ae76e3836e39d31e00924172c09cc6cb3309966",
-            "security": "9ae76e3836e39d31e00924172c09cc6cb3309966"
+            "spec-compliance": "4925cbfc42f76c1f172de65eaeeedda1674ab58a",
+            "security": "4925cbfc42f76c1f172de65eaeeedda1674ab58a"
           },
           "base_from": "last_review",
           "dirty_lenses": []

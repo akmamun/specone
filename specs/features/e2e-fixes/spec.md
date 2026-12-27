@@ -360,3 +360,4 @@ the run; `new DEMO-ONE --app nosuchapp` exited 0 and wrote `app: nosuchapp`.
   else the plain `you run: <cli_command>`, as `specone next` text does. AC
   text unchanged.
 - 2026-12-25: Done (full lane); change note changes/2026-12-25-e2e-fixes.md.
+- 2026-12-27: Amended by HOST-FILE-TOOLS: E2E-FIXES-AC03: a re-run that keeps a host guard hook with a launcher not in git also prints the one `guard_hook_local` warning line (HOST-FILE-TOOLS-AC05). AC text unchanged.

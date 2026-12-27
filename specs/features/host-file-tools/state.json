@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "HOST-FILE-TOOLS",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -130,6 +130,24 @@
       "move_index": 9,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=HOST-FILE-TOOLS",
+      "command_sha256": "2af6d56dfe6885b06c686983554254121df37c5c791741e818ef24b29f7c3776",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4925cbfc42f76c1f172de65eaeeedda1674ab58a",
+      "dirty": false,
+      "duration_s": 4.256,
+      "started_at": "2026-12-27T15:59:20Z",
+      "output_tail": "python3 scripts/test_spec.py \"HOST-FILE-TOOLS\"\nOK: 1 modules, 16 tests, 5 workers (load 81.0 on 10 CPUs)\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec",
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -231,10 +249,20 @@
       "note": "review fixes F14",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T15:59:31Z",
+      "by": "specone",
+      "note": "review fix F14, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
-    "commit": "9ae76e3836e39d31e00924172c09cc6cb3309966",
-    "at": "2026-12-27T15:59:04Z"
+    "commit": "4925cbfc42f76c1f172de65eaeeedda1674ab58a",
+    "at": "2026-12-27T16:00:06Z"
   }
 }
