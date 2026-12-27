@@ -12,10 +12,16 @@
               "id": "security/copilot-pascal-tools-unhooked"
             },
             {
+              "id": "security/gemini-grep-include-not-checked"
+            },
+            {
               "id": "security/gemini-replace-all-divergence"
             },
             {
               "id": "security/patch-header-whitespace-skip"
+            },
+            {
+              "id": "security/patch-inserted-table-header-splits-secrets"
             },
             {
               "id": "security/patch-secrets-first-match-divergence"
@@ -34,6 +40,12 @@
             },
             {
               "id": "spec-compliance/guard-self-patch-test-weak"
+            },
+            {
+              "id": "spec-compliance/patch-context-line-read-as-header"
+            },
+            {
+              "id": "spec-compliance/redundant-has-guard-hook-call"
             }
           ]
         }
@@ -41,7 +53,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/cli-json-missing-unguarded-fail-open",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "docs/cli-json.md lists the tools each host checks but not the tools that are not guarded, and never says each host's hook fails open; the AC06 test checks only install.md and security.md."
           },
@@ -70,11 +83,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:50:06Z",
             "seen_commit": "943a71b52b3c6ea8f150326c03f49f53281b04bb",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T15:55:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+              "at": "2026-12-27T15:55:23Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "14c54c7e47064438f0d3b0fadba2d1f726f1c46d6b60bdadb5c2e5af4165d41c"
@@ -83,7 +101,8 @@
         },
         {
           "ruleId": "spec-compliance/guard-self-patch-test-weak",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The GUARD-SELF patch test only asserts some output; it never checks the GUARD-SELF-AC02 reason and has no .gemini/settings.json case."
           },
@@ -112,11 +131,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:50:06Z",
             "seen_commit": "943a71b52b3c6ea8f150326c03f49f53281b04bb",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T15:55:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+              "at": "2026-12-27T15:55:23Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b979608df4d4021fbfac34bc555d3e2ee589c16a4b92787706fdb60cf6c8b89a"
@@ -125,7 +149,8 @@
         },
         {
           "ruleId": "spec-compliance/duplicate-test-reason-of",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "reason_of and FILES duplicate helpers in test_owner_input_guard.py; reuse them."
           },
@@ -154,11 +179,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:50:06Z",
             "seen_commit": "943a71b52b3c6ea8f150326c03f49f53281b04bb",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T15:55:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+              "at": "2026-12-27T15:55:23Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "b979608df4d4021fbfac34bc555d3e2ee589c16a4b92787706fdb60cf6c8b89a"
@@ -167,7 +197,8 @@
         },
         {
           "ruleId": "spec-compliance/gemini-grep-include-unconfirmed",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "host_payloads maps Gemini grep_search include/include_pattern to Grep glob; those fields are not among the confirmed ones and no AC requires it."
           },
@@ -196,11 +227,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:50:06Z",
             "seen_commit": "943a71b52b3c6ea8f150326c03f49f53281b04bb",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T15:55:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+              "at": "2026-12-27T15:55:23Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "d7e8865fb685849051c5ab7ba5e7f356fbf792788213a3a2b63064fdf68e2a83"
@@ -209,7 +245,8 @@
         },
         {
           "ruleId": "spec-compliance/cli-json-init-row-fallback-placement",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The fallback sentence sits inside the guard_hooks action list, so 'or not_added' reads as part of it."
           },
@@ -238,11 +275,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:50:06Z",
             "seen_commit": "943a71b52b3c6ea8f150326c03f49f53281b04bb",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T15:55:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+              "at": "2026-12-27T15:55:23Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "14c54c7e47064438f0d3b0fadba2d1f726f1c46d6b60bdadb5c2e5af4165d41c"
@@ -251,7 +293,8 @@
         },
         {
           "ruleId": "security/patch-secrets-first-match-divergence",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A Codex patch can change [secrets] unrefused: _secrets_hunk trusts the @@ anchor for the table and setting_write applies the hunk to the first match, while Codex applies it after the anchor line, which may be inside [secrets]."
           },
@@ -280,11 +323,16 @@
             "verified": false,
             "cwe": "CWE-807",
             "fix": "Take the table only from the hunk's own lines, never the anchor.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:50:06Z",
             "seen_commit": "943a71b52b3c6ea8f150326c03f49f53281b04bb",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T15:55:24Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+              "at": "2026-12-27T15:55:24Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "d7e8865fb685849051c5ab7ba5e7f356fbf792788213a3a2b63064fdf68e2a83"
@@ -293,7 +341,8 @@
         },
         {
           "ruleId": "security/patch-header-whitespace-skip",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A patch file header with leading whitespace is not read, so a write to a proof or secret file can give no output if Codex trims header lines."
           },
@@ -322,11 +371,16 @@
             "verified": false,
             "cwe": "CWE-178",
             "fix": "Match headers and Move to on line.strip().",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:50:06Z",
             "seen_commit": "943a71b52b3c6ea8f150326c03f49f53281b04bb",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T15:55:24Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+              "at": "2026-12-27T15:55:24Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "d7e8865fb685849051c5ab7ba5e7f356fbf792788213a3a2b63064fdf68e2a83"
@@ -335,7 +389,8 @@
         },
         {
           "ruleId": "security/gemini-replace-all-divergence",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Gemini replace maps to Edit without its multi-replace field, so a replace of several matches is checked as one."
           },
@@ -364,11 +419,16 @@
             "verified": false,
             "cwe": "CWE-807",
             "fix": "Set replace_all when allow_multiple is true or expected_replacements is not 1.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:50:06Z",
             "seen_commit": "943a71b52b3c6ea8f150326c03f49f53281b04bb",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T15:55:24Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+              "at": "2026-12-27T15:55:24Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "d7e8865fb685849051c5ab7ba5e7f356fbf792788213a3a2b63064fdf68e2a83"
@@ -377,7 +437,8 @@
         },
         {
           "ruleId": "security/copilot-pascal-tools-unhooked",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The docs list Copilot PascalCase Read, Write and Edit as checked, but init installs only the camelCase preToolUse bash entry, so those calls reach the guard only from a hook the user sets up."
           },
@@ -406,14 +467,187 @@
             "verified": false,
             "cwe": "CWE-693",
             "fix": "Say in the docs the guard reads that form only when such a hook calls it.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:50:06Z",
             "seen_commit": "943a71b52b3c6ea8f150326c03f49f53281b04bb",
+            "fixed_at": "2026-12-27T15:55:24Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+              "at": "2026-12-27T15:55:24Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1993f93ebf75eddb2f5b78dad7da783ad09272d6a23242209080d5bb6ac38bd4"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/patch-context-line-read-as-header",
+          "level": "warning",
+          "message": {
+            "text": "The F7 fix strips every patch line before the header check, so a hunk context line whose text starts with '*** ' is read as a new file header and later lines are checked against the wrong file."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3133
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "patch-context-line-read-as-header",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3133,
+            "ac": "HOST-FILE-TOOLS-AC01",
+            "summary": "The F7 fix strips every patch line before the header check, so a hunk context line whose text starts with '*** ' is read as a new file header and later lines are checked against the wrong file.",
+            "evidence": "APPLY_PATCH_FILE.match(line.strip()) runs before the hunk-line check.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T15:55:23Z",
+            "seen_commit": "6475df4e048c55b960758be36f79504b9b1638d1",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "1993f93ebf75eddb2f5b78dad7da783ad09272d6a23242209080d5bb6ac38bd4"
+              "file_sha256": "08cb3aa112ea72ccfa877808d5afcfef6d7c693b932f6e34dec94ff6237310f8"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/redundant-has-guard-hook-call",
+          "level": "note",
+          "message": {
+            "text": "_has_guard_hook(tool, entries) and entry in entries: the first call adds nothing."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/init.py"
+                },
+                "region": {
+                  "startLine": 1239
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "redundant-has-guard-hook-call",
+            "file": "plugin/cli/src/specone/init.py",
+            "line": 1239,
+            "ac": null,
+            "summary": "_has_guard_hook(tool, entries) and entry in entries: the first call adds nothing.",
+            "evidence": "entry always holds the guard command.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T15:55:23Z",
+            "seen_commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f8ae35736ee5098d1bb4c973a1d096be9d48422755dbfc4c0dd8ad582f768778"
+            }
+          }
+        },
+        {
+          "ruleId": "security/patch-inserted-table-header-splits-secrets",
+          "level": "error",
+          "message": {
+            "text": "A config hunk that adds a table header (e.g. +[x]) counts only as a change in table x, but it moves the following [secrets] keys into the new table, so [secrets] can be emptied unrefused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3159
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "security",
+            "severity": "major",
+            "slug": "patch-inserted-table-header-splits-secrets",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3159,
+            "ac": "HOST-FILE-TOOLS-AC01",
+            "summary": "A config hunk that adds a table header (e.g. +[x]) counts only as a change in table x, but it moves the following [secrets] keys into the new table, so [secrets] can be emptied unrefused.",
+            "evidence": "_secrets_hunk returns True for a changed header only when it names secrets; context after it is skipped.",
+            "verified": false,
+            "cwe": "CWE-863",
+            "fix": "Return True for any changed table line in .specone/config.toml.",
+            "status": "open",
+            "first_seen": "2026-12-27T15:55:24Z",
+            "seen_commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "08cb3aa112ea72ccfa877808d5afcfef6d7c693b932f6e34dec94ff6237310f8"
+            }
+          }
+        },
+        {
+          "ruleId": "security/gemini-grep-include-not-checked",
+          "level": "warning",
+          "message": {
+            "text": "Gemini grep_search include/include_pattern is no longer checked as a Grep glob, so an include naming a secret file over the project folder is checked by path only."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3107
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "gemini-grep-include-not-checked",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3107,
+            "ac": "HOST-FILE-TOOLS-AC02",
+            "summary": "Gemini grep_search include/include_pattern is no longer checked as a Grep glob, so an include naming a secret file over the project folder is checked by path only.",
+            "evidence": "mapping removed in the F4 fix; Grep glob is a pattern key.",
+            "verified": false,
+            "cwe": "CWE-200",
+            "fix": "Check include as a Grep glob; both names are on Gemini's docs pages.",
+            "status": "open",
+            "first_seen": "2026-12-27T15:55:24Z",
+            "seen_commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "08cb3aa112ea72ccfa877808d5afcfef6d7c693b932f6e34dec94ff6237310f8"
             }
           }
         }
@@ -421,15 +655,15 @@
       "properties": {
         "spec_id": "HOST-FILE-TOOLS",
         "last_review": {
-          "commit": "943a71b52b3c6ea8f150326c03f49f53281b04bb",
+          "commit": "6475df4e048c55b960758be36f79504b9b1638d1",
           "spec_sha256": "67d0dfa91a5c8cd2b54e593446354864f9af2b1747025eb51be4f10c95b7fb4f",
           "ac_sha256": "06b59fca645ce43ec89cad281bc27849412d295a5794ee0194c1dc5f99e54eca",
-          "at": "2026-12-27T15:50:06Z",
+          "at": "2026-12-27T15:55:23Z",
           "lenses": {
-            "spec-compliance": "943a71b52b3c6ea8f150326c03f49f53281b04bb",
-            "security": "943a71b52b3c6ea8f150326c03f49f53281b04bb"
+            "spec-compliance": "6475df4e048c55b960758be36f79504b9b1638d1",
+            "security": "6475df4e048c55b960758be36f79504b9b1638d1"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }

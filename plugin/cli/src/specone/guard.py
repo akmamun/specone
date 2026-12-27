@@ -3106,6 +3106,11 @@ def host_payloads(host: str, payload: dict[str, Any]) -> list[dict[str, Any]]:
         where = _join(where, sub)
     if host == "gemini" and mapped in ("Glob", "Grep"):
         tool_input = {**tool_input, "path": tool_input.get("path", sub)}
+        # grep_search's file filter: `include` on the file-system tools page,
+        # `include_pattern` in the tool reference table (review F13).
+        include = tool_input.get("include", tool_input.get("include_pattern"))
+        if mapped == "Grep" and include is not None:
+            tool_input["glob"] = include
     if host == "gemini" and mapped == "Edit":
         # `replace` may change every match (review F8): check it as `replace_all`.
         many = tool_input.get("allow_multiple") is True
@@ -3119,19 +3124,22 @@ APPLY_PATCH_MOVE = re.compile(r"^\*\*\* Move to: (.+?)\s*$")
 TOML_TABLE = re.compile(r"^\s*\[\[?\s*([^\]]+?)\s*\]\]?\s*(?:#.*)?$")
 
 
-def _apply_patch_files(patch: str) -> list[dict[str, Any]]:
+def _apply_patch_files(patch: str, padded: bool) -> list[dict[str, Any]]:
     """The files a Codex patch touches: kind, path, move target, added lines and hunks.
 
     Each hunk is its optional `@@` anchor and its ` `, `-` and `+` lines.
+    With `padded`, a header line may have spaces around it (review F7);
+    without, a line starting with a space is a hunk line (review F10).
     """
     files: list[dict[str, Any]] = []
     for line in patch.splitlines():
-        header = APPLY_PATCH_FILE.match(line.strip())  # padded headers too (review F7)
+        header = APPLY_PATCH_FILE.match(line.strip() if padded else line)
         if header:
             files.append({"kind": header[1], "path": header[2], "move": None, "hunks": []})
             continue
-        if not files or line.strip().startswith("*** "):
-            move = APPLY_PATCH_MOVE.match(line.strip())
+        marker = line.strip() if padded else line
+        if not files or marker.startswith("*** "):
+            move = APPLY_PATCH_MOVE.match(marker)
             if move and files:
                 files[-1]["move"] = move[1]
             continue
@@ -3151,11 +3159,15 @@ def _secrets_hunk(lines: list[str]) -> bool:
     HOST-FILE-TOOLS-AC01: the table comes from a table line the hunk shows
     above the changed line; a changed table line counts as being in the table
     it names. The `@@` anchor is not used: Codex applies the hunk somewhere
-    after it, which may be inside `[secrets]` (review F6).
+    after it, which may be inside `[secrets]` (review F6). An added or removed
+    table line moves the keys below it into another table, so it counts as a
+    `[secrets]` change (review F12).
     """
     table: str | None = None
     for line in lines:
         header = TOML_TABLE.match(line[1:])
+        if header and line[:1] != " ":
+            return True
         if header:
             table = header[1]
         if line[:1] == " ":
@@ -3182,7 +3194,10 @@ def _patch_payloads(patch: str, cwd: str) -> list[dict[str, Any]]:
         return {"tool_name": tool, "tool_input": tool_input, "cwd": cwd}
 
     calls: list[dict[str, Any]] = []
-    for item in _apply_patch_files(patch):
+    # A line such as ` *** Update File: x` is a header or a context line,
+    # depending on how the host reads it: check the patch both ways (review F10).
+    items = [*_apply_patch_files(patch, False), *_apply_patch_files(patch, True)]
+    for item in items:
         path, hunks = item["path"], item["hunks"]
         new_text = ["\n".join(ln[1:] for ln in lines if ln[:1] in " +") for _, lines in hunks]
         if item["kind"] == "Add":

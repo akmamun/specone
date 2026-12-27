@@ -173,6 +173,20 @@ class CodexPatchTest(unittest.TestCase):
             )
             out = run_guard("codex", codex_patch(anchored, root))
             self.assertEqual(reason_of("codex", out), shown)
+            split = wrap(  # a new table line moves the keys below it (review F12)
+                f"*** Update File: {config}", "@@", " [tools]", "+[x]", ' names = ["codex"]'
+            )
+            out = run_guard("codex", codex_patch(split, root))
+            self.assertEqual(reason_of("codex", out), shown)
+            hidden = wrap(  # a context line that looks like a header (review F10)
+                f"*** Update File: {config}",
+                "@@",
+                " *** Update File: src/app.py",
+                '-files = ["a.txt"]',
+                "+files = []",
+            )
+            out = run_guard("codex", codex_patch(hidden, root))
+            self.assertEqual(reason_of("codex", out), shown)
             tools = wrap(
                 f"*** Update File: {config}",
                 "@@",
@@ -260,6 +274,11 @@ class GeminiFileToolsTest(unittest.TestCase):
                 with self.subTest(tool=payload["tool_name"]):
                     expected = reason_of("codex", run_guard(None, same))  # the Claude Code form
                     self.assertEqual(reason_of("gemini", run_guard("gemini", payload)), expected)
+            for key in ("include", "include_pattern"):  # review F13: both docs pages
+                grep = gemini_tool("grep_search", root, pattern="K", **{key: "**/.env"})
+                same = claude("Grep", root, pattern="K", glob="**/.env")
+                expected = reason_of("codex", run_guard(None, same))
+                self.assertEqual(reason_of("gemini", run_guard("gemini", grep)), expected)
             for many in ({"allow_multiple": True}, {"expected_replacements": 2}):
                 replace = gemini_tool("replace", root, file_path="a", old_string="x", **many)
                 mapped = guard_mod.host_payloads("gemini", replace)[0]["tool_input"]

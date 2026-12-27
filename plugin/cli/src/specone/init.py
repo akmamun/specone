@@ -1150,7 +1150,10 @@ def guard_hook_entry(tool: str, command: str) -> dict[str, Any]:
 
 
 def _has_guard_hook(tool: str, entries: list[Any]) -> bool:
-    """Whether an event list already runs specone's `guard --host <tool>`."""
+    """Whether an event list already runs specone's `guard --host <tool>`.
+
+    GUARD-SELF's shared hook file check reads the specone entry with it.
+    """
     return _guard_hook_index(tool, entries) is not None
 
 
@@ -1236,9 +1239,9 @@ def guard_hook_file(
         )
         warning = {"code": "guard_hook_not_added", "app": None, "files": [rel], "message": message}
         return skip, {**row, "action": "not_added"}, warning
-    if _has_guard_hook(tool, entries) and entry in entries:
-        return skip, {**row, "action": "unchanged"}, None
     found = _guard_hook_index(tool, entries)
+    if found is not None and entries[found] == entry:
+        return skip, {**row, "action": "unchanged"}, None
     if not isinstance(data, dict) or not isinstance(hooks, dict):  # pragma: no cover
         return skip, {**row, "action": "unchanged"}, None  # unreachable: see above
     # HOST-FILE-TOOLS-AC01, AC04: an older specone entry (matcher or command) is
