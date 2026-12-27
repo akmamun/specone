@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.33.0",
+          "rules": [
+            {
+              "id": "security/copy-proof-skips-source-window"
+            },
+            {
+              "id": "spec-compliance/copy-source-rule-partial"
+            },
+            {
+              "id": "spec-compliance/copy-test-not-isolated"
+            },
+            {
+              "id": "spec-compliance/refusal-case-message-untested"
+            },
+            {
+              "id": "spec-compliance/reopen-step3-breaks-frozen-tests"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/copy-source-rule-partial",
+          "level": "error",
+          "message": {
+            "text": "_copy_counts does not check that S is not cancelled or that S's run falls after S last entered implementing, so a VERIFY-ONCE copy counts where S's run no longer meets AMEND-PROOF's proof rule."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/shared_proof.py"
+                },
+                "region": {
+                  "startLine": 368
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "copy-source-rule-partial",
+            "file": "plugin/cli/src/specone/shared_proof.py",
+            "line": 368,
+            "ac": "SYNC-AMEND-AC02",
+            "summary": "_copy_counts does not check that S is not cancelled or that S's run falls after S last entered implementing, so a VERIFY-ONCE copy counts where S's run no longer meets AMEND-PROOF's proof rule.",
+            "evidence": "shared_proof.py:385-389 accepts any run of S with equal COPIED fields that passes _counts; no cancelled or implementing_start check.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T14:01:24Z",
+            "seen_commit": "76d1f4f9003696a694b2f4748f9137e8b0970392",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2e8be536199f5465d4cfe19137f9f49a0d6ff6d4e9e65eae2b8e1318b4f64dd3"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/copy-test-not-isolated",
+          "level": "error",
+          "message": {
+            "text": "The refused half of the copy test spoils X's own copy through failed_by too, so it passes without the check of S's run."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_sync_amend.py"
+                },
+                "region": {
+                  "startLine": 160
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "copy-test-not-isolated",
+            "file": "plugin/cli/tests/test_sync_amend.py",
+            "line": 160,
+            "ac": "SYNC-AMEND-AC02",
+            "summary": "The refused half of the copy test spoils X's own copy through failed_by too, so it passes without the check of S's run.",
+            "evidence": "test_sync_amend.py:160 adds a failed run at the copy's commit.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T14:01:24Z",
+            "seen_commit": "76d1f4f9003696a694b2f4748f9137e8b0970392",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d8a2db9a124952ca185f35a7dbc50e94b5b26f5a4c4c5a7b9d2c7038d36e5d6b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/refusal-case-message-untested",
+          "level": "warning",
+          "message": {
+            "text": "The refusal test checks SPEC in the output, which the `--source DEMO:` prefix always holds; it does not check the message names the case."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_sync_amend.py"
+                },
+                "region": {
+                  "startLine": 197
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "refusal-case-message-untested",
+            "file": "plugin/cli/tests/test_sync_amend.py",
+            "line": 197,
+            "ac": "SYNC-AMEND-AC02",
+            "summary": "The refusal test checks SPEC in the output, which the `--source DEMO:` prefix always holds; it does not check the message names the case.",
+            "evidence": "amend.py raises f\"--source {args.source}: {why}; {REBUILD}\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T14:01:24Z",
+            "seen_commit": "76d1f4f9003696a694b2f4748f9137e8b0970392",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d8a2db9a124952ca185f35a7dbc50e94b5b26f5a4c4c5a7b9d2c7038d36e5d6b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/reopen-step3-breaks-frozen-tests",
+          "level": "error",
+          "message": {
+            "text": "The rewritten reopen step 3 drops text that SKILL-SPEC-REVIEW-AC03's test pins (the `approved` to `verifying`, or `done` bullet, `blocked`, `cancelled`, edit before amend) and AGENT-LOOP-AC07's test refuses any `--source` in step 3; the full suite fails."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/spec/reopen.md"
+                },
+                "region": {
+                  "startLine": 28
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "reopen-step3-breaks-frozen-tests",
+            "file": "plugin/skills/spec/reopen.md",
+            "line": 28,
+            "ac": "SYNC-AMEND-AC03",
+            "summary": "The rewritten reopen step 3 drops text that SKILL-SPEC-REVIEW-AC03's test pins (the `approved` to `verifying`, or `done` bullet, `blocked`, `cancelled`, edit before amend) and AGENT-LOOP-AC07's test refuses any `--source` in step 3; the full suite fails.",
+            "evidence": "make test: test_SKILL_SPEC_REVIEW_AC03_reopen_text and test_AGENT_LOOP_AC07_reopen_step3_own_acs_amend_other_spec_line fail.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T14:01:24Z",
+            "seen_commit": "76d1f4f9003696a694b2f4748f9137e8b0970392",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e56189194823239d91a416de1be30efd36f034888cbfd7ae62cd1c1c40f87d46"
+            }
+          }
+        },
+        {
+          "ruleId": "security/copy-proof-skips-source-window",
+          "level": "warning",
+          "message": {
+            "text": "A VERIFY-ONCE copy counts without checking that S is not cancelled or that S's run is in S's current round."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/shared_proof.py"
+                },
+                "region": {
+                  "startLine": 368
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "copy-proof-skips-source-window",
+            "file": "plugin/cli/src/specone/shared_proof.py",
+            "line": 368,
+            "ac": "SYNC-AMEND-AC02",
+            "summary": "A VERIFY-ONCE copy counts without checking that S is not cancelled or that S's run is in S's current round.",
+            "evidence": "_copy_counts lines 368-389 have no cancelled or implementing_start check.",
+            "verified": false,
+            "cwe": "CWE-345",
+            "fix": "Load S's state, refuse when cancelled, accept only runs with move_index >= implementing_start.",
+            "status": "open",
+            "first_seen": "2026-12-27T14:01:25Z",
+            "seen_commit": "76d1f4f9003696a694b2f4748f9137e8b0970392",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2e8be536199f5465d4cfe19137f9f49a0d6ff6d4e9e65eae2b8e1318b4f64dd3"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "SYNC-AMEND",
+        "last_review": {
+          "commit": "76d1f4f9003696a694b2f4748f9137e8b0970392",
+          "spec_sha256": "57509b288809e6b2c9139067c99b9890dca4675729f456e2008e2c057c8fb80b",
+          "ac_sha256": "51af41b26a641e3869e3e15ae186d4f9cd018d5a27e18d48febea4dafa101aea",
+          "at": "2026-12-27T14:01:25Z",
+          "lenses": {
+            "spec-compliance": "76d1f4f9003696a694b2f4748f9137e8b0970392",
+            "security": "76d1f4f9003696a694b2f4748f9137e8b0970392"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

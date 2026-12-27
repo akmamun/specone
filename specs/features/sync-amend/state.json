@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SYNC-AMEND",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -57,6 +57,23 @@
       "started_at": "2026-12-27T13:59:22Z",
       "output_tail": "python3 scripts/test_spec.py \"SYNC-AMEND\"\nOK: 1 modules, 9 tests, 5 workers (load 11.7 on 10 CPUs)\n",
       "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SYNC-AMEND",
+      "command_sha256": "817f0095b3adf84a99e9ddca94b6e8b92614bb5ab3314922543b1bbd1e01cee2",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "76d1f4f9003696a694b2f4748f9137e8b0970392",
+      "dirty": true,
+      "duration_s": 2.806,
+      "started_at": "2026-12-27T14:01:49Z",
+      "output_tail": "python3 scripts/test_spec.py \"SYNC-AMEND\"\n==== FAILED cli: tests.test_sync_amend (exit 1) ====\n......FF..\n======================================================================\nFAIL: test_SYNC_AMEND_AC02_verify_once_copy_counts_when_its_source_does (tests.test_sync_amend.SelfSourceAC02Test.test_SYNC_AMEND_AC02_verify_once_copy_counts_when_its_source_does) (case='S cancelled')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_sync_amend.py\", line 171, in test_SYNC_AMEND_AC02_verify_once_copy_counts_when_its_source_does\n    self.assertEqual(code, 1, f\"{name}: {out}{err}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : S cancelled: DEMO amended (DEMO-AC01); back in spec_review\n  you run: specone approve\n  after approval it goes to verifying with DEMO's proof\n\n\n======================================================================\nFAIL: test_SYNC_AMEND_AC02_verify_once_copy_counts_when_its_source_does (tests.test_sync_amend.SelfSourceAC02Test.test_SYNC_AMEND_AC02_verify_once_copy_counts_when_its_source_does) (case='S old round')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_sync_amend.py\", line 171, in test_SYNC_AMEND_AC02_verify_once_copy_counts_when_its_source_does\n    self.assertEqual(code, 1, f\"{name}: {out}{err}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : S old round: DEMO amended (DEMO-AC01); back in spec_review\n  you run: specone approve\n  after approval it goes to verifying with DEMO's proof\n\n\n----------------------------------------------------------------------\nRan 9 tests in 2.226s\n\nFAILED (failures=2)\nFAILED: 1 of 1 modules failed (1 modules, 9 tests, 5 workers (load 5.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 7,
       "collection_error": false,
       "scope": "spec"
     }
@@ -115,6 +132,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-27T14:01:25Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3 F4 F5",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "76d1f4f9003696a694b2f4748f9137e8b0970392",
+    "at": "2026-12-27T14:01:25Z"
+  }
 }

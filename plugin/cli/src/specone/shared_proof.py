@@ -374,17 +374,28 @@ def _copy_counts(
     S's state, is the same run (every copied field equal) and still meets the
     proof rule.
     """
+    from specone.workflow import implementing_start  # workflow imports this module
+
     source = run.get("proven_by")
     if not isinstance(source, str) or run.get("phase") != "verify":
         return False
     plain = {key: value for key, value in run.items() if key != "proven_by"}
     if not _counts(every, plain, digests, cwd):
         return False
+    try:
+        state = load_state(project, str(find_spec(project, source).id))
+    except SpeconeError:
+        return False
+    if state["state"] == "cancelled":  # AMEND-PROOF's proof rule applied to S (review F1)
+        return False
+    start = implementing_start(state)
     return any(
-        spec_id == source
+        isinstance(other, dict)
+        and isinstance(other.get("move_index"), int)
+        and other["move_index"] >= start
         and all(other.get(key) == run.get(key) for key in COPIED if key in run)
         and _counts(every, other, digests, cwd)
-        for spec_id, other in every.runs
+        for other in state["runs"]
     )
 
 
