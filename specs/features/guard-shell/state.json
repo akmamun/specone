@@ -114,6 +114,23 @@
       "move_index": 7,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SHELL",
+      "command_sha256": "a82dd3d1118fe84f3052f86039077016561821e6f776db69b481fc8159657477",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "680b5fd14b9b5c2c1c2ef37b2f6e80d1e1f89ab0",
+      "dirty": false,
+      "duration_s": 8.026,
+      "started_at": "2026-12-27T16:44:49Z",
+      "output_tail": "ipe_over_a_line_break_and_fd_stdin (tests.test_guard_shell.ReviewFixesTwoTest.test_GUARD_SHELL_AC02_pipe_over_a_line_break_and_fd_stdin) (command=\"echo 'specone approve X' |\\nbash\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 405, in test_GUARD_SHELL_AC02_pipe_over_a_line_break_and_fd_stdin\n    self.assertIn(HUMAN, reason(bash(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC02_pipe_over_a_line_break_and_fd_stdin (tests.test_guard_shell.ReviewFixesTwoTest.test_GUARD_SHELL_AC02_pipe_over_a_line_break_and_fd_stdin) (command=\"echo 'specone approve X' | bash /dev/fd/0\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 405, in test_GUARD_SHELL_AC02_pipe_over_a_line_break_and_fd_stdin\n    self.assertIn(HUMAN, reason(bash(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC02_pipe_over_a_line_break_and_fd_stdin (tests.test_guard_shell.ReviewFixesTwoTest.test_GUARD_SHELL_AC02_pipe_over_a_line_break_and_fd_stdin) (command=\"echo 'specone approve X' | bash /proc/self/fd/0\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 405, in test_GUARD_SHELL_AC02_pipe_over_a_line_break_and_fd_stdin\n    self.assertIn(HUMAN, reason(bash(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC02_second_heredoc_on_a_line (tests.test_guard_shell.ReviewFixesTwoTest.test_GUARD_SHELL_AC02_second_heredoc_on_a_line)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 395, in test_GUARD_SHELL_AC02_second_heredoc_on_a_line\n    self.assertIn(HUMAN, reason(bash(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC03_append_all_lines (tests.test_guard_shell.ReviewFixesTwoTest.test_GUARD_SHELL_AC03_append_all_lines)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 420, in test_GUARD_SHELL_AC03_append_all_lines\n    self.assertIn(\"is written only by the specone CLI\", reason(ps(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC06_separator_runs_are_linear (tests.test_guard_shell.ReviewFixesTwoTest.test_GUARD_SHELL_AC06_separator_runs_are_linear)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 428, in test_GUARD_SHELL_AC06_separator_runs_are_linear\n    self.assertLess(time.perf_counter() - start, 1.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 5.865001375088468 not less than 1.0\n\n----------------------------------------------------------------------\nRan 28 tests in 7.432s\n\nFAILED (failures=7)\nFAILED: 1 of 5 modules failed (5 modules, 86 tests, 5 workers (load 9.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

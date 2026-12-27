@@ -283,7 +283,9 @@ def secret_name(
 
 
 SEARCH_PROGRAM = re.compile(r"(?:^|[\s;&|(])(?:grep|egrep|rg|sed|awk)\s")
-SEARCH_START = re.compile(r"[ \t]*(?:[A-Za-z_][A-Za-z0-9_]*=\S*[ \t]+)*(?:grep|egrep|rg|sed|awk)\s")
+SEARCH_START = re.compile(
+    r"[ \t]*(?:[A-Za-z_][A-Za-z0-9_]*=[^\s;&|()]*[ \t]+)*(?:grep|egrep|rg|sed|awk)\s"
+)
 
 
 def _search_alternation(command: str) -> str:
@@ -3541,6 +3543,7 @@ def decision(name: str) -> dict[str, Any]:
 SHELLS = frozenset({"sh", "bash", "zsh", "dash", "ksh"})
 SHELL_VALUE_FLAGS = ("-o", "+o", "-O", "+O", "--rcfile", "--init-file")
 MAX_INNER = 32  # inner command strings one call may hand on, in all
+STDIN_NAMES = ("-", "/dev/stdin", "/dev/fd/0", "/proc/self/fd/0")
 PS_RUNNERS = re.compile(
     r"(?i)(?<![\w-])(?:iex|invoke-expression)(?![\w-])"
     r"|(?<![\w&])&(?![&>])"
@@ -3597,7 +3600,7 @@ def _shell_string(words: list[str]) -> tuple[str | None, bool]:
     if has_c:
         return (words[operand] if operand < len(words) else None), False
     # review F13: `-s`, `-` and /dev/stdin read stdin too
-    stdin = operand >= len(words) or words[operand] in ("-", "/dev/stdin")
+    stdin = operand >= len(words) or words[operand] in STDIN_NAMES
     return None, has_s or stdin
 
 
@@ -3645,7 +3648,8 @@ def _bash_inner(command: str) -> list[str]:
             found.append(text)
         if bare:
             found.extend(_here_strings(part))
-            if piped and joins in ("|", "|&"):  # review F5, F13: a pipe, not `;` or `||`
+            pipe = joins.rstrip("\n")  # bash carries a pipe over a line break (review F13)
+            if piped and pipe in ("|", "|&"):  # review F5, F13: a pipe, not `;` or `||`
                 found.append(piped)
         for words, _writes in segments[1:]:
             more = _shell_string(words)[0]
@@ -3657,23 +3661,28 @@ def _bash_inner(command: str) -> list[str]:
     return found
 
 
+SEGMENT_BREAK = re.compile(r"[;&|(\n]")
+
+
 def _shell_heredocs(command: str) -> list[str]:
     """The heredoc bodies given to a bare shell."""
     if "<<" not in command:
         return []
     bodies: list[str] = []
-    bare: dict[int, bool] = {}  # by line start: whether its first heredoc goes to a shell
+    bare: dict[int, bool] = {}  # by segment start: whether its heredocs go to a shell
+    breaks = [m.end() for m in SEGMENT_BREAK.finditer(command)]
     for start, _eol, body_start, body_end, _exact in _heredoc_scan(command)[2]:
-        line_start = command.rfind("\n", 0, start) + 1
-        if line_start not in bare:  # review F10: once per line
-            first = command.find("<<", line_start, start + 2)
-            last = re.split(r"[;&|(]", command[line_start:first])[-1]
+        # review F10, F17: the simple command a heredoc belongs to, read once
+        at = bisect.bisect_right(breaks, start) - 1
+        segment = breaks[at] if at >= 0 else 0
+        if segment not in bare:
+            first = command.find("<<", segment, start + 2)
             try:
-                words = shlex.split(last, posix=True)
+                words = shlex.split(command[segment:first], posix=True)
             except ValueError:
                 words = []
-            bare[line_start] = bool(words) and _shell_string(words)[1]
-        if bare[line_start]:
+            bare[segment] = bool(words) and _shell_string(words)[1]
+        if bare[segment]:
             bodies.append(command[body_start:body_end])
     return bodies
 
@@ -3732,14 +3741,18 @@ def inner_commands(tool: str, command: str) -> list[str]:
     return _bash_inner(command)
 
 
+DOLLAR_QUOTE = re.compile(r"\$(?=['\"])")
+
+
 def _names_specone(text: str) -> bool:
     """Whether text names specone once quotes and backslashes are gone (review F14)."""
-    return "specone" in RAW_QUOTES.sub("", text).lower()
+    plain = DOLLAR_QUOTE.sub("", _ansi_c(text))  # review F14: `spec$'o'ne`
+    return "specone" in RAW_QUOTES.sub("", plain).lower()
 
 
 DOTNET_WRITE = re.compile(
     r"(?i)\[\s*(?:system\.)?io\.file\s*\]\s*::\s*"
-    r"(writealltext|writealllines|writeallbytes|appendalltext|delete|copy|move)"
+    r"(writealltext|writealllines|writeallbytes|appendalltext|appendalllines|delete|copy|move)"
     r"\s*\("
 )
 
@@ -3883,7 +3896,7 @@ def _decide_nested(
                 inner = []
             inner_tool = "PowerShell" if kind == "PowerShell" else "Bash"
             room = max(0, MAX_INNER - seen)
-            if any(_names_specone(text) for text in inner[room:]):  # review F1, F11
+            if any(text.strip() for text in inner[room:]):  # review F1, F11: fail closed
                 return _human_only_deny(command, host, where)(TOO_COMPLEX)
             for text in inner[:room]:
                 deeper.append((inner_tool, {"command": text}))

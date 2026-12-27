@@ -318,7 +318,9 @@ class ReviewFixesTest(unittest.TestCase):
         many = "bash -c : ; " * (guard_mod.MAX_INNER + 1)
         self.assertIn("too complex", reason(bash(many + "bash -c 'specone approve X'")))
         self.assertIn("too complex", reason(ps("iex ':' ; " * 40 + "iex 'specone approve X'")))
-        self.assertEqual(hook(bash(many + "bash -c ls")), "")
+        # review round 2 (F11): any string past the cap fails closed; under it, allowed.
+        under = "bash -c : ; " * (guard_mod.MAX_INNER - 1)
+        self.assertEqual(hook(bash(under + "bash -c ls")), "")
 
     def test_GUARD_SHELL_AC01_joined_value_flag_and_deep_quotes(self) -> None:
         # review F12: `-eo pipefail` takes a value; F14: quotes past the depth limit count.

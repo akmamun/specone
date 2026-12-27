@@ -223,3 +223,4 @@ gaps and fixes that false refusal.
 - 2026-12-27: Created, from the v0.34 security audit (AT-02, AT-08, AT-09,
   AT-12, SC-12); owner choice "address all valid issues in v0.34".
 - 2026-12-27: Independent re-verification said the grep-pattern false refusal (SC-12) did not reproduce; a direct test of the v0.34 guard refused it (grep pattern and heredoc forms), so AC06 stays.
+- 2026-12-27: Review (security): AC03's .NET writes also cover `[IO.File]::AppendAllLines`, the same kind of write as `AppendAllText`. AC01: past 32 inner command strings in one call the guard refuses the call as too complex instead of reading on, and past `MAX_NESTING` it reads `specone` after quote removal (`$'...'` included). AC text unchanged.
