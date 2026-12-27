@@ -1,0 +1,68 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "DOCS-SITE-TIDY",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC05 1,500-word cap not reachable with AC01-AC04 cuts",
+      "step": null,
+      "at": "2026-12-27T16:33:55Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: DOCS-PLAIN-AC04 amend entry missed 'Every README heading stays' and 'shrink to a short summary and a link'",
+      "step": null,
+      "at": "2026-12-27T16:33:56Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC01 network-use section does not say how to turn the update check off",
+      "step": null,
+      "at": "2026-12-27T16:33:56Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC03 moved docs/security.md strings would self-link; README-SECURITY-AC01 exact link",
+      "step": null,
+      "at": "2026-12-27T16:33:56Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC04 AGENTS.md detail already in install.md Quick install (one home)",
+      "step": null,
+      "at": "2026-12-27T16:33:56Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC09 SECURITY-HARDEN-AC05 paragraph split by blank line",
+      "step": null,
+      "at": "2026-12-27T16:33:56Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC02 contract.md links #commands; launcher clause conditional",
+      "step": null,
+      "at": "2026-12-27T16:33:57Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: callout requirement wider than AC09",
+      "step": null,
+      "at": "2026-12-27T16:33:57Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 Contents line count unclear",
+      "step": null,
+      "at": "2026-12-27T16:33:57Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: review item numbers unlinked; MOVES and launcher path undefined",
+      "step": null,
+      "at": "2026-12-27T16:33:57Z"
+    }
+  ],
+  "summary": null
+}
