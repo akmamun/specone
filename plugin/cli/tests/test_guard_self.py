@@ -18,7 +18,6 @@ from unittest import mock
 
 from specone import guard as guard_mod
 from specone import init as init_mod
-from specone import owner as owner_mod
 from tests.flow_support import read_state, write_state
 from tests.git_support import git
 from tests.support import make_project, run_cli
@@ -174,9 +173,10 @@ class SharedHookFilesAC02Test(unittest.TestCase):
             **self.gemini,
             "hooks": {"BeforeTool": [specone_hook("gemini"), {"matcher": "x", "hooks": []}]},
         }
-        write = lambda data: call(  # noqa: E731
-            "Write", str(self.root), file_path=rel, content=json.dumps(data)
-        )
+
+        def write(data: dict[str, Any]) -> dict[str, Any]:
+            return call("Write", str(self.root), file_path=rel, content=json.dumps(data))
+
         self.assertEqual(hook(write(kept)), "")
         self.assertIn("specone guard hook", reason(write(dropped)))
         self.assertIn("specone guard hook", reason(write(added)))
@@ -333,7 +333,7 @@ class OwnerLauncherAC04Test(ApproveCase):
             env = dict(os.environ)
             chosen = init_mod.choose_launcher(root, init_mod.default_cli_bin(), env)
             launcher.write_text(init_mod.render_launcher(chosen), encoding="utf-8")
-            with mock.patch.object(owner_mod.subprocess, "run", return_value=done) as ran:
+            with mock.patch("specone.owner.subprocess.run", return_value=done) as ran:
                 code, out, err = owner(root, "approve", f"{DEMO}\n")
         self.assertEqual(code, 0, (out, err))
         ran.assert_called_once()
