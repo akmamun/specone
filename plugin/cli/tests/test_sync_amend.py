@@ -15,9 +15,9 @@ from pathlib import Path
 from typing import Any
 
 from tests.flow_support import read_state, state_file
-from tests.test_amend_proof import REBUILD, AmendProofCase
+from tests.test_amend_proof import IMPL_INDEX, REBUILD, AmendProofCase
 from tests.test_spec_amend import REASON, today_values
-from tests.test_verify_once import OTHER, clean_run, failed_run
+from tests.test_verify_once import OTHER, clean_run
 from tests.test_workflow import AC1, SPEC, entry, path_to
 
 REPO = Path(__file__).resolve().parents[3]
@@ -151,17 +151,25 @@ class SelfSourceAC02Test(SyncAmendCase):
     def test_SYNC_AMEND_AC02_verify_once_copy_counts_when_its_source_does(self) -> None:
         # SYNC-AMEND-AC02 (Given): a VERIFY-ONCE copy counts while S's run still meets the rule.
         head = self.head(self.root)
-        source_run = clean_run(self.cmd, head, move_index=3)
+        source_run = clean_run(self.cmd, head, move_index=IMPL_INDEX)
         copy = self.own_run(proven_by=OTHER)
         self.source([source_run])
         self.verifying([copy])
         code, out, err = self.amend("--source", SPEC)
         self.assertEqual(code, 0, out + err)
-        self.source([source_run, failed_run(self.cmd, head, started_at="2026-12-21T09:00:00Z")])
-        self.verifying([copy])
-        code, out, err = self.amend("--source", SPEC)
-        self.assertEqual(code, 1, out + err)
-        self.assertIn(REBUILD, out + err)
+        # Review F1, F2: S's run no longer meets the rule while the copy itself is
+        # clean: S cancelled, or S's run is from before S last entered implementing.
+        cases: dict[str, tuple[list[dict[str, Any]], dict[str, Any]]] = {
+            "S cancelled": ([source_run], {"state": "cancelled"}),
+            "S old round": ([clean_run(self.cmd, head, move_index=IMPL_INDEX - 1)], {}),
+        }
+        for name, (runs, fields) in cases.items():
+            with self.subTest(case=name):
+                self.source(runs, **fields)
+                self.verifying([{**copy, "started_at": runs[0]["started_at"]}])
+                code, out, err = self.amend("--source", SPEC)
+                self.assertEqual(code, 1, f"{name}: {out}{err}")
+                self.assertIn(REBUILD, out + err)
 
     def test_SYNC_AMEND_AC02_refused_without_proof_or_from_another_state(self) -> None:
         # SYNC-AMEND-AC02 (And): no run, a run before the last spec_review, a
@@ -194,7 +202,9 @@ class SelfSourceAC02Test(SyncAmendCase):
                 code, out, err = self.amend("--source", SPEC)
                 self.assertEqual(code, 1, f"{name}: {out}{err}")
                 self.assertIn(REBUILD, out + err)
-                self.assertIn(SPEC, out + err)
+                # Review F3: the message names the case.
+                case = "only from verifying" if "reviewing" in name else "has no proof run"
+                self.assertIn(case, out + err)
                 self.assertEqual(self.snapshot(), before)
 
     def test_SYNC_AMEND_AC02_approval_goes_straight_to_verifying(self) -> None:
