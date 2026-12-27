@@ -6,6 +6,17 @@ written there.
 Ask every question as `${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md` says: with the
 AskUserQuestion tool when it is present, else as lettered text.
 
+## Full-lane lenses
+
+In a tool with subagents, full lane: start
+`specone:reviewer-spec-compliance` and `specone:reviewer-security` in one
+message, so they run in parallel, each in a fresh read-only context.
+Follow **Lens inputs** below, with the `knowledge[].path` list and
+`patterns` from `specone context <ID> --role review --json`. From
+`specone findings scope`, pass each its `open_findings` with `id` for
+`same_as`, compliance its `other_specs` and security its `secret_files`
+and stack for `app.name` from `specone context`.
+
 ## Lens inputs
 
 Give each only:

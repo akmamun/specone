@@ -158,22 +158,8 @@ In the quick lane, implement records green and moves the spec to
 
 Each step returns only `{"step", "status", "summary", "next"}` (plus
 `question` with `blocked`, and the `exceeded` rows with `outgrown`). Keep
-only that. By `status`:
-
-- `ok`: go on with the next step.
-- `fixes` (review) or `failed` (verify): run implement (it works in fix
-  mode), then continue from the new state (start table).
-- `blocked`: ask its question (see Blocked and outgrown).
-- `stopped` with `next: "spec"` (the owner chose to change the spec or the
-  AC): reopen it (**Reopen**, step 3).
-- `stopped`: a retry limit was reached; stop and finish.
-- `refused` (done): show the refusals and stop; the spec stays in
-  `verifying` and the next run verifies again.
-- `outgrown`: see Blocked and outgrown.
-- `replan` (implement needs a file outside the plan): load the plan step
-  with implement's `reason` as the reason for change, then run implement
-  again.
-- `handoff`: see Handoff and summaries only.
+only that. `status` `ok`: go on with the next step. Any other `status`:
+follow **Step status** in [build-exceptions.md](build-exceptions.md).
 
 ### After each step
 
@@ -199,11 +185,8 @@ Stop only for:
 2. the owner's AC approval;
 3. a finding that needs the owner's choice (a step returns it as
    `blocked` with its question);
-4. verify still failing after 3 rounds (`verify_rounds` from the brief
-   `specone context` call above), the review fix limit (3 rounds per task
-   review and 3 per end review, `review_fix_rounds`), and the other
-   retry limits a step returns as `stopped`: 3 red attempts, 3 green
-   failures;
+4. a retry limit a step returns as `stopped` (**Retry limits** in
+   [build-exceptions.md](build-exceptions.md));
 5. anything that would install a package, push or touch secrets.
 
 Otherwise continue without asking. Ask a step's

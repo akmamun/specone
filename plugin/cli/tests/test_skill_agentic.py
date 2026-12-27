@@ -164,7 +164,14 @@ class FullyAgenticC1Test(unittest.TestCase):
     def test_SKILL_BUILD_AC01_stop_list_is_c1(self) -> None:
         # SKILL-BUILD-AC01: brainstorm questions, AC approval, an owner choice on a
         # finding, verify failing 3 rounds, and installs, pushes or secrets.
-        flat = text("spec")
+        flat = (
+            text("spec")
+            + " "
+            + normalize(
+                (SKILLS / "spec" / "build-exceptions.md").read_text(encoding="utf-8")
+                # SECRET-MASK (SKILL-TRIM-AC02): text moved to build-exceptions.md
+            )
+        )
         for needle in (
             "brainstorm questions the code cannot answer, in one batch, each with a "
             "recommended answer",

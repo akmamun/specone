@@ -329,7 +329,8 @@ class SkillTextAC01Test(unittest.TestCase):
         # 2026-12-02): brainstorm, approval, an owner choice, the retry limits
         # (same numbers as the implement and verify skills) and installs,
         # pushes or secrets; otherwise it continues.
-        stop = part("When to stop and ask")
+        # SECRET-MASK (SKILL-TRIM-AC02): text moved to build-exceptions.md
+        stop = part("When to stop and ask") + " " + part("Retry limits")
         for needle in (
             "Stop only for:",
             "a finding that needs the owner's choice (a step returns it as `blocked`",
@@ -362,7 +363,8 @@ class SkillTextAC01Test(unittest.TestCase):
     def test_SKILL_BUILD_AC01_every_step_status_has_a_rule(self) -> None:
         # SKILL-BUILD-AC01: every status a step skill can return has one rule in
         # the build (continue, fix round, ask, stop, lane switch, handoff).
-        steps = part("The steps")
+        # SECRET-MASK (SKILL-TRIM-AC02): text moved to build-exceptions.md
+        steps = part("The steps") + " " + part("Step status")
         for status in step_statuses():
             with self.subTest(status=status):
                 self.assertIn(f"`{status}`", steps)
@@ -893,9 +895,10 @@ class AcceptedBuildTextTest(unittest.TestCase):
     def test_SKILL_BUILD_AC04_verify_rounds_and_replan(self) -> None:
         # SKILL-BUILD-AC04 (items 12 and 38): 3 verify rounds read from the CLI;
         # implement's `replan` loads the plan step with its reason.
-        text = flat()
+        # SECRET-MASK (SKILL-TRIM-AC02): text moved to build-exceptions.md
+        text = flat() + " " + part("Retry limits") + " " + part("Step status")
         # COMMAND-CONSISTENCY-AC05: read from the brief context call it already makes.
-        self.assertIn("(`verify_rounds` from the brief `specone context` call above)", text)
+        self.assertIn("(`verify_rounds` from the brief `specone context` call", text)
         self.assertIn("`replan`", text)
         self.assertIn("implement's `reason` as the reason for change", text)
 

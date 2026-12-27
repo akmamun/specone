@@ -1290,7 +1290,8 @@ class SameAsTextAC03Test(unittest.TestCase):
         for path in SKILL_COPIES:
             with self.subTest(copy=str(path.relative_to(REPO))):
                 self.assertTrue(path.is_file(), f"{path} missing")
-                step = review_step(path)
+                # SECRET-MASK (SKILL-TRIM-AC02): the full-lane lens start moved to findings.md.
+                step = review_step(path) + " " + normalize(section(read(path), "Full-lane lenses"))
                 self.assertTrue(
                     "findings scope" in step or "findings list" in step,
                     "step 2 never names `findings scope` or `findings list`",

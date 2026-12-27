@@ -27,10 +27,12 @@ None.
 | docs/cli-json.md | `init_path_outside` warning and the exit-2 refusal | AC04 |
 | docs/install.md | 8 patterns; `*.env` allow note; Composer root `auth.json` note | AC03 |
 | specs/features/plugin-base/spec.md | shared secret-files block (Constraints, not an AC) | AC03 |
-| plugin/skills/spec/SKILL.md | secret-files block | AC03 |
+| plugin/skills/spec/SKILL.md | secret-files block; step-status and retry-limit text moved to build-exceptions.md (owner 2026-12-27) | AC03 |
+| plugin/skills/spec/build-exceptions.md | receives the moved route text | AC03 |
 | plugin/skills/plan/SKILL.md | secret-files block | AC03 |
 | plugin/skills/implement/SKILL.md | secret-files block | AC03 |
-| plugin/skills/review/SKILL.md | secret-files block | AC03 |
+| plugin/skills/review/SKILL.md | secret-files block; full-lane lens start moved to findings.md (owner 2026-12-27) | AC03 |
+| plugin/skills/review/findings.md | receives the moved route text | AC03 |
 | plugin/skills/verify/SKILL.md | secret-files block | AC03 |
 | plugin/skills/done/SKILL.md | secret-files block | AC03 |
 | plugin/skills/fix/SKILL.md | secret-files block | AC03 |
@@ -69,7 +71,7 @@ None.
 - [x] 1.1 Write failing tests for SECRET-MASK-AC01, SECRET-MASK-AC02, SECRET-MASK-AC03, SECRET-MASK-AC04: each value form in both copies, the unchanged look-alikes, the 1 MB timing, the masked-then-cut tail, the 53-pattern list and matcher samples, 104 init rules and a re-run adding 16, the refused linked `.specone`, the `init_path_outside` skip (covers: SECRET-MASK-AC01, SECRET-MASK-AC02, SECRET-MASK-AC03, SECRET-MASK-AC04; reuse: InitAC03Test helpers (plugin/cli/tests/test_security_harden_secrets.py:145))
 - [x] 2.1 New mask passes in both secrets.py copies (covers: SECRET-MASK-AC01; reuse: `_SECRET_NAME_RE` (plugin/cli/src/specone/secrets.py:174))
 - [x] 2.2 Mask the whole output before the tail cut (covers: SECRET-MASK-AC02; reuse: `mask_secret_values` (plugin/cli/src/specone/workflow.py:2872))
-- [ ] 2.3 The 8 patterns, printed copies, docs and amended-spec History lines (covers: SECRET-MASK-AC03; reuse: `deny_forms` (plugin/cli/src/specone/secrets.py:880))
+- [x] 2.3 The 8 patterns, printed copies, docs and amended-spec History lines (covers: SECRET-MASK-AC03; reuse: `deny_forms` (plugin/cli/src/specone/secrets.py:880))
 - [x] 2.4 init refuses a linked `.specone` and skips planned files outside the root (covers: SECRET-MASK-AC04; reuse: `unsafe_directory` (plugin/cli/src/specone/codex_agents.py:74))
 
 ## Auto-replans

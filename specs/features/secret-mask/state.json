@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRET-MASK",
-  "state": "blocked",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -24,8 +24,8 @@
       "email": "10064901+akmamun@users.noreply.github.com"
     }
   },
-  "blocked_from": "implementing",
-  "question": "SECRET-MASK Constraints: the longer secret-file block must keep the five route skills within the SKILL-TRIM-AC01 limit, else stop and ask. With the 8 new patterns the route is 54,321 bytes; the limit (20% under v0.19.0) is 53,531 (790 bytes over; 65 bytes were left before). How should the build make room? Recommended: move about 900 bytes of full-lane or failure-only text from the route SKILL.md files to their existing part files with a pointer left, as SECURITY-HARDEN did (SKILL-TRIM-AC02 rules). Other choices: shorten the shared block wording, or amend SKILL-TRIM-AC01 by a proposal.",
+  "blocked_from": null,
+  "question": null,
   "runs": [
     {
       "phase": "red",
@@ -97,6 +97,15 @@
       "at": "2026-12-27T14:56:16Z",
       "by": "specone",
       "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "blocked",
+      "to": "implementing",
+      "at": "2026-12-27T15:35:35Z",
+      "by": "specone",
+      "note": "Owner answer (2026-12-27): move about 900 bytes of full-lane or failure-only text from the route SKILL.md files into their existing part files with a pointer, as SECURITY-HARDEN did; no limit change; leave extra headroom.",
       "rework": false,
       "forced": false
     }

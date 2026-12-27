@@ -109,15 +109,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `specone-reviewer-security` when authorized and available. Otherwise
      run that call inline by `references/reviewer-spec-compliance.md` or
      `references/reviewer-security.md`, spec-compliance first. For quick reviews pass `references/reviewer-security.md`.
-   - In a tool with subagents, full lane: start
-     `specone:reviewer-spec-compliance` and `specone:reviewer-security` in one
-     message, so they run in parallel, each in a fresh read-only context.
-     Follow **Lens inputs** in [findings.md](findings.md), with the
-     `knowledge[].path` list and `patterns` from
-     `specone context <ID> --role review --json`. From
-     `specone findings scope`, pass each its `open_findings` with `id` for
-     `same_as`, compliance its `other_specs` and security its `secret_files`
-     and stack for `app.name` from `specone context`.
+   - In a tool with subagents, full lane: follow **Full-lane lenses** in
+     [findings.md](findings.md).
    - Quick lane: start one fresh read-only `specone:reviewer-spec-compliance`
      agent for both lenses (D0017). Give it the inputs
      of both lenses from **Lens inputs**, the path
