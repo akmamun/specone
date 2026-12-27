@@ -163,7 +163,7 @@
           "ruleId": "spec-compliance/shared-hook-refuses-other-entry-removal",
           "level": "warning",
           "message": {
-            "text": "hook_file_write refuses any change to the specone hook event's list, so an edit that only removes one of the user's own entries from that event is refused, a case AC02's Then does not list."
+            "text": "An Edit or Write that removes a user's own entry from the hook event that holds the specone hook is refused, but AC02 names only adding or changing an entry in that event."
           },
           "locations": [
             {
@@ -172,7 +172,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 3257
+                  "startLine": 3262
                 }
               }
             }
@@ -183,21 +183,21 @@
             "severity": "minor",
             "slug": "shared-hook-refuses-other-entry-removal",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 3257,
+            "line": 3262,
             "ac": "GUARD-SELF-AC02",
-            "summary": "hook_file_write refuses any change to the specone hook event's list, so an edit that only removes one of the user's own entries from that event is refused, a case AC02's Then does not list.",
-            "evidence": "guard.py:3257 compares whole event lists.",
+            "summary": "An Edit or Write that removes a user's own entry from the hook event that holds the specone hook is refused, but AC02 names only adding or changing an entry in that event.",
+            "evidence": "guard.py:3262 compares whole event lists.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T15:15:41Z",
-            "seen_commit": "f2b9618bc6c76eec8621aee80a1e2beac2b57731",
+            "seen_commit": "ca8cae6e417372bfcd0cb50d0915391c392ad6e8",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "5875ba4c820d060b68490a48cfd0a56ba7c9e6856b2f5e3974523ef6598efdf8"
+              "file_sha256": "6286e4c46eb6873137fd5fd8e6c4131d48b4bc37b7653ed514272272e7c04bae"
             }
           }
         },
@@ -349,7 +349,7 @@
           "ruleId": "security/long-command-skips-self-files",
           "level": "error",
           "message": {
-            "text": "A command over MAX_COMMAND is matched only against WRITE_GUARDED and SELF_FILES, so a padded command can still write a new module into .specone/bin/."
+            "text": "A command longer than MAX_COMMAND is checked only by a substring search, so a padded command that changes into .specone/bin, or uses a glob or no trailing slash, can still write a launcher-folder file."
           },
           "locations": [
             {
@@ -358,7 +358,7 @@
                   "uri": "plugin/cli/src/specone/guard.py"
                 },
                 "region": {
-                  "startLine": 2591
+                  "startLine": 2596
                 }
               }
             }
@@ -369,21 +369,21 @@
             "severity": "major",
             "slug": "long-command-skips-self-files",
             "file": "plugin/cli/src/specone/guard.py",
-            "line": 2591,
+            "line": 2596,
             "ac": "GUARD-SELF-AC01",
-            "summary": "A command over MAX_COMMAND is matched only against WRITE_GUARDED and SELF_FILES, so a padded command can still write a new module into .specone/bin/.",
-            "evidence": "guard.py:3105 names = (*WRITE_GUARDED, *SELF_FILES).",
+            "summary": "A command longer than MAX_COMMAND is checked only by a substring search, so a padded command that changes into .specone/bin, or uses a glob or no trailing slash, can still write a launcher-folder file.",
+            "evidence": "guard.py:2594-2596 substring search; names add only '.specone/bin/'.",
             "verified": false,
             "cwe": "CWE-693",
-            "fix": "Add .specone/bin/ to the long-command names.",
+            "fix": "Fail closed on more names for long commands.",
             "status": "open",
             "first_seen": "2026-12-27T15:15:41Z",
-            "seen_commit": "f2b9618bc6c76eec8621aee80a1e2beac2b57731",
+            "seen_commit": "ca8cae6e417372bfcd0cb50d0915391c392ad6e8",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "5875ba4c820d060b68490a48cfd0a56ba7c9e6856b2f5e3974523ef6598efdf8"
+              "file_sha256": "6286e4c46eb6873137fd5fd8e6c4131d48b4bc37b7653ed514272272e7c04bae"
             }
           }
         },
@@ -437,7 +437,8 @@
         },
         {
           "ruleId": "security/launcher-sys-path-shadowing",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A package folder below .specone/bin/, such as .specone/bin/json/__init__.py, still shadows the stdlib modules the launcher imports: the folder rule only looks at the last three path parts."
           },
@@ -466,14 +467,26 @@
             "verified": false,
             "cwe": "CWE-427",
             "fix": "Match any path with a .specone/bin pair at any depth.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:15:41Z",
             "seen_commit": "f2b9618bc6c76eec8621aee80a1e2beac2b57731",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T15:43:17Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "ca8cae6e417372bfcd0cb50d0915391c392ad6e8",
+              "at": "2026-12-27T15:43:17Z",
+              "claim": true
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "92d62650d385b09dd3a8b6f5a0656073969e3b3d079a5cc687f883431ca2729d"
+            },
+            "fix_claim": {
+              "lens": "security",
+              "commit": "ca8cae6e417372bfcd0cb50d0915391c392ad6e8",
+              "evidence": "_self_parts flags any path with a .specone/bin pair at any depth, the folder itself and globs.",
+              "at": "2026-12-27T15:43:17Z"
             }
           }
         },
@@ -673,7 +686,7 @@
           "ruleId": "security/launcher-check-run-race",
           "level": "warning",
           "message": {
-            "text": "The launcher text is checked, then run by path, so a concurrent process can swap it in between."
+            "text": "The launcher's text is checked and then run by path, so the file can be swapped in between."
           },
           "locations": [
             {
@@ -695,14 +708,14 @@
             "file": "plugin/cli/src/specone/owner.py",
             "line": 407,
             "ac": "GUARD-SELF-AC04",
-            "summary": "The launcher text is checked, then run by path, so a concurrent process can swap it in between.",
-            "evidence": "owner.py:407 then owner.py:412.",
+            "summary": "The launcher's text is checked and then run by path, so the file can be swapped in between.",
+            "evidence": "owner.py:407 then 411-412.",
             "verified": false,
             "cwe": "CWE-367",
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T15:15:41Z",
-            "seen_commit": "f2b9618bc6c76eec8621aee80a1e2beac2b57731",
+            "seen_commit": "ca8cae6e417372bfcd0cb50d0915391c392ad6e8",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -763,7 +776,7 @@
           "ruleId": "security/planted-gitmodules-relative-launcher",
           "level": "warning",
           "message": {
-            "text": "An agent that adds a specone submodule and reruns init switches the launcher to relative mode; documented in docs/security.md, code unchanged."
+            "text": "The expected launcher text comes from init.choose_launcher on the project tree, so planted files can change what counts as matching."
           },
           "locations": [
             {
@@ -785,14 +798,14 @@
             "file": "plugin/cli/src/specone/owner.py",
             "line": 391,
             "ac": "GUARD-SELF-AC04",
-            "summary": "An agent that adds a specone submodule and reruns init switches the launcher to relative mode; documented in docs/security.md, code unchanged.",
-            "evidence": "owner.py:391 choose_launcher from project files.",
+            "summary": "The expected launcher text comes from init.choose_launcher on the project tree, so planted files can change what counts as matching.",
+            "evidence": "owner.py:391-392.",
             "verified": false,
-            "cwe": "CWE-829",
+            "cwe": "CWE-345",
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T15:15:41Z",
-            "seen_commit": "f2b9618bc6c76eec8621aee80a1e2beac2b57731",
+            "seen_commit": "ca8cae6e417372bfcd0cb50d0915391c392ad6e8",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -803,7 +816,8 @@
         },
         {
           "ruleId": "spec-compliance/specone-bin-folder-rule-not-in-spec",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The guard now refuses agent writes to any file in .specone/bin/, not only the three files AC01 names, and the reason says only specone init writes the file; neither the spec nor the reason describes the folder rule."
           },
@@ -832,11 +846,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:40:16Z",
             "seen_commit": "f2b9618bc6c76eec8621aee80a1e2beac2b57731",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T15:43:17Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ca8cae6e417372bfcd0cb50d0915391c392ad6e8",
+              "at": "2026-12-27T15:43:17Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "5875ba4c820d060b68490a48cfd0a56ba7c9e6856b2f5e3974523ef6598efdf8"
@@ -847,13 +866,13 @@
       "properties": {
         "spec_id": "GUARD-SELF",
         "last_review": {
-          "commit": "f2b9618bc6c76eec8621aee80a1e2beac2b57731",
-          "spec_sha256": "886d46bdf8216d1a593d19d048199357132072aab3f08ee485c5e73360e25ab3",
+          "commit": "ca8cae6e417372bfcd0cb50d0915391c392ad6e8",
+          "spec_sha256": "1f8cad30592ebe40e51c3f778155b442cf6c44a2d4977968653bb465efd53105",
           "ac_sha256": "9df686e2ce2b1a9d42b1c31c6d3ce5bc3b0fd85fa7e8eca30a8c3b0e7f494557",
-          "at": "2026-12-27T15:40:16Z",
+          "at": "2026-12-27T15:43:17Z",
           "lenses": {
-            "spec-compliance": "f2b9618bc6c76eec8621aee80a1e2beac2b57731",
-            "security": "f2b9618bc6c76eec8621aee80a1e2beac2b57731"
+            "spec-compliance": "ca8cae6e417372bfcd0cb50d0915391c392ad6e8",
+            "security": "ca8cae6e417372bfcd0cb50d0915391c392ad6e8"
           },
           "base_from": "last_review",
           "dirty_lenses": []

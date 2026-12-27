@@ -391,6 +391,12 @@ class ReviewFixesTest(unittest.TestCase):
         self.assertIn(SELF_REASON, reason(package))
         padded = "echo x > .specone/bin/glob.py; echo " + "y" * 70_000
         self.assertIn(SELF_REASON, reason(bash(padded)))
+        # review round 3: a padded command that changes into the folder first.
+        for padded in (
+            "cd .specone/bin; echo x > json.py; echo " + "y" * 70_000,
+            "cd .github/hooks; echo x > specone.json; echo " + "y" * 70_000,
+        ):
+            self.assertIn(SELF_REASON, reason(bash(padded)))
 
     def test_GUARD_SELF_AC02_unreadable_file_with_the_hook_fails_closed(self) -> None:
         # review F10: a padded or broken file that holds the hook text counts as holding it.
