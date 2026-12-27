@@ -89,3 +89,4 @@ Expected outcome: the guard decides the same way on Windows as on Linux and macO
 - 2026-12-26: Review fixes F9 and F10: an escaped quote in a PowerShell command no longer joins words; Constraints describe how the guard reads PowerShell escapes (AC text unchanged).
 - 2026-12-26: Review fix F12: Constraints say the secret check reads each backslash in a PowerShell command as a `/` separator, the review F11 fix (AC text unchanged).
 - 2026-12-26: Done (full lane), review fixes F8 to F12; change note changes/2026-12-26-guard-windows.md.
+- 2026-12-27: Amended by SECRET-MASK-AC03: GUARD-WINDOWS-AC01: with `*.env` on the built-in list, `C:.env` is reported as the whole name and a single-quoted ``x`.env`` is secret; the backtick case is checked on `.npmrc`. AC text unchanged.
