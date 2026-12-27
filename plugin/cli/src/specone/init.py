@@ -1103,6 +1103,18 @@ GUARD_HOOK_EVENTS = {"codex": "PreToolUse", "copilot": "preToolUse", "gemini": "
 # top (no git, the variable unset) runs nothing, never `/.specone/bin/specone`.
 GIT_TOP = 'top="$(git rev-parse --show-toplevel)"'
 GEMINI_TOP = 'top="$GEMINI_PROJECT_DIR"'
+GUARD_DID_NOT_RUN = (
+    f"specone guard did not run ({LAUNCHER_PATH} missing or failed); this call was not "
+    "checked. Run `specone init`."
+)
+# HOST-FILE-TOOLS-AC01, AC02: the tools each matcher (a regular expression in
+# both hosts' docs) also matches; Copilot CLI's file tools have no documented
+# argument names, so its matcher stays `bash` (AC03).
+GUARD_HOOK_MATCHERS = {
+    "codex": "Bash|apply_patch",
+    "copilot": "bash",
+    "gemini": "^(run_shell_command|write_file|replace|read_file|glob|grep_search)$",
+}
 
 
 def guard_hook_command(root: Path, tool: str) -> str:
@@ -1119,17 +1131,18 @@ def guard_hook_command(root: Path, tool: str) -> str:
         top = GIT_TOP
         rel = (git_text(root, "rev-parse", "--show-prefix") or "") + LAUNCHER_PATH
     command = f'{top}; [ -n "$top" ] && "$top"/{shlex.quote(rel)} guard --host {tool}'
-    # Copilot CLI blocks the call on any non-zero hook exit; the guard itself
-    # always exits 0, so `|| true` only lets the call through when the
-    # launcher cannot start (a fresh clone), as Claude Code and Codex do.
-    return f"{command} || true" if tool == "copilot" else command
+    # HOST-FILE-TOOLS-AC04: the guard itself always exits 0. When the launcher
+    # is missing or fails (exit 127, or 2 when it cannot find the CLI), say so
+    # on stderr and exit 0 with no decision: Copilot CLI blocks on any other
+    # exit, and Codex and Gemini CLI read exit 2 as "block".
+    return f"{command} || {{ printf '%s\\n' {shlex.quote(GUARD_DID_NOT_RUN)} >&2; }}"
 
 
 def guard_hook_entry(tool: str, command: str) -> dict[str, Any]:
     """One hook entry in the tool's documented shape (OWNER-INPUT-AC06)."""
+    matcher = GUARD_HOOK_MATCHERS[tool]
     if tool == "copilot":
-        return {"type": "command", "bash": command, "matcher": "bash", "timeoutSec": 30}
-    matcher = "Bash" if tool == "codex" else "run_shell_command"
+        return {"type": "command", "bash": command, "matcher": matcher, "timeoutSec": 30}
     handler: dict[str, Any] = {"type": "command", "command": command}
     if tool == "gemini":
         handler["name"] = "specone-guard"
@@ -1137,9 +1150,17 @@ def guard_hook_entry(tool: str, command: str) -> dict[str, Any]:
 
 
 def _has_guard_hook(tool: str, entries: list[Any]) -> bool:
-    """Whether an event list already runs specone's `guard --host <tool>`."""
+    """Whether an event list already runs specone's `guard --host <tool>`.
+
+    GUARD-SELF's shared hook file check reads the specone entry with it.
+    """
+    return _guard_hook_index(tool, entries) is not None
+
+
+def _guard_hook_index(tool: str, entries: list[Any]) -> int | None:
+    """The index of the entry that runs specone's `guard --host <tool>`, or None."""
     wanted = f"guard --host {tool}"
-    for entry in entries:
+    for index, entry in enumerate(entries):
         if not isinstance(entry, dict):
             continue
         handlers = entry.get("hooks") if tool != "copilot" else [entry]
@@ -1149,8 +1170,8 @@ def _has_guard_hook(tool: str, entries: list[Any]) -> bool:
             for key in ("command", "bash"):
                 value = handler.get(key)
                 if isinstance(value, str) and wanted in value and "specone" in value:
-                    return True
-    return False
+                    return index
+    return None
 
 
 def _unsafe_hook_folder(root: Path, rel: str) -> bool:
@@ -1218,11 +1239,16 @@ def guard_hook_file(
         )
         warning = {"code": "guard_hook_not_added", "app": None, "files": [rel], "message": message}
         return skip, {**row, "action": "not_added"}, warning
-    if _has_guard_hook(tool, entries):
+    found = _guard_hook_index(tool, entries)
+    if found is not None and entries[found] == entry:
         return skip, {**row, "action": "unchanged"}, None
     if not isinstance(data, dict) or not isinstance(hooks, dict):  # pragma: no cover
         return skip, {**row, "action": "unchanged"}, None  # unreachable: see above
-    hooks[event] = [*entries, entry]
+    # HOST-FILE-TOOLS-AC01, AC04: an older specone entry (matcher or command) is
+    # replaced in place, so running init again checks the new tools.
+    hooks[event] = (
+        [*entries, entry] if found is None else [*entries[:found], entry, *entries[found + 1 :]]
+    )
     data["hooks"] = hooks
     if tool == "copilot":
         data.setdefault("version", 1)
@@ -1244,6 +1270,24 @@ def _guard_hook_lines(rows: Sequence[dict[str, Any]], dry_run: bool) -> list[str
         else:
             lines.append(f"add the specone guard {hook} to {row['file']} by hand (see warning)")
     return lines
+
+
+def guard_hook_local_warning(mode: str, rows: Sequence[dict[str, Any]]) -> dict[str, Any] | None:
+    """The `guard_hook_local` warning for hooks that need a launcher not in git.
+
+    HOST-FILE-TOOLS-AC05: in `absolute` or `plugin` mode the launcher works
+    only on this machine, so a written or kept host hook is off in other
+    clones until `specone init` runs there.
+    """
+    files = [row["file"] for row in rows if row["action"] != "not_added"]
+    if mode not in ("absolute", "plugin") or not files:
+        return None
+    message = (
+        f"the specone guard hook in {', '.join(files)} works only where `specone init` ran; "
+        f'on other clones it is off, and each call warns "{GUARD_DID_NOT_RUN}", until '
+        "`specone init` runs there"
+    )
+    return {"code": "guard_hook_local", "app": None, "files": files, "message": message}
 
 
 CLAUDE_MD_PATH = "CLAUDE.md"
@@ -2282,6 +2326,9 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             files=(*plan.files, hook_file),
             warnings=(*plan.warnings, *((hook_warning,) if hook_warning else ())),
         )
+    local = guard_hook_local_warning(plan.launcher.mode, guard_hooks)
+    if local is not None:
+        plan = dataclasses.replace(plan, warnings=(*plan.warnings, local))
     agents = codex_agents.plan(root) if "codex" in names else []
     for agent in agents:
         action: Action = "create" if agent.content else "skip"

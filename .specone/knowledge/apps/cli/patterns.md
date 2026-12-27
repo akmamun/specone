@@ -241,7 +241,7 @@
 
 ## How init shows per-tool guidance
 
-- Use: `plugin/cli/src/specone/init.py:1963` (`_prompt_guidance`: one entry per selected tool, in JSON and text, also with `--dry-run`)
+- Use: `plugin/cli/src/specone/init.py:2007` (`_prompt_guidance`: one entry per selected tool, in JSON and text, also with `--dry-run`)
 - Helper: it only informs; no tool setting is written
 - Paths: `plugin/cli/src/specone/init.py`
 
@@ -420,19 +420,19 @@
 
 <!-- source: plugin/cli/src/specone/tools.py:562, updated: 2026-12-27 -->
 - Use: `plugin/cli/src/specone/tools.py:562` (`_sibling_links`: `SKILL_FILE_RE` turns `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/<f>` into `../specone-<skill>/<f>`; `SIBLING_CODE_RE` makes a code-span mention a Markdown link)
-- Helper: keep one copy (the question rules: `plugin/skills/spec/questions.md`) and name it in code form, never as a `]( ... )` link; the copies resolve because init writes every `specone-*` copy side by side. `refs`/`resolve` (`plugin/cli/tests/test_questions_once.py:78`) check that every reference in both trees resolves
+- Helper: keep one copy (`plugin/skills/spec/questions.md`) and name it in code form, never as a `]( ... )` link; init writes the `specone-*` copies side by side. `refs`/`resolve` (`plugin/cli/tests/test_questions_once.py:78`) check every reference resolves
 - Paths: `plugin/cli/src/specone/tools.py`, `plugin/skills/spec/questions.md`, `plugin/cli/tests/test_questions_once.py`
 
 ## How init plans and writes Codex roles
 
 <!-- source: plugin/cli/src/specone/codex_agents.py:91, updated: 2026-12-27 -->
-- Use: `plugin/cli/src/specone/codex_agents.py:91` (`plan`: seven `.codex/agents/specone-<role>.toml` files from the portable `references/<role>.md`; a differing file, a taken name or a missing reference is `not_added`)
-- Helper: `unsafe_directory` (`plugin/cli/src/specone/codex_agents.py:74`) is the one real-folder check, also for hook folders (`_unsafe_hook_folder`, `plugin/cli/src/specone/init.py:1156`); `apply_plan` checks again (`plugin/cli/src/specone/init.py:1793`)
+- Use: `plugin/cli/src/specone/codex_agents.py:91` (`plan`: seven `.codex/agents/specone-<role>.toml` from `references/<role>.md`; a differing file, taken name or missing reference is `not_added`)
+- Helper: `unsafe_directory` (`plugin/cli/src/specone/codex_agents.py:74`) is the one real-folder check, also for hooks (`_unsafe_hook_folder`, `plugin/cli/src/specone/init.py:1177`); `apply_plan` checks again (`plugin/cli/src/specone/init.py:1838`)
 - Paths: `plugin/cli/src/specone/codex_agents.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_codex_agents.py`
 
 ## How the guard hooks into Codex, Copilot CLI and Gemini CLI
 
-<!-- source: plugin/cli/src/specone/guard.py:3055, updated: 2026-12-27 -->
-- Use: `plugin/cli/src/specone/guard.py:3055` (`host_payload` maps the payload through `HOST_SHELLS` to Claude Code's shape, so every check runs unchanged; `host_deny` (`plugin/cli/src/specone/guard.py:3081`) writes the tool's deny form; `cli.py` calls `hook_main` before the parser)
-- Helper: `guard_hook_file` (`plugin/cli/src/specone/init.py:1164`) adds one entry, keeps other hooks, and on bad JSON or a linked folder warns `guard_hook_not_added` instead of writing. A new host needs `HOSTS`, `HOST_SHELLS`, a `host_deny` branch and a hook entry
-- Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_owner_input_guard.py`
+<!-- source: plugin/cli/src/specone/guard.py:3075, updated: 2026-12-27 -->
+- Use: `plugin/cli/src/specone/guard.py:3075` (`host_payloads` maps via `HOST_SHELLS` to Claude Code payloads, one per `apply_patch` path; `host_deny` writes the deny form)
+- Helper: `guard_hook_file` (`plugin/cli/src/specone/init.py:1185`) adds or updates one entry (`GUARD_HOOK_MATCHERS`, fail-open). A new tool needs `HOST_SHELLS`, a matcher, documented fields
+- Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_host_file_tools.py`

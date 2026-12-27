@@ -272,23 +272,39 @@ shows as the prompt suggestion.
 It refuses an agent's shell command that would approve or waive for you,
 and names the command you type instead: `! .specone/bin/specone approve ABC`
 in Codex and Copilot CLI, the bare `.specone/bin/specone approve ABC` in
-Gemini CLI. The hook files are `.codex/hooks.json` (Codex, `PreToolUse` on
-`Bash`), `.github/hooks/specone.json` (Copilot CLI, `preToolUse`, bash only)
-and `.gemini/settings.json` (Gemini CLI, `BeforeTool` on
-`run_shell_command`). Copilot CLI on Windows PowerShell is not guarded. An installed hook is not yet an
-active one: init reports the file it wrote, and the tool decides when to
-load it. The guard covers the agent's shell commands only while the hook is
-active. It does not promise to stop every file edit an agent makes.
-The guard does not cover input an agent types into a shell that is already
-running (Codex sends it with `write_stdin`, which does not run the hook
-again), Copilot CLI on Windows PowerShell, or Codex `apply_patch` edits.
+Gemini CLI. It also refuses the same proof-file writes and secret files as
+in Claude Code, on the tools in the table below. The hook files are
+`.codex/hooks.json` (Codex, `PreToolUse`), `.github/hooks/specone.json`
+(Copilot CLI, `preToolUse`, bash only) and `.gemini/settings.json` (Gemini
+CLI, `BeforeTool`). Each host checks only the tools its docs confirm:
+
+| Host | Checked by the hook | Not guarded |
+|---|---|---|
+| Codex | shell commands (`Bash`), `apply_patch` file edits | `write_stdin` (input to a shell that is already running), MCP tools |
+| Copilot CLI | `bash` (init adds only this `preToolUse` entry); the guard also reads `Read`, `Write` and `Edit` in the `PreToolUse` (VS Code) form, but only from a `PreToolUse` hook you add | `powershell` (Windows), `edit`, `create` and `view` (GitHub's docs do not name their path field), `glob`, `grep`, MCP tools |
+| Gemini CLI | `run_shell_command`, `write_file`, `replace`, `read_file`, `glob`, `grep_search` | `read_many_files`, `list_directory`, MCP and extension tools |
+
+An installed hook is not yet an active one: init reports the file it
+wrote, and the tool decides when to load it. The guard covers these tools
+only while the hook is active. It does not promise to stop every file edit
+an agent makes.
+
+Each host's hook fails open: a missing launcher, a hook error or a host
+timeout lets the call go on (Copilot CLI's docs say timeouts always fail
+open). When the launcher is missing or fails, the hook writes one line on
+stderr, "specone guard did not run (.specone/bin/specone missing or
+failed); this call was not checked. Run `specone init`.", and exits 0;
+whether the tool shows that line is up to the tool. When the launcher is
+not in git (`absolute` or `plugin` mode), init warns `guard_hook_local`:
+the hook works only where `specone init` ran, and is off in other clones
+until init runs there. Each file-tool call adds one hook run, about 80 ms.
 
 For Codex, the hook in `.codex/hooks.json` runs only in a trusted project,
 after you review and trust it in `/hooks`. Codex asks you to trust the hook
-again after a change to its definition. The Codex hook covers shell commands
-only: `apply_patch` file edits are not guarded. In a linked worktree, check in `/hooks` which copy of the file
-Codex loaded. A tool with no specone hook is not guarded: there the
-human-only rule is an instruction to the agent.
+again after a change to its definition, such as the new `apply_patch`
+matcher after you run `specone init` again. In a linked worktree, check in
+`/hooks` which copy of the file Codex loaded. A tool with no specone hook is
+not guarded: there the human-only rule is an instruction to the agent.
 
 ### Live checks
 
@@ -304,9 +320,10 @@ One headless run of a fixed spec scenario per tool (`make tool-live`, owner only
 
 ### Good to know
 
-**Only in Claude Code:** the native plugin, the hook that enforces the
-secret-file rule, and the owner's slash commands. Codex, Copilot CLI and
-Gemini CLI also get the guard hook for owner steps (above). Every other
+**Only in Claude Code:** the native plugin, the hook on every file tool,
+and the owner's slash commands. Codex, Copilot CLI and Gemini CLI also get
+the guard hook for owner steps, proof files and secret files, on the tools
+listed above. Every other
 tool gets the skills and `AGENTS.md` only, so there those rules are
 instructions, not enforced.
 
