@@ -24,6 +24,9 @@
               "id": "spec-compliance/ac04-symlink-file-untested"
             },
             {
+              "id": "spec-compliance/mask-passes-shape-differs"
+            },
+            {
               "id": "spec-compliance/spec-prose-stale-vs-acs"
             },
             {
@@ -138,7 +141,7 @@
           "ruleId": "security/open-key-blinds-review",
           "level": "warning",
           "message": {
-            "text": "In the review Action, a lone private-key BEGIN line in a diff masks the rest of the hunk sent to the model, so the code after it is not reviewed."
+            "text": "A lone private-key BEGIN line with no END line hides everything after it in the hunk, so the model reviews a cut-off diff."
           },
           "locations": [
             {
@@ -160,19 +163,19 @@
             "file": "review/src/specone_review/secrets.py",
             "line": 122,
             "ac": "SECRET-MASK-AC01",
-            "summary": "In the review Action, a lone private-key BEGIN line in a diff masks the rest of the hunk sent to the model, so the code after it is not reviewed.",
-            "evidence": "PRIVATE_KEY_OPEN_RE masks everything after an unterminated BEGIN line, as AC01 requires; unchanged.",
+            "summary": "A lone private-key BEGIN line with no END line hides everything after it in the hunk, so the model reviews a cut-off diff.",
+            "evidence": "PRIVATE_KEY_OPEN_RE keeps the BEGIN line and replaces the rest with ***, as AC01 requires.",
             "verified": false,
             "cwe": "CWE-693",
-            "fix": "Limit the mask to the base64 lines after the BEGIN line, or note the cut in the review; needs an AC change through a proposal.",
+            "fix": "Limit the mask to the base64 lines after BEGIN, or flag the cut in the review; needs an AC change through a proposal.",
             "status": "open",
             "first_seen": "2026-12-27T15:52:49Z",
-            "seen_commit": "183f458dffc639da7ec613d7dc8809c030dd442f",
+            "seen_commit": "414f337a67adfba5f4d3f52aa91feacafd62387d",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "d4c8aaab6a3e5fe28baa6dcd8d222ce800c52c011df9ff215f484be940df2060"
+              "file_sha256": "b35bb9963e34a2b3ebfa08d82de9a3db1249ee384204c5d63da30e623e495d66"
             }
           }
         },
@@ -276,7 +279,7 @@
           "ruleId": "security/init-follows-inside-links",
           "level": "note",
           "message": {
-            "text": "A planned init file that is a link to another path inside the project (even under .git/) is still written through; only links leading outside the root are skipped."
+            "text": "A planned init file that is a symlink to another file inside the project is not skipped and gets written through."
           },
           "locations": [
             {
@@ -297,20 +300,20 @@
             "slug": "init-follows-inside-links",
             "file": "plugin/cli/src/specone/init.py",
             "line": 1863,
-            "ac": "SECRET-MASK-AC04",
-            "summary": "A planned init file that is a link to another path inside the project (even under .git/) is still written through; only links leading outside the root are skipped.",
-            "evidence": "_outside_root returns True only when the resolved target is outside root; apply_plan opens without an is_symlink check for most files.",
+            "ac": null,
+            "summary": "A planned init file that is a symlink to another file inside the project is not skipped and gets written through.",
+            "evidence": "skip_outside skips only links that lead outside the root; apply_plan refuses links only for .codex/ and guard hook files (init.py:1901-1907).",
             "verified": false,
             "cwe": "CWE-59",
-            "fix": "Skip any planned file that is a link, with a warning.",
+            "fix": "Skip any planned file whose final part is a symlink, or open with O_NOFOLLOW.",
             "status": "open",
             "first_seen": "2026-12-27T15:52:49Z",
-            "seen_commit": "183f458dffc639da7ec613d7dc8809c030dd442f",
+            "seen_commit": "414f337a67adfba5f4d3f52aa91feacafd62387d",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "e6a17c65061e15de047e4bc3fdb498ccea778cfe722c6778b00bfe4941b6fb8d"
+              "file_sha256": "bcd543ff83eb4f82745a8bab1487b3ebe108113ac52a6f1aa92e9788bbf1391f"
             }
           }
         },
@@ -364,7 +367,8 @@
         },
         {
           "ruleId": "spec-compliance/spec-prose-stale-vs-acs",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The spec's Purpose, Constraints and Spec review text still describe items the re-verification dropped (59 patterns, --password/DB_PASS and pass/passwd/pwd masking, .htpasswd and service-account files, 116 rules, a mysql -p rule), contradicting the ACs and the code."
           },
@@ -393,14 +397,61 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:52:54Z",
             "seen_commit": "183f458dffc639da7ec613d7dc8809c030dd442f",
+            "fixed_at": "2026-12-27T17:23:04Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "414f337a67adfba5f4d3f52aa91feacafd62387d",
+              "at": "2026-12-27T17:23:04Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4441660a20d2c546903d55f6baab5b6742ce67ec0e94ff0da4cc8ecc519c5918"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/mask-passes-shape-differs",
+          "level": "warning",
+          "message": {
+            "text": "The review Action's copy runs its masking passes from a `_MASK_PASSES` table and a loop, while the CLI original runs the same ordered passes inline in `_mask_text`; behavior is the same, but the copies are harder to compare by eye."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "review/src/specone_review/secrets.py"
+                },
+                "region": {
+                  "startLine": 197
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "mask-passes-shape-differs",
+            "file": "review/src/specone_review/secrets.py",
+            "line": 197,
+            "ac": "SECRET-MASK-AC01",
+            "summary": "The review Action's copy runs its masking passes from a `_MASK_PASSES` table and a loop, while the CLI original runs the same ordered passes inline in `_mask_text`; behavior is the same, but the copies are harder to compare by eye.",
+            "evidence": "review/src/specone_review/secrets.py:197-206 and 224-225 versus plugin/cli/src/specone/secrets.py:*** same eight passes, same order and replacements. AC01 and review/ARCHITECTURE.md:58 require the same results, which test_review_secrets.py:602-607 checks by comparing outputs; nothing requires the same source shape.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Write both copies the same way (table and loop in both, or inline in both).",
+            "status": "open",
+            "first_seen": "2026-12-27T17:23:04Z",
+            "seen_commit": "414f337a67adfba5f4d3f52aa91feacafd62387d",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "4441660a20d2c546903d55f6baab5b6742ce67ec0e94ff0da4cc8ecc519c5918"
+              "file_sha256": "b35bb9963e34a2b3ebfa08d82de9a3db1249ee384204c5d63da30e623e495d66"
             }
           }
         }
@@ -408,13 +459,13 @@
       "properties": {
         "spec_id": "SECRET-MASK",
         "last_review": {
-          "commit": "183f458dffc639da7ec613d7dc8809c030dd442f",
-          "spec_sha256": "4441660a20d2c546903d55f6baab5b6742ce67ec0e94ff0da4cc8ecc519c5918",
-          "ac_sha256": "72a4c9e70365a37105cc20279e15ab1e46df969ceebb336a5073ae0334465583",
-          "at": "2026-12-27T15:56:31Z",
+          "commit": "414f337a67adfba5f4d3f52aa91feacafd62387d",
+          "spec_sha256": "81375c6a7222ebe402d2551370d79bc869c7c0d521afed639f8b153f39334adc",
+          "ac_sha256": "b6feac34868948b54919a6cab2012b3bc5fcb1c5520c36c210fabf7192f5d8bf",
+          "at": "2026-12-27T17:23:04Z",
           "lenses": {
-            "security": "183f458dffc639da7ec613d7dc8809c030dd442f",
-            "spec-compliance": "183f458dffc639da7ec613d7dc8809c030dd442f"
+            "security": "414f337a67adfba5f4d3f52aa91feacafd62387d",
+            "spec-compliance": "414f337a67adfba5f4d3f52aa91feacafd62387d"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

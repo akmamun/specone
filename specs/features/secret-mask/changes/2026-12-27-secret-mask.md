@@ -3,8 +3,8 @@
 - Type: feature
 - Date: 2026-12-27
 - Spec: `specs/features/secret-mask/spec.md`
-- Commit range: a156a05a..0d5b90f7
-- Review: 8 findings; by severity: blocker 0, major 0, minor 6, nit 2; by lens: security 4, spec-compliance 2, task 2; open 3, fixed 5, waived 0.
+- Commit range: a156a05a..HEAD
+- Review: 9 findings; by severity: blocker 0, major 0, minor 7, nit 2; by lens: security 4, spec-compliance 3, task 2; open 3, fixed 6, waived 0.
 
 ## What changed
 
@@ -51,7 +51,8 @@
 ## Follow-ups
 
 - Open review findings for the owner: F3 (minor: in the review Action, a
-  lone private-key BEGIN line masks the rest of the hunk; changing it needs
-  an AC change), F6 (nit: init writes through a link that stays inside the
-  project), F8 (nit: stale spec prose, fixed by the spec-sync amend; still
-  marked open).
+  lone private-key BEGIN line masks the rest of the hunk; AC01 requires
+  this, so changing it needs an AC change), F6 (nit: init writes through a
+  link that stays inside the project), F9 (minor: the review Action's
+  masker runs its passes from a table while the CLI copy runs them inline;
+  same output, checked by the equality test).

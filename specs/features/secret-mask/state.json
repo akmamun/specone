@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRET-MASK",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -249,11 +249,20 @@
       "rework": false,
       "forced": false,
       "amend_source": "SECRET-MASK"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-27T17:23:23Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "183f458dffc639da7ec613d7dc8809c030dd442f",
-    "at": "2026-12-27T15:56:31Z"
+    "commit": "414f337a67adfba5f4d3f52aa91feacafd62387d",
+    "at": "2026-12-27T17:23:04Z"
   },
   "previous_ac_hashes": {
     "SECRET-MASK-AC01": "f8860c593bf8d0ba48bb7389b64596f8bd0a4340bb8449494bb3edd673e13661",

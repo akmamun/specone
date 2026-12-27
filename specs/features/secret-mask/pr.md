@@ -29,11 +29,11 @@ feat(SECRET-MASK): More secret values are masked and more secret files are known
 
 - Red: `red`, `make -C ../.. test-spec SPEC=SECRET-MASK`, exit 2, 95.6 s (2026-12-27T14:14:57Z)
 - Green: `green`, `make -C ../.. test-spec SPEC=SECRET-MASK`, exit 0, 3.9 s (2026-12-27T15:46:34Z)
-- Verify: `make -C ../.. check`, exit 0, 603.2 s, clean checkout of 0d5b90f7
+- Verify: `make -C ../.. check`, exit 0, 603.2 s, clean checkout of 0d5b90f7; re-review at HEAD after the merges
 
 ## Review
 
-8 findings; by severity: blocker 0, major 0, minor 6, nit 2; by lens: security 4, spec-compliance 2, task 2; open 3, fixed 5, waived 0.
+9 findings; by severity: blocker 0, major 0, minor 7, nit 2; by lens: security 4, spec-compliance 3, task 2; open 3, fixed 6, waived 0.
 
 ## Waivers
 
