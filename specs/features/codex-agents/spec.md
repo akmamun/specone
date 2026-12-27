@@ -4,7 +4,7 @@ title: Native Codex roles and verified continuation across worktrees
 status: draft
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/init.py, plugin/cli/src/specone/templates/, plugin/skills/, scripts/tool_live.py]
+code: [plugin/cli/src/specone/codex_agents.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/templates/, plugin/skills/, scripts/codex_continuation.py, scripts/tool_live.py]
 tests: [plugin/cli/tests/test_codex_agents.py, plugin/cli/tests/test_tool_live.py]
 depends_on: []
 last_reviewed: 2026-12-27

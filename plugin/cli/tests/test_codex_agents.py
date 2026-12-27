@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import shutil
 import tomllib
+from pathlib import Path
+from unittest import mock
 
 from tests.git_support import git, git_env, run
 from tests.support import run_cli
@@ -78,6 +81,40 @@ class CodexAgents(InitTestCase):
             for path, content in files.items():
                 self.assertEqual((root / path).read_text(encoding="utf-8"), content)
 
+    def test_CODEX_AGENTS_AC01_roles_in_place_line_names_only_matching_files(self) -> None:
+        # CODEX-AGENTS-AC01: the text report lists only roles whose file holds the
+        # expected text; a changed file stays a warning, never "in place".
+        with temp_dir() as root:
+            (root / "app.py").touch()
+            self.init_ok(root, *CODEX)
+            edited = root / AGENTS / "specone-architect.toml"
+            edited.write_text('name = "specone-architect"\n', encoding="utf-8")
+            code, text, _ = run_cli(["--root", str(root), "init", *CODEX])
+            self.assertEqual(code, 0, text)
+            line = next(x for x in text.splitlines() if x.startswith("Codex roles in place: "))
+            self.assertNotIn("specone-architect", line)
+            self.assertIn(f"{AGENTS}/specone-implementer.toml", line)
+            self.assertIn(f"{AGENTS}/specone-architect.toml left alone", text)
+            self.assertEqual(edited.read_text(encoding="utf-8"), 'name = "specone-architect"\n')
+
+    def test_CODEX_AGENTS_AC01_missing_role_reference_skips_that_role(self) -> None:
+        # CODEX-AGENTS-AC01: a role whose bundled reference is missing is not
+        # added (a warning), and init still writes the other roles.
+        with temp_dir() as tmp:
+            skills = tmp / "skills"
+            shutil.copytree(TEMPLATES / "skills", skills)
+            (skills / "specone-plan" / "references" / "architect.md").unlink()
+            root = write_files(tmp / "proj", {"app.py": ""})
+            with mock.patch("specone.tools.portable_skills_dir", return_value=Path(skills)):
+                result = self.init_ok(root, *CODEX)
+            rows = {r["name"]: r["action"] for r in result["codex_agents"]}
+            self.assertEqual(rows.pop("specone-architect"), "not_added")
+            self.assertEqual(set(rows.values()), {"create"})
+            self.assertFalse((root / AGENTS / "specone-architect.toml").exists())
+            self.assertTrue((root / AGENTS / "specone-implementer.toml").is_file())
+            codes = [w["code"] for w in result["warnings"] if AGENTS in str(w["files"])]
+            self.assertEqual(codes, ["codex_agent_not_added"])
+
     def test_CODEX_AGENTS_AC02_installed_dispatch(self) -> None:
         with temp_dir() as root:
             self.init_ok(root, *CODEX)
@@ -85,7 +122,9 @@ class CodexAgents(InitTestCase):
             guidance = flat(" ".join(p.read_text(encoding="utf-8") for p in docs)).lower()
             for role in ROLES:
                 self.assertTrue(f"specone-{role}" in guidance, f"Missing native routing for {role}")
-            for term in ("authoriz", "inline", "parent", "read-only", "owner", "next <id> --json"):
+            # CODEX-AGENTS-AC02: including the stop on stale approval.
+            terms = ("authoriz", "inline", "parent", "read-only", "owner", "next <id> --json")
+            for term in (*terms, "stop on stale approval"):
                 self.assertTrue(term in guidance, f"Missing dispatch guidance for {term}")
 
     def test_CODEX_AGENTS_AC03_linked_checkout(self) -> None:

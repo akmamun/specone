@@ -9,9 +9,9 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
+from specone import tools
 from specone.frontmatter import parse_frontmatter
 from specone.secrets import read_text_bounded
-from specone.tools import portable_skills_dir
 
 DIRECTORY = ".codex/agents"
 _ROLES = {
@@ -40,13 +40,21 @@ class Agent:
         return {"name": self.name, "path": self.path, "action": action}
 
 
-def _render(role: str, skill: str) -> str:
-    """Read bundled instructions, independent of the target checkout's skills."""
-    ref = portable_skills_dir() / f"specone-{skill}" / "references" / f"{role}.md"
-    text = ref.read_text(encoding="utf-8")
+def _render(role: str, skill: str) -> str | None:
+    """Read the bundled instructions, the same skills init places; None when absent.
+
+    The source is `tools.portable_skills_dir()`, independent of the target
+    checkout's skills. A missing or unreadable reference, or one without its
+    metadata, skips that role (the caller warns) instead of failing init.
+    """
+    ref = tools.portable_skills_dir() / f"specone-{skill}" / "references" / f"{role}.md"
+    try:
+        text = ref.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return None
     header = parse_frontmatter(text)
-    if header is None:
-        raise ValueError(f"missing role metadata in {ref}")
+    if header is None or not isinstance(header.values.get("description"), str):
+        return None
     body = "".join(text.splitlines(keepends=True)[header.end_line :]).strip()
     boundary = (
         "Use only the assigned inputs and duties. Return questions to the parent. "
@@ -111,12 +119,15 @@ def plan(root: Path) -> list[Agent]:
         other = names.get(name, set()) - {rel}
         content = None
         if not conflict:
-            if other:
+            rendered = _render(role, skill)
+            if rendered is None:
+                conflict = "its role instructions are missing from the bundled skills"
+            elif other:
                 conflict = f"{name} already defined in {min(other)}"
             elif os.path.lexists(root / rel):
-                if contents.get(rel) != _render(role, skill):
+                if contents.get(rel) != rendered:
                     conflict = "existing file differs"
             else:
-                content = _render(role, skill)
+                content = rendered
         agents.append(Agent(name, rel, content, conflict))
     return agents

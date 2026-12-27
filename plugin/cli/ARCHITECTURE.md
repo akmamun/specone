@@ -56,6 +56,7 @@ flowchart TD
     audit_checks
     checkout
     claims
+    codex_agents
     command
     frontmatter
     modules
@@ -104,6 +105,7 @@ flowchart TD
 | `map.py` | `specone map`: changed files to specs and ACs (uses trace's `compile_glob`) | CLI-MAP |
 | `branch.py` | `specone branch <ID>`: the spec's build branch, `feat/<id-lower>` or `fix/<id-lower>` (after a `fix:` note), reusing an existing branch of that kind, else an older `specone/<id-lower>` branch; switches with `git switch` (`-c` new, `-C` when already merged) and lists the uncommitted paths it carried; `spec_branches()` is used by `findings scope` and `map --fill` | CLI-WORKFLOW |
 | `claims.py` | No command: advisory worktree ownership of a spec build, kept under the git common dir; stalled after `[agents] stall_hours`; only `specone handoff --takeover` replaces another owner | SPEC-CLAIM |
+| `codex_agents.py` | No command: plans the project's Codex custom agents (`.codex/agents/specone-<role>.toml`) from the role references in the portable skills `tools.portable_skills_dir()` gives; keeps every existing file, reports a name clash, a changed file or a missing reference as a conflict (init warns `codex_agent_not_added`). Imports `frontmatter`, `secrets`, `tools`; `init` uses it for `--tools codex` | CODEX-AGENTS |
 | `tools.py` | Tool table and `init --tools`: plan, link or copy the portable `specone-*` skills, `unchanged`/`update`/`conflict` (no `register`) | INSTALL-ANY-TOOL, SKILL-UPGRADE |
 | `trace.py` | Test discovery, AC mentions, `specone trace`, trace checks for validate; `compile_glob` and `globs_overlap` | CLI-TRACE |
 | `validate.py` | `specone validate`, `Issue`, check registry | CLI-VALIDATE |
@@ -139,7 +141,7 @@ providers, which call `register_guard`, are `approve`, `findings`,
 `knowledge`, `state` and `workflow`. `validate.py` and `state.py` import
 the other providers only inside functions (`validate.py` imports `state`
 itself at the top). `init.py` imports
-`modules`, `tools` and `stack`; `modules.py` imports only `stack.model`;
+`codex_agents`, `modules`, `tools` and `stack`; `modules.py` imports only `stack.model`;
 `tools.py` imports only `command`.
 
 ## command.py (shared types, no specone imports except `__version__`)

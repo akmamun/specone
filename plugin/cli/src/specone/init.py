@@ -2028,10 +2028,19 @@ def _report(
         lines.append("dry run: nothing is written")
     lines += [f"{words[f.action]} {f.path}" for f in plan.files if f.action != "skip"]
     # CODEX-AGENTS-AC01 reports the roles; E2E-FIXES-AC03 keeps kept files to one line.
+    # Only roles whose file holds the expected text; a conflict stays a warning.
+    left = {
+        path
+        for w in plan.warnings
+        if w.get("code") == "codex_agent_not_added"
+        for path in w.get("files") or ()
+    }
     roles = [
         f
         for f in plan.files
-        if f.action == "skip" and f.path.startswith(f"{codex_agents.DIRECTORY}/")
+        if f.action == "skip"
+        and f.path.startswith(f"{codex_agents.DIRECTORY}/")
+        and f.path not in left
     ]
     if roles:  # counted in the kept line; named once here, on one line
         lines.append("Codex roles in place: " + ", ".join(f.path for f in roles))
@@ -2279,8 +2288,9 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     agents = codex_agents.plan(root) if "codex" in names else []
     for agent in agents:
         action: Action = "create" if agent.content else "skip"
-        file = PlannedFile(agent.path, action, agent.content, None)
-        plan = dataclasses.replace(plan, files=(*plan.files, file))
+        if agent.content or os.path.lexists(root / agent.path):  # no file: nothing kept
+            file = PlannedFile(agent.path, action, agent.content, None)
+            plan = dataclasses.replace(plan, files=(*plan.files, file))
         if agent.conflict:
             warning = {
                 "code": "codex_agent_not_added",
