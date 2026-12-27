@@ -38,7 +38,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, `*.env`, `.dev.vars`, `local.settings.json`, `application_default_credentials.json`, `.credentials.json`, `.codex/auth.json`, `composer/auth.json`, `.composer/auth.json`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -158,22 +158,8 @@ In the quick lane, implement records green and moves the spec to
 
 Each step returns only `{"step", "status", "summary", "next"}` (plus
 `question` with `blocked`, and the `exceeded` rows with `outgrown`). Keep
-only that. By `status`:
-
-- `ok`: go on with the next step.
-- `fixes` (review) or `failed` (verify): run implement (it works in fix
-  mode), then continue from the new state (start table).
-- `blocked`: ask its question (see Blocked and outgrown).
-- `stopped` with `next: "spec"` (the owner chose to change the spec or the
-  AC): reopen it (**Reopen**, step 3).
-- `stopped`: a retry limit was reached; stop and finish.
-- `refused` (done): show the refusals and stop; the spec stays in
-  `verifying` and the next run verifies again.
-- `outgrown`: see Blocked and outgrown.
-- `replan` (implement needs a file outside the plan): load the plan step
-  with implement's `reason` as the reason for change, then run implement
-  again.
-- `handoff`: see Handoff and summaries only.
+only that. `status` `ok`: go on with the next step. Any other `status`:
+follow **Step status** in [build-exceptions.md](build-exceptions.md).
 
 ### After each step
 

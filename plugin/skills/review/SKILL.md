@@ -41,7 +41,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, `*.env`, `.dev.vars`, `local.settings.json`, `application_default_credentials.json`, `.credentials.json`, `.codex/auth.json`, `composer/auth.json`, `.composer/auth.json`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -109,15 +109,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `specone-reviewer-security` when authorized and available. Otherwise
      run that call inline by `references/reviewer-spec-compliance.md` or
      `references/reviewer-security.md`, spec-compliance first. For quick reviews pass `references/reviewer-security.md`.
-   - In a tool with subagents, full lane: start
-     `specone:reviewer-spec-compliance` and `specone:reviewer-security` in one
-     message, so they run in parallel, each in a fresh read-only context.
-     Follow **Lens inputs** in [findings.md](findings.md), with the
-     `knowledge[].path` list and `patterns` from
-     `specone context <ID> --role review --json`. From
-     `specone findings scope`, pass each its `open_findings` with `id` for
-     `same_as`, compliance its `other_specs` and security its `secret_files`
-     and stack for `app.name` from `specone context`.
+   - In a tool with subagents, full lane: follow **Full-lane lenses** in
+     [findings.md](findings.md), with `patterns` from
+     `specone context <ID> --role review --json`, `other_specs` from
+     `specone findings scope` and the stack for `app.name` from `specone context`.
    - Quick lane: start one fresh read-only `specone:reviewer-spec-compliance`
      agent for both lenses (D0017). Give it the inputs
      of both lenses from **Lens inputs**, the path

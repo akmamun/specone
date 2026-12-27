@@ -253,7 +253,7 @@ No config and not
 ## secrets.py
 
 ```python
-DENYLIST: tuple[str, ...]            # 45 name, path (`.kube/config`) and folder (`.ssh/`) patterns
+DENYLIST: tuple[str, ...]            # 53 name, path (`.kube/config`) and folder (`.ssh/`) patterns
 ENV_EXAMPLES: tuple[str, ...]        # .env.example, .env.sample, .env.template: allowed
 IGNORED_DIRS: frozenset[str] = frozenset({".git", "node_modules", ".venv", "venv",
     "__pycache__", "dist", "build", ".specone", "out", "coverage", ".next"})

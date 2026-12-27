@@ -1063,6 +1063,10 @@ or `files` entry when one file is to blame.
   not valid JSON, or its `hooks` or event value has the wrong type: the file
   is left as is and the message holds the hook to add by hand;
   OWNER-INPUT-AC06),
+  `init_path_outside` (a planned file or folder is a link out of the project,
+  or its real folder is outside it: it is skipped and named; init exits 2
+  and writes nothing when `.specone` or its `bin`, `knowledge`, `state` or
+  `reports` folder is a link or not a folder; SECRET-MASK-AC04),
   `guard_hook_local` (the launcher is in `absolute` or `plugin` mode and a
   host guard hook was written or kept: the hook works only where
   `specone init` ran, and is off in other clones until init runs there;

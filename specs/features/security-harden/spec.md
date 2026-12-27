@@ -444,3 +444,4 @@ security updates, and CodeQL default setup.
   `-FilePath`) resolve as PowerShell resolves them. No AC changed.
 - 2026-12-25: Done (full lane); change note changes/2026-12-25-security-harden.md.
 - 2026-12-25: Amended by SECURITY-COVERAGE: SECURITY-HARDEN-AC08: bench set 2 grows to 16 planted issues and 5 decoys; the `SET=more` target becomes 13 of 16 found. AC text unchanged.
+- 2026-12-27: Amended by SECRET-MASK-AC03: SECURITY-HARDEN-AC03, SECURITY-HARDEN-AC04: the list grows from 45 patterns to 53 and init writes 104 built-in deny rules (16 more); the printed copies name the 53. AC text unchanged.

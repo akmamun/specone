@@ -62,7 +62,9 @@ class BuildTextTest(unittest.TestCase):
     def test_SKILL_BUILD_AC01_verify_change_the_spec_stops_for_spec(self) -> None:
         # SKILL-BUILD-AC01: verify's "change the spec" result (`stopped`, next
         # `spec`) reopens the spec for the owner's change; never a loop.
-        steps = part("spec", "The steps")
+        moved = (SKILLS / "spec" / "build-exceptions.md").read_text(encoding="utf-8")
+        # SECRET-MASK (SKILL-TRIM-AC02): text moved to build-exceptions.md
+        steps = part("spec", "The steps") + " " + normalize(section(moved, "Step status"))
         self.assertIn('`stopped` with `next: "spec"`', steps)
         self.assertIn("reopen it (**Reopen**, step 3)", steps)
         self.assertNotIn("then the step that sent it back, again", steps)
@@ -154,7 +156,8 @@ class StepTextTest(unittest.TestCase):
     def test_SKILL_REVIEW_AC01_reviewers_get_the_review_context(self) -> None:
         # SKILL-REVIEW-AC01 (CLI-CONTEXT-AC08, faster-specone item 4): the
         # reviewers get the smaller review bundle, not every knowledge file.
-        steps = part("review", "Steps")
+        # SECRET-MASK (SKILL-TRIM-AC02): the full-lane lens start moved to findings.md.
+        steps = part("review", "Steps") + " " + part("review", "Full-lane lenses")
         self.assertIn("`specone context <ID> --role review --json`", steps)
         self.assertNotIn("the `knowledge[].path` list from `specone context <ID> --json`", steps)
 

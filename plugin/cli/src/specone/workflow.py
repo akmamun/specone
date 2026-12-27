@@ -2947,14 +2947,15 @@ def _run_and_record(
         (not timed_out and exit_code != 0 and not collected) if phase == "red" else exit_code == 0
     )
     # The state file is committed (D.3): secret values never reach it (recheck round 3).
-    # CLI-HARDENING-AC08: local paths are masked on the full output, then the tail is cut.
+    # CLI-HARDENING-AC08, SECRET-MASK-AC02: local paths and secret values are masked
+    # on the full output, then the tail is cut, so a key cut in half never leaks.
     local = secrets.mask_local_paths(
         output,
         project.root,
         box.root if box is not None else None,
         box.path if box is not None else None,
     )
-    tail = cast(str, secrets.mask_secret_values(local[-OUTPUT_TAIL_CHARS:]))
+    tail = cast(str, secrets.mask_secret_values(local))[-OUTPUT_TAIL_CHARS:]
     record: dict[str, Any] = {
         "phase": phase,
         "command": secrets.mask_secret_values(secrets.mask_local_paths(command, project.root)),

@@ -6,6 +6,17 @@ written there.
 Ask every question as [../specone-spec/questions.md](../specone-spec/questions.md) says: with the
 AskUserQuestion tool when it is present, else as lettered text.
 
+## Full-lane lenses
+
+In a tool with subagents, full lane: start
+`specone:reviewer-spec-compliance` and `specone:reviewer-security` in one
+message, so they run in parallel, each in a fresh read-only context.
+Follow **Lens inputs** below, with the `knowledge[].path` list and
+`patterns` from the review context call named in step 2. From
+`specone findings scope`, pass each its `open_findings` with `id` for
+`same_as`, compliance its `other_specs` and security its `secret_files`
+and the stack for `app.name` named in step 2.
+
 ## Lens inputs
 
 Give each only:
