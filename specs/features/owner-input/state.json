@@ -145,6 +145,23 @@
       "move_index": 13,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "39693c907b2969bdb8c72636d5f07fbc6ea47f3a",
+      "dirty": false,
+      "duration_s": 330.67,
+      "started_at": "2026-12-27T11:59:51Z",
+      "output_tail": ", 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5420    248   1496    126    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\n.specone/knowledge/apps/cli/architecture.md:28: warning knowledge_source_moved: .specone/knowledge/apps/cli/architecture.md cites `plugin/cli/tests/test_remove_unused.py:599`, but none of the entry's terms is near that line; the nearest line that holds one is line 608\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/integrations.md:15: warning knowledge_source_moved: .specone/knowledge/apps/cli/integrations.md cites `docs/install.md:150`, but none of the entry's terms is near that line; the nearest line that holds one is line 179\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:143: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/guard.py:724`, but none of the entry's terms is near that line; the nearest line that holds one is line 728\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:244: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/init.py:1952`, but none of the entry's terms is near that line; the nearest line that holds one is line 1963\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 11 warning(s) in 239 spec(s)\n",
+      "move_index": 15,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
