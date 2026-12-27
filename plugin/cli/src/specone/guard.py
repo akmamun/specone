@@ -3157,11 +3157,11 @@ def _secrets_hunk(lines: list[str]) -> bool:
     """Whether a config hunk changes a line in `[secrets]`, or does not show its table.
 
     HOST-FILE-TOOLS-AC01: the table comes from a table line the hunk shows
-    above the changed line; a changed table line counts as being in the table
-    it names. The `@@` anchor is not used: Codex applies the hunk somewhere
-    after it, which may be inside `[secrets]` (review F6). An added or removed
-    table line moves the keys below it into another table, so it counts as a
-    `[secrets]` change (review F12).
+    above the changed line. The `@@` anchor is not used: Codex applies the
+    hunk somewhere after it, which may be inside `[secrets]` (review F6). An
+    added or removed table line moves the keys below it, lines the hunk may
+    not show, into another table, so the hunk does not show which table they
+    are in: it is always refused (review F12).
     """
     table: str | None = None
     for line in lines:

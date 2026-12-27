@@ -42,10 +42,16 @@
               "id": "spec-compliance/guard-self-patch-test-weak"
             },
             {
+              "id": "spec-compliance/has-guard-hook-unused"
+            },
+            {
               "id": "spec-compliance/patch-context-line-read-as-header"
             },
             {
               "id": "spec-compliance/redundant-has-guard-hook-call"
+            },
+            {
+              "id": "spec-compliance/table-line-refusal-unspecified"
             }
           ]
         }
@@ -485,7 +491,8 @@
         },
         {
           "ruleId": "spec-compliance/patch-context-line-read-as-header",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The F7 fix strips every patch line before the header check, so a hunk context line whose text starts with '*** ' is read as a new file header and later lines are checked against the wrong file."
           },
@@ -514,11 +521,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:55:23Z",
             "seen_commit": "6475df4e048c55b960758be36f79504b9b1638d1",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T15:59:04Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9ae76e3836e39d31e00924172c09cc6cb3309966",
+              "at": "2026-12-27T15:59:04Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "08cb3aa112ea72ccfa877808d5afcfef6d7c693b932f6e34dec94ff6237310f8"
@@ -527,7 +539,8 @@
         },
         {
           "ruleId": "spec-compliance/redundant-has-guard-hook-call",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_has_guard_hook(tool, entries) and entry in entries: the first call adds nothing."
           },
@@ -556,11 +569,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:55:23Z",
             "seen_commit": "6475df4e048c55b960758be36f79504b9b1638d1",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T15:59:04Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9ae76e3836e39d31e00924172c09cc6cb3309966",
+              "at": "2026-12-27T15:59:04Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f8ae35736ee5098d1bb4c973a1d096be9d48422755dbfc4c0dd8ad582f768778"
@@ -569,7 +587,8 @@
         },
         {
           "ruleId": "security/patch-inserted-table-header-splits-secrets",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A config hunk that adds a table header (e.g. +[x]) counts only as a change in table x, but it moves the following [secrets] keys into the new table, so [secrets] can be emptied unrefused."
           },
@@ -598,11 +617,16 @@
             "verified": false,
             "cwe": "CWE-863",
             "fix": "Return True for any changed table line in .specone/config.toml.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:55:24Z",
             "seen_commit": "6475df4e048c55b960758be36f79504b9b1638d1",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T15:59:04Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "9ae76e3836e39d31e00924172c09cc6cb3309966",
+              "at": "2026-12-27T15:59:04Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "08cb3aa112ea72ccfa877808d5afcfef6d7c693b932f6e34dec94ff6237310f8"
@@ -611,7 +635,8 @@
         },
         {
           "ruleId": "security/gemini-grep-include-not-checked",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Gemini grep_search include/include_pattern is no longer checked as a Grep glob, so an include naming a secret file over the project folder is checked by path only."
           },
@@ -640,14 +665,103 @@
             "verified": false,
             "cwe": "CWE-200",
             "fix": "Check include as a Grep glob; both names are on Gemini's docs pages.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:55:24Z",
             "seen_commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+            "fixed_at": "2026-12-27T15:59:04Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "9ae76e3836e39d31e00924172c09cc6cb3309966",
+              "at": "2026-12-27T15:59:04Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "08cb3aa112ea72ccfa877808d5afcfef6d7c693b932f6e34dec94ff6237310f8"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/table-line-refusal-unspecified",
+          "level": "warning",
+          "message": {
+            "text": "Any added or removed table line in a .specone/config.toml hunk is refused, even when the hunk shows no key moves into or out of [secrets]; AC01 does not describe this, and the _secrets_hunk docstring still says a changed table line counts as being in the table it names."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3169
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "table-line-refusal-unspecified",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3169,
+            "ac": "HOST-FILE-TOOLS-AC01",
+            "summary": "Any added or removed table line in a .specone/config.toml hunk is refused, even when the hunk shows no key moves into or out of [secrets]; AC01 does not describe this, and the _secrets_hunk docstring still says a changed table line counts as being in the table it names.",
+            "evidence": "guard.py:3168-3170 early return; AC01 text.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T15:59:04Z",
+            "seen_commit": "9ae76e3836e39d31e00924172c09cc6cb3309966",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "08cb3aa112ea72ccfa877808d5afcfef6d7c693b932f6e34dec94ff6237310f8"
+              "file_sha256": "01fc2f26ec3ab8711e8f08d82c22f7899d30d19620ddabcbf7d12edc286376bb"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/has-guard-hook-unused",
+          "level": "note",
+          "message": {
+            "text": "_has_guard_hook has no caller on this branch; GUARD-SELF (other branch) imports it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/init.py"
+                },
+                "region": {
+                  "startLine": 1152
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "has-guard-hook-unused",
+            "file": "plugin/cli/src/specone/init.py",
+            "line": 1152,
+            "ac": null,
+            "summary": "_has_guard_hook has no caller on this branch; GUARD-SELF (other branch) imports it.",
+            "evidence": "only its definition matches.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T15:59:04Z",
+            "seen_commit": "9ae76e3836e39d31e00924172c09cc6cb3309966",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2c9780c25af96e7a7905e3951e93cd8537a6829c0a45351e783c637e59e603ec"
             }
           }
         }
@@ -655,13 +769,13 @@
       "properties": {
         "spec_id": "HOST-FILE-TOOLS",
         "last_review": {
-          "commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+          "commit": "9ae76e3836e39d31e00924172c09cc6cb3309966",
           "spec_sha256": "67d0dfa91a5c8cd2b54e593446354864f9af2b1747025eb51be4f10c95b7fb4f",
           "ac_sha256": "06b59fca645ce43ec89cad281bc27849412d295a5794ee0194c1dc5f99e54eca",
-          "at": "2026-12-27T15:55:23Z",
+          "at": "2026-12-27T15:59:04Z",
           "lenses": {
-            "spec-compliance": "6475df4e048c55b960758be36f79504b9b1638d1",
-            "security": "6475df4e048c55b960758be36f79504b9b1638d1"
+            "spec-compliance": "9ae76e3836e39d31e00924172c09cc6cb3309966",
+            "security": "9ae76e3836e39d31e00924172c09cc6cb3309966"
           },
           "base_from": "last_review",
           "dirty_lenses": []

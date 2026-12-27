@@ -351,7 +351,7 @@ host's docs confirm: Codex shell commands and `apply_patch`; Copilot CLI
 Gemini `read_many_files`, and MCP or extension tools on any host. The guard
 reads each `*** Add File:`, `*** Update File:`, `*** Delete File:` and
 `*** Move to:` path in an `apply_patch` as a write of that path; a patch
-with no file header the guard can read gives no output. Each host's hook
+with no file header the guard can read gives no output. A patch hunk to `.specone/config.toml` is refused when a changed line is in `[secrets]`, when the hunk shows no table line above it, or when it adds or removes a table line (that moves the keys below it). Each host's hook
 fails open: a missing launcher, a hook error or a host timeout lets the
 call go on, with one warning line on stderr when the launcher is missing
 or fails. In these tools the hook runs the project launcher
