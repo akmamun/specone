@@ -1,9 +1,32 @@
 {
   "schema_version": 1,
   "id": "OWNER-INPUT",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-27T09:02:52Z",
+    "hash": "f0f6a4828d0537fec1178eb8947860d6a6c602f3e5d72406db7664c849f7821a",
+    "ac_hashes": {
+      "OWNER-INPUT-AC01": "e1cfa9434e56c8482d44935d627ef81c342a0ac2b1e9c1cf227b95c9796ff29b",
+      "OWNER-INPUT-AC02": "bb8c99fb03a6a2a3510d6e4d5091b6129dea22b5555d82102ad755e8eaa300f2",
+      "OWNER-INPUT-AC03": "0487f286ad1f3257ed176001dec13d994895bb2c52db4d63515be08d910db556",
+      "OWNER-INPUT-AC04": "341e714d0ffa3a85f87734ab26609e96f321fe9ea8ffc075e6b04cdbc11e1109",
+      "OWNER-INPUT-AC05": "ce5dff2cef9935a410b1e8be513336b40d01d05c0956436862c877ce2f144ec1",
+      "OWNER-INPUT-AC06": "892a131803e1055b8a8106d0a56ed8e163cb156a1606b691a7f854315eff5a0e",
+      "OWNER-INPUT-AC07": "ba2733b1e2ac8b0f91ae6d58f458ae4b107d1827d5088b8e68d98e735ba8c8d4"
+    },
+    "hash_version": 2,
+    "test_hash": "84f6d41195e82d6ff70def0bda9c7d28ee2ca9b9d531a53dc5e63dbf10d83bee",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "93a86589bcf22443326583107eef1497336c2dd2ece2652cd1992e69c034f3ec"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -51,6 +74,15 @@
       "by": "specone",
       "note": "Owner-requested Codex review fixes for visible plan consent, separate waiver and upgrade decisions, owner-state verification, suggestion filtering, hook dispatch and trust.",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-27T09:02:52Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],
