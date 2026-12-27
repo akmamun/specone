@@ -36,7 +36,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DOCS-SITE-TIDY",
+      "command_sha256": "2aa89161168b2adf7c4daa7234b5d23736388666914d1b8a7575545264afd374",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "04ad4d1af6c70663fc94bca80a997e513a281f51",
+      "dirty": false,
+      "duration_s": 1.689,
+      "started_at": "2026-12-27T17:12:17Z",
+      "output_tail": "readme_security.AccurateAC02.test_README_SECURITY_AC02_required_strings) (words='fix/secure-')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_readme_security.py\", line 88, in test_README_SECURITY_AC02_required_strings\n    self.assertIn(words, MOVED)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 'fix/secure-' not found in ''\n\n======================================================================\nFAIL: test_README_SECURITY_AC04_ends_with_open_item_and_next (tests.test_readme_security.ExampleAC04.test_README_SECURITY_AC04_ends_with_open_item_and_next)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_readme_security.py\", line 161, in test_README_SECURITY_AC04_ends_with_open_item_and_next\n    block = self.one_block()\n  File \"<project>/plugin/cli/tests/test_readme_security.py\", line 137, in one_block\n    self.assertEqual(len(blocks), 1, \"not one text block\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : not one text block\n\n======================================================================\nFAIL: test_README_SECURITY_AC04_finding_and_advisory_with_lines (tests.test_readme_security.ExampleAC04.test_README_SECURITY_AC04_finding_and_advisory_with_lines)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_readme_security.py\", line 151, in test_README_SECURITY_AC04_finding_and_advisory_with_lines\n    block = self.one_block()\n  File \"<project>/plugin/cli/tests/test_readme_security.py\", line 137, in one_block\n    self.assertEqual(len(blocks), 1, \"not one text block\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : not one text block\n\n======================================================================\nFAIL: test_README_SECURITY_AC04_one_short_text_block (tests.test_readme_security.ExampleAC04.test_README_SECURITY_AC04_one_short_text_block)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_readme_security.py\", line 142, in test_README_SECURITY_AC04_one_short_text_block\n    self.assertEqual(len(blocks), 1)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1\n\n======================================================================\nFAIL: test_README_SECURITY_AC04_placeholders_only (tests.test_readme_security.ExampleAC04.test_README_SECURITY_AC04_placeholders_only)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_readme_security.py\", line 169, in test_README_SECURITY_AC04_placeholders_only\n    block = self.one_block()\n  File \"<project>/plugin/cli/tests/test_readme_security.py\", line 137, in one_block\n    self.assertEqual(len(blocks), 1, \"not one text block\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : not one text block\n\n======================================================================\nFAIL: test_README_SECURITY_AC01_at_most_30_lines_with_link (tests.test_readme_security.ShortSectionAC01.test_README_SECURITY_AC01_at_most_30_lines_with_link)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_readme_security.py\", line 68, in test_README_SECURITY_AC01_at_most_30_lines_with_link\n    self.assertLessEqual(len(section_lines()), 8)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 26 not less than or equal to 8\n\n----------------------------------------------------------------------\nRan 10 tests in 0.019s\n\nFAILED (failures=27)\nFAILED: 7 of 7 modules failed (7 modules, 199 tests, 5 workers (load 11.0 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,

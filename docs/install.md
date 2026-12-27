@@ -4,7 +4,9 @@ specone needs Python 3.11 or newer and git. Without Python 3.11 or newer,
 every launcher stops with "specone needs Python 3.11 or newer: install it from
 https://www.python.org/downloads/" and names the Pythons it found. The
 plugin's guard hook then blocks every tool call (exit 2) instead of turning
-itself off.
+itself off. It runs on macOS, Linux and Windows, and CI tests all three.
+Python, Node (JavaScript and TypeScript) and Go projects are each tested end
+to end in CI on fixture projects.
 
 ## Quick install
 
@@ -28,8 +30,15 @@ project already uses by their folders (`.codex/`, `.cursor/`, `.gemini/`,
 `detected: ...`. To choose the tools yourself, pass `--tools <name>` (names:
 [Supported AI tools](#supported-ai-tools)). Once a tool list is recorded,
 init uses it and detects nothing. When the project already has an
-`AGENTS.md`, init adds the specone section at its end between
-`<!-- specone -->` lines and changes nothing else in the file.
+`AGENTS.md`, init adds the specone
+[section](https://github.com/visieai/specone/blob/main/plugin/cli/src/specone/templates/AGENTS.md)
+at its end between `<!-- specone -->` lines and changes nothing else in the
+file.
+
+Then follow the steps init prints: check the detected stacks and test
+commands, fix warnings, run `specone stack detect --write --confirmed`, fill
+the TODO notes in `.specone/knowledge/`, and commit what init created, skills
+folder included.
 
 ## Check it works
 
@@ -239,18 +248,18 @@ specone runs on Windows; CI tests every change on Windows, macOS and Linux.
 folders where each tool reads them. It records the names in
 `.specone/config.toml`, and a later `specone init` checks them again.
 
-| Tool | `--tools` name | Skills folder | How to start | Support | Owner steps | Status |
-|---|---|---|---|---|---|---|
-| Claude Code | plugin, or `claude` | plugin, or `.claude/skills/` | `/specone:spec` or `/specone-spec` | full (plugin, helper agents, hooks); add `@AGENTS.md` to a `CLAUDE.md` | slash command or `!`, suggested; guarded | verified |
-| OpenAI Codex | `codex` | `.agents/skills/` | `$specone-spec` (or choose it from `/skills`) | skills + project agents + `AGENTS.md` | local Codex CLI: paste the code span starting with `!`; other surfaces: run the command in a terminal without `!`; guard hook once trusted in `/hooks` | integration files verified |
-| GitHub Copilot | `copilot` | `.agents/skills/` | skill `specone-spec` | skills; VS Code needs `chat.useAgentsMdFile` for `AGENTS.md` | Copilot CLI: paste the code span starting with `!`, guard hook (not on Windows PowerShell); other surfaces: run the command in a terminal without `!`, not guarded | integration files verified |
-| Cursor | `cursor` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` | run the command in a terminal without `!`; not guarded | compatible |
-| Antigravity CLI (`agy`), Gemini CLI | `antigravity` or `gemini` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` (older Gemini CLI needs `context.fileName`) | run the command in a terminal without `!`; Gemini CLI: guard hook; Antigravity: not guarded | compatible |
-| Windsurf | `windsurf` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` | run the command in a terminal without `!`; not guarded | compatible |
-| Cline | `cline` | `.cline/skills/` | skill `specone-spec` | skills; `AGENTS.md` not checked | run the command in a terminal without `!`; not guarded | compatible |
-| OpenCode | `opencode` | `.agents/skills/` | skill `specone-spec` | skills; `AGENTS.md` not checked | run the command in a terminal without `!`; not guarded | compatible |
-| Zed | `zed` | `.agents/skills/` (trusted worktree) | skill `specone-spec` | skills + `AGENTS.md` | run the command in a terminal without `!`; not guarded | compatible |
-| Aider | none | none | `aider --read AGENTS.md`, then `specone next` | CLI + `AGENTS.md` only | run the command in a terminal without `!`; not guarded | compatible |
+| Tool | `--tools` name | Skills folder | How to start | Support | Status |
+|---|---|---|---|---|---|
+| Claude Code | plugin, or `claude` | plugin, or `.claude/skills/` | `/specone:spec` or `/specone-spec` | full (plugin, helper agents, hooks); add `@AGENTS.md` to a `CLAUDE.md` | verified |
+| OpenAI Codex | `codex` | `.agents/skills/` | `$specone-spec` (or choose it from `/skills`) | skills + project agents + `AGENTS.md` | integration files verified |
+| GitHub Copilot | `copilot` | `.agents/skills/` | skill `specone-spec` | skills; VS Code needs `chat.useAgentsMdFile` for `AGENTS.md` | integration files verified |
+| Cursor | `cursor` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` | compatible |
+| Antigravity CLI (`agy`), Gemini CLI | `antigravity` or `gemini` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` (older Gemini CLI needs `context.fileName`) | compatible |
+| Windsurf | `windsurf` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` | compatible |
+| Cline | `cline` | `.cline/skills/` | skill `specone-spec` | skills; `AGENTS.md` not checked | compatible |
+| OpenCode | `opencode` | `.agents/skills/` | skill `specone-spec` | skills; `AGENTS.md` not checked | compatible |
+| Zed | `zed` | `.agents/skills/` (trusted worktree) | skill `specone-spec` | skills + `AGENTS.md` | compatible |
+| Aider | none | none | `aider --read AGENTS.md`, then `specone next` | CLI + `AGENTS.md` only | compatible |
 
 **Verified** means the whole flow was run in that tool and recorded. Claude Code is also checked in automated evals.
 **Integration files verified** means the skills and `AGENTS.md` were checked
@@ -290,6 +299,24 @@ only: `apply_patch` file edits are not guarded. In a linked worktree, check in `
 Codex loaded. A tool with no specone hook is not guarded: there the
 human-only rule is an instruction to the agent.
 
+What you type for an owner step, and whether the guard hook covers it:
+
+- **Claude Code:** slash command or `!`, suggested; guarded.
+- **OpenAI Codex:** local Codex CLI: paste the code span starting with `!`;
+  other surfaces: run the command in a terminal without `!`; guard hook once
+  trusted in `/hooks`.
+- **GitHub Copilot:** Copilot CLI: paste the code span starting with `!`,
+  guard hook (not on Windows PowerShell); other surfaces: run the command in
+  a terminal without `!`, not guarded.
+- **Cursor:** run the command in a terminal without `!`; not guarded.
+- **Antigravity CLI (`agy`), Gemini CLI:** run the command in a terminal
+  without `!`; Gemini CLI: guard hook; Antigravity: not guarded.
+- **Windsurf:** run the command in a terminal without `!`; not guarded.
+- **Cline:** run the command in a terminal without `!`; not guarded.
+- **OpenCode:** run the command in a terminal without `!`; not guarded.
+- **Zed:** run the command in a terminal without `!`; not guarded.
+- **Aider:** run the command in a terminal without `!`; not guarded.
+
 ### Live checks
 
 One headless run of a fixed spec scenario per tool (`make tool-live`, owner only). A pass does not change the Status above.
@@ -304,11 +331,12 @@ One headless run of a fixed spec scenario per tool (`make tool-live`, owner only
 
 ### Good to know
 
-**Only in Claude Code:** the native plugin, the hook that enforces the
-secret-file rule, and the owner's slash commands. Codex, Copilot CLI and
-Gemini CLI also get the guard hook for owner steps (above). Every other
-tool gets the skills and `AGENTS.md` only, so there those rules are
-instructions, not enforced.
+!!! note "Only in Claude Code"
+    the native plugin, the hook that enforces the
+    secret-file rule, and the owner's slash commands. Codex, Copilot CLI and
+    Gemini CLI also get the guard hook for owner steps (above). Every other
+    tool gets the skills and `AGENTS.md` only, so there those rules are
+    instructions, not enforced.
 
 **Helper agents:** the steps use fresh subagents where the tool has them.
 Without subagents, the session does the step itself. Native plugins for

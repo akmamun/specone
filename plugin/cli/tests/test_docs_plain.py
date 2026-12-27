@@ -290,6 +290,10 @@ MOVES: dict[tuple[str, str], tuple[str, str]] = {
     ("README.md", "In a terminal and CI"): ("docs/commands.md", "## CLI commands"),
     # DOCS-SITE-TIDY-AC04: the other install ways are install.md links.
     ("README.md", "Other ways to install"): ("docs/install.md", "## Team: git submodule"),
+    ("README.md", "plugin/cli/src/specone/templates/AGENTS.md"): (
+        "docs/install.md",
+        "https://github.com/visieai/specone/blob/main/plugin/cli/src/specone/templates/AGENTS.md",
+    ),
     # DOCS-SITE-TIDY-AC13: the cut example and How it works facts.
     ("README.md", "README.md#how-it-works"): ("README.md", "## How it works"),
     ("README.md", "docs/guide.md#what-you-do"): ("docs/guide.md", "## What you do"),

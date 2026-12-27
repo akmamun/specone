@@ -7,7 +7,8 @@ table in the README. Flags and JSON output are in [cli-json.md](cli-json.md).
 
 ## Skills
 
-You type these in your AI tool. Day to day, they are all you need.
+You type these in your AI tool. Day to day, they are all you need. A
+stopped run (a question, your approval) goes on with the same command.
 
 - `/specone:spec` or `$specone-spec`: build a feature from an idea, all the way to done; with a spec ID, pick up where it stopped.
 - `/specone:fix` or `$specone-fix`: fix a bug with a test that fails first, then keeps the bug fixed.
@@ -24,7 +25,8 @@ The other skills (plan, implement, review, verify, done) are steps inside
 ## CLI commands
 
 The agent runs most of these for you. `specone --help` shows them in the
-same three groups.
+same three groups. Without `specone` on your PATH, use `.specone/bin/specone`
+from the project root (Windows `.specone/bin/specone.cmd`).
 
 ### You use
 

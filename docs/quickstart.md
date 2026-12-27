@@ -24,6 +24,10 @@ Describe the feature in one line:
 - Codex: `$specone-spec Greet a user by name`
 - Other AI tools: the skill `specone-spec`, with the same words
 
+You can also describe the feature in plain words; specone usually picks it
+up (use `/specone:spec` to be sure). In Codex, plain words work even for
+advanced steps, and Codex lists the skill under `/skills`.
+
 The first `/specone:spec` run sets the project up, so you skip a separate
 setup step. The agent asks only what the code cannot answer. Each question
 comes with a recommended answer. Then the agent writes the spec and its
@@ -31,8 +35,9 @@ acceptance criteria (ACs). It creates the spec with the CLI, using JSON
 output. In the recorded run, this step was typed by hand, and the CLI
 printed:
 
-```text
-// CLI output, from docs/examples/quickstart-run.txt
+<!-- source: docs/examples/quickstart-run.txt -->
+
+```text title="CLI output"
 created specs/features/greet/spec.md (draft, full lane)
 ```
 
@@ -49,8 +54,9 @@ waits for you, the CLI names this step. In the recorded run, someone moved
 the spec to review by hand. In a real session, the agent's spec review
 does that. CLI output:
 
-```text
-// CLI output, from docs/examples/quickstart-run.txt
+<!-- source: docs/examples/quickstart-run.txt -->
+
+```text title="CLI output"
 approve: the spec waits for review and approval
   you run: .specone/bin/specone approve
 ```
@@ -62,8 +68,9 @@ review, verify. It stops only for a question, for a finding you need to
 decide on, or before it installs a package or pushes. Each test names its
 AC, such as `GREET-AC01`, so the CLI can trace it. CLI output:
 
-```text
-// CLI output, from docs/examples/quickstart-run.txt
+<!-- source: docs/examples/quickstart-run.txt -->
+
+```text title="CLI output"
 GREET: 1/1 tested (specs/features/greet/spec.md)
   GREET-AC01 Greet by name: tests/test_app.py:7
 1/1 acceptance criteria tested
@@ -80,17 +87,24 @@ The recorded run stops before approval, so its spec still waits for
 approval. When a spec is finished, its STATE column says `done`. CLI
 output:
 
-```text
-// CLI output, from docs/examples/quickstart-run.txt
+<!-- source: docs/examples/quickstart-run.txt -->
+
+```text title="CLI output"
 $ specone status
 ID     STATE        LANE  TESTED  WAITING FOR
 GREET  spec_review  full  1/1     approval
 ```
 
-A done spec leaves three files in `specs/features/<id>/`: `spec.md` (the
-spec and its ACs), `state.json` (approvals and test runs, which you commit)
-and `pr.md` (the pull request description). Then the agent asks before it
-pushes and opens the pull request.
+A done spec leaves these files in `specs/features/<id>/`:
+
+- `spec.md`: the spec and its ACs.
+- `design.md`: the plan (full lane only).
+- `state.json`: approvals and test runs, which you commit.
+- `review.sarif`: the review findings.
+- `changes/`: the change note.
+- `pr.md`: the pull request description.
+
+Then the agent asks before it pushes and opens the pull request.
 
 ## Next steps
 

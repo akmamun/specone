@@ -620,7 +620,7 @@ class ToolsTableAC11(unittest.TestCase):
     def test_DOCS_SITE_TIDY_AC11_six_columns_and_owner_list(self) -> None:
         # DOCS-SITE-TIDY-AC11: 6 columns; one Owner steps line per tool, same words.
         tools = section(read(INSTALL), "Supported AI tools")
-        rows = [r for r in table_rows(tools) if r.startswith("| Tool |")]
+        rows = [r for r in table_rows(tools) if r.startswith("| Tool | `--tools`")]
         self.assertEqual(len(rows), 1)
         header = [c.strip() for c in rows[0].strip().strip("|").split("|")]
         self.assertEqual(header, TOOLS_HEADER)

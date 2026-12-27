@@ -14,6 +14,9 @@ it:
 2. each test was seen failing before the code, and passes now;
 3. nothing ships with an open blocker.
 
+You agree on "what" before the agent writes "how", and the work moves in
+steps (spec, plan, tests, code), not one prompt and one large answer.
+
 The flow has four stages. The boxes inside each stage are the checkpoints
 the CLI enforces:
 
@@ -152,6 +155,7 @@ which never counts an approval made in a pull request from a fork.
 ## What the agent does
 
 After you approve, the run goes on by itself. It never asks "continue?".
+Each step runs in a fresh agent until it needs your decision.
 It stops only for:
 
 - questions the code cannot answer (asked once, in one batch);

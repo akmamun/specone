@@ -4,6 +4,33 @@
 `/specone:security` skill runs it for you; this page also shows how to run
 it on every pull request in CI.
 
+## Run the security check
+
+Type `/specone:security [folder]` in Claude Code, `$specone-security` in
+Codex, or ask for the skill `specone-security` in other tools. It checks the
+whole project or one folder; the dependency check is always project-wide.
+
+- **Code:** an AI security review (a separate read-only reviewer: read-only by tool limits in Claude Code and by instruction in Codex), then a second pass keeps only findings it can reproduce.
+- **Dependencies:** your Python, Node and Go packages are checked against OSV (osv.dev), with lockfiles where supported ([what the audit checks](#what-the-audit-checks)). For Go, the standard library is checked at the `toolchain` or `go` version in `go.mod`. A package from a private registry is not sent and is listed by name only. It needs the network: offline it shows the code findings, writes no report and fixes nothing.
+- **Fixes:** you pick what to fix; each item not picked needs your reason. A reproducible code finding goes through `/specone:fix` with a test that fails first. Other picked items and upgrades (each after your yes) go on a `fix/secure-<date>` branch, not committed, for your review. Each open item gets one `/specone:fix` command. An advisory with no fixed version can be replaced (or removed), mitigated in code, or waived with a reason. A SARIF report goes to `.specone/reports/`.
+- **Weekly:** `specone init --audit-schedule` adds a weekly dependency check ([details](https://github.com/visieai/specone#check-every-pull-request)).
+- **Limits:** an AI review can miss problems ([known gaps](#known-gaps)). A package whose lockfile does not record its registry is sent to OSV, unless the project sets a private registry or index, or `[audit] private_packages` covers it.
+
+A sample report:
+
+```text
+1 code issue (1 critical) and 1 vulnerable package (1 high).
+F1 critical src/pay.py:12 Stripe key sk_live_**** committed in code
+Why it matters: anyone with the code can charge cards with this key
+Fix: read the key from the environment and rotate it
+GHSA-0000-0000-0000 high requirements.txt:3 example-lib 1.2.0 allows path traversal
+Why it matters: a crafted file name can read files outside the upload folder
+Fix: Upgrade example-lib to 1.2.5
+...
+Open items: F1 critical /specone:fix Stripe key committed in code (src/pay.py:12)
+Next: /specone:fix Stripe key committed in code (src/pay.py:12)
+```
+
 ## What the audit checks
 
 - **Python and npm:** every locked package, with one of these lockfiles:
@@ -335,19 +362,20 @@ every new or changed waiver shows in the pull request diff. Outside Claude
 Code there is no hook, so that diff is the only check. In review, look at
 who waived what, and why.
 
-What the hook does not stop: it stops the forms agents normally type for
-the human-only commands, for writes to the proof files and for secret
-files. It is not a sandbox. A deliberate script can get past it, for
-example with `eval`, an interpreter such as `python -c`, or a renamed
-folder. A shell variable that holds the CLI is caught when it is set in the
-same call or comes before a human-only command (`"$P" approve`), but not
-through command substitution (`$(command -v specone) approve`), a default
-value (`${P:-specone}`) or a variable that holds `python3 -m specone`. In Codex, Copilot CLI and Gemini CLI the hook runs the project launcher
-`.specone/bin/specone`, so an agent that rewrites the launcher turns the
-guard off there. The real control is the pull request diff of `state.json`,
-`review.sarif` and `.specone/audit-waivers.toml`, reviewed by a person. The
-git identity on an approval records who ran it, but it does not prove a
-human did.
+!!! warning "What the hook does not stop"
+    it stops the forms agents normally type for
+    the human-only commands, for writes to the proof files and for secret
+    files. It is not a sandbox. A deliberate script can get past it, for
+    example with `eval`, an interpreter such as `python -c`, or a renamed
+    folder. A shell variable that holds the CLI is caught when it is set in the
+    same call or comes before a human-only command (`"$P" approve`), but not
+    through command substitution (`$(command -v specone) approve`), a default
+    value (`${P:-specone}`) or a variable that holds `python3 -m specone`. In Codex, Copilot CLI and Gemini CLI the hook runs the project launcher
+    `.specone/bin/specone`, so an agent that rewrites the launcher turns the
+    guard off there. The real control is the pull request diff of `state.json`,
+    `review.sarif` and `.specone/audit-waivers.toml`, reviewed by a person. The
+    git identity on an approval records who ran it, but it does not prove a
+    human did.
 
 In a cloned repository, the owner steps (`/specone:approve`,
 `/specone:waive`) run the project's `.specone/bin/specone` launcher when it
