@@ -1,34 +1,11 @@
 {
   "schema_version": 1,
   "id": "OWNER-INPUT",
-  "state": "blocked",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-27T09:02:52Z",
-    "hash": "f0f6a4828d0537fec1178eb8947860d6a6c602f3e5d72406db7664c849f7821a",
-    "ac_hashes": {
-      "OWNER-INPUT-AC01": "e1cfa9434e56c8482d44935d627ef81c342a0ac2b1e9c1cf227b95c9796ff29b",
-      "OWNER-INPUT-AC02": "bb8c99fb03a6a2a3510d6e4d5091b6129dea22b5555d82102ad755e8eaa300f2",
-      "OWNER-INPUT-AC03": "0487f286ad1f3257ed176001dec13d994895bb2c52db4d63515be08d910db556",
-      "OWNER-INPUT-AC04": "341e714d0ffa3a85f87734ab26609e96f321fe9ea8ffc075e6b04cdbc11e1109",
-      "OWNER-INPUT-AC05": "ce5dff2cef9935a410b1e8be513336b40d01d05c0956436862c877ce2f144ec1",
-      "OWNER-INPUT-AC06": "892a131803e1055b8a8106d0a56ed8e163cb156a1606b691a7f854315eff5a0e",
-      "OWNER-INPUT-AC07": "ba2733b1e2ac8b0f91ae6d58f458ae4b107d1827d5088b8e68d98e735ba8c8d4"
-    },
-    "hash_version": 2,
-    "test_hash": "84f6d41195e82d6ff70def0bda9c7d28ee2ca9b9d531a53dc5e63dbf10d83bee",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "93a86589bcf22443326583107eef1497336c2dd2ece2652cd1992e69c034f3ec"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
-  "blocked_from": "verifying",
-  "question": "OWNER-INPUT spec sync: plugin/cli/src/specone/templates/AGENTS.md:77 (rule 7, from commit 1dec5026) tells Codex never to run specone approve, findings waive, audit waive or specone owner even after a chat confirmation, to show the command with a \"! \" prefix and the launcher path, and to check the recorded result. No OWNER-INPUT AC describes the generated AGENTS.md (AC05 covers skills only). Change the code (revert rule 7) or change the spec (extend AC05 to the generated AGENTS.md)? Recommended: change the spec, because rule 7 applies the AC05 owner-step rule to the one Codex instruction file and reverting it would weaken an owner gate. Also, review finding F4 (minor): the Codex/Copilot/Gemini guard hooks run the project launcher, which an agent could rewrite; docs/security.md already says the guard is not a sandbox. Protect the launcher in the guard, or leave it as documented? Recommended: leave it and name the launcher in the docs/security.md list of known gaps.",
+  "approval": null,
+  "blocked_from": null,
+  "question": null,
   "runs": [
     {
       "phase": "green",
@@ -309,16 +286,25 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "blocked",
+      "to": "spec_review",
+      "at": "2026-12-27T12:10:13Z",
+      "by": "specone",
+      "note": "owner 2026-12-27: change the spec (AC amended to cover the built behavior)",
+      "rework": true,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
-    "OWNER-INPUT-AC01": "4b9dc3160f2f4b1bd330d9b07bd9d66c7c29c14946f227ae19f0791cd5f7ada8",
-    "OWNER-INPUT-AC02": "370d0f201d79967fc64a46fa028c470856fccd95eda07b42f712fb0ac6f005a3",
-    "OWNER-INPUT-AC03": "ad7587fa90506bbb2b2f9e23063d520639da096f927449961b5421250fa95daf",
-    "OWNER-INPUT-AC04": "48ef9e0dcf4ca6985e1c79adcedb0cb87297479515e44d3fddbce33503660813",
-    "OWNER-INPUT-AC05": "e426de25187fcd018b7392935632e922226d93c88d937aa08f5be771a4967f36",
-    "OWNER-INPUT-AC06": "32f6c1018a0002e119eab12ada3d9b595fe43f259eb1a8e6abd9e1cd1f858a68",
-    "OWNER-INPUT-AC07": "bb71b5d6802b30815bba7ae6914940a60b10c10d968a5bae36ca35223743ced1"
+    "OWNER-INPUT-AC01": "e1cfa9434e56c8482d44935d627ef81c342a0ac2b1e9c1cf227b95c9796ff29b",
+    "OWNER-INPUT-AC02": "bb8c99fb03a6a2a3510d6e4d5091b6129dea22b5555d82102ad755e8eaa300f2",
+    "OWNER-INPUT-AC03": "0487f286ad1f3257ed176001dec13d994895bb2c52db4d63515be08d910db556",
+    "OWNER-INPUT-AC04": "341e714d0ffa3a85f87734ab26609e96f321fe9ea8ffc075e6b04cdbc11e1109",
+    "OWNER-INPUT-AC05": "ce5dff2cef9935a410b1e8be513336b40d01d05c0956436862c877ce2f144ec1",
+    "OWNER-INPUT-AC06": "892a131803e1055b8a8106d0a56ed8e163cb156a1606b691a7f854315eff5a0e",
+    "OWNER-INPUT-AC07": "ba2733b1e2ac8b0f91ae6d58f458ae4b107d1827d5088b8e68d98e735ba8c8d4"
   },
   "previous_hash_version": 2,
   "last_review": {
