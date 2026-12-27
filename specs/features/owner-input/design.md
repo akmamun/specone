@@ -32,6 +32,12 @@ Three tracks with disjoint files, built in separate worktrees and merged into
 deciding the owner form from `.agents/skills` in `owner_ref` (it would show
 `!` inside Claude Code, against OWNER-COMMANDS-AC04).
 
+## Tasks
+
+- [ ] T1 guard track: `--host` mapping, owner-form refusals, init hooks (OWNER-INPUT-AC06)
+- [ ] T2 mod track: `SAFE_TEXT`, `<`/`>` refused (OWNER-INPUT-AC03)
+- [ ] T3 skills track: `!` rule in copied skills (OWNER-INPUT-AC01), finish rule (OWNER-INPUT-AC02), plan-and-one-yes (OWNER-INPUT-AC04), never-run rule (OWNER-INPUT-AC05), docs (OWNER-INPUT-AC07)
+
 ## Files to change
 
 | File | Change | ACs |
