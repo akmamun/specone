@@ -353,9 +353,19 @@ work.
 
 What the hook does not stop: it stops the forms agents normally type for
 the human-only commands, for writes to the proof files and the guard's own
-files, and for secret files. It is not a sandbox. A deliberate script can
-get past it, for example with `eval`, an interpreter such as `python -c`
-(also one that writes a guarded file), or a renamed folder. A shell
+files, and for secret files. These are refused like the plain command:
+shell `-c` strings, `eval` with literal words, and text piped into a shell
+(from `echo` or `printf`, a here-string or a heredoc). So are PowerShell
+string code (`Invoke-Expression`, `iex`, `&` and `powershell -Command` with
+literal pieces), .NET file writes (`[IO.File]::WriteAllText` and its kin)
+and raw HTTP approvals (a pull request review with the event `APPROVE`,
+sent by `curl`, `wget` or any other program). It is not a sandbox. A
+deliberate script can get past it, for example with `eval` of a variable,
+a script file, `python -c` and other interpreters (also one that writes a
+guarded file), or `tmux` or `screen` command strings. Also not caught:
+PowerShell `-EncodedCommand`, an HTTP body read from a file
+(`-d @review.json`), `printf` formats or `echo -e` escapes, other shells
+such as `fish` and `tcsh`, and a renamed folder. A shell
 variable that holds the CLI is caught when it is set in the same call or
 comes before a human-only command (`"$P" approve`), but not through command
 substitution (`$(command -v specone) approve`), a default value

@@ -282,6 +282,10 @@ def secret_name(
     return None
 
 
+SEARCH_PROGRAM = re.compile(r"(?:^|[\s;&|(])(?:grep|egrep|rg|sed|awk)\s")
+QUOTED_ALTERNATION = re.compile(r"'[^']*\\\|[^']*'|\"[^\"]*\\\|[^\"]*\"")
+
+
 def shell_words(command: str) -> list[str]:
     """Splits a shell command into words, redirect targets included.
 
@@ -289,6 +293,9 @@ def shell_words(command: str) -> list[str]:
     `shlex` builds each word one character at a time, which on a very long
     word would pass the hook's time limit (SECRET-GUARD-AC03).
     """
+    if not WINDOWS and len(command) <= MAX_COMMAND and SEARCH_PROGRAM.search(command):
+        # GUARD-SHELL-AC06: a `\|` inside a quoted search pattern is alternation, not a path.
+        command = QUOTED_ALTERNATION.sub(lambda m: m.group(0).replace("\\|", "|"), command)
     spaced = SHELL_SPLIT.sub(lambda m: f" {m.group(0)} ", command)
     if len(spaced) > MAX_COMMAND:
         # Every quote goes (over-matching, never under-matching),
@@ -1965,6 +1972,8 @@ def _part_human_only(
         found = _human_only_words(words) or (GH_REVIEW if approves else None)
         if found:
             return found
+        if _raw_http_approves(words):  # GUARD-SHELL-AC04
+            return GH_API
         # bash expands `"$P"` before a prefix `P=specone` of the same command applies
         same = _cli_assignments(words)
         if cli_names or same:
@@ -3119,7 +3128,10 @@ def proof_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> st
                 targets=_powershell_writes,
                 folder=_ps_folder,
             )
-            return found or _patch_write(plain, cwd)
+            found = found or _patch_write(plain, cwd)
+            if found is None and len(command) <= MAX_COMMAND:
+                found = _dotnet_writes(command.replace("\\", "/"), cwd)  # GUARD-SHELL-AC03
+            return found
         # GUARD-SELF-AC01, AC03: `chmod`, move sources, git restores and readable patches.
         found = _bash_writes(command, cwd, names=names, more=_self_targets)
         return found or _patch_write(command, cwd)
@@ -3483,6 +3495,301 @@ def decision(name: str) -> dict[str, Any]:
     return deny(reason)
 
 
+# GUARD-SHELL: commands run through a shell string, `eval`, a pipe or a
+# here-string into a shell, and PowerShell string code.
+SHELLS = frozenset({"sh", "bash", "zsh", "dash", "ksh"})
+SHELL_VALUE_FLAGS = ("-o", "+o", "-O", "+O", "--rcfile", "--init-file")
+MAX_INNER = 32  # inner command strings one call may hand on, in all
+PS_RUNNERS = re.compile(
+    r"(?i)(?<![\w-])(?:iex|invoke-expression)(?![\w-])"
+    r"|(?<![\w&])&(?![&>])"
+    r"|(?<![\w-])(?:powershell|pwsh)(?:\.exe)?\s+(?:-\S+\s+)*?-(?:command|c)(?![\w-])"
+)
+PS_PIECE = re.compile(r"'(?:[^']|'')*'|\"(?:[^\"`]|`.)*\"|[+()]|[^'\"+()]+", re.DOTALL)
+PS_END = re.compile(r"[;|\n]")
+
+
+def _shell_word(word: str) -> bool:
+    return word.replace("\\", "/").rsplit("/", 1)[-1] in SHELLS
+
+
+def _shell_options(words: list[str], index: int) -> tuple[bool, int]:
+    """Whether a shell's options hold `-c`, and the index of its first operand."""
+    has_c = False
+    while index < len(words):
+        word = words[index]
+        if word == "--":
+            return has_c, index + 1
+        if word in SHELL_VALUE_FLAGS:
+            index += 2
+            continue
+        if word.startswith("--"):
+            index += 1
+            continue
+        if word[:1] in "-+" and len(word) > 1:
+            has_c = has_c or (word[0] == "-" and "c" in word[1:])
+            index += 1
+            continue
+        break
+    return has_c, index
+
+
+def _shell_string(words: list[str]) -> tuple[str | None, bool]:
+    """A simple command's shell `-c` string or `eval` words, and whether it is a bare shell.
+
+    A bare shell (`bash`, `sh -s`) reads its commands from stdin.
+    """
+    index = _command_index(words)
+    if index is None:
+        return None, False
+    name = words[index].replace("\\", "/").rsplit("/", 1)[-1]
+    if name == "eval":
+        return (" ".join(words[index + 1 :]) or None), False
+    if name not in SHELLS:
+        return None, False
+    has_c, operand = _shell_options(words, index + 1)
+    if has_c:
+        return (words[operand] if operand < len(words) else None), False
+    return None, operand >= len(words)
+
+
+def _echo_text(words: list[str]) -> str | None:
+    """The literal text an `echo` or `printf` writes, or None when the guard cannot see it."""
+    index = _command_index(words)
+    if index is None:
+        return None
+    name, rest = words[index], words[index + 1 :]
+    if name == "echo":
+        flags = [word for word in rest if word.startswith("-") and len(word) > 1]
+        if any("e" in flag for flag in flags):
+            return None
+        return " ".join(word for word in rest if word not in flags)
+    if name == "printf" and rest and "%" not in rest[0] and "\\" not in rest[0]:
+        return rest[0]
+    return None
+
+
+def _here_strings(part: str) -> list[str]:
+    """The words given to `<<<` in one part."""
+    try:
+        tokens = shlex.split(OPERATOR.sub(lambda m: f" {m.group(0)} ", part), posix=True)
+    except ValueError:
+        return []
+    return [after for word, after in itertools.pairwise(tokens) if word == "<<<"]
+
+
+def _bash_inner(command: str) -> list[str]:
+    """The literal command text a Bash call hands to a shell (GUARD-SHELL-AC01, AC02)."""
+    found: list[str] = []
+    piped: str | None = None
+    for part in _parts(_ansi_c(command)):
+        segments = _segments(part) or []
+        first = segments[0][0] if segments else []
+        text, bare = _shell_string(first) if first else (None, False)
+        if text:
+            found.append(text)
+        if bare:
+            found.extend(_here_strings(part))
+            if piped:
+                found.append(piped)
+        for words, _writes in segments[1:]:
+            more = _shell_string(words)[0]
+            if more:
+                found.append(more)
+        piped = _echo_text(first) if first else None
+    found.extend(_shell_heredocs(command))
+    return found
+
+
+def _shell_heredocs(command: str) -> list[str]:
+    """The heredoc bodies given to a bare shell."""
+    if "<<" not in command:
+        return []
+    bodies: list[str] = []
+    for start, _eol, body_start, body_end, _exact in _heredoc_scan(command)[2]:
+        line = command[command.rfind("\n", 0, start) + 1 : start]
+        last = re.split(r"[;&|(]", line)[-1]
+        try:
+            words = shlex.split(last, posix=True)
+        except ValueError:
+            continue
+        if words and _shell_string(words)[1]:
+            bodies.append(command[body_start:body_end])
+    return bodies
+
+
+def _ps_join(text: str) -> str:
+    """PowerShell literal string pieces joined, with `+` and parentheses gone (AC03)."""
+    out: list[str] = []
+    for piece in PS_PIECE.findall(text):
+        if piece[:1] == "'":
+            out.append(piece[1:-1].replace("''", "'"))
+        elif piece[:1] == '"':
+            out.append(ps_unescape(piece[1:-1]))
+        elif piece in "()":
+            out.append(" ")
+        elif piece != "+":
+            out.append(piece)
+    return "".join(out)
+
+
+def _ps_statement_end(command: str, start: int) -> int:
+    """Where the statement that starts at `start` ends: `;`, `|` or a line break outside quotes."""
+    quote = ""
+    index = start
+    while index < len(command):
+        char = command[index]
+        if quote:
+            if char == "`" and quote == '"':
+                index += 1
+            elif char == quote:
+                quote = ""
+        elif char in "'\"":
+            quote = char
+        elif PS_END.match(char):
+            return index
+        index += 1
+    return index
+
+
+def _powershell_inner(command: str) -> list[str]:
+    """The joined literal code `iex`, `&` and `powershell -Command` get (GUARD-SHELL-AC03)."""
+    found: list[str] = []
+    for match in PS_RUNNERS.finditer(command):
+        rest = command[match.end() : _ps_statement_end(command, match.end())]
+        joined = _ps_join(rest).strip()
+        if joined:
+            found.append(joined)
+        if len(found) >= MAX_INNER:
+            break
+    return found
+
+
+def inner_commands(tool: str, command: str) -> list[str]:
+    """The literal command strings a call hands to a shell, checked as calls of `tool`."""
+    if len(command) > MAX_COMMAND:
+        return []
+    if tool == "PowerShell":
+        return _powershell_inner(command)
+    return _bash_inner(command)[:MAX_INNER]
+
+
+DOTNET_WRITE = re.compile(
+    r"(?i)\[\s*(?:system\.)?io\.file\s*\]\s*::\s*"
+    r"(writealltext|writealllines|writeallbytes|appendalltext|appendalllines|delete|copy|move)"
+    r"\s*\("
+)
+PS_STRING = re.compile(r"'(?:[^']|'')*'|\"(?:[^\"`]|`.)*\"")
+
+
+def _dotnet_writes(command: str, cwd: str) -> str | None:
+    """The proof file a `[IO.File]::` write names (GUARD-SHELL-AC03).
+
+    `Copy` and `Move` count only their second argument, the target.
+    """
+    for match in DOTNET_WRITE.finditer(command):
+        end = _ps_statement_end(command, match.end())
+        strings = [_ps_join(s) for s in PS_STRING.findall(command[match.end() : end])]
+        index = 1 if match.group(1).lower() in ("copy", "move") else 0
+        if index < len(strings):
+            found = _proof_file(strings[index], cwd)
+            if found:
+                return found
+    return None
+
+
+REVIEW_PATH = re.compile(r"pulls/\d+/reviews(?:/\d+/events)?\b", re.IGNORECASE)
+APPROVE_EVENT = re.compile(r"\bevent[\"']?\s*[:=]\s*[\"']?approve\b", re.IGNORECASE)
+GRAPHQL_REVIEW = re.compile(r"\b(?:add|submit)PullRequestReview\b")
+GRAPHQL_APPROVE = re.compile(r"\bAPPROVE\b")
+TEXT_PROGRAMS = frozenset({"grep", "egrep", "fgrep", "rg", "echo", "printf"})
+
+
+def _raw_http_approves(words: list[str]) -> bool:
+    """Whether a program's words approve a pull request through raw HTTP (GUARD-SHELL-AC04)."""
+    index = _command_index(words)
+    if index is None:
+        return False
+    name = words[index].replace("\\", "/").rsplit("/", 1)[-1].lower()
+    after = words[index + 1 : index + 2]
+    if name in TEXT_PROGRAMS or (name == "git" and after and after[0] in ("commit", "tag")):
+        return False
+    text = " ".join(words[index:])
+    if REVIEW_PATH.search(text) and APPROVE_EVENT.search(text):
+        return True
+    return bool(GRAPHQL_REVIEW.search(text) and GRAPHQL_APPROVE.search(text))
+
+
+def _decide(
+    tool: str,
+    tool_input: dict[str, Any],
+    where: str,
+    rules: SecretRules,
+    host: str | None,
+) -> dict[str, Any] | None:
+    """Every check on one call: the first refusal, or None."""
+    command = tool_input.get("command")
+    checks: list[Callable[[], dict[str, Any] | None]] = [
+        lambda: _maybe(named_secret(tool, tool_input, where, rules), decision),
+        lambda: _maybe(proof_file_write(tool, tool_input, where), _proof_file_deny),
+        lambda: _maybe(setting_write(tool, tool_input, where, rules), _setting_deny),
+        lambda: _maybe(hook_file_write(tool, tool_input, where), _hook_file_deny),
+    ]
+    if tool in COMMAND_TOOLS and isinstance(command, str):
+        plain = powershell_command(command) if tool == "PowerShell" else command
+        checks.append(lambda: _maybe(human_only(plain), _human_only_deny(command, host, where)))
+    for check in checks:
+        try:  # an error in one check never skips the others (final audit)
+            found = check()
+        except Exception:  # the hook must never break the session (AC03)
+            found = None
+        if found:
+            return found
+    return None
+
+
+def _decide_nested(
+    tool: str,
+    tool_input: dict[str, Any],
+    where: str,
+    rules: SecretRules,
+    host: str | None,
+) -> dict[str, Any] | None:
+    """`_decide` on the call, then on each inner command string, breadth first (GUARD-SHELL).
+
+    A string found below `MAX_NESTING` levels is refused as too complex when
+    it holds `specone`; at most `MAX_INNER` strings are read in all.
+    """
+    level: list[tuple[str, dict[str, Any]]] = [(tool, tool_input)]
+    seen = 0
+    for depth in range(MAX_NESTING + 2):
+        deeper: list[tuple[str, dict[str, Any]]] = []
+        for kind, data in level:
+            if depth > MAX_NESTING:
+                text = str(data.get("command", ""))
+                if "specone" in text.lower():
+                    return _human_only_deny(text, host, where)(TOO_COMPLEX)
+                continue
+            found = _decide(kind, data, where, rules, host)
+            if found:
+                return found
+            command = data.get("command")
+            if kind not in COMMAND_TOOLS or not isinstance(command, str):
+                continue
+            try:
+                inner = inner_commands(kind, command)
+            except Exception:  # the hook must never break the session (AC03)
+                inner = []
+            inner_tool = "PowerShell" if kind == "PowerShell" else "Bash"
+            for text in inner[: max(0, MAX_INNER - seen)]:
+                deeper.append((inner_tool, {"command": text}))
+            seen += len(inner)
+        level = deeper
+        if not level:
+            break
+    return None
+
+
 def hook_main(stdin: IO[str], stdout: IO[str], host: str | None = None) -> int:
     """Reads one hook payload and prints a decision when the call is refused.
 
@@ -3508,27 +3815,13 @@ def hook_main(stdin: IO[str], stdout: IO[str], host: str | None = None) -> int:
         where = cwd if isinstance(cwd, str) else ""
         # SECRET-LIST-AC06: the project's rules, from the one config found from `cwd`.
         rules = secrets.load_rules(where) if where else secrets.BUILT_IN
-        command = tool_input.get("command")
-        checks: list[Callable[[], dict[str, Any] | None]] = [
-            lambda: _maybe(named_secret(tool, tool_input, where, rules), decision),
-            lambda: _maybe(proof_file_write(tool, tool_input, where), _proof_file_deny),
-            lambda: _maybe(setting_write(tool, tool_input, where, rules), _setting_deny),
-            lambda: _maybe(hook_file_write(tool, tool_input, where), _hook_file_deny),
-        ]
-        if tool in COMMAND_TOOLS and isinstance(command, str):
-            plain = powershell_command(command) if tool == "PowerShell" else command
-            checks.append(lambda: _maybe(human_only(plain), _human_only_deny(command, host, where)))
         with secrets.active(rules):
-            for check in checks:
-                try:  # an error in one check never skips the others (final audit)
-                    found = check()
-                except Exception:  # the hook must never break the session (AC03)
-                    found = None
-                if found:
-                    if host is not None:
-                        found = host_deny(host, found)
-                    stdout.write(json.dumps(found) + "\n")
-                    return 0
+            found = _decide_nested(tool, tool_input, where, rules, host)  # GUARD-SHELL
+            if found:
+                if host is not None:
+                    found = host_deny(host, found)
+                stdout.write(json.dumps(found) + "\n")
+                return 0
     except Exception:  # a hook must never break the session (AC03)
         return 0
     return 0

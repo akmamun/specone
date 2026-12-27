@@ -51,12 +51,12 @@ None.
 
 ### 1. Failing tests (plugin/cli/tests/test_guard_shell.py)
 
-- [ ] 1.1 Write failing tests for AC01 to AC04 and AC06 (covers: GUARD-SHELL-AC01, GUARD-SHELL-AC02, GUARD-SHELL-AC03, GUARD-SHELL-AC04, GUARD-SHELL-AC06; reuse: hook_main (plugin/cli/src/specone/guard.py:3400))
-- [ ] 1.2 Write failing tests for AC05 and AC07 (covers: GUARD-SHELL-AC05, GUARD-SHELL-AC07; reuse: test_owner_commands_skills.py)
+- [x] 1.1 Write failing tests for AC01 to AC04 and AC06 (covers: GUARD-SHELL-AC01, GUARD-SHELL-AC02, GUARD-SHELL-AC03, GUARD-SHELL-AC04, GUARD-SHELL-AC06; reuse: hook_main (plugin/cli/src/specone/guard.py:3400))
+- [x] 1.2 Write failing tests for AC05 and AC07 (covers: GUARD-SHELL-AC05, GUARD-SHELL-AC07; reuse: test_owner_commands_skills.py)
 
 ### 2. Code
 
-- [ ] 2.1 Inner shell strings, eval, pipes, here-strings and heredocs checked in `hook_main` (covers: GUARD-SHELL-AC01, GUARD-SHELL-AC02; reuse: _command_index (plugin/cli/src/specone/guard.py:1597))
-- [ ] 2.2 PowerShell string code and .NET writes (covers: GUARD-SHELL-AC03; reuse: ps_unescape (plugin/cli/src/specone/guard.py:2423))
-- [ ] 2.3 Raw HTTP approvals (covers: GUARD-SHELL-AC04; reuse: _gh_api_approves (plugin/cli/src/specone/guard.py:1040))
-- [ ] 2.4 Skill end word, grep `\|`, docs and History lines (covers: GUARD-SHELL-AC05, GUARD-SHELL-AC06, GUARD-SHELL-AC07; reuse: shell_words (plugin/cli/src/specone/guard.py:285))
+- [x] 2.1 Inner shell strings, eval, pipes, here-strings and heredocs checked in `hook_main` (covers: GUARD-SHELL-AC01, GUARD-SHELL-AC02; reuse: _command_index (plugin/cli/src/specone/guard.py:1597))
+- [x] 2.2 PowerShell string code and .NET writes (covers: GUARD-SHELL-AC03; reuse: ps_unescape (plugin/cli/src/specone/guard.py:2423))
+- [x] 2.3 Raw HTTP approvals (covers: GUARD-SHELL-AC04; reuse: _gh_api_approves (plugin/cli/src/specone/guard.py:1040))
+- [x] 2.4 Skill end word, grep `\|`, docs and History lines (covers: GUARD-SHELL-AC05, GUARD-SHELL-AC06, GUARD-SHELL-AC07; reuse: shell_words (plugin/cli/src/specone/guard.py:285))

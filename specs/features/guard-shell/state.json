@@ -29,7 +29,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SHELL",
+      "command_sha256": "a82dd3d1118fe84f3052f86039077016561821e6f776db69b481fc8159657477",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "29176f46de6d5108734a730d98c95a4f8297290b",
+      "dirty": false,
+      "duration_s": 7.936,
+      "started_at": "2026-12-27T16:19:04Z",
+      "output_tail": "--force'\")))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`--force`' not found in ''\n\n----------------------------------------------------------------------\nRan 16 tests in 0.800s\n\nFAILED (failures=41)\n==== FAILED cli: tests.test_guard_gaps (exit 1) ====\n...F........\n======================================================================\nFAIL: test_GUARD_GAPS_AC01_force_after_any_prefix_refused (tests.test_guard_gaps.AnyPrefixAC01Test.test_GUARD_GAPS_AC01_force_after_any_prefix_refused) (command=\"sh -c 'specone state set A done --force'\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps.py\", line 81, in test_GUARD_GAPS_AC01_force_after_any_prefix_refused\n    self.assertTrue(refused, f\"not refused: {command}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: not refused: sh -c 'specone state set A done --force'\n\n----------------------------------------------------------------------\nRan 12 tests in 7.308s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_owner_commands_skills (exit 1) ====\n......FF...\n======================================================================\nFAIL: test_OWNER_COMMANDS_AC02_injection_runs_launcher_with_quoted_heredoc (tests.test_owner_commands_skills.OwnerSkillsAC02Test.test_OWNER_COMMANDS_AC02_injection_runs_launcher_with_quoted_heredoc) (skill='approve')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_owner_commands_skills.py\", line 71, in test_OWNER_COMMANDS_AC02_injection_runs_launcher_with_quoted_heredoc\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        lines,\n        ^^^^^^\n    ...<6 lines>...\n        ],\n        ^^\n    )\n    ^\nAssertionError: Lists differ: ['\"${[85 chars]S_END\\'', '$ARGUMENTS', 'SPECONE_OWNER_WORDS_END'] != ['\"${[85 chars]S_END_936e0ccb0e2ec1642ac6c17bdcfd197b\\'', '$A[65 chars]97b']\n\nFirst differing element 0:\n'\"${C[62 chars]<<\\'SPECONE_OWNER_WORDS_END\\''\n'\"${C[62 chars]<<\\'SPECONE_OWNER_WORDS_END_936e0ccb0e2ec1642ac6c17bdcfd197b\\''\n\n  ['\"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone\" owner approve --exit-zero '\n-  \"<<'SPECONE_OWNER_WORDS_END'\",\n+  \"<<'SPECONE_OWNER_WORDS_END_936e0ccb0e2ec1642ac6c17bdcfd197b'\",\n   '$ARGUMENTS',\n-  'SPECONE_OWNER_WORDS_END']\n+  'SPECONE_OWNER_WORDS_END_936e0ccb0e2ec1642ac6c17bdcfd197b']\n\n======================================================================\nFAIL: test_OWNER_COMMANDS_AC02_injection_runs_launcher_with_quoted_heredoc (tests.test_owner_commands_skills.OwnerSkillsAC02Test.test_OWNER_COMMANDS_AC02_injection_runs_launcher_with_quoted_heredoc) (skill='waive')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_owner_commands_skills.py\", line 71, in test_OWNER_COMMANDS_AC02_injection_runs_launcher_with_quoted_heredoc\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        lines,\n        ^^^^^^\n    ...<6 lines>...\n        ],\n        ^^\n    )\n    ^\nAssertionError: Lists differ: ['\"${[83 chars]S_END\\'', '$ARGUMENTS', 'SPECONE_OWNER_WORDS_END'] != ['\"${[83 chars]S_END_936e0ccb0e2ec1642ac6c17bdcfd197b\\'', '$A[65 chars]97b']\n\nFirst differing element 0:\n'\"${C[60 chars]<<\\'SPECONE_OWNER_WORDS_END\\''\n'\"${C[60 chars]<<\\'SPECONE_OWNER_WORDS_END_936e0ccb0e2ec1642ac6c17bdcfd197b\\''\n\n  ['\"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone\" owner waive --exit-zero '\n-  \"<<'SPECONE_OWNER_WORDS_END'\",\n+  \"<<'SPECONE_OWNER_WORDS_END_936e0ccb0e2ec1642ac6c17bdcfd197b'\",\n   '$ARGUMENTS',\n-  'SPECONE_OWNER_WORDS_END']\n+  'SPECONE_OWNER_WORDS_END_936e0ccb0e2ec1642ac6c17bdcfd197b']\n\n----------------------------------------------------------------------\nRan 10 tests in 0.260s\n\nFAILED (failures=2)\nFAILED: 5 of 5 modules failed (5 modules, 74 tests, 5 workers (load 10.2 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
