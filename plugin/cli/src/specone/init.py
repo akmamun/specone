@@ -2027,11 +2027,14 @@ def _report(
         words = {"create": "would create", "skip": "skipped", "update": "would update"}
         lines.append("dry run: nothing is written")
     lines += [f"{words[f.action]} {f.path}" for f in plan.files if f.action != "skip"]
-    lines += [
-        f"skipped {f.path}"
+    # CODEX-AGENTS-AC01 reports the roles; E2E-FIXES-AC03 keeps kept files to one line.
+    roles = [
+        f
         for f in plan.files
         if f.action == "skip" and f.path.startswith(f"{codex_agents.DIRECTORY}/")
     ]
+    if roles:  # counted in the kept line; named once here, on one line
+        lines.append("Codex roles in place: " + ", ".join(f.path for f in roles))
     lines += _kept_lines(plan)
     if driver_action in ("set", "kept"):  # E2E-FIXES-AC03: not when unchanged or skipped
         word = "would set" if dry_run and driver_action == "set" else driver_action
