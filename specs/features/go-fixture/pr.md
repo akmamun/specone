@@ -1,11 +1,9 @@
-feat(GO-FIXTURE): Go end to end: a Go fixture in the matrix and one live Go scenario
+fix(GO-FIXTURE): put the AC03 sample spec in implementing before its red run
 
 ## What changed
 
-- Two Go fixtures (a module and a workspace) run in the fixture matrix with the Python and Node ones.
-- init, validate, a spec-scoped Go test run (naming the right packages) and an offline audit are checked on the Go fixtures; checks that need Go are skipped, not failed, when Go is missing.
-- `make release-eval` runs one live Go quick-lane scenario after the existing ones.
-- The docs name Go as covered.
+- The GO-FIXTURE-AC03 test now puts its sample spec GREET in `implementing` before its red run. E2E-FIXES refuses a red run outside `implementing`, so the old test got no `run` back and failed under `make mass`.
+- Test-only fix: no AC was added or changed, and no product file changed.
 
 ## Acceptance criteria
 
@@ -22,10 +20,10 @@ feat(GO-FIXTURE): Go end to end: a Go fixture in the matrix and one live Go scen
 
 | Phase | Command | Exit code | Time |
 |---|---|---|---|
-| red (first) | `make -C ../.. test-spec SPEC=GO-FIXTURE` | 2 | 2026-12-23T09:53:34Z |
-| green (last) | `make -C ../.. test-spec SPEC=GO-FIXTURE && cd ../.. && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -q evals.mass.tests.test_go_fixture` | 0 | 2026-12-23T11:36:20Z |
+| red | `make -C ../.. test-spec SPEC=GO-FIXTURE && cd ../.. && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -q evals.mass.tests.test_go_fixture` | 1 | 2026-12-27T05:00:38Z |
+| green | `make -C ../.. test-spec SPEC=GO-FIXTURE && cd ../.. && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -q evals.mass.tests.test_go_fixture` | 0 | 2026-12-27T05:03:32Z |
 
-Verify: `make -C ../.. test-spec SPEC=GO-FIXTURE && cd ../.. && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -q evals.mass.tests.test_go_fixture` passed (exit 0).
+Verify: `make -C ../.. check` passed (exit 0); the spec test passed (exit 0).
 
 ## Review
 
@@ -37,4 +35,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-24-go-fixture.md](changes/2026-12-24-go-fixture.md)
+[changes/2026-12-27-go-fixture.md](changes/2026-12-27-go-fixture.md)

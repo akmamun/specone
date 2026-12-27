@@ -8,7 +8,7 @@ code: [evals/mass/fixtures/go-module/, evals/mass/fixtures/go-workspace/, evals/
 tests: [evals/mass/tests/test_go_fixture.py, plugin/cli/tests/test_release_eval.py, plugin/cli/tests/test_go_fixture_docs.py]
 test: make -C ../.. test-spec SPEC=GO-FIXTURE && cd ../.. && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -q evals.mass.tests.test_go_fixture
 depends_on: [QA-MASS, GO-STACK, GO-AUDIT, AUDIT-GO-STDLIB, RUN-SCOPE, RELEASE-EVAL]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-27
 ---
 
 # Go end to end: a Go fixture in the matrix and one live Go scenario
@@ -119,3 +119,4 @@ specone detects Go apps (GO-STACK) and audits Go modules (GO-AUDIT, AUDIT-GO-STD
   `testrun --phase red` on a draft spec, which E2E-FIXES now refuses outside
   `implementing`; the test now puts its sample spec in `implementing` first.
   Found by the v0.33.0 merge queue (`make mass`).
+- 2026-12-27: Done (full lane); change note changes/2026-12-27-go-fixture.md.

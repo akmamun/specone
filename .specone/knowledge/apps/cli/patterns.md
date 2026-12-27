@@ -408,3 +408,10 @@
 - Use: `plugin/cli/tests/test_agent_loop_lock.py:58` (a multi-line program goes to a file, run as `python <file>`, since `cmd.exe` cannot carry a multi-line `python -c`)
 - Helper: a fake home sets both `HOME` and `USERPROFILE` (`Path.home()` reads `USERPROFILE` on Windows, `plugin/cli/tests/test_install_check.py:164`); a test that leaves a lock open in-process releases it in `addCleanup` before the temp folder goes (`plugin/cli/tests/test_clean_run.py:338`)
 - Paths: `plugin/cli/tests/test_agent_loop_lock.py`, `plugin/cli/tests/test_install_check.py`, `plugin/cli/tests/test_clean_run.py`
+
+## How a test drives a red or green run
+
+<!-- source: plugin/cli/src/specone/workflow.py:2674, updated: 2026-12-27 -->
+- Use: `plugin/cli/src/specone/workflow.py:2674` (`testrun --phase red|green` refuses outside `implementing`, E2E-FIXES-AC07; the payload then has no `run`)
+- Helper: put the sample spec in `implementing` first: `write_state` (`plugin/cli/tests/flow_support.py:157`); a test outside the CLI test package writes the same default state file itself (`evals/mass/tests/test_go_fixture.py:190`)
+- Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/tests/flow_support.py`, `evals/mass/tests/test_go_fixture.py`
