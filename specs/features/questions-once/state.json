@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "QUESTIONS-ONCE",
+  "state": "spec_review",
+  "lane": "full",
+  "approval": null,
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-27T09:41:35Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-27T09:42:46Z",
+      "by": "specone",
+      "note": "draft; docs checked",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}
