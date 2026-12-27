@@ -43,7 +43,11 @@ free of `Next:` lines. Ask only for an outstanding decision or owner action.
 Respect stop requests, changed criteria and read-only questions.
 
 In Codex, delegate only when authorized and the installed role is
-available. Give each helper only its step inputs. Otherwise follow its
+available: `specone-spec-reviewer` (draft spec), `specone-architect`
+(plan), `specone-test-writer` and `specone-implementer` (implement),
+`specone-reviewer-spec-compliance` and `specone-reviewer-security`
+(review, read-only), `specone-knowledge-curator` (done). Give each helper
+only its step inputs. Otherwise follow its
 checklist inline. Keep owner questions and state changes in the parent
 session. Stop on stale approval or a blocker. Helpers never approve,
 waive, push or grant trust.
