@@ -427,7 +427,8 @@ class DocsAC07(Base):
         self.has(
             flat,
             r"only a human approves",
-            r"never run `specone approve`, `specone findings waive`, `specone audit waive` or `specone owner` for the owner",
+            r"never run `specone approve`, `specone findings waive`, `specone audit waive`"
+            r" or `specone owner` for the owner",
             r"even after a chat confirmation",
             r"never approve a pull request with `gh`",
         )
