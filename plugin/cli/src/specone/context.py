@@ -1544,11 +1544,10 @@ def rename_origins(project: Project) -> set[str] | None:
     Returns:
         The root-relative old paths under the project root, or None when git fails.
     """
-    prefix_raw = git(project.root, "rev-parse", "--show-prefix")
     status = git(project.root, "status", "--porcelain", "-z", "--untracked-files=all")
-    if prefix_raw is None or status is None:
+    if status is None:
         return None
-    prefix = os.fsdecode(prefix_raw).strip()
+    prefix = git_text(project.root, "rev-parse", "--show-prefix") or ""  # "" at the top
     entries = [os.fsdecode(raw) for raw in status.split(b"\0")]
     found: set[str] = set()
     index = 0
