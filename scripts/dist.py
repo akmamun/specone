@@ -2,8 +2,8 @@
 
 Run with `make dist`. The `dist` branch holds only what a project that pulls
 specone in as a git submodule needs: the root `specone` launcher, `LICENSE`,
-`README.md`, the marketplace file and `plugin/` without the CLI's tests and
-design notes. Projects add it with
+`README.md`, the marketplace file and `plugin/` without the CLI's tests,
+design notes and the plugin's developer `plugin/README.md`. Projects add it with
 `git submodule add -b dist <url> tools/specone`.
 
 With a commit, the files come from `HEAD` (never the working tree), so the
@@ -32,6 +32,12 @@ GitHub Release notes. A missing or empty section exits 1.
 the tag's commit (RELEASE-GUARD-AC01): the release workflow runs it first,
 so a tag on a commit that never reached `main` publishes nothing.
 
+`dist.py size` measures the tree `make dist` would build from `HEAD`
+(DIST-SIZE-AC01) without moving the branch or writing `build/dist/`, prints
+its files and KB against the budget (`DIST_MAX_FILES`, `DIST_MAX_KB`) and the
+change since the local `dist-v<prev>` tag, and exits 1 over the budget. It
+never fetches.
+
 Exit codes: 0 done, 1 refused or a git step failed, 2 setup error (not a
 git repository, git missing).
 """
@@ -42,6 +48,7 @@ import argparse
 import hashlib
 import io
 import json
+import math
 import os
 import posixpath
 import re
@@ -59,6 +66,10 @@ from typing import Literal
 from specone.command import SpeconeError
 from specone.tools import PREFIX, owner_only, render_portable
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import release_check  # reuse: _tag_rule, the one loader of fetch_release_tag.py
+
 DIST_BRANCH = "dist"
 DIST_REF = f"refs/heads/{DIST_BRANCH}"
 OUT_DIR = Path("build/dist")
@@ -74,7 +85,7 @@ ROOT_FILES = frozenset(
 )
 TREE_PREFIX = "plugin/"
 DROP_PREFIXES = ("plugin/cli/tests/",)
-DROP_FILES = frozenset({"plugin/cli/ARCHITECTURE.md"})
+DROP_FILES = frozenset({"plugin/cli/ARCHITECTURE.md", "plugin/README.md"})
 DROP_SEGMENTS = frozenset({"__pycache__", ".ruff_cache", ".mypy_cache"})
 DROP_SUFFIXES = (".pyc",)
 FIRST_COMMIT = 'git add -A && git commit -m "chore: first commit"'
@@ -83,13 +94,19 @@ PORTABLE_DIR = "plugin/cli/src/specone/templates/skills"
 RELEASES_FILE = "plugin/cli/src/specone/templates/skill-releases.json"
 # The portable skills ship the agent and template files they name (`references/`).
 RENDER_DIRS = (SKILLS_DIR, "plugin/agents", "plugin/templates")
-# README files on dist: links to files that do not ship are dropped, and
-# `<!-- dist:skip -->` ... `<!-- /dist:skip -->` blocks (maintainer text) left out.
-DIST_MARKDOWN = frozenset({"README.md", "plugin/README.md"})
+# README files on dist: links to repo files that do not ship become GitHub links
+# (DIST-COMPLETE-AC02), and `<!-- dist:skip -->` ... `<!-- /dist:skip -->` blocks
+# (maintainer text) are left out.
+DIST_MARKDOWN = frozenset({"README.md", "plugin/cli/README.md"})
+GITHUB_BLOB = "https://github.com/visieai/specone/blob/main/"
 SKIP_START = "<!-- dist:skip -->"
 SKIP_END = "<!-- /dist:skip -->"
 LINK_RE = re.compile(r"\[([^\]\n]+)\]\(([^)\s]+)\)")
 SYMLINK_MODE = "120000"
+# The size budget of the dist tree (DIST-SIZE-AC01): files and ceil(bytes / 1024).
+DIST_MAX_FILES = 185
+DIST_MAX_KB = 2250
+OVER_BUDGET = "dist is over its size budget"
 
 
 class DistError(Exception):
@@ -595,7 +612,7 @@ def write_skills(repo: Path) -> int:
 
 
 def dist_markdown(path: str, data: bytes, shipped: frozenset[str] | set[str]) -> bytes:
-    """Returns the dist form of a README: no dead links, no maintainer blocks.
+    """Returns the dist form of a README: working links, no maintainer blocks.
 
     Args:
         path: The file's repo-relative path.
@@ -604,7 +621,8 @@ def dist_markdown(path: str, data: bytes, shipped: frozenset[str] | set[str]) ->
 
     Returns:
         The text with `dist:skip` blocks removed and each relative link whose
-        file does not ship replaced by its label.
+        file does not ship pointed at GitHub (`GITHUB_BLOB`, anchor kept), or
+        replaced by its label when it leaves the repository.
     """
     folder = posixpath.dirname(path)
     kept: list[str] = []
@@ -621,8 +639,13 @@ def dist_markdown(path: str, data: bytes, shipped: frozenset[str] | set[str]) ->
         label, link = match.group(1), match.group(2)
         if link.startswith("#") or re.match(r"^[a-z][a-z0-9+.-]*:", link):
             return match.group(0)
-        file = posixpath.normpath(posixpath.join(folder, link.split("#", 1)[0]))
-        return match.group(0) if file in shipped else label
+        target, hash_, anchor = link.partition("#")
+        file = posixpath.normpath(posixpath.join(folder, target))
+        if file in shipped:
+            return match.group(0)
+        if file == ".." or file.startswith("../"):
+            return label
+        return f"[{label}]({GITHUB_BLOB}{file}{hash_}{anchor})"
 
     return LINK_RE.sub(fix, "\n".join(kept)).encode("utf-8")
 
@@ -735,6 +758,144 @@ def release_hashes(repo: Path) -> dict[str, list[dict[str, str]]]:
     return releases
 
 
+def _checked_entries(repo: Path, commit: str | None) -> tuple[list[Entry], dict[str, bytes]]:
+    """Lists the dist entries and README rewrites after the stale-skills check.
+
+    Args:
+        repo: The repository root.
+        commit: The source commit, or None for the working tree.
+
+    Returns:
+        The entries and the dist form of each README that changes.
+
+    Raises:
+        DistError: When the portable skills are stale.
+    """
+    entries = source_entries(repo, commit)
+    prefixes = [*RENDER_DIRS, PORTABLE_DIR]
+    files = (
+        blob_files(repo, entries, prefixes)
+        if commit is not None
+        else worktree_files(repo, prefixes)
+    )
+    stale = stale_skills(files)
+    if stale:
+        raise DistError(_stale_message(stale))
+    return entries, _readme_overrides(repo, entries, commit)
+
+
+def dist_tree(repo: Path) -> str:
+    """Writes the tree `make dist` would build from `HEAD` without moving the branch.
+
+    Args:
+        repo: The repository root.
+
+    Returns:
+        The tree sha.
+
+    Raises:
+        DistError: With no commit, or when the portable skills are stale.
+    """
+    commit = head_commit(repo)
+    if commit is None:
+        raise DistError(
+            "HEAD has no commit yet, so there is no dist tree to measure. "
+            f"Commit first: {FIRST_COMMIT}"
+        )
+    entries, readmes = _checked_entries(repo, commit)
+    return make_tree(repo, _with_blobs(repo, entries, readmes))
+
+
+def tree_size(repo: Path, tree: str) -> tuple[int, int]:
+    """Measures a tree with `git ls-tree -r -l -z --full-tree`.
+
+    Args:
+        repo: The repository.
+        tree: A tree-ish.
+
+    Returns:
+        The number of files and ceil(bytes / 1024).
+    """
+    files = 0
+    size = 0
+    out = git(repo, "ls-tree", "-r", "-l", "-z", "--full-tree", tree)
+    for record in out.decode("utf-8").split("\0"):
+        if not record:
+            continue
+        meta = record.split("\t", 1)[0].split()
+        if meta[1] == "blob":
+            files += 1
+            size += int(meta[3])
+    return files, math.ceil(size / 1024)
+
+
+def _signed(value: int) -> str:
+    """Formats a change with its sign.
+
+    Args:
+        value: The change.
+
+    Returns:
+        The change with a leading `+` when not negative, so `+0` when equal.
+    """
+    return f"+{value}" if value >= 0 else str(value)
+
+
+def _since(repo: Path, files: int, kb: int) -> str:
+    """Builds the part of the size line after `;`: the change since `dist-v<prev>`.
+
+    Args:
+        repo: The repository root.
+        files: Files in the current dist tree.
+        kb: Its KB.
+
+    Returns:
+        The change, the `git fetch` line for a missing tag, or `no previous release`.
+
+    Raises:
+        DistError: When the previous release cannot be read, also when the
+            version file is unreadable (exit 1).
+    """
+    rule = release_check._tag_rule()
+    try:
+        prev = rule.pick(rule.local_tags(repo), rule.head_version(repo), rule.head_commit(repo))
+    except (rule.ReleaseTagError, OSError) as exc:
+        raise DistError(str(exc)) from exc
+    if prev is None:
+        return "no previous release"
+    tag = f"dist-{prev}"
+    try:
+        text(repo, "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{tree}}")
+    except DistError:
+        return f"no local {tag} tag; run git fetch origin tag {tag}"
+    old_files, old_kb = tree_size(repo, f"refs/tags/{tag}")
+    return f"since {tag}: {_signed(files - old_files)} files, {_signed(kb - old_kb)} KB"
+
+
+def size_main(path: Path) -> int:
+    """Runs `dist.py size`: the dist size line and the budget check.
+
+    Args:
+        path: A folder inside the specone repository.
+
+    Returns:
+        0 within the budget, 1 over it or refused, 2 setup error.
+    """
+    try:
+        repo = repo_root(path)
+        files, kb = tree_size(repo, dist_tree(repo))
+        since = _since(repo, files, kb)
+    except DistError as exc:
+        print(f"make dist: {exc}", file=sys.stderr)
+        return exc.exit_code
+    budget = f"budget {DIST_MAX_FILES} files, {DIST_MAX_KB} KB"
+    print(f"dist: {files} files, {kb} KB ({budget}); {since}")
+    if files > DIST_MAX_FILES or kb > DIST_MAX_KB:
+        print(f"make dist: {OVER_BUDGET}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def build(repo: Path) -> tuple[DistResult | None, str | None, int]:
     """Builds `build/dist/` and, with a commit, the `dist` branch.
 
@@ -746,17 +907,7 @@ def build(repo: Path) -> tuple[DistResult | None, str | None, int]:
         the number of files.
     """
     commit = head_commit(repo)
-    entries = source_entries(repo, commit)
-    prefixes = [*RENDER_DIRS, PORTABLE_DIR]
-    files = (
-        blob_files(repo, entries, prefixes)
-        if commit is not None
-        else worktree_files(repo, prefixes)
-    )
-    stale = stale_skills(files)
-    if stale:
-        raise DistError(_stale_message(stale))
-    readmes = _readme_overrides(repo, entries, commit)
+    entries, readmes = _checked_entries(repo, commit)
     if commit is None:
         write_tree(repo, entries, repo / OUT_DIR, None, readmes)
         return None, None, len(entries)
@@ -778,11 +929,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "action",
         nargs="?",
-        choices=("build", "skills", "releases", "notes", "check-main"),
+        choices=("build", "skills", "releases", "notes", "check-main", "size"),
         default="build",
         help=(
             "build the dist branch (default), write the portable skills, write the skill "
-            "release hashes, print release notes, or check that a tag is on origin/main"
+            "release hashes, print release notes, check that a tag is on origin/main, "
+            "or measure the dist tree against its size budget"
         ),
     )
     parser.add_argument(
@@ -800,6 +952,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return notes_main(Path(args.repo), args.version)
     if args.action == "check-main":
         return check_main_main(Path(args.repo), args.tag)
+    if args.action == "size":
+        return size_main(Path(args.repo))
     try:
         repo = repo_root(Path(args.repo))
         result, commit, count = build(repo)

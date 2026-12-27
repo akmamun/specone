@@ -1,28 +1,26 @@
-feat(CI-QUEUE-MACOS): the merge queue runs macOS on macOS, a pull request on Linux
+feat(CI-QUEUE-MACOS): The merge queue does not wait on macOS runners
 
 ## What changed
 
-- Amended only in v0.32 (first done in v0.31, change note `changes/2026-12-22-ci-queue-macos.md`); this note covers the v0.32 changes.
-- AC01, amended by CI-DOCS-FAST and then CI-SPEED-AC01/AC02: the `os-tests` macOS entry runs on `macos-latest` in the merge queue and on `ubuntu-latest`, steps skipped, on every pull request; the matrix gains two Windows shards. `test_ci_queue_macos.py` follows the new AC text.
+CI-WINDOWS-PR (owner-approved, v0.33) amended CI-QUEUE-MACOS-AC01. CI-QUEUE-MACOS-AC01 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec. Review fix F6 made the CI-FAST Precondition match its amended AC03 (a push to `main` is tested). Behavior unchanged.
 
 ## Acceptance criteria
 
 | AC | Title | Tests |
 |---|---|---|
-| CI-QUEUE-MACOS-AC01 | The merge queue runs macOS on macOS, a pull request on Linux | plugin/cli/tests/test_ci_queue_macos.py |
+| CI-QUEUE-MACOS-AC01 | The macOS check reports from Linux before the merge | `plugin/cli/tests/test_ci_queue_macos.py` |
 
 ## Red and green
 
-| Phase | Command | Exit | Time |
+| Phase | Command | Exit code | Time |
 |---|---|---|---|
 | red | `make -C ../.. test` | 2 | 2026-12-21T17:44:26Z |
-| green | `make -C ../.. test-spec SPEC=CI-QUEUE-MACOS` | 0 | 2026-12-23T11:22:06Z |
-
-The red run is from the original v0.31 build; v0.32 rebuilt after the amend with a green run only.
+| green | `make -C ../.. check` | 0 | 2026-12-25T00:32:57Z |
+| verify | `make -C ../.. check` (through the slot gate) | 0 | 2026-12-26T09:07:47Z |
 
 ## Review
 
-Review: 5 findings; by severity: blocker 1, major 0, minor 2, nit 2; by lens: security 1, spec-compliance 4; open 0, fixed 5, waived 0.
+Review: 5 findings; by severity: blocker 1, major 0, minor 3, nit 2; by lens: security 1, spec-compliance 5; open 0, fixed 6, waived 0.
 
 ## Waivers
 
@@ -30,4 +28,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-24-ci-queue-macos.md](changes/2026-12-24-ci-queue-macos.md)
+[changes/2026-12-26-ci-queue-macos.md](changes/2026-12-26-ci-queue-macos.md)

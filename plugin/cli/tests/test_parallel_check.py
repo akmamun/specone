@@ -2,11 +2,13 @@
 
 AC01: the Makefile `coverage` recipe keeps all coverage data of one run in its
 own `mktemp -d` folder under the system temp folder; floors still fail.
-AC02: two runs at once on one project both pass with the right total, and
-ignore stray `.coverage*` files in the project.
+AC02: two runs at once on the same two fixture projects both pass with the
+right total, and ignore stray `.coverage*` files in the project.
 AC03: the `trap` deletes the folder on every exit (pass, test failure,
 combine failure, floor miss, TERM to the process group); the status is that
 of the first failing step.
+CHECK-SPEED-BACK-AC02: both suites run in one `par_tests.py` call, so the
+review tests run even when a CLI test fails, and any failure skips every report.
 
 Every fixture run is the real Makefile recipe: `make -C <repo> coverage` with
 the fixture folders given as the `CLI` and `REVIEW` make variables and `BIN`
@@ -260,6 +262,22 @@ class OwnFolderTest(FixtureRunCase):
         self.assertEqual((snapshot(cli), snapshot(review)), before, "the run wrote into a project")
         self.assert_temp_empty(out)
 
+    def test_PARALLEL_CHECK_AC01_folders_with_other_names_combine_their_data(self) -> None:
+        # PARALLEL-CHECK-AC01 (review F3): the data file follows each project's
+        # folder name, as par_tests writes it, so folders not named `cli` and
+        # `review` still combine and report.
+        cli = make_fixture(
+            self.root, "app", {"child_only.py": CHILD_ONLY}, {"test_c.py": CHILD_TEST}
+        )
+        review = make_fixture(self.root, "action", {"split.py": SPLIT}, {"test_s.py": SLEEPY_TEST})
+        code, out = self.run_make(cli, review)
+        self.assertEqual(code, 0, out)
+        seen = Path(self.marker.read_text(encoding="utf-8"))
+        self.assertEqual((seen.parent.name, seen.name), ("app", ".coverage"))
+        self.assertRegex(out, r"(?m)^src/child_only\.py\s.*\s100%")
+        self.assertEqual(totals(out)[-1], EXPECTED_TOTAL, out)
+        self.assert_temp_empty(out)
+
     def test_PARALLEL_CHECK_AC01_two_runs_use_two_folders(self) -> None:
         # PARALLEL-CHECK-AC01: one new temporary folder per run.
         cli = make_fixture(
@@ -294,7 +312,11 @@ class OwnFolderTest(FixtureRunCase):
         overall = totals(out)
         self.assertTrue(overall, out)
         self.assertGreaterEqual(float(overall[0].rstrip("%")), 90, "the overall floor passed")
-        self.assertFalse(self.marker.exists(), "the review part ran after the guard floor miss")
+        # CHECK-SPEED-BACK-AC02: the review tests ran in the same queue, but its
+        # report does not run after the guard floor miss (CLI report and guard only).
+        self.assertEqual(
+            len(overall), 2, f"the review report ran after the guard floor miss: {out}"
+        )
         self.assert_temp_empty(out)
 
     def test_PARALLEL_CHECK_AC01_no_temp_folder_fails_before_any_test(self) -> None:
@@ -307,19 +329,23 @@ class OwnFolderTest(FixtureRunCase):
 
 
 class TwoRunsTest(FixtureRunCase):
-    """PARALLEL-CHECK-AC02: two runs at once on one project both pass."""
+    """PARALLEL-CHECK-AC02: two runs at once on the same fixture projects both pass."""
 
     def test_PARALLEL_CHECK_AC02_two_runs_at_once_both_report_the_total(self) -> None:
         # PARALLEL-CHECK-AC02: both exit 0 with exactly 93% for each part (the guard
-        # floor report shows 100%); stray files untouched; no new files in the project.
-        project = make_fixture(self.root, "cli", {"split.py": SPLIT}, {"test_s.py": SLEEPY_TEST})
-        (project / ".coverage").write_bytes(b"stray data, not sqlite")
-        (project / ".coverage.stray.1.1").write_bytes(b"stray parallel data")
-        before = snapshot(project)
+        # floor report shows 100%); stray files untouched; no new files in the projects.
+        # CHECK-SPEED-BACK-AC02: one par_tests call needs two project folder names, so
+        # the runs share a `cli` and a `review` fixture instead of one folder twice.
+        cli = make_fixture(self.root, "cli", {"split.py": SPLIT}, {"test_s.py": SLEEPY_TEST})
+        review = make_fixture(self.root, "review", {"split.py": SPLIT}, {"test_s.py": SLEEPY_TEST})
+        for project in (cli, review):
+            (project / ".coverage").write_bytes(b"stray data, not sqlite")
+            (project / ".coverage.stray.1.1").write_bytes(b"stray parallel data")
+        before = (snapshot(cli), snapshot(review))
         first_at = time.monotonic()
-        with self.start(project, project) as one:
+        with self.start(cli, review) as one:
             second_at = time.monotonic()
-            with self.start(project, project) as two:
+            with self.start(cli, review) as two:
                 out_two, _ = two.communicate(timeout=300)
             out_one, _ = one.communicate(timeout=300)
         self.assertLess(second_at - first_at, 0.2, "the two runs did not start together")
@@ -327,22 +353,24 @@ class TwoRunsTest(FixtureRunCase):
             with self.subTest(pid=proc.pid):
                 self.assertEqual(proc.returncode, 0, out)
                 self.assertEqual(totals(out), [EXPECTED_TOTAL, "100%", EXPECTED_TOTAL], out)
-        self.assertEqual(snapshot(project), before, "stray files changed or new files appeared")
+        after = (snapshot(cli), snapshot(review))
+        self.assertEqual(after, before, "stray files changed or new files appeared")
         self.assert_temp_empty(out_one + out_two)
 
 
 class CleanUpTest(FixtureRunCase):
     """PARALLEL-CHECK-AC03: the folder is removed on every exit."""
 
-    def test_PARALLEL_CHECK_AC03_test_failure_skips_later_parts(self) -> None:
-        # PARALLEL-CHECK-AC03: a CLI test failure gives status 1, skips the review part,
-        # and the folder is removed.
+    def test_PARALLEL_CHECK_AC03_test_failure_skips_every_report(self) -> None:
+        # PARALLEL-CHECK-AC03 (amended by CHECK-SPEED-BACK-AC02): a CLI test failure gives
+        # status 1; the review tests still run in the same queue, no report runs, and the
+        # folder is removed.
         cli = make_fixture(self.root, "cli", {"split.py": SPLIT}, {"test_f.py": FAILING_TEST})
         code, out = self.run_make(cli, self.review_fixture())
         self.assertNotEqual(code, 0, out)
         self.assertEqual(recipe_status(out), 1, out)
         self.assertEqual(totals(out), [], "a report ran after the test failure")
-        self.assertFalse(self.marker.exists(), "the review part ran after a CLI test failure")
+        self.assertTrue(self.marker.exists(), "the review tests did not run in the same queue")
         self.assert_temp_empty(out)
 
     def test_PARALLEL_CHECK_AC03_combine_failure_stops_the_run(self) -> None:
@@ -352,28 +380,33 @@ class CleanUpTest(FixtureRunCase):
         code, out = self.run_make(cli, self.review_fixture())
         self.assertNotEqual(code, 0, out)
         self.assertEqual(recipe_status(out), 1, out)
+        # CHECK-SPEED-BACK-AC02: the review tests ran in the same queue; no report ran.
         self.assertEqual(totals(out), [], "a report ran after the combine failure")
-        self.assertFalse(self.marker.exists(), "the review part ran after a combine failure")
         self.assert_temp_empty(out)
 
     def test_PARALLEL_CHECK_AC03_floor_miss_keeps_the_report_status(self) -> None:
         # PARALLEL-CHECK-AC03: a floor miss gives coverage report's status (2), folder gone.
         # PARALLEL-CHECK-AC01: an overall floor miss exits non-zero as before; the review
-        # part does not run.
+        # report does not run (its tests ran in the same queue).
         cli = make_fixture(
             self.root, "cli", {"split.py": SPLIT, "low.py": LOW}, {"test_s.py": SLEEPY_TEST}
         )
         code, out = self.run_make(cli, self.review_fixture())
         self.assertNotEqual(code, 0, out)
         self.assertEqual(recipe_status(out), 2, out)
-        self.assertFalse(self.marker.exists(), "the review part ran after a floor miss")
+        # CHECK-SPEED-BACK-AC02: the review tests ran in the same queue, but only the
+        # CLI report ran (no guard floor, no review report after the miss).
+        self.assertEqual(len(totals(out)), 1, f"a later report ran after a floor miss: {out}")
         self.assert_temp_empty(out)
 
     def test_PARALLEL_CHECK_AC03_term_to_the_process_group_removes_the_folder(self) -> None:
         # PARALLEL-CHECK-AC03: TERM to the run's process group during the test run ->
         # non-zero exit, and the folder is deleted once the running step has stopped.
+        # CHECK-SPEED-BACK-AC02: two folder names (one par_tests call for both); the
+        # review fixture writes no marker, so the marker means the long CLI test started.
         cli = make_fixture(self.root, "cli", {"split.py": SPLIT}, {"test_l.py": LONG_TEST})
-        with self.start(cli, cli) as proc:
+        review = make_fixture(self.root, "review", {"split.py": SPLIT}, {"test_s.py": SLEEPY_TEST})
+        with self.start(cli, review) as proc:
             end = time.monotonic() + 60
             while not self.marker.exists() and time.monotonic() < end and proc.poll() is None:
                 time.sleep(0.05)

@@ -1,0 +1,1313 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.33.0",
+          "rules": [
+            {
+              "id": "spec-compliance/change-note-fixed-count-premature"
+            },
+            {
+              "id": "spec-compliance/change-note-open-count-contradicts-followups"
+            },
+            {
+              "id": "spec-compliance/changenote-d0061-followup-stale"
+            },
+            {
+              "id": "spec-compliance/contributing-ci-swap-meaning-changed"
+            },
+            {
+              "id": "spec-compliance/contributing-windows-shard-tense"
+            },
+            {
+              "id": "spec-compliance/d0061-internal-docs-list-differs"
+            },
+            {
+              "id": "spec-compliance/d0061-sentence-rule-scope-overstated"
+            },
+            {
+              "id": "spec-compliance/decisions-readme-latest-stale"
+            },
+            {
+              "id": "spec-compliance/purpose-stale-before-numbers"
+            },
+            {
+              "id": "spec-compliance/readme-quickstart-version-link-wording"
+            },
+            {
+              "id": "spec-compliance/readme-unlisted-sections-shrunk"
+            },
+            {
+              "id": "spec-compliance/repeated-facts-row-baseline-wording"
+            },
+            {
+              "id": "spec-compliance/sentence-rule-drops-angle-lines"
+            },
+            {
+              "id": "task/install-without-it-ambiguous"
+            },
+            {
+              "id": "task/readme-cache-paths-lost"
+            },
+            {
+              "id": "task/readme-go-stdlib-fact-lost"
+            },
+            {
+              "id": "task/readme-init-steps-lost"
+            },
+            {
+              "id": "task/readme-plain-words-trigger-lost"
+            },
+            {
+              "id": "task/readme-pr-check-wrong-command"
+            },
+            {
+              "id": "task/readme-quickstart-repeats-languages"
+            },
+            {
+              "id": "task/readme-security-fixes-yes-dropped"
+            },
+            {
+              "id": "task/readme-security-limits-meaning-changed"
+            },
+            {
+              "id": "task/readme-team-approver-meaning"
+            },
+            {
+              "id": "task/readme-unlisted-sections-shrunk"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/readme-pr-check-wrong-command",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The README now says `specone init --pr-check` adds `specone validate --require-tests --from-state implementing`, but the workflow it writes runs `specone validate --require-tests` with no `--from-state`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 351
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "major",
+            "slug": "readme-pr-check-wrong-command",
+            "file": "README.md",
+            "line": 351,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "The README now says `specone init --pr-check` adds `specone validate --require-tests --from-state implementing`, but the workflow it writes runs `specone validate --require-tests` with no `--from-state`.",
+            "evidence": "README.md:350-351: \"`specone validate --require-tests --from-state implementing` fails on ... `specone init --pr-check` adds it\". plugin/cli/src/specone/templates/specone-check.yml.tmpl:36: `run: specone validate --require-tests`. The old README said \"adds a GitHub Actions workflow that runs `specone validate --require-tests` on each pull request\". AC04: \"no page says more or less than before\"; AC05 lists \"a claim that does not match the code (a command, flag ...)\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T13:31:54Z",
+            "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
+            "fixed_at": "2026-12-26T07:40:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.4",
+              "commit": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
+              "at": "2026-12-26T07:40:54Z"
+            },
+            "waiver": null,
+            "task": "2.4",
+            "baseline": {
+              "file_sha256": "bfa6beafbacf5aa79184bab1e5c63f13f26c4925e72e296646cb9e4366802ce7"
+            }
+          }
+        },
+        {
+          "ruleId": "task/readme-security-limits-meaning-changed",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Security check Limits line dropped one of the two exceptions. It now says an unrecorded-registry package is sent unless `[audit] private_packages` covers it. Both the old text and security.md say a private registry or index setting also keeps it from being sent."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 296
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "major",
+            "slug": "readme-security-limits-meaning-changed",
+            "file": "README.md",
+            "line": 296,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "The Security check Limits line dropped one of the two exceptions. It now says an unrecorded-registry package is sent unless `[audit] private_packages` covers it. Both the old text and security.md say a private registry or index setting also keeps it from being sent.",
+            "evidence": "Old: \"is sent to OSV unless a private setting or `[audit] private_packages` covers it\". New README.md:296: \"is sent to OSV, unless `[audit] private_packages` covers it.\" docs/security.md (Limits): \"Such a package is still sent when the app has no private registry or index setting in a file specone reads, unless `[audit] private_packages` names it.\" Security check is not one of the sections AC04 lets shrink, and README-SECURITY pins it.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T13:31:54Z",
+            "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
+            "fixed_at": "2026-12-26T07:40:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.4",
+              "commit": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
+              "at": "2026-12-26T07:40:54Z"
+            },
+            "waiver": null,
+            "task": "2.4",
+            "baseline": {
+              "file_sha256": "bfa6beafbacf5aa79184bab1e5c63f13f26c4925e72e296646cb9e4366802ce7"
+            }
+          }
+        },
+        {
+          "ruleId": "task/readme-unlisted-sections-shrunk",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "AC04 lists only five README sections that may shrink to a summary and a link. How it works, Why spec-driven, How specone fits and In a team were cut anyway, and their facts were not moved anywhere with a link left behind."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 185
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "task",
+            "severity": "major",
+            "slug": "readme-unlisted-sections-shrunk",
+            "file": "README.md",
+            "line": 185,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "AC04 lists only five README sections that may shrink to a summary and a link. How it works, Why spec-driven, How specone fits and In a team were cut anyway, and their facts were not moved anywhere with a link left behind.",
+            "evidence": "How it works (README.md:185-198) lost the table's \"What happens\" column and the line \"The spec says **what** ...; the plan says **how**\". Why spec-driven (README.md:323) lost the bullet \"The work moves in steps (spec, plan, tests, code) instead of one prompt and one large answer\" and \"reviews compare the code with the approved criteria\". How specone fits (README.md:336) lost \"each spec's `state.json` sits next to its `spec.md`\" and \"checks their plans by code\". AC04: \"these sections shrink to a short summary and a link: 'Optional settings' ..., 'Check every pull request' ..., 'Security and performance' and 'Privacy' ..., 'Commands' ...\" and \"every ... fact stays, or moves to the page that owns it ... with a link left behind\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T13:31:54Z",
+            "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
+            "fixed_at": "2026-12-26T07:40:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.4",
+              "commit": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
+              "at": "2026-12-26T07:40:54Z"
+            },
+            "waiver": null,
+            "task": "2.4",
+            "baseline": {
+              "file_sha256": "bfa6beafbacf5aa79184bab1e5c63f13f26c4925e72e296646cb9e4366802ce7"
+            }
+          }
+        },
+        {
+          "ruleId": "task/readme-init-steps-lost",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The 'Any other agent' setup step lost its concrete steps, and no other user doc has them: confirm the stack with `specone stack detect --write --confirmed`, fill the TODO notes in `.specone/knowledge/`, and commit the skills folder."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 78
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "readme-init-steps-lost",
+            "file": "README.md",
+            "line": 78,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "The 'Any other agent' setup step lost its concrete steps, and no other user doc has them: confirm the stack with `specone stack detect --write --confirmed`, fill the TODO notes in `.specone/knowledge/`, and commit the skills folder.",
+            "evidence": "Old README: \"confirm the stack with `specone stack detect --write --confirmed`, fill the TODO notes in `.specone/knowledge/`, and commit the files init created, including the skills folder\". New README.md:78-79: \"Follow the steps init prints, then commit the files it created.\" A search for `--confirmed|TODO|skills folder` in docs/{install,quickstart,guide,troubleshooting}.md finds nothing.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T13:31:54Z",
+            "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
+            "fixed_at": "2026-12-26T07:40:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.4",
+              "commit": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
+              "at": "2026-12-26T07:40:54Z"
+            },
+            "waiver": null,
+            "task": "2.4",
+            "baseline": {
+              "file_sha256": "bfa6beafbacf5aa79184bab1e5c63f13f26c4925e72e296646cb9e4366802ce7"
+            }
+          }
+        },
+        {
+          "ruleId": "task/readme-go-stdlib-fact-lost",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Security check Dependencies bullet dropped two facts. One says the Go standard library is checked at the `toolchain` or `go` version in `go.mod`, and security.md does not state it. The other says private-registry packages are listed by name only."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 293
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "readme-go-stdlib-fact-lost",
+            "file": "README.md",
+            "line": 293,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "The Security check Dependencies bullet dropped two facts. One says the Go standard library is checked at the `toolchain` or `go` version in `go.mod`, and security.md does not state it. The other says private-registry packages are listed by name only.",
+            "evidence": "Old: \"For Go, the standard library is checked at the `toolchain` or `go` version in `go.mod`. A package a lockfile resolves from a private registry is not sent and is listed by name only\". New README.md:293: \"Packages from a private registry are not sent.\" A search for `standard library|stdlib` in docs/security.md finds nothing; only cli-json.md:604 and guide.md:297 touch it.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T13:31:54Z",
+            "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
+            "fixed_at": "2026-12-26T07:40:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.4",
+              "commit": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
+              "at": "2026-12-26T07:40:54Z"
+            },
+            "waiver": null,
+            "task": "2.4",
+            "baseline": {
+              "file_sha256": "bfa6beafbacf5aa79184bab1e5c63f13f26c4925e72e296646cb9e4366802ce7"
+            }
+          }
+        },
+        {
+          "ruleId": "task/readme-security-fixes-yes-dropped",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Fixes bullet no longer says that each upgrade waits for your yes, or that each open item gets one `/specone:fix` command."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 294
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "readme-security-fixes-yes-dropped",
+            "file": "README.md",
+            "line": 294,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "The Fixes bullet no longer says that each upgrade waits for your yes, or that each open item gets one `/specone:fix` command.",
+            "evidence": "Old: \"other picked items and upgrades (each after your yes) are changed on a `fix/secure-<date>` branch ... Each open item gets one `/specone:fix` command\". New README.md:294: \"Other fixes go on a `fix/secure-<date>` branch, not committed, for your review.\"",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T13:31:54Z",
+            "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
+            "fixed_at": "2026-12-26T07:40:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.4",
+              "commit": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
+              "at": "2026-12-26T07:40:54Z"
+            },
+            "waiver": null,
+            "task": "2.4",
+            "baseline": {
+              "file_sha256": "bfa6beafbacf5aa79184bab1e5c63f13f26c4925e72e296646cb9e4366802ce7"
+            }
+          }
+        },
+        {
+          "ruleId": "task/readme-cache-paths-lost",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The per-OS cache folder paths were dropped from Security and performance and were not moved to security.md, the section's home under AC04."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 368
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "readme-cache-paths-lost",
+            "file": "README.md",
+            "line": 368,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "The per-OS cache folder paths were dropped from Security and performance and were not moved to security.md, the section's home under AC04.",
+            "evidence": "Old: \"(`~/Library/Caches/specone` on macOS, `$XDG_CACHE_HOME/specone` or `~/.cache/specone` on Linux, `%LOCALAPPDATA%\\specone\\Cache` on Windows) ... the next call fills it again\". New README.md:368-369: \"Compiled code is cached in your user cache folder, never in the project; you can delete it.\" A search for `Library/Caches|XDG_CACHE_HOME|cache folder` in docs/security.md and install.md finds nothing.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T13:31:54Z",
+            "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
+            "fixed_at": "2026-12-26T07:40:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.4",
+              "commit": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
+              "at": "2026-12-26T07:40:54Z"
+            },
+            "waiver": null,
+            "task": "2.4",
+            "baseline": {
+              "file_sha256": "bfa6beafbacf5aa79184bab1e5c63f13f26c4925e72e296646cb9e4366802ce7"
+            }
+          }
+        },
+        {
+          "ruleId": "task/readme-plain-words-trigger-lost",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Quick start dropped the fact that you can describe a feature in plain words and specone usually picks it up. No other user page says this."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 57
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "readme-plain-words-trigger-lost",
+            "file": "README.md",
+            "line": 57,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "Quick start dropped the fact that you can describe a feature in plain words and specone usually picks it up. No other user page says this.",
+            "evidence": "Old: \"You can also describe the feature in plain words; specone usually picks it up (use `/specone:spec` to be sure).\" New README.md:57: \"The first run sets up the project, with at most one question.\" A search for `plain words|picks it up` in docs finds nothing. The Codex note \"you can also describe a feature or an advanced Specone operation in plain words\" was removed as well.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T13:31:54Z",
+            "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
+            "fixed_at": "2026-12-26T07:40:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.4",
+              "commit": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
+              "at": "2026-12-26T07:40:54Z"
+            },
+            "waiver": null,
+            "task": "2.4",
+            "baseline": {
+              "file_sha256": "bfa6beafbacf5aa79184bab1e5c63f13f26c4925e72e296646cb9e4366802ce7"
+            }
+          }
+        },
+        {
+          "ruleId": "task/readme-team-approver-meaning",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "In a team now says a team can 'approve each spec in one pull request' and no longer says that another person approves. It also dropped the spec-reviewer check that happens before self-approval."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 344
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "readme-team-approver-meaning",
+            "file": "README.md",
+            "line": 344,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "In a team now says a team can 'approve each spec in one pull request' and no longer says that another person approves. It also dropped the spec-reviewer check that happens before self-approval.",
+            "evidence": "Old: \"after specone's spec-reviewer agent has checked the draft. A team can have another person approve each spec in a normal pull request instead\". New README.md:343-344: \"By default, the person who runs `/specone:spec` approves the ACs. A team can instead approve each spec in one pull request and build it in a second\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T13:31:54Z",
+            "seen_commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
+            "fixed_at": "2026-12-26T07:40:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.4",
+              "commit": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
+              "at": "2026-12-26T07:40:54Z"
+            },
+            "waiver": null,
+            "task": "2.4",
+            "baseline": {
+              "file_sha256": "bfa6beafbacf5aa79184bab1e5c63f13f26c4925e72e296646cb9e4366802ce7"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/sentence-rule-drops-angle-lines",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "paragraphs() drops every prose line that starts with '<' (any HTML-looking line, not just HTML comments), so a long sentence on such a line is never checked by the 40-word rule; AC04 does not describe this exclusion."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_docs_plain.py"
+                },
+                "region": {
+                  "startLine": 215
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "sentence-rule-drops-angle-lines",
+            "file": "plugin/cli/tests/test_docs_plain.py",
+            "line": 215,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "paragraphs() drops every prose line that starts with '<' (any HTML-looking line, not just HTML comments), so a long sentence on such a line is never checked by the 40-word rule; AC04 does not describe this exclusion.",
+            "evidence": "test_docs_plain.py:215 `if not stripped or stripped.startswith((\"|\", \"#\", \"<\")):` skips the line. HTML comments are already removed in prose_lines() at line 160 (`text = COMMENT.sub(...)`), so the '<' check only drops other HTML lines. AC04 (spec.md:181-185): 'prose is the AC02 prose without table rows, headings and HTML comments'. Other HTML lines are not on that list.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T05:31:01Z",
+            "seen_commit": "391c1e52b08bc54d7c2d8dc38597217125f32c9d",
+            "fixed_at": "2026-12-26T06:49:48Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e3aeb2db3789ec325ea530581fb0da3e7299506f",
+              "at": "2026-12-26T06:49:48Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "64c1bf3f59e3a839ce97e02d33ce565f8821d3f6b1c5ffc3047caaef4d904c12"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/readme-unlisted-sections-shrunk",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Two README sections that AC04 does not list as allowed to shrink still lost meaning with nothing moved or linked. 'How specone fits' no longer says specone also writes specs and plans ('does that too'), that the ACs frozen by hash are the approved ones, or that the spec format is specone-defined. 'Why spec-driven' dropped 'puts the what before the how'."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 331
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "readme-unlisted-sections-shrunk",
+            "file": "README.md",
+            "line": 331,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "Two README sections that AC04 does not list as allowed to shrink still lost meaning with nothing moved or linked. 'How specone fits' no longer says specone also writes specs and plans ('does that too'), that the ACs frozen by hash are the approved ones, or that the spec format is specone-defined. 'Why spec-driven' dropped 'puts the what before the how'.",
+            "evidence": "Diff .specone/state/DOCS-PLAIN.task-2.4.review.diff lines 843-859. Old text: 'specone does that too, and adds checks by code: approved ACs frozen by hash ...' and 'open and versioned, but specone-defined, not an industry standard'. Now README.md:331-338: 'specone adds checks by code: ACs frozen by hash ...' and 'open and versioned, but not an industry standard'. Old line 829: 'Spec-driven development puts the \"what\" before the \"how\"'. Now README.md:322: 'You agree on what to build before the agent writes code.' AC04: 'every heading, link target, command, table, number and fact stays ... no page says more or less than before'. The only sections allowed to shrink are Optional settings, Check every pull request, Security and performance, Privacy and Commands. 'How it works' (README.md:187-216) and 'In a team' (README.md:342-347) now keep their facts.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T05:31:01Z",
+            "seen_commit": "391c1e52b08bc54d7c2d8dc38597217125f32c9d",
+            "fixed_at": "2026-12-26T06:49:48Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e3aeb2db3789ec325ea530581fb0da3e7299506f",
+              "at": "2026-12-26T06:49:48Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "06dcd8ae1acc0a383831f5dfe0e8778c79907c32b511be7464953520ca4b1246"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/readme-quickstart-version-link-wording",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The new Quick start text reads 'Install the plugin once from specone's GitHub marketplace (Claude Code version: [Requirements](#requirements)):'. The nested parentheses and colons make it hard to read, and AC05 lists a hard-to-read sentence as a finding."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 44
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "readme-quickstart-version-link-wording",
+            "file": "README.md",
+            "line": 44,
+            "ac": "DOCS-PLAIN-AC05",
+            "summary": "The new Quick start text reads 'Install the plugin once from specone's GitHub marketplace (Claude Code version: [Requirements](#requirements)):'. The nested parentheses and colons make it hard to read, and AC05 lists a hard-to-read sentence as a finding.",
+            "evidence": "README.md:43-44 now reads '(Claude Code\\nversion: [Requirements](#requirements)):'. A plainer form would be '(for the lowest Claude Code version, see [Requirements](#requirements)):'. AC05 (spec.md:201-205): 'records each finding ... a sentence that is hard to read'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T07:04:55Z",
+            "seen_commit": "d8add49f9b3382bfd3d351d5d92374889af7eac7",
+            "fixed_at": "2026-12-26T07:18:54Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "12b3e8cfceddbcb29849c47d1b00d636e9e2b907",
+              "at": "2026-12-26T07:18:54Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "a368882825f0b2ba662df86d6155e79256501b5be262f18590c5011c4ec5f554"
+            }
+          }
+        },
+        {
+          "ruleId": "task/install-without-it-ambiguous",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "\"Without it\" comes right after two things (Python 3.11 or newer, and git), but the launcher message it describes is only about a missing Python, so the reader cannot tell which one \"it\" means."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/install.md"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "install-without-it-ambiguous",
+            "file": "docs/install.md",
+            "line": 3,
+            "ac": "DOCS-PLAIN-AC05",
+            "summary": "\"Without it\" comes right after two things (Python 3.11 or newer, and git), but the launcher message it describes is only about a missing Python, so the reader cannot tell which one \"it\" means.",
+            "evidence": "docs/install.md:3-5: \"specone needs Python 3.11 or newer and git. Without it, every launcher stops with \"specone needs Python 3.11 or newer: install it from https://www.python.org/downloads/\"\". AC05 asks the final review to catch a sentence that is hard to read. Suggested wording: \"Without Python 3.11 or newer, every launcher stops with ...\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T07:39:19Z",
+            "seen_commit": "a5f02b7d09d2fd34e44ddc2f36d6638cc33b9494",
+            "fixed_at": "2026-12-26T11:46:52Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.2",
+              "commit": "11291272f795dacbd88599dab30d3b7013634b12",
+              "at": "2026-12-26T11:46:52Z"
+            },
+            "waiver": null,
+            "task": "3.2",
+            "baseline": {
+              "file_sha256": "2c54fe6a1ba097a832c6beb1a9719e67d7f166656aece7bdca9c1c89d0e3c2b7"
+            }
+          }
+        },
+        {
+          "ruleId": "task/readme-quickstart-repeats-languages",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The first two sentences of Quick start list \"Python, Node and Go\" twice in a row, which reads as repetitive."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 37
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "readme-quickstart-repeats-languages",
+            "file": "README.md",
+            "line": 37,
+            "ac": "DOCS-PLAIN-AC05",
+            "summary": "The first two sentences of Quick start list \"Python, Node and Go\" twice in a row, which reads as repetitive.",
+            "evidence": "README.md:37-39: \"specone works with Python, Node (JavaScript and TypeScript) and Go projects. Python, Node and Go projects are each tested end to end in CI on fixture projects.\" If GO-FIXTURE-AC06 pins the second sentence, shorten the first one instead (for example, drop the list from it).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T07:39:19Z",
+            "seen_commit": "a5f02b7d09d2fd34e44ddc2f36d6638cc33b9494",
+            "fixed_at": "2026-12-26T11:46:52Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.2",
+              "commit": "11291272f795dacbd88599dab30d3b7013634b12",
+              "at": "2026-12-26T11:46:52Z"
+            },
+            "waiver": null,
+            "task": "3.2",
+            "baseline": {
+              "file_sha256": "9817948d35767d8547b32bca3c123a92994464fb3d7c2a6dc73418a609c42b25"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/contributing-ci-swap-meaning-changed",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The text now says the owner replaces the Windows required check (present tense), where before it said the two shards replaced it in v0.32; this changes the meaning and repeats the list of required checks just above it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "CONTRIBUTING.md"
+                },
+                "region": {
+                  "startLine": 298
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "contributing-ci-swap-meaning-changed",
+            "file": "CONTRIBUTING.md",
+            "line": 298,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "The text now says the owner replaces the Windows required check (present tense), where before it said the two shards replaced it in v0.32; this changes the meaning and repeats the list of required checks just above it.",
+            "evidence": "Diff: removed '`os-tests (windows-latest, 2)` and `mass`. The two Windows shards replaced `os-tests (windows-latest)` in v0.32.' Added (CONTRIBUTING.md:298-301) 'The owner replaces the required check `os-tests (windows-latest)` with `os-tests (windows-latest, 1)` and `os-tests (windows-latest, 2)` in the branch protection of `main` (CI-SPEED).' Lines 296-298 already list both shards as required checks. AC04: 'every heading, link target, command, table, number and fact stays ... no page says more or less than before'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T09:32:20Z",
+            "seen_commit": "82ebc6d8743f779b7a277f13589eb5b095db05fb",
+            "fixed_at": "2026-12-26T09:54:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "989baa551e4f5877ec0ea4f7ae0bc3d4a3c009d4",
+              "at": "2026-12-26T09:54:19Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "3652e90b350e21503feab207b25df1e1c2dd363b2295c216faf659616185badf"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/contributing-windows-shard-tense",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The new sentence says the Windows shards 'replaced' the old check 'in v0.32' and then says 'the owner replaces' it, so one change is told twice in two tenses, and it adds a version claim the page did not make before."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "CONTRIBUTING.md"
+                },
+                "region": {
+                  "startLine": 298
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "contributing-windows-shard-tense",
+            "file": "CONTRIBUTING.md",
+            "line": 298,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "The new sentence says the Windows shards 'replaced' the old check 'in v0.32' and then says 'the owner replaces' it, so one change is told twice in two tenses, and it adds a version claim the page did not make before.",
+            "evidence": "CONTRIBUTING.md:298-302: \"The two Windows shards replaced `os-tests (windows-latest)` in v0.32: the owner replaces the required check `os-tests (windows-latest)` with `os-tests (windows-latest, 1)` and `os-tests (windows-latest, 2)` in the branch protection of `main` (CI-SPEED).\" AC04: \"no page says more or less than before\"; AC05 lists \"a sentence that is hard to read\". CI-SPEED-AC05 (test_ci_speed.py:346-355) pins only the three check names, 'branch protection' and 'main', so a one-tense sentence would still pass.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T09:54:19Z",
+            "seen_commit": "989baa551e4f5877ec0ea4f7ae0bc3d4a3c009d4",
+            "fixed_at": "2026-12-26T09:55:53Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ef9659a188d1069790180d045f052d99bec426fb",
+              "at": "2026-12-26T09:55:53Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "7f47e727b8ecd4d2fc5f6a13019f4010c6e2a89d1a13216e4456440c7ef7c624"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/changenote-d0061-followup-stale",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The change note's Follow-ups section says D0061 is not written yet, but this same diff adds docs/decisions/0061-plain-us-english-docs.md, so the note is now wrong."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/docs-plain/changes/2026-12-26-docs-plain.md"
+                },
+                "region": {
+                  "startLine": 41
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "changenote-d0061-followup-stale",
+            "file": "specs/features/docs-plain/changes/2026-12-26-docs-plain.md",
+            "line": 41,
+            "ac": "DOCS-PLAIN-AC01",
+            "summary": "The change note's Follow-ups section says D0061 is not written yet, but this same diff adds docs/decisions/0061-plain-us-english-docs.md, so the note is now wrong.",
+            "evidence": "changes/2026-12-26-docs-plain.md:41-42: \"D0061 (writing rules) is not written yet: adding it here would change the reviewed diff. Record it in a follow-up docs commit.\" docs/decisions/0061-plain-us-english-docs.md exists (Status: accepted) and docs/decisions/README.md:70 lists it. spec.md:293 (answered open question): \"Record the writing rules as a decision (D0061) at done\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T11:46:51Z",
+            "seen_commit": "11291272f795dacbd88599dab30d3b7013634b12",
+            "fixed_at": "2026-12-26T11:56:16Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3",
+              "at": "2026-12-26T11:56:16Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1169abc38e30db38a75797c1689b2ef1678f2c790b664d11d9cf8fc58cb589f2"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/decisions-readme-latest-stale",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The decisions index still says the latest decision is D0060 after this diff adds D0061 to its table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/decisions/README.md"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F18",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "decisions-readme-latest-stale",
+            "file": "docs/decisions/README.md",
+            "line": 7,
+            "ac": null,
+            "summary": "The decisions index still says the latest decision is D0060 after this diff adds D0061 to its table.",
+            "evidence": "docs/decisions/README.md:7: \"The latest is D0060.\" Same file, line 70: \"| [D0061](0061-plain-us-english-docs.md) | User docs are plain US English, checked in make check | accepted | - |\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T11:46:51Z",
+            "seen_commit": "11291272f795dacbd88599dab30d3b7013634b12",
+            "fixed_at": "2026-12-26T11:56:16Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3",
+              "at": "2026-12-26T11:56:16Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b0f43e7d7e704b9f91eb8b5ada3212a3183411eb7bb446844bd3d4cd56c469f4"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/d0061-internal-docs-list-differs",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "D0061 item 5 lists the internal docs that keep their text, but it leaves out pilot-notes.md, which the spec's constraint lists, so the decision and the spec disagree."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/decisions/0061-plain-us-english-docs.md"
+                },
+                "region": {
+                  "startLine": 33
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F19",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "d0061-internal-docs-list-differs",
+            "file": "docs/decisions/0061-plain-us-english-docs.md",
+            "line": 33,
+            "ac": null,
+            "summary": "D0061 item 5 lists the internal docs that keep their text, but it leaves out pilot-notes.md, which the spec's constraint lists, so the decision and the spec disagree.",
+            "evidence": "0061-plain-us-english-docs.md:33-34: \"Internal docs keep their text: decisions, proposals, archive, history, research, PROGRESS.md, ROADMAP.md and PROJECT_BRIEF.md.\" spec.md:265-266: \"Internal docs keep their text: decisions, proposals, archive, history, research, PROGRESS.md, ROADMAP.md, pilot-notes.md and PROJECT_BRIEF.md\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T11:46:51Z",
+            "seen_commit": "11291272f795dacbd88599dab30d3b7013634b12",
+            "fixed_at": "2026-12-26T11:56:16Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3",
+              "at": "2026-12-26T11:56:16Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "83535f04f58c735acc90fcdd8032f7aec335a5e4225a1504b3e707c154f86b10"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/change-note-open-count-contradicts-followups",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Review line still says 'open 2', but the new Follow-ups text (line 41) says nits F13 and F14 are fixed and closed. The change note contradicts itself."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/docs-plain/changes/2026-12-26-docs-plain.md"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F20",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "change-note-open-count-contradicts-followups",
+            "file": "specs/features/docs-plain/changes/2026-12-26-docs-plain.md",
+            "line": 7,
+            "ac": "DOCS-PLAIN-AC05",
+            "summary": "The Review line still says 'open 2', but the new Follow-ups text (line 41) says nits F13 and F14 are fixed and closed. The change note contradicts itself.",
+            "evidence": "Line 7 says 'open 2, fixed 14, waived 0.' Lines 41-42 say 'None. D0061 (writing rules) is written in this change, and nits F13 and F14 (task 3.2) are fixed and closed by a fresh task 3.2 review.' In specs/features/docs-plain/review.sarif, F13 and F14 are both 'fixed'. The file now holds 16 'fixed' and 3 'open' results, so the line 7 counts no longer match the recorded review.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T11:56:16Z",
+            "seen_commit": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3",
+            "fixed_at": "2026-12-26T11:59:24Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "adb377137827161a85a7e7326131774880378f4b",
+              "at": "2026-12-26T11:59:24Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "145de33c89e1dd29acae742e28cdcbdeb6b1c459c60ee3b2d24f5e5e22652def"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/d0061-sentence-rule-scope-overstated",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "D0061 item 4 says the doc test fails make check on 'a sentence over 40 words' with no limit on where. The spec applies that rule only to the rewritten pages, skips pinned text, and leaves cli-json.md out."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/decisions/0061-plain-us-english-docs.md"
+                },
+                "region": {
+                  "startLine": 31
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F21",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "d0061-sentence-rule-scope-overstated",
+            "file": "docs/decisions/0061-plain-us-english-docs.md",
+            "line": 31,
+            "ac": "DOCS-PLAIN-AC04",
+            "summary": "D0061 item 4 says the doc test fails make check on 'a sentence over 40 words' with no limit on where. The spec applies that rule only to the rewritten pages, skips pinned text, and leaves cli-json.md out.",
+            "evidence": "D0061:30-32 says 'A stdlib test, plugin/cli/tests/test_docs_plain.py, runs in make check and fails it on a filler word, a British spelling, an em dash or a sentence over 40 words.' Spec AC04 says 'a test fails on a prose sentence over 40 words in a rewritten page, except the pinned text listed in Constraints'. Constraints say docs/cli-json.md gets 'no rewrite and no sentence rule'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T11:56:16Z",
+            "seen_commit": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3",
+            "fixed_at": "2026-12-26T11:59:24Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "adb377137827161a85a7e7326131774880378f4b",
+              "at": "2026-12-26T11:59:24Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "eb99b3219ecb9f8b7b6a9e818f806c772bb8677996023406338b2df8fdfc5ae3"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/purpose-stale-before-numbers",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Purpose still gives the old before numbers (132 sentences over 30 words, README 4,089 words), but the updated Expected outcome table now uses the baseline numbers 72 and 3,674."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/docs-plain/spec.md"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F22",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "purpose-stale-before-numbers",
+            "file": "specs/features/docs-plain/spec.md",
+            "line": 21,
+            "ac": null,
+            "summary": "Purpose still gives the old before numbers (132 sentences over 30 words, README 4,089 words), but the updated Expected outcome table now uses the baseline numbers 72 and 3,674.",
+            "evidence": "spec.md:21-22 'many sentences are long and packed: 132 prose sentences run over 30 words, one README sentence has 121 words, and the README is 4,089 words'; spec.md:40 '| Prose sentences over 30 words in the rewritten pages | 72 | at most 30 |' and spec.md:42 '| README.md word count | 3,674 | 2,500 or fewer |'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T11:59:24Z",
+            "seen_commit": "adb377137827161a85a7e7326131774880378f4b",
+            "fixed_at": "2026-12-26T12:01:34Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "dee1e55eedf98002d6e3626b62bd3bf5b63a5eaa",
+              "at": "2026-12-26T12:01:34Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4f37ddc8591adfbe0ae4b68dd15ae206b253ec8aba61fb602cbc92b4173a049b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/repeated-facts-row-baseline-wording",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The column header now reads 'Before (baseline 63d99f2c)', which the spec says is after DOCS-SITE-MORE landed, but the repeated-facts row still says its count is from 'before DOCS-SITE-MORE adds concepts.md and commands.md'."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/docs-plain/spec.md"
+                },
+                "region": {
+                  "startLine": 43
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F23",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "repeated-facts-row-baseline-wording",
+            "file": "specs/features/docs-plain/spec.md",
+            "line": 43,
+            "ac": null,
+            "summary": "The column header now reads 'Before (baseline 63d99f2c)', which the spec says is after DOCS-SITE-MORE landed, but the repeated-facts row still says its count is from 'before DOCS-SITE-MORE adds concepts.md and commands.md'.",
+            "evidence": "spec.md:36 '| Measure | Before (baseline 63d99f2c) | After |'; spec.md:43 '7 facts in 30 places (AC03 table; before DOCS-SITE-MORE adds concepts.md and commands.md)'; spec.md:45-47 'at baseline commit 63d99f2c, after INSTALL-DIST, DOCS-SITE-MORE and ARCH-DOCS landed'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T11:59:24Z",
+            "seen_commit": "adb377137827161a85a7e7326131774880378f4b",
+            "fixed_at": "2026-12-26T12:01:34Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "dee1e55eedf98002d6e3626b62bd3bf5b63a5eaa",
+              "at": "2026-12-26T12:01:34Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4f37ddc8591adfbe0ae4b68dd15ae206b253ec8aba61fb602cbc92b4173a049b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/change-note-fixed-count-premature",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The review line says all 21 findings are fixed, but it also says open reaches 0 only once the fixes for F20 and F21 are reviewed, so it counts those two as fixed before the review that would confirm them."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/docs-plain/changes/2026-12-26-docs-plain.md"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F24",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "change-note-fixed-count-premature",
+            "file": "specs/features/docs-plain/changes/2026-12-26-docs-plain.md",
+            "line": 7,
+            "ac": null,
+            "summary": "The review line says all 21 findings are fixed, but it also says open reaches 0 only once the fixes for F20 and F21 are reviewed, so it counts those two as fixed before the review that would confirm them.",
+            "evidence": "changes/2026-12-26-docs-plain.md:7 '- Review: 21 findings; ... open 0 once the fixes for F20 and F21 are reviewed, fixed 21, waived 0.'",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T11:59:24Z",
+            "seen_commit": "adb377137827161a85a7e7326131774880378f4b",
+            "fixed_at": "2026-12-26T12:01:34Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "dee1e55eedf98002d6e3626b62bd3bf5b63a5eaa",
+              "at": "2026-12-26T12:01:34Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "908c61f8e381b7c6e7cba2af0df16f319aa3b8053926ee61a54231ea7349225d"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "DOCS-PLAIN",
+        "last_review": {
+          "commit": "75456dc538699870307b1d86ee293434bfaa5955",
+          "spec_sha256": "aaada4e88f91f7523cf42df0a8c645f5b5837b3c9f421ef60c0e9969b15bf061",
+          "ac_sha256": "45673bb0f7ac22ce67129a8737a55512e5cff2ff4cdc748c56a65fcd25b6ebb5",
+          "at": "2026-12-26T18:16:02Z",
+          "lenses": {
+            "spec-compliance": "75456dc538699870307b1d86ee293434bfaa5955",
+            "security": "75456dc538699870307b1d86ee293434bfaa5955"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.4": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
+            "1.4": "a5f02b7d09d2fd34e44ddc2f36d6638cc33b9494",
+            "3.2": "dee1e55eedf98002d6e3626b62bd3bf5b63a5eaa"
+          },
+          "task_rounds": {
+            "2.4": [
+              {
+                "commit": "6793299d6ad4b509e416f672b7b15e580d80b5fc",
+                "at": "2026-12-25T13:31:54Z"
+              },
+              {
+                "commit": "1888bca8a6507808bb10a41f5816e640a9cabf0e",
+                "at": "2026-12-26T07:40:54Z"
+              }
+            ],
+            "1.4": [
+              {
+                "commit": "a5f02b7d09d2fd34e44ddc2f36d6638cc33b9494",
+                "at": "2026-12-26T07:39:18Z"
+              }
+            ],
+            "3.2": [
+              {
+                "commit": "a5f02b7d09d2fd34e44ddc2f36d6638cc33b9494",
+                "at": "2026-12-26T07:39:19Z"
+              },
+              {
+                "commit": "11291272f795dacbd88599dab30d3b7013634b12",
+                "at": "2026-12-26T11:46:52Z"
+              },
+              {
+                "commit": "c1dd55b1432a9e04e6e12d4c6b995aeec7380fd3",
+                "at": "2026-12-26T11:56:17Z"
+              },
+              {
+                "commit": "adb377137827161a85a7e7326131774880378f4b",
+                "at": "2026-12-26T11:59:25Z"
+              },
+              {
+                "commit": "dee1e55eedf98002d6e3626b62bd3bf5b63a5eaa",
+                "at": "2026-12-26T12:01:35Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

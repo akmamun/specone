@@ -6,21 +6,74 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
-          "rules": []
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "spec-compliance/stale-code-if-comment"
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "spec-compliance/stale-code-if-comment",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The comment on CODE_IF says a pull request skips the fetch step, but under amended AC01 (CI-WINDOWS-PR) a pull request runs it on Windows and skips it only on the macOS entry."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_fetch_release_tag.py"
+                },
+                "region": {
+                  "startLine": 31
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "stale-code-if-comment",
+            "file": "plugin/cli/tests/test_fetch_release_tag.py",
+            "line": 31,
+            "ac": "CI-FETCH-TAGS-AC01",
+            "summary": "The comment on CODE_IF says a pull request skips the fetch step, but under amended AC01 (CI-WINDOWS-PR) a pull request runs it on Windows and skips it only on the macOS entry.",
+            "evidence": "Comment at lines 31-33: the fetch step takes the job's shared condition (a pull request, and the macOS entry in the merge queue, skip it). ci.yml:124 runs the step on Windows for every event.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:10:51Z",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "fixed_at": "2026-12-25T19:08:00Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
+              "at": "2026-12-25T19:08:00Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "90a6e0d1b34ee0d8153b4a0202d657e020ecec9e06774a8859b6c4579ff9a7da"
+            }
+          }
+        }
+      ],
       "properties": {
         "spec_id": "CI-FETCH-TAGS",
         "last_review": {
-          "commit": "4358df1237260809ca55c7bdde357d2aba1aadbc",
-          "spec_sha256": "d7dc4a320a45ca657b3710d019c51b30515598f32fbd56f17d129400d97b0bfd",
-          "ac_sha256": "f36430aaddf8f97b9efd098e3fdcd9e0cf4c58c2284a2e1aad654a3da5481c5f",
-          "at": "2026-12-24T03:45:19Z",
+          "commit": "3ea67644c21412592d7f89811497dacc1ee1d9b5",
+          "spec_sha256": "0c2d6449ed246c36b3b925a8e1b63ecd166c85e59c9f969925a31885cf8a7289",
+          "ac_sha256": "2a81c5137180c9f0b337646750bbfda95c9239603a25f4373cccce89263d7542",
+          "at": "2026-12-26T08:31:34Z",
           "lenses": {
-            "spec-compliance": "4358df1237260809ca55c7bdde357d2aba1aadbc",
-            "security": "4358df1237260809ca55c7bdde357d2aba1aadbc"
+            "spec-compliance": "3ea67644c21412592d7f89811497dacc1ee1d9b5",
+            "security": "3ea67644c21412592d7f89811497dacc1ee1d9b5"
           },
           "base_from": "last_review",
           "dirty_lenses": []

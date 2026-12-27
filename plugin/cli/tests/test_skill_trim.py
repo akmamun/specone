@@ -73,6 +73,14 @@ class PartsAreRead(unittest.TestCase):
                     self.assertNotIn(key, seen)
                     seen[key] = part
 
+    def test_skill_trim_ac02_done_trim_keeps_empty_fill_message(self) -> None:
+        # SKILL-TRIM-AC02: a trim of the done skill moves text and drops no rule:
+        # an empty `fill.added` still prints "no new files" (both copies).
+        templates = SKILLS.parent / "cli" / "src" / "specone" / "templates" / "skills"
+        for path in (SKILLS / "done" / "SKILL.md", templates / "specone-done" / "SKILL.md"):
+            text = " ".join(path.read_text(encoding="utf-8").split()).replace("`", "")
+            self.assertIn('fill.added list (or "no new files")', text, str(path))
+
 
 if __name__ == "__main__":
     unittest.main()

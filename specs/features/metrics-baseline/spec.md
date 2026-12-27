@@ -155,3 +155,4 @@ on single runs.
 - 2026-12-23: METRICS-BASELINE-AC02 amended: WAIVE-ONE: accepted is no longer a status; waivers counted by type
 - 2026-12-23: METRICS-BASELINE-AC02 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-metrics-baseline.md.
+- 2026-12-25: Amended by AGENT-LOOP-AC03: METRICS-BASELINE-AC03: the text output adds one `flaky: <n> commands` line when `flaky_runs` is not empty. AC text unchanged.

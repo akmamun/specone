@@ -77,7 +77,7 @@ In v0.31.0 a timing-sensitive test failed under parallel load; it was found by c
 - Whether a developer actually writes the PROGRESS.md line is a process rule and is not tested; only the rule text (AC04) is.
 - No time limit and no warning: the list only reports times, and nothing fails or warns because of them. Times are wall-clock times on the machine that ran them. The list is not saved between runs.
 - The list is printed only with `CI` set (owner decision 2026-12-22), as pytest prints durations only with `--durations`: local output stays short.
-- One list per suite (owner decision 2026-12-22): `make check` and `make coverage` run `par_tests.py` once per suite under coverage, so they print one list each, and the times include coverage overhead. `make test` and CI `os-tests` pass both suites to one run and print one list.
+- One list per run (owner decision 2026-12-22; changed by CHECK-SPEED-BACK, 2026-12-25): `make test`, `make coverage` (and so `make check`) and CI `os-tests` pass both suites to one `par_tests.py` run and print one list; under coverage the times include coverage overhead.
 - No per-worker timeout (owner decision 2026-12-22): `par_tests.py` has none today, so "timed out" is not a case here. A run killed from outside (CI job timeout, SIGKILL) prints no list.
 - Class and module setup and teardown time is not listed: unittest gives no test to attribute it to. A slow fixture shows as a slow module run time, not in the list.
 - CI prints the list in every job that runs `par_tests.py` (`check`, `os-tests` on macOS and Windows); test IDs use the dotted module name, so Windows and POSIX print the same IDs.
@@ -110,3 +110,4 @@ In v0.31.0 a timing-sensitive test failed under parallel load; it was found by c
 - 2026-12-22: Amended (owner decision 2026-12-22): the 10-slowest list is printed only when the `CI` environment variable is set; without it nothing is measured or printed.
 - 2026-12-22: SLOW-TESTS-AC01, SLOW-TESTS-AC02, SLOW-TESTS-AC04 amended: Owner decision 2026-12-22: slowest list only when CI is set
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-slow-tests.md.
+- 2026-12-25: Changed by CHECK-SPEED-BACK (owner-approved): the Constraint "One list per suite" now reads "One list per run": `make coverage` runs both suites in one queue, so it prints one list. no AC changed.

@@ -1,31 +1,32 @@
 # Install specone
 
-specone needs Python 3.11 or newer and git. Without it, every launcher
-stops with "specone needs Python 3.11 or newer: install it from
-https://www.python.org/downloads/" and names the Pythons it found; the
+specone needs Python 3.11 or newer and git. Without Python 3.11 or newer,
+every launcher stops with "specone needs Python 3.11 or newer: install it from
+https://www.python.org/downloads/" and names the Pythons it found. The
 plugin's guard hook then blocks every tool call (exit 2) instead of turning
 itself off.
 
 ## Quick install
 
-**Claude Code** (2.1.275 or later), in Claude Code:
+**Claude Code** (2.1.275 or later; 2.1.287 or later for the `Next:` prompt
+suggestion), in Claude Code:
 
 ```text
-/plugin install specone --marketplace visieai/specone#dist-v0.32.0
+/plugin install specone --marketplace visieai/specone#dist
 ```
 
 **Any other AI tool, or a terminal:** install the CLI with uv (or pipx):
 
 ```sh
-uv tool install "git+https://github.com/visieai/specone.git@v0.32.0#subdirectory=plugin/cli"
+uv tool install "git+https://github.com/visieai/specone.git@v0.33.0#subdirectory=plugin/cli"
 ```
 
 Then run `specone init` once in your project. It finds the agents the
-project already uses from their folders (`.codex/`, `.cursor/`, `.gemini/`,
+project already uses by their folders (`.codex/`, `.cursor/`, `.gemini/`,
 `.github/copilot-instructions.md`, `.windsurf/`, `.clinerules` or `.cline/`,
-`opencode.json` or `.opencode/`), sets up their skills and prints
-`detected: ...`. Pass `--tools <name>` to choose yourself (names:
-[Supported AI tools](#supported-ai-tools)); once a tool list is recorded,
+`opencode.json` or `.opencode/`). It sets up their skills and prints
+`detected: ...`. To choose the tools yourself, pass `--tools <name>` (names:
+[Supported AI tools](#supported-ai-tools)). Once a tool list is recorded,
 init uses it and detects nothing. When the project already has an
 `AGENTS.md`, init adds the specone section at its end between
 `<!-- specone -->` lines and changes nothing else in the file.
@@ -37,43 +38,81 @@ Then start with `/specone:spec <idea>`; the first run sets the project up.
 
 ## Claude Code plugin
 
-- Older Claude Code: `/plugin marketplace add visieai/specone#dist-v0.32.0`,
-  then `/plugin install specone@specone`. From a shell (2.1.292 or later):
-  `claude plugin install specone --marketplace visieai/specone#dist-v0.32.0`.
+- Older Claude Code: `/plugin marketplace add visieai/specone#dist`, then
+  `/plugin install specone@specone`. From a shell (2.1.292 or later):
+  `claude plugin install specone --marketplace visieai/specone#dist`.
 - `/specone:init` is only for setting up again or changing settings.
-- **Upgrade:** `claude plugin marketplace remove specone`, then the install
-  line with the new tag. Restart Claude Code, then update with
-  `/specone:init`, or `specone init` in a terminal, once in each project.
-- **Always the newest release:** `/plugin marketplace add visieai/specone#dist`,
-  then `/plugin install specone@specone`; the `dist` branch moves only when a
-  release is published. Turn on auto-update in `/plugin`, **Marketplaces**,
-  `specone` (Claude Code keeps it off for non-official marketplaces), or run
-  `claude plugin update specone@specone`. A tag such as `#dist-v0.32.0`
-  stays on that release, even after `claude plugin update`.
-- **Uninstall:** `claude plugin marketplace remove specone` (it also removes
-  the plugin).
-- The plugin brings its own CLI (`${CLAUDE_PLUGIN_ROOT}/cli/bin/specone`,
-  run with the newest `python3.11` or later on PATH, then `python` or
-  `py -3` when it is 3.11 or newer, else a `specone` on PATH; stock macOS
-  `python3` is 3.9). For a terminal CLI too, install it
+- The `dist` branch moves only when a release is published, never with
+  unreleased work. Turn on auto-update in Claude Code's plugin manager
+  (**Marketplaces**, **specone**; Claude Code keeps it off for non-official
+  marketplaces), or follow [Upgrade](#upgrade). To uninstall: [Remove](#remove).
+- The plugin brings its own CLI, `${CLAUDE_PLUGIN_ROOT}/cli/bin/specone`.
+  It runs with the first Python 3.11 or newer it finds: `python3.14` down
+  to `python3.11`, then `python3`, `python` and `py -3`. With none, it runs
+  a `specone` on PATH, else it stops and names what it found. Stock macOS
+  `python3` is 3.9. For a terminal CLI too, install it
   with uv or pipx. Leave `claude` out of `--tools`, or each skill shows twice.
 - Setup turns on prompt suggestions in Claude Code
   (`"promptSuggestionEnabled": true`, only when absent; turn off in
-  `/config`), so the `Next:` step can show as grey text
-  ([guide](guide.md)).
+  `/config`), so the `Next:` step can show as gray text
+  ([guide](guide.md); none showing:
+  [troubleshooting](troubleshooting.md#prompt-suggestion-missing)).
+
+### Share the plugin with a team
+
+`--scope project` records only `enabledPlugins` in the repository's
+`.claude/settings.json`. The marketplace goes to the installer's user
+settings. So each teammate also runs the same install line, inside the
+repository:
+
+```sh
+claude plugin install specone --marketplace visieai/specone#dist --scope project
+```
+
+In Claude Code, use the same line as `/plugin install`.
+
+So that Claude Code offers the plugin when a teammate trusts the folder,
+commit this block in `.claude/settings.json`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "specone": {
+      "source": {"source": "github", "repo": "visieai/specone", "ref": "dist"}
+    }
+  },
+  "enabledPlugins": {"specone@specone": true}
+}
+```
+
+These two commands, run inside the repository, write it for you:
+
+```sh
+claude plugin marketplace add visieai/specone#dist --scope project
+claude plugin install specone@specone --scope project
+```
+
+### Pin a version
+
+To stay on one release, install from its tag:
+
+```text
+/plugin install specone --marketplace visieai/specone#dist-v0.33.0
+```
+
+A pinned install gets no updates, even after `claude plugin update`.
+Claude Code knows a marketplace by one source, so remove it first
+(`claude plugin marketplace remove specone`) before you add it from another
+source, such as `#dist` again.
 
 ## One person: uv or pipx
 
-- Instead of uv: `pipx install "git+https://github.com/visieai/specone.git@v0.32.0#subdirectory=plugin/cli"`.
-- `@v0.32.0` pins the version: you stay on it until you upgrade.
-- **Upgrade:** run the install line again with the new tag and `--force`,
-  then `specone init` once in each project (`specone next` tells you when;
-  an edited skill: `specone init --replace-skills`,
-  [troubleshooting](troubleshooting.md)).
+- Instead of uv: `pipx install "git+https://github.com/visieai/specone.git@v0.33.0#subdirectory=plugin/cli"`.
+- `@v0.33.0` pins the version: you stay on it until you upgrade.
 - **Always the newest release:** install `@dist` instead of a tag; then
   `uv tool upgrade specone` (or `pipx upgrade specone`) brings the newest
   release, never unreleased work.
-- **Uninstall:** `uv tool uninstall specone` (or `pipx uninstall specone`).
+- Upgrade and uninstall: [Upgrade](#upgrade), [Remove](#remove).
 - **New releases:** `specone next` (and `/specone:status`)
   names a newer release and its update command. Turn it off with
   `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false` (off in CI).
@@ -84,7 +123,9 @@ A submodule pins one specone version for everyone. It uses the slim `dist`
 branch: only the launcher, the plugin and the CLI.
 
 ```sh
+git clone --depth 1 -b dist https://github.com/visieai/specone.git tools/specone
 git submodule add -b dist https://github.com/visieai/specone.git tools/specone
+git config -f .gitmodules submodule.tools/specone.shallow true
 tools/specone/specone init --tools codex,cursor
 git add .gitattributes .gitmodules tools/specone .specone AGENTS.md .agents/skills/specone-*
 git commit -m "chore: add specone"
@@ -94,15 +135,61 @@ git commit -m "chore: add specone"
   `.specone/bin/specone`, a launcher that works in every clone. Each skill
   folder links into `tools/specone` (or is copied), so updating the
   submodule updates the skills.
-- Teammates run `git clone --recursive <your repo>`, or
-  `git submodule update --init` in a clone they already have.
+- Teammates clone your repo, then run these two lines in it:
+
+  ```sh
+  git clone --depth 1 -b dist https://github.com/visieai/specone.git tools/specone
+  git submodule update --init --depth 1
+  ```
+
+  The two lines are for a fresh clone. If `tools/specone` is already
+  filled, run only `git submodule update --init --depth 1`.
+- `git clone --recursive <your repo>` also works, but it downloads one
+  commit of every specone branch, not only `dist`.
 - **Update:** `git submodule update --remote tools/specone`, then
   `git add tools/specone && git commit -m "chore: update specone"` and
   `.specone/bin/specone init` once. Teammates run
-  `git submodule update --init` after they pull.
+  `git submodule update --init --depth 1` after they pull.
 - **specone in a local folder:** git blocks the `file` transport, so use
-  `git -c protocol.file.allow=always submodule add -b dist /path/to/specone tools/specone`.
-  Teammates need the same path and `-c` option when they clone.
+  `git clone --depth 1 -b dist file:///path/to/specone tools/specone`, then
+  `git -c protocol.file.allow=always submodule add -b dist file:///path/to/specone tools/specone`.
+  The shallow clone keeps the download to one commit of `dist`.
+  Teammates need the same path and `-c` option:
+  `git clone --depth 1 -b dist file:///path/to/specone tools/specone`, then
+  `git -c protocol.file.allow=always submodule update --init --depth 1`.
+
+## Upgrade
+
+- **Claude Code plugin:** `claude plugin marketplace update specone`, then
+  `claude plugin update specone@specone`. Restart Claude Code, then update
+  with `/specone:init`, or `specone init` in a terminal, once in each
+  project. For a project install, run the update with `--scope project`
+  inside that project:
+  `claude plugin update specone@specone --scope project`.
+- **A pinned install (`#dist-v...`)** moves to `#dist` once:
+  `claude plugin marketplace remove specone`, then the install line,
+  `/plugin install specone --marketplace visieai/specone#dist`.
+- **uv or pipx:** run the `uv tool install` (or `pipx install`) line again
+  with the new tag and `--force`; with `@dist`, run `uv tool upgrade specone`
+  (or `pipx upgrade specone`). Then `specone init` once in each project.
+- **Submodule:** `git submodule update --remote tools/specone`, then commit
+  and run `.specone/bin/specone init` once
+  ([Team: git submodule](#team-git-submodule)).
+- Until you run init, `specone next` shows one line that counts the skill
+  copies older than the CLI and names the init command that updates them.
+  Linked copies (a submodule install) follow the CLI and are not counted.
+- An edited skill copy: `specone init --replace-skills` backs it up and
+  places the new one ([troubleshooting](troubleshooting.md)).
+
+## Remove
+
+- **Claude Code plugin:** `claude plugin uninstall specone@specone`, then
+  `claude plugin marketplace remove specone`. For a project install, run
+  the uninstall inside that project with `--scope project`:
+  `claude plugin uninstall specone@specone --scope project`.
+- **CLI:** `uv tool uninstall specone` (or `pipx uninstall specone`).
+- To take specone's files out of a project too:
+  [troubleshooting](troubleshooting.md#remove-specone-from-a-project).
 
 ## Windows
 
@@ -117,16 +204,16 @@ specone runs on Windows; CI tests every change on Windows, macOS and Linux.
   `py -3 tools\specone\plugin\cli\bin\specone init --tools codex` (or
   `python` instead of `py -3`). After that, use `.specone\bin\specone.cmd`.
 - **Test commands** run in `cmd.exe` (for example `python -m pytest`).
-- Without symlink support (git `core.symlinks=false`, the Windows default) a
-  linked `specone-*` skill folder becomes a small text file. Run
+- Without symlink support (git `core.symlinks=false`, the Windows default),
+  a linked `specone-*` skill folder becomes a small text file. Run
   `init --tools` again to replace it with a copy, then commit only the paths
   init prints, never `git add -A`.
 
 ## Supported AI tools
 
 `specone init --tools <names>` places the skills as `specone-<name>`
-folders where each tool reads them and records the names in
-`.specone/config.toml`; a later `specone init` checks them again.
+folders where each tool reads them. It records the names in
+`.specone/config.toml`, and a later `specone init` checks them again.
 
 | Tool | `--tools` name | Skills folder | How to start | Support | Status |
 |---|---|---|---|---|---|
@@ -136,19 +223,19 @@ folders where each tool reads them and records the names in
 | Cursor | `cursor` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` | compatible |
 | Antigravity CLI (`agy`), Gemini CLI | `antigravity` or `gemini` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` (older Gemini CLI needs `context.fileName`) | compatible |
 | Windsurf | `windsurf` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` | compatible |
-| Cline | `cline` | `.cline/skills/` | skill `specone-spec` | skills | compatible |
-| OpenCode | `opencode` | `.agents/skills/` | skill `specone-spec` | skills | compatible |
+| Cline | `cline` | `.cline/skills/` | skill `specone-spec` | skills; `AGENTS.md` not checked | compatible |
+| OpenCode | `opencode` | `.agents/skills/` | skill `specone-spec` | skills; `AGENTS.md` not checked | compatible |
 | Zed | `zed` | `.agents/skills/` (trusted worktree) | skill `specone-spec` | skills + `AGENTS.md` | compatible |
 | Aider | none | none | `aider --read AGENTS.md`, then `specone next` | CLI + `AGENTS.md` only | compatible |
 
-**Verified** means the whole flow was run in that tool and recorded.
+**Verified** means the whole flow was run in that tool and recorded. Claude Code is also checked in automated evals.
 **Integration files verified** means the skills and `AGENTS.md` were checked
 against the tool's own docs. A full run there is not recorded yet.
 **Compatible** means the skills install there, but neither check was done.
 
 ### Live checks
 
-One headless run of a fixed spec scenario per tool (`make tool-live`, owner only); a pass does not change the Status above.
+One headless run of a fixed spec scenario per tool (`make tool-live`, owner only). A pass does not change the Status above.
 
 | Tool | Model | Tool version | specone version | Date | Result |
 |---|---|---|---|---|---|
@@ -160,13 +247,26 @@ One headless run of a fixed spec scenario per tool (`make tool-live`, owner only
 
 ### Good to know
 
+**Only in Claude Code:** the native plugin, the hooks that enforce the
+secret-file and human-only rules, and the owner's slash commands. Every
+other tool gets the skills and `AGENTS.md` only, so there those rules are
+instructions, not enforced.
+
+**Helper agents:** the steps use fresh subagents where the tool has them.
+Without subagents, the session does the step itself. Native plugins for
+other tools are a proposal
+([proposals/2026-12-08-native-plugins.md](https://github.com/visieai/specone/blob/main/docs/proposals/2026-12-08-native-plugins.md)).
+
+Several tools at once: `specone init --tools codex,cursor`. With the
+plugin, leave `claude` out, or each skill shows twice.
+
 Other agents whose own docs say they read `.agents/skills/` (Kiro CLI
 3.7.1 or later, goose, Junie; read 2026-12-24) get the skills with
-`specone init --tools codex`; none of them is tested with specone.
+`specone init --tools codex`. None of them is tested with specone.
 
 When lost, ask for the skill `specone-help`. The owner's slash commands
 (`/specone:approve` and `/specone:waive`, which only a
-person can start) exist only with the Claude Code plugin; elsewhere, run
+person can start) exist only with the Claude Code plugin. Elsewhere, run
 the CLI command the agent shows (such as `specone approve <ID>`) in a
 terminal. Re-running init, skill conflicts and init warnings:
 [troubleshooting](troubleshooting.md#skill-folders-and-init-warnings).
@@ -175,8 +275,8 @@ terminal. Re-running init, skill conflicts and init warnings:
 
 `specone validate --require-tests --from-state implementing` exits 1 when a
 spec is malformed, a spec in `implementing` or later has an untested
-criterion, a test names an unknown criterion, or approved criteria changed
-(drafts stay warnings). Commit each spec's `state.json`; it reads them.
+criterion, a test names an unknown criterion, or approved criteria changed.
+Drafts stay warnings. Commit each spec's `state.json`, since it reads them.
 GitHub Actions, with specone as a submodule in `tools/specone`:
 
 ```yaml
@@ -213,7 +313,7 @@ specone checks these tools' output without changing their files.
 
 - `specone adopt` gives Spec Kit acceptance scenarios and Superpowers plan
   tasks stable IDs in `.specone/adopted.json` and a spec each in
-  `specs/features/` (commit both); `specone validate --require-tests` shows
+  `specs/features/` (commit both). `specone validate --require-tests` shows
   what has no test. `specone adopt --check` exits 1, writing nothing, when a
   source changed since the last `specone adopt`.
 - **Spec Kit:** `specify extension add --dev tools/specone/plugin/integrations/speckit`
@@ -226,28 +326,31 @@ specone checks these tools' output without changing their files.
 
 ## Secret files
 
-specone keeps agents away from secret files: `.env` and `.env.*`, keys
-(`*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `id_ed25519*`),
-`credentials*`, `.npmrc`, `.netrc`, `.pypirc`, `.yarnrc.yml`,
+specone keeps agents away from secret files. They are `.env` and `.env.*`,
+and keys (`*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `id_ed25519*`).
+The list also covers `credentials*`, `.npmrc`, `.netrc`, `.pypirc`, `.yarnrc.yml`,
 `.git-credentials`, `pip.conf`, `pip.ini`, `*.tfvars`, `*.tfstate`,
 `.pgpass`, `.dockercfg`, `.docker/config.json`, `.kube/config`, `*.jks`,
-`*.keystore`, every file under a `.ssh/`, `.aws/` or `secrets/` folder,
-and `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`,
-`postgresql/pgpass.conf`, `.yarnrc` and `.s3cfg`.
+`*.keystore`, and every file under a `.ssh/`, `.aws/` or `secrets/` folder.
+It also covers `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`,
+`postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`,
+`*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`
+(`github cli/hosts.yml` on Windows), and every file under a `.gnupg/` or
+`.azure/` folder.
 `.env.example`, `.env.sample` and `.env.template` are allowed. Add your own
 files with `[secrets] files` in `.specone/config.toml` (see the
 [guide](guide.md)): gitignore-style patterns such as `"certs/"` or
 `"*.secret.txt"`. A tracked file with no secret in it, such as `pip.conf`,
 stays refused until the project allows that one file with `!<path>`, such
-as `"!pip.conf"`; `!` never opens a key file. Every skill says never to
-open them; in Claude Code a hook and deny rules enforce it. How, its limits
-and other AI tools: [security](security.md#secret-files).
+as `"!pip.conf"`. `!` never opens a key file. Every skill says never to
+open secret files, and in Claude Code a hook and deny rules enforce it. How it
+works, its limits and other AI tools: [security](security.md#secret-files).
 
 ## Network use
 
 Four commands use the network. `specone audit` sends package names and
-versions to OSV (osv.dev), never packages from a private registry, those in
-`[audit] private_packages`, or Go modules matching `GOPRIVATE` (also read
+versions to OSV (osv.dev). It never sends packages from a private registry,
+those in `[audit] private_packages`, or Go modules matching `GOPRIVATE` (also read
 from `go env`) ([details](security.md#what-the-audit-checks)).
 `specone approve --pr` reads the spec pull request from GitHub through `gh`,
 with your login. `specone next` asks GitHub's releases API at most once a

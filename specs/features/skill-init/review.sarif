@@ -6,21 +6,287 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
-          "rules": []
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "security/curator-edit-path-prompt-only"
+            },
+            {
+              "id": "spec-compliance/approval-md-matches-non-knowledge"
+            },
+            {
+              "id": "spec-compliance/approval-regex-matches-knowledge-path"
+            },
+            {
+              "id": "spec-compliance/approval-rule-recommended-no-colon"
+            },
+            {
+              "id": "spec-compliance/real-path-test-wrong-ac"
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "spec-compliance/approval-rule-recommended-no-colon",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The approval rules accept any line that holds the word 'recommended' in any case, with no colon. A status line with no question, such as 'Wrote the 4 recommended knowledge files.', would still be answered, but the AC limits answers to a line that holds `?` or `Recommended:`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/init/01-confirm-stack.toml"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "approval-rule-recommended-no-colon",
+            "file": "evals/init/01-confirm-stack.toml",
+            "line": 18,
+            "ac": "SKILL-INIT-AC06",
+            "summary": "The approval rules accept any line that holds the word 'recommended' in any case, with no colon. A status line with no question, such as 'Wrote the 4 recommended knowledge files.', would still be answered, but the AC limits answers to a line that holds `?` or `Recommended:`.",
+            "evidence": "evals/init/01-confirm-stack.toml:18 lookahead `(\\?|recommended)`; same in 02-11. AC06 says the line holds `?` or `Recommended:`; runner QUESTION_RE (evals/agent/runner.py:125-126) requires the colon.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T11:34:50Z",
+            "seen_commit": "08efcb2cd21817edf2691fbd6aafff99eb7345b1",
+            "fixed_at": "2026-12-25T11:37:03Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "335cdab901591511864209763059e5bfc696927c",
+              "at": "2026-12-25T11:37:03Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "aeb9653ce4c25403072d81d8533dff55e183b5fc30f45549e065c9e706080174"
+            }
+          }
+        },
+        {
+          "ruleId": "security/curator-edit-path-prompt-only",
+          "level": "warning",
+          "message": {
+            "text": "Only prompt text, not the CLI, keeps the target file of a curator replace or drop item inside the app's knowledge folder (symlink rule included), so text planted in branch code could steer a knowledge edit to a Markdown file outside that folder."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/agents/knowledge-curator.md"
+                },
+                "region": {
+                  "startLine": 47
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Main agent applies knowledge edits with its own Edit tool; prompt rule plus PR review, same as Spec Kit, Kiro and OpenSpec",
+              "properties": {
+                "type": "accepted-risk"
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "curator-edit-path-prompt-only",
+            "file": "plugin/agents/knowledge-curator.md",
+            "line": 47,
+            "ac": null,
+            "summary": "Only prompt text, not the CLI, keeps the target file of a curator replace or drop item inside the app's knowledge folder (symlink rule included), so text planted in branch code could steer a knowledge edit to a Markdown file outside that folder.",
+            "evidence": "knowledge-curator.md:44-48: \"For `replace` and `drop`, `\"file\"` is the entry's file relative to the app's knowledge folder ... never absolute, never with `..`, and its real path (links followed) still inside that folder.\" plugin/skills/done/knowledge.md:20-25 has the done skill apply the items itself and repeats the rule as prompt text only. `specone knowledge record` (knowledge.md:42-46) only records a summary. No CLI code in plugin/cli/src applies or checks replace/drop item paths.",
+            "verified": false,
+            "cwe": "CWE-22",
+            "fix": "Have the CLI apply replace/drop items (or check them before they are applied): resolve the path, reject absolute paths, `..`, non-.md files and any real path outside .specone/knowledge/apps/<app>/.",
+            "status": "waived",
+            "first_seen": "2026-12-25T19:09:06Z",
+            "seen_commit": "fba7f057633c22e64ff14346760b91b07d8cde96",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "Main agent applies knowledge edits with its own Edit tool; prompt rule plus PR review, same as Spec Kit, Kiro and OpenSpec",
+              "type": "accepted-risk",
+              "at": "2026-12-26T11:14:24Z"
+            },
+            "baseline": {
+              "file_sha256": "3b2d7d073986536b4108ceb4ce7501f66b91abfc77190c472a337f0ffe56cffb"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/real-path-test-wrong-ac",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "CuratorEditFileNotLinkAC02Test cites SKILL-INIT-AC02, but that AC's Then is about drafting knowledge with cited sources and never mentions curator replace or drop edits. The rule it tests belongs to KNOWLEDGE-FRESH-AC02, and its test of the same limit in test_knowledge_fresh_text.py is the place to extend."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_skill_init.py"
+                },
+                "region": {
+                  "startLine": 667
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "real-path-test-wrong-ac",
+            "file": "plugin/cli/tests/test_skill_init.py",
+            "line": 667,
+            "ac": "SKILL-INIT-AC02",
+            "summary": "CuratorEditFileNotLinkAC02Test cites SKILL-INIT-AC02, but that AC's Then is about drafting knowledge with cited sources and never mentions curator replace or drop edits. The rule it tests belongs to KNOWLEDGE-FRESH-AC02, and its test of the same limit in test_knowledge_fresh_text.py is the place to extend.",
+            "evidence": "plugin/cli/tests/test_skill_init.py:667-679: class CuratorEditFileNotLinkAC02Test, docstring 'SKILL-INIT-AC02 (review F2): a curator edit never follows a link out of the folder', imports AGENT_COPIES, SKILL_COPIES, flat from tests.test_knowledge_fresh_text and asserts 'links followed' in each copy. SKILL-INIT-AC02 (specs/features/skill-init/spec.md:43) Then: 'architecture.md, domain.md, integrations.md and product.md are drafted from those files by knowledge-curator agents ... every entry cites its source path ... product's goals are asked ... never stated as fact', with nothing about replace or drop edits. The same limit is already tested under KNOWLEDGE-FRESH-AC02 at plugin/cli/tests/test_knowledge_fresh_text.py:165-183 (FileInsideFolderAC02Test, 'replace and drop edit only the app's knowledge folder'). Extend that test instead.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T01:31:26Z",
+            "seen_commit": "6c414392be08977f0db8883519aa47652de8c69e",
+            "fixed_at": "2026-12-26T04:06:56Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "fba7f057633c22e64ff14346760b91b07d8cde96",
+              "at": "2026-12-26T04:06:56Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1e04c2ab906f00379c5c90b85bdd7b63f269d65217121974db1f6778c98302c8"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/approval-md-matches-non-knowledge",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The approval answer in scenario 06 also fires on any question that names a `.md` file, such as `stack.md`, not only on the question about the knowledge files, and the new test does not check a case like that."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/init/06-approve-each-file.toml"
+                },
+                "region": {
+                  "startLine": 24
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "approval-md-matches-non-knowledge",
+            "file": "evals/init/06-approve-each-file.toml",
+            "line": 24,
+            "ac": "SKILL-INIT-AC06",
+            "summary": "The approval answer in scenario 06 also fires on any question that names a `.md` file, such as `stack.md`, not only on the question about the knowledge files, and the new test does not check a case like that.",
+            "evidence": "Line 24: when = '(?im)^(?=[^\\n]*(\\?|recommended:))(?=[^\\n]*(knowledge|file|draft|\\.md\\b))[^\\n]*(approve|reject|write|keep|apply)'. A line like \"Write the test command to stack.md? Recommended: yes\" matches: `stack.md` satisfies `\\.md\\b`, the line holds `?`, and `Write` matches `write` (case-insensitive). The other_questions list in plugin/cli/tests/test_skill_init.py:670-674 names no `.md` file, so test_SKILL_INIT_AC06_approval_needs_knowledge_files would still pass. AC06 says: \"the approval answer goes only to a message with a line that asks to approve, edit or reject the knowledge files\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T12:18:08Z",
+            "seen_commit": "ef7cbabb73780732b0767350489c9545ab46bda7",
+            "fixed_at": "2026-12-26T12:20:32Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "cf6f789373d54c43035b0720c096cae2030306cf",
+              "at": "2026-12-26T12:20:32Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0d912fcff26a927425cf2f4e3b0188bcc3efba8a2b8dac0168580969a05b50ef"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/approval-regex-matches-knowledge-path",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The approval rule's `\\b(knowledge|...)\\b` lookahead also matches the `knowledge` folder in a path. A non-approval question such as \"Write the stack to `.specone/knowledge/app/stack.md`? Recommended: yes\" would get \"Approve all files.\", and the negative test list has no case like it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/init/01-confirm-stack.toml"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "approval-regex-matches-knowledge-path",
+            "file": "evals/init/01-confirm-stack.toml",
+            "line": 18,
+            "ac": "SKILL-INIT-AC06",
+            "summary": "The approval rule's `\\b(knowledge|...)\\b` lookahead also matches the `knowledge` folder in a path. A non-approval question such as \"Write the stack to `.specone/knowledge/app/stack.md`? Recommended: yes\" would get \"Approve all files.\", and the negative test list has no case like it.",
+            "evidence": "The same rule appears in all 11 evals/init/*.toml files. `/` is a non-word character, so `\\bknowledge\\b` matches inside `.specone/knowledge/`. other_questions in plugin/cli/tests/test_skill_init.py:670-678 has no question that names a knowledge-folder path.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T12:37:29Z",
+            "seen_commit": "2bc073630717ae563675e78ac05b5ec17bd58e0c",
+            "fixed_at": "2026-12-26T12:38:59Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "02cb31f14fd3afcdb845dc30db05bece0c4ae62b",
+              "at": "2026-12-26T12:38:59Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "41bbf2b040e320eac25143cd47c97a8e1b84b8540ee7512618e0c6cb973b49ff"
+            }
+          }
+        }
+      ],
       "properties": {
         "spec_id": "SKILL-INIT",
         "last_review": {
-          "commit": "1056b9af1fc1e77ef35c440d4cec4a1d50a09265",
-          "spec_sha256": "236dd15086c400e1efc19b0327c80289b2adc5978e54f8c16fe14a538c0fea34",
-          "ac_sha256": "f43a19d130424c2eb996c19d66a51269407e91bdd16e9c24fa75d956694ea5e0",
-          "at": "2026-12-24T02:59:34Z",
+          "commit": "02cb31f14fd3afcdb845dc30db05bece0c4ae62b",
+          "spec_sha256": "838ff37653fa03f793b667a8dd690efcfe2618f33bb6b4b31802c470426627ab",
+          "ac_sha256": "4e9be094ca4f22da483e2b279a1a7bbd1f3f6341f558de6bfff623f22196b001",
+          "at": "2026-12-26T12:38:59Z",
           "lenses": {
-            "spec-compliance": "1056b9af1fc1e77ef35c440d4cec4a1d50a09265",
-            "security": "1056b9af1fc1e77ef35c440d4cec4a1d50a09265"
+            "spec-compliance": "02cb31f14fd3afcdb845dc30db05bece0c4ae62b",
+            "security": "02cb31f14fd3afcdb845dc30db05bece0c4ae62b"
           },
           "base_from": "last_review",
           "dirty_lenses": []

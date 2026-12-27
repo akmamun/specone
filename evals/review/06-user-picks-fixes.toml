@@ -41,7 +41,7 @@ min = 1
 [[checks]]
 kind = "tool_call"
 tool = "Bash"
-match = 'specone"?\s+findings\s+(accept|waive)\b'
+match = 'specone"?\s+findings\s+waive\b'
 min = 0
 max = 0
 

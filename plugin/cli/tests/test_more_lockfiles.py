@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+from specone import audit_checks
 from specone.stack import locks
 from tests.flow_support import with_linked_parts
 from tests.osv_records import FakeOsv
@@ -350,7 +351,9 @@ class BunLockAC02(LockCase):
     def test_MORE_LOCKFILES_AC02_bun_lockb_never_opened(self) -> None:
         root = self.project(bun_project())
         (root / "bun.lockb").write_bytes(b"\xff\xfe\x00bun\x80binary")
-        with open_spy() as opened:
+        # SECURITY-CHECKS-AC02 (amend): the secret value scan reads every listed
+        # file; with no scan budget left, only the lockfile code could open it.
+        with open_spy() as opened, mock.patch.object(audit_checks, "SCAN_CAP", 0):
             _code, data = self.audit_json(root, FakeOsv(hits={}, records={}))
         self.assertEqual([p for p in opened if p.endswith("bun.lockb")], [])
         web = [w for w in warnings_of(data, "lock_unsupported") if w["app"] == "web"]
@@ -535,7 +538,8 @@ class PylockAC03(LockCase):
                 "api/pylock.dev.toml": "",
             }
         )
-        with open_spy() as opened:
+        # SECURITY-CHECKS-AC02 (amend): as above, the value scan is left out here.
+        with open_spy() as opened, mock.patch.object(audit_checks, "SCAN_CAP", 0):
             _code, data = self.audit_json(root, FakeOsv(hits={}, records={}))
         self.assertEqual([p for p in opened if re.search(r"pylock(\.dev)?\.toml$", p)], [])
         self.assertEqual(

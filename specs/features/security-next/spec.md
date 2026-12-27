@@ -68,3 +68,4 @@ A security review or a dependency audit lists problems but does not say how to f
 - 2026-12-23: SECURITY-NEXT-AC03 amended: amended by AUDIT-INPUTS (v0.32 audit input fixes)
 - 2026-12-23: SECURITY-NEXT-AC02 amended by WAIVER-STORE (built): advisory waivers are stored in `.specone/audit-waivers.toml` for 30 days; `next` counts only advisories with no stored waiver.
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-security-next.md.
+- 2026-12-25: Amended by E2E-FIXES: SECURITY-NEXT-AC02: the step names the package's upgrade target (owner decision 2026-12-25). AC text unchanged.

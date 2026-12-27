@@ -5,11 +5,11 @@
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-23T11:21:01Z",
-    "hash": "a30e230dc8a8e5d4eceda7a7e5156fbf210cae510ad023f63cdb294e8672c089",
+    "at": "2026-12-25T06:24:34Z",
+    "hash": "c6e4316b9a425b162aa4e1943c8d5bcf46b13be2e693058c8fac714b64069ec1",
     "ac_hashes": {
-      "CI-DOCS-FAST-AC01": "effe99699652d48bfcc2c86b11036637ca27dfbaa2859572e16c4539ca573efc",
-      "CI-DOCS-FAST-AC02": "5d24bd32eaf336fdc39cf0377dd4f1d35644c4682c29c59f04c951264bbfd251"
+      "CI-DOCS-FAST-AC01": "16b67ceee5dec8d3fb138610894ea0299f477b1d9dbc0683b7087129985482e5",
+      "CI-DOCS-FAST-AC02": "abc6e7c5863f5df3c6ec328d3beda4e4674025a1dd10f672bdb25466ed054f44"
     },
     "hash_version": 2,
     "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
@@ -222,6 +222,142 @@
       "dirty": false,
       "move_index": 15,
       "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "ea083c79603addc7a9b340aa4460b0a26e5fb917",
+      "duration_s": 855.408,
+      "started_at": "2026-12-25T00:32:57Z",
+      "output_tail": "dd a test whose name or comment contains INSTALL-DIST-AC04.\nspecs/features/install-dist/spec.md:169: warning untested_ac: INSTALL-DIST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains INSTALL-DIST-AC05.\nspecs/features/install-dist/spec.md:183: warning untested_ac: INSTALL-DIST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains INSTALL-DIST-AC06.\nspecs/features/knowledge-fresh/spec.md:101: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:126: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:152: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:173: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/knowledge-fresh/spec.md:247: warning open_question: open question: - [ ] Default `[knowledge] patterns_token_budget`? Recommended: 8,000 tokens\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/knowledge-fresh/spec.md:250: warning open_question: open question: - [ ] May the done step replace or drop an existing `patterns.md` entry that\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/knowledge-fresh/spec.md:254: warning open_question: open question: - [ ] Build order: REMOVE-UNUSED edits `plugin/cli/src/specone/workflow.py`\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/release-eval-debug/spec.md:35: warning untested_ac: RELEASE-EVAL-DEBUG-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC01.\nspecs/features/release-eval-debug/spec.md:43: warning untested_ac: RELEASE-EVAL-DEBUG-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC02.\nspecs/features/remove-unused/spec.md:82: warning untested_ac: REMOVE-UNUSED-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC01.\nspecs/features/remove-unused/spec.md:93: warning untested_ac: REMOVE-UNUSED-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC02.\nspecs/features/remove-unused/spec.md:109: warning untested_ac: REMOVE-UNUSED-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC03.\nspecs/features/remove-unused/spec.md:119: warning untested_ac: REMOVE-UNUSED-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC04.\nspecs/features/remove-unused/spec.md:141: warning untested_ac: REMOVE-UNUSED-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC05.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 37 warning(s) in 222 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 20,
+      "proven_by": "CI-WINDOWS-PR"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "546da7d389161dab2a790c0fc917934535d3387d",
+      "dirty": false,
+      "duration_s": 653.032,
+      "started_at": "2026-12-25T08:37:12Z",
+      "output_tail": "or comment contains E2E-FIXES-AC05.\nspecs/features/e2e-fixes/spec.md:190: warning untested_ac: E2E-FIXES-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC06.\nspecs/features/e2e-fixes/spec.md:204: warning untested_ac: E2E-FIXES-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC07.\nspecs/features/e2e-fixes/spec.md:217: warning untested_ac: E2E-FIXES-AC08 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC08.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/knowledge-fresh/spec.md:97: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:122: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:148: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:166: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/next-suggest/spec.md:83: warning untested_ac: NEXT-SUGGEST-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC01.\nspecs/features/next-suggest/spec.md:100: warning untested_ac: NEXT-SUGGEST-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC02.\nspecs/features/next-suggest/spec.md:116: warning untested_ac: NEXT-SUGGEST-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC03.\nspecs/features/next-suggest/spec.md:133: warning untested_ac: NEXT-SUGGEST-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC04.\nspecs/features/next-suggest/spec.md:155: warning untested_ac: NEXT-SUGGEST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC05.\nspecs/features/next-suggest/spec.md:181: warning untested_ac: NEXT-SUGGEST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC06.\nspecs/features/next-suggest/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 39 warning(s) in 230 spec(s)\n",
+      "move_index": 20,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "517d160f652fe018a9dee41830db7e95016de0c8",
+      "dirty": false,
+      "duration_s": 0.097,
+      "started_at": "2026-12-25T10:15:51Z",
+      "output_tail": "missing ruff: run make setup\nmake: *** [check] Error 2\n",
+      "move_index": 20,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+      "duration_s": 685.203,
+      "started_at": "2026-12-25T10:18:44Z",
+      "output_tail": "or comment contains E2E-FIXES-AC05.\nspecs/features/e2e-fixes/spec.md:190: warning untested_ac: E2E-FIXES-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC06.\nspecs/features/e2e-fixes/spec.md:204: warning untested_ac: E2E-FIXES-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC07.\nspecs/features/e2e-fixes/spec.md:217: warning untested_ac: E2E-FIXES-AC08 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC08.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/knowledge-fresh/spec.md:97: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:122: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:148: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:166: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/next-suggest/spec.md:83: warning untested_ac: NEXT-SUGGEST-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC01.\nspecs/features/next-suggest/spec.md:100: warning untested_ac: NEXT-SUGGEST-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC02.\nspecs/features/next-suggest/spec.md:116: warning untested_ac: NEXT-SUGGEST-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC03.\nspecs/features/next-suggest/spec.md:133: warning untested_ac: NEXT-SUGGEST-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC04.\nspecs/features/next-suggest/spec.md:155: warning untested_ac: NEXT-SUGGEST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC05.\nspecs/features/next-suggest/spec.md:181: warning untested_ac: NEXT-SUGGEST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC06.\nspecs/features/next-suggest/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 39 warning(s) in 230 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 20,
+      "proven_by": "CI-CACHE"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "ff5ead529cd92502e6c2935ad712cb55662fe34c",
+      "dirty": false,
+      "duration_s": 334.662,
+      "started_at": "2026-12-26T00:08:29Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_security_harden_secrets (exit 1) ====\n...........F.\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC04_route_skills_stay_under_the_trim_limit (tests.test_security_harden_secrets.PrintedCopiesAC04Test.test_SECURITY_HARDEN_AC04_route_skills_stay_under_the_trim_limit)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_secrets.py\", line 244, in test_SECURITY_HARDEN_AC04_route_skills_stay_under_the_trim_limit\n    self.assertLessEqual(route_bytes(), V019_BYTES * 0.8)  # 53,531 bytes\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 53570 not less than or equal to 53531.200000000004\n\n----------------------------------------------------------------------\nRan 13 tests in 0.274s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_skill_trim (exit 1) ====\n.....F\n======================================================================\nFAIL: test_skill_trim_ac01_route_is_20_percent_smaller_than_v019 (tests.test_skill_trim.RouteSize.test_skill_trim_ac01_route_is_20_percent_smaller_than_v019)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_trim.py\", line 34, in test_skill_trim_ac01_route_is_20_percent_smaller_than_v019\n    self.assertLessEqual(route_bytes(), V019_BYTES * 0.8)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 53570 not less than or equal to 53531.200000000004\n\n----------------------------------------------------------------------\nRan 6 tests in 0.019s\n\nFAILED (failures=1)\nFAILED: 2 of 263 modules failed (263 modules, 6013 tests, 3 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 21,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CI-DOCS-FAST",
+      "command_sha256": "6debfaeddfc1ce8a2ba5897736bcf2a33141577af6cc1f5ded524bc94a4434fc",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3003d13621c5730d9e593d47fffc4fd85c174b41",
+      "dirty": false,
+      "duration_s": 0.563,
+      "started_at": "2026-12-26T00:27:21Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-DOCS-FAST\"\nOK: 1 modules, 4 tests, 3 workers\n",
+      "move_index": 21,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "373ee8e3ab611823653ce47980d133fc0ef83bc3",
+      "duration_s": 551.435,
+      "started_at": "2026-12-26T05:47:42Z",
+      "output_tail": "te-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\n.specone/knowledge/apps/cli/patterns.md:160: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/guard.py:910`, but none of the entry's terms is near that line; the nearest line that holds one is line 914\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/cli-hardening/spec.md:37: warning requirement_form: requirement not in the standard form: - When specone reads a file it owns or a file the user names, it shall use\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:39: warning requirement_form: requirement not in the standard form: - When `specone new` gets a value with a line break, it shall refuse it.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:40: warning requirement_form: requirement not in the standard form: - When two specs share an ID, a state change for that ID shall be refused.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:41: warning requirement_form: requirement not in the standard form: - When `stack detect` writes the config test line, the file shall stay valid\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:43: warning requirement_form: requirement not in the standard form: - When a test run is recorded, its stored output shall not hold the project\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:45: warning requirement_form: requirement not in the standard form: - When the CI change check fails, the OS test steps shall still run.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:46: warning requirement_form: requirement not in the standard form: - When tests copy specone's files, a concurrent write shall not fail them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:47: warning requirement_form: requirement not in the standard form: - When a go.mod `go` line is not a version, it shall be dropped with a\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 14 warning(s) in 235 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 23,
+      "proven_by": "CI-CACHE"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "451b8373278471a4d3b01e08bd358a4161c945ba",
+      "dirty": false,
+      "duration_s": 524.595,
+      "started_at": "2026-12-26T06:17:04Z",
+      "output_tail": "te-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\n.specone/knowledge/apps/cli/patterns.md:160: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/guard.py:910`, but none of the entry's terms is near that line; the nearest line that holds one is line 914\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/cli-hardening/spec.md:37: warning requirement_form: requirement not in the standard form: - When specone reads a file it owns or a file the user names, it shall use\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:39: warning requirement_form: requirement not in the standard form: - When `specone new` gets a value with a line break, it shall refuse it.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:40: warning requirement_form: requirement not in the standard form: - When two specs share an ID, a state change for that ID shall be refused.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:41: warning requirement_form: requirement not in the standard form: - When `stack detect` writes the config test line, the file shall stay valid\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:43: warning requirement_form: requirement not in the standard form: - When a test run is recorded, its stored output shall not hold the project\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:45: warning requirement_form: requirement not in the standard form: - When the CI change check fails, the OS test steps shall still run.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:46: warning requirement_form: requirement not in the standard form: - When tests copy specone's files, a concurrent write shall not fail them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:47: warning requirement_form: requirement not in the standard form: - When a go.mod `go` line is not a version, it shall be dropped with a\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 14 warning(s) in 235 spec(s)\n",
+      "move_index": 23,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -370,22 +506,103 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-25T05:01:47Z",
+      "by": "specone",
+      "note": "CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-25T05:01:47Z",
+      "by": "specone",
+      "note": "CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.",
+      "rework": false,
+      "forced": false,
+      "amend_source": "CI-WINDOWS-PR"
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T06:24:34Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "verifying",
+      "at": "2026-12-25T06:24:34Z",
+      "by": "akmamun",
+      "note": "amend proof from CI-WINDOWS-PR",
+      "rework": false,
+      "forced": false,
+      "amend_source": "CI-WINDOWS-PR"
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-26T00:00:17Z",
+      "by": "specone",
+      "note": "review fixes F3",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T00:27:54Z",
+      "by": "specone",
+      "note": "review fix F3, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-26T00:38:55Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-26T06:28:58Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "7ecd73d06948c0c2e58e9062de6dcefe1f2f471b",
-    "at": "2026-12-24T02:48:28Z"
+    "commit": "c08404de31ab4519a0b31d770af5901c19dfbb0f",
+    "at": "2026-12-26T06:28:08Z"
   },
   "previous_ac_hashes": {
-    "CI-DOCS-FAST-AC01": "191ccf699a0404a7a39d29229129bee003823e2c54848ba8c50efe8db84e10fb",
-    "CI-DOCS-FAST-AC02": "2913e0609292fe666d9e5793dcee13d81f69da2d6f3abef4ed767a9b65cc306d"
+    "CI-DOCS-FAST-AC01": "effe99699652d48bfcc2c86b11036637ca27dfbaa2859572e16c4539ca573efc",
+    "CI-DOCS-FAST-AC02": "5d24bd32eaf336fdc39cf0377dd4f1d35644c4682c29c59f04c951264bbfd251"
   },
   "knowledge": {
-    "at": "2026-12-24T01:15:42Z",
+    "at": "2026-12-26T06:05:03Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
-    "move_index": 15
+    "reason": "Nothing new: since the last knowledge record the spec gained only an amended AC text (built and recorded by CI-WINDOWS-PR) and a Constraints line (review fix F3); no new stack, convention, integration or reusable pattern.",
+    "move_index": 23
+  },
+  "previous_hash_version": 2,
+  "last_sync": {
+    "commit": "373ee8e3ab611823653ce47980d133fc0ef83bc3",
+    "ac_sha256": "7f3e6489a927ac4d57b8090f2624ce4e288402d11059efa76941f32ec80de333",
+    "at": "2026-12-26T06:03:52Z"
   }
 }

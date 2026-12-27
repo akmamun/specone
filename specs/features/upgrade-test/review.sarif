@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
+          "version": "0.32.0",
           "rules": [
             {
               "id": "spec-compliance/ac01-retired-skill-breaks-method-compare"
@@ -66,13 +66,13 @@
       "properties": {
         "spec_id": "UPGRADE-TEST",
         "last_review": {
-          "commit": "6ee2ca6f5697749f513931d7250ad18d3ebe985a",
-          "spec_sha256": "9e8f11f16d2b3e76bc5eadf59785e7f23543ad6588c3d5e8b4f92004b5a590ce",
-          "ac_sha256": "c3c634b3642be2f0ce02ded06516cf14343ae6fef1e9ce31c906217b67dbfeec",
-          "at": "2026-12-24T05:36:01Z",
+          "commit": "ad4a782b55479947ed29f814efc22b11d3b1315e",
+          "spec_sha256": "264b7888c73d907aed53164b9d0441eb1ba23d88029c8624b3cf6e3340a3fa9f",
+          "ac_sha256": "dc0aa7cf7b49f587b388d1f203322d55a49894adfe4ff343403bee713c19b46b",
+          "at": "2026-12-26T09:36:11Z",
           "lenses": {
-            "spec-compliance": "6ee2ca6f5697749f513931d7250ad18d3ebe985a",
-            "security": "6ee2ca6f5697749f513931d7250ad18d3ebe985a"
+            "spec-compliance": "ad4a782b55479947ed29f814efc22b11d3b1315e",
+            "security": "ad4a782b55479947ed29f814efc22b11d3b1315e"
           },
           "base_from": "last_review",
           "dirty_lenses": []

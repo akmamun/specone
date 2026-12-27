@@ -6,8 +6,17 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
+          "version": "0.32.0",
           "rules": [
+            {
+              "id": "spec-compliance/constraint-step-conditions-event-only"
+            },
+            {
+              "id": "spec-compliance/os-tests-test-name-stale"
+            },
+            {
+              "id": "spec-compliance/spec-requirements-stale-after-windows-pr"
+            },
             {
               "id": "spec-compliance/stale-ci-changes-constraints"
             }
@@ -62,18 +71,162 @@
               "file_sha256": "52a2ddadbb7f40e2168db673e00f8a23a89db96ece73852298153ecdc67afd09"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/os-tests-test-name-stale",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The test name `test_CLI_HARDENING_AC09_os_tests_steps_skip_only_on_pull_request` says the steps skip only on a pull request, but it now checks `OS_STEP_IF`, under which the macOS entry also skips in `merge_group` and the Windows entries never skip; the name misleads."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_ci_hygiene.py"
+                },
+                "region": {
+                  "startLine": 135
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "os-tests-test-name-stale",
+            "file": "plugin/cli/tests/test_ci_hygiene.py",
+            "line": 135,
+            "ac": "CI-HYGIENE-AC02",
+            "summary": "The test name `test_CLI_HARDENING_AC09_os_tests_steps_skip_only_on_pull_request` says the steps skip only on a pull request, but it now checks `OS_STEP_IF`, under which the macOS entry also skips in `merge_group` and the Windows entries never skip; the name misleads.",
+            "evidence": "test_ci_hygiene.py:148 asserts `cond == OS_STEP_IF` (lines 31-34).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:11:45Z",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "fixed_at": "2026-12-25T19:09:10Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+              "at": "2026-12-25T19:09:10Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "3a78959ea6128bc1246bfe893c720cdfd0306833fb9adb68f0e55044a54c01ac"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/spec-requirements-stale-after-windows-pr",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Several parts of the spec still say that a pull request skips all OS test steps and that the merge queue runs every step: Purpose, the scenario, Requirements and the Constraints (the CLI-WINDOWS-AC03 note, 'No change to the CI triggers' and the 'CI on other branches' line). ci.yml runs the Windows steps on pull requests, skips the macOS steps in merge_group and also runs on a push to main (amended AC02 and AC03)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-hygiene/spec.md"
+                },
+                "region": {
+                  "startLine": 34
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "spec-requirements-stale-after-windows-pr",
+            "file": "specs/features/ci-hygiene/spec.md",
+            "line": 34,
+            "ac": null,
+            "summary": "Several parts of the spec still say that a pull request skips all OS test steps and that the merge queue runs every step: Purpose, the scenario, Requirements and the Constraints (the CLI-WINDOWS-AC03 note, 'No change to the CI triggers' and the 'CI on other branches' line). ci.yml runs the Windows steps on pull requests, skips the macOS steps in merge_group and also runs on a push to main (amended AC02 and AC03).",
+            "evidence": "spec.md:34-37 Requirements: 'When a pull request runs CI, the system shall skip the OS test steps ... When any other event (such as the merge queue) runs CI, the system shall run every step.' spec.md:20-23 Purpose and spec.md:28-29 scenario ('The merge queue still runs them in full'). spec.md:114 'No change to the CI triggers'. spec.md:118-120 'on a pull request ... the macOS and Windows jobs still run and report but skip their test steps'. spec.md:124-125 'CI on other branches is not needed: pull_request and merge_group check everything'. ci.yml:9-10 adds 'push: branches: [main]'. ci.yml:114-135 steps use 'if: matrix.os != 'macos-latest' || (github.event_name != 'pull_request' && github.event_name != 'merge_group')', so Windows runs on pull requests and macOS skips in merge_group. Amended AC03 (spec.md:70-72) already states the merge_group macOS exception.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T19:09:10Z",
+            "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+            "fixed_at": "2026-12-26T01:31:24Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "6c414392be08977f0db8883519aa47652de8c69e",
+              "at": "2026-12-26T01:31:24Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4c05eedfd723d793afd95dac717a0773981126ae4e0dc4eb0297c377bef4accb"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/constraint-step-conditions-event-only",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A constraint still says the step conditions read only the event name, but the os-tests step conditions now also read matrix.os."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-hygiene/spec.md"
+                },
+                "region": {
+                  "startLine": 111
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "constraint-step-conditions-event-only",
+            "file": "specs/features/ci-hygiene/spec.md",
+            "line": 111,
+            "ac": null,
+            "summary": "A constraint still says the step conditions read only the event name, but the os-tests step conditions now also read matrix.os.",
+            "evidence": "spec.md:111-112: \"No script sorts the changed paths: the step conditions read only the event name (CI-SPEED-AC01)\". .github/workflows/ci.yml:114 (same at 120, 124, 127, 135): \"if: matrix.os != 'macos-latest' || (github.event_name != 'pull_request' && github.event_name != 'merge_group')\", and ci.yml:94 runs-on also checks matrix.os.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T01:31:24Z",
+            "seen_commit": "6c414392be08977f0db8883519aa47652de8c69e",
+            "fixed_at": "2026-12-26T01:58:13Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "3845ad9780d86214c5d4b5b54710a40a16dfff62",
+              "at": "2026-12-26T01:58:13Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f758cd61b69b3ccfb997f8ebd10d97a26dca228714e0f0a98fbcd176b29d83dc"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "CI-HYGIENE",
         "last_review": {
-          "commit": "b6af40fc16c1d4a8473e17bdd9894343a4988c30",
-          "spec_sha256": "085496b2b6a850c6b0cc288f9d8142fb495a5b52970cf869e5b0554cd2776030",
-          "ac_sha256": "1bb9460e6a02378d82a7f3ae30c560ccfa7eeceb6f4f283c1e19a35a24017ddb",
-          "at": "2026-12-24T02:06:53Z",
+          "commit": "22e1ea1804c2a4770202ed00a285139b2604b8cd",
+          "spec_sha256": "d8fa62bb40c508f3e2b3307f0083cbcaf74e61a6d70d83f08acead0978c3fbb4",
+          "ac_sha256": "11b67457d9fe6bc20c2e80cef5ed2ced42cdb9cd7cdb98736d1c9e6a9184267c",
+          "at": "2026-12-26T06:29:20Z",
           "lenses": {
-            "spec-compliance": "b6af40fc16c1d4a8473e17bdd9894343a4988c30",
-            "security": "b6af40fc16c1d4a8473e17bdd9894343a4988c30"
+            "spec-compliance": "22e1ea1804c2a4770202ed00a285139b2604b8cd",
+            "security": "22e1ea1804c2a4770202ed00a285139b2604b8cd"
           },
           "base_from": "last_review",
           "dirty_lenses": []

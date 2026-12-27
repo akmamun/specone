@@ -82,3 +82,4 @@ command, and the agent should end every reply with it.
 - 2026-12-23: HUMAN-NEXT-STEP-AC04 amended: v0.32 final audit: help never runs `specone next` (WAIVE-ONE-AC06), so its sentence names `specone` for a command shown to the user instead of the `cli_command` from `specone next`.
 - 2026-12-23: HUMAN-NEXT-STEP-AC04 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-human-next-step.md.
+- 2026-12-25: Amended by NEXT-SUGGEST-AC08: HUMAN-NEXT-STEP-AC03: a reply that only waits for the skill's own running agents, with nothing for the owner to run, approve or answer, ends with one plain waiting line and no Next: line. AC text unchanged.

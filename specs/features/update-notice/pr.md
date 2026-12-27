@@ -1,9 +1,13 @@
-feat(UPDATE-NOTICE): help no longer shows the update notice
+feat(UPDATE-NOTICE): specone tells the user when a newer release is out
 
 ## What changed
 
-- Amended only in v0.32 (first done in v0.31, change note `changes/2026-12-22-update-notice.md`); this note covers the v0.32 change.
-- AC03 (WAIVE-ONE-AC06): `specone help` lists commands only, so it no longer shows the update notice; `next` still shows it as one line and the next step is unchanged.
+Review and sync fixes; the ACs did not change in this round (the AC03 text was amended earlier by SKILLS-STALE and re-approved by the owner).
+
+- The 2-second limit now covers the whole update request, name lookup and a slow response body included, so `specone next` never waits much longer than 2 seconds for GitHub (review F1).
+- `CI` turns the check off unless it is exactly `false`; `CI=FALSE` now also turns it off, as AC02 says.
+- The project-copy notice takes the submodule path only from `.gitmodules`. With no `.gitmodules` entry it no longer guesses a folder and gives the uv/pipx command instead (AC04).
+- Test and comment wording follow the AC03 text (review F2, F3).
 
 ## Acceptance criteria
 
@@ -16,16 +20,15 @@ feat(UPDATE-NOTICE): help no longer shows the update notice
 
 ## Red and green
 
-| Phase | Command | Exit | Time |
+| Phase | Command | Exit code | Time |
 |---|---|---|---|
-| red | `make -C ../.. test` | 2 | 2026-12-22T08:59:55Z |
-| green | `make -C ../.. test-spec SPEC=UPDATE-NOTICE` | 0 | 2026-12-23T17:07:14Z |
-
-The red run is from the original v0.31 build; v0.32 rebuilt after the amend with a green run only.
+| red | `make -C ../.. test-spec SPEC=UPDATE-NOTICE` | 2 | 2.0 s |
+| green | `make -C ../.. test-spec SPEC=UPDATE-NOTICE` | 0 | 2.7 s |
+| verify | `make -C ../.. check` | 0 | 1703.8 s |
 
 ## Review
 
-Review: no findings.
+Review: 3 findings; by severity: blocker 0, major 0, minor 1, nit 2; by lens: security 1, spec-compliance 2; open 0, fixed 3, waived 0.
 
 ## Waivers
 
@@ -33,4 +36,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-24-update-notice.md](changes/2026-12-24-update-notice.md)
+[changes/2026-12-26-update-notice.md](changes/2026-12-26-update-notice.md)

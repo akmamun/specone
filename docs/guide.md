@@ -51,25 +51,29 @@ to match behavior another spec already built and proved goes from
 ```
 
 specone asks only the questions the code cannot answer. Each question comes
-with a recommended answer. In Claude Code you pick in a picker, the
-recommended option first. Elsewhere the questions are lettered `A.`, `B.`,
-...; reply `yes` to accept every recommendation, or answer each by letter
-(`A: F1`, `B: no`). Then you approve the ACs. That is your main job:
-the ACs are the contract. You run the approval yourself. In Claude Code,
-type the command the agent shows: `/specone:approve CHECKOUT`. Only a
-person can start it. The approver name comes from git `user.name`. You can
-leave out the ID when only one spec waits, or when your branch names it.
-In other tools, run `specone approve CHECKOUT` in a terminal; `--by
-"<name>"` approves under another name. Legacy specs (no `state.json`,
-for example written before specone was set up): run `specone approve
---baseline [<ID>...]` once to record
-your approval of their current ACs without moving them, so a later change
-shows as `approval_stale`. `/specone:waive <ID> <finding>... <type> <reason>` closes review findings
-the same way, with one reason type: `false-positive` (the finding is
-wrong), `accepted-risk` (it is real, and you accept the risk) or `wont-fix`
-(it is real, and you will not fix it). In
-Claude Code, a hook stops the agent from approving or waiving a
-finding, or forcing a move, on its own.
+with a recommended answer. In Claude Code you pick from a list, with the
+recommended option first. In other tools the questions are lettered `A.`,
+`B.`, and so on. Reply `yes` to accept every recommendation, or answer each
+one by letter (`A: F1`, `B: no`).
+
+Then you approve the ACs. That is your main job: the ACs are the contract.
+You run the approval yourself. In Claude Code, type the command the agent
+shows: `/specone:approve CHECKOUT`. Only a person can start it. The approver
+name comes from git `user.name`. You can leave out the ID when only one spec
+waits, or when your branch names it. In other tools, run
+`specone approve CHECKOUT` in a terminal. `--by "<name>"` approves under
+another name.
+
+Legacy specs have no `state.json`, for example because they were written
+before specone was set up. For them, run `specone approve --baseline [<ID>...]`
+once. It records your approval of their current ACs without moving them, so
+a later change shows as `approval_stale`.
+
+`/specone:waive <ID> <finding>... <type> <reason>` closes review findings
+the same way. Pick one reason type: `false-positive` (the finding is wrong),
+`accepted-risk` (it is real, and you accept the risk) or `wont-fix` (it is
+real, and you will not fix it). In Claude Code, a hook stops the agent from
+approving, waiving a finding or forcing a move on its own.
 
 You approve once: the agent shows the ACs and the approve command as its
 `Next:` line, with no separate "Approve?" question. In Claude Code the build
@@ -77,12 +81,13 @@ goes on right after `/specone:approve`; in other tools, say so in your next
 message.
 
 The next step is often one key away: setup turns on prompt suggestions in
-Claude Code, so the `Next:` step often shows as grey text you accept with
+Claude Code, so the `Next:` step often shows as gray text you accept with
 the right arrow or Tab. Claude Code makes these suggestions on a
 best-effort basis and skips them in some turns; the `Next:` line always
-has the command. Turn it off in `/config`.
+has the command. Turn it off in `/config`. No suggestion? See
+[prompt suggestion missing](troubleshooting.md#prompt-suggestion-missing).
 
-A spec has one AC per behaviour. Variants and edge cases go under that AC
+A spec has one AC per behavior. Variants and edge cases go under that AC
 or into Constraints, so specs stay short. Bugs go to `/specone:fix <bug>`.
 
 When lost, run `/specone:status` (your specs and what waits for you) or
@@ -101,14 +106,14 @@ specone makes the split checkable: approved ACs are
 frozen by hash, and code cannot reach done until each AC has a test seen
 red, then green.
 
-A second approver is optional. The default, `[reviewers] spec =
-"self"`, lets the person who runs `/specone:spec` approve the ACs, after
-specone's spec-reviewer agent has reviewed the draft. That fits a solo
-developer or a small team where the engineer decides what to build. Use
-the setup below when another person should confirm the ACs: the
-requirements come from someone else (a client, a PM), the team wants peer
-review of specs, as with code, or the feature is high risk (billing,
-security, customer data).
+A second approver is optional. The default, `[reviewers] spec = "self"`,
+lets the person who runs `/specone:spec` approve the ACs, after specone's
+spec-reviewer agent has reviewed the draft. That fits a solo developer, or a
+small team where the engineer decides what to build. Use the setup below
+when another person should confirm the ACs. For example, the requirements
+come from someone else (a client, a PM), the team wants peer review of
+specs as with code, or the feature is high risk (billing, security,
+customer data).
 
 **One-time setup**
 
@@ -291,7 +296,7 @@ defaults. The CLI reads `[[apps]]`, `[quick]` `max_acs`, `max_apps` and
 | `[secrets]` `files` | `[]` (the built-in list only) | Your own secret files, added to the built-in list: gitignore-style patterns such as `"certs/"` (a folder), `"*.secret.txt"`, `"/config/prod.yaml"` (a leading or inner `/` starts at the project root) or `"**/deploy/*.yaml"` (`**` reaches any folder). `!` allows one exact file, such as `"!pip.conf"`; never a pattern, never a key file. A bad entry is `secrets_config_invalid`: every `!` entry is off until it is fixed, while the other entries still apply. Agents never change this setting |
 | `[audit]` `go_version` | not written | The Go version that really builds your Go apps, in quotes: `"1.23.4"`; `specone audit` checks the Go standard library of every Go app at it instead of the go.mod version (written by hand) |
 | `[audit]` `private_packages` | `[]` | Package names `specone audit` never sends to OSV, in every ecosystem: `["@acme/*", "acme-core"]` (`*` only at the end) |
-| `[knowledge]` `mode`, `common_path`, `file_token_budget` | `common` (or `--knowledge`), `.specone/knowledge/common`, 1500 | Knowledge layout (`common` or `apps`), where common knowledge lives, and the size limit per knowledge file |
+| `[knowledge]` `mode`, `common_path`, `file_token_budget`, `patterns_token_budget` | `common` (or `--knowledge`), `.specone/knowledge/common`, 1500, 8000 | Knowledge layout (`common` or `apps`), where common knowledge lives, the size limit per knowledge file, and the token limit for all of an app's pattern files together (`patterns.md` and `patterns/*.md`; the per-file limit does not apply to them) |
 | `[agents]` `stall_hours` | 6 (not written) | Hours of inactivity before a build is marked stalled. Use a positive number. |
 | `[agents]` `max_context_tokens`, `max_tool_calls` | 40000, 60 | The context budget per task and the tool-call limit per agent |
 | `[init]` `rule` | on (not written) | Claude Code only: `false` stops `specone init` from writing the rule block in `CLAUDE.md` (or `.claude/CLAUDE.md`) that points feature work to `/specone:spec` and bugs to `/specone:fix` (`/specone-spec`, `/specone-fix` with skill copies) |
@@ -317,7 +322,7 @@ review of each pull request.
 
 `specone init --audit-schedule` (or yes when setup asks) writes
 `.github/workflows/specone-audit.yml`. Every Monday, and from the "Run
-workflow" button, it runs `specone audit` and keeps one open issue labelled
+workflow" button, it runs `specone audit` and keeps one open issue labeled
 `specone-audit` with the advisories; with none, it closes that issue. It
 needs only the job's `GITHUB_TOKEN` (`contents: read`, `issues: write`).
 Setup asks once in a GitHub project; a no is saved as

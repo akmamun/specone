@@ -7,7 +7,7 @@ app: cli
 code: [.github/workflows/ci.yml, Makefile, evals/ab/apps/library-django-py/catalog/forms.py, evals/ab/apps/library-django-py/manage.py, evals/ab/apps/library-django-py/minidjango/conf.py, evals/ab/apps/library-django-py/minidjango/db.py, evals/ab/apps/library-django-py/minidjango/http.py, evals/ab/apps/notes-api-py/notes_api/__main__.py, evals/ab/apps/notes-api-py/notes_api/errors.py, evals/ab/apps/notes-api-py/notes_api/server.py, evals/ab/apps/notes-api-py/notes_api/store.py, evals/ab/apps/notes-api-py/notes_api/validation.py, evals/ab/apps/notes-api-py/notes_api/web.py, evals/ab/apps/shop-api-fastapi-py/shop/__main__.py, evals/ab/apps/shop-api-fastapi-py/shop/framework.py, evals/ab/apps/shop-api-fastapi-py/shop/routers/cart.py, evals/ab/apps/shop-api-fastapi-py/shop/routers/orders.py, evals/ab/apps/shop-api-fastapi-py/shop/routers/products.py, evals/ab/runner.py, evals/ab/tasks/library-django-py/02-export-members-csv/reference/catalog/views.py, evals/ab/tasks/library-django-py/03-export-loans-csv/reference/catalog/views.py, evals/ab/tasks/library-django-py/03-export-loans-csv/setup/catalog/views.py, evals/ab/tasks/notes-api-py/02-search-notes/reference/notes_api/validation.py, evals/ab/tasks/notes-api-py/03-edit-note/reference/notes_api/models.py, evals/ab/tasks/notes-api-py/03-edit-note/reference/notes_api/server.py, evals/ab/tasks/notes-api-py/03-edit-note/reference/notes_api/store.py, evals/ab/tasks/notes-api-py/03-edit-note/reference/notes_api/validation.py, evals/ab/tasks/notes-api-py/04-tag-counts/reference/notes_api/server.py, evals/ab/tasks/notes-api-py/05-paginate-notes/reference/notes_api/handlers.py, evals/ab/tasks/notes-api-py/05-paginate-notes/reference/notes_api/validation.py, evals/ab/tasks/shop-api-fastapi-py/01-discount-codes/reference/shop/db.py, evals/ab/tasks/shop-api-fastapi-py/01-discount-codes/reference/shop/routers/discounts.py, evals/ab/tasks/shop-api-fastapi-py/01-discount-codes/reference/shop/routers/orders.py, evals/ab/tasks/shop-api-fastapi-py/03-order-access/reference/shop/routers/orders.py, evals/ab/tasks/shop-api-fastapi-py/04-find-products/reference/shop/routers/products.py, evals/ab/verify.py, evals/agent/runner.py, review/examples/specone-review-publish.yml, review/examples/specone-review.yml, specs/features/cli-windows/spec.md, specs/features/fork-security/design.md]
 tests: []
 depends_on: [CLI-WINDOWS, TEST-HYGIENE, FORK-SECURITY, MAKE-RELEASE]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-26
 ---
 
 # CI hygiene: docs-only PRs, evals lint, one version everywhere
@@ -18,23 +18,27 @@ CI runs the macOS and Windows test jobs (about 14 minutes) on every pull
 request, also when it changes only docs. The `evals/` code is never linted.
 Some version numbers and install pins are tested to match, others are not,
 so a release can ship with a stale pin. This spec first skipped the slow OS
-test steps on docs-only pull requests; since CI-SPEED they are skipped on
-every pull request and run in the merge queue, and no change is sorted into
-docs and code. The required checks still report. It also lints `evals/` and
+test steps on docs-only pull requests; since CI-SPEED no change is sorted
+into docs and code. Today (CI-QUEUE-LINUX, CI-WINDOWS-PR) the Windows test
+steps run on every event, and the macOS test steps are skipped on a pull
+request and in the merge queue and run on a push to `main` and on a manual
+run. The required checks still report. It also lints `evals/` and
 adds one test that every version and pin agree.
 
 ## Users and scenarios
 
-- A maintainer opens a pull request; its `os-tests` checks finish without
-  the OS test steps. The merge queue still runs them in full (AC03).
+- A maintainer opens a pull request; its `os-tests` checks report, the
+  Windows test steps run and the macOS ones are skipped. The macOS test
+  steps run after the merge, on the push to `main` (AC03).
 - A release is prepared; a test fails if any version or pin was missed.
 
 ## Requirements
 
-- When a pull request runs CI, the system shall skip the OS test steps but
-  still report the required `os-tests` checks.
-- When any other event (such as the merge queue) runs CI, the system shall
-  run every step.
+- When a pull request or the merge queue runs CI, the system shall skip
+  the macOS test steps but still report the required `os-tests` checks; the
+  Windows test steps run.
+- When any other event (a push to `main` or a manual run) runs CI, the
+  system shall run every step.
 - When `make lint` runs, the system shall check `evals/` for errors and
   formatting.
 - When the tests run, the system shall fail if any version or release tag
@@ -56,16 +60,20 @@ adds one test that every version and pin agree.
 - **When** its jobs are read
 - **Then** there is no `changes` job, and `os-tests` has no `needs`, no
   job-level `if:` and no `name:` key, so its check names still report
-- **And** every `os-tests` step after checkout has
-  `if: github.event_name != 'pull_request'` (CI-SPEED-AC01)
+- **And** every `os-tests` step after checkout has the same `if:`, true
+  exactly when the job runs on `matrix.os` (CI-SPEED-AC01, CI-QUEUE-LINUX,
+  CI-WINDOWS-PR)
 - **And** `check` has no `needs`, no job-level `if:` and no step that reads
   the event
 
-### CI-HYGIENE-AC03: Everything runs outside a pull request
+### CI-HYGIENE-AC03: Everything runs outside a pull request and the merge queue
 
-- **Given** any event other than `pull_request` (such as `merge_group`)
+- **Given** any event other than `pull_request` and `merge_group` (such as
+  `push` or `workflow_dispatch`)
 - **When** CI runs
-- **Then** every step of `os-tests` and `mass` runs (CI-SPEED-AC01)
+- **Then** every step of `os-tests` and `mass` runs (CI-SPEED-AC01); in
+  `merge_group` every step runs except the macOS entry's steps after
+  checkout (CI-QUEUE-LINUX)
 
 ### CI-HYGIENE-AC04: evals is linted
 
@@ -101,24 +109,30 @@ adds one test that every version and pin agree.
 
 - No new GitHub Action or dependency.
 - No script sorts the changed paths: the step conditions read only the
-  event name (CI-SPEED-AC01), so there is nothing that can fail open.
+  event name and the matrix OS (CI-SPEED-AC01, CI-QUEUE-LINUX), so there is
+  nothing that can fail open.
 - The `RELEASE_SHA` placeholder itself stays: the FORK-SECURITY-AC07 tests
   expect `visieai/specone/review@RELEASE_SHA`. The `TODO(owner)` note in the
   FORK-SECURITY design is replaced by this spec.
 - The full CLI rule set (docstrings, types) is not applied to `evals/`; mypy
   does not cover `evals/`.
-- No change to the CI triggers or to the required check names.
+- No change to the required check names. This spec changed no CI trigger;
+  CI-QUEUE-LINUX later added a push to `main` and GUARD-WINDOWS a manual
+  run (`workflow_dispatch`).
 - `make format` also runs `ruff check --fix --select E,F` on `evals/`, as it
   already does for the CLI, the review Action and `scripts/` (owner,
   2026-12-12).
 - Changes CLI-WINDOWS-AC03 in effect: on a pull request (CI-HYGIENE-AC02)
-  the macOS and Windows jobs still run and report but skip their test
-  steps. As for earlier amendments (PROOF-INPUTS, HARDENING),
+  the macOS and Windows jobs still run and report but skipped their test
+  steps; since CI-WINDOWS-PR the Windows test steps run on a pull request
+  again, and the macOS ones stay skipped on a pull request and in the merge
+  queue (CI-QUEUE-LINUX). As for earlier amendments (PROOF-INPUTS, HARDENING),
   CLI-WINDOWS gets a History line and its AC text stays as approved; the
   owner approved this change with CI-HYGIENE (D0034).
 - Not covered (owner repo settings): the review smoke job
   (`SPECONE_REVIEW_SMOKE`). CI on other branches is not needed:
-  `pull_request` and `merge_group` check everything that lands on `main`.
+  `pull_request`, `merge_group` and the push to `main` check everything
+  that lands on `main`.
 
 ## Glossary
 
@@ -150,3 +164,7 @@ adds one test that every version and pin agree.
 - 2026-12-23: CI-HYGIENE-AC01, CI-HYGIENE-AC02, CI-HYGIENE-AC03 amended: CI-SPEED-AC01: the changes job and scripts/ci_changes.py are removed; the os-tests and mass steps skip on every pull request and run on any other event
 - 2026-12-23: Purpose, scenarios, Requirements, Constraints and Glossary updated to the amended ACs (v0.32 final audit): no `scripts/ci_changes.py`, no docs-only rule. AC text unchanged.
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-ci-hygiene.md.
+- 2026-12-25: Amended by CI-WINDOWS-PR: CI-HYGIENE-AC02, CI-HYGIENE-AC03 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
+- 2026-12-26: Review fix F3: Purpose, scenario, Requirements and Constraints follow the amended AC02 and AC03 (Windows test steps on pull requests, macOS skipped in the merge queue, push to `main`); AC text unchanged.
+- 2026-12-26: Review fix F4: the constraint on step conditions names the matrix OS too (CI-QUEUE-LINUX); AC text unchanged.
+- 2026-12-26: Done (full lane), amended AC02, AC03 (CI-WINDOWS-PR); change note changes/2026-12-26-ci-hygiene.md.

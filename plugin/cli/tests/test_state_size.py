@@ -349,7 +349,7 @@ class TrimDecisionsAC05Test(Case):
                         [r.code for r in workflow._red_green_guard(move)],
                         bool(workflow._verify_problems(project, spec, state)),
                         bool(workflow.verify_problems(project, spec, state)),
-                        workflow.green_since_implementing(project, spec, state),
+                        workflow.green_missing_note(project, spec, state),  # REMOVE-UNUSED-AC01
                         workflow.test_proven(project, spec, state, TEST_CMD),
                         [shared_proof.spoiled(every, r) is None for r in proofs],
                         runs[-1],

@@ -5,7 +5,7 @@
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-23T11:21:05Z",
+    "at": "2026-12-27T04:57:10Z",
     "hash": "fdaedd583ea277bf17976e59e2a0ff7e0b179a6324cc77a08c3b75057dd87404",
     "ac_hashes": {
       "GO-FIXTURE-AC01": "3924626f5eb78d1c67de24b0a308b7d82cf1b085bfc4129062849626750381e8",
@@ -262,6 +262,72 @@
       "move_index": 13,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GO-FIXTURE && cd ../.. && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -q evals.mass.tests.test_go_fixture",
+      "command_sha256": "89403ce3c5f67725b17f95a847691483845914ca0065fc3fc9e9a35deb598630",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b159666c3e96785525ed464a99e8bce8fd5ee221",
+      "dirty": false,
+      "duration_s": 35.59,
+      "started_at": "2026-12-27T05:00:38Z",
+      "output_tail": "python3 scripts/test_spec.py \"GO-FIXTURE\"\nOK: 3 modules, 86 tests, 3 workers\n======================================================================\nERROR: test_GO_FIXTURE_AC03_red_run_is_go_test_of_the_ac_package_scoped_to_spec (evals.mass.tests.test_go_fixture.GoRunAC03.test_GO_FIXTURE_AC03_red_run_is_go_test_of_the_ac_package_scoped_to_spec)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/evals/mass/tests/test_go_fixture.py\", line 191, in test_GO_FIXTURE_AC03_red_run_is_go_test_of_the_ac_package_scoped_to_spec\n    run = payload[\"run\"]\n          ~~~~~~~^^^^^^^\nKeyError: 'run'\n\n----------------------------------------------------------------------\nRan 8 tests in 22.234s\n\nFAILED (errors=1, skipped=1)\n",
+      "move_index": 19,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GO-FIXTURE && cd ../.. && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -q evals.mass.tests.test_go_fixture",
+      "command_sha256": "89403ce3c5f67725b17f95a847691483845914ca0065fc3fc9e9a35deb598630",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c5d34361b1295ea5ea006902e7b7ff6d0890fb1b",
+      "dirty": false,
+      "duration_s": 40.189,
+      "started_at": "2026-12-27T05:03:32Z",
+      "output_tail": "python3 scripts/test_spec.py \"GO-FIXTURE\"\nOK: 3 modules, 86 tests, 3 workers\n----------------------------------------------------------------------\nRan 8 tests in 24.305s\n\nOK (skipped=1)\n",
+      "move_index": 19,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=GO-FIXTURE && cd ../.. && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -q evals.mass.tests.test_go_fixture",
+      "command_sha256": "89403ce3c5f67725b17f95a847691483845914ca0065fc3fc9e9a35deb598630",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "15d068c96bd3f90f8ffbd6af4db2e4ea7b69ba91",
+      "dirty": false,
+      "duration_s": 37.804,
+      "started_at": "2026-12-27T05:22:10Z",
+      "output_tail": "python3 scripts/test_spec.py \"GO-FIXTURE\"\nOK: 3 modules, 86 tests, 3 workers\n----------------------------------------------------------------------\nRan 8 tests in 23.447s\n\nOK (skipped=1)\n",
+      "move_index": 20,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ac664d136f2c6276a2ffc668557870645dcee86d",
+      "dirty": false,
+      "duration_s": 815.259,
+      "started_at": "2026-12-27T05:23:12Z",
+      "output_tail": "     2    94%   84-85, 92, 185, 278-282\nsrc/specone_review/evalsuite/systems.py       140      2     26      2    98%   248, 295\nsrc/specone_review/findings.py                 40      2      0      0    95%   30-31\nsrc/specone_review/fork.py                    334      4    110      4    98%   230, 373, 672, 792\nsrc/specone_review/gitcmd.py                   82      2     32      3    96%   80, 133->exit, 165\nsrc/specone_review/github.py                  322     15     42      0    96%   592, 607-609, 627-633, 674-675, 689-690\nsrc/specone_review/github_fake.py             140      4     28      3    96%   243-244, 257->256, 260-261\nsrc/specone_review/incremental.py             114      3     26      1    97%   320, 335-336\nsrc/specone_review/inputs.py                  108      1     18      1    98%   145\nsrc/specone_review/llm.py                     148      5     22      4    95%   207->212, 225, 236, 300-301, 303\nsrc/specone_review/mapping.py                 177      5     40      5    95%   215, 290, 305, 324, 361\nsrc/specone_review/outputs.py                  21      2      8      2    86%   18, 34\nsrc/specone_review/prompts.py                  77      1     10      1    98%   162\nsrc/specone_review/publish.py                 220      2     66      2    99%   109, 512\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     450     12    112      7    96%   189, 201, 490, 563->575, 647, 744->742, 1047-1053, 1130\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/secrets.py                 217     32     98     12    83%   165-167, 169-171, 176, 178-192, 194-196, 227->219, 239, 255, 297-298, 314, 316-317, 373->371, 375->371, 427\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5420    248   1496    126    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 5 warning(s) in 236 spec(s)\n",
+      "move_index": 21,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -391,27 +457,105 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-27T00:41:50Z",
+      "by": "specone",
+      "note": "fix: test_GO_FIXTURE_AC03_red_run runs a red run on a draft spec, which E2E-FIXES now refuses (testrun red or green outside implementing); found by the v0.33.0 merge queue mass job",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-27T00:41:51Z",
+      "by": "specone",
+      "note": "fix: no AC change, ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-27T04:57:10Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-27T05:00:33Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-27T05:00:33Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T05:04:16Z",
+      "by": "specone",
+      "note": "test fix for the E2E-FIXES red-run refusal, no product change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T05:23:02Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-27T05:38:19Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "1cdf139b2047e1599c586339b82fec42b98ccd23",
-    "at": "2026-12-24T02:06:57Z"
+    "commit": "15d068c96bd3f90f8ffbd6af4db2e4ea7b69ba91",
+    "at": "2026-12-27T05:10:26Z"
   },
   "previous_ac_hashes": {
     "GO-FIXTURE-AC01": "3924626f5eb78d1c67de24b0a308b7d82cf1b085bfc4129062849626750381e8",
-    "GO-FIXTURE-AC02": "e9391b437d6bc3e6334d2b85e83321806d1074dad3a0d91b43659725ee86fc2d",
-    "GO-FIXTURE-AC03": "f16b5726f93ae1f1d3047ca4fa37054682f343253c6cd96643560ce79669b5a0",
+    "GO-FIXTURE-AC02": "10d8aec7262275430c4b7ad8ab9b72b70df124ab10ade28bef83d60a89056399",
+    "GO-FIXTURE-AC03": "c9d8b03af428abd5499a6ca72d8ac873ee45ce4dd36dfac711436a25067476d8",
     "GO-FIXTURE-AC04": "3e4e807844ddfae154e0947077cba4f9a8077f40134318beb69145a4c8c53e86",
     "GO-FIXTURE-AC05": "bcf4e50d350aa632b111057c1bdbd10da57952822f5c5e1a88c835fa1714353c",
     "GO-FIXTURE-AC06": "8bcc55d2b48d781ee17af28d6f9124786377d6e9d4071ae4529b2a9aae7c8b0f"
   },
   "previous_hash_version": 2,
   "knowledge": {
-    "at": "2026-12-24T01:15:36Z",
+    "at": "2026-12-27T05:38:13Z",
     "by": "specone",
-    "summary": null,
-    "nothing_new": true,
-    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
-    "move_index": 13
+    "summary": "patterns.md: how a test drives a red or green run (testrun refuses red/green outside implementing, E2E-FIXES-AC07; put the sample spec in implementing first via write_state or the same default state file).",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 21
+  },
+  "last_sync": {
+    "commit": "ac664d136f2c6276a2ffc668557870645dcee86d",
+    "ac_sha256": "bb9b58c3e0caaa6335bd5851706ed53bb09161061c258bba0c0b6e24d80cae84",
+    "at": "2026-12-27T05:37:05Z"
   }
 }

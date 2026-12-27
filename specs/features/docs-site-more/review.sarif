@@ -1,0 +1,582 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "spec-compliance/quickstart-claim-one-command-each"
+            },
+            {
+              "id": "spec-compliance/quickstart-step3-extra-command"
+            },
+            {
+              "id": "spec-compliance/quickstart-step3-hand-state-set"
+            },
+            {
+              "id": "spec-compliance/quickstart-step4-shows-command"
+            },
+            {
+              "id": "task/commands-validate-wording"
+            },
+            {
+              "id": "task/comparison-kiro-correctness-omitted"
+            },
+            {
+              "id": "task/faq-never-sends-code-overclaims"
+            },
+            {
+              "id": "task/faq-same-skills-misleads"
+            },
+            {
+              "id": "task/quickstart-new-output-not-what-agent-runs"
+            },
+            {
+              "id": "task/usecase8-more-link-label"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/faq-never-sends-code-overclaims",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The FAQ says specone 'never sends your code', but `specone pr` pushes the spec branch to GitHub after your yes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/faq.md"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "faq-never-sends-code-overclaims",
+            "file": "docs/faq.md",
+            "line": 17,
+            "ac": "DOCS-SITE-MORE-AC06",
+            "summary": "The FAQ says specone 'never sends your code', but `specone pr` pushes the spec branch to GitHub after your yes.",
+            "evidence": "faq.md:17 vs install.md:320 and README Privacy",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T20:05:28Z",
+            "seen_commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
+            "fixed_at": "2026-12-24T20:10:05Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
+              "at": "2026-12-24T20:10:05Z"
+            },
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "6f0dbfe2291917be31f611dd1a9cab3131be9a6cf8e8b29ed8d81abacb04b3ab"
+            }
+          }
+        },
+        {
+          "ruleId": "task/faq-same-skills-misleads",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The FAQ says other AI tools get 'the same skills', but approve and waive are Claude Code only."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/faq.md"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "faq-same-skills-misleads",
+            "file": "docs/faq.md",
+            "line": 6,
+            "ac": "DOCS-SITE-MORE-AC06",
+            "summary": "The FAQ says other AI tools get 'the same skills', but approve and waive are Claude Code only.",
+            "evidence": "faq.md:6 vs commands.md:11-12",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T20:05:28Z",
+            "seen_commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
+            "fixed_at": "2026-12-24T20:10:05Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
+              "at": "2026-12-24T20:10:05Z"
+            },
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "6f0dbfe2291917be31f611dd1a9cab3131be9a6cf8e8b29ed8d81abacb04b3ab"
+            }
+          }
+        },
+        {
+          "ruleId": "task/comparison-kiro-correctness-omitted",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Kiro cell for test per criterion could mention its separate property-based Correctness feature, for fairness."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/comparison.md"
+                },
+                "region": {
+                  "startLine": 16
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "comparison-kiro-correctness-omitted",
+            "file": "docs/comparison.md",
+            "line": 16,
+            "ac": "DOCS-SITE-MORE-AC06",
+            "summary": "The Kiro cell for test per criterion could mention its separate property-based Correctness feature, for fairness.",
+            "evidence": "comparison.md:16",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T20:05:28Z",
+            "seen_commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
+            "fixed_at": "2026-12-24T20:10:05Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
+              "at": "2026-12-24T20:10:05Z"
+            },
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "2547e8c195d153a4c43d31da978295d05ed96b491b78632290481aee97ac3625"
+            }
+          }
+        },
+        {
+          "ruleId": "task/usecase8-more-link-label",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Use case 8 labels its More link 'states and next steps', but guide.md#what-you-do does not list states."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/USE_CASES.md"
+                },
+                "region": {
+                  "startLine": 168
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "usecase8-more-link-label",
+            "file": "docs/USE_CASES.md",
+            "line": 168,
+            "ac": "DOCS-SITE-MORE-AC04",
+            "summary": "Use case 8 labels its More link 'states and next steps', but guide.md#what-you-do does not list states.",
+            "evidence": "USE_CASES.md:168",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T20:05:28Z",
+            "seen_commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
+            "fixed_at": "2026-12-24T20:10:05Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
+              "at": "2026-12-24T20:10:05Z"
+            },
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "27c23aaa6f9104bfcf55ce22598b8300d0a91c5905bac1851dfa7499ef4f9845"
+            }
+          }
+        },
+        {
+          "ruleId": "task/commands-validate-wording",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The validate line reads awkwardly."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/commands.md"
+                },
+                "region": {
+                  "startLine": 33
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "commands-validate-wording",
+            "file": "docs/commands.md",
+            "line": 33,
+            "ac": "DOCS-SITE-MORE-AC05",
+            "summary": "The validate line reads awkwardly.",
+            "evidence": "commands.md:33 vs validate.py:1027",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T20:05:28Z",
+            "seen_commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
+            "fixed_at": "2026-12-24T20:10:05Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
+              "at": "2026-12-24T20:10:05Z"
+            },
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "d8439d8ee7e45d7f0a46af45faf0062db1d2c726f2c2ad56241bb8739c858888"
+            }
+          }
+        },
+        {
+          "ruleId": "task/quickstart-new-output-not-what-agent-runs",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Step 2 implies the user sees the human output of `specone new`; the skill runs it with --json. Say it is the same step run by hand."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/quickstart.md"
+                },
+                "region": {
+                  "startLine": 30
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "quickstart-new-output-not-what-agent-runs",
+            "file": "docs/quickstart.md",
+            "line": 30,
+            "ac": "DOCS-SITE-MORE-AC02",
+            "summary": "Step 2 implies the user sees the human output of `specone new`; the skill runs it with --json. Say it is the same step run by hand.",
+            "evidence": "quickstart.md:30-35 vs plugin/skills/spec/new-spec.md:73",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T20:06:08Z",
+            "seen_commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
+            "fixed_at": "2026-12-24T20:10:05Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.2",
+              "commit": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
+              "at": "2026-12-24T20:10:05Z"
+            },
+            "waiver": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "1d1c08d4766fe9c19c1680a85c42f2a94ed2c87338b71ba805b320fabad5b4db"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/quickstart-step3-hand-state-set",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Step 3's recorded output follows a hand-run `specone state set GREET spec_review`, and the page does not say so"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/quickstart.md"
+                },
+                "region": {
+                  "startLine": 49
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "quickstart-step3-hand-state-set",
+            "file": "docs/quickstart.md",
+            "line": 49,
+            "ac": "DOCS-SITE-MORE-AC02",
+            "summary": "Step 3's recorded output follows a hand-run `specone state set GREET spec_review`, and the page does not say so",
+            "evidence": "docs/examples/quickstart-run.txt runs state set before `specone next`; quickstart.md step 3 has no note",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T20:10:41Z",
+            "seen_commit": "49f6f1a442496b936f28eebca691685c4bcca412",
+            "fixed_at": "2026-12-24T20:14:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b4b031df58e8f76152f6987305acd7a338184598",
+              "at": "2026-12-24T20:14:31Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c5d163d6585426c71c2df098c5784a7e090534e71a4ebe7b27a50c10d62e4c92"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/quickstart-step4-shows-command",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Step 4 'Let it build' must show no command, but its block starts with `$ specone trace GREET`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/quickstart.md"
+                },
+                "region": {
+                  "startLine": 67
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "quickstart-step4-shows-command",
+            "file": "docs/quickstart.md",
+            "line": 67,
+            "ac": "DOCS-SITE-MORE-AC02",
+            "summary": "Step 4 'Let it build' must show no command, but its block starts with `$ specone trace GREET`",
+            "evidence": "AC02: step 4 shows no command (output only); the AC02 test checked only inline code",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T20:10:41Z",
+            "seen_commit": "49f6f1a442496b936f28eebca691685c4bcca412",
+            "fixed_at": "2026-12-24T20:14:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b4b031df58e8f76152f6987305acd7a338184598",
+              "at": "2026-12-24T20:14:31Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c5d163d6585426c71c2df098c5784a7e090534e71a4ebe7b27a50c10d62e4c92"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/quickstart-step3-extra-command",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Step 3 shows extra commands (inline `specone state set`, `$ specone next` in the block); AC02 asks for one command per step"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/quickstart.md"
+                },
+                "region": {
+                  "startLine": 50
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "quickstart-step3-extra-command",
+            "file": "docs/quickstart.md",
+            "line": 50,
+            "ac": "DOCS-SITE-MORE-AC02",
+            "summary": "Step 3 shows extra commands (inline `specone state set`, `$ specone next` in the block); AC02 asks for one command per step",
+            "evidence": "AC02 requirement: 'in ordered steps, with one command per step'; spec sync flagged the same for steps 2 and 3",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T20:12:38Z",
+            "seen_commit": "deb9d883f379faa0220e2e1f94bc9e6dca77cd85",
+            "fixed_at": "2026-12-24T20:14:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b4b031df58e8f76152f6987305acd7a338184598",
+              "at": "2026-12-24T20:14:31Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c5d163d6585426c71c2df098c5784a7e090534e71a4ebe7b27a50c10d62e4c92"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/quickstart-claim-one-command-each",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Change note and pr.md say Quick start has one command each step with recorded output to a done spec; steps 1 and 4 have no command and the recorded run stops before approval"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/docs-site-more/changes/2026-12-25-docs-site-more.md"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "quickstart-claim-one-command-each",
+            "file": "specs/features/docs-site-more/changes/2026-12-25-docs-site-more.md",
+            "line": 14,
+            "ac": "DOCS-SITE-MORE-AC02",
+            "summary": "Change note and pr.md say Quick start has one command each step with recorded output to a done spec; steps 1 and 4 have no command and the recorded run stops before approval",
+            "evidence": "docs/quickstart.md:16, 58-70, 79",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T00:51:08Z",
+            "seen_commit": "a827f8d97c1586f8af322920b056a26a68bcb1fb",
+            "fixed_at": "2026-12-25T00:51:36Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "dbd0537df1df059103840c03e89c54bccf29a427",
+              "at": "2026-12-25T00:51:36Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1f68276c22f79ba99ea2c63c1a27906a3ffbfc4ab8e3a70392a4816b7e2fdf71"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "DOCS-SITE-MORE",
+        "last_review": {
+          "commit": "dbd0537df1df059103840c03e89c54bccf29a427",
+          "spec_sha256": "20a9a4a7194589ddff21448bea26b85f865ca005d7412c44ede29e4b68a14aa3",
+          "ac_sha256": "727b1403aa8eafaed784b00cc4451eec06c6480b61798b97bd13bd5ff2b7bbf2",
+          "at": "2026-12-25T00:51:37Z",
+          "lenses": {
+            "security": "dbd0537df1df059103840c03e89c54bccf29a427",
+            "spec-compliance": "dbd0537df1df059103840c03e89c54bccf29a427"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "f0955ef8eabcea836a129687339603b2ad589e7c",
+            "2.3": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
+            "2.2": "8310628b0afe7b5a1aaf8856d56f8d76348b8144"
+          },
+          "task_rounds": {
+            "2.1": [
+              {
+                "commit": "f0955ef8eabcea836a129687339603b2ad589e7c",
+                "at": "2026-12-24T20:02:24Z"
+              }
+            ],
+            "2.3": [
+              {
+                "commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
+                "at": "2026-12-24T20:05:27Z"
+              },
+              {
+                "commit": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
+                "at": "2026-12-24T20:10:05Z"
+              }
+            ],
+            "2.2": [
+              {
+                "commit": "cddd9bdf2fe35b39f07769cf78ec2f8eea24265f",
+                "at": "2026-12-24T20:06:08Z"
+              },
+              {
+                "commit": "8310628b0afe7b5a1aaf8856d56f8d76348b8144",
+                "at": "2026-12-24T20:10:04Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

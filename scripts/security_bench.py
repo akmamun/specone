@@ -1,8 +1,9 @@
 """Seeded benchmark of the security audit (SECURITY-BENCH).
 
-`security_bench.py score <report> [--json]` matches a SARIF report written by
-`specone audit --sarif` to the ground truth `evals/security-bench/
-ground-truth.json` and prints recall and precision per class. A code finding
+`security_bench.py score <report> [--json] [--truth <file>]` matches a SARIF
+report written by `specone audit --sarif` to the ground truth (by default
+`evals/security-bench/ground-truth.json`) and prints recall and precision per
+class; a ground truth with no dependency issue gets no Dependency row. A code finding
 gets a class by its CWE, else by the first class slug regex that matches its
 slug; it matches a planted issue when file and class are the same. Exit 0
 when the targets are met, 1 when one is not, 2 when the report is missing or
@@ -20,10 +21,13 @@ model through the eval runner, scores the report the scenario copied to
 result.json` and replaces the measured block of `docs/security.md`. A run
 that cannot finish changes no file and exits 2 (130 after Ctrl-C).
 `--dry-run` passes `--dry-run` to the runner and prints the cost estimate.
+`--set more` (`make security-bench SET=more`, SECURITY-HARDEN-AC08) runs the
+second seeded app instead: `02-audit-more.toml`, `ground-truth-more.json`,
+`result-more.json` and its own marked block; see SETS.
 
 `security_bench.py collect` is the scenario's last check: run in the temp
 project, it copies the newest `.specone/reports/secure-*.sarif` into this
-checkout. Standard library only.
+checkout (`--set more`: as `report-more.sarif`). Standard library only.
 """
 
 from __future__ import annotations
@@ -61,6 +65,25 @@ COLUMNS = ["Class", "Planted", "Found", "Recall", "Reported", "Precision"]
 RECALL_TARGET = 0.8  # at least 80% of the planted issues
 DECOY_RATE = 0.1  # at most 1 flagged decoy per 10 decoys
 OSV_DOWN = "cannot reach the OSV database"
+# One entry per seeded app: ground truth, scenario, report, result file and doc markers.
+SETS: dict[str, dict[str, Any]] = {
+    "base": {
+        "truth": TRUTH,
+        "scenario": SCENARIO,
+        "report": "report.sarif",
+        "result": "result.json",
+        "start": START,
+        "end": END,
+    },
+    "more": {
+        "truth": Path("evals/security-bench/ground-truth-more.json"),
+        "scenario": "evals/security-bench/02-audit-more.toml",
+        "report": "report-more.sarif",
+        "result": "result-more.json",
+        "start": "<!-- security-bench-more:start -->",
+        "end": "<!-- security-bench-more:end -->",
+    },
+}
 
 # Module names, so tests can replace them.
 run_command = release_eval.run
@@ -74,13 +97,13 @@ class BenchError(Exception):
 # --- scoring ---------------------------------------------------------------------
 
 
-def load_truth(root: Path) -> dict[str, Any]:
-    """The ground truth; raises BenchError when it cannot be read."""
-    path = root / TRUTH
+def load_truth(root: Path, truth: Path = TRUTH) -> dict[str, Any]:
+    """The ground truth `truth` (relative to root); raises BenchError when it cannot be read."""
+    path = root / truth
     try:
         data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise BenchError(f"cannot read {TRUTH.as_posix()}: {exc}") from exc
+        raise BenchError(f"cannot read {truth.as_posix()}: {exc}") from exc
     return data
 
 
@@ -135,11 +158,15 @@ def ratio(part: int, whole: int) -> float | None:
 
 
 def score(truth: dict[str, Any], results: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    """Matches the report to the ground truth (SECURITY-BENCH-AC03)."""
+    """Matches the report to the ground truth (SECURITY-BENCH-AC03).
+
+    A ground truth with no `dependency` scores no dependency issue: every
+    advisory is listed as not planted (SECURITY-HARDEN-AC08).
+    """
     classes = truth["classes"]
     planted = {(p["file"], p["class"]) for p in truth["planted"]}
     decoys = [d["file"] for d in truth["decoys"]]
-    want = truth["dependency"]
+    want = truth.get("dependency")
     found: set[tuple[str, str]] = set()
     reported: dict[str, int] = {c["id"]: 0 for c in classes}
     matching: dict[str, int] = {c["id"]: 0 for c in classes}
@@ -151,7 +178,7 @@ def score(truth: dict[str, Any], results: Sequence[dict[str, Any]]) -> dict[str,
         if props["lens"] == "dependencies":
             adv = props.get("advisory") or {}
             package, version = str(adv.get("package", "")), str(adv.get("version", ""))
-            if package.lower() == want["package"].lower() and version == want["version"]:
+            if want and package.lower() == want["package"].lower() and version == want["version"]:
                 dependency_found = True
             else:
                 key = (package, version, str(adv.get("id") or props.get("id", "")))
@@ -183,13 +210,13 @@ def score(truth: dict[str, Any], results: Sequence[dict[str, Any]]) -> dict[str,
                 "precision": ratio(matching[item["id"]], reported[item["id"]]),
             }
         )
-    total_planted = len(planted) + 1
+    total_planted = len(planted) + int(bool(want))
     total_found = len(found) + int(dependency_found)
     total_reported = sum(reported.values()) + other
     result: dict[str, Any] = {
         "classes": rows,
         "other": {"reported": other},
-        "dependency": {**want, "found": dependency_found},
+        "dependency": {**want, "found": dependency_found} if want else None,
         "not_planted": [not_planted[k] for k in sorted(not_planted)],
         "total": {
             "planted": total_planted,
@@ -225,7 +252,6 @@ def render(result: dict[str, Any], deps_only: bool = False) -> list[str]:
     """The table, the not-planted advisories, the decoys line and the verdict."""
     lines = [table_row(COLUMNS), "|" + "---|" * len(COLUMNS)]
     dep = result["dependency"]
-    dep_row = ["Dependency", 1, int(dep["found"]), pct(float(dep["found"])), "-", "-"]
     if not deps_only:
         for row in result["classes"]:
             lines.append(
@@ -242,7 +268,9 @@ def render(result: dict[str, Any], deps_only: bool = False) -> list[str]:
             )
         n_other = result["other"]["reported"]
         lines.append(table_row(["Other", "-", "-", "-", n_other, pct(0.0) if n_other else "-"]))
-    lines.append(table_row(dep_row))
+    if dep:
+        found = int(dep["found"])
+        lines.append(table_row(["Dependency", 1, found, pct(float(found)), "-", "-"]))
     if not deps_only:
         total = result["total"]
         lines.append(
@@ -318,35 +346,38 @@ def audit_part(root: Path, py: str) -> int:
 # --- paid run --------------------------------------------------------------------
 
 
-def replace_block(text: str, lines: Sequence[str]) -> str:
-    """`docs/security.md` with the measured block replaced; BenchError without markers."""
-    start, end = text.find(START), text.find(END)
+def replace_block(
+    text: str, lines: Sequence[str], start_mark: str = START, end_mark: str = END
+) -> str:
+    """`docs/security.md` with one measured block replaced; BenchError without markers."""
+    start, end = text.find(start_mark), text.find(end_mark)
     if start < 0 or end < start:
-        raise BenchError(f"{DOC.as_posix()} has no {START} ... {END} block")
-    return text[: start + len(START)] + "\n" + "\n".join(lines) + "\n" + text[end:]
+        raise BenchError(f"{DOC.as_posix()} has no {start_mark} ... {end_mark} block")
+    return text[: start + len(start_mark)] + "\n" + "\n".join(lines) + "\n" + text[end:]
 
 
-def paid_run(root: Path, py: str, model: str | None, dry_run: bool) -> int:
-    """The full run (SECURITY-BENCH-AC05, AC06); returns 0 or 1, raises BenchError."""
+def paid_run(root: Path, py: str, model: str | None, dry_run: bool, set_name: str = "base") -> int:
+    """The full run of one set (SECURITY-BENCH-AC05, AC06); returns 0 or 1, raises BenchError."""
+    bench = SETS[set_name]
     argv = [py, "evals/agent/runner.py", "--runs", "1", "--model-main"]
     if dry_run:
         try:
-            code, _ = run_command([*argv, "--dry-run", SCENARIO])
+            code, _ = run_command([*argv, "--dry-run", bench["scenario"]])
         except OSError as exc:
             raise BenchError(f"the eval runner cannot start: {exc}") from exc
         print(COST_LINE)
         return int(code)
-    report = root / OUT / "report.sarif"
+    report = root / OUT / bench["report"]
     started = time.time()
     try:
-        code, _out = run_command([*argv, "--json", SCENARIO], capture=True)
+        code, _out = run_command([*argv, "--json", bench["scenario"]], capture=True)
     except OSError as exc:
         raise BenchError(f"the eval runner cannot start: {exc}") from exc
     if code not in (0, 1):
         raise BenchError(f"the eval runner exited {code} (for example claude is not installed)")
     if not report.is_file() or report.stat().st_mtime < started - 1:
-        raise BenchError(f"no report from this run at {(OUT / 'report.sarif').as_posix()}")
-    result = score(load_truth(root), read_report(report))
+        raise BenchError(f"no report from this run at {(OUT / bench['report']).as_posix()}")
+    result = score(load_truth(root, bench["truth"]), read_report(report))
     try:
         version = release_eval.current_version(root)
         commit = head_commit(root)
@@ -363,25 +394,24 @@ def paid_run(root: Path, py: str, model: str | None, dry_run: bool) -> int:
         text = doc.read_text(encoding="utf-8")
     except OSError as exc:
         raise BenchError(f"cannot read {DOC.as_posix()}: {exc}") from exc
-    new_text = replace_block(text, block)
+    new_text = replace_block(text, block, bench["start"], bench["end"])
     print("\n".join(block))
     meta = {"date": date, "model": label, "version": version, "commit": commit}
     (root / OUT).mkdir(parents=True, exist_ok=True)
-    release_eval.write_atomic(
-        root / OUT / "result.json", json.dumps({**meta, **result}, indent=2) + "\n"
-    )
+    result_file = OUT / bench["result"]
+    release_eval.write_atomic(root / result_file, json.dumps({**meta, **result}, indent=2) + "\n")
     release_eval.write_atomic(doc, new_text)
-    print(f"security-bench: wrote {(OUT / 'result.json').as_posix()} and {DOC.as_posix()}")
+    print(f"security-bench: wrote {result_file.as_posix()} and {DOC.as_posix()}")
     return 1 if result["below_target"] else 0
 
 
-def collect(root: Path, project: Path) -> int:
-    """Copies the newest security report of `project` into this checkout."""
+def collect(root: Path, project: Path, set_name: str = "base") -> int:
+    """Copies the newest security report of `project` into this checkout (the set's report)."""
     reports = sorted((project / ".specone" / "reports").glob("secure-*.sarif"))
     if not reports:
         print("security-bench: no .specone/reports/secure-*.sarif in the project", file=sys.stderr)
         return 1
-    target = root / OUT / "report.sarif"
+    target = root / OUT / SETS[set_name]["report"]
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(reports[-1], target)
     return 0
@@ -397,6 +427,7 @@ def main(argv: Sequence[str] | None = None, root: Path | None = None) -> int:
     p_score = sub.add_parser("score", help="score a specone SARIF report")
     p_score.add_argument("report", type=Path)
     p_score.add_argument("--json", action="store_true")
+    p_score.add_argument("--truth", type=Path, default=TRUTH, help="the ground truth to score with")
     p_audit = sub.add_parser("audit", help="the dependency part: specone audit only, no model")
     p_audit.add_argument("--py", default=sys.executable)
     p_run = sub.add_parser("run", help="the paid run (owner only)")
@@ -405,13 +436,15 @@ def main(argv: Sequence[str] | None = None, root: Path | None = None) -> int:
         "--model", default=None, help="the main model's name for the result (label only)"
     )
     p_run.add_argument("--dry-run", action="store_true")
+    p_run.add_argument("--set", dest="set_name", choices=sorted(SETS), default="base")
     p_collect = sub.add_parser("collect", help="the scenario's copy step")
     p_collect.add_argument("--project", type=Path, default=Path.cwd())
+    p_collect.add_argument("--set", dest="set_name", choices=sorted(SETS), default="base")
     args = parser.parse_args(argv)
     folder = root if root is not None else ROOT
     try:
         if args.command == "score":
-            result = score(load_truth(folder), read_report(args.report))
+            result = score(load_truth(folder, args.truth), read_report(args.report))
             if args.json:
                 print(json.dumps(result, indent=2))
             else:
@@ -420,8 +453,8 @@ def main(argv: Sequence[str] | None = None, root: Path | None = None) -> int:
         if args.command == "audit":
             return audit_part(folder, args.py)
         if args.command == "run":
-            return paid_run(folder, args.py, args.model, args.dry_run)
-        return collect(folder, args.project)
+            return paid_run(folder, args.py, args.model, args.dry_run, args.set_name)
+        return collect(folder, args.project, args.set_name)
     except BenchError as exc:
         print(f"security-bench: {exc}; no file changed", file=sys.stderr)
         return 2

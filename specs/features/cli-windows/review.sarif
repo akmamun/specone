@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
+          "version": "0.32.0",
           "rules": []
         }
       },
@@ -14,13 +14,13 @@
       "properties": {
         "spec_id": "CLI-WINDOWS",
         "last_review": {
-          "commit": "8731f97eba8065f32aabe50c782a209d38f68935",
-          "spec_sha256": "12b02afc31726cac16fd8ed0944502399743e920c56e5382c20662708ffddc63",
-          "ac_sha256": "fa0b03663a76a15ad49bcd50af6012805a1bb14049f8da94739aa23ec12791cf",
-          "at": "2026-12-24T06:13:34Z",
+          "commit": "b646bd7e2e84dc35059ebebf3ba8a6bc1d6fe69a",
+          "spec_sha256": "fc0b1152b31b225e06ca947e594ee4fe95832cf3c5aa9901a767860245fe3299",
+          "ac_sha256": "75643251da4633c3006dfec20d67d1188fadab70412d4110125e7ca1782e4ecc",
+          "at": "2026-12-25T14:17:41Z",
           "lenses": {
-            "spec-compliance": "8731f97eba8065f32aabe50c782a209d38f68935",
-            "security": "8731f97eba8065f32aabe50c782a209d38f68935"
+            "spec-compliance": "b646bd7e2e84dc35059ebebf3ba8a6bc1d6fe69a",
+            "security": "b646bd7e2e84dc35059ebebf3ba8a6bc1d6fe69a"
           },
           "base_from": "last_review",
           "dirty_lenses": []

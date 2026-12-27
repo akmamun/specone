@@ -8,7 +8,7 @@ code: [plugin/cli/src/specone/guard.py, .github/workflows/ci.yml, CONTRIBUTING.m
 test: make -C ../.. test-spec SPEC=GUARD-WINDOWS
 tests: [plugin/cli/tests/]
 depends_on: [SECRET-LIST, SECRET-GUARD, HUMAN-ONLY, CLI-WINDOWS, CI-SPEED]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-26
 ---
 
 # The secret guard reads Windows paths like POSIX ones
@@ -55,13 +55,14 @@ Expected outcome: the guard decides the same way on Windows as on Linux and macO
 
 - **Given** the `ci` workflow
 - **When** a maintainer starts it by hand (`workflow_dispatch`) on any branch
-- **Then** every step of `check`, `os-tests` and `mass` runs on its own runner OS, as in the merge queue: the macOS and Windows tests, the matrix, the tool check and the benchmark; `review-smoke` is unchanged
-- **And** pull request runs are unchanged (CI-SPEED-AC01): they still skip those steps
+- **Then** every step of `check`, `os-tests` and `mass` runs on its own runner OS: the macOS and Windows tests, the matrix, the tool check and the benchmark; `review-smoke` is unchanged
+- **And** a pull request run still skips the macOS steps and the `mass` steps (CI-SPEED-AC01); it runs the Windows tests (CI-WINDOWS-PR)
 - **And** CONTRIBUTING's batch notes say to run it once on the integration branch before queueing a release pull request
 
 ## Constraints and non-goals
 
-- No change to which paths are secret, to the rules, or to any decision for a path without a drive letter.
+- No change to which paths are secret, to the rules, or to any decision for a path without a drive letter, except that a PowerShell command is read with its backtick escapes and its backslashes as PowerShell reads them (next item).
+- PowerShell reads a path with backtick escapes, so the guard does too (reviews F8 and F10), for the secret check and the proof and config write checks: a backtick before a line break joins the lines; one before `0abfnrtv` makes that control character; `` `u{hex} `` makes that character (PowerShell 7; an invalid one stays as written); one before any other character leaves just that character, and `` `e `` is a plain `e` (Windows PowerShell 5.1), so the reading that can name a file is kept; an escaped quote (`` `' ``, `` `" ``, `` `u{27} ``, `` `u{22} ``) is a plain character and never joins the words around it into one; inside single quotes a backtick is literal. A backslash in a PowerShell command is a path separator, never an escape, so the secret check reads each one as `/` (review F11): `Get-Content x\ .env` names `x/` and `.env` as two words and is refused. This is part of how AC01 reads the paths of a PowerShell call, so its tests name AC01; it adds no secret path and no rule, it only stops an escape from hiding a path the rules already cover.
 - Amends CI-SPEED-AC01 and CI-FAST-AC03 (the triggers add `workflow_dispatch`) through `specone amend` (D0034).
 - The guard stays standard library only.
 - Windows UNC paths (`\\server\share`) are out of scope; they keep today's behavior.
@@ -82,3 +83,9 @@ Expected outcome: the guard decides the same way on Windows as on Linux and macO
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-guard-windows.md.
 - 2026-12-24: Reopened (fix): the manual CI run showed a write to `dl/../login/state.json` (`dl` a link to a spec folder) allowed on Windows; the guard also resolves links before `..`, as bash does (AC02 unchanged).
 - 2026-12-24: Done again after the fix (full lane); change note changes/2026-12-24-guard-windows.md.
+- 2026-12-25: Amended by CI-WINDOWS-PR: GUARD-WINDOWS-AC03 amended: CI-QUEUE-LINUX and CI-WINDOWS-PR (owner-approved v0.33 CI specs): a pull request runs both Windows shards; the macOS entry reports from Linux on pull requests and in the merge queue and runs for real on a push to main and the manual run; ci.yml also runs on a push to main. Combined wording, one amend per spec.
+- 2026-12-25: The open-question decision (a manual run instead of the Windows tests on every pull request) is reversed by CI-WINDOWS-PR (owner-approved): every pull request runs both Windows shards; the manual run stays, for the macOS tests. no AC changed.
+- 2026-12-25: Done (full lane), amended AC03 (CI-WINDOWS-PR); change note changes/2026-12-25-guard-windows.md.
+- 2026-12-26: Review fixes F9 and F10: an escaped quote in a PowerShell command no longer joins words; Constraints describe how the guard reads PowerShell escapes (AC text unchanged).
+- 2026-12-26: Review fix F12: Constraints say the secret check reads each backslash in a PowerShell command as a `/` separator, the review F11 fix (AC text unchanged).
+- 2026-12-26: Done (full lane), review fixes F8 to F12; change note changes/2026-12-26-guard-windows.md.

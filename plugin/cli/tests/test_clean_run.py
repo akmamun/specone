@@ -10,18 +10,22 @@ checkout cannot be made, the run falls back to the work tree and says why.
 
 from __future__ import annotations
 
+import contextlib
 import json
+import os
 import shutil
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from typing import Any
 from unittest import mock
 
+from specone import checkout
 from specone.secrets import mask_local_paths
 from tests.flow_support import json_out, read_state, spec_md, write_state
-from tests.git_support import git
+from tests.git_support import git, git_env
 from tests.schema_check import check, load_schema
 from tests.support import PY, rmtree_force, run_cli
 from tests.test_done_lean import sha
@@ -311,13 +315,28 @@ class FallbackAC02Test(CleanRunCase):
                 self.assertEqual(code, 1, payload)
                 self.assertIs(payload["run"]["matched"], False)
 
+    @staticmethod
+    def release_kept(kept: list[contextlib.ExitStack]) -> None:
+        """Releases the checkout locks this test's run kept (WINDOWS-TESTS-AC01)."""
+        for stack in kept:
+            stack.close()
+            if stack in checkout._KEPT_LOCKS:
+                checkout._KEPT_LOCKS.remove(stack)
+
     def test_CLEAN_RUN_AC02_removal_failure_keeps_result(self) -> None:
         # CLEAN-RUN-AC02: a locked checkout cannot be removed; the run still
         # passes and the text says so.
         root = self.repo(PLAIN_CONFIG.replace('path = "app"', 'path = "."') + "clean_run = true\n")
         lock = f"{PY} -c \"import subprocess; subprocess.run(['git', 'worktree', 'lock', '.'])\""
+        kept_before = len(checkout._KEPT_LOCKS)
         code, out = self.text(root, cmd=lock)
-        self.assertEqual(code, 0, out)
+        # WINDOWS-TESTS-AC01: the in-process run keeps the failed checkout's lock
+        # open (CLEAN-RUN-AC04); it is released in cleanup, before the temporary
+        # folder is removed, since Windows cannot delete an open file. The
+        # lock-held check shares the first assertion, so the count is unchanged.
+        kept = checkout._KEPT_LOCKS[kept_before:]
+        self.addCleanup(self.release_kept, kept)
+        self.assertEqual((len(kept), code), (1, 0), out)
         self.assertIn("could not remove the clean checkout ", out)
         left = [p for p in self.worktrees(root) if Path(p).resolve() != root.resolve()]
         self.assertEqual(len(left), 1, left)
@@ -396,6 +415,361 @@ class LinkedDependencyFolderTest(unittest.TestCase):
         (root / "venv").mkdir()
         (root / "venv" / "v.txt").write_text("v", encoding="utf-8")
         self.assertEqual(checkout.linked_folders(root), [".venv", "venv"])
+
+
+DAY = 24 * 60 * 60
+
+
+@unittest.skipIf(sys.platform == "win32", "the held-lock helper uses fcntl")
+class KilledRunCleanupAC04Test(unittest.TestCase):
+    """CLEAN-RUN-AC04: the next clean run removes a killed run's checkout."""
+
+    def setUp(self) -> None:
+        self.enterContext(mock.patch.dict(os.environ, git_env(), clear=True))
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        self.temp = tmp / "temp"
+        self.temp.mkdir()
+        # The system temp folder for this test: clean checkouts go here.
+        self.enterContext(mock.patch.object(tempfile, "tempdir", str(self.temp)))
+        self.elsewhere = tmp / "elsewhere"
+        self.elsewhere.mkdir()
+        self.root = tmp / "repo"
+        (self.root / "app").mkdir(parents=True)
+        (self.root / "app" / "x.txt").write_text("x\n", encoding="utf-8")
+        git(self.root, "init", "-q", "-b", "main")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", "base")
+        self.addCleanup(self.prune)
+
+    def prune(self) -> None:
+        """Removes every extra worktree the test left registered."""
+        for path in self.worktrees():
+            if path.resolve() != self.root.resolve():
+                subprocess_git(self.root, "worktree", "unlock", str(path))
+                subprocess_git(self.root, "worktree", "remove", "--force", "--force", str(path))
+        subprocess_git(self.root, "worktree", "prune")
+
+    def worktrees(self) -> list[Path]:
+        """Lists the worktree paths git knows for the repository."""
+        out = git(self.root, "worktree", "list", "--porcelain")
+        return [
+            Path(line[len("worktree ") :])
+            for line in out.splitlines()
+            if line.startswith("worktree ")
+        ]
+
+    def listed(self, path: Path) -> bool:
+        """Says whether `git worktree list` shows `path`."""
+        return path.resolve() in {p.resolve() for p in self.worktrees()} or str(path) in {
+            str(p) for p in self.worktrees()
+        }
+
+    def lock_dir(self) -> Path:
+        """The folder of the lock files in the git common folder (Glossary)."""
+        common = Path(git(self.root, "rev-parse", "--git-common-dir"))
+        if not common.is_absolute():
+            common = self.root / common
+        return common / "specone" / "clean-runs"
+
+    def lock_file(self, name: str) -> Path:
+        """The lock file of the checkout folder `name`."""
+        return self.lock_dir() / f"{name}.lock"
+
+    def leftover(self, name: str, *, parent: Path | None = None, lock: bool = True) -> Path:
+        """Registers a checkout as a killed run leaves it; with a free lock file."""
+        path = (parent or self.temp) / name
+        git(self.root, "worktree", "add", "--detach", "--quiet", str(path), "HEAD")
+        if lock:
+            self.lock_file(name).parent.mkdir(parents=True, exist_ok=True)
+            self.lock_file(name).write_text("", encoding="utf-8")
+        return path
+
+    def age(self, path: Path, seconds: float) -> None:
+        """Sets the folder's last change `seconds` in the past."""
+        when = time.time() - seconds
+        os.utime(path, (when, when))
+
+    def hold(self, lock: Path) -> None:
+        """Holds the OS lock on `lock` as a live run would, until the test ends."""
+        import fcntl
+
+        handle = open(lock, "a+b")  # noqa: SIM115 - held until cleanup
+        self.addCleanup(handle.close)
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def can_lock(self, lock: Path) -> bool:
+        """Says whether a new open of `lock` can take its OS lock now."""
+        import fcntl
+
+        with open(lock, "a+b") as handle:
+            try:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return False
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+            return True
+
+    def clean_run(self) -> Any:
+        """Runs one clean checkout of the app; returns the checkout seen inside."""
+        try:
+            from specone import checkout
+        except ImportError:
+            self.fail("specone.checkout missing")
+        with checkout.clean_checkout(self.root, "app") as seen:
+            self.inside = list(self.worktrees())
+            self.own_locks = (
+                sorted(self.lock_dir().glob("*.lock")) if self.lock_dir().is_dir() else []
+            )
+            self.own_held = [lock for lock in self.own_locks if not self.can_lock(lock)]
+        return seen
+
+    def test_CLEAN_RUN_AC04_gone_run_checkout_removed(self) -> None:
+        # CLEAN-RUN-AC04: a checkout whose lock is free is removed before the
+        # run's own checkout, and its lock file deleted; also when its folder
+        # was already deleted.
+        for missing in (False, True):
+            with self.subTest(folder_missing=missing):
+                name = f"specone-run-gone{int(missing)}"
+                path = self.leftover(name)
+                if missing:
+                    shutil.rmtree(path)
+                seen = self.clean_run()
+                self.assertIsNotNone(seen.root, seen.reason)
+                self.assertNotIn(path.resolve(), {p.resolve() for p in self.inside}, self.inside)
+                self.assertFalse(self.listed(path), self.worktrees())
+                self.assertFalse(self.lock_file(name).exists())
+
+    def test_CLEAN_RUN_AC04_held_lock_is_kept(self) -> None:
+        # CLEAN-RUN-AC04: a checkout whose lock is held (a live run) is never
+        # touched, even when old. A lock held through another open file blocks
+        # a second open in this process, as a lock of another process does.
+        path = self.leftover("specone-run-live")
+        self.age(path, 2 * DAY)
+        lock = self.lock_file("specone-run-live")
+        self.hold(lock)
+        self.assertFalse(self.can_lock(lock), "flock must block a second open file")
+        seen = self.clean_run()
+        self.assertIsNotNone(seen.root, seen.reason)
+        self.assertTrue(path.is_dir())
+        self.assertTrue(self.listed(path), self.worktrees())
+        self.assertTrue(lock.exists())
+
+    def test_CLEAN_RUN_AC04_no_lock_file_goes_by_age(self) -> None:
+        # CLEAN-RUN-AC04: an older specone's checkout with no lock file: kept
+        # when younger than 24 hours, removed when older or when its folder
+        # is missing.
+        young = self.leftover("specone-run-young", lock=False)
+        self.age(young, DAY - 3600)
+        old = self.leftover("specone-run-old", lock=False)
+        self.age(old, DAY + 3600)
+        missing = self.leftover("specone-run-missing", lock=False)
+        shutil.rmtree(missing)
+        seen = self.clean_run()
+        self.assertIsNotNone(seen.root, seen.reason)
+        self.assertTrue(self.listed(young), self.worktrees())
+        self.assertTrue(young.is_dir())
+        self.assertFalse(self.listed(old), self.worktrees())
+        self.assertFalse(self.listed(missing), self.worktrees())
+
+    def test_CLEAN_RUN_AC04_free_lock_file_without_worktree_deleted(self) -> None:
+        # CLEAN-RUN-AC04: a lock file whose lock is free and whose checkout is
+        # not in `git worktree list` is deleted too.
+        orphan = self.lock_file("specone-run-orphan")
+        orphan.parent.mkdir(parents=True, exist_ok=True)
+        orphan.write_text("", encoding="utf-8")
+        self.clean_run()
+        self.assertFalse(orphan.exists())
+
+    def test_CLEAN_RUN_AC04_other_worktrees_untouched(self) -> None:
+        # CLEAN-RUN-AC04: a worktree with another name, or a specone-run-
+        # folder outside the system temp folder, is never touched.
+        other = self.leftover("other-run-x", lock=False)
+        away = self.leftover("specone-run-away", parent=self.elsewhere, lock=False)
+        for path in (other, away):
+            self.age(path, 3 * DAY)
+        self.clean_run()
+        self.assertTrue(self.listed(other), self.worktrees())
+        self.assertTrue(self.listed(away), self.worktrees())
+        self.assertTrue(other.is_dir() and away.is_dir())
+
+    def test_CLEAN_RUN_AC04_failed_removal_skipped(self) -> None:
+        # CLEAN-RUN-AC04: a stale checkout that cannot be removed is skipped;
+        # the run still makes its own checkout.
+        path = self.leftover("specone-run-stuck", lock=False)
+        self.age(path, 2 * DAY)
+        git(self.root, "worktree", "lock", str(path))
+        gone = self.leftover("specone-run-gone", lock=False)
+        self.age(gone, 2 * DAY)
+        seen = self.clean_run()
+        self.assertIsNotNone(seen.root, seen.reason)
+        self.assertTrue(self.listed(path), self.worktrees())
+        self.assertFalse(self.listed(gone), self.worktrees())
+
+    def test_CLEAN_RUN_AC04_cleanup_runs_before_gitmodules_check(self) -> None:
+        # CLEAN-RUN-AC04: the cleanup runs before the `.gitmodules` check, so a
+        # run that falls back still removes a killed run's checkout.
+        path = self.leftover("specone-run-before")
+        (self.root / ".gitmodules").write_text("", encoding="utf-8")
+        git(self.root, "add", ".gitmodules")
+        git(self.root, "commit", "-q", "-m", "modules")
+        seen = self.clean_run()
+        self.assertIsNone(seen.root)
+        self.assertFalse(self.listed(path), self.worktrees())
+
+    def test_CLEAN_RUN_AC04_run_holds_own_lock_then_deletes_it(self) -> None:
+        # CLEAN-RUN-AC04: the run holds an OS lock on its own lock file while
+        # its checkout exists, then deletes the file and releases the lock.
+        seen = self.clean_run()
+        self.assertIsNotNone(seen.root, seen.reason)
+        assert seen.path is not None
+        own = self.lock_file(seen.path.name)
+        self.assertIn(own, self.own_locks)
+        self.assertIn(own, self.own_held)
+        self.assertFalse(own.exists())
+        self.assertFalse(self.listed(seen.path), self.worktrees())
+
+    def test_CLEAN_RUN_AC04_own_lock_kept_while_checkout_remains(self) -> None:
+        # CLEAN-RUN-AC04: the run keeps its lock until its checkout is removed;
+        # when the removal fails it neither releases the lock nor deletes the file.
+        from specone import checkout
+
+        with checkout.clean_checkout(self.root, "app") as seen:
+            self.assertIsNotNone(seen.root, seen.reason)
+            assert seen.path is not None
+            git(self.root, "worktree", "lock", str(seen.path))
+        self.assertEqual(seen.cleanup_error, "git worktree remove failed")
+        own = self.lock_file(seen.path.name)
+        self.assertTrue(own.exists())
+        self.assertFalse(self.can_lock(own))
+        self.assertTrue(self.listed(seen.path), self.worktrees())
+
+    def test_CLEAN_RUN_AC04_own_lock_failure_falls_back(self) -> None:
+        # CLEAN-RUN-AC04: when the run cannot create its lock file, it makes no
+        # checkout and falls back with "cannot lock the clean checkout: ...".
+        self.lock_dir().parent.mkdir(parents=True, exist_ok=True)
+        self.lock_dir().write_text("not a folder", encoding="utf-8")
+        seen = self.clean_run()
+        self.assertIsNone(seen.root)
+        self.assertTrue(seen.reason.startswith("cannot lock the clean checkout:"), seen.reason)
+        self.assertEqual(len(self.inside), 1, self.inside)
+        self.assertEqual(list(self.temp.iterdir()), [])
+
+    def sweep_once(self, act: Any) -> None:
+        """Makes the run's first lock attempt meet a sweep: `act(real, path)`."""
+        from specone import checkout
+
+        real = checkout._take_lock
+        calls: list[Path] = []
+
+        def take(path: Path) -> Any:
+            calls.append(path)
+            return act(real, path) if len(calls) == 1 else real(path)
+
+        self.enterContext(mock.patch.object(checkout, "_take_lock", take))
+
+    def test_CLEAN_RUN_AC04_own_lock_held_by_a_sweep_falls_back(self) -> None:
+        # CLEAN-RUN-AC04: when another run's sweep holds the new lock file, the
+        # run cannot lock it, makes no checkout and falls back without a retry.
+        def busy(_real: Any, _path: Path) -> Any:
+            raise OSError("the lock file is busy")
+
+        self.sweep_once(busy)
+        seen = self.clean_run()
+        self.assertIsNone(seen.root)
+        self.assertEqual(seen.reason, "cannot lock the clean checkout: the lock file is busy")
+        self.assertEqual(list(self.temp.iterdir()), [])
+
+    def test_CLEAN_RUN_AC04_own_lock_file_deleted_by_a_sweep_falls_back(self) -> None:
+        # CLEAN-RUN-AC04: a lock on a file a sweep deleted protects nothing; the
+        # run makes no checkout and falls back.
+        def deleted(real: Any, path: Path) -> Any:
+            lock = real(path)
+            path.unlink()
+            return lock
+
+        self.sweep_once(deleted)
+        seen = self.clean_run()
+        self.assertIsNone(seen.root)
+        self.assertEqual(seen.reason, "cannot lock the clean checkout: the lock file was deleted")
+        self.assertEqual(list(self.temp.iterdir()), [])
+
+    def test_CLEAN_RUN_AC04_sweep_deletes_free_lock_while_holding_it(self) -> None:
+        # CLEAN-RUN-AC04: a sweep deletes a free lock file before it releases
+        # the lock, so a new run never takes a lock on a file about to be deleted.
+        from specone import checkout
+
+        path = self.lock_dir() / "specone-run-free.lock"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        held = checkout._take_lock(path)
+        seen: list[bool] = []
+        held.callback(lambda: seen.append(path.exists()))
+        checkout._drop_lock(held, path)
+        self.assertEqual(seen, [False])
+        self.assertFalse(path.exists())
+
+
+class LockOrderWindowsAC04Test(unittest.TestCase):
+    """CLEAN-RUN-AC04: on Windows the lock is released before the file is deleted."""
+
+    def test_CLEAN_RUN_AC04_windows_releases_lock_then_deletes_file(self) -> None:
+        # CLEAN-RUN-AC04: Windows cannot delete an open file, so the run
+        # releases the lock first and then deletes the file.
+        from specone import checkout
+
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        path = tmp / "specone-run-win.lock"
+        path.write_text("", encoding="utf-8")
+        held = contextlib.ExitStack()
+        seen: list[bool] = []
+        held.callback(lambda: seen.append(path.exists()))
+        with mock.patch.object(sys, "platform", "win32"):
+            checkout._drop_lock(held, path)
+        self.assertEqual(seen, [True])
+        self.assertFalse(path.exists())
+
+
+class KilledRunQuietAC04Test(CleanRunCase):
+    """CLEAN-RUN-AC04: the cleanup adds nothing to the text or the run record."""
+
+    def test_CLEAN_RUN_AC04_cleanup_is_silent(self) -> None:
+        # CLEAN-RUN-AC04: removing killed runs' checkouts adds nothing to the
+        # text or the run record.
+        root = self.repo()
+        temp = self.tmp() / "temp"
+        temp.mkdir()
+        self.enterContext(mock.patch.object(tempfile, "tempdir", str(temp)))
+        base_code, base_out = self.text(root)  # the same run with nothing to clean
+        _code, base = self.run_phase(root)
+        self.assertEqual(base_code, 0, base_out)
+        stale = []
+        for name in ("specone-run-quiet1", "specone-run-quiet2"):
+            path = temp / name
+            git(root, "worktree", "add", "--detach", "--quiet", str(path), "HEAD")
+            when = time.time() - 2 * DAY
+            os.utime(path, (when, when))
+            stale.append(path)
+        code, out = self.text(root)
+        self.assertEqual(code, 0, out)
+        code, payload = self.run_phase(root)
+        self.assertEqual(code, 0, payload)
+        listed = {Path(p).resolve() for p in self.worktrees(root)}
+        for path in stale:
+            self.assertNotIn(path.resolve(), listed)
+        text = out + json.dumps(payload) + json.dumps(read_state(root, SPEC))
+        self.assertNotIn("quiet", text)
+        self.assertEqual(payload["run"].get("checkout"), "clean")
+        self.assertEqual(len(out.splitlines()), len(base_out.splitlines()), (base_out, out))
+        self.assertEqual(sorted(payload), sorted(base))
+        self.assertEqual(sorted(payload["run"]), sorted(base["run"]))
+
+
+def subprocess_git(cwd: Path, *args: str) -> None:
+    """Runs a git command and ignores its result (test cleanup)."""
+    import subprocess
+
+    subprocess.run(["git", *args], cwd=cwd, capture_output=True, check=False)
 
 
 def run_records(node: Any) -> Any:

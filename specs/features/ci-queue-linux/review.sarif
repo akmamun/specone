@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "spec-compliance/amend-deferral-not-in-spec-constraints"
+            },
+            {
+              "id": "spec-compliance/ci-fast-ac01-test-changed-not-listed"
+            },
+            {
+              "id": "task/duplicate-os-entries"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/duplicate-os-entries",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "MACOS, WINDOWS and ENTRIES restate the os-tests matrix entry list that test_ci_speed.py already defines as OS_ENTRIES. Import OS_ENTRIES and derive the macOS and Windows entries from it instead of keeping a second copy."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_ci_queue_linux.py"
+                },
+                "region": {
+                  "startLine": 26
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "major",
+            "slug": "duplicate-os-entries",
+            "file": "plugin/cli/tests/test_ci_queue_linux.py",
+            "line": 26,
+            "ac": "CI-QUEUE-LINUX-AC02",
+            "summary": "MACOS, WINDOWS and ENTRIES restate the os-tests matrix entry list that test_ci_speed.py already defines as OS_ENTRIES. Import OS_ENTRIES and derive the macOS and Windows entries from it instead of keeping a second copy.",
+            "evidence": "plugin/cli/tests/test_ci_queue_linux.py:26-28 duplicates plugin/cli/tests/test_ci_speed.py:33-37 OS_ENTRIES",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T19:11:16Z",
+            "seen_commit": "5c884d602d4e10867ea89d87a536766318f22007",
+            "fixed_at": "2026-12-24T19:14:10Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.4",
+              "commit": "b47223117be1e81b89b0e23474de82bd8efafae1",
+              "at": "2026-12-24T19:14:10Z"
+            },
+            "waiver": null,
+            "task": "1.4",
+            "baseline": {
+              "file_sha256": "c95ddd127d4df7117a61b0aa349297a32c471fd22cadc3bf7993236ee38caee6"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ci-fast-ac01-test-changed-not-listed",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The test for CI-FAST-AC01 now pins the new os-tests step condition and runs-on expression, but CI-FAST-AC01 is not in the spec's amended list and gets no History line, unlike CI-CACHE-AC02."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_ci_fast.py"
+                },
+                "region": {
+                  "startLine": 114
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ci-fast-ac01-test-changed-not-listed",
+            "file": "plugin/cli/tests/test_ci_fast.py",
+            "line": 114,
+            "ac": null,
+            "summary": "The test for CI-FAST-AC01 now pins the new os-tests step condition and runs-on expression, but CI-FAST-AC01 is not in the spec's amended list and gets no History line, unlike CI-CACHE-AC02.",
+            "evidence": "test_ci_fast.py:252 and :269-271 pin OS_STEP_IF and RUNS_ON inside CI-FAST-AC01 tests; specs/features/ci-fast/spec.md History has such lines for earlier changes (lines 129, 132).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T19:15:49Z",
+            "seen_commit": "b47223117be1e81b89b0e23474de82bd8efafae1",
+            "fixed_at": "2026-12-24T20:16:07Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "ba42f05729d5d1a756c6d9d8af7fcd59013a54e1",
+              "at": "2026-12-24T20:16:07Z",
+              "claim": true
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1b48587168b28c930e9b7363fea0cf7fcd6af85b728d3abbd1585d42ff2c3054"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "ba42f05729d5d1a756c6d9d8af7fcd59013a54e1",
+              "evidence": "specs/features/ci-fast/spec.md History now has the 2026-12-25 line on the CI-FAST-AC01 tests reading RUNS_ON and OS_STEP_IF (test_ci_fast.py:13, 114, 129-131).",
+              "at": "2026-12-24T20:16:06Z"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/amend-deferral-not-in-spec-constraints",
+          "level": "warning",
+          "message": {
+            "text": "Design task 3.1 and the change note move the approved-AC amends to CI-WINDOWS-PR's build (once per spec, combined wording) and add a CI-FAST-AC01 History line; the spec's Constraints still say each amend runs with --source CI-QUEUE-LINUX after approval and name only CI-CACHE-AC02 for a History line."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-queue-linux/spec.md"
+                },
+                "region": {
+                  "startLine": 79
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "amend-deferral-not-in-spec-constraints",
+            "file": "specs/features/ci-queue-linux/spec.md",
+            "line": 79,
+            "ac": "CI-QUEUE-LINUX-AC02",
+            "summary": "Design task 3.1 and the change note move the approved-AC amends to CI-WINDOWS-PR's build (once per spec, combined wording) and add a CI-FAST-AC01 History line; the spec's Constraints still say each amend runs with --source CI-QUEUE-LINUX after approval and name only CI-CACHE-AC02 for a History line.",
+            "evidence": "spec.md Constraints amend line vs design.md task 3.1 and changes/2026-12-25-ci-queue-linux.md Decisions.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T20:16:06Z",
+            "seen_commit": "ba42f05729d5d1a756c6d9d8af7fcd59013a54e1",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4a505a4dd09dd3d9a24c521e0e7a1a5319732f1e346d63295648d2c63b6326f0"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "CI-QUEUE-LINUX",
+        "last_review": {
+          "commit": "ba42f05729d5d1a756c6d9d8af7fcd59013a54e1",
+          "spec_sha256": "4a505a4dd09dd3d9a24c521e0e7a1a5319732f1e346d63295648d2c63b6326f0",
+          "ac_sha256": "45270b8e35027ebdc541d7937cdce1d8879e0e9e5b7d3b1f9db64ae5ff5f2402",
+          "at": "2026-12-24T20:16:07Z",
+          "lenses": {
+            "security": "ba42f05729d5d1a756c6d9d8af7fcd59013a54e1",
+            "spec-compliance": "ba42f05729d5d1a756c6d9d8af7fcd59013a54e1"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "1.4": "b47223117be1e81b89b0e23474de82bd8efafae1"
+          },
+          "task_rounds": {
+            "1.4": [
+              {
+                "commit": "5c884d602d4e10867ea89d87a536766318f22007",
+                "at": "2026-12-24T19:11:15Z"
+              },
+              {
+                "commit": "b47223117be1e81b89b0e23474de82bd8efafae1",
+                "at": "2026-12-24T19:14:09Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

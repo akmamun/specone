@@ -4,9 +4,14 @@ on:
   pull_request:
     branches: [main]
   merge_group:
+  # CI-QUEUE-LINUX-AC01: every push to main runs the whole workflow, so the
+  # real macOS tests run after the merge.
+  push:
+    branches: [main]
   # GUARD-WINDOWS-AC03: a manual run (`gh workflow run ci --ref <branch>`)
-  # runs every step of check, os-tests and mass on its own runner OS, as in
-  # the merge queue, so a branch sees its macOS and Windows results first.
+  # runs every step of check, os-tests and mass on its own runner OS, so a
+  # branch sees its macOS results before the merge (a pull request already
+  # runs the Windows tests, CI-WINDOWS-PR).
   workflow_dispatch:
 
 permissions:
@@ -25,6 +30,10 @@ jobs:
     # of both with a 90% branch coverage floor each.
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # The tests mostly wait on child processes, so 8 workers on the 4-core
+    # runner, as the Windows jobs run (CI-WINDOWS-FAST-AC02; CHECK-SPEED-BACK).
+    env:
+      SPECONE_TEST_JOBS: "8"
     strategy:
       fail-fast: false
       matrix:
@@ -65,21 +74,24 @@ jobs:
     # it ends the D0041 waiver), on the oldest supported Python. Lint, types, coverage and
     # Python 3.15 stay on the Linux job. No make on Windows runners, so the
     # suites run with scripts/par_tests.py directly (CI-FAST-AC01).
-    # Where each check runs (CI-SPEED): a pull request runs lint, types and the
-    # Linux tests (`check`); the merge queue tests the exact commit that lands
-    # and also runs macOS, Windows (2 shards), the fixture matrix, the tool
-    # check and the benchmark. On a pull request every entry runs on Linux
-    # with every step after checkout skipped, so the required checks
-    # `os-tests (macos-latest)`, `os-tests (windows-latest, 1)` and
-    # `os-tests (windows-latest, 2)` report in seconds (the CI-DOCS-FAST
-    # pattern; a job-level `if:` would skip the matrix and its names never
-    # report). The runner and the steps read the same event check, and any
-    # event other than `pull_request` runs every step: fail closed.
-    # In the merge queue a macOS job may wait for a free macOS runner
-    # (CI-QUEUE-MACOS); the queue's 60-minute response timeout covers it.
-    # Residual risk: a pull request gets no macOS or Windows result before it
-    # is queued; a failure drops it from the queue.
-    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || matrix.os }}
+    # Where each check runs (CI-SPEED): a pull request runs lint, types, the
+    # Linux tests (`check`) and the Windows tests (2 shards, CI-WINDOWS-PR),
+    # so a Windows failure shows before the pull request is queued. A pull
+    # request skips macOS, the fixture matrix, the tool check and the
+    # benchmark; the merge queue tests the exact commit that lands and also
+    # runs Windows, the fixture matrix, the tool check and the benchmark.
+    # The macOS entry runs on Linux with every step after checkout skipped on
+    # a pull request and in the merge queue, so the required check
+    # `os-tests (macos-latest)` reports in seconds (the CI-DOCS-FAST pattern;
+    # a job-level `if:` would skip the matrix and its names never report).
+    # The runner and the steps read the same check, and every other case runs
+    # every step: fail closed. CI-QUEUE-LINUX: the merge queue reports
+    # `os-tests (macos-latest)` from a Linux runner with its steps skipped, so
+    # it never waits for a macOS runner; the real macOS tests run on every
+    # push to `main` and on the manual run. Residual risk: a pull request gets
+    # no macOS result before it is queued, and a macOS-only failure is first
+    # seen on `main` after the merge.
+    runs-on: ${{ matrix.os == 'macos-latest' && (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 'ubuntu-latest' || matrix.os }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -99,20 +111,20 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        if: github.event_name != 'pull_request'
+        if: matrix.os != 'macos-latest' || (github.event_name != 'pull_request' && github.event_name != 'merge_group')
         with:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: github.event_name != 'pull_request'
+        if: matrix.os != 'macos-latest' || (github.event_name != 'pull_request' && github.event_name != 'merge_group')
         with:
           node-version: "26"
       - name: Fetch the previous release tag (upgrade tests, CI-FETCH-TAGS)
-        if: github.event_name != 'pull_request'
+        if: matrix.os != 'macos-latest' || (github.event_name != 'pull_request' && github.event_name != 'merge_group')
         run: python scripts/fetch_release_tag.py
       - name: Install dev tools
-        if: github.event_name != 'pull_request'
+        if: matrix.os != 'macos-latest' || (github.event_name != 'pull_request' && github.event_name != 'merge_group')
         run: python -m pip install --require-hashes -r requirements-dev.txt
       # Both suites run in parallel test modules, as `make test` does
       # (CI-FAST-AC01); par_tests.py sets each suite's cwd and PYTHONPATH.
@@ -120,18 +132,21 @@ jobs:
       # each Windows job runs 8 workers on 4 cores (CI-WINDOWS-FAST-AC02) on
       # its half of the work list (CI-SPEED-AC03: `--shard <n>/2`).
       - name: CLI and review Action tests
-        if: github.event_name != 'pull_request'
+        if: matrix.os != 'macos-latest' || (github.event_name != 'pull_request' && github.event_name != 'merge_group')
         run: python scripts/par_tests.py ${{ matrix.shard && format('--jobs 8 --shard {0}/2', matrix.shard) || '' }} plugin/cli review
 
   mass:
     # QA-MASS (D0022): the fixture matrix (AC01), the spec parser fuzz (AC03),
     # the eval tools' own tests and the speed benchmark (AC05, slow medians
     # only warn). No network clones and no model runs here.
-    # Where each check runs (CI-SPEED): a pull request runs lint, types and the
-    # Linux tests (`check`); the merge queue also runs macOS, Windows (2
-    # shards), the fixture matrix, the tool check and the benchmark. On a pull
-    # request every step after checkout is skipped, but the job still runs,
-    # so its check reports; any other event runs every step (fail closed).
+    # Where each check runs (CI-SPEED): a pull request runs lint, types, the
+    # Linux tests (`check`) and the Windows tests (2 shards, CI-WINDOWS-PR);
+    # the merge queue also runs Windows, the fixture matrix, the tool check
+    # and the benchmark, and reports macOS from a Linux runner with its steps
+    # skipped (CI-QUEUE-LINUX); real macOS tests run on every push to `main`
+    # and on the manual run. On a pull request every step after checkout is
+    # skipped, but the job still runs, so its check reports; any other event
+    # runs every step (fail closed).
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -152,17 +167,16 @@ jobs:
         if: github.event_name != 'pull_request'
         run: make bench PY=python
 
-  # Runs the review Action itself on Linux and macOS (ACTION-IO-AC01).
-  # Off by default: it runs the action for real on both OSes. Both packages
-  # install with pip now (D0039); set the repository variable
-  # SPECONE_REVIEW_SMOKE to "true" to turn it on.
+  # Runs the review Action itself (ACTION-IO-AC01) on Linux on pull requests
+  # when SPECONE_REVIEW_SMOKE is "true". Off by default: set the repository
+  # variable SPECONE_REVIEW_SMOKE to "true" to turn it on. Both packages
+  # install with pip (D0039). The review tests run on macOS in `os-tests` on
+  # every push to `main` and on the manual run. No macOS leg here
+  # (REVIEW-SMOKE-MAC): the Action needs a pull request event, and a macOS
+  # job on pull requests waited for a runner and was cancelled.
   review-smoke:
     if: ${{ vars.SPECONE_REVIEW_SMOKE == 'true' && github.event_name == 'pull_request' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

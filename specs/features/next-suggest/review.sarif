@@ -1,0 +1,943 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "security/git-add-all-may-stage-secrets"
+            },
+            {
+              "id": "security/known-form-git-add-allows-options"
+            },
+            {
+              "id": "security/suggest-any-shell-command"
+            },
+            {
+              "id": "spec-compliance/ac08-amend-history-missing"
+            },
+            {
+              "id": "spec-compliance/constraints-miss-human-next-step-amend"
+            },
+            {
+              "id": "spec-compliance/constraints-miss-plugin-base-amend"
+            },
+            {
+              "id": "spec-compliance/done-fill-empty-message-dropped"
+            },
+            {
+              "id": "spec-compliance/done-fill-test-cites-wrong-ac"
+            },
+            {
+              "id": "spec-compliance/drift-human-next-step-ac03"
+            },
+            {
+              "id": "spec-compliance/dup-flat-normalize"
+            },
+            {
+              "id": "spec-compliance/dup-hooks-json-reader"
+            },
+            {
+              "id": "spec-compliance/known-form-refuses-free-text-args"
+            },
+            {
+              "id": "spec-compliance/plugin-check-hooks-line-untested"
+            },
+            {
+              "id": "spec-compliance/reopen-tests-after-main-guard"
+            },
+            {
+              "id": "spec-compliance/reopen-tests-cite-wrong-ac"
+            },
+            {
+              "id": "spec-compliance/rules-guard-path-gone"
+            },
+            {
+              "id": "task/run-alone-drops-human-only"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/run-alone-drops-human-only",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The new run-alone text in done, implement, review and verify, and the shared finish-step block, drops 'A human-only step is only shown'. It points only to the Tell section, which does not say a human-only step is never offered to run (that rule is in the spec skill's Finish), so the human-only part of the whole rule is lost."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/done/SKILL.md"
+                },
+                "region": {
+                  "startLine": 193
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "major",
+            "slug": "run-alone-drops-human-only",
+            "file": "plugin/skills/done/SKILL.md",
+            "line": 193,
+            "ac": "NEXT-SUGGEST-AC01",
+            "summary": "The new run-alone text in done, implement, review and verify, and the shared finish-step block, drops 'A human-only step is only shown'. It points only to the Tell section, which does not say a human-only step is never offered to run (that rule is in the spec skill's Finish), so the human-only part of the whole rule is lost.",
+            "evidence": "spec/SKILL.md Tell section (237-251) says which command to show for a human-only step but not that it is never offered; 'never offer to run it' is in ## Finish (265-266). AC01 requires the whole rule including the human-only steps.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T06:43:19Z",
+            "seen_commit": "a32f3e005158925e5440c30c5775db23a2b74af9",
+            "fixed_at": "2026-12-25T06:58:40Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.1.1",
+              "commit": "172decb91ecba6f46c17eb21005e226fdf4665f8",
+              "at": "2026-12-25T06:58:40Z"
+            },
+            "waiver": null,
+            "task": "2.1.1",
+            "baseline": {
+              "file_sha256": "5832c3330785a2076d0a5fa258e8e936383e24879aebe554ed19d27e8808cdfa"
+            }
+          }
+        },
+        {
+          "ruleId": "security/suggest-any-shell-command",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The mod offers any code span on the last Next: line as the prompt suggestion, `! <shell>` commands included, so a reply shaped by injected repo text could set up a shell command for the user to accept with one key."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/hooks/next-suggest.js"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "suggest-any-shell-command",
+            "file": "plugin/hooks/next-suggest.js",
+            "line": 6,
+            "ac": "NEXT-SUGGEST-AC05",
+            "summary": "The mod offers any code span on the last Next: line as the prompt suggestion, `! <shell>` commands included, so a reply shaped by injected repo text could set up a shell command for the user to accept with one key.",
+            "evidence": "const NEXT_LINE = /(?:^|\\n)Next: `([^`\\n]+)`\\s*$/; ... pending = match[1]; ... $.prompt.suggest({ text: pending })",
+            "verified": false,
+            "cwe": "CWE-77",
+            "fix": "Only suggest known forms, or leave `!`-prefixed commands out unless they start with the specone launcher.",
+            "status": "fixed",
+            "first_seen": "2026-12-25T07:00:42Z",
+            "seen_commit": "e92f7f5826046faca81820cecf3ac86b7b4ff189",
+            "fixed_at": "2026-12-25T09:12:04Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "255ab18931026237836a84819ebdb423fa78bc51",
+              "at": "2026-12-25T09:12:04Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "440f2b68bcd7ced6dda980287c2865dccff734175a15db9bace4d197184c0f82"
+            }
+          }
+        },
+        {
+          "ruleId": "security/git-add-all-may-stage-secrets",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The security skill's suggested next command stages every file with `git add -A`, which can commit untracked secret files with the security fixes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/security/SKILL.md"
+                },
+                "region": {
+                  "startLine": 510
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "git-add-all-may-stage-secrets",
+            "file": "plugin/skills/security/SKILL.md",
+            "line": 510,
+            "ac": "NEXT-SUGGEST-AC02",
+            "summary": "The security skill's suggested next command stages every file with `git add -A`, which can commit untracked secret files with the security fixes.",
+            "evidence": "``Next: `! git add -A && git commit -m \"fix: security fixes <YYYYMMDD>\"` ``",
+            "verified": false,
+            "cwe": "CWE-538",
+            "fix": "Stage only the files the fixes changed.",
+            "status": "fixed",
+            "first_seen": "2026-12-25T07:00:42Z",
+            "seen_commit": "e92f7f5826046faca81820cecf3ac86b7b4ff189",
+            "fixed_at": "2026-12-25T09:12:04Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "255ab18931026237836a84819ebdb423fa78bc51",
+              "at": "2026-12-25T09:12:04Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "29b9768ad5022b2c5e72a7f1a0198df9f3365d0db46fc2c65b7a5bf829a5c8e1"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/dup-hooks-json-reader",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The new test defines its own HOOKS_JSON constant and json.loads call to read hooks.json, but the existing helper hooks_config() in test_host_superpowers.py already does this."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_next_suggest_mod.py"
+                },
+                "region": {
+                  "startLine": 98
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "dup-hooks-json-reader",
+            "file": "plugin/cli/tests/test_next_suggest_mod.py",
+            "line": 98,
+            "ac": "NEXT-SUGGEST-AC05",
+            "summary": "The new test defines its own HOOKS_JSON constant and json.loads call to read hooks.json, but the existing helper hooks_config() in test_host_superpowers.py already does this.",
+            "evidence": "plugin/cli/tests/test_next_suggest_mod.py:25 HOOKS_JSON and :98 json.loads(HOOKS_JSON.read_text(...)); same as plugin/cli/tests/test_host_superpowers.py:53 and :195-202 def hooks_config(). Reuse hooks_config().",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T07:03:17Z",
+            "seen_commit": "4590c1bb181f58579e39f056bc3c39614dfdfe54",
+            "fixed_at": "2026-12-25T07:48:03Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e92f7f5826046faca81820cecf3ac86b7b4ff189",
+              "at": "2026-12-25T07:48:03Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e4b7004cfaa59e15fc3cf681aa7ce19c401ee81ccfeb3e3f34e443c42be756bb"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/dup-flat-normalize",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The new helper flat() is the same as normalize() in test_plugin_files.py, which the sibling test_next_suggest.py already imports."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_next_suggest_owner.py"
+                },
+                "region": {
+                  "startLine": 41
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "dup-flat-normalize",
+            "file": "plugin/cli/tests/test_next_suggest_owner.py",
+            "line": 41,
+            "ac": "NEXT-SUGGEST-AC04",
+            "summary": "The new helper flat() is the same as normalize() in test_plugin_files.py, which the sibling test_next_suggest.py already imports.",
+            "evidence": "plugin/cli/tests/test_next_suggest_owner.py:41-42 def flat(text) -> ' '.join(text.split()); plugin/cli/tests/test_plugin_files.py:79 def normalize; test_next_suggest.py:17 imports normalize.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T07:03:17Z",
+            "seen_commit": "4590c1bb181f58579e39f056bc3c39614dfdfe54",
+            "fixed_at": "2026-12-25T07:48:03Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e92f7f5826046faca81820cecf3ac86b7b4ff189",
+              "at": "2026-12-25T07:48:03Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "700256c9b24c59576db2f9276febfbca0fefcb98bdd9e63288fab032c161b5e8"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/plugin-check-hooks-line-untested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "No test checks AC06's 'its hooks: line lists turn.complete and prompt.suggest'; an existing claude-gated validate test could assert it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_next_suggest_mod.py"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "plugin-check-hooks-line-untested",
+            "file": "plugin/cli/tests/test_next_suggest_mod.py",
+            "line": 9,
+            "ac": "NEXT-SUGGEST-AC06",
+            "summary": "No test checks AC06's 'its hooks: line lists turn.complete and prompt.suggest'; an existing claude-gated validate test could assert it.",
+            "evidence": "test_next_suggest_mod.py docstring leaves plugin-check to a manual run; plugin/cli/tests/test_plugin_files.py:268-280 (skipUnless claude) checks only the return code.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T07:03:17Z",
+            "seen_commit": "4590c1bb181f58579e39f056bc3c39614dfdfe54",
+            "fixed_at": "2026-12-25T07:48:03Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e92f7f5826046faca81820cecf3ac86b7b4ff189",
+              "at": "2026-12-25T07:48:03Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e4b7004cfaa59e15fc3cf681aa7ce19c401ee81ccfeb3e3f34e443c42be756bb"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/constraints-miss-plugin-base-amend",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Constraints list of other specs' amended ACs still does not name PLUGIN-BASE-AC06, which this build amended."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/next-suggest/spec.md"
+                },
+                "region": {
+                  "startLine": 226
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "constraints-miss-plugin-base-amend",
+            "file": "specs/features/next-suggest/spec.md",
+            "line": 226,
+            "ac": "NEXT-SUGGEST-AC01",
+            "summary": "The Constraints list of other specs' amended ACs still does not name PLUGIN-BASE-AC06, which this build amended.",
+            "evidence": "spec.md:226-243 lists SKILL-SECURE-AC01 ... HOST-SUPERPOWERS-AC04 but not PLUGIN-BASE-AC06; plugin-base History has 'Amended by NEXT-SUGGEST-AC01: PLUGIN-BASE-AC06'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T07:03:17Z",
+            "seen_commit": "e92f7f5826046faca81820cecf3ac86b7b4ff189",
+            "fixed_at": "2026-12-25T09:12:07Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "255ab18931026237836a84819ebdb423fa78bc51",
+              "at": "2026-12-25T09:12:07Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "01993b8f46af4f22a1c6358acd4e9c8b7f6eeff1099db1f022caf3113dcc2848"
+            }
+          }
+        },
+        {
+          "ruleId": "security/known-form-git-add-allows-options",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The security commit form still accepts path tokens that mean the same as `.` (for example `./`, `./.`, `tests/..`), so a suggested command can stage every untracked file."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/hooks/next-suggest.js"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "known-form-git-add-allows-options",
+            "file": "plugin/hooks/next-suggest.js",
+            "line": 10,
+            "ac": "NEXT-SUGGEST-AC05",
+            "summary": "The security commit form still accepts path tokens that mean the same as `.` (for example `./`, `./.`, `tests/..`), so a suggested command can stage every untracked file.",
+            "evidence": "the lookahead rejects only a bare `.` or `..` followed by a space or the end; `./` and `x/..` pass",
+            "verified": false,
+            "cwe": "CWE-20",
+            "fix": "Refuse tokens with a `.` or `..` part or a trailing `/`; test `./`, `x/..`, `./.`.",
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:12:04Z",
+            "seen_commit": "f30eb89c0914fa2e3f2aefd5dd7acbfddb1faa2d",
+            "fixed_at": "2026-12-25T09:19:53Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "bf8c8612d161b56da3128d2658b8a7a754607db3",
+              "at": "2026-12-25T09:19:53Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2f74470f5214a39ace8b0f0500c312453ca8bbbf4d2f21757c223f7e9d1bb20d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/known-form-refuses-free-text-args",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "KNOWN_FORM only allows [A-Za-z0-9_.,:=@/-] in arguments, so a `/specone:<name>` or `$specone-<name>` command whose free-text argument has `'`, `?`, `(` or `<placeholder>` gets no suggestion, although AC05 counts any skill command as a known form."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/hooks/next-suggest.js"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "known-form-refuses-free-text-args",
+            "file": "plugin/hooks/next-suggest.js",
+            "line": 10,
+            "ac": "NEXT-SUGGEST-AC05",
+            "summary": "KNOWN_FORM only allows [A-Za-z0-9_.,:=@/-] in arguments, so a `/specone:<name>` or `$specone-<name>` command whose free-text argument has `'`, `?`, `(` or `<placeholder>` gets no suggestion, although AC05 counts any skill command as a known form.",
+            "evidence": "next-suggest.js:10; plugin/skills/status/SKILL.md:54 shows `/specone:spec <idea>`; the plugin waive owner_command `/specone:waive <ID> F1 <type> <reason>`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:12:07Z",
+            "seen_commit": "255ab18931026237836a84819ebdb423fa78bc51",
+            "fixed_at": "2026-12-25T09:17:09Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f30eb89c0914fa2e3f2aefd5dd7acbfddb1faa2d",
+              "at": "2026-12-25T09:17:09Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "63db332f21b71cfdcf2b5032637465f4f98574c2c8448c33d3a875d06f41d8b6"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac08-amend-history-missing",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Constraints say NEXT-HINT-AC01 and NEXT-ONE-STEP-AC03 are amended for AC08, but both History lines name only AC01/AC03/AC04."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/next-hint/spec.md"
+                },
+                "region": {
+                  "startLine": 83
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac08-amend-history-missing",
+            "file": "specs/features/next-hint/spec.md",
+            "line": 83,
+            "ac": "NEXT-SUGGEST-AC08",
+            "summary": "Constraints say NEXT-HINT-AC01 and NEXT-ONE-STEP-AC03 are amended for AC08, but both History lines name only AC01/AC03/AC04.",
+            "evidence": "next-hint/spec.md:83 and next-one-step/spec.md:66 do not mention AC08.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:12:07Z",
+            "seen_commit": "255ab18931026237836a84819ebdb423fa78bc51",
+            "fixed_at": "2026-12-25T09:17:09Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f30eb89c0914fa2e3f2aefd5dd7acbfddb1faa2d",
+              "at": "2026-12-25T09:17:09Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ded0fd734afd33856eeef600c9682655a45b8a311f0cc5162d7412b4743be9d5"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/drift-human-next-step-ac03",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "HUMAN-NEXT-STEP-AC03 says each skill ends a reply with one `Next:` line; the skills now end a reply that only waits for the skill's own running agents with a plain waiting line and no `Next:` line."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/spec/SKILL.md"
+                },
+                "region": {
+                  "startLine": 253
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "drift-human-next-step-ac03",
+            "file": "plugin/skills/spec/SKILL.md",
+            "line": 253,
+            "ac": "NEXT-SUGGEST-AC08",
+            "summary": "HUMAN-NEXT-STEP-AC03 says each skill ends a reply with one `Next:` line; the skills now end a reply that only waits for the skill's own running agents with a plain waiting line and no `Next:` line.",
+            "evidence": "specs/features/human-next-step/spec.md:44-50; plugin/skills/spec/SKILL.md:253-256 and the same paragraph in the other skills.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "drift_ac": "HUMAN-NEXT-STEP-AC03",
+            "drift_ac_sha256": "a902c543963a8d126f35cd3806576030b1a174390f82409ed7f408329dac26e4",
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:12:07Z",
+            "seen_commit": "255ab18931026237836a84819ebdb423fa78bc51",
+            "fixed_at": "2026-12-25T09:17:09Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f30eb89c0914fa2e3f2aefd5dd7acbfddb1faa2d",
+              "at": "2026-12-25T09:17:09Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "fdfe1a94d858b77cede5cd87f66939534e08f2272456d6d511d2a5ee75c52e42"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/constraints-miss-human-next-step-amend",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Constraints list of amended ACs does not name HUMAN-NEXT-STEP-AC03, which the build now amends."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/next-suggest/spec.md"
+                },
+                "region": {
+                  "startLine": 271
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "constraints-miss-human-next-step-amend",
+            "file": "specs/features/next-suggest/spec.md",
+            "line": 271,
+            "ac": "NEXT-SUGGEST-AC08",
+            "summary": "The Constraints list of amended ACs does not name HUMAN-NEXT-STEP-AC03, which the build now amends.",
+            "evidence": "human-next-step/spec.md:85 vs next-suggest/spec.md:260-281",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:17:09Z",
+            "seen_commit": "f30eb89c0914fa2e3f2aefd5dd7acbfddb1faa2d",
+            "fixed_at": "2026-12-25T09:19:37Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "bf8c8612d161b56da3128d2658b8a7a754607db3",
+              "at": "2026-12-25T09:19:37Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2c308073ca5d323cf61461ee939517ea147b9e57a576086c43dc5c867f541d83"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/reopen-tests-after-main-guard",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The new ReopenFixTest class is defined after the `if __name__ == \"__main__\": unittest.main()` block at line 153, so running the file directly never runs its AC07 and AC01 tests. Only discovery runs them."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_next_suggest_docs.py"
+                },
+                "region": {
+                  "startLine": 157
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "reopen-tests-after-main-guard",
+            "file": "plugin/cli/tests/test_next_suggest_docs.py",
+            "line": 157,
+            "ac": null,
+            "summary": "The new ReopenFixTest class is defined after the `if __name__ == \"__main__\": unittest.main()` block at line 153, so running the file directly never runs its AC07 and AC01 tests. Only discovery runs them.",
+            "evidence": "test_next_suggest_docs.py:153-154 has `if __name__ == \"__main__\":` / `unittest.main()`, and `class ReopenFixTest(unittest.TestCase):` starts at line 157. unittest.main() runs and exits before Python defines the class.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T00:38:23Z",
+            "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+            "fixed_at": "2026-12-26T06:49:36Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "dc0bbcbd4dd4f32ea815c6f719bda2fceb3f6232",
+              "at": "2026-12-26T06:49:36Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c096287a66fb53ecb9fe0e0fdf5271c50453964f053f9b538bccb7a9eaa03c2b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/rules-guard-path-gone",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "AC04 and the `code:` front matter (line 7) still name `.specone/knowledge/apps/cli/patterns/rules-guard.md`, but that file no longer exists. The owner-forms text is now in patterns.md:90, and the AC04 test was moved there without changing the spec, so the spec no longer matches the repo."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/next-suggest/spec.md"
+                },
+                "region": {
+                  "startLine": 158
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "rules-guard-path-gone",
+            "file": "specs/features/next-suggest/spec.md",
+            "line": 158,
+            "ac": "NEXT-SUGGEST-AC04",
+            "summary": "AC04 and the `code:` front matter (line 7) still name `.specone/knowledge/apps/cli/patterns/rules-guard.md`, but that file no longer exists. The owner-forms text is now in patterns.md:90, and the AC04 test was moved there without changing the spec, so the spec no longer matches the repo.",
+            "evidence": "spec.md:158 says \"**And** `.specone/knowledge/apps/cli/patterns/rules-guard.md` says skills show the owner the slash command...\", and the spec has 2 matches for that path (lines 7 and 158). Only .specone/knowledge/apps/cli/patterns.md exists, and its line 90 holds the three owner forms. test_next_suggest_owner.py:175-176 reads patterns.md, with the comment \"KNOWLEDGE-FRESH-AC03 merged the per-spec rules-guard file into patterns.md.\"",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T00:38:23Z",
+            "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+            "fixed_at": "2026-12-26T06:49:36Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "dc0bbcbd4dd4f32ea815c6f719bda2fceb3f6232",
+              "at": "2026-12-26T06:49:36Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "dabc0fc7444ab7d134e67d69699d64e27fa4c2d6c85d5088597cf3826fbe12a7"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/reopen-tests-cite-wrong-ac",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "New tests cite ACs whose text does not cover what they check, which could mislead. The README 2.1.287 check cites AC07, whose Given names only troubleshooting.md, guide.md and install.md. test_NEXT_SUGGEST_AC01_done_skill_names_agent_file_to_follow (line 171) cites AC01, which is about the offer above `Next:` and the run-alone rule, not the \"Without subagents or hooks\" wording."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_next_suggest_docs.py"
+                },
+                "region": {
+                  "startLine": 166
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "reopen-tests-cite-wrong-ac",
+            "file": "plugin/cli/tests/test_next_suggest_docs.py",
+            "line": 166,
+            "ac": null,
+            "summary": "New tests cite ACs whose text does not cover what they check, which could mislead. The README 2.1.287 check cites AC07, whose Given names only troubleshooting.md, guide.md and install.md. test_NEXT_SUGGEST_AC01_done_skill_names_agent_file_to_follow (line 171) cites AC01, which is about the offer above `Next:` and the run-alone rule, not the \"Without subagents or hooks\" wording.",
+            "evidence": "test_next_suggest_docs.py:166-169 checks `REPO / \"README.md\"` for \"2.1.287\" under NEXT-SUGGEST-AC07, but spec.md:220 says \"**Given** docs/troubleshooting.md, docs/guide.md and docs/install.md\". Lines 171-180 check the \"Without subagents or hooks\" section for \"follow the knowledge-curator agent (\" under NEXT-SUGGEST-AC01, but spec.md:87-102 (AC01) covers only the offer above the `Next:` line and the run-alone whole rule.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T00:38:23Z",
+            "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+            "fixed_at": "2026-12-26T06:49:36Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "dc0bbcbd4dd4f32ea815c6f719bda2fceb3f6232",
+              "at": "2026-12-26T06:49:36Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c096287a66fb53ecb9fe0e0fdf5271c50453964f053f9b538bccb7a9eaa03c2b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/done-fill-empty-message-dropped",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The trim to fit the size limit deleted the done skill's instruction to say \"no new files\" when `fill.added` is empty, in both copies. It did not move the instruction to an on-demand file, so an empty fill result now prints nothing."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/done/SKILL.md"
+                },
+                "region": {
+                  "startLine": 104
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "done-fill-empty-message-dropped",
+            "file": "plugin/skills/done/SKILL.md",
+            "line": 104,
+            "ac": null,
+            "summary": "The trim to fit the size limit deleted the done skill's instruction to say \"no new files\" when `fill.added` is empty, in both copies. It did not move the instruction to an on-demand file, so an empty fill result now prints nothing.",
+            "evidence": "The diff removes `Show its fill.added list (or \"no new files\")` and leaves `Show its fill.added list.` in plugin/skills/done/SKILL.md:104 and in plugin/cli/src/specone/templates/skills/specone-done/SKILL.md:107. A search for 'no new files' finds no match in either done skill. specs/features/next-suggest/spec.md:326-328 says text that does not fit \"goes to the on-demand parts with a pointer in SKILL.md\". It does not say to delete instructions.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T07:03:10Z",
+            "seen_commit": "6be0446eac3b9d65ec726d3323329bd342895e53",
+            "fixed_at": "2026-12-26T07:09:17Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "94331a8fbe401c08bfca3a4da3e693c969cff5f8",
+              "at": "2026-12-26T07:09:17Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "51e37a3affba61e984d317e9af3f85f938d3dcd2f966b34b8d5f2814e3e6c956"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/done-fill-test-cites-wrong-ac",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "test_NEXT_SUGGEST_AC01_done_trim_keeps_empty_fill_message cites NEXT-SUGGEST-AC01, but AC01 says nothing about the done skill's `fill.added` \"no new files\" message. The test guards the Constraints' rule that a trim moves text and never deletes it, so the AC ID in its name can mislead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_next_suggest_docs.py"
+                },
+                "region": {
+                  "startLine": 178
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "done-fill-test-cites-wrong-ac",
+            "file": "plugin/cli/tests/test_next_suggest_docs.py",
+            "line": 178,
+            "ac": "NEXT-SUGGEST-AC01",
+            "summary": "test_NEXT_SUGGEST_AC01_done_trim_keeps_empty_fill_message cites NEXT-SUGGEST-AC01, but AC01 says nothing about the done skill's `fill.added` \"no new files\" message. The test guards the Constraints' rule that a trim moves text and never deletes it, so the AC ID in its name can mislead.",
+            "evidence": "Test at plugin/cli/tests/test_next_suggest_docs.py:178-187 asserts 'fill.added list (or \"no new files\")' in both done skills, and its comment says 'trimming the done skill (Constraints) drops no instruction'. AC01 (spec.md:87-105) covers only where the offer sits next to the Next line, the internal skills following the whole rule, and the done skill's knowledge-curator agent file. The trim rule is in Constraints (spec.md:326-328: text that does not fit goes to the on-demand parts with a pointer).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T07:09:17Z",
+            "seen_commit": "94331a8fbe401c08bfca3a4da3e693c969cff5f8",
+            "fixed_at": "2026-12-26T09:29:53Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "749fca34a5dcccba7146d212a2fec1483589a8b3",
+              "at": "2026-12-26T09:29:53Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c419c42dadc502330c5606aa8a722b50b78c1e6c123cd6651e2b114b0e024c57"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "NEXT-SUGGEST",
+        "last_review": {
+          "commit": "749fca34a5dcccba7146d212a2fec1483589a8b3",
+          "spec_sha256": "a3caa734e7e5a31135361bbea25489db87f950e9b2b4e1edeac7cedeb3603cd6",
+          "ac_sha256": "628146c5d350a84459508d2269ba9adb18505babafc77d39319b74a7461c0ea0",
+          "at": "2026-12-26T09:29:53Z",
+          "lenses": {
+            "security": "749fca34a5dcccba7146d212a2fec1483589a8b3",
+            "spec-compliance": "749fca34a5dcccba7146d212a2fec1483589a8b3"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.4.3": "166e6a0b996e2d72f0082bfb103634c51dea2719",
+            "2.2": "62b53c94dfb43fe8604c772c5a99d3a91a2c22d4",
+            "2.1.1": "172decb91ecba6f46c17eb21005e226fdf4665f8",
+            "2.1.2": "3493f7f835491197ec74d904f9d517d3d067e638"
+          },
+          "task_rounds": {
+            "2.4.3": [
+              {
+                "commit": "166e6a0b996e2d72f0082bfb103634c51dea2719",
+                "at": "2026-12-25T06:36:58Z"
+              }
+            ],
+            "2.2": [
+              {
+                "commit": "62b53c94dfb43fe8604c772c5a99d3a91a2c22d4",
+                "at": "2026-12-25T06:41:41Z"
+              }
+            ],
+            "2.1.1": [
+              {
+                "commit": "a32f3e005158925e5440c30c5775db23a2b74af9",
+                "at": "2026-12-25T06:43:19Z"
+              },
+              {
+                "commit": "bb111ee0645f4036199ff555d0fe9386d764b4b1",
+                "at": "2026-12-25T06:55:32Z"
+              },
+              {
+                "commit": "172decb91ecba6f46c17eb21005e226fdf4665f8",
+                "at": "2026-12-25T06:58:40Z"
+              }
+            ],
+            "2.1.2": [
+              {
+                "commit": "3493f7f835491197ec74d904f9d517d3d067e638",
+                "at": "2026-12-25T06:52:43Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

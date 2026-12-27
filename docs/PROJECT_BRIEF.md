@@ -1,6 +1,6 @@
 # specone: Project Brief
 
-Updated 2026-12-23 (specone v0.32 in progress) · Source of truth for what specone is.
+Updated 2026-12-26 (specone v0.33 in progress) · Source of truth for what specone is.
 Decisions referenced as (D0001) are in `docs/decisions/`.
 
 ## 1. What specone is
@@ -123,11 +123,19 @@ Each spec has a pipeline state, stored in `<spec folder>/state.json`.
 Only the CLI writes this file, with a lock, so work can resume after a
 session ends.
 
-```
-draft → spec_review → approved → planned → implementing → reviewing → verifying → done
-any active state → blocked → (back to the same state) | spec_review | cancelled
-approved → verifying   (the amend path only, AMEND-PROOF)
-```
+The states and every move between them are drawn in the
+[state machine](../plugin/cli/ARCHITECTURE.md#state-machine), checked
+against the code. In short: a spec goes `draft`, `spec_review`, `approved`,
+`planned`, `implementing`, `reviewing`, `verifying`, `done`.
+
+In the quick lane a spec skips `planned` and `reviewing`: it moves from
+`approved` to `implementing` and from `implementing` to `verifying`, and
+back from `implementing` or `verifying` to `approved` when it outgrows the
+lane (D0017).
+
+A spec can move to `blocked`, or straight to `cancelled`, from any active
+state; from `blocked` it goes back to the state it came from, to
+`spec_review` or to `cancelled`. No move leaves `cancelled`.
 
 The amend path: a spec amended with `specone amend <ID> --source <SRC>` only
 to match behavior SRC already built and proved goes from `approved` straight
@@ -163,7 +171,8 @@ Guards enforced by the CLI:
   stale (an unblock). If the ACs later change, validation fails
   until the spec goes back through `spec_review`. Leaving `blocked` needs a
   note with the answer.
-- `planned` and `implementing` need `design.md`.
+- `planned` and `implementing` need `design.md` (full lane only; the quick
+  lane has no plan).
 - Leaving `implementing` needs a recorded failing ("red") test run followed
   by a passing ("green") run with the same command (or the app's configured
   test command), both after entering `implementing`.
@@ -302,21 +311,11 @@ stays) and `/specone:superpowers-check` (the hook stays).
 `specone --help` groups the CLI into "you use" (init, status, validate,
 audit), "you decide" (approve) and "used by the skills" (next among them).
 
-CLI (Python, D0001), all with `--json`:
+CLI (Python, D0001), all with `--json`: the full list of commands and
+subcommands is [commands.md](commands.md). Planned commands:
 
 | Command | Phase |
 |---|---|
-| `specone validate [ids] [--require-tests]`, `specone trace [ids]` | 1 |
-| `specone state get/set/list`, `specone approve [--pr <n>]`, `specone amend`, `specone lane`, `specone testrun --phase red/green/verify` | 1 |
-| `specone init [--tools]`, `specone stack detect` | 1 |
-| `specone new`, `specone status`, `specone context [--task]`, `specone next`, `specone handoff [--task]` | 1 |
-| `specone knowledge record` (the required knowledge step before done) | 1 |
-| `specone branch <ID>` (switch to the spec's build branch), `specone pr <ID>` (push and open the PR after a yes, D0058) | 1 |
-| `specone owner` (the owner skills' step, human-only), `specone guard` (the plugin's PreToolUse hook) | 1 |
-| `specone findings add/waive/accept/scope`, `specone audit [--sarif]` | 1 |
-| `specone map [files] [--fill]`, `specone superpowers hook/newest` | 1 |
-| `specone metrics add (--question, --tokens, --spec-finding)`, `specone metrics record` | 1 |
-| `specone adopt [--app] [--check]` (read specs from other spec tools, use case 3) | 1 |
 | `specone verify [ids]` (planned, not built, no spec yet: one proof gate for adopt, validate, trace and open blockers; use cases 3 and 6) | 2 |
 | `specone deps check/approve` | 2 |
 | `specone conflicts` | 2 |
@@ -370,9 +369,9 @@ words, short sentences, domain terms in an optional `## Glossary` (D0024).
 │       ├── integrations.md
 │       ├── lessons.md
 │       └── modules/<module>.md    # only in "apps" mode: paths + source front matter (D0036)
-├── state/                         # one JSON file per spec
-├── metrics/                       # one JSON file per spec
-└── reports/                       # /specone:security SARIF reports
+├── state/                         # local working files: handoff notes, review diffs (D0045: state.json and metrics.json live in the spec folder)
+├── reports/                       # /specone:security SARIF reports
+└── backup/                        # skill copies replaced by `specone init --replace-skills`
 ```
 
 Rules:
@@ -535,7 +534,6 @@ specone/
 ├── specs/features/                # specone's own specs (dogfooding, incl. review/)
 ├── evals/                         # plugin scenario tests, A/B benchmark, mass tests
 ├── docs/                          # this brief, roadmap, decisions, proposals, progress
-└── .specone/knowledge/common/       # specone's own common knowledge, plain files (D0035)
 ```
 
 ## 16. Testing specone

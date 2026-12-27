@@ -90,3 +90,4 @@ checking; the hook and skill only call it.
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS section B.3)): `/specone:superpowers-check` is removed; AC03 reports untested plan tasks through `/specone:status` and `specone validate --require-tests`; Users, Constraints and `code:` follow.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section C.3, security recheck round 3): AC01 marks the AC titles from the plan as data, not instructions.
 - 2026-12-23: JSON-CONTRACT-AC04 (draft): `specone superpowers hook` exits 0 when `.specone/config.toml` is invalid TOML, as AC02 already requires. AC text unchanged.
+- 2026-12-25: Amended by NEXT-SUGGEST-AC05: HOST-SUPERPOWERS-AC04: hooks.json may also hold `modules`, and plugin/hooks also holds next-suggest.js; the shape test in plugin/cli/tests/test_host_superpowers.py allows both. AC text unchanged.

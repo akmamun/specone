@@ -1,0 +1,421 @@
+{
+  "schema_version": 1,
+  "id": "DIST-SIZE",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-25T05:01:51Z",
+    "hash": "328f3ae0e4701a9207f2428959bd5b696d8c366cfa9cd95e89221e769f9d2205",
+    "ac_hashes": {
+      "DIST-SIZE-AC01": "820812602b0cdd43969290ae623b8c7a71bc676ada0a0830dab445a31a93a791",
+      "DIST-SIZE-AC03": "088d06b9a505be20992a539b3d71b07ff9c7784afbb6e16f4a27e95926bc07b8",
+      "DIST-SIZE-AC05": "8f517a68e8157fe3aa5d4783cdbbdf1a1edb51b20cb8d2749b1991972cac172d"
+    },
+    "hash_version": 2,
+    "test_hash": "dff3f3a4b08f89a468862f4ce6ec6d7c3a96a992c8349494c5e4c1f91652f76e",
+    "test_field_hashes": {
+      "test": "b96ad474832975578f82760c2028a0301aa471c40c15427babf7ddcf8f401954",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DIST-SIZE",
+      "command_sha256": "e3a0ec6c543d009d334986d61156618335cf012a81ed5c5567deb67faa4fc90d",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "10bfd6dbcbe8c8265e1207b17aaa062fce125754",
+      "dirty": false,
+      "duration_s": 122.2,
+      "started_at": "2026-12-24T21:36:03Z",
+      "output_tail": "================\nFAIL: test_DIST_SIZE_AC05_add_then_shallow_config_before_git_add (tests.test_dist_size_submodule.SubmoduleDocsTest.test_DIST_SIZE_AC05_add_then_shallow_config_before_git_add)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist_size_submodule.py\", line 89, in test_DIST_SIZE_AC05_add_then_shallow_config_before_git_add\n    self.assertGreaterEqual(add, 0, f\"add line missing: {ADD}\")\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: -1 not greater than or equal to 0 : add line missing: git submodule add --depth 1 -b dist https://github.com/visieai/specone.git tools/specone\n\n======================================================================\nFAIL: test_DIST_SIZE_AC05_local_folder_line_uses_file_url (tests.test_dist_size_submodule.SubmoduleDocsTest.test_DIST_SIZE_AC05_local_folder_line_uses_file_url)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist_size_submodule.py\", line 108, in test_DIST_SIZE_AC05_local_folder_line_uses_file_url\n    self.assertIn(LOCAL, body, \"local-folder line with --depth 1 and file:// missing\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'git -c protocol.file.allow=always submodule add --depth 1 -b dist file:///path/to/specone tools/specone' not found in 'A submodule pins one specone version for everyone. It uses the slim `dist` branch: only the launcher, the plugin and the CLI. ```sh git submodule add -b dist https://github.com/visieai/specone.git tools/specone tools/specone/specone init --tools codex,cursor git add .gitattributes .gitmodules tools/specone .specone AGENTS.md .agents/skills/specone-* git commit -m \"chore: add specone\" ``` - `init` prints the `git add` line for what it wrote, including `.specone/bin/specone`, a launcher that works in every clone. Each skill folder links into `tools/specone` (or is copied), so updating the submodule updates the skills. - Teammates run `git clone --recursive <your repo>`, or `git submodule update --init` in a clone they already have. - **Update:** `git submodule update --remote tools/specone`, then `git add tools/specone && git commit -m \"chore: update specone\"` and `.specone/bin/specone init` once. Teammates run `git submodule update --init` after they pull. - **specone in a local folder:** git blocks the `file` transport, so use `git -c protocol.file.allow=always submodule add -b dist /path/to/specone tools/specone`. Teammates need the same path and `-c` option when they clone.' : local-folder line with --depth 1 and file:// missing\n\n======================================================================\nFAIL: test_DIST_SIZE_AC05_docs_commands_give_shallow_submodule_round_trip (tests.test_dist_size_submodule.SubmoduleRoundTripTest.test_DIST_SIZE_AC05_docs_commands_give_shallow_submodule_round_trip)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist_size_submodule.py\", line 163, in test_DIST_SIZE_AC05_docs_commands_give_shallow_submodule_round_trip\n    for argv in self.doc_commands(source.as_uri()):\n                ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_dist_size_submodule.py\", line 132, in doc_commands\n    self.assertIn(\"--depth 1\", add, \"the docs add line is not shallow\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '--depth 1' not found in 'git submodule add -b dist https://github.com/visieai/specone.git tools/specone' : the docs add line is not shallow\n\n----------------------------------------------------------------------\nRan 3 tests in 1.944s\n\nFAILED (failures=3)\nFAILED: 3 of 3 modules failed (3 modules, 29 tests, 5 workers (load 405.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DIST-SIZE",
+      "command_sha256": "e3a0ec6c543d009d334986d61156618335cf012a81ed5c5567deb67faa4fc90d",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9def0c5abb12546dea69943c7f538d18cca1e601",
+      "dirty": false,
+      "duration_s": 129.97,
+      "started_at": "2026-12-25T01:10:00Z",
+      "output_tail": "=================================================================\nFAIL: test_DIST_SIZE_AC05_clone_add_then_shallow_config_before_git_add (tests.test_dist_size_submodule.SubmoduleDocsTest.test_DIST_SIZE_AC05_clone_add_then_shallow_config_before_git_add)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist_size_submodule.py\", line 92, in test_DIST_SIZE_AC05_clone_add_then_shallow_config_before_git_add\n    self.assertGreaterEqual(clone, 0, f\"clone line missing: {CLONE}\")\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: -1 not greater than or equal to 0 : clone line missing: git clone --depth 1 -b dist https://github.com/visieai/specone.git tools/specone\n\n======================================================================\nFAIL: test_DIST_SIZE_AC05_local_folder_lines_use_file_url (tests.test_dist_size_submodule.SubmoduleDocsTest.test_DIST_SIZE_AC05_local_folder_lines_use_file_url)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist_size_submodule.py\", line 114, in test_DIST_SIZE_AC05_local_folder_lines_use_file_url\n    self.assertIn(LOCAL_CLONE, body, \"local-folder shallow clone line with file:// missing\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'git clone --depth 1 -b dist file:///path/to/specone tools/specone' not found in 'A submodule pins one specone version for everyone. It uses the slim `dist` branch: only the launcher, the plugin and the CLI. ```sh git submodule add -b dist https://github.com/visieai/specone.git tools/specone tools/specone/specone init --tools codex,cursor git add .gitattributes .gitmodules tools/specone .specone AGENTS.md .agents/skills/specone-* git commit -m \"chore: add specone\" ``` - `init` prints the `git add` line for what it wrote, including `.specone/bin/specone`, a launcher that works in every clone. Each skill folder links into `tools/specone` (or is copied), so updating the submodule updates the skills. - Teammates run `git clone --recursive <your repo>`, or `git submodule update --init` in a clone they already have. - **Update:** `git submodule update --remote tools/specone`, then `git add tools/specone && git commit -m \"chore: update specone\"` and `.specone/bin/specone init` once. Teammates run `git submodule update --init` after they pull. - **specone in a local folder:** git blocks the `file` transport, so use `git -c protocol.file.allow=always submodule add -b dist /path/to/specone tools/specone`. Teammates need the same path and `-c` option when they clone.' : local-folder shallow clone line with file:// missing\n\n======================================================================\nFAIL: test_DIST_SIZE_AC05_docs_commands_give_shallow_submodule_round_trip (tests.test_dist_size_submodule.SubmoduleRoundTripTest.test_DIST_SIZE_AC05_docs_commands_give_shallow_submodule_round_trip)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist_size_submodule.py\", line 182, in test_DIST_SIZE_AC05_docs_commands_give_shallow_submodule_round_trip\n    for argv in self.doc_commands(source.as_uri()):\n                ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_dist_size_submodule.py\", line 148, in doc_commands\n    self.assertIn(\"--depth 1\", clone, \"the docs have no shallow `git clone` line\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '--depth 1' not found in '' : the docs have no shallow `git clone` line\n\n----------------------------------------------------------------------\nRan 3 tests in 3.291s\n\nFAILED (failures=3)\nFAILED: 2 of 3 modules failed (3 modules, 29 tests, 5 workers (load 248.8 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DIST-SIZE",
+      "command_sha256": "e3a0ec6c543d009d334986d61156618335cf012a81ed5c5567deb67faa4fc90d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e05d049aeb772b188177e8e899f3fc7af2c81054",
+      "dirty": false,
+      "duration_s": 212.392,
+      "started_at": "2026-12-25T02:05:28Z",
+      "output_tail": "python3 scripts/test_spec.py \"DIST-SIZE\"\nOK: 3 modules, 29 tests, 5 workers (load 296.3 on 10 CPUs)\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DIST-SIZE",
+      "command_sha256": "e3a0ec6c543d009d334986d61156618335cf012a81ed5c5567deb67faa4fc90d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": false,
+      "commit": "d345c2a6197eb35cccc4c96f78605e3fee60f5fe",
+      "dirty": false,
+      "duration_s": 34.309,
+      "started_at": "2026-12-25T05:04:34Z",
+      "output_tail": "python3 scripts/test_spec.py \"DIST-SIZE\"\nOK: 3 modules, 31 tests, 5 workers (load 160.5 on 10 CPUs)\n",
+      "move_index": 16,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DIST-SIZE",
+      "command_sha256": "e3a0ec6c543d009d334986d61156618335cf012a81ed5c5567deb67faa4fc90d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d345c2a6197eb35cccc4c96f78605e3fee60f5fe",
+      "dirty": false,
+      "duration_s": 32.912,
+      "started_at": "2026-12-25T05:05:19Z",
+      "output_tail": "python3 scripts/test_spec.py \"DIST-SIZE\"\nOK: 3 modules, 31 tests, 5 workers (load 133.0 on 10 CPUs)\n",
+      "move_index": 16,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=DIST-SIZE",
+      "command_sha256": "e3a0ec6c543d009d334986d61156618335cf012a81ed5c5567deb67faa4fc90d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "659558f391a58b74fa535b5c527f3ff4c735e04d",
+      "dirty": false,
+      "duration_s": 17.732,
+      "started_at": "2026-12-25T05:07:58Z",
+      "output_tail": "python3 scripts/test_spec.py \"DIST-SIZE\"\nOK: 3 modules, 31 tests, 5 workers (load 41.1 on 10 CPUs)\n",
+      "move_index": 18,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "659558f391a58b74fa535b5c527f3ff4c735e04d",
+      "dirty": false,
+      "duration_s": 444.996,
+      "started_at": "2026-12-25T05:08:18Z",
+      "output_tail": "ested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/release-eval-debug/spec.md:35: warning untested_ac: RELEASE-EVAL-DEBUG-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC01.\nspecs/features/release-eval-debug/spec.md:43: warning untested_ac: RELEASE-EVAL-DEBUG-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC02.\nspecs/features/remove-unused/spec.md:84: warning untested_ac: REMOVE-UNUSED-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC01.\nspecs/features/remove-unused/spec.md:95: warning untested_ac: REMOVE-UNUSED-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC02.\nspecs/features/remove-unused/spec.md:111: warning untested_ac: REMOVE-UNUSED-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC03.\nspecs/features/remove-unused/spec.md:123: warning untested_ac: REMOVE-UNUSED-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC04.\nspecs/features/remove-unused/spec.md:145: warning untested_ac: REMOVE-UNUSED-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC05.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/security-harden/spec.md:100: warning untested_ac: SECURITY-HARDEN-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC01.\nspecs/features/security-harden/spec.md:120: warning untested_ac: SECURITY-HARDEN-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC02.\nspecs/features/security-harden/spec.md:139: warning untested_ac: SECURITY-HARDEN-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC03.\nspecs/features/security-harden/spec.md:168: warning untested_ac: SECURITY-HARDEN-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC04.\nspecs/features/security-harden/spec.md:182: warning untested_ac: SECURITY-HARDEN-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC05.\nspecs/features/security-harden/spec.md:204: warning untested_ac: SECURITY-HARDEN-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC06.\nspecs/features/security-harden/spec.md:212: warning untested_ac: SECURITY-HARDEN-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC07.\nspecs/features/security-harden/spec.md:243: warning untested_ac: SECURITY-HARDEN-AC08 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC08.\nspecs/features/security-harden/spec.md:276: warning untested_ac: SECURITY-HARDEN-AC09 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC09.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 81 warning(s) in 229 spec(s)\nmake: *** [check] Error 1\n",
+      "move_index": 18,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ec9eb59676a4893ca60b70d3a157d04dfa1d0d5d",
+      "dirty": false,
+      "duration_s": 378.921,
+      "started_at": "2026-12-25T05:18:53Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 219 modules, 5388 tests, 5 workers (load 24.0 on 10 CPUs)\n",
+      "move_index": 19,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=DIST-SIZE",
+      "command_sha256": "e3a0ec6c543d009d334986d61156618335cf012a81ed5c5567deb67faa4fc90d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ec9eb59676a4893ca60b70d3a157d04dfa1d0d5d",
+      "dirty": false,
+      "duration_s": 19.653,
+      "started_at": "2026-12-25T05:26:38Z",
+      "output_tail": "python3 scripts/test_spec.py \"DIST-SIZE\"\nOK: 3 modules, 31 tests, 5 workers (load 45.9 on 10 CPUs)\n",
+      "move_index": 21,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ec9eb59676a4893ca60b70d3a157d04dfa1d0d5d",
+      "dirty": false,
+      "duration_s": 398.372,
+      "started_at": "2026-12-25T05:27:00Z",
+      "output_tail": "t/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/release-eval-debug/spec.md:35: warning untested_ac: RELEASE-EVAL-DEBUG-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC01.\nspecs/features/release-eval-debug/spec.md:43: warning untested_ac: RELEASE-EVAL-DEBUG-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC02.\nspecs/features/remove-unused/spec.md:84: warning untested_ac: REMOVE-UNUSED-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC01.\nspecs/features/remove-unused/spec.md:95: warning untested_ac: REMOVE-UNUSED-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC02.\nspecs/features/remove-unused/spec.md:111: warning untested_ac: REMOVE-UNUSED-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC03.\nspecs/features/remove-unused/spec.md:123: warning untested_ac: REMOVE-UNUSED-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC04.\nspecs/features/remove-unused/spec.md:145: warning untested_ac: REMOVE-UNUSED-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC05.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/security-harden/spec.md:100: warning untested_ac: SECURITY-HARDEN-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC01.\nspecs/features/security-harden/spec.md:120: warning untested_ac: SECURITY-HARDEN-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC02.\nspecs/features/security-harden/spec.md:139: warning untested_ac: SECURITY-HARDEN-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC03.\nspecs/features/security-harden/spec.md:168: warning untested_ac: SECURITY-HARDEN-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC04.\nspecs/features/security-harden/spec.md:182: warning untested_ac: SECURITY-HARDEN-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC05.\nspecs/features/security-harden/spec.md:204: warning untested_ac: SECURITY-HARDEN-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC06.\nspecs/features/security-harden/spec.md:212: warning untested_ac: SECURITY-HARDEN-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC07.\nspecs/features/security-harden/spec.md:243: warning untested_ac: SECURITY-HARDEN-AC08 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC08.\nspecs/features/security-harden/spec.md:276: warning untested_ac: SECURITY-HARDEN-AC09 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-HARDEN-AC09.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 81 warning(s) in 229 spec(s)\n",
+      "move_index": 21,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-24T18:57:49Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-24T19:03:38Z",
+      "by": "specone",
+      "note": "ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-24T19:51:38Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-24T20:18:42Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-24T20:18:46Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "spec_review",
+      "at": "2026-12-25T01:01:24Z",
+      "by": "specone",
+      "note": "owner 2026-12-25: AC05 uses clone shallow then submodule add; git refuses --depth with -b when the remote default is main",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T01:06:01Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-25T01:07:52Z",
+      "by": "specone",
+      "note": "plan revised for AC05",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-25T01:07:53Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T04:53:29Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T04:55:02Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "blocked",
+      "at": "2026-12-25T04:56:12Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "blocked",
+      "to": "spec_review",
+      "at": "2026-12-25T04:57:38Z",
+      "by": "specone",
+      "note": "owner 2026-12-25: change the spec; AC01 gets an And clause: an unreadable version file or a non-X.Y.Z __version__ exits 1 with the reason and prints no size line, like the no-commit case",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T05:01:51Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-25T05:02:01Z",
+      "by": "specone",
+      "note": "AC01 clause added",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-25T05:02:02Z",
+      "by": "specone",
+      "note": "AC01 clause added",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T05:06:02Z",
+      "by": "specone",
+      "note": "AC01 clause added after the spec sync describes behavior the code already had (exit 1 on an unreadable version file or a non-X.Y.Z __version__); the two new tests pass on red, so no code changed this round. Green passed at d345c2a6.",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T05:07:50Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-25T05:17:27Z",
+      "by": "specone",
+      "note": "verify failed: check",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T05:25:13Z",
+      "by": "specone",
+      "note": "verify fix lint, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T05:26:37Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-25T05:35:19Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "branch_base": "0b061d2396ab94b0c614d3056ffd316e00f8377d",
+  "previous_ac_hashes": {
+    "DIST-SIZE-AC01": "248109f59a04e1a59260cf9d3ec89f3a5f50ae3bb3cfe0a1f6beec731376e4aa",
+    "DIST-SIZE-AC03": "088d06b9a505be20992a539b3d71b07ff9c7784afbb6e16f4a27e95926bc07b8",
+    "DIST-SIZE-AC05": "8f517a68e8157fe3aa5d4783cdbbdf1a1edb51b20cb8d2749b1991972cac172d"
+  },
+  "previous_hash_version": 2,
+  "last_review": {
+    "commit": "ec9eb59676a4893ca60b70d3a157d04dfa1d0d5d",
+    "at": "2026-12-25T05:26:37Z"
+  },
+  "knowledge": {
+    "at": "2026-12-25T05:35:15Z",
+    "by": "specone",
+    "summary": "integrations.md: make dist drops DROP_FILES (plugin/README.md); dist.py size checks the 185 files / 2250 KB budget, local dist-v tags only; release-check part dist-size (scripts/dist.py:105)\nintegrations.md: the team submodule is a shallow clone of dist that git submodule add adopts, plus shallow = true; why --depth with -b fails (docs/install.md:87)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 21
+  },
+  "last_sync": {
+    "commit": "ec9eb59676a4893ca60b70d3a157d04dfa1d0d5d",
+    "ac_sha256": "a21d32a337b85044ec8d8ec5953639545217fb2f73769fa9348f30085ef1afe1",
+    "at": "2026-12-25T05:35:04Z"
+  }
+}

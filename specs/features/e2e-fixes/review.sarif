@@ -1,0 +1,1313 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "security/git-flag-hides-subcommand"
+            },
+            {
+              "id": "security/heredoc-hash-object-stdin-paths"
+            },
+            {
+              "id": "security/heredoc-pathspec-flag-abbreviation"
+            },
+            {
+              "id": "security/heredoc-pathspec-flag-quoted"
+            },
+            {
+              "id": "security/heredoc-quoted-tee-skips-write-check"
+            },
+            {
+              "id": "security/never-closed-heredoc-untested"
+            },
+            {
+              "id": "spec-compliance/ac01-reader-limits-not-in-spec"
+            },
+            {
+              "id": "spec-compliance/drift-green-once-ac01"
+            },
+            {
+              "id": "spec-compliance/flag-limit-too-strict"
+            },
+            {
+              "id": "spec-compliance/refusal-prints-prompt-form"
+            },
+            {
+              "id": "spec-compliance/terminal-line-skips-human-step"
+            },
+            {
+              "id": "task/driver-subsection-case"
+            },
+            {
+              "id": "task/git-alias-heredoc-bypass"
+            },
+            {
+              "id": "task/gitattributes-comment-line"
+            },
+            {
+              "id": "task/green-reuse-state-recheck"
+            },
+            {
+              "id": "task/kept-line-singular-form"
+            },
+            {
+              "id": "task/new-app-names-duplicate"
+            },
+            {
+              "id": "task/quickstart-next-terminal-line"
+            },
+            {
+              "id": "task/reuse-skill-folders"
+            },
+            {
+              "id": "task/specone-basename-runs-written-file"
+            },
+            {
+              "id": "task/specone-testrun-runs-written-file"
+            },
+            {
+              "id": "task/write-then-run-heredoc-bypass"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/git-alias-heredoc-bypass",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "git counts as a text reader, but `git -c alias.x='!sh' x <<'EOF'` gives the body to a shell, so a `cat .env` line in it is dropped and the call is allowed; today the guard refuses it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 345
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "blocker",
+            "slug": "git-alias-heredoc-bypass",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 345,
+            "ac": "E2E-FIXES-AC01",
+            "summary": "git counts as a text reader, but `git -c alias.x='!sh' x <<'EOF'` gives the body to a shell, so a `cat .env` line in it is dropped and the call is allowed; today the guard refuses it.",
+            "evidence": "guard.py:345 TEXT_READERS includes git; _text_reader checks only the first word; _text_heredocs drops the body. AC01 And: every word still counts in a body fed to a shell.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T06:48:51Z",
+            "seen_commit": "796be7f33fb27cc2e22b86a5860110d66e2ace6a",
+            "fixed_at": "2026-12-25T07:14:29Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.2",
+              "commit": "2b0f7241e2a060d79425279e5c19a4853874cfe6",
+              "at": "2026-12-25T07:14:29Z"
+            },
+            "waiver": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "75f26d4c6925a0ab19632c9811797bb5639049b9937559d49e06613f3b7d7864"
+            }
+          }
+        },
+        {
+          "ruleId": "task/write-then-run-heredoc-bypass",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The .git check matches only the literal text, so `tee -a .gi?/config`, `.g\"i\"t` or `.GIT` still write git config that a later `git commit` runs, with the body's words not counted."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 393
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "major",
+            "slug": "write-then-run-heredoc-bypass",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 393,
+            "ac": "E2E-FIXES-AC01",
+            "summary": "The .git check matches only the literal text, so `tee -a .gi?/config`, `.g\"i\"t` or `.GIT` still write git config that a later `git commit` runs, with the body's words not counted.",
+            "evidence": "guard.py:358 GIT_DIR literal regex; NOT_PLAIN (:356) does not cover ? * [ ] or quotes.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T06:48:51Z",
+            "seen_commit": "35513b06d9e92965bd314e7b58656e263cd0885b",
+            "fixed_at": "2026-12-25T07:55:52Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.2",
+              "commit": "4a4fc8ec153fed1ab2282b6ca6d91c720a76067d",
+              "at": "2026-12-25T07:55:52Z"
+            },
+            "waiver": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "fc4f81d399a22d6d877e0ef2ec1c56ca993ee0f137b87f98bdaac9db10f70af0"
+            }
+          }
+        },
+        {
+          "ruleId": "task/specone-basename-runs-written-file",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Any first word whose basename is specone counts as a text reader, so a heredoc can overwrite .specone/bin/specone and run it in the same call."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 365
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "task",
+            "severity": "major",
+            "slug": "specone-basename-runs-written-file",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 365,
+            "ac": "E2E-FIXES-AC01",
+            "summary": "Any first word whose basename is specone counts as a text reader, so a heredoc can overwrite .specone/bin/specone and run it in the same call.",
+            "evidence": "guard.py:365 posixpath.basename(first) == 'specone'; init.py:75 LAUNCHER_PATH.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T07:48:54Z",
+            "seen_commit": "35513b06d9e92965bd314e7b58656e263cd0885b",
+            "fixed_at": "2026-12-25T07:55:52Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.2",
+              "commit": "4a4fc8ec153fed1ab2282b6ca6d91c720a76067d",
+              "at": "2026-12-25T07:55:52Z"
+            },
+            "waiver": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "fc4f81d399a22d6d877e0ef2ec1c56ca993ee0f137b87f98bdaac9db10f70af0"
+            }
+          }
+        },
+        {
+          "ruleId": "task/specone-testrun-runs-written-file",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Bare specone counts as a text reader in any piece, so a body written to a plain-named file the test command loads (conftest.py) and then run by `specone testrun` in the same call is stripped as prose."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 385
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "task",
+            "severity": "major",
+            "slug": "specone-testrun-runs-written-file",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 385,
+            "ac": "E2E-FIXES-AC01",
+            "summary": "Bare specone counts as a text reader in any piece, so a body written to a plain-named file the test command loads (conftest.py) and then run by `specone testrun` in the same call is stripped as prose.",
+            "evidence": "A heredoc writes conftest.py with os.system reading a secret file, then `specone testrun X --phase red` in the same call; workflow.py:2041-2043 runs the test command with shell=True.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T07:55:52Z",
+            "seen_commit": "4a4fc8ec153fed1ab2282b6ca6d91c720a76067d",
+            "fixed_at": "2026-12-25T08:20:17Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.2",
+              "commit": "02019781711cad02dcebb4d5b1477256729eae1b",
+              "at": "2026-12-25T08:20:17Z"
+            },
+            "waiver": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "b72448eb31fb0120df4b4aee1acf231a364d95c41e6682cd6675265e5d5319c3"
+            }
+          }
+        },
+        {
+          "ruleId": "task/reuse-skill-folders",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "skill_ref builds the set of TOOLS folders again with `{t.folder for t in TOOLS}` instead of reusing tools.SKILL_FOLDERS, which already holds that exact set."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/project.py"
+                },
+                "region": {
+                  "startLine": 177
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "task",
+            "severity": "major",
+            "slug": "reuse-skill-folders",
+            "file": "plugin/cli/src/specone/project.py",
+            "line": 177,
+            "ac": "E2E-FIXES-AC04",
+            "summary": "skill_ref builds the set of TOOLS folders again with `{t.folder for t in TOOLS}` instead of reusing tools.SKILL_FOLDERS, which already holds that exact set.",
+            "evidence": "plugin/cli/src/specone/project.py:177 duplicates plugin/cli/src/specone/tools.py:241 `SKILL_FOLDERS: frozenset[str] = frozenset(t.folder for t in TOOLS)`.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Use `SKILL_FOLDERS - {\".claude/skills\"}`, importing SKILL_FOLDERS inside the function instead of TOOLS.",
+            "status": "fixed",
+            "first_seen": "2026-12-25T08:18:58Z",
+            "seen_commit": "3ad6a47db6314b2e7e1ec545debe485ee35c9da8",
+            "fixed_at": "2026-12-25T08:20:05Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.2",
+              "commit": "02019781711cad02dcebb4d5b1477256729eae1b",
+              "at": "2026-12-25T08:20:05Z"
+            },
+            "waiver": null,
+            "task": "3.2",
+            "baseline": {
+              "file_sha256": "cb55122bf03d9d0c391e492d214392c0ea89c686acf2c2ad38605d5546074c62"
+            }
+          }
+        },
+        {
+          "ruleId": "task/driver-subsection-case",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_DRIVER_SECTION_RE matches the merge \"specone-state\" section case-insensitively; git subsection names are case-sensitive, so a differently cased driver counts as set while git does not see it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/context.py"
+                },
+                "region": {
+                  "startLine": 1860
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "driver-subsection-case",
+            "file": "plugin/cli/src/specone/context.py",
+            "line": 1860,
+            "ac": "E2E-FIXES-AC04",
+            "summary": "_DRIVER_SECTION_RE matches the merge \"specone-state\" section case-insensitively; git subsection names are case-sensitive, so a differently cased driver counts as set while git does not see it.",
+            "evidence": "context.py:1860 uses re.IGNORECASE on the subsection name.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T08:22:26Z",
+            "seen_commit": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
+            "fixed_at": "2026-12-25T13:52:08Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.3",
+              "commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+              "at": "2026-12-25T13:52:08Z"
+            },
+            "waiver": null,
+            "task": "3.3",
+            "baseline": {
+              "file_sha256": "23e98fa210c8c1e445d863a759fcab48fdb69018f12b44ca471fbbe3aca18e64"
+            }
+          }
+        },
+        {
+          "ruleId": "task/gitattributes-comment-line",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A commented-out .gitattributes line with merge=specone-state counts as naming the driver, because comment lines are not skipped."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/context.py"
+                },
+                "region": {
+                  "startLine": 1875
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "gitattributes-comment-line",
+            "file": "plugin/cli/src/specone/context.py",
+            "line": 1875,
+            "ac": "E2E-FIXES-AC04",
+            "summary": "A commented-out .gitattributes line with merge=specone-state counts as naming the driver, because comment lines are not skipped.",
+            "evidence": "context.py:1875 splits every line without skipping # comments.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T08:22:26Z",
+            "seen_commit": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
+            "fixed_at": "2026-12-25T13:52:08Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "3.3",
+              "commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+              "at": "2026-12-25T13:52:08Z"
+            },
+            "waiver": null,
+            "task": "3.3",
+            "baseline": {
+              "file_sha256": "23e98fa210c8c1e445d863a759fcab48fdb69018f12b44ca471fbbe3aca18e64"
+            }
+          }
+        },
+        {
+          "ruleId": "task/new-app-names-duplicate",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "run_new calls configured_apps(project) then builds the same app-name list again by hand; reuse the configured_apps result."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 1655
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "new-app-names-duplicate",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 1655,
+            "ac": "E2E-FIXES-AC07",
+            "summary": "run_new calls configured_apps(project) then builds the same app-name list again by hand; reuse the configured_apps result.",
+            "evidence": "workflow.py:1652 and workflow.py:1655-1656 repeat adopt.py:1450-1462 configured_apps.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T08:29:31Z",
+            "seen_commit": "a4f5a2aa779dface3c1fc8b7cf9a7deec70cd376",
+            "fixed_at": "2026-12-25T08:32:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "5.2",
+              "commit": "24f42646548bf5b609ceac47dac861f19ce1a9e4",
+              "at": "2026-12-25T08:32:54Z"
+            },
+            "waiver": null,
+            "task": "5.2",
+            "baseline": {
+              "file_sha256": "5deec4a2811c9694c791f0b88cee39dd6ffa9c8d7bbf32883b1bbd88c80d0ab3"
+            }
+          }
+        },
+        {
+          "ruleId": "task/green-reuse-state-recheck",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "With red/green refused outside implementing, green_reuse's load_state(...)['state'] == 'implementing' check is always true and reloads the state."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 2546
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "green-reuse-state-recheck",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 2546,
+            "ac": "E2E-FIXES-AC07",
+            "summary": "With red/green refused outside implementing, green_reuse's load_state(...)['state'] == 'implementing' check is always true and reloads the state.",
+            "evidence": "workflow.py:2508-2512 refuses first; workflow.py:2546 re-checks.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T08:29:31Z",
+            "seen_commit": "a4f5a2aa779dface3c1fc8b7cf9a7deec70cd376",
+            "fixed_at": "2026-12-25T08:32:54Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "5.2",
+              "commit": "24f42646548bf5b609ceac47dac861f19ce1a9e4",
+              "at": "2026-12-25T08:32:54Z"
+            },
+            "waiver": null,
+            "task": "5.2",
+            "baseline": {
+              "file_sha256": "5deec4a2811c9694c791f0b88cee39dd6ffa9c8d7bbf32883b1bbd88c80d0ab3"
+            }
+          }
+        },
+        {
+          "ruleId": "task/kept-line-singular-form",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The kept line writes `1 file` / `1 skill` when a count is 1; the AC gives only the plural form."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/init.py"
+                },
+                "region": {
+                  "startLine": 1822
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "kept-line-singular-form",
+            "file": "plugin/cli/src/specone/init.py",
+            "line": 1822,
+            "ac": "E2E-FIXES-AC03",
+            "summary": "The kept line writes `1 file` / `1 skill` when a count is 1; the AC gives only the plural form.",
+            "evidence": "init.py:1822; AC03 Then gives `kept <n> files and <m> skills unchanged`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T08:33:20Z",
+            "seen_commit": "24f42646548bf5b609ceac47dac861f19ce1a9e4",
+            "fixed_at": "2026-12-25T13:52:08Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+              "at": "2026-12-25T13:52:08Z"
+            },
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "2da0a4475381d9cbc7e116d576900cbf0024f16d0de802d05865153a8ea72a3d"
+            }
+          }
+        },
+        {
+          "ruleId": "task/quickstart-next-terminal-line",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The example says it is real terminal output, but its draft-step `specone next` block lacks the `  in a terminal: <cli_command>` line AC04 prints in a terminal."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/examples/quickstart-run.txt"
+                },
+                "region": {
+                  "startLine": 64
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "quickstart-next-terminal-line",
+            "file": "docs/examples/quickstart-run.txt",
+            "line": 64,
+            "ac": "E2E-FIXES-AC04",
+            "summary": "The example says it is real terminal output, but its draft-step `specone next` block lacks the `  in a terminal: <cli_command>` line AC04 prints in a terminal.",
+            "evidence": "quickstart-run.txt:62-64; context.py:1849-1850 appends the line when stdout is a TTY; header lines 9-10 claim real terminal output.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T08:36:42Z",
+            "seen_commit": "5853faba4bfe9ce8e8600f36995b63dbf5537870",
+            "fixed_at": "2026-12-25T08:38:10Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "7.1",
+              "commit": "866038fad71e57929813632cab8871d57245dc45",
+              "at": "2026-12-25T08:38:10Z"
+            },
+            "waiver": null,
+            "task": "7.1",
+            "baseline": {
+              "file_sha256": "dbbcb322a53e6c685b0bb463b5a9407fd3bf6541a5a33b51d32727dbb2763583"
+            }
+          }
+        },
+        {
+          "ruleId": "security/heredoc-hash-object-stdin-paths",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "`git hash-object` counts as a text reader, but with `--stdin-paths` it reads each heredoc body line as a file path. A bare secret file name in the body is dropped as prose, so the guard lets git hash the file and, with `-w`, store its contents for a later call to print by object id without naming it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 349
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "security",
+            "severity": "major",
+            "slug": "heredoc-hash-object-stdin-paths",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 349,
+            "ac": "E2E-FIXES-AC01",
+            "summary": "`git hash-object` counts as a text reader, but with `--stdin-paths` it reads each heredoc body line as a file path. A bare secret file name in the body is dropped as prose, so the guard lets git hash the file and, with `-w`, store its contents for a later call to print by object id without naming it.",
+            "evidence": "guard.py:349 lists hash-object in TEXT_SUBCOMMANDS; guard.py:395-396 skips flags like --stdin-paths, -w, --pathspec-from-file=-; guard.py:444-445 removes the body and keeps only PATH_NAME names; guard.py:354 PATH_NAME needs a leading /, quote or backtick. Same path for `git commit --pathspec-from-file=-`.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Take hash-object out of TEXT_SUBCOMMANDS, or make _text_reader return False when a piece has a flag that makes git read paths from stdin (--stdin-paths, --pathspec-from-file).",
+            "status": "fixed",
+            "first_seen": "2026-12-25T08:38:11Z",
+            "seen_commit": "866038fad71e57929813632cab8871d57245dc45",
+            "fixed_at": "2026-12-25T08:53:14Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "a3015285509946daa22843391583e70d131a8f04",
+              "at": "2026-12-25T08:53:14Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "8ca5c861f7c7bc2c361410959ba14ffb731aafc5476ea09eab96d29af2f35eb5"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/drift-green-once-ac01",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "GREEN-ONCE-AC02 says 'when B is not in `implementing`, nothing is reused and the command runs', but `testrun --phase green` outside implementing now exits 1 and never runs the command."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 2508
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "drift-green-once-ac01",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 2508,
+            "ac": null,
+            "summary": "GREEN-ONCE-AC02 says 'when B is not in `implementing`, nothing is reused and the command runs', but `testrun --phase green` outside implementing now exits 1 and never runs the command.",
+            "evidence": "workflow.py:2508-2511 refuses red/green outside implementing; specs/features/green-once/spec.md:61. The E2E-FIXES amend list names only CLI-WORKFLOW-AC04 for this change.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "drift_ac": "GREEN-ONCE-AC02",
+            "drift_ac_sha256": "5b61298d09a3c6231198fa529d59a1218966265a53df7c828e81ad8a8cfc019e",
+            "status": "fixed",
+            "first_seen": "2026-12-25T08:40:47Z",
+            "seen_commit": "c67c48d46c157ae9d6ae2d3fdc73ae458328296b",
+            "fixed_at": "2026-12-25T08:53:07Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a3015285509946daa22843391583e70d131a8f04",
+              "at": "2026-12-25T08:53:07Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f6475de9fabb224d7fd27a7562ab5d7e305334b5ac91ed4a7b5e6bac4dc5448a"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac01-reader-limits-not-in-spec",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The guard limits which reader commands count (listed git/gh subcommands, path flags, any `$` on the command line, a quoted program name); AC01 does not describe these limits."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 349
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac01-reader-limits-not-in-spec",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 349,
+            "ac": "E2E-FIXES-AC01",
+            "summary": "The guard limits which reader commands count (listed git/gh subcommands, path flags, any `$` on the command line, a quoted program name); AC01 does not describe these limits.",
+            "evidence": "guard.py:349, :366, :410; AC01 Given and And.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T08:40:47Z",
+            "seen_commit": "12fa18c8d97f946d54d90dd33b9e98173181143c",
+            "fixed_at": "2026-12-25T13:51:50Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+              "at": "2026-12-25T13:51:50Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4c4f68f5101930f68a6c870dc8bc2bfb215b934145fbe0ae086895b5102766f2"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/terminal-line-skips-human-step",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The `in a terminal:` line is left out for a human step; AC04 allows no such exception."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/context.py"
+                },
+                "region": {
+                  "startLine": 1849
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "terminal-line-skips-human-step",
+            "file": "plugin/cli/src/specone/context.py",
+            "line": 1849,
+            "ac": "E2E-FIXES-AC04",
+            "summary": "The `in a terminal:` line is left out for a human step; AC04 allows no such exception.",
+            "evidence": "context.py:1849.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T08:40:47Z",
+            "seen_commit": "12fa18c8d97f946d54d90dd33b9e98173181143c",
+            "fixed_at": "2026-12-25T13:51:50Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+              "at": "2026-12-25T13:51:50Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "23e98fa210c8c1e445d863a759fcab48fdb69018f12b44ca471fbbe3aca18e64"
+            }
+          }
+        },
+        {
+          "ruleId": "security/heredoc-pathspec-flag-abbreviation",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The PATH_FLAGS check matches only the full flag name, but git accepts unique long-option prefixes, so `git commit --pathspec-from=- <<EOF` listing a bare secret file name is still stripped as prose and the call commits the file."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 394
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "security",
+            "severity": "major",
+            "slug": "heredoc-pathspec-flag-abbreviation",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 394,
+            "ac": "E2E-FIXES-AC01",
+            "summary": "The PATH_FLAGS check matches only the full flag name, but git accepts unique long-option prefixes, so `git commit --pathspec-from=- <<EOF` listing a bare secret file name is still stripped as prose and the call commits the file.",
+            "evidence": "guard.py:366 PATH_FLAGS exact names; guard.py:394 exact match; commit in TEXT_SUBCOMMANDS (guard.py:350); PATH_NAME (guard.py:452) needs a leading /, quote or backtick. Confirmed: `printf 'a.txt\\n' | git commit --pathspec-from=- -m t` commits a.txt (git accepts the prefix).",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Treat a `--` word as a path flag when a PATH_FLAGS entry starts with its name part (length > 2); add tests for abbreviated forms.",
+            "status": "fixed",
+            "first_seen": "2026-12-25T08:53:14Z",
+            "seen_commit": "a3015285509946daa22843391583e70d131a8f04",
+            "fixed_at": "2026-12-25T09:00:06Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "379627c9cc56606d09e65c4a85b27fcfa9327185",
+              "at": "2026-12-25T09:00:06Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "7c188fb4919d6576cef680bf1027cd970775db7873d7424f3a11203b6e178f2d"
+            }
+          }
+        },
+        {
+          "ruleId": "security/heredoc-pathspec-flag-quoted",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "shlex.split does not do bash's $'...' ANSI-C quoting or variable expansion, so a path flag written as $'--pathspec-from-file=-' or --pathspec-from$E=- still gets past _path_flag and the heredoc body is treated as prose."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 396
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "security",
+            "severity": "major",
+            "slug": "heredoc-pathspec-flag-quoted",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 396,
+            "ac": "E2E-FIXES-AC01",
+            "summary": "shlex.split does not do bash's $'...' ANSI-C quoting or variable expansion, so a path flag written as $'--pathspec-from-file=-' or --pathspec-from$E=- still gets past _path_flag and the heredoc body is treated as prose.",
+            "evidence": "guard.py:396 shlex gives `$--pathspec-from-file=-` and `--pathspec-from$E=-`; guard.py:378-379 match neither; NOT_PLAIN (guard.py:357) does not block a bare $. Checked: _text_heredocs strips both bodies.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Refuse text-reader status for a git/gh piece with a word that still contains `$` after unquoting.",
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:00:06Z",
+            "seen_commit": "84eebe2a3186c1f7dcc727df824a42ec305ce718",
+            "fixed_at": "2026-12-25T09:15:34Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "78e0289b3bfa6fafe3d4feaafa4555db4fe1ef2a",
+              "at": "2026-12-25T09:15:34Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "cc3211a481ad5632e3c166be4df2d8a0b9164771b97337f3143551b56f887ba7"
+            }
+          }
+        },
+        {
+          "ruleId": "security/heredoc-quoted-tee-skips-write-check",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_text_reader accepts a quoted or escaped first word (\"tee\", \\tee), but _writes_file matches the raw word `tee`, so the F4 rule is skipped and a heredoc written by a quoted tee and run by a later specone/git piece is stripped as prose."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 423
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F18",
+            "lens": "security",
+            "severity": "major",
+            "slug": "heredoc-quoted-tee-skips-write-check",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 423,
+            "ac": "E2E-FIXES-AC01",
+            "summary": "_text_reader accepts a quoted or escaped first word (\"tee\", \\tee), but _writes_file matches the raw word `tee`, so the F4 rule is skipped and a heredoc written by a quoted tee and run by a later specone/git piece is stripped as prose.",
+            "evidence": "guard.py:399-401 unquoted first word; guard.py:422-424 raw words; guard.py:456 any(_writes_file) is False. Checked: `\"tee\" run.sh <<EOF ... EOF` then `specone testrun X --phase red` strips the body.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Use one shared unquoted word split in _text_reader, _writes_file and the cat/tee-only check, or refuse a piece whose raw first word differs from its unquoted first word.",
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:07:14Z",
+            "seen_commit": "84eebe2a3186c1f7dcc727df824a42ec305ce718",
+            "fixed_at": "2026-12-25T09:15:34Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "78e0289b3bfa6fafe3d4feaafa4555db4fe1ef2a",
+              "at": "2026-12-25T09:15:34Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "cc3211a481ad5632e3c166be4df2d8a0b9164771b97337f3143551b56f887ba7"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/refusal-prints-prompt-form",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "With copied Claude Code skills owner_command is now the prompt form `! <cli_command>` (NEXT-SUGGEST-AC04), so a refused move prints `you run: ! .specone/bin/specone approve`, a line no terminal can run; `specone next` text prints the plain cli_command for the same step."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/state.py"
+                },
+                "region": {
+                  "startLine": 1437
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F19",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "refusal-prints-prompt-form",
+            "file": "plugin/cli/src/specone/state.py",
+            "line": 1437,
+            "ac": "E2E-FIXES-AC05",
+            "summary": "With copied Claude Code skills owner_command is now the prompt form `! <cli_command>` (NEXT-SUGGEST-AC04), so a refused move prints `you run: ! .specone/bin/specone approve`, a line no terminal can run; `specone next` text prints the plain cli_command for the same step.",
+            "evidence": "state.py:1437 prints `data.get('owner_command') or data['cli_command']`; context.py next_text prints `you run: <cli_command>`; test_e2e_fixes_refusal.py was changed at merge (f39420ad) to expect the `! ` form.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Use owner_command only when it starts with `/`, else cli_command; restore the test to expect the plain cli_command.",
+            "status": "fixed",
+            "first_seen": "2026-12-25T13:51:50Z",
+            "seen_commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+            "fixed_at": "2026-12-25T13:56:48Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9008a2c51308d954914c78d191adf21f76ac7a97",
+              "at": "2026-12-25T13:56:48Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "524d6c0aee62ad13e5dc7f7833321bd86c365b8a319ac105368a20e58e0d36c7"
+            }
+          }
+        },
+        {
+          "ruleId": "security/git-flag-hides-subcommand",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_text_reader skips every git/gh flag before the subcommand except `-C <dir>`, so a flag that takes a separate value (`git --namespace commit x`, `git --git-dir commit x`, `gh -R pr x`) makes the guard read `commit`/`pr` as the subcommand while git runs `x` (possibly a `!` shell alias from the user's config); the heredoc body is then dropped from the check. `--exec-path=.` also changes which program runs."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 422
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F20",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "git-flag-hides-subcommand",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 422,
+            "ac": "E2E-FIXES-AC01",
+            "summary": "_text_reader skips every git/gh flag before the subcommand except `-C <dir>`, so a flag that takes a separate value (`git --namespace commit x`, `git --git-dir commit x`, `gh -R pr x`) makes the guard read `commit`/`pr` as the subcommand while git runs `x` (possibly a `!` shell alias from the user's config); the heredoc body is then dropped from the check. `--exec-path=.` also changes which program runs.",
+            "evidence": "guard.py:420-427: `elif not word.startswith(\"-\"): return word in TEXT_SUBCOMMANDS[first]` after skipping any `-` word; probe: _text_heredocs(\"git --namespace commit x <<'EOF'\\n<secret read>\\nEOF\") returns no checked words.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Before the subcommand allow only `-C <dir>` and git's no-value flags (`-p`, `-P`, `--paginate`, `--no-pager`, ...); any other flag, and any flag before a gh subcommand, keeps the body checked.",
+            "status": "fixed",
+            "first_seen": "2026-12-25T13:51:51Z",
+            "seen_commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+            "fixed_at": "2026-12-25T13:56:48Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "9008a2c51308d954914c78d191adf21f76ac7a97",
+              "at": "2026-12-25T13:56:48Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e536588c224ebcc9469b7a7fe1aabd341d8298f102d978f27a91e1b64fc6f4aa"
+            }
+          }
+        },
+        {
+          "ruleId": "security/never-closed-heredoc-untested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "No test covers a heredoc that no delimiter line ever closes (the body runs to the end of the call); AC01 And lists `a body not closed by an exact delimiter line` as staying checked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_e2e_fixes_guard.py"
+                },
+                "region": {
+                  "startLine": 261
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F21",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "never-closed-heredoc-untested",
+            "file": "plugin/cli/tests/test_e2e_fixes_guard.py",
+            "line": 261,
+            "ac": "E2E-FIXES-AC01",
+            "summary": "No test covers a heredoc that no delimiter line ever closes (the body runs to the end of the call); AC01 And lists `a body not closed by an exact delimiter line` as staying checked.",
+            "evidence": "test_e2e_fixes_guard.py covers CRLF and `'EOF '` only (test_E2E_FIXES_AC01_inexact_delimiter_or_carriage_return_stays_refused); guard.py _heredoc_scan sets exact=False at end of input, untested.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Add a test with never-closed heredocs under cat, git commit and cat > file that stay refused.",
+            "status": "fixed",
+            "first_seen": "2026-12-25T13:51:51Z",
+            "seen_commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+            "fixed_at": "2026-12-25T13:59:46Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "13c0d60462872e2563e5fc9663acd20c2fceccca",
+              "at": "2026-12-25T13:59:46Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "86f687ef45a94bbd12fc643906fe1d9ef41944c25a3d97b7c969cd0c8124cbce"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/flag-limit-too-strict",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The F20 fix refuses every flag before a git subcommand except `-C` and a few no-value flags, so `git --git-dir=sub/.git commit -F - <<EOF` with prose is now checked whole and refused; AC01 Given allows it (it is none of `$`, `!`, quoted name, `-c`/`--config`, path flag or non-plain target). Only a separate-value flag (which hides the subcommand) and `--exec-path` (which changes the program) fall under the And clause."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 448
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F22",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "flag-limit-too-strict",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 448,
+            "ac": "E2E-FIXES-AC01",
+            "summary": "The F20 fix refuses every flag before a git subcommand except `-C` and a few no-value flags, so `git --git-dir=sub/.git commit -F - <<EOF` with prose is now checked whole and refused; AC01 Given allows it (it is none of `$`, `!`, quoted name, `-c`/`--config`, path flag or non-plain target). Only a separate-value flag (which hides the subcommand) and `--exec-path` (which changes the program) fall under the And clause.",
+            "evidence": "guard.py _text_reader: `elif word.startswith(\"-\"): return False` after GIT_PLAIN_FLAGS (5 entries); AC01 Given limits in specs/features/e2e-fixes/spec.md.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Also allow `--name=value` flags other than `--config*` and `--exec-path`, and git's full no-value top-level flag list; test `git --git-dir=<dir> --no-pager commit` prose stays allowed.",
+            "status": "fixed",
+            "first_seen": "2026-12-25T13:56:48Z",
+            "seen_commit": "9008a2c51308d954914c78d191adf21f76ac7a97",
+            "fixed_at": "2026-12-25T13:59:45Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "13c0d60462872e2563e5fc9663acd20c2fceccca",
+              "at": "2026-12-25T13:59:45Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2ec156ad6be6ff6487a6154fcad2750c1aa4bea356912226d3ceadadeddf275c"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "E2E-FIXES",
+        "last_review": {
+          "commit": "bdcab485f6a44b341e2f6780645e3562e4c3a924",
+          "spec_sha256": "b20d256fd79c534ef5305b43fc40b5e8fbc4c8e6114701834128fd29ac6c34ca",
+          "ac_sha256": "539c4abdb001999076b4afdb66621f28801ed4d7d05cf92de7b9dd00417d79c3",
+          "at": "2026-12-25T14:18:19Z",
+          "lenses": {
+            "security": "bdcab485f6a44b341e2f6780645e3562e4c3a924",
+            "spec-compliance": "bdcab485f6a44b341e2f6780645e3562e4c3a924"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "1.2": "02019781711cad02dcebb4d5b1477256729eae1b",
+            "2.2": "eace5bd62648ab91345200c5af270872e1d7e8ef",
+            "7.2": "bc318342be5d76b555bf20bb081cf9b3c8e18a59",
+            "6.3": "bc318342be5d76b555bf20bb081cf9b3c8e18a59",
+            "4.3": "bc318342be5d76b555bf20bb081cf9b3c8e18a59",
+            "3.2": "02019781711cad02dcebb4d5b1477256729eae1b",
+            "4.2": "02019781711cad02dcebb4d5b1477256729eae1b",
+            "3.3": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+            "3.4": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
+            "6.2": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
+            "6.5": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
+            "5.2": "24f42646548bf5b609ceac47dac861f19ce1a9e4",
+            "6.4": "a4f5a2aa779dface3c1fc8b7cf9a7deec70cd376",
+            "2.3": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+            "7.1": "866038fad71e57929813632cab8871d57245dc45"
+          },
+          "task_rounds": {
+            "1.2": [
+              {
+                "commit": "796be7f33fb27cc2e22b86a5860110d66e2ace6a",
+                "at": "2026-12-25T06:48:51Z"
+              },
+              {
+                "commit": "2b0f7241e2a060d79425279e5c19a4853874cfe6",
+                "at": "2026-12-25T07:14:29Z"
+              },
+              {
+                "commit": "35513b06d9e92965bd314e7b58656e263cd0885b",
+                "at": "2026-12-25T07:48:53Z"
+              },
+              {
+                "commit": "4a4fc8ec153fed1ab2282b6ca6d91c720a76067d",
+                "at": "2026-12-25T07:55:52Z"
+              },
+              {
+                "commit": "02019781711cad02dcebb4d5b1477256729eae1b",
+                "at": "2026-12-25T08:20:17Z"
+              }
+            ],
+            "2.2": [
+              {
+                "commit": "eace5bd62648ab91345200c5af270872e1d7e8ef",
+                "at": "2026-12-25T07:18:44Z"
+              }
+            ],
+            "7.2": [
+              {
+                "commit": "bc318342be5d76b555bf20bb081cf9b3c8e18a59",
+                "at": "2026-12-25T08:17:41Z"
+              }
+            ],
+            "6.3": [
+              {
+                "commit": "bc318342be5d76b555bf20bb081cf9b3c8e18a59",
+                "at": "2026-12-25T08:17:42Z"
+              }
+            ],
+            "4.3": [
+              {
+                "commit": "bc318342be5d76b555bf20bb081cf9b3c8e18a59",
+                "at": "2026-12-25T08:17:45Z"
+              }
+            ],
+            "3.2": [
+              {
+                "commit": "3ad6a47db6314b2e7e1ec545debe485ee35c9da8",
+                "at": "2026-12-25T08:18:58Z"
+              },
+              {
+                "commit": "02019781711cad02dcebb4d5b1477256729eae1b",
+                "at": "2026-12-25T08:20:04Z"
+              }
+            ],
+            "4.2": [
+              {
+                "commit": "02019781711cad02dcebb4d5b1477256729eae1b",
+                "at": "2026-12-25T08:19:41Z"
+              }
+            ],
+            "3.3": [
+              {
+                "commit": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
+                "at": "2026-12-25T08:22:26Z"
+              },
+              {
+                "commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+                "at": "2026-12-25T13:52:07Z"
+              }
+            ],
+            "3.4": [
+              {
+                "commit": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
+                "at": "2026-12-25T08:22:27Z"
+              }
+            ],
+            "6.2": [
+              {
+                "commit": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
+                "at": "2026-12-25T08:22:28Z"
+              }
+            ],
+            "6.5": [
+              {
+                "commit": "7543c66a1d32e34b34fa8b919f6911605bd30a5f",
+                "at": "2026-12-25T08:22:29Z"
+              }
+            ],
+            "5.2": [
+              {
+                "commit": "a4f5a2aa779dface3c1fc8b7cf9a7deec70cd376",
+                "at": "2026-12-25T08:29:31Z"
+              },
+              {
+                "commit": "24f42646548bf5b609ceac47dac861f19ce1a9e4",
+                "at": "2026-12-25T08:32:54Z"
+              }
+            ],
+            "6.4": [
+              {
+                "commit": "a4f5a2aa779dface3c1fc8b7cf9a7deec70cd376",
+                "at": "2026-12-25T08:29:31Z"
+              }
+            ],
+            "2.3": [
+              {
+                "commit": "24f42646548bf5b609ceac47dac861f19ce1a9e4",
+                "at": "2026-12-25T08:33:19Z"
+              },
+              {
+                "commit": "63d99f2c5905efa6446bacce908e90bcbcd70a02",
+                "at": "2026-12-25T13:52:08Z"
+              }
+            ],
+            "7.1": [
+              {
+                "commit": "5853faba4bfe9ce8e8600f36995b63dbf5537870",
+                "at": "2026-12-25T08:36:41Z"
+              },
+              {
+                "commit": "866038fad71e57929813632cab8871d57245dc45",
+                "at": "2026-12-25T08:38:10Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

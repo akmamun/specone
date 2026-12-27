@@ -8,7 +8,7 @@ code: [scripts/slim_tag.sh, .github/workflows/release.yml, README.md, docs/insta
 test: make -C ../.. test
 tests: [plugin/cli/tests/test_slim_tag.py]
 depends_on: []
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-26
 ---
 
 # Slim pinned install tag
@@ -64,16 +64,17 @@ install is as small as a `#dist` install.
   fails the job with an error that names `dist-$TAG`, and nothing is pushed; the workflow's tag trigger
   (`v*`) does not match a `dist-` tag, so it starts no second release.
 
-### SLIM-TAG-AC02: The docs pin the slim tag
+### SLIM-TAG-AC02: The docs install from `#dist`; the pin note shows the slim tag
 
 - **Given** README.md, docs/install.md, docs/contract.md and
   docs/troubleshooting.md
 - **When** a line holds a `/plugin install`, `/plugin marketplace add` or
-  `claude plugin` command with a `visieai/specone#` ref, or names a pinned
-  plugin ref in prose
-- **Then** that ref is `#dist-v<version>` (or `@dist-v<version>`) of the
-  CLI's `__version__`, no such line holds `#v<version>`, and docs/contract.md
-  says the `dist-vX.Y.Z` tag holds the same files as the `dist` branch at that
+  `claude plugin` command with a `visieai/specone#` ref, or tells a person
+  in prose to install or upgrade the plugin from a ref
+- **Then** that ref is `#dist`, except inside the section `### Pin a version`
+  of docs/install.md, which shows `#dist-v<version>` of the CLI's
+  `__version__`; no such line holds `#v<version>`, and docs/contract.md says
+  the `dist-vX.Y.Z` tag holds the same files as the `dist` branch at that
   release (no tests, docs or dev files); the `uv tool install` and
   `pipx install` `@vX.Y.Z` refs and the review Action's `uses: ...@vX.Y.Z`
   stay as they are.
@@ -89,7 +90,8 @@ install is as small as a `#dist` install.
 - **Given** CONTRIBUTING.md
 - **When** a maintainer reads how to cut a release and which tag the docs name
 - **Then** it says the workflow pushes a `dist-vX.Y.Z` tag on the `dist`
-  commit, that plugin installs in the docs pin `#dist-vX.Y.Z`, and that the
+  commit, that the docs install the plugin from `#dist` and show the
+  `dist-vX.Y.Z` tag in the pin note, and that the
   owner can extend the tag ruleset to `dist-v*` (no deleting, moving or
   force-pushing).
 
@@ -122,3 +124,6 @@ install is as small as a `#dist` install.
 ## History
 - 2026-12-21: AC01 re-run rule made stricter after review F5/F7 (owner re-approval).
 - 2026-12-21: Done (full lane); change note changes/2026-12-21-slim-tag.md.
+- 2026-12-25: Amended by INSTALL-DIST: SLIM-TAG-AC02 amended: INSTALL-DIST makes `#dist` the one plugin source in the docs; the `dist-vX.Y.Z` tag stays only in the pin note of docs/install.md, and CONTRIBUTING says so (INSTALL-DIST Constraints, approved by the owner)
+- 2026-12-25: Amended by INSTALL-DIST: SLIM-TAG-AC04: CONTRIBUTING says the docs install the plugin from `#dist` and show the `dist-vX.Y.Z` tag in the pin note (the version 1 approval hash covers only the first line of a clause, so `specone amend` did not list it). AC text changed with SLIM-TAG-AC02; decided by the owner (akmamun) in the approved INSTALL-DIST Constraints.
+- 2026-12-26: Done (full lane), amended AC01, AC02, AC04 (INSTALL-DIST); change note changes/2026-12-26-slim-tag.md.

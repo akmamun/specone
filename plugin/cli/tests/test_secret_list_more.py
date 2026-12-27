@@ -48,8 +48,8 @@ class ListMoreAC01Test(unittest.TestCase):
     """SECRET-LIST-MORE-AC01: the list holds the seven new patterns."""
 
     def test_SECRET_LIST_MORE_AC01_list_is_34_patterns_in_order(self) -> None:
-        self.assertEqual(tuple(secrets.DENYLIST), OLD_LIST + NEW_PATTERNS + MORE)
-        self.assertEqual(len(secrets.DENYLIST), 34)
+        # SECURITY-HARDEN-AC03: eleven more patterns follow these 34.
+        self.assertEqual(tuple(secrets.DENYLIST[:34]), OLD_LIST + NEW_PATTERNS + MORE)
 
     def test_SECRET_LIST_MORE_AC01_matcher_on_the_new_files(self) -> None:
         for path in (
@@ -71,7 +71,7 @@ class ListMoreAC01Test(unittest.TestCase):
         # rule per pattern (68); the hook refuses a new token file.
         self.assertEqual(tuple(_action_secrets().DENYLIST), tuple(secrets.DENYLIST))
         rules = claude_deny_rules()
-        self.assertEqual(len(rules), 68)
+        self.assertGreaterEqual(len(rules), 68)  # SECURITY-HARDEN-AC03 makes it 88
         for rule in ("Read(.yarnrc)", "Edit(.s3cfg)", "Read(**/postgresql/pgpass.conf)"):
             with self.subTest(rule=rule):
                 self.assertIn(rule, rules)

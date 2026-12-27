@@ -93,3 +93,4 @@ last_reviewed: 2026-12-24
 - 2026-12-23: Amended (owner decision 2026-12-23): AC03's quadratic case uses a counting timer, not a 10-second wall-clock limit, so a busy machine cannot fail it.
 - 2026-12-23: TRACE-TIMING-AC03 amended: owner decision 2026-12-23: timing and upgrade checks must not fail on a busy machine or on the new .specone/.gitignore line
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-trace-timing.md.
+- 2026-12-25: Amended by AGENT-LOOP-AC03: TRACE-TIMING-AC01: the Python work of the trace test is counted at a fixed size; only the regex check keeps the timed runs. AC text unchanged.

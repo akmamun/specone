@@ -1,0 +1,412 @@
+{
+  "schema_version": 1,
+  "id": "KNOWLEDGE-FRESH",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-25T08:30:39Z",
+    "hash": "ba818185d1d96be8651125e4249987d9cff58627e32351afbeac3d7ef2c4589d",
+    "ac_hashes": {
+      "KNOWLEDGE-FRESH-AC01": "868fdba21a6b99cb6a241fa3f28b794e3da63308943f697695220569b802ca89",
+      "KNOWLEDGE-FRESH-AC02": "3ce023ad871905f39c980329fef5dcd756e6815fbefe686765209c0fca539231",
+      "KNOWLEDGE-FRESH-AC03": "feb523291d26bb7f0df5da7b4d19ef7d082cb19a50eea3f2ab351309bc0aac76",
+      "KNOWLEDGE-FRESH-AC04": "498a4de78becc2b34834c34631178342f37c5f3a248cec8f76eb44a12c3f3d66"
+    },
+    "hash_version": 2,
+    "test_hash": "4575448db52edccb50e7e0f40018364d0ac2072095881db915cbbb70d5b7dac0",
+    "test_field_hashes": {
+      "test": "c311d42b7584d4086eb1aa2622c9bc7c50bfef36439668fd6b077089ce84eb38",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=KNOWLEDGE-FRESH",
+      "command_sha256": "5e415862ade9e76e881bfadc545c20dafda11ef738d66d26142e18f3a9cdb24b",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a4378e80e67ef0ebc1c5f555490805c7baa8bff0",
+      "dirty": false,
+      "duration_s": 1.687,
+      "started_at": "2026-12-25T08:35:44Z",
+      "output_tail": "_AC02_done_fixes_moved_and_keeps_patterns_rule) (copy='plugin/cli/src/specone/templates/skills/specone-done/knowledge.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_knowledge_fresh_text.py\", line 150, in test_KNOWLEDGE_FRESH_AC02_done_fixes_moved_and_keeps_patterns_rule\n    self.assertIn(\"knowledge_source_moved\", text)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'knowledge_source_moved' not found in '# Done: knowledge items Read by the done skill in step 3 (and for a blocked or handoff curator). Follow it as if it were written there. Ask every question as [questions.md](questions.md) says: with the AskUserQuestion tool when it is present, else as lettered text. ## App items - Write each `app` item into `.specone/knowledge/apps/<app>/` (in `apps` mode a module file may be the target), each entry with its line `<!-- source: <source>, updated: <today> -->`. A `patterns.md` item goes into `patterns/<spec-id-lower>.md` in that folder (make the folder and file when needed, same `## ` entry format); never edit the app\\'s `patterns.md`. In each entry, `Paths` lists only the files the pattern is about, never a whole folder tree (`specone validate` warns `pattern_paths_broad` above 10 files). ## Common items, checks and record - Show `common` items as a proposal only, for the project owner to copy by hand, under the line \"Common knowledge proposal (not written):\". Write nothing in `.specone/knowledge/common`. - Run `specone validate --json`. For each `knowledge_source_missing`, correct the source from the code or drop the entry: the CLI refuses the knowledge record and done while one is open. After writing the knowledge files, run `specone context <ID> --json` once; for each file it flags `file_over_budget` (1,500 tokens unless `[knowledge] file_token_budget` says otherwise), shorten that file. - Record the step: `specone knowledge record <ID> --summary - --json` with one line per entry written; with no items, `specone knowledge record <ID> --nothing-new --reason - --json` with the curator\\'s reason, and print exactly \"no knowledge updates\". The CLI refuses done without this record. ## Blocked and handoff - Curator returns `{\"status\": \"blocked\", \"question\": ...}`: write a `- TODO` line with the question in the file it names, then go on. - `{\"status\": \"handoff\", \"notes\": ...}`: run `specone handoff <ID> --note - --json` (stdin: <its notes>) and start a fresh curator from step 0\\'s context and `.specone/state/<ID>.handoff.md` only.'\n\n----------------------------------------------------------------------\nRan 4 tests in 0.013s\n\nFAILED (failures=10)\n==== FAILED cli: tests.test_knowledge_fresh_repo (exit 1) ====\n..F.\n======================================================================\nFAIL: test_ac03_no_per_spec_pattern_files_left (tests.test_knowledge_fresh_repo.KnowledgeFreshRepoTest.test_ac03_no_per_spec_pattern_files_left)\nKNOWLEDGE-FRESH-AC03: every per-spec pattern file is merged and removed.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_knowledge_fresh_repo.py\", line 35, in test_ac03_no_per_spec_pattern_files_left\n    self.assertEqual(left, [], f\"{len(left)} per-spec pattern files are not merged\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['.specone/knowledge/apps/action/patterns/[3633 chars].md'] != []\n\nFirst list contains 65 additional elements.\nFirst extra element 0:\n'.specone/knowledge/apps/action/patterns/review-harden.md'\n\nDiff is 3880 characters long. Set self.maxDiff to None to see it. : 65 per-spec pattern files are not merged\n\n----------------------------------------------------------------------\nRan 4 tests in 1.209s\n\nFAILED (failures=1)\nFAILED: 4 of 4 modules failed (4 modules, 32 tests, 4 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=KNOWLEDGE-FRESH",
+      "command_sha256": "5e415862ade9e76e881bfadc545c20dafda11ef738d66d26142e18f3a9cdb24b",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2d4117a0c75015a929a8da0cf98df77c41f69581",
+      "dirty": false,
+      "duration_s": 1.929,
+      "started_at": "2026-12-25T13:30:21Z",
+      "output_tail": "python3 scripts/test_spec.py \"KNOWLEDGE-FRESH\"\nOK: 4 modules, 33 tests, 3 workers\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=KNOWLEDGE-FRESH",
+      "command_sha256": "5e415862ade9e76e881bfadc545c20dafda11ef738d66d26142e18f3a9cdb24b",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "68895e38de04f2beb0968c894ddca1684f545c36",
+      "dirty": false,
+      "duration_s": 1.928,
+      "started_at": "2026-12-25T13:38:10Z",
+      "output_tail": "est_knowledge_fresh_text.py\", line 176, in test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder\n    self.assertTrue(near(text, \"`..`\", \"absolute\"), \"no limit on `..` or absolute paths\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : no limit on `..` or absolute paths\n\n======================================================================\nFAIL: test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder (tests.test_knowledge_fresh_text.FileInsideFolderAC02Test.test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder) (copy='plugin/cli/src/specone/templates/skills/specone-done/references/knowledge-curator.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_knowledge_fresh_text.py\", line 176, in test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder\n    self.assertTrue(near(text, \"`..`\", \"absolute\"), \"no limit on `..` or absolute paths\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : no limit on `..` or absolute paths\n\n======================================================================\nFAIL: test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder (tests.test_knowledge_fresh_text.FileInsideFolderAC02Test.test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder) (copy='plugin/cli/src/specone/templates/skills/specone-init/references/knowledge-curator.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_knowledge_fresh_text.py\", line 176, in test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder\n    self.assertTrue(near(text, \"`..`\", \"absolute\"), \"no limit on `..` or absolute paths\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : no limit on `..` or absolute paths\n\n======================================================================\nFAIL: test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder (tests.test_knowledge_fresh_text.FileInsideFolderAC02Test.test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder) (copy='plugin/skills/done/knowledge.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_knowledge_fresh_text.py\", line 184, in test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder\n    self.assertTrue(near(flat(rel), \"`..`\", \"skip\"), \"an outside `file` is not skipped\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : an outside `file` is not skipped\n\n======================================================================\nFAIL: test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder (tests.test_knowledge_fresh_text.FileInsideFolderAC02Test.test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder) (copy='plugin/cli/src/specone/templates/skills/specone-done/knowledge.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_knowledge_fresh_text.py\", line 184, in test_KNOWLEDGE_FRESH_AC02_replace_drop_file_stays_in_knowledge_folder\n    self.assertTrue(near(flat(rel), \"`..`\", \"skip\"), \"an outside `file` is not skipped\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : an outside `file` is not skipped\n\n----------------------------------------------------------------------\nRan 5 tests in 0.016s\n\nFAILED (failures=7)\nFAILED: 1 of 4 modules failed (4 modules, 34 tests, 3 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 11,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=KNOWLEDGE-FRESH",
+      "command_sha256": "5e415862ade9e76e881bfadc545c20dafda11ef738d66d26142e18f3a9cdb24b",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f6e3107d856bba8cf3e7a4f480eee3f0b1bdc6bb",
+      "dirty": false,
+      "duration_s": 1.745,
+      "started_at": "2026-12-25T13:38:32Z",
+      "output_tail": "python3 scripts/test_spec.py \"KNOWLEDGE-FRESH\"\nOK: 4 modules, 34 tests, 3 workers\n",
+      "move_index": 11,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "19ee958201340d119d8ecad116d10a6c6d985a58",
+      "dirty": false,
+      "duration_s": 384.734,
+      "started_at": "2026-12-25T13:39:57Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_security_harden_secrets (exit 1) ====\n...........F.\n======================================================================\nFAIL: test_SECURITY_HARDEN_AC04_route_skills_stay_under_the_trim_limit (tests.test_security_harden_secrets.PrintedCopiesAC04Test.test_SECURITY_HARDEN_AC04_route_skills_stay_under_the_trim_limit)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_harden_secrets.py\", line 244, in test_SECURITY_HARDEN_AC04_route_skills_stay_under_the_trim_limit\n    self.assertLessEqual(route_bytes(), V019_BYTES * 0.8)  # 53,531 bytes\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 53542 not less than or equal to 53531.200000000004\n\n----------------------------------------------------------------------\nRan 13 tests in 0.321s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_next_suggest_owner (exit 1) ====\n........E.\n======================================================================\nERROR: test_NEXT_SUGGEST_AC04_rules_guard_names_three_owner_forms (tests.test_next_suggest_owner.OwnerCommandDocsAC04Test.test_NEXT_SUGGEST_AC04_rules_guard_names_three_owner_forms)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_next_suggest_owner.py\", line 176, in test_NEXT_SUGGEST_AC04_rules_guard_names_three_owner_forms\n    text = normalize(path.read_text(\"utf-8\"))\n                     ~~~~~~~~~~~~~~^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py\", line 986, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py\", line 970, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '<project>/.specone/knowledge/apps/cli/patterns/rules-guard.md'\n\n----------------------------------------------------------------------\nRan 10 tests in 0.560s\n\nFAILED (errors=1)\n==== FAILED cli: tests.test_skill_trim (exit 1) ====\n.....F\n======================================================================\nFAIL: test_skill_trim_ac01_route_is_20_percent_smaller_than_v019 (tests.test_skill_trim.RouteSize.test_skill_trim_ac01_route_is_20_percent_smaller_than_v019)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_trim.py\", line 34, in test_skill_trim_ac01_route_is_20_percent_smaller_than_v019\n    self.assertLessEqual(route_bytes(), V019_BYTES * 0.8)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 53542 not less than or equal to 53531.200000000004\n\n----------------------------------------------------------------------\nRan 6 tests in 0.022s\n\nFAILED (failures=1)\nFAILED: 3 of 260 modules failed (260 modules, 5934 tests, 3 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 13,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=KNOWLEDGE-FRESH",
+      "command_sha256": "5e415862ade9e76e881bfadc545c20dafda11ef738d66d26142e18f3a9cdb24b",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "50fdd5459b10dc5d4d36a61125163cc49d5644ad",
+      "dirty": false,
+      "duration_s": 5.236,
+      "started_at": "2026-12-25T13:48:41Z",
+      "output_tail": "python3 scripts/test_spec.py \"KNOWLEDGE-FRESH\"\nOK: 5 modules, 44 tests, 3 workers\n",
+      "move_index": 13,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "07149a694a48fd583bb1b49ae70c587ea174f99d",
+      "dirty": false,
+      "duration_s": 661.188,
+      "started_at": "2026-12-25T13:49:53Z",
+      "output_tail": "requirement_form: requirement not in the standard form: - When a test run is recorded, its stored output shall not hold the project\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:45: warning requirement_form: requirement not in the standard form: - When the CI change check fails, the OS test steps shall still run.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:46: warning requirement_form: requirement not in the standard form: - When tests copy specone's files, a concurrent write shall not fail them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:47: warning requirement_form: requirement not in the standard form: - When a go.mod `go` line is not a version, it shall be dropped with a\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/docs-plain/spec.md:78: warning untested_ac: DOCS-PLAIN-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC01.\nspecs/features/docs-plain/spec.md:96: warning untested_ac: DOCS-PLAIN-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC02.\nspecs/features/docs-plain/spec.md:132: warning untested_ac: DOCS-PLAIN-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC03.\nspecs/features/docs-plain/spec.md:167: warning untested_ac: DOCS-PLAIN-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC04.\nspecs/features/docs-plain/spec.md:197: warning untested_ac: DOCS-PLAIN-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC05.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 18 warning(s) in 233 spec(s)\n== lint ==\n~/coding_agent/.venv/bin/ruff check plugin/cli review\nE501 Line too long (101 > 100)\n   --> plugin/cli/tests/test_knowledge_fresh_text.py:176:101\n    |\n174 |             with self.subTest(copy=rel):\n175 |                 text = flat(rel)\n176 |                 self.assertTrue(near(text, \"`..`\", \"absolute\"), \"no limit on `..` or absolute paths\")\n    |                                                                                                     ^\n177 |                 self.assertTrue(near(text, \"`..`\", \"`.md`\"), \"no limit to `.md` files\")\n178 |                 self.assertTrue(\n    |\n\nFound 1 error.\nmake[1]: *** [lint] Error 1\nFAILED: lint\nmake: *** [check] Error 1\n",
+      "move_index": 15,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9910896188039f95a2304a04c38efaa32883a783",
+      "dirty": false,
+      "duration_s": 557.764,
+      "started_at": "2026-12-25T14:01:30Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 260 modules, 5934 tests, 3 workers\n",
+      "move_index": 16,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c2718b1979548558c95d00c9a601267efe3bf55f",
+      "dirty": false,
+      "duration_s": 602.28,
+      "started_at": "2026-12-25T14:11:08Z",
+      "output_tail": "ne break, it shall refuse it.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:40: warning requirement_form: requirement not in the standard form: - When two specs share an ID, a state change for that ID shall be refused.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:41: warning requirement_form: requirement not in the standard form: - When `stack detect` writes the config test line, the file shall stay valid\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:43: warning requirement_form: requirement not in the standard form: - When a test run is recorded, its stored output shall not hold the project\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:45: warning requirement_form: requirement not in the standard form: - When the CI change check fails, the OS test steps shall still run.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:46: warning requirement_form: requirement not in the standard form: - When tests copy specone's files, a concurrent write shall not fail them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:47: warning requirement_form: requirement not in the standard form: - When a go.mod `go` line is not a version, it shall be dropped with a\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/docs-plain/spec.md:78: warning untested_ac: DOCS-PLAIN-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC01.\nspecs/features/docs-plain/spec.md:96: warning untested_ac: DOCS-PLAIN-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC02.\nspecs/features/docs-plain/spec.md:132: warning untested_ac: DOCS-PLAIN-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC03.\nspecs/features/docs-plain/spec.md:167: warning untested_ac: DOCS-PLAIN-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC04.\nspecs/features/docs-plain/spec.md:197: warning untested_ac: DOCS-PLAIN-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC05.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 18 warning(s) in 233 spec(s)\n",
+      "move_index": 18,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=KNOWLEDGE-FRESH",
+      "command_sha256": "5e415862ade9e76e881bfadc545c20dafda11ef738d66d26142e18f3a9cdb24b",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c2718b1979548558c95d00c9a601267efe3bf55f",
+      "dirty": false,
+      "duration_s": 2.582,
+      "started_at": "2026-12-25T14:21:44Z",
+      "output_tail": "python3 scripts/test_spec.py \"KNOWLEDGE-FRESH\"\nOK: 5 modules, 44 tests, 3 workers\n",
+      "move_index": 18,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "dac5bb248a9ab6bb27e209cad08e2dc81e00142d",
+      "dirty": false,
+      "duration_s": 2113.058,
+      "started_at": "2026-12-25T14:23:27Z",
+      "output_tail": "ne break, it shall refuse it.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:40: warning requirement_form: requirement not in the standard form: - When two specs share an ID, a state change for that ID shall be refused.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:41: warning requirement_form: requirement not in the standard form: - When `stack detect` writes the config test line, the file shall stay valid\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:43: warning requirement_form: requirement not in the standard form: - When a test run is recorded, its stored output shall not hold the project\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:45: warning requirement_form: requirement not in the standard form: - When the CI change check fails, the OS test steps shall still run.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:46: warning requirement_form: requirement not in the standard form: - When tests copy specone's files, a concurrent write shall not fail them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:47: warning requirement_form: requirement not in the standard form: - When a go.mod `go` line is not a version, it shall be dropped with a\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/docs-plain/spec.md:78: warning untested_ac: DOCS-PLAIN-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC01.\nspecs/features/docs-plain/spec.md:96: warning untested_ac: DOCS-PLAIN-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC02.\nspecs/features/docs-plain/spec.md:132: warning untested_ac: DOCS-PLAIN-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC03.\nspecs/features/docs-plain/spec.md:167: warning untested_ac: DOCS-PLAIN-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC04.\nspecs/features/docs-plain/spec.md:197: warning untested_ac: DOCS-PLAIN-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-PLAIN-AC05.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 18 warning(s) in 233 spec(s)\n",
+      "move_index": 18,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-24T18:56:45Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-24T19:01:20Z",
+      "by": "specone",
+      "note": "ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-24T19:51:48Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "spec_review",
+      "at": "2026-12-24T20:08:54Z",
+      "by": "specone",
+      "note": "owner 2026-12-25: add AC05, skip unedited common template files from context",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-24T20:15:08Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "spec_review",
+      "at": "2026-12-25T08:24:56Z",
+      "by": "specone",
+      "note": "owner decision 2026-12-25: today's pattern knowledge is ~17,700 tokens in 116 entries, and dropping only \"superseded and repeated\" entries can't reach the 8,000-token budget; allow the one-off cleanup to merge, shorten, and drop entries that only restate an approved spec AC; counts read \"at v0.33 build time\"",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T08:30:39Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-25T08:32:34Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-25T08:32:51Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T13:33:34Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T13:37:43Z",
+      "by": "specone",
+      "note": "review fixes F7",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T13:38:40Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T13:39:53Z",
+      "by": "specone",
+      "note": "review fixes F8",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T13:49:16Z",
+      "by": "specone",
+      "note": "review fix F8 and v033 merge fold, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T13:49:41Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-25T14:01:17Z",
+      "by": "specone",
+      "note": "verify failed: check",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T14:10:49Z",
+      "by": "specone",
+      "note": "verify fix lint, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T14:11:00Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-25T14:59:05Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "previous_ac_hashes": {
+    "KNOWLEDGE-FRESH-AC01": "868fdba21a6b99cb6a241fa3f28b794e3da63308943f697695220569b802ca89",
+    "KNOWLEDGE-FRESH-AC02": "3ce023ad871905f39c980329fef5dcd756e6815fbefe686765209c0fca539231",
+    "KNOWLEDGE-FRESH-AC03": "892feba90356d2899928e88944ab8abe07e7f3ba4adecf7d8ddd0a55b155402b",
+    "KNOWLEDGE-FRESH-AC04": "498a4de78becc2b34834c34631178342f37c5f3a248cec8f76eb44a12c3f3d66"
+  },
+  "previous_hash_version": 2,
+  "last_review": {
+    "commit": "9910896188039f95a2304a04c38efaa32883a783",
+    "at": "2026-12-25T14:11:00Z"
+  },
+  "last_sync": {
+    "commit": "c2718b1979548558c95d00c9a601267efe3bf55f",
+    "ac_sha256": "81e9b017de6b56a5fef49e5273cb689bfb04218f8519164ae6ba46625ca72c23",
+    "at": "2026-12-25T14:21:38Z"
+  },
+  "knowledge": {
+    "at": "2026-12-25T14:22:42Z",
+    "by": "specone",
+    "summary": "architecture.md: added the one-pass knowledge check entry (_knowledge_issues; errors vs the three warnings; pattern files under patterns_token_budget)\npatterns.md (cli, action): merged every per-spec pattern file and removed them (AC03, one-off merge); re-cited moved entries in architecture.md and integrations.md",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 18
+  }
+}

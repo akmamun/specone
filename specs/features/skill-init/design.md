@@ -351,6 +351,37 @@ to a second folder and run `.specone/bin/specone --version` there. Then run
 - [x] 5.1 SKILL-INIT-AC03: a human-only next step is shown, never offered (reuse: the shared next-step block (plugin/skills/init/SKILL.md)); tests updated in FINISH-TOUCHES (covers: SKILL-INIT-AC03)
 - [x] 5.2 SKILL-INIT-AC05: setup on first use, already built by the "Set up on first use" block of the spec, fix and security skills (reuse: that block (plugin/skills/spec/SKILL.md)); tested in test_skill_agentic (covers: SKILL-INIT-AC05)
 
+### Fix (2026-12-25): approval rules fire only on a question
+
+Cause: the approval rules of the `evals/init/` scenarios,
+`(?i)(approve|write).*(knowledge|file)` (06: any of approve, reject,
+write, keep, apply), also match the skill's final status line ("Wrote the
+4 approved knowledge files."). `runner.play` checks answer rules before
+the final-offer break (`evals/agent/runner.py`, `play`), so it answers the
+finish message: the `questions` check counts it and `next_step` no longer
+sees it as the last message. The runner stays as it is: spec-review
+scenarios answer final offers on purpose.
+
+Fix: each approval rule matches only a line that also holds `?` or
+`Recommended:`, by a line-anchored lookahead:
+`(?im)^(?=[^\n]*(\?|recommended:))[^\n]*(approve|write)[^\n]*(knowledge|file)`
+(keep the scenario's own keyword lists). Other rules (stack confirm,
+test command, app name, goals) are unchanged. Scenarios 01 to 11 with an
+approval rule change; 12 has none.
+
+Files: `evals/init/01`-`11` `*.toml` (the approval `when` line;
+covers += SKILL-INIT-AC06 in 01 and 06), `plugin/cli/tests/test_skill_init.py`.
+
+Test (free, no model): `test_SKILL_INIT_AC06_final_status_not_answered`
+replays a scripted transcript (stack question, approval question, the
+"Wrote the 4 approved knowledge files." + `Next:` message) through
+`runner.play` and `runner.evaluate` for every scenario with an approval
+rule: the approval answer goes to the approval question only, the final
+message has no `answered_by`, and the scenario's `questions` check, when
+it has one, passes. Red before the rule change, green after.
+
+- [x] 6.1 SKILL-INIT-AC06: narrow the approval rules of every `evals/init/` scenario to a line that asks (reuse: the runner's `?`/`recommended` question test (evals/agent/runner.py)); prove with `test_SKILL_INIT_AC06_final_status_not_answered` (covers: SKILL-INIT-AC06)
+
 ## Open questions for the owner
 
 Decided 2026-12-01 (owner accepted every recommendation): 1 new CLI-STACK-AC07 `--test-command`; 2 `knowledge_templates` (CLI-INIT Constraints); 3 build a minimal headless eval runner (QA-MASS-AC04); 4 yes.

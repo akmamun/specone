@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Git pre-commit hook: ruff on the staged content of each staged .py file (AGENT-LOOP-AC04).
+
+`make setup` copies it into the git hooks folder (scripts/install_hook.py);
+run `make setup` again after a change to it. For each staged `.py`
+file the hook pipes `git show :<file>` to `ruff check --stdin-filename <file> -`
+and `ruff format --check --stdin-filename <file> -` from `.venv`, with the
+settings `make lint` uses, and stops the commit with ruff's message when either
+fails. With no staged `.py` file, or no ruff in `.venv`, it exits 0 and says why
+in one line. Skip it once with `git commit --no-verify`. Standard library only.
+"""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+CLI_CONFIG = Path("plugin") / "cli" / "pyproject.toml"
+# Test data `make lint` leaves out (RUFF_EVALS in the Makefile).
+SKIPPED = ("evals/seeds/", "evals/mass/fixtures/")
+
+
+def git(*args: str) -> str:
+    """Returns the output of one git command, run in the current folder."""
+    return subprocess.run(  # noqa: S603 (fixed git arguments, no shell)
+        ["git", *args],  # noqa: S607
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+
+
+def ruff_options(name: str, root: Path) -> list[str] | None:
+    """Returns the ruff config options for one file, or None to skip it.
+
+    Mirrors `make lint`: plugin/ and review/ use their own pyproject.toml; other
+    folders use the CLI's settings.
+
+    Args:
+        name: The file path relative to the repository root (forward slashes).
+        root: The repository root.
+    """
+    if name.startswith(SKIPPED):
+        return None
+    if name.startswith(("plugin/", "review/")) or not (root / CLI_CONFIG).is_file():
+        return []
+    return ["--config", str(CLI_CONFIG)]
+
+
+def main() -> int:
+    """Runs ruff on the staged .py files; returns 1 when one fails, else 0."""
+    root = Path(git("rev-parse", "--show-toplevel").strip())
+    os.chdir(root)
+    names = [
+        n
+        for n in git("diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z").split("\0")
+        if n.endswith(".py")
+    ]
+    if not names:
+        print("pre-commit: no staged .py file; ruff not run")
+        return 0
+    ruff = root / ".venv" / ("Scripts/ruff.exe" if os.name == "nt" else "bin/ruff")
+    if not ruff.exists():
+        print(f"pre-commit: no ruff at {ruff}; run make setup (ruff not run)")
+        return 0
+    failed = False
+    for name in names:
+        options = ruff_options(name, root)
+        if options is None:
+            continue
+        content = subprocess.run(  # noqa: S603 (fixed git arguments, no shell)
+            ["git", "show", f":{name}"],  # noqa: S607
+            capture_output=True,
+            check=True,
+        )
+        # evals/ is checked for errors only (E,F), as in `make lint`.
+        select = ["--select", "E,F"] if name.startswith("evals/") else []
+        for command in (
+            [str(ruff), "check", *options, *select, "--stdin-filename", name, "-"],
+            [str(ruff), "format", "--check", *options, "--stdin-filename", name, "-"],
+        ):
+            result = subprocess.run(  # noqa: S603 (argv built here, no shell)
+                command, input=content.stdout, capture_output=True, check=False
+            )
+            if result.returncode != 0:
+                failed = True
+                sys.stdout.buffer.write(result.stdout + result.stderr)
+                sys.stdout.flush()
+    if failed:
+        print("pre-commit: ruff found problems in the staged content (skip once: --no-verify)")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

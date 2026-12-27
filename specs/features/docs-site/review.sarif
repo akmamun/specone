@@ -9,7 +9,19 @@
           "version": "0.32.0",
           "rules": [
             {
+              "id": "security/shared-pages-concurrency-group"
+            },
+            {
+              "id": "spec-compliance/ac04-concurrency-job-level"
+            },
+            {
               "id": "spec-compliance/edit-uri-unused"
+            },
+            {
+              "id": "spec-compliance/f4-fixed-vs-waived-wording"
+            },
+            {
+              "id": "spec-compliance/readme-wording-out-of-scope"
             }
           ]
         }
@@ -62,18 +74,219 @@
               "file_sha256": "d72d34afe40823babb988955af66ef303a46db4b6ef761521d79e3c40cc022e6"
             }
           }
+        },
+        {
+          "ruleId": "security/shared-pages-concurrency-group",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Pull-request builds and main deploys share one concurrency group, and GitHub keeps only one pending run per group, so a pull-request run can cancel a waiting deploy from main, which delays a docs update."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/docs.yml"
+                },
+                "region": {
+                  "startLine": 27
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "shared-pages-concurrency-group",
+            "file": ".github/workflows/docs.yml",
+            "line": 27,
+            "ac": "DOCS-SITE-AC04",
+            "summary": "Pull-request builds and main deploys share one concurrency group, and GitHub keeps only one pending run per group, so a pull-request run can cancel a waiting deploy from main, which delays a docs update.",
+            "evidence": "concurrency: group: pages, cancel-in-progress: false (applies to every trigger, including pull_request)",
+            "verified": false,
+            "cwe": "CWE-400",
+            "fix": "Use a group that tells the events apart, or move the concurrency block onto the deploy job only.",
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:11:47Z",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "fixed_at": "2026-12-25T19:09:07Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+              "at": "2026-12-25T19:09:07Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "03e84ad476ab05da95ae9d9f88b7c0c4ba008fa5c1e2b5eeef4b04b51886b0e9"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac04-concurrency-job-level",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Pages concurrency group is on the deploy job only, and the AC04 test now requires that placement, but AC04 only says 'the workflow has concurrency: group: pages', so the spec does not describe the behavior the code and test enforce."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/docs.yml"
+                },
+                "region": {
+                  "startLine": 51
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "ac04-concurrency-job-level",
+            "file": ".github/workflows/docs.yml",
+            "line": 51,
+            "ac": "DOCS-SITE-AC04",
+            "summary": "The Pages concurrency group is on the deploy job only, and the AC04 test now requires that placement, but AC04 only says 'the workflow has concurrency: group: pages', so the spec does not describe the behavior the code and test enforce.",
+            "evidence": "docs.yml:51-53 puts 'concurrency: group: pages / cancel-in-progress: false' under the deploy job, with a comment at lines 48-50: 'The group is on this job only, so a pull-request build never replaces a deploy that waits for its turn.' test_docs_site.py:316 asserts that block(self.text, 'concurrency') == [] ('concurrency is workflow-wide'), lines 318-319 require the group on the deploy job, and line 320 requires none on the build job. spec.md:146-147 (AC04) says only: 'the workflow has `concurrency: group: pages` with `cancel-in-progress: false`, so a deploy is never cut off halfway'. It does not say where the group goes or that pull-request builds are left out of it.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T19:09:07Z",
+            "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+            "fixed_at": "2026-12-26T09:38:05Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8389d2e4cda4fe3696efd378a29ee56f406ee172",
+              "at": "2026-12-26T09:38:05Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "48fd116b004887ff9bea749986f4294a1ded321676e1ff9da1fd450c599d708d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/readme-wording-out-of-scope",
+          "level": "warning",
+          "message": {
+            "text": "The README wording edits in this diff change text that no DOCS-SITE AC covers: the Why line, the tools-table line, the 'Windows, uninstall and more' link, 'CLI-enforced checkpoints', the changelog link, the 'What comes before how' bullet, the line on the other spec tools and the spec-format and comparison lines; no AC requires it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "README wording edits belong to DOCS-PLAIN; recorded in DOCS-SITE Constraints and History",
+              "properties": {
+                "type": "false-positive"
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "readme-wording-out-of-scope",
+            "file": "README.md",
+            "line": 15,
+            "ac": null,
+            "summary": "The README wording edits in this diff change text that no DOCS-SITE AC covers: the Why line, the tools-table line, the 'Windows, uninstall and more' link, 'CLI-enforced checkpoints', the changelog link, the 'What comes before how' bullet, the line on the other spec tools and the spec-format and comparison lines; no AC requires it.",
+            "evidence": "In the diff, the README.md hunks at @@ -12, -93, -108, -186, -236, -314 and -329 only reword text or move link text inside the brackets. Examples: README.md:15 now reads 'asks you only for decisions ([why spec-driven](#why-spec-driven))'; the -329 hunk adds 'does that too, and adds checks by code: approved ACs frozen by hash' and 'specone-defined, not an industry standard'. DOCS-SITE-AC06 only requires README.md to link to https://visieai.github.io/specone/, which is still true at README.md:385. The spec's Constraints say: 'Only links in the menu pages change (AC03). Page text otherwise stays as it is.'",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "waived",
+            "first_seen": "2026-12-26T09:38:05Z",
+            "seen_commit": "8389d2e4cda4fe3696efd378a29ee56f406ee172",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "README wording edits belong to DOCS-PLAIN; recorded in DOCS-SITE Constraints and History",
+              "type": "false-positive",
+              "at": "2026-12-26T11:14:01Z"
+            },
+            "baseline": {
+              "file_sha256": "80035a25e81d89c0604942d66298e0468a65b24e8fe88df6e023d6c5372be0a9"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/f4-fixed-vs-waived-wording",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The change note lists F4 under 'End review fixes' but also records F4 as waived as a false positive, so it is unclear whether F4 was fixed or waived."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/docs-site/changes/2026-12-26-docs-site.md"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "f4-fixed-vs-waived-wording",
+            "file": "specs/features/docs-site/changes/2026-12-26-docs-site.md",
+            "line": 15,
+            "ac": null,
+            "summary": "The change note lists F4 under 'End review fixes' but also records F4 as waived as a false positive, so it is unclear whether F4 was fixed or waived.",
+            "evidence": "Line 15: 'End review fixes: ... belong to other specs (F4).' Line 31: 'F4 (readme-wording-out-of-scope, minor) waived by akmamun on 2026-12-26 as false-positive'. Line 7 counts 'fixed 3, waived 1'. spec.md:263 says '2026-12-26: Review fix F4 and sync'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T12:24:05Z",
+            "seen_commit": "5f4e2d7e48b85ebc467121bc293ed5f994468eca",
+            "fixed_at": "2026-12-26T12:25:42Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "95423ca4575148fe1093a26845a9e13358850ba5",
+              "at": "2026-12-26T12:25:42Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "cb27054033579bbd0eb20b20ef0b87fe2852532debc530ac7cb597bc4f69f842"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "DOCS-SITE",
         "last_review": {
-          "commit": "1d8be5430fed5980e2c86e7961a23abe202a3230",
-          "spec_sha256": "ca131bd53c7a07775dacf9c1e2d8ea0e3939235a052df348cffd36cd0912aef3",
-          "ac_sha256": "13fbf805e40671270e69feb57ff4a52975dbfa30d2d455338c0d90eb96dfd87d",
-          "at": "2026-12-24T12:22:25Z",
+          "commit": "95423ca4575148fe1093a26845a9e13358850ba5",
+          "spec_sha256": "6e3bff8acbcd5a8396f2f6ea2385f496e641fdd912d73df4c52c1f923a2b230e",
+          "ac_sha256": "b3481b7ca9f4c508127d75a74aac0fc5bdc7e7f8e5b9829960cf74cf662f98c8",
+          "at": "2026-12-26T12:25:42Z",
           "lenses": {
-            "spec-compliance": "1d8be5430fed5980e2c86e7961a23abe202a3230",
-            "security": "1d8be5430fed5980e2c86e7961a23abe202a3230"
+            "spec-compliance": "95423ca4575148fe1093a26845a9e13358850ba5",
+            "security": "95423ca4575148fe1093a26845a9e13358850ba5"
           },
           "base_from": "last_review",
           "dirty_lenses": []

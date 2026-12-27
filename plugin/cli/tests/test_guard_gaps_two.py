@@ -180,5 +180,96 @@ class GuardJsonTest(unittest.TestCase):
                 self.assertEqual(list(json.loads(text)), ["hookSpecificOutput"])
 
 
+VARIABLE_REASON = "write the specone CLI path in full; the guard cannot read a shell variable"
+
+
+class VariableCliTest(unittest.TestCase):
+    """GUARD-GAPS-TWO-AC05: the CLI kept in a shell variable is refused."""
+
+    def test_GUARD_GAPS_TWO_AC05_assigned_variable_run_is_refused(self) -> None:
+        for command in (
+            'P="/x/cli/bin/specone"; "$P" map',
+            "export P=specone && $P next",
+            "declare -x P=specone; ${P} status",
+            'P=specone true; "${P}" map',
+            'P=specone; eval "$P" map',
+            "P=specone; stdbuf -oL $P next",
+            'P=specone; stdbuf -o L "$P" map',
+            'P=specone; x="$("$P" map)"',
+            "P=specone eval \\$P map",
+            'P=specone; sudo -E "$P"',
+            'x="$("$P" map)"; P=specone; y="$("$P" map)"',  # review F16: each copy
+        ):
+            self.assertIn(VARIABLE_REASON, reason(bash(command)), command)
+
+    def test_GUARD_GAPS_TWO_AC05_human_only_after_expansion_is_refused(self) -> None:
+        cases = {
+            '"$P" approve A': "approve",
+            "${P} --root . findings waive A F1 --reason -": "findings waive",
+            'eval "${P}" owner approve A': "owner",
+            "stdbuf -oL $P state set A done --force": "--force",
+            'P=specone; "$P" approve A': "approve",
+            '"$P" approve A "unclosed': "approve",
+            'set -- specone; "$1" approve A': "approve",
+            '"${A[0]}" findings waive A F1': "findings waive",
+            '"${1}" approve A "unclosed': "approve",
+            'flock -w 5 /tmp/l "$P" approve A': "approve",
+            'uv --directory x run "$P" approve A': "approve",
+            'eval nohup "$P" approve A': "approve",
+            'doas -u root "$P" approve A': "approve",
+            'setsid -f "$P" approve A': "approve",
+            'uv --directory x run --frozen "$P" approve A': "approve",
+            'stdbuf -o L "$P" approve A': "approve",
+            'sudo -u specone "$P" approve A': "approve",
+            'uv run --with specone "$P" approve A': "approve",
+            'sudo -u "$U" "$P" approve A': "approve",
+            'timeout -s "$SIG" 5 "$P" approve A': "approve",
+            'sudo -E "$P" approve A': "approve",
+        }
+        for command, name in cases.items():
+            got = reason(bash(command))
+            self.assertIn(f"`{name}` is a human-only command", got, command)
+            self.assertNotIn(VARIABLE_REASON, got, command)
+        long_call = '"$P" approve A; echo ' + "x" * 64_001  # past the long-command limit
+        self.assertIn("is a human-only command", reason(bash(long_call)))
+
+    def test_GUARD_GAPS_TWO_AC05_other_variables_and_text_are_allowed(self) -> None:
+        for command in (
+            "P=specone",
+            'SRC=plugin/cli/src/specone; pytest "$SRC"',
+            "PYTHONPATH=src python3 -m pytest",
+            '"$P" next',
+            '"$P" approve --help',
+            '"$GIT" push --force',
+            '"$NPM" install --force',
+            'grep -rn "P=specone" docs',
+            'git commit -m "P=specone"',
+            'echo "$1" approve',
+            "printf '%s' \"$@\" owner",
+            'git push "$REMOTE" next --force',
+            'P=x/specone.exe; "$P" map',
+            'P=x/SPECONE; "$P" map',
+            'P=plugin/cli/src/specone/; "$P" map',
+            'P=specone "$P" map',
+            'x="$("$P" map)"; P=specone',
+        ):
+            self.assertEqual(reason(bash(command)), "", command)
+
+    def test_GUARD_GAPS_TWO_AC05_many_substitutions_stay_linear(self) -> None:
+        """Review F15: assignments and distinct substitutions are read in one pass."""
+        from pathlib import Path
+
+        from specone import guard
+        from tests.timing import RATIO_LIMIT, line_counter
+
+        def work(n: int) -> float:
+            command = "; ".join(f'P{i}=a; x="$(echo {i})"' for i in range(n))
+            with line_counter(Path(guard.__file__)) as count:
+                self.assertIsNone(guard.human_only(command))
+                return count()
+
+        self.assertLess(work(800) / work(200), RATIO_LIMIT)
+
+
 if __name__ == "__main__":
     unittest.main()

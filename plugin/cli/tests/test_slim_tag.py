@@ -18,6 +18,7 @@ from typing import Any, cast
 import tests.test_make_release as make_release
 from tests.git_support import REPO, commit_all, git, git_env
 from tests.test_ci_hygiene import cli_version
+from tests.test_install_dist import PIN_HEADING, section, without_pin_note
 
 SCRIPT = REPO / "scripts" / "slim_tag.sh"
 WORKFLOW = REPO / ".github" / "workflows" / "release.yml"
@@ -164,29 +165,39 @@ class SlimTagWorkflowAC01Test(unittest.TestCase):
 
 
 PLUGIN_LINE = re.compile(r"/plugin install|/plugin marketplace add|claude plugin")
-DOC_FILES = ("README.md", "docs/install.md", "docs/contract.md", "docs/troubleshooting.md")
+DOC_FILES = (
+    "README.md",
+    "docs/install.md",
+    "docs/contract.md",
+    "docs/troubleshooting.md",
+    "CONTRIBUTING.md",
+)
 
 
 class DocsPinAC02Test(unittest.TestCase):
-    """SLIM-TAG-AC02: pinned plugin installs in the docs use the slim tag."""
+    """SLIM-TAG-AC02 (amended by INSTALL-DIST): plugin installs use `#dist`.
 
-    def test_SLIM_TAG_AC02_plugin_refs_pin_the_slim_tag(self) -> None:
+    Only the pin note of docs/install.md shows `#dist-v<__version__>`.
+    """
+
+    def test_SLIM_TAG_AC02_plugin_refs_use_dist_outside_pin_note(self) -> None:
+        # INSTALL-DIST-AC01: the ref is `#dist`, except `#dist-v<version>` in the pin note.
         version = cli_version()
-        allowed = {"dist", f"dist-v{version}"}
         for rel in DOC_FILES:
             text = (REPO / rel).read_text(encoding="utf-8")
+            outside = without_pin_note(text)
             with self.subTest(file=rel):
-                refs = re.findall(r"visieai/specone[#@]([\w.+-]+)", text)
-                plugin_lines = [line for line in text.splitlines() if PLUGIN_LINE.search(line)]
+                plugin_lines = [line for line in outside.splitlines() if PLUGIN_LINE.search(line)]
                 for line in plugin_lines:
                     for ref in re.findall(r"visieai/specone#([\w.+-]+)", line):
-                        self.assertIn(ref, allowed, line)
+                        self.assertEqual(ref, "dist", line)
                 self.assertFalse(f"#v{version}" in text, f"#v{version} still pinned")
-                self.assertTrue(refs or rel != "docs/install.md")
         install = (REPO / "docs/install.md").read_text(encoding="utf-8")
+        pin = section(install, PIN_HEADING)
+        self.assertTrue(pin, f"{PIN_HEADING!r} missing in docs/install.md")
         self.assertTrue(
-            f"visieai/specone#dist-v{version}" in install,
-            f"{f'visieai/specone#dist-v{version}'!r} missing",
+            f"visieai/specone#dist-v{version}" in pin,
+            f"{f'visieai/specone#dist-v{version}'!r} missing in the pin note",
         )
 
     def test_SLIM_TAG_AC02_contract_says_what_the_slim_tag_holds(self) -> None:
@@ -237,13 +248,20 @@ class ContributingAC04Test(unittest.TestCase):
     """SLIM-TAG-AC04: the release rules name the slim tag."""
 
     def test_SLIM_TAG_AC04_contributing_names_slim_tag_and_ruleset(self) -> None:
+        # SLIM-TAG-AC04 (amended by INSTALL-DIST, INSTALL-DIST-AC01): the docs install
+        # from `#dist` and show the `dist-vX.Y.Z` tag in the pin note.
         text = " ".join((REPO / "CONTRIBUTING.md").read_text(encoding="utf-8").split())
         self.assertTrue("dist-vX.Y.Z" in text, f"{'dist-vX.Y.Z'!r} missing")
-        self.assertTrue("#dist-vX.Y.Z" in text, f"{'#dist-vX.Y.Z'!r} missing")
         self.assertTrue(
             re.search(r"tags the `dist` commit `dist-vX\.Y\.Z`", text), "tag on dist commit"
         )
         self.assertTrue(
             re.search(r"no deleting, moving or force-pushing a `v\*` or `dist-v\*` tag", text),
             "dist-v* ruleset rule missing",
+        )
+        self.assertFalse(re.search(r"docs pin `#dist-vX\.Y\.Z`", text), "docs still pin the tag")
+        self.assertFalse(re.search(r"plugin installs `#dist-v\d", text), "plugin installs pinned")
+        self.assertTrue(re.search(r"`#dist`", text), "docs install from `#dist` not said")
+        self.assertTrue(
+            re.search(r"pin (note|a version)", text, re.I), "pin note of dist-vX.Y.Z not named"
         )

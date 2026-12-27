@@ -342,6 +342,30 @@ class FirstUsableAC04Test(FillBranchCase):
         root, _first = self.repo()
         self.assertIn("no branch feat/demo", self.refused(root))
 
+    def test_MAP_FILL_BRANCH_AC04_checked_out_build_branch_first(self) -> None:
+        # CLI-MAP-AC07 picks the checked-out build branch with a commit for the spec
+        # before a usable spec branch.
+        root, _first = self.repo()
+        self.spec_branch(root, "feat/demo")
+        git(root, "checkout", "-q", "-b", "build/x")
+        self.write(root, {"src/x.py": "x = 1\n"})
+        commit_all(root, "feat(DEMO): x")
+        fill = self.filled(root)
+        self.assertEqual((fill["branch"], fill["added"]), ("build/x", ["src/x.py"]))
+
+    def test_MAP_FILL_BRANCH_AC04_no_spec_branch_fills_from_checked_out(self) -> None:
+        root, _first = self.repo()
+        git(root, "checkout", "-q", "-b", "build/x")
+        self.write(root, WORK)
+        commit_all(root, "work")
+        fill = self.filled(root)
+        self.assertEqual((fill["branch"], fill["added"]), ("build/x", ADDED))
+
+    def test_MAP_FILL_BRANCH_AC04_no_branch_message_on_master(self) -> None:
+        root, _first = self.repo()
+        git(root, "branch", "-q", "-m", "main", "master")
+        self.assertIn("no branch feat/demo", self.refused(root))
+
 
 if __name__ == "__main__":
     unittest.main()

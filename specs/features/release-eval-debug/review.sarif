@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "security/table-label-newline-not-escaped"
+            },
+            {
+              "id": "security/table-label-unicode-line-separator"
+            },
+            {
+              "id": "spec-compliance/duplicated-cells-helper-in-tests"
+            },
+            {
+              "id": "spec-compliance/has-transcript-recomputes-pass"
+            },
+            {
+              "id": "spec-compliance/pr-md-folder-emptied-wording"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "security/table-label-newline-not-escaped",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "failed_cell escapes only the pipe; a newline in a label would end the Markdown row early and could break or inject rows into the release Evals table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/release_eval.py"
+                },
+                "region": {
+                  "startLine": 258
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "table-label-newline-not-escaped",
+            "file": "scripts/release_eval.py",
+            "line": 258,
+            "ac": null,
+            "summary": "failed_cell escapes only the pipe; a newline in a label would end the Markdown row early and could break or inject rows into the release Evals table.",
+            "evidence": "return \", \".join(name.replace(\"|\", \"\\\\|\") for name in sorted(labels)) or \"-\"",
+            "verified": false,
+            "cwe": "CWE-116",
+            "fix": "Also replace CR/LF in each label before joining, or reject labels that contain control characters.",
+            "status": "fixed",
+            "first_seen": "2026-12-24T19:11:11Z",
+            "seen_commit": "a0e4d4723210cd6eb85dc0deccbe27cb5cbc3f32",
+            "fixed_at": "2026-12-25T09:01:57Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "f86612373245c663cab73487d57fae3390199f29",
+              "at": "2026-12-25T09:01:57Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d09fe03fb144a10bf25f00f1ffef49d8f91062c75d90d4963b90dff57d74b7a0"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/duplicated-cells-helper-in-tests",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The new test helper `cells_of` and its `CELL_SPLIT` regex are a line-for-line copy of `cells` and `CELL_SPLIT` in scripts/release_eval.py. Reuse the script's `cells` from the module the tests already load, not a second copy."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_release_eval.py"
+                },
+                "region": {
+                  "startLine": 108
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "duplicated-cells-helper-in-tests",
+            "file": "plugin/cli/tests/test_release_eval.py",
+            "line": 108,
+            "ac": null,
+            "summary": "The new test helper `cells_of` and its `CELL_SPLIT` regex are a line-for-line copy of `cells` and `CELL_SPLIT` in scripts/release_eval.py. Reuse the script's `cells` from the module the tests already load, not a second copy.",
+            "evidence": "plugin/cli/tests/test_release_eval.py:66 and :108-113 match scripts/release_eval.py:70 and :175-180 exactly; the tests already load the script with load(SCRIPT, ...).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T19:11:58Z",
+            "seen_commit": "a6cfab084156ecc8697adeee685607610e55ca1e",
+            "fixed_at": "2026-12-24T19:22:53Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "fd06a767b1f9c53de662bc7945bb680c73c3eb26",
+              "at": "2026-12-24T19:22:53Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "fb9f02337be5562ac216a2869c6012b53b51306990c4b11e6564c9293d963d89"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/has-transcript-recomputes-pass",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "`has_transcript` works out pass or fail again (`runs > 0 and passed != runs`) instead of sharing the pass test in `build_table`, and it guards `failed_checks` with `or {}` although `parse_report` already requires a dict, so the two can drift apart."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/release_eval.py"
+                },
+                "region": {
+                  "startLine": 294
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "has-transcript-recomputes-pass",
+            "file": "scripts/release_eval.py",
+            "line": 294,
+            "ac": "RELEASE-EVAL-DEBUG-AC01",
+            "summary": "`has_transcript` works out pass or fail again (`runs > 0 and passed != runs`) instead of sharing the pass test in `build_table`, and it guards `failed_checks` with `or {}` although `parse_report` already requires a dict, so the two can drift apart.",
+            "evidence": "scripts/release_eval.py:296 and :297 beside scripts/release_eval.py:276; scripts/release_eval.py:251 already requires a dict.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T19:11:58Z",
+            "seen_commit": "a6cfab084156ecc8697adeee685607610e55ca1e",
+            "fixed_at": "2026-12-24T19:22:53Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "fd06a767b1f9c53de662bc7945bb680c73c3eb26",
+              "at": "2026-12-24T19:22:53Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "3114d06f0cec6d9a3eb16a442532abcd05b8d56150d94c173e0ce813c72eb334"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/pr-md-folder-emptied-wording",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "pr.md says build/release-eval is 'emptied at the start of each run', but the code and AC01 remove it after the dist build, just before the runner starts, as the change note says."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/release-eval-debug/pr.md"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "pr-md-folder-emptied-wording",
+            "file": "specs/features/release-eval-debug/pr.md",
+            "line": 6,
+            "ac": "RELEASE-EVAL-DEBUG-AC01",
+            "summary": "pr.md says build/release-eval is 'emptied at the start of each run', but the code and AC01 remove it after the dist build, just before the runner starts, as the change note says.",
+            "evidence": "pr.md:6; scripts/release_eval.py:336-346 builds first, then shutil.rmtree(root / KEEP_DIR).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T19:53:20Z",
+            "seen_commit": "e0964cfc3f17366e3d48a6da5551a469fe6261c4",
+            "fixed_at": "2026-12-24T20:13:16Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "a0e4d4723210cd6eb85dc0deccbe27cb5cbc3f32",
+              "at": "2026-12-24T20:13:16Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f6cfd5cee4c74484361c3b07f8c130b8229e041426347d7b557169197ac677ee"
+            }
+          }
+        },
+        {
+          "ruleId": "security/table-label-unicode-line-separator",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_cell_text folds only \\r\\n, \\r and \\n, but the script reads CHANGELOG.md back with str.splitlines() (lines 442 and 512), which also splits on \\v, \\f, \\x1c-\\x1e, \\x85, \\u2028 and \\u2029, so a label holding one of these would split its row when the next run or release-check reads the table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/release_eval.py"
+                },
+                "region": {
+                  "startLine": 270
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "table-label-unicode-line-separator",
+            "file": "scripts/release_eval.py",
+            "line": 270,
+            "ac": "RELEASE-EVAL-DEBUG-AC02",
+            "summary": "_cell_text folds only \\r\\n, \\r and \\n, but the script reads CHANGELOG.md back with str.splitlines() (lines 442 and 512), which also splits on \\v, \\f, \\x1c-\\x1e, \\x85, \\u2028 and \\u2029, so a label holding one of these would split its row when the next run or release-check reads the table.",
+            "evidence": "scripts/release_eval.py:270 one_line = label.replace(...); :442 and :512 lines = text.splitlines(). Inference from Python's documented splitlines boundaries. Real labels are `<n>:<kind>`, an exception type name, or `runner_error`.",
+            "verified": false,
+            "cwe": "CWE-116",
+            "fix": "Fold every boundary splitlines() knows, e.g. ' '.join(label.splitlines()).",
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:01:57Z",
+            "seen_commit": "f86612373245c663cab73487d57fae3390199f29",
+            "fixed_at": "2026-12-25T09:05:33Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "44f7e28dcfaa8469887427c8f14c7e7366b2d8be",
+              "at": "2026-12-25T09:05:33Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "8acd5f1cb2127f4268624fd3c532f787131340721ce830e325041f6fa98dee53"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "RELEASE-EVAL-DEBUG",
+        "last_review": {
+          "commit": "1bcc6c98c1063a18b7d72ba834f1e74f562f3237",
+          "spec_sha256": "e184b2c8c14a3be17229b7a1e22bb55f1d3c65eba2a3a729fa4e013d6ecf8fb8",
+          "ac_sha256": "c326bf978a992bafd46066b12622175da2acdce0cba7d13de52ceac0824ba54d",
+          "at": "2026-12-26T06:29:22Z",
+          "lenses": {
+            "security": "1bcc6c98c1063a18b7d72ba834f1e74f562f3237",
+            "spec-compliance": "1bcc6c98c1063a18b7d72ba834f1e74f562f3237"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "8f32d5853f7025f57d2a3dde18686e11bb4f0659",
+            "2.2": "ca17c6ded4b766e56074b9b2705e9fca501adaec"
+          },
+          "task_rounds": {
+            "2.1": [
+              {
+                "commit": "8f32d5853f7025f57d2a3dde18686e11bb4f0659",
+                "at": "2026-12-24T19:08:32Z"
+              }
+            ],
+            "2.2": [
+              {
+                "commit": "ca17c6ded4b766e56074b9b2705e9fca501adaec",
+                "at": "2026-12-24T19:09:40Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

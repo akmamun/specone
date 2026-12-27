@@ -5,7 +5,8 @@ Installing is covered in [install.md](install.md).
 
 ## "specone needs Python 3.11 or newer"
 
-specone needs Python 3.11 or newer and git, and no other Python packages.
+The Python and git versions specone needs are in [install.md](install.md).
+It needs no other Python packages.
 Install a current Python from https://www.python.org/downloads/ (or
 `uv python install 3.13`), then run the command again. Check with
 `python3 --version` (on Windows, `py -3 --version`).
@@ -19,11 +20,33 @@ uv puts tools in a folder that may not be on your `PATH` yet. Run
 ## The Claude Code commands are missing or old after an update
 
 Claude Code loads a plugin when it starts, so restart Claude Code after any
-update. A tag install (such as `#dist-v0.32.0`) does not move on `claude plugin
-update`: reinstall with the new tag
-([install.md](install.md#claude-code-plugin)), then restart. The commands
+update. Update with `claude plugin marketplace update specone`, then
+`claude plugin update specone@specone`, then restart
+([install.md](install.md#upgrade)). A pinned install (`#dist-v...`) gets no
+updates; move it to `#dist` as install.md says. The commands
 are named `/specone:<name>` (with a colon); see "`/specone:fix`,
 `specone-fix` or `specone fix`?" below.
+
+## "source doesn't match its extraKnownMarketplaces entry"
+
+Claude Code refuses an install when the `specone` marketplace is already
+known from another source, such as a `#dist-v...` tag or a
+`https://github.com/...` address. Install from the source it already has,
+or remove the marketplace first with
+`claude plugin marketplace remove specone`, then run the install line
+again ([install.md](install.md#quick-install)).
+
+## A project install stays on an older release
+
+A project install (`--scope project`) is updated only from inside that
+project: run `claude plugin marketplace update specone`, then
+`claude plugin update specone@specone --scope project` there, then restart.
+If the project's `.claude/settings.json` names a `#dist-v...` source, it
+gets no updates. In that project, run
+`claude plugin marketplace remove specone`, then
+`claude plugin marketplace add visieai/specone#dist --scope project` and
+`claude plugin install specone@specone --scope project`. Commit
+`.claude/settings.json`.
 
 ## `specone next` says "specone was upgraded"
 
@@ -141,8 +164,32 @@ refusal code says why:
 - When your project already has an `AGENTS.md`, init prints the specone
   section to add. Keep the line `<!-- specone -->` in it, so a later init
   knows the section is there.
-- A linked skill is specone's own file. To customise one, replace the link
+- A linked skill is specone's own file. To customize one, replace the link
   with a copy first.
+
+## Prompt suggestion missing
+
+The `Next:` step can show as gray text in the Claude Code prompt. When it
+does not:
+
+- Check that **Prompt suggestions** is on in `/config`.
+- specone's suggestion comes from a plugin mod. Claude Code older than
+  2.1.287 runs no mods, and `allowManagedModsOnly` or `disableAllHooks` in
+  your settings stops it from loading. The rest of specone still works.
+- Some sessions fetch no feature flags: Amazon Bedrock, Google Cloud's
+  Agent Platform, Microsoft Foundry, a Claude apps gateway, or
+  `DISABLE_TELEMETRY` or `DO_NOT_TRACK` set. There, Claude Code's own
+  suggestions are off by default. specone's suggestion still shows. To turn
+  Claude Code's on too, set `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=true` in
+  your own shell before you start `claude`. Do not put it in a project's
+  `.claude/settings.json`: that turns it on for every teammate.
+- The first session after an install or upgrade can have none.
+- Claude Code skips a suggestion in plan mode, after an error, with a cold
+  prompt cache and in agent-team teammates' sessions.
+- The notice "Showing fewer prompt suggestions" goes away when you use one.
+- The VS Code extension and the Desktop app show no specone suggestion.
+
+The `Next:` line is still the command to type.
 
 ## Is my email stored?
 
@@ -161,8 +208,8 @@ stored and committed as typed; only secret values are masked.
 ### Remove specone from a project
 
 First uninstall the plugin or the CLI
-([install.md](install.md#claude-code-plugin), uninstall lines under
-"Claude Code plugin" and "One person: uv or pipx"). Then, in the project:
+([install.md](install.md#remove); for a project install, run the plugin
+uninstall with `--scope project` inside the project). Then, in the project:
 
 - delete `.specone/` (config, knowledge, launcher, local state and reports);
 - delete the skill folders `.claude/skills/specone-*/` and
@@ -210,8 +257,8 @@ handoff notes in `.specone/state/` are local and do not travel.
 A release tag moved to a new commit is not picked up by an update.
 Uninstall and install the plugin again, and for the CLI run
 `uv tool uninstall specone`, then the `uv tool install` line again (steps:
-[install.md](install.md#claude-code-plugin) and
-[install.md](install.md#one-person-uv-or-pipx)). Then restart Claude Code.
+[install.md](install.md#remove) and
+[install.md](install.md#quick-install)). Then restart Claude Code.
 
 ## `specone audit` lists every package as `private registry` or warns `registry_unrecorded`
 

@@ -12,6 +12,27 @@
               "id": "security/drive-form-skips-link"
             },
             {
+              "id": "security/powershell-backslash-merges-words"
+            },
+            {
+              "id": "security/powershell-backtick-escape"
+            },
+            {
+              "id": "security/powershell-escaped-quote-merges-words"
+            },
+            {
+              "id": "spec-compliance/ac03-pr-clause-untested-under-own-id"
+            },
+            {
+              "id": "spec-compliance/ac03-step-check-ignores-matrix-os"
+            },
+            {
+              "id": "spec-compliance/f11-backslash-separator-not-in-spec"
+            },
+            {
+              "id": "spec-compliance/powershell-escapes-not-in-spec"
+            },
+            {
               "id": "task/links-first-drops-drive-at-root"
             },
             {
@@ -270,18 +291,354 @@
               "file_sha256": "9b77de1b7585180715074b88fd0eb21ed235a6c337f9c33c9c35324ee5697574"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/ac03-step-check-ignores-matrix-os",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The AC03 manual-run test checks each os-tests step condition with context(\"workflow_dispatch\"), which has no matrix entry, so matrix.os is '' and `matrix.os != 'macos-latest' || (...)` is true for any event; this test does not prove that the macOS steps run on a manual run. CI-SPEED-AC01's test covers it, so this is minor. Fix: evaluate each os-tests step once per OS_ENTRIES entry."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_guard_windows.py"
+                },
+                "region": {
+                  "startLine": 245
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac03-step-check-ignores-matrix-os",
+            "file": "plugin/cli/tests/test_guard_windows.py",
+            "line": 245,
+            "ac": "GUARD-WINDOWS-AC03",
+            "summary": "The AC03 manual-run test checks each os-tests step condition with context(\"workflow_dispatch\"), which has no matrix entry, so matrix.os is '' and `matrix.os != 'macos-latest' || (...)` is true for any event; this test does not prove that the macOS steps run on a manual run. CI-SPEED-AC01's test covers it, so this is minor. Fix: evaluate each os-tests step once per OS_ENTRIES entry.",
+            "evidence": "test_guard_windows.py:245 `self.assertTrue(not cond or evaluate(cond, context(\"workflow_dispatch\")))`; test_ci_speed.py:56 `\"matrix.os\": entry.get(\"os\", \"\")`; covered at test_ci_speed.py:151-161.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:12:39Z",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "fixed_at": "2026-12-25T12:10:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "669f73a3415761ebba67792a79c83d7f75865a94",
+              "at": "2026-12-25T12:10:23Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2a6604982914b24961ad5eb6946335d8caeca8a4fbfbaabf8ae647adc56da71e"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac03-pr-clause-untested-under-own-id",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The amended AC03 'And' clause (a pull request still skips the macOS and mass steps and runs the Windows tests) has no test that names GUARD-WINDOWS-AC03; only CI-WINDOWS-PR and CI-SPEED tests check it, so the spec's own test command does not cover it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_guard_windows.py"
+                },
+                "region": {
+                  "startLine": 225
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac03-pr-clause-untested-under-own-id",
+            "file": "plugin/cli/tests/test_guard_windows.py",
+            "line": 225,
+            "ac": "GUARD-WINDOWS-AC03",
+            "summary": "The amended AC03 'And' clause (a pull request still skips the macOS and mass steps and runs the Windows tests) has no test that names GUARD-WINDOWS-AC03; only CI-WINDOWS-PR and CI-SPEED tests check it, so the spec's own test command does not cover it.",
+            "evidence": "Only test_guard_windows.py:231 and :247 name GUARD_WINDOWS_AC03; the pull-request behavior is tested at test_ci_windows_pr.py:59, :91 and :116 under CI-WINDOWS-PR-AC01.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:12:39Z",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "fixed_at": "2026-12-25T12:10:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "669f73a3415761ebba67792a79c83d7f75865a94",
+              "at": "2026-12-25T12:10:23Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2a6604982914b24961ad5eb6946335d8caeca8a4fbfbaabf8ae647adc56da71e"
+            }
+          }
+        },
+        {
+          "ruleId": "security/powershell-backtick-escape",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "ps_unescape reads only the PowerShell 7 escapes: it turns `e into ESC and leaves `u{...} as text, but Windows PowerShell 5.1 reads `e as a plain e and PowerShell 7 reads `u{2e} as '.', so `Get-Content .`env` (5.1), `Set-Content specs/features/a/stat`e.json x` (5.1) and `Get-Content \"`u{2e}env\"` (7) still name a secret or proof file without a refusal."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1950
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "powershell-backtick-escape",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1950,
+            "ac": "GUARD-WINDOWS-AC01",
+            "summary": "ps_unescape reads only the PowerShell 7 escapes: it turns `e into ESC and leaves `u{...} as text, but Windows PowerShell 5.1 reads `e as a plain e and PowerShell 7 reads `u{2e} as '.', so `Get-Content .`env` (5.1), `Set-Content specs/features/a/stat`e.json x` (5.1) and `Get-Content \"`u{2e}env\"` (7) still name a secret or proof file without a refusal.",
+            "evidence": "guard.py:1950 maps \"e\" to \"\\x1b\"; no `u{} case in ps_unescape. Run: named_secret('PowerShell', {'command': 'Get-Content .`env'}) -> None; named_secret('PowerShell', {'command': 'Get-Content \"`u{2e}env\"'}) -> None; proof_file_write('PowerShell', {'command': 'Set-Content specs/features/a/stat`e.json x'}) -> None.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Read `e as a plain e (the 5.1 reading; the 7 reading names an ESC file, never a secret) and decode `u{hex} to its character, so both PowerShell versions are covered fail closed.",
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:12:41Z",
+            "seen_commit": "669f73a3415761ebba67792a79c83d7f75865a94",
+            "fixed_at": "2026-12-25T19:09:08Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+              "at": "2026-12-25T19:09:08Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "11a0523ab2239a67a2fd385ae06b11c694f8902ba5bef393ce11f416e57826c9"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/powershell-escapes-not-in-spec",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The test cites GUARD-WINDOWS-AC01 but checks how the guard reads PowerShell escapes. AC01 never mentions that, and the GUARD-WINDOWS spec does not describe the new guard behavior in ps_unescape anywhere: `u{hex} is read as that character and `e as a plain e."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_guard_windows.py"
+                },
+                "region": {
+                  "startLine": 103
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "powershell-escapes-not-in-spec",
+            "file": "plugin/cli/tests/test_guard_windows.py",
+            "line": 103,
+            "ac": "GUARD-WINDOWS-AC01",
+            "summary": "The test cites GUARD-WINDOWS-AC01 but checks how the guard reads PowerShell escapes. AC01 never mentions that, and the GUARD-WINDOWS spec does not describe the new guard behavior in ps_unescape anywhere: `u{hex} is read as that character and `e as a plain e.",
+            "evidence": "test_GUARD_WINDOWS_AC01_powershell_escapes_of_both_versions_fail_closed (test_guard_windows.py:103-117) checks that 'Get-Content .`env' and 'Get-Content `u{2E}env' name a secret and that ps_unescape keeps invalid `u{...}. guard.py:2168-2202 (ps_unescape) turns `u{hex} into chr(point) and maps `e to 'e' ('Where the two versions differ, the reading that can name a file is kept: `e is a plain `e'). spec.md AC01 is only about drive paths ('the path counts as absolute, with its drive, and is never split at the drive colon'), and Constraints say 'No change to which paths are secret, to the rules, or to any decision for a path without a drive letter', but `.`env` has no drive letter. The spec never mentions PowerShell escapes.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T19:09:07Z",
+            "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+            "fixed_at": "2026-12-26T01:31:25Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "6c414392be08977f0db8883519aa47652de8c69e",
+              "at": "2026-12-26T01:31:25Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b7d7d1e2249d77e584c2af84a10d6c81b3d3cdfd0663ccedd18d7e7e0655a735"
+            }
+          }
+        },
+        {
+          "ruleId": "security/powershell-escaped-quote-merges-words",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "ps_unescape turns a backtick-escaped quote (backtick before ' or \", or `u{27} / `u{22}) into a bare quote, so the POSIX shlex split that runs next reads it as an opening quote and merges several PowerShell arguments into one word, letting a secret or proof file name between two such escapes slip past the whole-word secret and proof-write checks."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 2192
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "security",
+            "severity": "major",
+            "slug": "powershell-escaped-quote-merges-words",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 2192,
+            "ac": null,
+            "summary": "ps_unescape turns a backtick-escaped quote (backtick before ' or \", or `u{27} / `u{22}) into a bare quote, so the POSIX shlex split that runs next reads it as an opening quote and merges several PowerShell arguments into one word, letting a secret or proof file name between two such escapes slip past the whole-word secret and proof-write checks.",
+            "evidence": "guard.py:2192 `out.append(chr(point))` and guard.py:2195 `out.append(... PS_ESCAPES.get(following, following))` emit a bare quote without changing `quote` (line 2198 only tracks unescaped quotes). The result goes to shell_words -> `shlex.split(spaced, posix=True)` (line 305). With two escaped quotes they balance, so no ValueError fallback (line 307) happens and the words in between become one token. Callers: line 679 (secret words from ps_unescape), lines 2427/2555 (proof/config writes via powershell_command). The raw split at line 676 merges the same way, because a POSIX split treats the backtick as ordinary and the ' as a quote.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "In ps_unescape, when the escaped character is a quote (from either a backtick-quote or a `u{..} code point), emit it in a form the POSIX split keeps literal (for example backslash-escape it, or wrap it in the opposite quote type) instead of a bare quote. Also add guard tests with two escaped quotes around a secret or proof file name.",
+            "status": "fixed",
+            "first_seen": "2026-12-25T19:09:08Z",
+            "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+            "fixed_at": "2026-12-26T01:31:26Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "6c414392be08977f0db8883519aa47652de8c69e",
+              "at": "2026-12-26T01:31:26Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b5d69facb38c56b266657a8748668572958c49e9cfda61d188dab6fc2ffc61f8"
+            }
+          }
+        },
+        {
+          "ruleId": "security/powershell-backslash-merges-words",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "PowerShell commands are split with POSIX shlex rules, where a backslash before a space joins two PowerShell arguments into one word. A secret file name placed after a word ending in a backslash is then checked as part of a merged path and missed by both the raw and the unescaped pass. For the proof-file and config write checks, the backtick escape u{5c} brings the backslash back after the separator replacement and has the same effect."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 679
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "security",
+            "severity": "major",
+            "slug": "powershell-backslash-merges-words",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 679,
+            "ac": null,
+            "summary": "PowerShell commands are split with POSIX shlex rules, where a backslash before a space joins two PowerShell arguments into one word. A secret file name placed after a word ending in a backslash is then checked as part of a merged path and missed by both the raw and the unescaped pass. For the proof-file and config write checks, the backtick escape u{5c} brings the backslash back after the separator replacement and has the same effect.",
+            "evidence": "guard.py:676 `words = _bash_secret_words(command, rules)` and :679 `words += _bash_secret_words(ps_unescape(command), rules)` both reach shell_words, which at :305 runs `shlex.split(spaced, posix=True)` (`foo\\ .env` becomes one word, \"foo .env\"). The fallback at :308-309 only adds whitespace-split words that contain a backslash, with backslashes changed to `/` (\"foo/\"), so the second argument is never checked alone. secret_name (:263-278) checks \"foo .env\" as one path. The write checks at :2443 and :2571 use powershell_command (:2228), which changes `\\` to `/` before ps_unescape. PS_CODE_POINT (:2165) then turns u{5c} back into a backslash, which shlex reads as an escape again.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "For PowerShell, do not let shlex treat a backslash as an escape: for example, split the PowerShell text with backslashes already changed to `/` (as powershell_command does) also for named_secret, and after ps_unescape change any decoded backslash (from u{5c}) to `/` too. Add tests for `x\\ .env`, `x\\ .`env` and `x`u{5c} state.json`.",
+            "status": "fixed",
+            "first_seen": "2026-12-26T01:31:26Z",
+            "seen_commit": "6c414392be08977f0db8883519aa47652de8c69e",
+            "fixed_at": "2026-12-26T02:11:54Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "1dba7f51e7cf8bae3498b502108db781cd8bb684",
+              "at": "2026-12-26T02:11:54Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2f9975e70d6b08b2e49408bfe51f59232916497f4f18b5ae43e2e4827e615168"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/f11-backslash-separator-not-in-spec",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The PowerShell secret check now runs every command through powershell_command, which reads each backslash as a `/` separator (review F11). That changes the decision for paths with no drive letter, such as `Get-Content x\\ .env`, which is now refused. The spec does not describe this: its Constraints allow only the backtick-escape exception, and History has no F11 line."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 677
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "f11-backslash-separator-not-in-spec",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 677,
+            "ac": null,
+            "summary": "The PowerShell secret check now runs every command through powershell_command, which reads each backslash as a `/` separator (review F11). That changes the decision for paths with no drive letter, such as `Get-Content x\\ .env`, which is now refused. The spec does not describe this: its Constraints allow only the backtick-escape exception, and History has no F11 line.",
+            "evidence": "Diff guard.py:9-15 replaces `if tool == \"PowerShell\" and isinstance(command, str) and \"`\" in command: words += _bash_secret_words(ps_unescape(command), rules)` with an unconditional `words += _bash_secret_words(powershell_command(command), rules)`. powershell_command is `ps_unescape(command.replace(\"\\\\\", \"/\"))` (guard.py:2232), and _ps_literal now returns \"/\" for an escaped backslash (guard.py:2177-2178). The new test test_GUARD_WINDOWS_AC01_backslash_before_space_never_merges_words (tests/test_guard_windows.py) asserts that `Get-Content x\\ .env` names a secret. specs/features/guard-windows/spec.md:64 says: \"No change to which paths are secret, to the rules, or to any decision for a path without a drive letter, except that a PowerShell command is read with its backtick escapes as PowerShell reads them\". Line 65 covers only backtick escapes (F8, F10). History (lines 82-89) has no F11 entry.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T02:11:53Z",
+            "seen_commit": "1dba7f51e7cf8bae3498b502108db781cd8bb684",
+            "fixed_at": "2026-12-26T08:06:10Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "396cc857ebf1e19a908373f35a22bc294dff62c6",
+              "at": "2026-12-26T08:06:10Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "61dc9f5d926ffc5630450f20b48597df794559a5c03a0cab2c4584ae63d31aef"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "GUARD-WINDOWS",
         "last_review": {
-          "commit": "2d7f361a149468a3474617d1badabcd9ecc772c7",
-          "spec_sha256": "4e1e08618b57b4bdd3e54a551c176ead5054e878fad38fd2f122914d88642add",
-          "ac_sha256": "504e26cb1313a51fd780cc0bc98ad6bd6263a0125f9bf9c6754b2cdba450aa67",
-          "at": "2026-12-24T15:39:21Z",
+          "commit": "396cc857ebf1e19a908373f35a22bc294dff62c6",
+          "spec_sha256": "c4a75d609c569b23a28be823949512c472b7d5a67ede9d9247c1b535a6bc9f33",
+          "ac_sha256": "540cd12de31d44328966b9c509c36ed745503f6c353e3e9dc58f5f56368f930f",
+          "at": "2026-12-26T08:06:11Z",
           "lenses": {
-            "spec-compliance": "2d7f361a149468a3474617d1badabcd9ecc772c7",
-            "security": "2d7f361a149468a3474617d1badabcd9ecc772c7"
+            "spec-compliance": "396cc857ebf1e19a908373f35a22bc294dff62c6",
+            "security": "396cc857ebf1e19a908373f35a22bc294dff62c6"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

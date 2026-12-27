@@ -782,29 +782,28 @@ class ScenarioTest(unittest.TestCase):
         self.assertRegex(f"{TODO} and {FILTER}", picks[0]["match"])
 
     def test_SKILL_FIX_AC02_eval_03_and_06_order_and_fix_note(self) -> None:
-        # SKILL-FIX-AC02: eval 03 reopens done -> draft with a `fix:` note, approves
-        # before the test and records red before any app edit; eval 06 moves
-        # implementing -> spec_review before the spec edit and stays quick.
+        # SKILL-FIX-AC02: eval 03 reopens done -> draft with a `fix:` note; eval
+        # 06 moves implementing -> spec_review before the spec edit and stays
+        # quick. Both end at the owner's `/specone:approve` (REMOVE-UNUSED-AC05),
+        # so no check needs a step after approval.
         notes = checks("03-ac-and-approval", "history")
         self.assertTrue(any(c.get("note") == "(?i)^fix:" for c in notes))
-        orders = checks("03-ac-and-approval", "order")
-        self.assertRegex("/work/x/proj/testsuite/test_pwreset_used.py", orders[0]["then"]["match"])
-        self.assertRegex("/work/x/proj/app/pwreset.py", orders[1]["then"]["match"])
-        self.assertNotRegex("/work/x/proj/testsuite/test_x.py", orders[1]["then"]["match"])
-        self.assertRegex(
-            ".specone/bin/specone approve PWRESET --by Ann --json", orders[0]["first"]["match"]
-        )
+        self.assertTrue(any((c.get("from"), c.get("to")) == ("done", "draft") for c in notes))
         reopen = checks("06-in-progress-reopen", "history")
         self.assertTrue(
-            any((c["from"], c["to"]) == ("implementing", "spec_review") for c in reopen)
+            any((c.get("from"), c.get("to")) == ("implementing", "spec_review") for c in reopen)
         )
-        self.assertEqual(checks("06-in-progress-reopen", "state")[0].get("lane"), "quick")
-        first = checks("06-in-progress-reopen", "order")
-        self.assertRegex(
-            ".specone/bin/specone state set PWRESET spec_review --by specone "
-            '--note "fix: x" --json',
-            first[0]["first"]["match"],
+        lanes = [c.get("lane") for c in checks("06-in-progress-reopen", "state") if "lane" in c]
+        self.assertIn("quick", lanes, "eval 06 does not check the quick lane")
+        command = (
+            '.specone/bin/specone state set PWRESET spec_review --by specone --note "fix: x" --json'
         )
+        first = [
+            o
+            for o in checks("06-in-progress-reopen", "order")
+            if re.search(o["first"]["match"], command)
+        ]
+        self.assertTrue(first, "eval 06 has no spec_review-before-spec-edit order check")
         self.assertRegex("/work/proj/specs/features/pwreset/spec.md", first[0]["then"]["match"])
 
     def test_SKILL_FIX_AC03_eval_04_blocks_without_red(self) -> None:

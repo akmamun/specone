@@ -125,3 +125,4 @@ Expected outcome: no advisory waiver is stored unless a person ran the command. 
 - 2026-12-23: WAIVER-HUMAN-AC03 amended: WAIVE-ONE: the finding form takes a reason type; waive takes several findings
 - 2026-12-23: WAIVER-HUMAN-AC03 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-waiver-human.md.
+- 2026-12-25: Amended by SECURITY-CHECKS: WAIVER-HUMAN-AC01, WAIVER-HUMAN-AC03: `specone audit waive` and `/specone:waive` also take a check ID (`<rule>:<file>[:<line>]`). AC text unchanged.

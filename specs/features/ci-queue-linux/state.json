@@ -1,0 +1,256 @@
+{
+  "schema_version": 1,
+  "id": "CI-QUEUE-LINUX",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-24T18:57:07Z",
+    "hash": "9eb675618e2fcea8eb9f8f9439dc4711fc32f6b62ab7d35444a781887e983a09",
+    "ac_hashes": {
+      "CI-QUEUE-LINUX-AC01": "5b385e624605c8b4faa766daa28930a70c8681d9344aa6f9b84fe08e1835e5cb",
+      "CI-QUEUE-LINUX-AC02": "ef6e4def6d8d705cd909b44b4cf52c15d876db986e3a26452276b7f71518c523",
+      "CI-QUEUE-LINUX-AC03": "d6b1976793070afd193b1becf7bd754d7765b818bc9d6b41222e31918305c4fd"
+    },
+    "hash_version": 2,
+    "test_hash": "90ab4bfc857267a6c0501d42d3c8c3d88585e7790ba0c761840955420158a166",
+    "test_field_hashes": {
+      "test": "68b2068b442b4d14df0cc21ecbd70dc24b67273446a31cde78ec5c631b7d2c45",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=CI-QUEUE-LINUX",
+      "command_sha256": "7b6989c750463bece947abbb381ff7b2fb64a6425ca681c7c4a0255a88cedef3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9725be73c47997945f46b577a88a90c018d35b55",
+      "dirty": false,
+      "duration_s": 8.593,
+      "started_at": "2026-12-24T19:07:06Z",
+      "output_tail": "TAGS_AC01_fetch_step_between_setup_python_and_tests) (job='os-tests')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 124, in test_CI_FETCH_TAGS_AC01_fetch_step_between_setup_python_and_tests\n    self.assertEqual(cond, CODE_IF)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: \"gith[26 chars]uest'\" != \"gith[26 chars]uest' && (github.event_name != 'merge_group' |[26 chars]st')\"\n- github.event_name != 'pull_request'\n+ github.event_name != 'pull_request' && (github.event_name != 'merge_group' || matrix.os != 'macos-latest')\n\n\n----------------------------------------------------------------------\nRan 8 tests in 0.974s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_ci_docs_fast (exit 1) ====\n.FF.\n======================================================================\nFAIL: test_CI_DOCS_FAST_AC01_runner_and_steps_per_case (tests.test_ci_docs_fast.DocsFastAC01Test.test_CI_DOCS_FAST_AC01_runner_and_steps_per_case) (case='macOS merge queue')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_docs_fast.py\", line 135, in test_CI_DOCS_FAST_AC01_runner_and_steps_per_case\n    self.assertEqual(evaluate(expr, context), runner, \"wrong runner\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'macos-latest' != 'ubuntu-latest'\n- macos-latest\n+ ubuntu-latest\n : wrong runner\n\n======================================================================\nFAIL: test_CI_DOCS_FAST_AC01_runs_on_is_the_expression (tests.test_ci_docs_fast.DocsFastAC01Test.test_CI_DOCS_FAST_AC01_runs_on_is_the_expression)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_docs_fast.py\", line 126, in test_CI_DOCS_FAST_AC01_runs_on_is_the_expression\n    self.assertEqual(runs_on(self.block), RUNS_ON, \"runs-on is not the shared expression\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"${{ github.event_name == 'pull_request' && 'u[25 chars]s }}\" != \"${{ (github.event_name == 'pull_request' || ([98 chars]s }}\"\n- ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || matrix.os }}\n+ ${{ (github.event_name == 'pull_request' || (github.event_name == 'merge_group' && matrix.os == 'macos-latest')) && 'ubuntu-latest' || matrix.os }}\n : runs-on is not the shared expression\n\n----------------------------------------------------------------------\nRan 4 tests in 0.010s\n\nFAILED (failures=2)\n==== FAILED cli: tests.test_ci_queue_macos (exit 1) ====\n..F\n======================================================================\nFAIL: test_CI_QUEUE_MACOS_AC01_runner_by_event (tests.test_ci_queue_macos.QueueMacosAC01Test.test_CI_QUEUE_MACOS_AC01_runner_by_event)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_queue_macos.py\", line 59, in test_CI_QUEUE_MACOS_AC01_runner_by_event\n    self.assertEqual(runs_on(os_tests()), RUNS_ON, \"runs-on is not the shared expression\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"${{ github.event_name == 'pull_request' && 'u[25 chars]s }}\" != \"${{ (github.event_name == 'pull_request' || ([98 chars]s }}\"\n- ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || matrix.os }}\n+ ${{ (github.event_name == 'pull_request' || (github.event_name == 'merge_group' && matrix.os == 'macos-latest')) && 'ubuntu-latest' || matrix.os }}\n : runs-on is not the shared expression\n\n----------------------------------------------------------------------\nRan 3 tests in 0.008s\n\nFAILED (failures=1)\nFAILED: 9 of 9 modules failed (9 modules, 85 tests, 5 workers (load 78.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CI-QUEUE-LINUX",
+      "command_sha256": "7b6989c750463bece947abbb381ff7b2fb64a6425ca681c7c4a0255a88cedef3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5c884d602d4e10867ea89d87a536766318f22007",
+      "dirty": false,
+      "duration_s": 6.756,
+      "started_at": "2026-12-24T19:08:57Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-QUEUE-LINUX\"\nOK: 9 modules, 85 tests, 5 workers (load 85.7 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=CI-QUEUE-LINUX",
+      "command_sha256": "7b6989c750463bece947abbb381ff7b2fb64a6425ca681c7c4a0255a88cedef3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b47223117be1e81b89b0e23474de82bd8efafae1",
+      "dirty": false,
+      "duration_s": 16.665,
+      "started_at": "2026-12-24T19:15:59Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-QUEUE-LINUX\"\nOK: 9 modules, 85 tests, 5 workers (load 169.5 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "b47223117be1e81b89b0e23474de82bd8efafae1",
+      "dirty": false,
+      "duration_s": 660.601,
+      "started_at": "2026-12-24T19:15:59Z",
+      "output_tail": "ST-AC05.\nspecs/features/install-dist/spec.md:183: warning untested_ac: INSTALL-DIST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains INSTALL-DIST-AC06.\nspecs/features/knowledge-fresh/spec.md:31: error placeholder_text: Requirements still has the template line: - When ..., the system shall ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/knowledge-fresh/spec.md:40: error placeholder_text: KNOWLEDGE-FRESH-AC01 still has the title `<short title>`\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/knowledge-fresh/spec.md:40: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:42: error placeholder_text: KNOWLEDGE-FRESH-AC01 has a template line: - **Given** ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/knowledge-fresh/spec.md:43: error placeholder_text: KNOWLEDGE-FRESH-AC01 has a template line: - **When** ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/knowledge-fresh/spec.md:44: error placeholder_text: KNOWLEDGE-FRESH-AC01 has a template line: - **Then** ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/release-eval-debug/spec.md:35: warning untested_ac: RELEASE-EVAL-DEBUG-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC01.\nspecs/features/release-eval-debug/spec.md:43: warning untested_ac: RELEASE-EVAL-DEBUG-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC02.\nspecs/features/remove-unused/spec.md:31: error placeholder_text: Requirements still has the template line: - When ..., the system shall ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/remove-unused/spec.md:40: error placeholder_text: REMOVE-UNUSED-AC01 still has the title `<short title>`\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/remove-unused/spec.md:40: warning untested_ac: REMOVE-UNUSED-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC01.\nspecs/features/remove-unused/spec.md:42: error placeholder_text: REMOVE-UNUSED-AC01 has a template line: - **Given** ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/remove-unused/spec.md:43: error placeholder_text: REMOVE-UNUSED-AC01 has a template line: - **When** ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/remove-unused/spec.md:44: error placeholder_text: REMOVE-UNUSED-AC01 has a template line: - **Then** ...\n  hint: Replace the template text from `specone new` with the real AC or requirement.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n10 error(s), 29 warning(s) in 222 spec(s)\nmake[1]: *** [validate-specs] Error 1\nmake: *** [check] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=CI-QUEUE-LINUX",
+      "command_sha256": "7b6989c750463bece947abbb381ff7b2fb64a6425ca681c7c4a0255a88cedef3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f05ce4b4d826f6a13e885ab8d8454e15b0e31edb",
+      "dirty": false,
+      "duration_s": 15.383,
+      "started_at": "2026-12-24T19:27:45Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-QUEUE-LINUX\"\nOK: 9 modules, 85 tests, 5 workers (load 222.2 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "f05ce4b4d826f6a13e885ab8d8454e15b0e31edb",
+      "dirty": false,
+      "duration_s": 772.89,
+      "started_at": "2026-12-24T19:28:03Z",
+      "output_tail": "mment contains INSTALL-DIST-AC04.\nspecs/features/install-dist/spec.md:169: warning untested_ac: INSTALL-DIST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains INSTALL-DIST-AC05.\nspecs/features/install-dist/spec.md:183: warning untested_ac: INSTALL-DIST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains INSTALL-DIST-AC06.\nspecs/features/knowledge-fresh/spec.md:101: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:126: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:152: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:173: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/knowledge-fresh/spec.md:247: warning open_question: open question: - [ ] Default `[knowledge] patterns_token_budget`? Recommended: 8,000 tokens\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/knowledge-fresh/spec.md:250: warning open_question: open question: - [ ] May the done step replace or drop an existing `patterns.md` entry that\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/knowledge-fresh/spec.md:254: warning open_question: open question: - [ ] Build order: REMOVE-UNUSED edits `plugin/cli/src/specone/workflow.py`\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/release-eval-debug/spec.md:35: warning untested_ac: RELEASE-EVAL-DEBUG-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC01.\nspecs/features/release-eval-debug/spec.md:43: warning untested_ac: RELEASE-EVAL-DEBUG-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC02.\nspecs/features/remove-unused/spec.md:82: warning untested_ac: REMOVE-UNUSED-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC01.\nspecs/features/remove-unused/spec.md:93: warning untested_ac: REMOVE-UNUSED-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC02.\nspecs/features/remove-unused/spec.md:109: warning untested_ac: REMOVE-UNUSED-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC03.\nspecs/features/remove-unused/spec.md:119: warning untested_ac: REMOVE-UNUSED-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC04.\nspecs/features/remove-unused/spec.md:141: warning untested_ac: REMOVE-UNUSED-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC05.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 39 warning(s) in 222 spec(s)\nmake: *** [check] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=CI-QUEUE-LINUX",
+      "command_sha256": "7b6989c750463bece947abbb381ff7b2fb64a6425ca681c7c4a0255a88cedef3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ba42f05729d5d1a756c6d9d8af7fcd59013a54e1",
+      "dirty": false,
+      "duration_s": 20.534,
+      "started_at": "2026-12-24T19:59:14Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-QUEUE-LINUX\"\nOK: 9 modules, 85 tests, 5 workers (load 262.0 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ba42f05729d5d1a756c6d9d8af7fcd59013a54e1",
+      "dirty": false,
+      "duration_s": 815.848,
+      "started_at": "2026-12-24T19:59:39Z",
+      "output_tail": "dd a test whose name or comment contains INSTALL-DIST-AC04.\nspecs/features/install-dist/spec.md:169: warning untested_ac: INSTALL-DIST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains INSTALL-DIST-AC05.\nspecs/features/install-dist/spec.md:183: warning untested_ac: INSTALL-DIST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains INSTALL-DIST-AC06.\nspecs/features/knowledge-fresh/spec.md:101: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:126: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:152: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:173: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/knowledge-fresh/spec.md:247: warning open_question: open question: - [ ] Default `[knowledge] patterns_token_budget`? Recommended: 8,000 tokens\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/knowledge-fresh/spec.md:250: warning open_question: open question: - [ ] May the done step replace or drop an existing `patterns.md` entry that\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/knowledge-fresh/spec.md:254: warning open_question: open question: - [ ] Build order: REMOVE-UNUSED edits `plugin/cli/src/specone/workflow.py`\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/release-eval-debug/spec.md:35: warning untested_ac: RELEASE-EVAL-DEBUG-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC01.\nspecs/features/release-eval-debug/spec.md:43: warning untested_ac: RELEASE-EVAL-DEBUG-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RELEASE-EVAL-DEBUG-AC02.\nspecs/features/remove-unused/spec.md:82: warning untested_ac: REMOVE-UNUSED-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC01.\nspecs/features/remove-unused/spec.md:93: warning untested_ac: REMOVE-UNUSED-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC02.\nspecs/features/remove-unused/spec.md:109: warning untested_ac: REMOVE-UNUSED-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC03.\nspecs/features/remove-unused/spec.md:119: warning untested_ac: REMOVE-UNUSED-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC04.\nspecs/features/remove-unused/spec.md:141: warning untested_ac: REMOVE-UNUSED-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains REMOVE-UNUSED-AC05.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 39 warning(s) in 222 spec(s)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-24T17:44:27Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-24T18:29:12Z",
+      "by": "specone",
+      "note": "ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-24T18:57:07Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-24T19:03:15Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-24T19:03:20Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T19:14:10Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-24T19:15:43Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T20:16:12Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "branch_base": "81846b2aa56478c35e750c953ddcb559a1e50c82",
+  "last_review": {
+    "commit": "ba42f05729d5d1a756c6d9d8af7fcd59013a54e1",
+    "at": "2026-12-24T20:16:07Z"
+  },
+  "last_sync": {
+    "commit": "b47223117be1e81b89b0e23474de82bd8efafae1",
+    "ac_sha256": "45270b8e35027ebdc541d7937cdce1d8879e0e9e5b7d3b1f9db64ae5ff5f2402",
+    "at": "2026-12-24T19:14:29Z"
+  },
+  "knowledge": {
+    "at": "2026-12-24T19:58:45Z",
+    "by": "specone",
+    "summary": "patterns/ci-cache.md: Why line says ci.yml also runs on push to main (CI-QUEUE-LINUX-AC01); warm job kept\npatterns/ci-hygiene.md: os-tests runner and shared step condition (ci.yml:88, :108)\npatterns/ci-hygiene.md: Parallel OS checks: macOS reports from Linux in the merge queue; real macOS on push to main and the manual run\npatterns/ci-queue-linux.md: new entry, shared RUNS_ON and OS_STEP_IF test constants",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 7
+  }
+}

@@ -634,6 +634,48 @@
         "fill_refused_specs"
       ],
       "additionalProperties": false
+    },
+    "flaky_runs": {
+      "type": "array",
+      "description": "Per command and commit where a failed `green` or `verify` run (not timed out) is followed (by `started_at`, in any summarized spec) by a passing `green` or `verify` run with the same `cwd`, both not `dirty: true`, over the summarized specs; `proven_by` copies are left out. Sorted by commit, then command (AGENT-LOOP-AC03)",
+      "items": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "The command, masked as stored"
+          },
+          "commit": {
+            "type": "string",
+            "description": "The commit ID of the runs"
+          },
+          "specs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Sorted IDs of the specs with such a pair"
+          },
+          "failed": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Failed counted runs of this command and commit in the summarized specs"
+          },
+          "passed": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Passing counted runs of this command and commit in the summarized specs"
+          }
+        },
+        "required": [
+          "command",
+          "commit",
+          "specs",
+          "failed",
+          "passed"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
@@ -642,7 +684,8 @@
     "lanes",
     "missing_summary",
     "unreadable",
-    "since"
+    "since",
+    "flaky_runs"
   ],
   "additionalProperties": false
 }

@@ -9,6 +9,222 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-26
+
+### Added
+
+- One plugin source for every install: `visieai/specone#dist`. New
+  `## Upgrade`, `## Remove` and "Share the plugin with a team" sections in
+  `docs/install.md`, and `make install-check` (maintainer: runs every
+  documented install, upgrade, team, source-switch and remove path with an
+  empty temporary `HOME`) (INSTALL-DIST).
+- Docs site pages: Quick start (its output copied from a recorded CLI run),
+  Concepts, Commands, FAQ and Comparison; Use cases are in one shape
+  (DOCS-SITE-MORE).
+- Architecture docs checked by tests: the CLI import rule, providers,
+  module map, refusal codes and the secret-list count; diagrams of the
+  module layers and the state machine (drawn from `state.allowed_moves`)
+  and a review Action flow; mermaid is vendored and pinned for the docs
+  site, with no third-party request (ARCH-DOCS).
+- `make release-check` has a `dist-size` part: it fails when the `dist` tree
+  is over 185 files or 2,250 KB and prints the size change since the last
+  `dist-v` tag (DIST-SIZE).
+- `LICENSE` ships in both install units (`plugin/` and `plugin/cli/`); README
+  links on `dist` point at GitHub instead of being stripped (DIST-COMPLETE).
+- The guard also checks the Monitor and PowerShell tools: PowerShell writes
+  to a proof file or `.specone/config.toml` are refused like the Bash ones
+  (SECURITY-HARDEN).
+- The secret list grows from 34 to 45 patterns: `id_ecdsa*`, `id_dsa*`,
+  `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, the GitHub CLI token
+  file, and the `.gnupg/` and `.azure/` folders (SECURITY-HARDEN).
+- Each release uploads `specone-dist-<tag>.tar.gz` with a build-provenance
+  attestation; check it with `gh attestation verify` (SECURITY-HARDEN).
+- `make security-bench SET=more`: a second seeded app with decoys for the
+  new security checks (SECURITY-HARDEN).
+- `make release-eval` runs three scenarios at once, keeps the transcript of
+  each failed run in `build/release-eval`, prints its run time, and the
+  `### Evals` table has a `Failed checks` column (RELEASE-EVAL-DEBUG).
+- A failed release-eval scenario runs once more; a pass on the second run
+  reads `flaky` and never fails `make release-check` (EVAL-FLAKY).
+- `make check` prints failing job logs last with one `FAILED: <jobs>` line;
+  `make setup` installs a pre-commit hook that runs ruff on the staged
+  Python files; `make lint` warns about copied helpers
+  (`scripts/dup_check.py`, never a gate) (AGENT-LOOP).
+- `specone metrics summary` lists `flaky_runs`: commands that failed and
+  then passed at the same commit (AGENT-LOOP).
+- `specone validate` warns `spec_test_same_as_app` when a spec's `test`
+  equals the app's `test` and the app sets `check`; `specone context` shows
+  `spec_test_in_check` (AGENT-LOOP).
+- The prompt suggestion in Claude Code is the `Next:` command: the plugin's
+  mod offers it (Claude Code 2.1.287 or later), `specone next --json` has
+  `owner_command` (`! <launcher> ...` with copied Claude Code skills), and
+  docs/troubleshooting.md says why a suggestion can be missing
+  (NEXT-SUGGEST).
+- `specone next` warns when a project's specone skill copies are older than
+  the CLI, and names the `specone init` command that updates them
+  (`skills_outdated` in `--json`) (SKILLS-STALE).
+- `specone validate` warns `knowledge_source_moved` when a cited line no
+  longer shows its symbol, and `patterns_over_budget` when an app's pattern
+  files pass `[knowledge] patterns_token_budget` (default 8,000 tokens); it
+  also checks pattern headings. The done step updates or drops knowledge
+  entries that cite a file the spec changed (KNOWLEDGE-FRESH).
+- A doc check in `make check` fails on filler phrases, British spellings and
+  em dashes, and CONTRIBUTING has a short writing guide (DOCS-PLAIN).
+- The security reviewer checks five more classes: login and session
+  handling, untrusted text in an AI prompt, weak random tokens, security
+  logging and race conditions. Bench set 2 has one seeded case for each,
+  and `docs/security.md` says what specone checks and what it does not
+  (SECURITY-COVERAGE).
+- `specone audit` makes four checks with no AI: secret files git tracks or
+  does not ignore (by name only), secret values in text files (value
+  hidden), risky GitHub workflow steps, and manifests of ecosystems it
+  does not check. Results are in a new `checks` list, and the owner can
+  waive one by its check ID. A `MAL-` (malicious package) advisory is
+  `critical` (SECURITY-CHECKS).
+
+### Changed
+
+- **Behavior change for pinned installs:** the Claude Code plugin now
+  installs from one source, `visieai/specone#dist`. An install pinned to
+  `#dist-v<version>` stays on that release and gets no updates. Move once:
+  `claude plugin marketplace remove specone`, then install again from
+  `#dist` with the line in [Upgrade](docs/install.md#upgrade). After that,
+  upgrade with `claude plugin marketplace update specone` and
+  `claude plugin update specone@specone` (`--scope project` for a project
+  install), then restart. The CLI's update notice gives the same steps
+  (INSTALL-DIST).
+- The merge queue runs the macOS check on Linux with its steps skipped; real
+  macOS tests run on every push to `main` and on the manual `ci` run
+  (CI-QUEUE-LINUX).
+- The review Action smoke job (`review-smoke`) runs on Linux only; its macOS
+  job never got a runner, and the review code's macOS tests still run in
+  `os-tests` on `main` (REVIEW-SMOKE-MAC).
+- Both Windows test shards run on every pull request (CI-WINDOWS-PR).
+- CI `check` runs 8 test workers, and `make coverage` runs both test suites
+  in one queue (CHECK-SPEED-BACK).
+- The team submodule in `docs/install.md` is a shallow clone of `dist`
+  (`shallow = true`); `plugin/README.md` no longer ships on `dist`
+  (DIST-SIZE).
+- Teammates fetch only the `dist` branch: two documented lines
+  (`git clone --depth 1 -b dist ... tools/specone`, then
+  `git submodule update --init --depth 1`) download about 708 KB instead of
+  about 7.5 MB, and a later update stays on `dist` (SUBMODULE-SLIM).
+- The README's AI tools section is a short paragraph and a link;
+  `docs/install.md` holds the one Supported AI tools table. Seven paid eval
+  scenarios now end where the agent shows the owner's command
+  (REMOVE-UNUSED).
+- `docs/security.md` and `SECURITY.md` say what the guard and the sandbox
+  do not stop, and that the reviewer of the pull request is the real
+  control. Dependabot also watches the review Action's Python tools. The
+  security check leads with the top fix, and the security reviewer checks CI
+  workflows, containers and tokens (SECURITY-HARDEN).
+- `specone testrun --phase verify --skip-proven` takes a per-worktree lock:
+  a second caller waits and reuses the first passing run. Verify runs only
+  `check` when it covers the spec's test; `verify_rounds` counts every failed
+  verify (AGENT-LOOP).
+- `make setup` copies the pre-commit hook into the git hooks folder instead
+  of pointing `core.hooksPath` at the tracked `scripts/hooks/` folder, so a
+  pulled change to the hook runs only after `make setup` again
+  (AGENT-LOOP-AC04).
+- When one spec changes how another spec's approved AC works, skills add an
+  `Amended by` History line instead of rewriting the AC (AGENT-LOOP).
+- `specone map --fill` adds only the files the spec's own commits changed
+  (commits with the `(<id>)` scope), never files that came in through a
+  merge, and it fills from a checked-out build branch that has the spec's
+  commits (CLI-MAP-AC06, CLI-MAP-AC07, MAP-FILL-BRANCH).
+- `specone init` re-runs are short (`kept <n> files and <m> skills
+  unchanged`), and the commit step appears only when there is something to
+  commit (E2E-FIXES).
+- `specone next` names a step every user can run, also for adopted specs
+  and for skills copied into another tool's folder; refusals and the audit
+  `next:` line point to the right step (E2E-FIXES).
+- `specone testrun --phase red` or `green` outside `implementing`, and
+  `specone new --app` with an unknown app, are refused before anything runs
+  or is written (E2E-FIXES).
+- `specone help <command>` prints the same text as `specone <command>
+  --help`; the `specone status` table drops the `SPEC STATUS` column
+  (`--json` keeps `status`) (E2E-FIXES).
+- README and user docs are rewritten in plain US English, each repeated fact
+  has one home, and no prose sentence runs over 40 words (DOCS-PLAIN).
+- The per-spec knowledge pattern files of this repository are merged into
+  one `patterns.md` per app (KNOWLEDGE-FRESH).
+
+- Using specone from any AI tool is now a tested spec (INSTALL-ANY-TOOL,
+  no behavior change): pull specone into the repo, run
+  `specone init --tools <list>` to place the skills where each tool reads
+  them, and run it again safely; the slim `dist` branch, the portable
+  launcher and the portable skills' own `specone-<name>` commands are
+  covered by tests.
+
+- A spec's last review still counts when its `code` or `tests` list only
+  grew, as `specone map --fill` does at done; the CLI checks the files under
+  the new entries against git itself, so a changed file still asks for a new
+  review (REVIEW-SKIP-AC04; the carry-forward rule of code review tools).
+
+### Removed
+
+- `workflow.green_since_implementing` (unused) and the six never-run
+  `evals/install-any-tool/` scenarios (REMOVE-UNUSED).
+
+### Fixed
+
+- The guard no longer refuses a harmless heredoc whose prose holds a
+  secret-file word (E2E-FIXES-AC01).
+- `specone testrun --timeout` counts real elapsed time, including time the
+  computer was asleep, and stops the whole process tree of the run, so no
+  process from a timed-out run is left alive (CLI-WORKFLOW-AC10).
+- A clean test run removes the leftover temporary checkouts of runs that
+  were killed (CLEAN-RUN-AC04).
+- The init evals answer only the knowledge approval question, so
+  `init/01-confirm-stack` no longer fails its `questions` check on a report
+  of written files (SKILL-INIT-AC06, the P1 fix).
+- A line break in a failed check's label is written as a space in the
+  `Failed checks` column, so it never breaks the table row
+  (RELEASE-EVAL-DEBUG-AC02).
+- `evals/fix/03-ac-and-approval` checks every AC it covers: no test or code
+  change and no red run before the owner approves (REMOVE-UNUSED-AC06).
+- A test that ran `make test-spec` under the parent's `SPEC` and `MAKEFLAGS`
+  started the whole spec set again, nested without end; it now clears them
+  (CHECK-SPEED-BACK).
+- The linear-time trace test counts line events instead of timing them, so
+  machine load cannot fail it (AGENT-LOOP).
+- The guard refuses the specone CLI kept in a shell variable: a call that
+  sets a variable to the CLI and runs it (`P=.../specone; "$P" map`) is
+  told to write the path in full, and `"$P" approve`, `findings waive`,
+  `audit waive`, `owner`, `state merge` or `--force` is refused even when
+  the variable was set elsewhere (GUARD-GAPS-TWO-AC05, found by the release
+  eval).
+- Security bench set 2 had two decoys with real flaws and missed two
+  workflow findings `specone audit` made; the decoys are fixed and the
+  scorer reads the audit's workflow rule IDs, so the bench now scores 16 of
+  16 with no decoy flagged (SECURITY-COVERAGE-AC02).
+- The DOCS-PLAIN-AC05 test checks that spec's own reviews only once it is
+  done, so an open DOCS-PLAIN finding no longer fails every other spec's
+  check (DOCS-PLAIN-AC05).
+- The done step's own edits (the History line, the change note, `pr.md`,
+  metrics and the `code` entries `specone map --fill` adds) no longer make
+  the passing verify run stale, so done no longer runs the full check a
+  second time; any other change still needs a new run (DONE-LEAN-AC03).
+- Three test modules (install check, run lock, clean run) now pass on
+  Windows: a fake home also sets `USERPROFILE`, a multi-line test program
+  runs from a file, and a kept checkout lock is released before cleanup
+  (WINDOWS-TESTS, AC01).
+- The Go fixture's red-run test puts its sample spec in `implementing`
+  first, as `specone testrun --phase red` now requires (GO-FIXTURE-AC03).
+
+### Evals
+
+Built dist from aaacef8cb9c5, 1 run per scenario, a failed scenario run once more, model main.
+
+| Scenario | Result | Agent calls | Previous result | Previous calls | Failed checks |
+|---|---|---|---|---|---|
+| init/01-confirm-stack | pass | 3 | FAIL | 6 | - |
+| spec/05-valid-draft | pass | 3 | pass | 3 | - |
+| spec-review/01-po-review | pass | 4 | pass | 3 | - |
+| fix/01-new-owning-spec | pass | 2 | pass | 2 | - |
+| secure/01-no-spec-needed | pass | 3 | pass | 4 | - |
+| build/13-go-quick-lane | skipped | 0 | skipped | 0 | - |
+
 ## [0.32.0] - 2026-12-24
 
 ### Added
@@ -1594,7 +1810,9 @@ The first release: an early preview.
 - The launchers find Python 3.11 or newer on stock macOS (where `python3`
   is 3.9), and the project launcher works after a uv or pipx install.
 
-[Unreleased]: https://github.com/visieai/specone/compare/v0.31.0...HEAD
+[Unreleased]: https://github.com/visieai/specone/compare/v0.33.0...HEAD
+[0.33.0]: https://github.com/visieai/specone/compare/v0.32.0...v0.33.0
+[0.32.0]: https://github.com/visieai/specone/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/visieai/specone/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/visieai/specone/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/visieai/specone/compare/v0.28.0...v0.29.0

@@ -243,6 +243,7 @@ class ContextBundleTest(ContextCase):
                 "lint": "ruff check .",
                 "typecheck": None,
                 "check": None,  # VERIFY-CHECK-AC01: an unset `check` is null
+                "spec_test_in_check": False,  # no `check`, so false
             },
         )
 
@@ -374,6 +375,7 @@ class AppCheckTest(ContextCase):
                 "lint": "ruff check .",
                 "typecheck": None,
                 "check": "make check",
+                "spec_test_in_check": False,  # the spec sets no `test`
             },
         )
 
@@ -402,6 +404,7 @@ class AppCheckTest(ContextCase):
                         "lint": None,
                         "typecheck": None,
                         "check": None,
+                        "spec_test_in_check": False,  # no `check`
                     },
                 )
 
@@ -1156,6 +1159,8 @@ class AdoptedNextTest(ContextCase):
             {
                 spec_rel(SK_ID): generated_md(SK_ID, "spec-kit", SK_SOURCE),
                 spec_rel(SP_ID): generated_md(SP_ID, "superpowers", SP_SOURCE),
+                # E2E-FIXES-AC06: /speckit.specone.verify only with a host folder.
+                ".specify/memory/constitution.md": "# c\n",
             },
         )
         code, payload = self.cli(root, "next", SK_ID)

@@ -24,3 +24,11 @@ updates:
       interval: weekly
     cooldown:
       default-days: 14   # release-age rule (D0013)
+  - package-ecosystem: pip
+    # review/build-requirements.txt: the review Action's build tools (D0038),
+    # pinned with hashes
+    directory: "/review"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14   # release-age rule (D0013)

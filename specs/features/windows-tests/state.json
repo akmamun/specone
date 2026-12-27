@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "id": "WINDOWS-TESTS",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-26T19:50:04Z",
+    "hash": "ec7b7a810b8462900b9de5e249c077d9dc3fbfc9fe12f6dd514dee1cd133af9f",
+    "ac_hashes": {
+      "WINDOWS-TESTS-AC01": "ec7b7a810b8462900b9de5e249c077d9dc3fbfc9fe12f6dd514dee1cd133af9f"
+    },
+    "hash_version": 2,
+    "test_hash": "c5eb0fc126352e65d0a75bb6465d0285ba08ce4d8ed90c26a34fabf76173097a",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "e6c81e53668f598cf174ed01bb06e7ac443b4910fb463677995731e9e0747ad9"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=WINDOWS-TESTS",
+      "command_sha256": "6fc02068f94b82978dfd7fbc23ac96cb93ad8d5cb2af57aedbbe10dcc31b278c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f205009615ce675256eaa82f6d837f99d2631b51",
+      "dirty": false,
+      "duration_s": 12.221,
+      "started_at": "2026-12-26T19:51:50Z",
+      "output_tail": "python3 scripts/test_spec.py \"WINDOWS-TESTS\"\nOK: 3 modules, 52 tests, 3 workers\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=WINDOWS-TESTS",
+      "command_sha256": "6fc02068f94b82978dfd7fbc23ac96cb93ad8d5cb2af57aedbbe10dcc31b278c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ef1d10608a4cce223c9cdd80a5aa189359ce9485",
+      "dirty": false,
+      "duration_s": 559.073,
+      "started_at": "2026-12-26T19:54:05Z",
+      "output_tail": "python3 scripts/test_spec.py \"WINDOWS-TESTS\"\nOK: 3 modules, 52 tests, 3 workers\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f2d350be32cf5668641735909e6eb2ff3cbe3c58",
+      "dirty": false,
+      "duration_s": 450.475,
+      "started_at": "2026-12-26T23:58:22Z",
+      "output_tail": "     2    94%   84-85, 92, 185, 278-282\nsrc/specone_review/evalsuite/systems.py       140      2     26      2    98%   248, 295\nsrc/specone_review/findings.py                 40      2      0      0    95%   30-31\nsrc/specone_review/fork.py                    334      4    110      4    98%   230, 373, 672, 792\nsrc/specone_review/gitcmd.py                   82      2     32      3    96%   80, 133->exit, 165\nsrc/specone_review/github.py                  322     15     42      0    96%   592, 607-609, 627-633, 674-675, 689-690\nsrc/specone_review/github_fake.py             140      4     28      3    96%   243-244, 257->256, 260-261\nsrc/specone_review/incremental.py             114      3     26      1    97%   320, 335-336\nsrc/specone_review/inputs.py                  108      1     18      1    98%   145\nsrc/specone_review/llm.py                     148      5     22      4    95%   207->212, 225, 236, 300-301, 303\nsrc/specone_review/mapping.py                 177      5     40      5    95%   215, 290, 305, 324, 361\nsrc/specone_review/outputs.py                  21      2      8      2    86%   18, 34\nsrc/specone_review/prompts.py                  77      1     10      1    98%   162\nsrc/specone_review/publish.py                 220      2     66      2    99%   109, 512\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     450     12    112      7    96%   189, 201, 490, 563->575, 647, 744->742, 1047-1053, 1130\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/secrets.py                 217     32     98     12    83%   165-167, 169-171, 176, 178-192, 194-196, 227->219, 239, 255, 297-298, 314, 316-317, 373->371, 375->371, 427\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5420    248   1496    126    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 5 warning(s) in 236 spec(s)\n",
+      "move_index": 9,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-26T19:48:04Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-26T19:48:31Z",
+      "by": "specone",
+      "note": "fix: AC ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-26T19:50:04Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-26T19:51:41Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-26T19:51:44Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T19:52:05Z",
+      "by": "specone",
+      "note": "test portability fix, Windows-only failure; proof is the PR Windows CI",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-26T19:54:05Z",
+      "by": "specone",
+      "note": "rework: review sync, keep the clean-run assertion count",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-26T20:20:25Z",
+      "by": "specone",
+      "note": "test portability fix, Windows-only failure; proof is the PR Windows CI",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-26T23:58:10Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-27T00:19:06Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "f2d350be32cf5668641735909e6eb2ff3cbe3c58",
+    "at": "2026-12-26T23:58:06Z"
+  },
+  "last_sync": {
+    "commit": "f2d350be32cf5668641735909e6eb2ff3cbe3c58",
+    "ac_sha256": "47d392017aad493c1d86bf37b8dfede84bfa8067023c743b5091a795f33bea41",
+    "at": "2026-12-26T23:58:10Z"
+  },
+  "knowledge": {
+    "at": "2026-12-27T00:19:01Z",
+    "by": "specone",
+    "summary": "patterns/windows-tests.md: added \"How a test stays portable to Windows\" (HOME and USERPROFILE, program file instead of multi-line python -c, release in-process locks before temp cleanup)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 9
+  }
+}

@@ -1,0 +1,786 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "spec-compliance/change-note-two-steps-lists-three"
+            },
+            {
+              "id": "spec-compliance/duplicate-script-loader"
+            },
+            {
+              "id": "spec-compliance/lowest-version-test-unlinked"
+            },
+            {
+              "id": "spec-compliance/makefile-comment-wrong-spec-id"
+            },
+            {
+              "id": "spec-compliance/pin-note-cut-two-ways"
+            },
+            {
+              "id": "spec-compliance/repeated-home-guard-in-check"
+            },
+            {
+              "id": "spec-compliance/slim-tag-ac02-prose-clause-too-wide"
+            },
+            {
+              "id": "spec-compliance/slim-tag-ac04-history-no-decider"
+            },
+            {
+              "id": "task/child-env-keeps-home-pointing-vars"
+            },
+            {
+              "id": "task/path-init-duplicates-step"
+            },
+            {
+              "id": "task/project-pin-fix-drops-settings-block"
+            },
+            {
+              "id": "task/redundant-claude-config-dir-check"
+            },
+            {
+              "id": "task/retag-entry-uv-link"
+            },
+            {
+              "id": "task/unreleased-tag-paths-fail-before-tag"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/child-env-keeps-home-pointing-vars",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Box.env drops only CLAUDE_* and XDG_* and check() never verifies the temporary root is outside the real HOME, so an inherited PIP_CACHE_DIR, GIT_CONFIG_GLOBAL, PYTHONUSERBASE or GIT_DIR, or a TMPDIR under HOME, can still make a child read or write inside the real HOME."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/install_check.py"
+                },
+                "region": {
+                  "startLine": 142
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "child-env-keeps-home-pointing-vars",
+            "file": "scripts/install_check.py",
+            "line": 142,
+            "ac": "INSTALL-DIST-AC06",
+            "summary": "Box.env drops only CLAUDE_* and XDG_* and check() never verifies the temporary root is outside the real HOME, so an inherited PIP_CACHE_DIR, GIT_CONFIG_GLOBAL, PYTHONUSERBASE or GIT_DIR, or a TMPDIR under HOME, can still make a child read or write inside the real HOME.",
+            "evidence": "install_check.py:142-147 keeps every other os.environ key; :262 TemporaryDirectory with inherited TMPDIR.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T19:11:09Z",
+            "seen_commit": "5634dd9473082793f0368e66667ab86eb9fdd9e3",
+            "fixed_at": "2026-12-24T19:25:48Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+              "at": "2026-12-24T19:25:48Z"
+            },
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "304d49377b1000dbd69ef151499c366268863a54768842800add690c4c69fc16"
+            }
+          }
+        },
+        {
+          "ruleId": "task/unreleased-tag-paths-fail-before-tag",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "path_cli (@v<version>) and path_switch (#dist-v<version>) use this checkout's __version__, so after the release commit and before the tag both rows FAIL because the tag does not exist yet."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/install_check.py"
+                },
+                "region": {
+                  "startLine": 193
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "unreleased-tag-paths-fail-before-tag",
+            "file": "scripts/install_check.py",
+            "line": 193,
+            "ac": "INSTALL-DIST-AC06",
+            "summary": "path_cli (@v<version>) and path_switch (#dist-v<version>) use this checkout's __version__, so after the release commit and before the tag both rows FAIL because the tag does not exist yet.",
+            "evidence": "install_check.py:193 and :212 use version(); CONTRIBUTING places the run among after-release-commit steps.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T19:11:09Z",
+            "seen_commit": "5634dd9473082793f0368e66667ab86eb9fdd9e3",
+            "fixed_at": "2026-12-24T19:25:48Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+              "at": "2026-12-24T19:25:48Z"
+            },
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "304d49377b1000dbd69ef151499c366268863a54768842800add690c4c69fc16"
+            }
+          }
+        },
+        {
+          "ruleId": "task/path-init-duplicates-step",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "path_init repeats Box.step's run, check and raise logic inline because step() cannot take an extra env; reuse Box.step with an optional env."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/install_check.py"
+                },
+                "region": {
+                  "startLine": 204
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "path-init-duplicates-step",
+            "file": "scripts/install_check.py",
+            "line": 204,
+            "ac": "INSTALL-DIST-AC06",
+            "summary": "path_init repeats Box.step's run, check and raise logic inline because step() cannot take an extra env; reuse Box.step with an optional env.",
+            "evidence": "install_check.py:204-206 duplicates Box.step at :151-156.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T19:11:09Z",
+            "seen_commit": "5634dd9473082793f0368e66667ab86eb9fdd9e3",
+            "fixed_at": "2026-12-24T19:25:48Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+              "at": "2026-12-24T19:25:48Z"
+            },
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "304d49377b1000dbd69ef151499c366268863a54768842800add690c4c69fc16"
+            }
+          }
+        },
+        {
+          "ruleId": "task/redundant-claude-config-dir-check",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "`and key != \"CLAUDE_CONFIG_DIR\"` is redundant with the CLAUDE_ prefix test."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/install_check.py"
+                },
+                "region": {
+                  "startLine": 145
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "redundant-claude-config-dir-check",
+            "file": "scripts/install_check.py",
+            "line": 145,
+            "ac": null,
+            "summary": "`and key != \"CLAUDE_CONFIG_DIR\"` is redundant with the CLAUDE_ prefix test.",
+            "evidence": "install_check.py:145",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T19:11:09Z",
+            "seen_commit": "5634dd9473082793f0368e66667ab86eb9fdd9e3",
+            "fixed_at": "2026-12-24T19:25:48Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+              "at": "2026-12-24T19:25:48Z"
+            },
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "304d49377b1000dbd69ef151499c366268863a54768842800add690c4c69fc16"
+            }
+          }
+        },
+        {
+          "ruleId": "task/project-pin-fix-drops-settings-block",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The fix for a project settings file that names `#dist-v...` uses the single-line `install ... --scope project`, which leaves the committed `.claude/settings.json` without the `#dist` extraKnownMarketplaces block (confirmed by the builder on a temp HOME with Claude Code 2.1.352: after `marketplace remove`, the single line writes only enabledPlugins)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/troubleshooting.md"
+                },
+                "region": {
+                  "startLine": 43
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "project-pin-fix-drops-settings-block",
+            "file": "docs/troubleshooting.md",
+            "line": 43,
+            "ac": "INSTALL-DIST-AC02",
+            "summary": "The fix for a project settings file that names `#dist-v...` uses the single-line `install ... --scope project`, which leaves the committed `.claude/settings.json` without the `#dist` extraKnownMarketplaces block (confirmed by the builder on a temp HOME with Claude Code 2.1.352: after `marketplace remove`, the single line writes only enabledPlugins).",
+            "evidence": "troubleshooting.md:43-47 vs install.md:60-62 and 85-90.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T19:16:15Z",
+            "seen_commit": "39625013c1c7eb19318b8a832e0f1b06ff89fe50",
+            "fixed_at": "2026-12-24T19:25:47Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.2",
+              "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+              "at": "2026-12-24T19:25:47Z"
+            },
+            "waiver": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "2c5e358d580d749f4943e1365824d3270de7769f0e57da35ba0109bf20ee2efa"
+            }
+          }
+        },
+        {
+          "ruleId": "task/retag-entry-uv-link",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The re-tagged-release entry says to run the `uv tool install` line again but links install.md#claude-code-plugin, which has no uv line."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/troubleshooting.md"
+                },
+                "region": {
+                  "startLine": 235
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "retag-entry-uv-link",
+            "file": "docs/troubleshooting.md",
+            "line": 235,
+            "ac": null,
+            "summary": "The re-tagged-release entry says to run the `uv tool install` line again but links install.md#claude-code-plugin, which has no uv line.",
+            "evidence": "troubleshooting.md:232-235",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T19:16:15Z",
+            "seen_commit": "39625013c1c7eb19318b8a832e0f1b06ff89fe50",
+            "fixed_at": "2026-12-24T19:25:47Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.2",
+              "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+              "at": "2026-12-24T19:25:47Z"
+            },
+            "waiver": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "2c5e358d580d749f4943e1365824d3270de7769f0e57da35ba0109bf20ee2efa"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/duplicate-script-loader",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "test_install_check.py defines its own `load()` (spec_from_file_location on scripts/install_check.py), a copy of the existing `load` helper; it should call `load(\"install_check\")` from tests.test_test_fast."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_install_check.py"
+                },
+                "region": {
+                  "startLine": 65
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "duplicate-script-loader",
+            "file": "plugin/cli/tests/test_install_check.py",
+            "line": 65,
+            "ac": "INSTALL-DIST-AC06",
+            "summary": "test_install_check.py defines its own `load()` (spec_from_file_location on scripts/install_check.py), a copy of the existing `load` helper; it should call `load(\"install_check\")` from tests.test_test_fast.",
+            "evidence": "plugin/cli/tests/test_install_check.py:65 repeats plugin/cli/tests/test_test_fast.py:58; design task 2.3 says reuse it.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T19:20:40Z",
+            "seen_commit": "3cda5b08335981619ae3d3a6e2f8aa6104e1d198",
+            "fixed_at": "2026-12-24T19:25:50Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+              "at": "2026-12-24T19:25:50Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "db3d28cf97bd9cf21ce6879cf7504fbf1617f2ca96371b22a48f74dc7732c5c5"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/pin-note-cut-two-ways",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The amended SLIM-TAG-AC02 test cuts out and finds the `### Pin a version` section with its own regexes, while test_install_dist.py already has `without_pin_note` and `section` helpers that treat fences differently."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_slim_tag.py"
+                },
+                "region": {
+                  "startLine": 187
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "pin-note-cut-two-ways",
+            "file": "plugin/cli/tests/test_slim_tag.py",
+            "line": 187,
+            "ac": "INSTALL-DIST-AC01",
+            "summary": "The amended SLIM-TAG-AC02 test cuts out and finds the `### Pin a version` section with its own regexes, while test_install_dist.py already has `without_pin_note` and `section` helpers that treat fences differently.",
+            "evidence": "test_slim_tag.py:187 and :195 vs test_install_dist.py:120.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T19:20:40Z",
+            "seen_commit": "3cda5b08335981619ae3d3a6e2f8aa6104e1d198",
+            "fixed_at": "2026-12-24T19:25:50Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+              "at": "2026-12-24T19:25:50Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "88eeaacce08fcd26b331cd46dc4509a95c18a41ad9516106d13a0e81880fe612"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/lowest-version-test-unlinked",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The AC04 'And' test only checks that each version and each form appear somewhere in install.md, not that each version is named for its form."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_install_dist.py"
+                },
+                "region": {
+                  "startLine": 402
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "lowest-version-test-unlinked",
+            "file": "plugin/cli/tests/test_install_dist.py",
+            "line": 402,
+            "ac": "INSTALL-DIST-AC04",
+            "summary": "The AC04 'And' test only checks that each version and each form appear somewhere in install.md, not that each version is named for its form.",
+            "evidence": "test_INSTALL_DIST_AC04_install_md_names_lowest_versions checks substrings over the whole file.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T19:20:40Z",
+            "seen_commit": "3cda5b08335981619ae3d3a6e2f8aa6104e1d198",
+            "fixed_at": "2026-12-24T19:25:50Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+              "at": "2026-12-24T19:25:50Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "fb4056f0f46bb4e4d7fa25226e61526664388b954b9d440ca4dd78189bb31ebb"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/repeated-home-guard-in-check",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "`check()` re-checks `under_home(root)` per path though main() already refuses when tempfile.gettempdir() is under HOME; no AC requires it and no test exercises it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/install_check.py"
+                },
+                "region": {
+                  "startLine": 291
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "repeated-home-guard-in-check",
+            "file": "scripts/install_check.py",
+            "line": 291,
+            "ac": null,
+            "summary": "`check()` re-checks `under_home(root)` per path though main() already refuses when tempfile.gettempdir() is under HOME; no AC requires it and no test exercises it.",
+            "evidence": "scripts/install_check.py:291 vs main().",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T19:20:40Z",
+            "seen_commit": "3cda5b08335981619ae3d3a6e2f8aa6104e1d198",
+            "fixed_at": "2026-12-24T19:25:50Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+              "at": "2026-12-24T19:25:50Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "a96c505e8688b12d67b8711f970b764efefaf390f460897792c0345cdec06ba5"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/makefile-comment-wrong-spec-id",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The comment says 'INSTALL-CHECK:' as if it were a spec ID; the target belongs to INSTALL-DIST."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Makefile"
+                },
+                "region": {
+                  "startLine": 140
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "makefile-comment-wrong-spec-id",
+            "file": "Makefile",
+            "line": 140,
+            "ac": "INSTALL-DIST-AC06",
+            "summary": "The comment says 'INSTALL-CHECK:' as if it were a spec ID; the target belongs to INSTALL-DIST.",
+            "evidence": "Makefile:140",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T19:20:40Z",
+            "seen_commit": "3cda5b08335981619ae3d3a6e2f8aa6104e1d198",
+            "fixed_at": "2026-12-24T19:25:50Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+              "at": "2026-12-24T19:25:50Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5c078a854c216189999bc62f0e998bdba1b0ba690c0f78432b50501d72396a85"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/slim-tag-ac02-prose-clause-too-wide",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The amended SLIM-TAG-AC02 says any plugin ref named in prose must be `#dist` outside the pin note, but the docs name `#dist-v...` in prose outside it as INSTALL-DIST-AC02 requires; narrow it to INSTALL-DIST-AC01's wording (prose that tells a person to install or upgrade from a tag)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/slim-tag/spec.md"
+                },
+                "region": {
+                  "startLine": 72
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "slim-tag-ac02-prose-clause-too-wide",
+            "file": "specs/features/slim-tag/spec.md",
+            "line": 72,
+            "ac": "INSTALL-DIST-AC01",
+            "summary": "The amended SLIM-TAG-AC02 says any plugin ref named in prose must be `#dist` outside the pin note, but the docs name `#dist-v...` in prose outside it as INSTALL-DIST-AC02 requires; narrow it to INSTALL-DIST-AC01's wording (prose that tells a person to install or upgrade from a tag).",
+            "evidence": "slim-tag/spec.md:71-75 vs docs/install.md:151, docs/troubleshooting.md:24,32,43.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T19:40:14Z",
+            "seen_commit": "4f560283de3bca7ff61a22a16d6fd0c3207a5b77",
+            "fixed_at": "2026-12-24T19:41:02Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "acab03b35ad90dca82cb0f4fb9c498dcc8b534b9",
+              "at": "2026-12-24T19:41:02Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "9b9ef722cfa4a052d062625c91dc1b4f2b3d0d4b3997c09ddb7e2c7dbb51d2b4"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/slim-tag-ac04-history-no-decider",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The hand-written History line for the SLIM-TAG-AC04 text change does not say who decided it (docs/spec-format.md:83)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/slim-tag/spec.md"
+                },
+                "region": {
+                  "startLine": 128
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "slim-tag-ac04-history-no-decider",
+            "file": "specs/features/slim-tag/spec.md",
+            "line": 128,
+            "ac": "INSTALL-DIST-AC01",
+            "summary": "The hand-written History line for the SLIM-TAG-AC04 text change does not say who decided it (docs/spec-format.md:83).",
+            "evidence": "slim-tag/spec.md:128",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T19:40:14Z",
+            "seen_commit": "4f560283de3bca7ff61a22a16d6fd0c3207a5b77",
+            "fixed_at": "2026-12-24T19:41:02Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "acab03b35ad90dca82cb0f4fb9c498dcc8b534b9",
+              "at": "2026-12-24T19:41:02Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "9b9ef722cfa4a052d062625c91dc1b4f2b3d0d4b3997c09ddb7e2c7dbb51d2b4"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/change-note-two-steps-lists-three",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The change note calls the upgrade 'two steps' but lists three actions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/install-dist/changes/2026-12-25-install-dist.md"
+                },
+                "region": {
+                  "startLine": 35
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "change-note-two-steps-lists-three",
+            "file": "specs/features/install-dist/changes/2026-12-25-install-dist.md",
+            "line": 35,
+            "ac": "INSTALL-DIST-AC02",
+            "summary": "The change note calls the upgrade 'two steps' but lists three actions.",
+            "evidence": "change note lines 35-38",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T19:40:14Z",
+            "seen_commit": "4f560283de3bca7ff61a22a16d6fd0c3207a5b77",
+            "fixed_at": "2026-12-24T19:41:02Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "acab03b35ad90dca82cb0f4fb9c498dcc8b534b9",
+              "at": "2026-12-24T19:41:02Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "bc198a117aa98b44bebfe4502936e3235337af685c48afa270008441db49cec5"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "INSTALL-DIST",
+        "last_review": {
+          "commit": "acab03b35ad90dca82cb0f4fb9c498dcc8b534b9",
+          "spec_sha256": "a900eb473078b5698519d6ffee58c1cb3497795e2849d79777d4764ec2d9f9f0",
+          "ac_sha256": "cdeb9627e15a4ecdd950b461d875501d4ef1e7622c30b7acd33a89c8f2b7c1ed",
+          "at": "2026-12-24T19:41:02Z",
+          "lenses": {
+            "security": "acab03b35ad90dca82cb0f4fb9c498dcc8b534b9",
+            "spec-compliance": "acab03b35ad90dca82cb0f4fb9c498dcc8b534b9"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "6a348070367e6b131d23965386e7efb9e051a525",
+            "2.3": "8484e709d241251a0e05a882ee9394955efd03be",
+            "2.2": "8484e709d241251a0e05a882ee9394955efd03be"
+          },
+          "task_rounds": {
+            "2.1": [
+              {
+                "commit": "6a348070367e6b131d23965386e7efb9e051a525",
+                "at": "2026-12-24T19:08:57Z"
+              }
+            ],
+            "2.3": [
+              {
+                "commit": "5634dd9473082793f0368e66667ab86eb9fdd9e3",
+                "at": "2026-12-24T19:11:09Z"
+              },
+              {
+                "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+                "at": "2026-12-24T19:25:48Z"
+              }
+            ],
+            "2.2": [
+              {
+                "commit": "39625013c1c7eb19318b8a832e0f1b06ff89fe50",
+                "at": "2026-12-24T19:16:15Z"
+              },
+              {
+                "commit": "8484e709d241251a0e05a882ee9394955efd03be",
+                "at": "2026-12-24T19:25:47Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

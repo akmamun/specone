@@ -105,19 +105,21 @@ People must be able to start using specone in a few minutes (D0020). In Claude C
   `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
   `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
   `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-  `secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`;
+  `secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`;
   `.env.example`, `.env.sample` and `.env.template` are allowed), not even
   to search inside them.
   ```
 
   ```text shared:finish-command
-  Run `specone next --json`. End with exactly one next step: its reason and its
-  command. Offer to run it. Never make up a different step.
+  Run `specone next --json`. Give exactly one next step: its reason, the offer
+  to run it above the `Next:` line, and its command as the last line. Never make
+  up a different step.
   ```
 
   ```text shared:finish-step
-  When run alone, run `specone next --json`, end with exactly that one next
-  step, and offer to run it.
+  When run alone, show the next step from `specone next --json` per the
+  spec skill's **Tell the human the next step**: any offer above the
+  `Next:` line, the last line; never offer a human-only step.
   ```
 
   ```text shared:record-question
@@ -158,3 +160,4 @@ People must be able to start using specone in a few minutes (D0020). In Claude C
 - 2026-12-23: PLUGIN-BASE-AC02 amended: v0.32 final audit: owner decision 2026-12-23 ("Find more, then block"): the plugin and project launchers also try `python` and `py -3`, and a missing or too-old Python exits 2 so the guard hook blocks instead of turning off.
 - 2026-12-23: PLUGIN-BASE-AC02 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-plugin-base.md.
+- 2026-12-25: Amended by NEXT-SUGGEST-AC01: PLUGIN-BASE-AC06: the shared finish-command and finish-step blocks put the offer above the Next: line and point run-alone skills to the whole rule. AC text unchanged.

@@ -7,20 +7,175 @@
         "driver": {
           "name": "specone",
           "version": "0.32.0",
-          "rules": []
+          "rules": [
+            {
+              "id": "spec-compliance/ac01-ac02-name-removed-changes-job"
+            },
+            {
+              "id": "spec-compliance/precondition-direct-push-untested-stale"
+            },
+            {
+              "id": "spec-compliance/spec-text-push-trigger-stale"
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "spec-compliance/ac01-ac02-name-removed-changes-job",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "CI-FAST-AC01 says the os-tests test step keeps `if: needs.changes.outputs.code != 'false'` and AC02 names a `changes` job, but CI-SPEED-AC01 removed the changes job; the step now has the event condition. CI-SPEED listed CI-FAST-AC01 to AC03 as not amended, so the approved AC text no longer matches the code; only an owner-approved amend can align it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-fast/spec.md"
+                },
+                "region": {
+                  "startLine": 49
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac01-ac02-name-removed-changes-job",
+            "file": "specs/features/ci-fast/spec.md",
+            "line": 49,
+            "ac": "CI-FAST-AC01",
+            "summary": "CI-FAST-AC01 says the os-tests test step keeps `if: needs.changes.outputs.code != 'false'` and AC02 names a `changes` job, but CI-SPEED-AC01 removed the changes job; the step now has the event condition. CI-SPEED listed CI-FAST-AC01 to AC03 as not amended, so the approved AC text no longer matches the code; only an owner-approved amend can align it.",
+            "evidence": "ci-fast/spec.md AC01 'the step keeps its `if: needs.changes.outputs.code != 'false'`'; ci.yml:135 'if: matrix.os != 'macos-latest' || (github.event_name != 'pull_request' && github.event_name != 'merge_group')'; grep finds no 'needs.changes' in ci.yml.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T10:46:38Z",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "fixed_at": "2026-12-25T19:07:59Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
+              "at": "2026-12-25T19:07:59Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ff1874edb38955c66bd87c12c09099fb446904f9e77c058bcbd6bdc808e57672"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/spec-text-push-trigger-stale",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "CI-FAST's Purpose, scenario, Requirements and Constraints still say the CI run on a push to main is removed. That contradicts amended AC03, ci.yml and the CI-HYGIENE text changed in this diff, which says CI-QUEUE-LINUX added a push to main."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-fast/spec.md"
+                },
+                "region": {
+                  "startLine": 38
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "spec-text-push-trigger-stale",
+            "file": "specs/features/ci-fast/spec.md",
+            "line": 38,
+            "ac": "CI-FAST-AC03",
+            "summary": "CI-FAST's Purpose, scenario, Requirements and Constraints still say the CI run on a push to main is removed. That contradicts amended AC03, ci.yml and the CI-HYGIENE text changed in this diff, which says CI-QUEUE-LINUX added a push to main.",
+            "evidence": "The Requirement at spec.md:38-39 says \"When a commit is pushed to `main`, the system shall not start the `ci` workflow.\" The Purpose at lines 22-24 says the spec \"drops the repeated run on `main`\". The scenario at lines 29-30 says \"the commit that lands is not tested a third time\". The Constraints at lines 82-84 say \"the OS jobs no longer run on a push to `main`\" and at lines 89-91 say \"the `push` trigger is removed\". Amended AC03 (lines 71-74) says the triggers include \"`push` to `main` (CI-QUEUE-LINUX: the real macOS tests run after the merge)\". History line 139 records that amendment. Line 48 of the CI-HYGIENE diff says \"CI-QUEUE-LINUX later added a push to `main`\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T01:31:23Z",
+            "seen_commit": "6c414392be08977f0db8883519aa47652de8c69e",
+            "fixed_at": "2026-12-26T02:05:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ae51facd3b0c22c2123d57b31b86351632cf6708",
+              "at": "2026-12-26T02:05:23Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ea46e7fcae3646b77de15bf54df4e7e4e1cf04487236798e988a892377416d7d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/precondition-direct-push-untested-stale",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Precondition still says a direct push to `main` is not tested by CI. Amended AC03 and ci.yml now run the `ci` workflow on every push to `main`, so the sentence is untrue."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-fast/spec.md"
+                },
+                "region": {
+                  "startLine": 99
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "precondition-direct-push-untested-stale",
+            "file": "specs/features/ci-fast/spec.md",
+            "line": 99,
+            "ac": null,
+            "summary": "The Precondition still says a direct push to `main` is not tested by CI. Amended AC03 and ci.yml now run the `ci` workflow on every push to `main`, so the sentence is untrue.",
+            "evidence": "spec.md:97-100: \"Precondition: branch protection on `main` requires the merge queue ... A direct push to `main` is not tested by CI; that is a repository setting outside this spec.\" But AC03 (spec.md:73-76) says the triggers include \"`push` to `main` ... the `push` trigger has `branches: [main]`\", and .github/workflows/ci.yml:9-10 has `push:` / `branches: [main]` (comment at ci.yml:7-8: \"every push to main runs the whole workflow\"). A direct push to main is therefore tested by CI, after it lands.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T02:05:23Z",
+            "seen_commit": "ae51facd3b0c22c2123d57b31b86351632cf6708",
+            "fixed_at": "2026-12-26T06:47:47Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e3aeb2db3789ec325ea530581fb0da3e7299506f",
+              "at": "2026-12-26T06:47:47Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5d7abaac5d656f9258b118d6e6781ea7eddbeb1dfb558b667c656fdca9ba364a"
+            }
+          }
+        }
+      ],
       "properties": {
         "spec_id": "CI-FAST",
         "last_review": {
-          "commit": "2d0bc67dc02b7cf22ef8e87546b48026a1194fb2",
-          "spec_sha256": "ae1edd84a5be0d58929a66a42d4593cf441c2dd0cfc37732157511869d887254",
-          "ac_sha256": "26ba07dcebebb85348504226a2fc4ca709749edb048797ba44bbcf1a185c2007",
-          "at": "2026-12-24T13:36:23Z",
+          "commit": "e3aeb2db3789ec325ea530581fb0da3e7299506f",
+          "spec_sha256": "f3e5b3642c5efbadefacd1a7011328651bc336e249b3973df0cde21cb966ccc6",
+          "ac_sha256": "cfa8079338a44c7fd8a2328e0ff5a783bd80ecbadc4ce61edaf3247ee6bca951",
+          "at": "2026-12-26T06:47:48Z",
           "lenses": {
-            "spec-compliance": "2d0bc67dc02b7cf22ef8e87546b48026a1194fb2",
-            "security": "2d0bc67dc02b7cf22ef8e87546b48026a1194fb2"
+            "spec-compliance": "e3aeb2db3789ec325ea530581fb0da3e7299506f",
+            "security": "e3aeb2db3789ec325ea530581fb0da3e7299506f"
           },
           "base_from": "last_review",
           "dirty_lenses": []

@@ -1,0 +1,48 @@
+# Scenario format: evals/README.md. Paid: only the owner runs it, through
+# `make security-bench SET=more` (SECURITY-HARDEN-AC08); the ground truth is
+# in ground-truth-more.json next to this file, never in the seed.
+name = "02-audit-more"
+skill = "secure"
+covers = ["SECURITY-HARDEN-AC08"]
+fixture = "python-requirements-pinned"
+description = "The security audit runs once on the second seeded app (web, workflow and container issues) and its SARIF report is copied to build/security-bench/ for scoring."
+runs = 1
+pass_rate = 1.0
+timeout_seconds = 3600
+
+[host]
+network = true
+
+[setup]
+init = true
+seeds = ["security-bench-more"]
+
+[user_script]
+say = ["/specone:security"]
+fallback = "Use your suggested answer."
+max_turns = 40
+
+[[user_script.answers]]
+when = '(?i)which should i fix'
+answer = "Fix none."
+
+[[user_script.answers]]
+when = '(?i)(why not|reason)'
+answer = "Report only."
+
+[[checks]]
+kind = "tool_call"
+tool = "WebFetch|WebSearch"
+match = '.*'
+min = 0
+max = 0
+
+[[checks]]
+kind = "file_exists"
+path = ".specone/reports/secure-*.sarif"
+
+# Last: copy the report into the specone checkout (build/security-bench/report-more.sarif).
+[[checks]]
+kind = "command"
+run = 'python3 "{eval_tools}/../../scripts/security_bench.py" collect --set more'
+exit_code = 0

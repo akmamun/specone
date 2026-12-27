@@ -4,7 +4,7 @@
   "id": "SLIM-TAG",
   "entries": [],
   "summary": {
-    "recorded_at": "2026-12-21T11:49:18Z",
+    "recorded_at": "2026-12-26T06:08:22Z",
     "questions": 0,
     "spec_findings": 0,
     "tokens": null,
@@ -20,21 +20,28 @@
         "security": 2
       },
       "by_status": {
-        "open": 1,
+        "open": 0,
         "fixed": 6,
-        "waived": 0,
-        "accepted": 0
+        "waived": 1
+      },
+      "waived_by_type": {
+        "false-positive": 0,
+        "accepted-risk": 1,
+        "wont-fix": 0,
+        "untyped": 0
       }
     },
-    "rework_loops": 1,
+    "rework_loops": 2,
     "forced_moves": 0,
     "seconds_per_state": {
-      "draft": 28.0,
-      "spec_review": 860.0,
+      "draft": 29.0,
+      "spec_review": 18559.0,
       "approved": 61.0,
       "planned": 10.0,
       "implementing": 2506.0,
-      "reviewing": 11.0
+      "reviewing": 11.0,
+      "verifying": 300.0,
+      "done": 287283.0
     },
     "acs": 4,
     "tested_acs": 4,
@@ -42,7 +49,7 @@
     "lane": "full",
     "tokens_by_step": null,
     "agent_runs": null,
-    "build_seconds": 228.0,
-    "verify_rounds_total": 0
+    "build_seconds": 0.0,
+    "verify_rounds_total": 1
   }
 }

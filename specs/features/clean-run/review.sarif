@@ -6,10 +6,28 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
+          "version": "0.32.0",
           "rules": [
             {
               "id": "security/checkout-top-unmasked"
+            },
+            {
+              "id": "spec-compliance/ac04-release-delete-order"
+            },
+            {
+              "id": "spec-compliance/duplicate-os-lock-helper"
+            },
+            {
+              "id": "spec-compliance/orphan-lock-sweep-race"
+            },
+            {
+              "id": "spec-compliance/own-lock-test-comment-old-order"
+            },
+            {
+              "id": "spec-compliance/silent-cleanup-test-weak"
+            },
+            {
+              "id": "spec-compliance/windows-lock-order-untested"
             }
           ]
         }
@@ -61,18 +79,306 @@
               "file_sha256": "0de1ef328749716ed278df086b7d836e2b02ff0a01f7bba05c38f9ce03a31786"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/duplicate-os-lock-helper",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_take_lock repeats the OS file-lock code that state.locked (plugin/cli/src/specone/state.py:705-759) already has (O_NOFOLLOW open, msvcrt LK_NBLCK / fcntl LOCK_EX|LOCK_NB), next to the pattern .specone/knowledge/apps/cli/patterns/agent-loop.md:1"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/checkout.py"
+                },
+                "region": {
+                  "startLine": 69
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "duplicate-os-lock-helper",
+            "file": "plugin/cli/src/specone/checkout.py",
+            "line": 69,
+            "ac": "CLEAN-RUN-AC04",
+            "summary": "_take_lock repeats the OS file-lock code that state.locked (plugin/cli/src/specone/state.py:705-759) already has (O_NOFOLLOW open, msvcrt LK_NBLCK / fcntl LOCK_EX|LOCK_NB), next to the pattern .specone/knowledge/apps/cli/patterns/agent-loop.md:1",
+            "evidence": "checkout.py:78-88 duplicates state.py:725-753; agent-loop.md:3-4 names state.locked(wait=False) as the OS lock helper.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T11:31:20Z",
+            "seen_commit": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
+            "fixed_at": "2026-12-25T19:09:06Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+              "at": "2026-12-25T19:09:06Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1701bbe07d482048662bcd18256746b25a371a846a5aa3bedd780279f8d7c66d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/orphan-lock-sweep-race",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The orphan-lock sweep can still take and delete a lock file that a concurrent run has just created. _drop_lock releases the lock before it unlinks the file, so the run's retry in _own_lock can take the lock and pass its path.exists() check just before the sweep deletes the file. The run is then left holding a lock on a file that no longer exists."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/checkout.py"
+                },
+                "region": {
+                  "startLine": 167
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "orphan-lock-sweep-race",
+            "file": "plugin/cli/src/specone/checkout.py",
+            "line": 167,
+            "ac": "CLEAN-RUN-AC04",
+            "summary": "The orphan-lock sweep can still take and delete a lock file that a concurrent run has just created. _drop_lock releases the lock before it unlinks the file, so the run's retry in _own_lock can take the lock and pass its path.exists() check just before the sweep deletes the file. The run is then left holding a lock on a file that no longer exists.",
+            "evidence": "checkout.py:167-174: the sweep runs `held = _take_lock(lock)` and then `_drop_lock(held, lock)` for every free lock whose name is not among the listed worktrees. checkout.py:93-96: _drop_lock runs `lock.close()` and only then `path.unlink()`. checkout.py:110-117: _own_lock catches OSError, runs `time.sleep(0.05)` and `lock = _take_lock(path)`, then `if not path.exists(): ... lock = _take_lock(path)`. If the retry and the exists check both happen between close() and unlink(), the run keeps a lock on a file the sweep then deletes. This works against the AC04 intent stated in _own_lock's docstring that a lock on a deleted file 'protects nothing'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T11:31:20Z",
+            "seen_commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+            "fixed_at": "2026-12-26T01:31:25Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "6c414392be08977f0db8883519aa47652de8c69e",
+              "at": "2026-12-26T01:31:25Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d018e3461a7138b52457f56a6607a9c41a05320b753918c0f66a7058897327c2"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/silent-cleanup-test-weak",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "test_CLEAN_RUN_AC04_cleanup_is_silent only asserts that the word 'quiet' is absent, which does not prove the cleanup adds nothing to the text or the run record."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_clean_run.py"
+                },
+                "region": {
+                  "startLine": 652
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "silent-cleanup-test-weak",
+            "file": "plugin/cli/tests/test_clean_run.py",
+            "line": 652,
+            "ac": "CLEAN-RUN-AC04",
+            "summary": "test_CLEAN_RUN_AC04_cleanup_is_silent only asserts that the word 'quiet' is absent, which does not prove the cleanup adds nothing to the text or the run record.",
+            "evidence": "test_clean_run.py:651-652 assertNotIn('quiet', text).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T11:31:20Z",
+            "seen_commit": "9499adcdd82bb46af98e3b1c7b78645750837ea3",
+            "fixed_at": "2026-12-25T19:09:06Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+              "at": "2026-12-25T19:09:06Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e92d5bc2189ac0a33dd3c0b54e40804f6951040f6aba88594b4425fc242b9fb6"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac04-release-delete-order",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "On POSIX the code now deletes the lock file before it releases the lock, but CLEAN-RUN-AC04 still says the run releases the lock and then deletes the file, so the AC text no longer matches the code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/checkout.py"
+                },
+                "region": {
+                  "startLine": 97
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac04-release-delete-order",
+            "file": "plugin/cli/src/specone/checkout.py",
+            "line": 97,
+            "ac": "CLEAN-RUN-AC04",
+            "summary": "On POSIX the code now deletes the lock file before it releases the lock, but CLEAN-RUN-AC04 still says the run releases the lock and then deletes the file, so the AC text no longer matches the code.",
+            "evidence": "checkout.py:97-101: `if sys.platform != \"win32\": _delete_lock_file(path, delete)` then `lock.close()`; the docstring at line 90 says \"Deletes the file while the lock is held, then releases it\". spec.md:78 (AC04): \"It takes the lock before `git worktree add` and keeps it until its checkout is removed; then it releases the lock and deletes the file\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T01:31:25Z",
+            "seen_commit": "6c414392be08977f0db8883519aa47652de8c69e",
+            "fixed_at": "2026-12-26T09:14:07Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c9588328a43459cebc17bb095653445c05851001",
+              "at": "2026-12-26T09:14:07Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d5351457c9834b850cd6b0f9e47ee277d660c73bfef34d5ee07e0831ec473674"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/windows-lock-order-untested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "No test covers the Windows order of the amended AC04 (release the lock first, then delete the file): KilledRunCleanupAC04Test, which holds the only order test, is skipped on win32."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_clean_run.py"
+                },
+                "region": {
+                  "startLine": 406
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "windows-lock-order-untested",
+            "file": "plugin/cli/tests/test_clean_run.py",
+            "line": 406,
+            "ac": "CLEAN-RUN-AC04",
+            "summary": "No test covers the Windows order of the amended AC04 (release the lock first, then delete the file): KilledRunCleanupAC04Test, which holds the only order test, is skipped on win32.",
+            "evidence": "test_clean_run.py:406 skipIf win32 is on the class that holds test_CLEAN_RUN_AC04_sweep_deletes_free_lock_while_holding_it (line 665). That test does not patch sys.platform, so it runs only the non-Windows branch. checkout.py:100-101 has a separate win32 branch after lock.close(). AC04 (spec.md:78) names the Windows order.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T09:11:43Z",
+            "seen_commit": "3ba056d701cc9690be4de98adbef27cad9f8956a",
+            "fixed_at": "2026-12-26T09:14:07Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c9588328a43459cebc17bb095653445c05851001",
+              "at": "2026-12-26T09:14:07Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "09703e8359b1d5c498af92c468aba035fae1da20e73316835c24bd59be5c862c"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/own-lock-test-comment-old-order",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The test comment still gives the old order (releases it and deletes the file), but amended AC04 and _drop_lock delete the file first and then release the lock."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_clean_run.py"
+                },
+                "region": {
+                  "startLine": 605
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "own-lock-test-comment-old-order",
+            "file": "plugin/cli/tests/test_clean_run.py",
+            "line": 605,
+            "ac": "CLEAN-RUN-AC04",
+            "summary": "The test comment still gives the old order (releases it and deletes the file), but amended AC04 and _drop_lock delete the file first and then release the lock.",
+            "evidence": "test_clean_run.py:604-605 comment vs spec.md:78 and checkout.py:97-99.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T09:11:43Z",
+            "seen_commit": "3ba056d701cc9690be4de98adbef27cad9f8956a",
+            "fixed_at": "2026-12-26T09:14:07Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c9588328a43459cebc17bb095653445c05851001",
+              "at": "2026-12-26T09:14:07Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "09703e8359b1d5c498af92c468aba035fae1da20e73316835c24bd59be5c862c"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "CLEAN-RUN",
         "last_review": {
-          "commit": "271c637c0e0763f2a7196fad2b23cb4b4d61cf4e",
-          "spec_sha256": "e2afebfb45793e62cc6c763b206795b7938b05076302dca11d8fddbb5fc9963a",
-          "ac_sha256": "92168eb52f499df3e1446701ee430388dc1b5b924e88dafa1bbb3c24ed540b9a",
-          "at": "2026-12-24T06:13:27Z",
+          "commit": "48a6f722422c3f592fcce092ef62304656d65f9b",
+          "spec_sha256": "b3513e5231db0deabda1b80cb4ef6d0084b8305fd0fa64b037b286f412a4d028",
+          "ac_sha256": "f563cdf96c0fdfee62e5d8c82f9760d2518d7c72dd8ac48cbf6c9d011a7c7445",
+          "at": "2026-12-26T11:19:16Z",
           "lenses": {
-            "spec-compliance": "271c637c0e0763f2a7196fad2b23cb4b4d61cf4e",
-            "security": "271c637c0e0763f2a7196fad2b23cb4b4d61cf4e"
+            "spec-compliance": "48a6f722422c3f592fcce092ef62304656d65f9b",
+            "security": "48a6f722422c3f592fcce092ef62304656d65f9b"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

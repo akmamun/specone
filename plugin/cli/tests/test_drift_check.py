@@ -242,10 +242,12 @@ class DecideAC03Test(DriftCase):
     """DRIFT-CHECK-AC03: the owner decides amend or revert."""
 
     def test_DRIFT_CHECK_AC03_decide_asks_amend_or_revert(self) -> None:
-        # DRIFT-CHECK-AC03: never fixed without asking; amend runs `specone amend`.
+        # DRIFT-CHECK-AC03: never fixed without asking. AGENT-LOOP-AC07 (amends
+        # DRIFT-CHECK-AC03): amend writes an `Amended by` line, no `specone amend`.
         text = " ".join((REPO / "plugin/skills/review/findings.md").read_text("utf-8").split())
         self.assertIn("no longer matches. Amend <drift_ac>, or revert the change?", text)
-        self.assertIn("specone amend <other ID> --note -", text)
+        self.assertNotIn("specone amend <other ID>", text)
+        self.assertIn("Amended by", text)
 
     def test_DRIFT_CHECK_AC03_closes_when_the_ac_text_changed(self) -> None:
         # DRIFT-CHECK-AC03: unchanged file and AC: open, `file unchanged`;

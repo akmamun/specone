@@ -10,6 +10,7 @@ relies on really behaves the way the skill says.
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import re
@@ -577,6 +578,119 @@ class KeptTestCommandTest(unittest.TestCase):
         self.assertIn("If it warns `no_apps`, ask \"What is the app's name and folder?", text)
         self.assertIn("then run `specone init --app <name>=<path> --json`", text)
         self.assertLess(text.index("`no_apps`, ask"), text.index("**Confirm the stack.**"))
+
+
+def eval_runner() -> Any:
+    """Loads `evals/agent/runner.py` once, as `eval_kinds` does.
+
+    Returns:
+        The runner module.
+    """
+    name = "specone_eval_runner_skill_init"
+    module = sys.modules.get(name)
+    if module is None:
+        spec = importlib.util.spec_from_file_location(name, REPO / "evals/agent/runner.py")
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+    return module
+
+
+# A skill run that follows SKILL.md: the stack question, the approval question,
+# then the finish message that reports the written files and asks nothing.
+STACK_REPLY = (
+    "Knowledge mode: common.\n\napp: kind service, Python 3.12, Flask\n\n"
+    "Does this stack look right for `app`? Replies: yes, no. Recommended: yes"
+)
+APPROVAL_REPLY = (
+    "Drafts are ready: `architecture.md`, `domain.md`, `integrations.md`, `product.md`.\n\n"
+    "Approve, edit or reject each knowledge file? Recommended: approve all"
+)
+FINISH_REPLY = (
+    "Wrote the 4 approved knowledge files.\n\nTo commit: `git add .specone`\n\n"
+    "Next: `/specone:spec`"
+)
+# The word without a colon is no question either (`Recommended:` only).
+FINISH_RECOMMENDED = (
+    "Wrote the 4 approved knowledge files, as recommended.\n\nNext: `/specone:spec`"
+)
+
+
+class EvalAnswersAC06Test(unittest.TestCase):
+    """SKILL-INIT-AC06: the init evals answer only the approval question."""
+
+    def test_SKILL_INIT_AC06_final_status_not_answered(self) -> None:
+        # SKILL-INIT-AC06: replayed through runner.play, the approval answer goes
+        # to the approval question only; the finish message gets no answer and
+        # the `questions` check passes.
+        runner = eval_runner()
+        found = 0
+        cases = [
+            (stem, scenario, finish)
+            for stem, scenario in scenarios().items()
+            for finish in (FINISH_REPLY, FINISH_RECOMMENDED)
+        ]
+        for stem, scenario, finish in cases:
+            replies = [STACK_REPLY, APPROVAL_REPLY, finish, "Nothing left to do."]
+            answers = scenario.get("user_script", {}).get("answers", [])
+            approval = [a["when"] for a in answers if a["answer"].startswith("Approve")]
+            if not approval:
+                continue
+            found += 1
+            label = finish[:30]
+            with self.subTest(scenario=stem, finish=label), tempfile.TemporaryDirectory() as tmp:
+                calls: list[str] = []
+
+                def agent(
+                    message: str,
+                    session: Any,
+                    cwd: Path,
+                    replies: list[str] = replies,
+                    calls: list[str] = calls,
+                ) -> tuple[str, str, list[Any]]:
+                    calls.append(message)
+                    return "s", replies[min(len(calls) - 1, len(replies) - 1)], []
+
+                run = runner.Run(Path(tmp))
+                runner.play(scenario, Path(tmp), agent, run)
+                texts = [turn.text for turn in run.turns]
+                self.assertEqual(texts[-1], finish, texts)
+                self.assertIsNone(run.turns[-1].answered_by)
+                self.assertEqual(run.turns[texts.index(APPROVAL_REPLY)].answered_by, approval[0])
+                for check in scenario["checks"]:
+                    if check["kind"] == "questions":
+                        self.assertIs(runner.evaluate(check, run), True)
+        self.assertGreaterEqual(found, 22)
+
+    def test_SKILL_INIT_AC06_approval_needs_knowledge_files(self) -> None:
+        # SKILL-INIT-AC06 (sync): the approval answer goes only to a line that
+        # asks about the knowledge files, so a question about anything else
+        # gets no approval answer, in every init scenario.
+        other_questions = [
+            "Shall I apply `node --test`? Recommended: yes",
+            "Write the stack? Recommended: yes",
+            "Keep the test command `python3 -m unittest`?",
+            "Write the test command to stack.md? Recommended: yes",
+            "Keep the test command in the config file? Recommended: yes",
+            "Approve writing the config file?",
+            "Keep this draft of the test command? Recommended: yes",
+            "Write the stack to `.specone/knowledge/app/stack.md`? Recommended: yes",
+            "Apply the change under knowledge/app? Recommended: yes",
+        ]
+        found = 0
+        for stem, scenario in scenarios().items():
+            answers = scenario.get("user_script", {}).get("answers", [])
+            for answer in answers:
+                if not answer["answer"].startswith("Approve"):
+                    continue
+                found += 1
+                pattern = re.compile(answer["when"])
+                with self.subTest(scenario=stem):
+                    self.assertTrue(pattern.search(APPROVAL_REPLY))
+                    for text in other_questions:
+                        self.assertIsNone(pattern.search(text), text)
+        self.assertGreaterEqual(found, 11)
 
 
 if __name__ == "__main__":

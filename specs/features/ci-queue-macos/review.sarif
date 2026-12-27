@@ -6,10 +6,13 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
+          "version": "0.32.0",
           "rules": [
             {
               "id": "security/merge-group-not-same-code"
+            },
+            {
+              "id": "spec-compliance/ci-fast-stale-direct-push"
             },
             {
               "id": "spec-compliance/comment-test-runner-word-preexisting"
@@ -263,18 +266,66 @@
               "file_sha256": "5b292873aa81b6151cb2e02092f88372334ac1c59f09a15d210a350e3283be3e"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/ci-fast-stale-direct-push",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Precondition constraint still says a direct push to main is not tested by CI. The amended AC03 and the updated Requirements now say a push to main starts the ci workflow, so the review fix left one sentence that contradicts them."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-fast/spec.md"
+                },
+                "region": {
+                  "startLine": 99
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ci-fast-stale-direct-push",
+            "file": "specs/features/ci-fast/spec.md",
+            "line": 99,
+            "ac": null,
+            "summary": "The Precondition constraint still says a direct push to main is not tested by CI. The amended AC03 and the updated Requirements now say a push to main starts the ci workflow, so the review fix left one sentence that contradicts them.",
+            "evidence": "spec.md:97-100 says: \"Precondition: branch protection on `main` requires the merge queue ... A direct push to `main` is not tested by CI; that is a repository setting outside this spec.\" AC03 (spec.md:73-76) says the triggers include \"`push` to `main` ... the `push` trigger has `branches: [main]` and no `tags`, `paths` or `paths-ignore`\". The Requirement at spec.md:39-41 says: \"When a commit is pushed to `main`, the system shall start the `ci` workflow\". History spec.md:145 says: \"Review fix F2: Purpose, scenario, Requirements and Constraints follow the amended AC03\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T02:05:23Z",
+            "seen_commit": "ae51facd3b0c22c2123d57b31b86351632cf6708",
+            "fixed_at": "2026-12-26T08:10:09Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "28e1000c89215711729258b6e32d0c77effb5b70",
+              "at": "2026-12-26T08:10:09Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5d7abaac5d656f9258b118d6e6781ea7eddbeb1dfb558b667c656fdca9ba364a"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "CI-QUEUE-MACOS",
         "last_review": {
-          "commit": "11a65b0d57183cb13a16567520ba8c2aaa7af564",
-          "spec_sha256": "985f5893deaebfce707d4b97b3ccb73c345a2e9ddfd7ee4f829a751c0bcec1c2",
-          "ac_sha256": "ad991f049d9b3c8fe3aefda905a647fb1f765b741785dd025d405cb358ca65a4",
-          "at": "2026-12-24T06:13:23Z",
+          "commit": "28e1000c89215711729258b6e32d0c77effb5b70",
+          "spec_sha256": "b74f4b6a327f4b96a5767a5543e35d6c9e886b740b752027fbf1298db2b27d20",
+          "ac_sha256": "032c437e47f9b1f6aed7e22fafddc63e07b174c913a63a9ff04946ab12b68405",
+          "at": "2026-12-26T08:10:09Z",
           "lenses": {
-            "security": "11a65b0d57183cb13a16567520ba8c2aaa7af564",
-            "spec-compliance": "11a65b0d57183cb13a16567520ba8c2aaa7af564"
+            "security": "28e1000c89215711729258b6e32d0c77effb5b70",
+            "spec-compliance": "28e1000c89215711729258b6e32d0c77effb5b70"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "spec-compliance/ci-fast-precondition-push-untested"
+            },
+            {
+              "id": "spec-compliance/purpose-stale-ci-on-main"
+            },
+            {
+              "id": "spec-compliance/warm-comment-stale"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/purpose-stale-ci-on-main",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Purpose says 'CI no longer runs on main', but since CI-QUEUE-LINUX ci.yml runs on a push to main and its check and os-tests jobs save the same pip cache keys on main, so the spec no longer describes the code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-cache/spec.md"
+                },
+                "region": {
+                  "startLine": 19
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "purpose-stale-ci-on-main",
+            "file": "specs/features/ci-cache/spec.md",
+            "line": 19,
+            "ac": null,
+            "summary": "The Purpose says 'CI no longer runs on main', but since CI-QUEUE-LINUX ci.yml runs on a push to main and its check and os-tests jobs save the same pip cache keys on main, so the spec no longer describes the code.",
+            "evidence": "spec.md:19 'CI-FAST turned on the pip cache, but CI no longer runs on `main`'; ci.yml:9-10 'push: branches: [main]'; ci.yml:48-52 and 113-118 setup-python with 'cache: pip'. Constraints line 45 records the amendment, but Purpose line 19 was not updated.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:05:24Z",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "fixed_at": "2026-12-25T19:07:59Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
+              "at": "2026-12-25T19:07:59Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "6e7dff6a749201e5d8215686d039c693c888dfc9913e97108bfd5b3152317030"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/warm-comment-stale",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The header comment says ci.yml runs only on pull requests and the merge queue, which has been untrue since CI-QUEUE-LINUX added a push to main to ci.yml."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/cache-warm.yml"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "warm-comment-stale",
+            "file": ".github/workflows/cache-warm.yml",
+            "line": 3,
+            "ac": null,
+            "summary": "The header comment says ci.yml runs only on pull requests and the merge queue, which has been untrue since CI-QUEUE-LINUX added a push to main to ci.yml.",
+            "evidence": "cache-warm.yml:3-4 '# CI-CACHE: ci.yml runs only on pull requests and the merge queue'; ci.yml:7-10 'push: branches: [main]'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:05:24Z",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "fixed_at": "2026-12-25T19:07:59Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
+              "at": "2026-12-25T19:07:59Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "3cedc7272cb4eaeb992fce4aaf1196194e7c1290896c5c66225f7b59dbb95a71"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ci-fast-precondition-push-untested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The fix that aligns the CI-FAST Constraints with amended AC03 leaves the Precondition saying a direct push to main is not tested by CI, but ci.yml now runs on every push to main."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-fast/spec.md"
+                },
+                "region": {
+                  "startLine": 99
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ci-fast-precondition-push-untested",
+            "file": "specs/features/ci-fast/spec.md",
+            "line": 99,
+            "ac": null,
+            "summary": "The fix that aligns the CI-FAST Constraints with amended AC03 leaves the Precondition saying a direct push to main is not tested by CI, but ci.yml now runs on every push to main.",
+            "evidence": "specs/features/ci-fast/spec.md:98-100: 'A direct push to `main` is not tested by CI; that is a repository setting outside this spec.' But .github/workflows/ci.yml:9-10 has 'push:\n    branches: [main]' (comment at ci.yml:7-8: 'CI-QUEUE-LINUX-AC01: every push to main runs the whole workflow'), and amended CI-FAST-AC03 (spec.md:73-76) lists 'push to main' as a trigger. The Constraints at spec.md:84-95 were updated to match, but the Precondition was not.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T02:05:22Z",
+            "seen_commit": "ae51facd3b0c22c2123d57b31b86351632cf6708",
+            "fixed_at": "2026-12-26T06:09:44Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e44da3a2a748e23274959faabe381180ee0a00b7",
+              "at": "2026-12-26T06:09:44Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5d7abaac5d656f9258b118d6e6781ea7eddbeb1dfb558b667c656fdca9ba364a"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "CI-CACHE",
+        "last_review": {
+          "commit": "e44da3a2a748e23274959faabe381180ee0a00b7",
+          "spec_sha256": "9272cda4d6636790e8f0b76e8a26caacc2b1c013d10441af3eaa2ac69cc219bc",
+          "ac_sha256": "32185f627af96da98c9845f287dd6ed3cf84f1eb57faafd7cd6876b1ed49bfd6",
+          "at": "2026-12-26T06:09:45Z",
+          "lenses": {
+            "security": "e44da3a2a748e23274959faabe381180ee0a00b7",
+            "spec-compliance": "e44da3a2a748e23274959faabe381180ee0a00b7"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

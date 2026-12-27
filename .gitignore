@@ -3,7 +3,7 @@ __pycache__/
 *.pyc
 .mypy_cache/
 .ruff_cache/
-# anchored, so plugin/skills/build/ and evals/build/ are kept
+# anchored, so evals/build/ is kept
 /dist/
 /build/
 plugin/cli/dist/

@@ -85,3 +85,4 @@ Agents must not invent facts, and the same problem must get the same solution (o
 - 2026-12-23: STATE-SIZE (draft) adds a 10,000-character limit to AC02's texts; the AC text here changes only through `specone amend` and the owner's approval once STATE-SIZE is approved.
 - 2026-12-23: CLI-KNOWLEDGE-AC02 amended: STATE-SIZE: text and title limits, run trimming, size refusal
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-knowledge.md.
+- 2026-12-25: Amended by KNOWLEDGE-FRESH: no AC changed: the non-goal "checking that a cited line says what the knowledge line claims" is narrowed; the CLI now checks that a cited line, plus or minus 3 lines, holds one of the entry's backticked terms. It still does not check that the fact is true.

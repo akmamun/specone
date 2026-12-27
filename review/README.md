@@ -15,7 +15,7 @@ waived is not raised again for unchanged code.
 
 **Status:** stable since v0.10.0. Its inputs, outputs and publishing do not
 break without notice ([what is stable](../docs/contract.md)). Its release
-tags follow specone's releases (`v0.32.0`). Its tests cover the whole run;
+tags follow specone's releases (`v0.33.0`). Its tests cover the whole run;
 it has not yet run on a real pull request of this repository.
 
 ## Quick start
@@ -59,7 +59,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: visieai/specone/review@v0.32.0
+      - uses: visieai/specone/review@v0.33.0
         with:
           api-key: ${{ secrets.SPECONE_REVIEW_API_KEY }}
           llm-model: ${{ vars.SPECONE_REVIEW_LLM_MODEL }}
@@ -68,7 +68,7 @@ jobs:
 This reviews pull requests from branches of your own repository. For pull
 requests from forks, use the two files in [`examples/`](examples/) instead
 (see [Fork pull requests](#fork-pull-requests)). Teams with a strict
-supply-chain policy can replace `@v0.32.0` with the release's full commit
+supply-chain policy can replace `@v0.33.0` with the release's full commit
 SHA.
 
 **4. Open a pull request.** The Action posts one review with an AC table
@@ -91,22 +91,22 @@ an AC-level finding, its AC text) is unchanged.
 Dependabot pull requests get no secrets, and you may not have added the
 key yet. Then the Action makes no LLM call. It still runs the checks that
 need no LLM (`ac-tested`, and `spec-drift` for an approved AC changed
-without re-approval), the summary says "LLM checks skipped: no API key",
+without re-approval). The summary says "LLM checks skipped: no API key",
 and the job fails only if those findings reach `fail-on`. The model
 variable is not needed either.
 
 ## What the model sees
 
 A request to your LLM provider holds one AC's text, its spec's changed
-hunks, the linked test files and the stack summary; files whose name is on
-specone's secret denylist (such as `.env` or `*.pem`) are left out, and
-secret values such as keys, tokens and passwords become `***`.
+hunks, the linked test files and the stack summary. Files whose name is on
+specone's secret denylist (such as `.env` or `*.pem`) are left out. Secret
+values such as keys, tokens and passwords become `***`.
 
 ## Cost
 
 You pay your LLM provider per run. `budget-usd` (default `1.00`) caps the
-spend of one run for a model with a known price; for any other model the
-cost shows "unknown" and only `max-input-tokens` limits spend. The Action
+spend of one run for a model with a known price. For any other model the
+cost shows "unknown", and only `max-input-tokens` limits spend. The Action
 reuses an earlier review when nothing it reads changed.
 
 Known prices (official pages, checked 2026-12-02): `claude-fable-5-2`,
@@ -172,8 +172,8 @@ What to know:
 
 - **Gate limit:** on a fork pull request only the checks that need no LLM
   (`ac-tested`, and `spec-drift` for an approved AC changed without
-  re-approval) can fail the check; LLM findings are posted by the publish
-  job and never fail a fork pull request. The analyze job reads review
+  re-approval) can fail the check. The publish job posts LLM findings, and
+  they never fail a fork pull request. The analyze job reads review
   threads (`pull-requests: read`), so a finding waived in a thread does not
   fail it.
 - **Re-approval from a fork:** a fork controls its own
@@ -229,7 +229,7 @@ What to know:
 - **Self-hosted runners:** hardening them is your job; follow GitHub's
   [security hardening guide for self-hosted runners][gh-runners].
 - The example files use `visieai/specone/review@RELEASE_SHA`: replace it
-  with `v0.32.0` or that release's full commit SHA.
+  with `v0.33.0` or that release's full commit SHA.
 
 ## Depends on
 
@@ -245,8 +245,10 @@ another build. The evaluation suite is described in
 [`evals/README.md`](evals/README.md); run its commands from this folder.
 
 The `review-smoke` job in this repository's CI runs the Action in
-`mode: analyze` on pull requests when the repository variable
-`SPECONE_REVIEW_SMOKE` is `true`; otherwise it is skipped.
+`mode: analyze` on Linux on pull requests when the repository variable
+`SPECONE_REVIEW_SMOKE` is `true`; otherwise it is skipped. The review tests
+run on macOS in the `os-tests` job on every push to `main` and on the manual
+run.
 
 ### Read first
 

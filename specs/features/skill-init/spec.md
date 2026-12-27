@@ -4,10 +4,10 @@ title: /specone:init: set up and learn the project from its code
 status: active
 owner: akmamun
 app: cli
-code: [plugin/skills/init/, plugin/agents/knowledge-curator.md]
+code: [plugin/skills/init/, plugin/agents/knowledge-curator.md, plugin/cli/src/specone/templates/skills/specone-done/knowledge.md, plugin/cli/src/specone/templates/skills/specone-done/references/knowledge-curator.md, plugin/cli/src/specone/templates/skills/specone-init/references/knowledge-curator.md, plugin/skills/done/knowledge.md]
 tests: [evals/init/]
 depends_on: [PLUGIN-BASE, CLI-INIT]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-26
 ---
 
 # /specone:init: set up and learn the project from its code
@@ -60,6 +60,12 @@ last_reviewed: 2026-12-24
 - **When** the user runs `/specone:spec <idea>`, `/specone:fix <bug>` or `/specone:security` and `specone next --json` says `init`
 - **Then** that command loads this skill with the argument `auto`: it runs init, shows what it found and asks at most one question in all (the stack to confirm, with a missing test command stated as in AC01, or none; with none, the shown stack is written as confirmed); curator questions become `- TODO` lines; drafts are written only into files still identical to their init template; and the calling command goes on in the same reply
 
+### SKILL-INIT-AC06: The init evals answer only the approval question
+
+- **Given** an `evals/init/` scenario whose scripted answer approves the knowledge files, and an agent that follows the skill
+- **When** the agent's message reports the approved files as written without asking anything (for example "Wrote the 4 approved knowledge files." followed by the `Next:` line)
+- **Then** the eval runner sends no answer to that message: the `questions` check does not count it as a question, and it stays the last message for the `next_step` check; the approval answer goes only to a message with a line that asks to approve, edit or reject the knowledge files (that line holds a `?` or `Recommended:`)
+
 ## Constraints and non-goals
 
 - Read in this order: folder structure, manifests, entry points, then docs. This keeps reading small on large projects.
@@ -69,6 +75,10 @@ last_reviewed: 2026-12-24
 - Each drafted knowledge file stays within `knowledge.file_token_budget` tokens (default 1,500, estimated as characters / 4). The knowledge eval checks this on a fixture project with more than 500 files.
 - This spec owns the `knowledge-curator` agent file (`plugin/agents/knowledge-curator.md`), because init is built before done. SKILL-DONE reuses it.
 - Not for: writing specs for existing behavior (D0032).
+- Some text in this spec's `code` files is owned and tested by other specs, so it has no AC here:
+  - KNOWLEDGE-FRESH-AC02: the curator's update mode (it reads the entries that cite files the spec changed and returns `replace` or `drop` items, whose `file` stays inside the app's knowledge folder, links followed), the pattern heading rule (a short "how we do X here" title of at most 80 characters with balanced backticks), and the done step's rules in `plugin/skills/done/knowledge.md` and its copy (apply `replace` and `drop` items, skip an item whose `old` is not found or whose `file` leaves the folder, check or drop each `knowledge_source_moved` entry that cites a changed file).
+  - NEXT-SUGGEST-AC01: the done step's "Without subagents or hooks" section and the rule that the offer and any question sit above the `Next:` line, which stays the last line; NEXT-SUGGEST-AC03: `then` is a banned condition word; NEXT-SUGGEST-AC08: a reply that only waits for the skill's own running agents ends with a plain waiting line and no `Next:` line, so AC03's last message is the one sent once no agent is running.
+  - CLEAR-QUESTIONS-AC05 and AUDIT-NO-FIX: the waiver question in the shared `questions.md` (and its copy); a waiver in the security skill takes no reason type.
 
 ## Glossary
 
@@ -102,3 +112,10 @@ last_reviewed: 2026-12-24
 - 2026-12-23: SKILL-INIT-AC03 amended: FINISH-TOUCHES: a human-only next step (approve, developer review, waive) is shown and never offered, as the skill's Finish section and SKILL-FIX already say (HUMAN-ONLY).
 - 2026-12-23: SKILL-INIT-AC03 amended: FINISH-TOUCHES (2026-12-23): ACs updated to today's behavior; owner re-approval
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-skill-init.md.
+- 2026-12-25: SKILL-INIT-AC06 amended: fix: release eval init/01-confirm-stack questions check fails: the scripted approve answer fires on the final status message
+- 2026-12-26: Review fix F2: the knowledge-curator agent and the done step refuse a replace or drop `file` whose real path, links followed, leaves the app's knowledge folder (AC text unchanged).
+- 2026-12-26: Done (full lane); change note changes/2026-12-26-skill-init.md.
+- 2026-12-26: Review F4 and spec sync: eval 06's approval rule names the four knowledge files instead of any `.md` file; Constraints name the specs that own the curator update mode, the done step's knowledge rules, the Next-line rules and the waiver question (AC text unchanged).
+- 2026-12-26: Spec sync: every init eval's approval rule needs the word `knowledge` or one of the four knowledge file names; a bare `file` or `draft` no longer gets the approval answer (AC text unchanged).
+- 2026-12-26: Review F5: the init approval rules no longer match the `knowledge` folder inside a path (AC text unchanged).
+- 2026-12-26: Done (full lane); change note changes/2026-12-26-skill-init.md.

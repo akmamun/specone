@@ -1,4 +1,7 @@
-"""UPDATE-NOTICE-AC03: help, status and spec show the notice before the Next line."""
+"""UPDATE-NOTICE-AC03: status and spec show the notice before the Next line.
+
+Help lists commands only and does not run `specone next` (WAIVE-ONE-AC06).
+"""
 
 from __future__ import annotations
 
@@ -19,7 +22,7 @@ def flat(path: Path) -> str:
 
 
 class SkillsShowNoticeAC03Test(unittest.TestCase):
-    def test_UPDATE_NOTICE_AC03_help_status_spec_show_the_notice(self) -> None:
+    def test_UPDATE_NOTICE_AC03_status_shows_the_notice(self) -> None:
         # help writes no `Next:` line and never runs `specone next` (WAIVE-ONE-AC06).
         for name in ("status",):
             for path in (SKILLS / name / "SKILL.md", COPIES / f"specone-{name}" / "SKILL.md"):

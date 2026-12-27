@@ -137,3 +137,4 @@ last_reviewed: 2026-12-24
 - 2026-12-23: AUDIT-SAFE-INSTALL-AC01, AUDIT-SAFE-INSTALL-AC03 amended: amended by MORE-LOCKFILES (npm-shrinkwrap.json, bun.lock and pylock.toml are read)
 - 2026-12-23: Expected outcome section added with its measures (release audit); no AC text changed.
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-audit-safe-install.md.
+- 2026-12-25: Amended by SECURITY-CHECKS-AC02: AUDIT-SAFE-INSTALL-AC01: the lockfile code still matches `bun.lockb` and `pylock.<name>.toml` by name only and never opens them, but the secret value scan of `specone audit` reads them like every other listed file (a binary `bun.lockb` only up to its first 8,192 bytes); the warnings do not change. AC text unchanged.

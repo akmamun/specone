@@ -4,10 +4,10 @@ title: specone tells the user when a newer release is out
 status: active
 owner: akmamun
 app: cli
-code: []
+code: [plugin/cli/src/specone/context.py, plugin/cli/src/specone/update.py]
 tests: []
 depends_on: [CLI-CONTEXT, COMMAND-CONSISTENCY]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-26
 ---
 
 # specone tells the user when a newer release is out
@@ -48,16 +48,16 @@ Users stay on an old specone because nothing tells them a new release exists. `s
 
 - **Given** the latest release tag `vX.Y.Z` is a higher version than the running specone, both compared as three numbers
 - **When** `specone next` runs
-- **Then** its JSON has `update` = `{"current", "latest", "text"}`, and its text output shows `text` as one line directly above the next step; `action`, `command`, `cli_command`, `owner_command` and `reason` are unchanged
+- **Then** its JSON has `update` = `{"current", "latest", "text"}`, and its text output shows `text` as one line directly above the next step, or directly above the `skills_outdated` line when that is set (SKILLS-STALE-AC01); `action`, `command`, `cli_command`, `owner_command` and `reason` are unchanged
 - **And** `update` is null when the latest tag is equal or lower, when either version is not three numbers (a `-rc` tag or a dev build), or when the cache is unreadable or dated in the future (such a cache counts as missing)
-- **And** status and the spec skill's Finish show `update.text` as the line directly before the `Next:` line when it is set, and the `Next:` line stays the real next step; help lists commands only and does not run `specone next` (WAIVE-ONE-AC06)
+- **And** status and the spec skill's Finish show `update.text` as the line directly before the `Next:` line when it is set (directly before the `skills_outdated` line when that is set, SKILLS-STALE-AC01), and the `Next:` line stays the real next step; help lists commands only and does not run `specone next` (WAIVE-ONE-AC06)
 
 ### UPDATE-NOTICE-AC04: The update command fits the install
 
 - **Given** a newer release `<new>`
 - **When** the notice is built
 - **Then** `text` is `specone <new> is out (you have <current>). Update: <how>`, with `<how>` as docs/install.md gives it for the install type:
-  - plugin (the running CLI is a Claude Code plugin install, found the way `specone init` finds it): `` `claude plugin marketplace remove specone`, then `/plugin install specone --marketplace visieai/specone#dist-v<new>`, restart, then `/specone:init` (added from `#dist`: `claude plugin update specone@specone` instead) ``;
+  - plugin (the running CLI is a Claude Code plugin install, found the way `specone init` finds it): `` `claude plugin marketplace update specone`, then `claude plugin update specone@specone` (`--scope project` for a project install), restart, then `/specone:init` (pinned `#dist-v...` install: `claude plugin marketplace remove specone`, then `/plugin install specone --marketplace visieai/specone#dist`) ``; the notice prints both paths and does not read Claude Code's settings;
   - project copy (run through `.specone/bin/specone`): `` `git submodule update --remote <submodule path from .gitmodules>`, then `.specone/bin/specone init` (docs/install.md) ``;
   - else (uv or pipx): `` `uv tool install --force "git+https://github.com/visieai/specone.git@v<new>#subdirectory=plugin/cli"`, then `specone init` (pipx and `@dist`: docs/install.md) ``
 
@@ -79,3 +79,8 @@ Users stay on an old specone because nothing tells them a new release exists. `s
 - 2026-12-23: UPDATE-NOTICE-AC03 amended: help no longer shows the notice, since it lists commands only (WAIVE-ONE-AC06).
 - 2026-12-23: UPDATE-NOTICE-AC03 amended: v0.32 next-step check (2026-12-23): AC follows WAIVE-ONE; owner re-approval
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-update-notice.md.
+- 2026-12-25: Amended by INSTALL-DIST: UPDATE-NOTICE-AC04 amended: INSTALL-DIST: the plugin update notice gives `claude plugin marketplace update specone`, then `claude plugin update specone@specone` (`--scope project` for a project install), with the way off a pinned `#dist-v...` install (INSTALL-DIST-AC03, approved by the owner)
+- 2026-12-25: Done (full lane), amended AC04 (INSTALL-DIST); change note changes/2026-12-25-update-notice.md.
+- 2026-12-25: Amended by SKILLS-STALE: UPDATE-NOTICE-AC03: when `skills_outdated` is set, its line goes between the notice line and the next step (text output) or the `Next:` line (status, spec Finish). AC text unchanged.
+- 2026-12-26: Amended by SKILLS-STALE: UPDATE-NOTICE-AC03 amended: review fix F3: AC03 names where the update line goes when the skills_outdated line (SKILLS-STALE-AC01) is also shown; the code already does this
+- 2026-12-26: Done (full lane); change note changes/2026-12-26-update-notice.md.

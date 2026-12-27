@@ -8,7 +8,7 @@ code: [plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/checkout.py, p
 test: make -C ../.. test-spec SPEC=CLEAN-RUN
 tests: [plugin/cli/tests/]
 depends_on: [CLI-WORKFLOW, VERIFY-ONCE, GREEN-ONCE, PARALLEL-CHECK, CLI-HARDENING, HARDENING]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-26
 ---
 
 # Verify runs in a clean checkout of HEAD
@@ -70,6 +70,17 @@ How measured: CLI tests for AC01 to AC03; in the next batch, count the verify ru
 - **And** a `clean_run` that is not `true` or `false` is a config error that names `clean_run`, as for `test_spec` (RUN-SCOPE-AC05)
 - **And** `checkout` is an optional string in every schema that carries a run record (`specone.testrun/1`, `specone.context/1`, `specone.handoff/1`, `specone.state/1`, `specone.state-list/1`, `specone.move/1`), and `docs/cli-json.md` lists it
 
+### CLEAN-RUN-AC04: The next clean run removes a killed run's checkout
+
+- **Given** `git worktree list` shows worktrees whose folder name starts with `specone-run-` and whose parent folder is the current system temp folder (`tempfile.gettempdir()`; both paths compared after resolving links)
+- **When** a testrun tries a clean checkout (AC01) in a git repository with a HEAD commit; the cleanup runs before the `.gitmodules` and app-folder checks of AC02
+- **Then** before the run makes its own checkout, each such checkout whose run is gone is removed with `git worktree remove --force`, and its lock file is deleted; `git worktree list` no longer shows it, also when its folder was already deleted
+- **And** each run holds an OS lock on its lock file (Glossary). It takes the lock before `git worktree add` and keeps it until its checkout is removed; then it deletes the file while it still holds the lock, and then releases the lock (on Windows, which cannot delete an open file, it releases the lock first and then deletes the file)
+- **And** a run is gone when its lock can be taken: the OS frees the lock when the process ends, also after SIGKILL, a crash or a restart. A checkout with no lock file (made by an older specone) is gone when its folder is missing or was last changed more than 24 hours ago
+- **And** a lock file whose lock can be taken and whose checkout is not in `git worktree list` is deleted too
+- **And** a checkout whose lock is held, a checkout without a lock file that is younger than 24 hours, and every other worktree are never touched; a removal that fails is skipped, and the cleanup adds nothing to the text or the run record
+- **And** when the run cannot create or lock its own lock file, it makes no checkout and falls back as in AC02, with the note "clean checkout not used: cannot lock the clean checkout: <reason>"
+
 ## Constraints and non-goals
 
 - Proof strength: a clean run tests exactly the commit it records, so `dirty: false` and `commit` are true by construction, not by a check of the tree. Uncommitted edits can neither make it pass nor fail. The done guard is unchanged: the verify run must be at HEAD, and uncommitted feature files still refuse `done` (`done_uncommitted`). So no proof is weaker than today.
@@ -77,7 +88,7 @@ How measured: CLI tests for AC01 to AC03; in the next batch, count the verify ru
 - Only `node_modules`, `.venv` and `venv` are linked (dependency folders that `HEAVY_FOLDERS` already names). Caches and build output are not linked, so two runs never write to the same build folder. Secret files and other git-ignored files are never copied or linked.
 - Red runs and plain green runs stay in the work tree. Reason: test-driven work runs them before the commit (the implement skill commits after its green run). Rejected option: clean checkout for every phase (reason: red and green would run without the new tests and code).
 - Git submodules: `git worktree add` does not check them out, so a HEAD with `.gitmodules` falls back (AC02). Git LFS files are checked out as `git worktree add` gives them.
-- A run killed with SIGKILL may leave its checkout; `git worktree prune` and the system's temp cleanup remove it. No lock file or cleanup daemon is added.
+- A run killed outright (SIGKILL, a crash, a machine restart) leaves its checkout registered in `git worktree list`. The next clean run in the same repository removes it once its lock is free; a checkout from an older specone, with no lock file, is removed once it is 24 hours old (AC04). With `clean_run` off no cleanup runs; a checkout under another temp folder is not found (`git worktree remove` clears it). When a run cannot remove its own checkout (AC02), it keeps its lock and lock file until its process ends; the OS then frees the lock, and the next clean run removes that checkout as a gone run's (AC04). No cleanup daemon is added. Rejected option: a pid file (reason: a pid can be reused by another process, and a pid check differs on Windows; an OS file lock is freed when the process ends on every platform). The lock files live in the repository's git folder, not in the shared temp folder, so another user cannot hold them.
 - The checkout is made from the project's own repository; no clone, no network.
 - Standard: CI services and GitHub required checks test a fresh checkout of one commit; Bazel runs tests in a sandbox. `git worktree` is git's own way to have several checkouts of one repository. Spec Kit, Kiro and OpenSpec do not run tests.
 - Code: a new module `checkout.py` makes, links and removes the checkout; `run_testrun` picks the folder. No change to `_execute`.
@@ -88,6 +99,7 @@ How measured: CLI tests for AC01 to AC03; in the next batch, count the verify ru
 ## Glossary
 
 - **Clean checkout**: a temporary `git worktree` of the HEAD commit, made for one run and removed after it.
+- **Lock file**: `specone/clean-runs/<checkout folder name>.lock` in the repository's git common folder (`git rev-parse --git-common-dir`); a run locks it through the OS while its checkout exists.
 - **Work tree**: the project folder the user and agents edit.
 - **Linked folder**: a git-ignored dependency folder (`node_modules`, `.venv`, `venv`) that the checkout reaches through a link to the work tree's folder.
 - **`dirty`**: true when a run was recorded with uncommitted feature files; null when that was unknown.
@@ -105,3 +117,6 @@ How measured: CLI tests for AC01 to AC03; in the next batch, count the verify ru
 - 2026-12-23: CLEAN-RUN-AC01 amended: v0.32 final audit: a run with a linked dependency folder records the work tree's `dirty`, so an editable install that loads uncommitted code never counts as clean proof at HEAD.
 - 2026-12-23: CLEAN-RUN-AC01 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-clean-run.md.
+- 2026-12-25: CLEAN-RUN-AC04 amended: fix: a testrun killed outright (SIGKILL, crash, restart) leaves its specone-run-* clean checkout registered in git worktree list forever
+- 2026-12-26: CLEAN-RUN-AC04 amended: CLEAN-RUN-AC04 amended: review finding F5: the lock file is deleted while the lock is still held, then the lock is released (on Windows the lock is released first), so a run that takes the lock after the release finds no file (review fix F3)
+- 2026-12-26: Done (quick lane); change note changes/2026-12-26-clean-run.md.

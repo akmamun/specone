@@ -4,10 +4,10 @@ title: Docs site on GitHub Pages
 status: active
 owner: akmamun
 app: cli
-code: []
+code: [.github/workflows/docs.yml]
 tests: []
 depends_on: []
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-26
 ---
 
 # Docs site on GitHub Pages
@@ -96,9 +96,11 @@ docs workflow's deploy job reports the URL `https://visieai.github.io/specone/`;
 - **Given** `mkdocs.yml`
 - **When** a test reads its `nav:`
 - **Then** the menu is, in this order: Home (`index.md`), Install
-  (`install.md`), Guide (`guide.md`, `USE_CASES.md`, `spec-format.md`),
-  Reference (`cli-json.md`, `contract.md`), Security (`security.md`),
-  Troubleshooting (`troubleshooting.md`) and Changelog (the absolute URL
+  (`install.md`), Get started (`quickstart.md`, `concepts.md`,
+  `USE_CASES.md`), Guide (`guide.md`, `spec-format.md`), Reference
+  (`commands.md`, `cli-json.md`, `contract.md`), Security (`security.md`),
+  Troubleshooting (`troubleshooting.md`), FAQ (`faq.md`), Comparison
+  (`comparison.md`) and Changelog (the absolute URL
   `https://github.com/visieai/specone/blob/main/CHANGELOG.md`)
 - **And** every relative `nav` path names a file that exists under `docs/`
 - **And** `exclude_docs:` names, each anchored with a leading `/` so only the
@@ -191,6 +193,15 @@ docs workflow's deploy job reports the URL `https://visieai.github.io/specone/`;
   passing; the new tests are stdlib text tests and never run `mkdocs`.
 - Only links in the menu pages change (AC03). Page text otherwise stays as
   it is. README.md keeps its relative links, which work on GitHub.
+- Other specs own later edits to the same files, and this spec's review
+  does not cover them: the README wording is DOCS-PLAIN's (DOCS-SITE only
+  needs the site link of AC06), and the `markdown_extensions` and the
+  self-hosted mermaid `extra_javascript` in `mkdocs.yml` are ARCH-DOCS-AC06's.
+  AC01 still holds with them: `plugins:` lists only `search`, and the
+  mermaid file is served from `visieai.github.io`, so no third-party host.
+- The `concurrency: group: pages` of AC04 sits on the `deploy` job only, not
+  on the whole workflow: a pull-request build then never takes the place of a
+  deploy that waits for its turn. The `build` job has no concurrency group.
 - The docs workflow is not a required branch-protection check: it runs only
   when docs change, so a required check would block other pull requests.
 - If the owner has not set the Pages source yet, the deploy job fails with a
@@ -246,3 +257,11 @@ docs workflow's deploy job reports the URL `https://visieai.github.io/specone/`;
 - 2026-12-24: Written from the owner's decisions of 2026-12-24 (github.io
   site, no custom domain, MkDocs Material approved for docs CI only).
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-docs-site.md.
+- 2026-12-25: Amended by DOCS-SITE-MORE: DOCS-SITE-AC02 amended: DOCS-SITE-AC02 menu list gains Quick start, Concepts, Commands, FAQ and Comparison (DOCS-SITE-MORE-AC01).
+- 2026-12-26: Review fix F3: Constraints say the Pages concurrency group is on
+  the deploy job only (AC text unchanged).
+- 2026-12-26: Sync note for F4 (later waived as a false positive, not
+  fixed): Constraints say the README wording
+  (DOCS-PLAIN) and the mkdocs.yml markdown extensions and mermaid script
+  (ARCH-DOCS-AC06) belong to other specs (AC text unchanged).
+- 2026-12-26: Done (full lane), amended AC02 (DOCS-SITE-MORE); change note changes/2026-12-26-docs-site.md.

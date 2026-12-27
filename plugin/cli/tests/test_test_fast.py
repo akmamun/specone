@@ -301,13 +301,46 @@ class MakefileTest(unittest.TestCase):
         self.assertIn("$(SPEC)", recipe)
         self.assertIn("test-spec", MAKEFILE.read_text(encoding="utf-8").split(".PHONY:")[1][:300])
 
+    def make_test_spec_without_spec(self) -> subprocess.CompletedProcess[str]:
+        """Runs `make -s test-spec` with no SPEC and no outer make or coverage settings.
+
+        Under `make test-spec SPEC=<ID>` make exports `SPEC=<ID>` to its recipes and
+        its MAKEFLAGS carry it; inherited, either would run the whole spec's tests
+        again, nested.
+        """
+        drop = ("SPEC", "MAKEFLAGS", "MFLAGS", "MAKELEVEL", "MAKEOVERRIDES")
+        env = {
+            k: v for k, v in os.environ.items() if k not in drop and not k.startswith("COVERAGE_")
+        }
+        return subprocess.run(
+            ["make", "-s", "test-spec"],
+            cwd=REPO,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
     def test_TEST_FAST_AC01_make_test_spec_without_spec_exits_2(self) -> None:
         # TEST-FAST-AC01: `make test-spec` with no SPEC fails with exit 2, running nothing.
-        result = subprocess.run(
-            ["make", "-s", "test-spec"], cwd=REPO, capture_output=True, text=True, check=False
-        )
+        result = self.make_test_spec_without_spec()
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
         self.assertIn("SPEC", result.stdout + result.stderr)
+
+    def test_TEST_FAST_AC01_no_spec_run_ignores_a_parent_spec_in_makeflags(self) -> None:
+        # TEST-FAST-AC01 (fix found in the CHECK-SPEED-BACK build): run inside
+        # `make test-spec SPEC=<ID>`, the no-SPEC check still exits 2 with the
+        # usage line, not the parent's spec.
+        fake = "NO-SUCH-SPEC-ID"
+        with mock.patch.dict(
+            os.environ,
+            {"SPEC": fake, "MAKEFLAGS": f"s -- SPEC={fake}", "MAKEOVERRIDES": f"SPEC={fake}"},
+        ):
+            result = self.make_test_spec_without_spec()
+        out = result.stdout + result.stderr
+        self.assertEqual(result.returncode, 2, out)
+        self.assertIn("usage: make test-spec SPEC=<ID>", out)
+        self.assertNotIn(fake, out)
 
     def test_TEST_FAST_AC01_make_test_spec_unknown_spec_exits_2(self) -> None:
         # TEST-FAST-AC01: a spec no test names exits 2 through make, naming the spec.
@@ -333,22 +366,24 @@ class MakefileTest(unittest.TestCase):
     def test_TEST_FAST_AC02_coverage_runs_both_suites_in_parallel_with_combine(self) -> None:
         # TEST-FAST-AC02: coverage uses the runner with --coverage and still combines
         # (one shell command since PARALLEL-CHECK, so split it into its commands).
+        # CHECK-SPEED-BACK-AC02: one parallel coverage run for both suites.
         text = " ".join(line.rstrip("\\") for line in make_recipe("coverage"))
         lines = re.split(r"&&|;", text)
         runs = [line for line in lines if "par_tests.py" in line]
-        self.assertEqual(len(runs), 2, "one parallel coverage run per suite")
+        self.assertEqual(len(runs), 1, "one parallel coverage run for both suites")
         for line in runs:
             self.assertIn("--coverage", line)
+            self.assertIn("$(CLI)", line)
+            self.assertIn("$(REVIEW)", line)
         self.assertTrue(any("coverage combine" in line for line in lines))
 
     def test_TEST_FAST_AC02_check_runs_lint_typecheck_and_tests_together(self) -> None:
-        # TEST-FAST-AC02: `make check` starts lint, typecheck and coverage as background jobs.
+        # TEST-FAST-AC02: `make check` starts lint, typecheck and coverage at the same time;
+        # scripts/check_jobs.py runs them as jobs (the check job runner).
         recipe = "\n".join(make_recipe("check"))
         for target in ("lint", "typecheck", "coverage"):
             self.assertIn(f"$(MAKE) --no-print-directory {target}", recipe)
-        self.assertGreaterEqual(recipe.count("&"), 3)
-        self.assertIn("wait", recipe)
-        self.assertIn("exit", recipe)
+        self.assertIn("scripts/check_jobs.py", recipe)
 
 
 if __name__ == "__main__":

@@ -1,18 +1,20 @@
 {
   "schema_version": 1,
   "id": "CLI-MAP",
-  "state": "draft",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-23T16:27:03Z",
-    "hash": "ca86a0f6b007f71616bafced537e02c76bf3fcecf85b8d7373a95893961832de",
+    "at": "2026-12-25T08:51:42Z",
+    "hash": "2bac03482baa0947884518a976c61419709b4a538273779f1966ef58f58757c0",
     "ac_hashes": {
       "CLI-MAP-AC01": "8aefb749793f079064fbcd01afca6e8801564eee759c8fbe0bd551f326c90400",
       "CLI-MAP-AC02": "2f63a306b73649149b5f08b11fc5a8a5ca0dea0f861975c63eac5598ae19e9db",
       "CLI-MAP-AC03": "86cd0417ac628ebffbc01f044c0b4d4f4e9c979aed823004272b693022c1b3c8",
       "CLI-MAP-AC04": "e6793603c65be21a165f905d72da3d2654ad6a21df04be45685611c1f8e7316e",
-      "CLI-MAP-AC05": "9ac4936fe918fe05f9ba6369026ffd05b145f90d17d4af61cb2dfed1fd092c0d"
+      "CLI-MAP-AC05": "9ac4936fe918fe05f9ba6369026ffd05b145f90d17d4af61cb2dfed1fd092c0d",
+      "CLI-MAP-AC06": "2225ab6f5b0f2547a24f35e917f2d456ff90a4fa7638db89ccd058b8ea117b5d",
+      "CLI-MAP-AC07": "40369c1f492c90e29266ccca96c148ffc4b695deed43904134d3d76b0ab1aa65"
     },
     "hash_version": 2,
     "test_hash": "381bb2eea5eff07092c207ac0aa84d328d16345400dcb0cafe23d5e2b2d000f9",
@@ -23,11 +25,221 @@
     "git": {
       "name": "akmamun",
       "email": "10064901+akmamun@users.noreply.github.com"
-    },
-    "baseline": true
+    }
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
-  "history": []
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=CLI-MAP",
+      "command_sha256": "66db14ca105b1ba63b13350b02f70aa95afbffcc6ee422f97cdf38b424b1f4c6",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "fbd68309761c98a5362e3449c388e6a643d30677",
+      "dirty": true,
+      "duration_s": 30.632,
+      "started_at": "2026-12-25T08:53:06Z",
+      "output_tail": "====================================\nFAIL: test_CLI_MAP_AC06_uncommitted_tracked_changes_count (tests.test_map.FillOwnChangesTest.test_CLI_MAP_AC06_uncommitted_tracked_changes_count)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_map.py\", line 772, in test_CLI_MAP_AC06_uncommitted_tracked_changes_count\n    self.assertEqual(payload[\"fill\"][\"added\"], [\"src/b.py\", \"src/d.py\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['src/b.py', 'src/d.py', 'src/other.py', 'src/plain.py'] != ['src/b.py', 'src/d.py']\n\nFirst list contains 2 additional elements.\nFirst extra element 2:\n'src/other.py'\n\n- ['src/b.py', 'src/d.py', 'src/other.py', 'src/plain.py']\n+ ['src/b.py', 'src/d.py']\n\n======================================================================\nFAIL: test_CLI_MAP_AC06_without_scope_first_parent_commits_count (tests.test_map.FillOwnChangesTest.test_CLI_MAP_AC06_without_scope_first_parent_commits_count)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_map.py\", line 760, in test_CLI_MAP_AC06_without_scope_first_parent_commits_count\n    self.assertEqual(payload[\"fill\"][\"added\"], [\"src/b.py\", \"src/e.py\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['src/b.py', 'src/e.py', 'src/other.py', 'src/plain.py'] != ['src/b.py', 'src/e.py']\n\nFirst list contains 2 additional elements.\nFirst extra element 2:\n'src/other.py'\n\n- ['src/b.py', 'src/e.py', 'src/other.py', 'src/plain.py']\n+ ['src/b.py', 'src/e.py']\n\n======================================================================\nFAIL: test_CLI_MAP_AC07_no_spec_branch_fills_from_build_branch (tests.test_map.FillOwnChangesTest.test_CLI_MAP_AC07_no_spec_branch_fills_from_build_branch)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_map.py\", line 782, in test_CLI_MAP_AC07_no_spec_branch_fills_from_build_branch\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'no branch feat/demo'}\n\n======================================================================\nFAIL: test_CLI_MAP_AC07_scoped_build_branch_before_old_spec_branch (tests.test_map.FillOwnChangesTest.test_CLI_MAP_AC07_scoped_build_branch_before_old_spec_branch)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_map.py\", line 807, in test_CLI_MAP_AC07_scoped_build_branch_before_old_spec_branch\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'DEMO: no spec branch to fill from: feat/demo is not based on the current main. Fix: run `git rebase main` on the branch, then `specone map --fill DEMO`, or delete the branch'}\n\n======================================================================\nFAIL: test_CLI_MAP_AC07_unscoped_build_branch_without_spec_branch (tests.test_map.FillOwnChangesTest.test_CLI_MAP_AC07_unscoped_build_branch_without_spec_branch)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_map.py\", line 795, in test_CLI_MAP_AC07_unscoped_build_branch_without_spec_branch\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'no branch feat/demo'}\n\n----------------------------------------------------------------------\nRan 29 tests in 15.764s\n\nFAILED (failures=6)\nFAILED: 1 of 2 modules failed (2 modules, 47 tests, 4 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 4,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLI-MAP",
+      "command_sha256": "66db14ca105b1ba63b13350b02f70aa95afbffcc6ee422f97cdf38b424b1f4c6",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8a6ceb0d8da3a6bed1929c8ac264517fbded7101",
+      "dirty": false,
+      "duration_s": 43.773,
+      "started_at": "2026-12-25T08:59:18Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLI-MAP\"\nOK: 3 modules, 60 tests, 4 workers\n",
+      "move_index": 4,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": null,
+      "timed_out": true,
+      "matched": false,
+      "commit": "4d5018096733949343ed44b0457eedaaae65da14",
+      "dirty": false,
+      "duration_s": 900.015,
+      "started_at": "2026-12-25T09:04:05Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n",
+      "move_index": 6,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLI-MAP",
+      "command_sha256": "66db14ca105b1ba63b13350b02f70aa95afbffcc6ee422f97cdf38b424b1f4c6",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3cd4d947de9764bdfd706060c1b7db3ddb0487de",
+      "dirty": false,
+      "duration_s": 19.903,
+      "started_at": "2026-12-25T09:56:13Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLI-MAP\"\nOK: 3 modules, 61 tests, 3 workers\n",
+      "move_index": 6,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b080c061815f6b45f3fcfbaa164d1b301a16c5b9",
+      "dirty": false,
+      "duration_s": 735.791,
+      "started_at": "2026-12-25T10:06:21Z",
+      "output_tail": "or comment contains E2E-FIXES-AC05.\nspecs/features/e2e-fixes/spec.md:190: warning untested_ac: E2E-FIXES-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC06.\nspecs/features/e2e-fixes/spec.md:204: warning untested_ac: E2E-FIXES-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC07.\nspecs/features/e2e-fixes/spec.md:217: warning untested_ac: E2E-FIXES-AC08 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC08.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/knowledge-fresh/spec.md:97: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:122: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:148: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:166: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/next-suggest/spec.md:83: warning untested_ac: NEXT-SUGGEST-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC01.\nspecs/features/next-suggest/spec.md:100: warning untested_ac: NEXT-SUGGEST-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC02.\nspecs/features/next-suggest/spec.md:116: warning untested_ac: NEXT-SUGGEST-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC03.\nspecs/features/next-suggest/spec.md:133: warning untested_ac: NEXT-SUGGEST-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC04.\nspecs/features/next-suggest/spec.md:155: warning untested_ac: NEXT-SUGGEST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC05.\nspecs/features/next-suggest/spec.md:181: warning untested_ac: NEXT-SUGGEST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC06.\nspecs/features/next-suggest/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 39 warning(s) in 230 spec(s)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a84dbe7cc237923c0beecb33fba47f79cd05265c",
+      "dirty": false,
+      "duration_s": 688.178,
+      "started_at": "2026-12-25T10:21:17Z",
+      "output_tail": "or comment contains E2E-FIXES-AC05.\nspecs/features/e2e-fixes/spec.md:190: warning untested_ac: E2E-FIXES-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC06.\nspecs/features/e2e-fixes/spec.md:204: warning untested_ac: E2E-FIXES-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC07.\nspecs/features/e2e-fixes/spec.md:217: warning untested_ac: E2E-FIXES-AC08 has no test that mentions it\n  hint: Add a test whose name or comment contains E2E-FIXES-AC08.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/knowledge-fresh/spec.md:97: warning untested_ac: KNOWLEDGE-FRESH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC01.\nspecs/features/knowledge-fresh/spec.md:122: warning untested_ac: KNOWLEDGE-FRESH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC02.\nspecs/features/knowledge-fresh/spec.md:148: warning untested_ac: KNOWLEDGE-FRESH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC03.\nspecs/features/knowledge-fresh/spec.md:166: warning untested_ac: KNOWLEDGE-FRESH-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains KNOWLEDGE-FRESH-AC04.\nspecs/features/next-suggest/spec.md:83: warning untested_ac: NEXT-SUGGEST-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC01.\nspecs/features/next-suggest/spec.md:100: warning untested_ac: NEXT-SUGGEST-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC02.\nspecs/features/next-suggest/spec.md:116: warning untested_ac: NEXT-SUGGEST-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC03.\nspecs/features/next-suggest/spec.md:133: warning untested_ac: NEXT-SUGGEST-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC04.\nspecs/features/next-suggest/spec.md:155: warning untested_ac: NEXT-SUGGEST-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC05.\nspecs/features/next-suggest/spec.md:181: warning untested_ac: NEXT-SUGGEST-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC06.\nspecs/features/next-suggest/spec.md:202: warning untested_ac: NEXT-SUGGEST-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains NEXT-SUGGEST-AC07.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 39 warning(s) in 230 spec(s)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
+  "history": [
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-25T08:38:50Z",
+      "by": "specone",
+      "note": "fix: map --fill adds files that merges brought in, and refuses on a build branch without feat/<id>",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-25T08:51:42Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-25T08:52:23Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-25T08:52:27Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T09:00:09Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-25T09:03:30Z",
+      "by": "specone",
+      "note": "review fixes F1 F2",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-25T09:56:59Z",
+      "by": "specone",
+      "note": "review fix F1 F2, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-25T09:58:01Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-25T10:32:57Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "previous_ac_hashes": {
+    "CLI-MAP-AC01": "8aefb749793f079064fbcd01afca6e8801564eee759c8fbe0bd551f326c90400",
+    "CLI-MAP-AC02": "2f63a306b73649149b5f08b11fc5a8a5ca0dea0f861975c63eac5598ae19e9db",
+    "CLI-MAP-AC03": "86cd0417ac628ebffbc01f044c0b4d4f4e9c979aed823004272b693022c1b3c8",
+    "CLI-MAP-AC04": "e6793603c65be21a165f905d72da3d2654ad6a21df04be45685611c1f8e7316e",
+    "CLI-MAP-AC05": "9ac4936fe918fe05f9ba6369026ffd05b145f90d17d4af61cb2dfed1fd092c0d"
+  },
+  "previous_hash_version": 2,
+  "last_review": {
+    "commit": "5f8cae67a376673427a34d3d21f17b1139135211",
+    "at": "2026-12-25T10:20:17Z"
+  },
+  "last_sync": {
+    "commit": "b080c061815f6b45f3fcfbaa164d1b301a16c5b9",
+    "ac_sha256": "2076898cb73df6d06aff7764f437676ae33bf32f0c6d2351adefdb733552b3ff",
+    "at": "2026-12-25T10:18:49Z"
+  },
+  "knowledge": {
+    "at": "2026-12-25T10:19:52Z",
+    "by": "specone",
+    "summary": "patterns/cli-map.md: How we find a spec's own commits (branch.scope_re, map._own_files)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 8
+  }
 }

@@ -7,20 +7,73 @@
         "driver": {
           "name": "specone",
           "version": "0.32.0",
-          "rules": []
+          "rules": [
+            {
+              "id": "spec-compliance/line-break-set-wider-than-spec"
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "spec-compliance/line-break-set-wider-than-spec",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "LINE_BREAK replaces every str.splitlines() boundary (\\v, \\f, \\x1c-\\x1e, \\x85, \\u2028, \\u2029), but RELEASE-EVAL-DEBUG-AC02 (which RELEASE-EVAL-AC02 points to for the Failed checks column) lists only `\\r\\n`, `\\n` or `\\r`, so the spec does not describe this behavior."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/release_eval.py"
+                },
+                "region": {
+                  "startLine": 260
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "line-break-set-wider-than-spec",
+            "file": "scripts/release_eval.py",
+            "line": 260,
+            "ac": null,
+            "summary": "LINE_BREAK replaces every str.splitlines() boundary (\\v, \\f, \\x1c-\\x1e, \\x85, \\u2028, \\u2029), but RELEASE-EVAL-DEBUG-AC02 (which RELEASE-EVAL-AC02 points to for the Failed checks column) lists only `\\r\\n`, `\\n` or `\\r`, so the spec does not describe this behavior.",
+            "evidence": "scripts/release_eval.py:260 `LINE_BREAK = re.compile(\"\\r\\n|[\\n\\r\\v\\f\\x1c\\x1d\\x1e\\x85\\u2028\\u2029]\")`, used by _cell_text at line 274 (`LINE_BREAK.sub(\" \", label)`). specs/features/release-eval-debug/spec.md:48 still says: \"each line break in a label (`\\r\\n`, `\\n` or `\\r`) written as one space\". The review diff does not touch either file.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T19:09:11Z",
+            "seen_commit": "4e0dce3e94547f0d823d0347d015fe465f14d9cd",
+            "fixed_at": "2026-12-26T10:56:16Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "905a8b9f0d906101568c4bcbc2e8e81a5be1c2cc",
+              "at": "2026-12-26T10:56:16Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "666e6834fa95a2f678a29acff710e3a2cbef521ff6d4f67b1e0436e9369879f6"
+            }
+          }
+        }
+      ],
       "properties": {
         "spec_id": "RELEASE-EVAL",
         "last_review": {
-          "commit": "d9f8ff2ecd84d44adfee166427a6dfa90238fdd4",
-          "spec_sha256": "5976b1e42d93e294d5f36c3b777f63d8b4de8df8004578b91277fd164b087bf3",
-          "ac_sha256": "7d0490b338ce8062a177a64cece30e7e1bb6b6919d6f338d06fe2f750e689f8a",
-          "at": "2026-12-24T13:38:31Z",
+          "commit": "e02ddf789ca4b67f0e48deb986cc92eb4fb97329",
+          "spec_sha256": "8395d52dade7d8dd222ac3842fd30982868626f21ee8d6389f8d360f5f583849",
+          "ac_sha256": "d54c30aa2f4354508036c9b4886f5420352e7fb0eaa2731a4a00eefa9d69c41b",
+          "at": "2026-12-26T11:57:12Z",
           "lenses": {
-            "spec-compliance": "d9f8ff2ecd84d44adfee166427a6dfa90238fdd4",
-            "security": "d9f8ff2ecd84d44adfee166427a6dfa90238fdd4"
+            "spec-compliance": "e02ddf789ca4b67f0e48deb986cc92eb4fb97329",
+            "security": "e02ddf789ca4b67f0e48deb986cc92eb4fb97329"
           },
           "base_from": "last_review",
           "dirty_lenses": []

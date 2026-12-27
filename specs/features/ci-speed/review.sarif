@@ -7,20 +7,277 @@
         "driver": {
           "name": "specone",
           "version": "0.32.0",
-          "rules": []
+          "rules": [
+            {
+              "id": "spec-compliance/amends-stale-pr-skips-os-steps"
+            },
+            {
+              "id": "spec-compliance/mass-comment-no-manual-run"
+            },
+            {
+              "id": "spec-compliance/residual-risk-stale"
+            },
+            {
+              "id": "spec-compliance/stale-amends-line-macos-windows"
+            },
+            {
+              "id": "spec-compliance/title-full-os-in-queue"
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "spec-compliance/mass-comment-no-manual-run",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "CI-SPEED-AC05 says each of the os-tests and mass comments and CONTRIBUTING.md says real macOS tests run on every push to main and on the manual run; the mass comment names only the push to main, not the manual run."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".github/workflows/ci.yml"
+                },
+                "region": {
+                  "startLine": 146
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "mass-comment-no-manual-run",
+            "file": ".github/workflows/ci.yml",
+            "line": 146,
+            "ac": "CI-SPEED-AC05",
+            "summary": "CI-SPEED-AC05 says each of the os-tests and mass comments and CONTRIBUTING.md says real macOS tests run on every push to main and on the manual run; the mass comment names only the push to main, not the manual run.",
+            "evidence": "ci.yml:146 '# skipped (CI-QUEUE-LINUX); real macOS tests run on every push to `main`.' with no manual-run mention in the mass block (ci.yml:139-150); os-tests comment ci.yml:89-90 and CONTRIBUTING.md:263-264 do name the manual run.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T10:46:26Z",
+            "seen_commit": "0795e5607d8d126212b9648a766427dd549dbed9",
+            "fixed_at": "2026-12-25T19:08:01Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ca7eb4acfe2f89dfe6f9ad7dccfdee391b8ee7ab",
+              "at": "2026-12-25T19:08:01Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5b6d9ce3c3822bcb5908a2080b4088442e7e2dff6f8ba5af1705275137a8c2aa"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/residual-risk-stale",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The residual-risk constraint still says a pull request gets no Windows result before it is queued, and that a queued macOS job may wait for a macOS runner. The amended ACs say Windows runs on every pull request and macOS reports from Linux in the merge queue."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-speed/spec.md"
+                },
+                "region": {
+                  "startLine": 82
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "residual-risk-stale",
+            "file": "specs/features/ci-speed/spec.md",
+            "line": 82,
+            "ac": null,
+            "summary": "The residual-risk constraint still says a pull request gets no Windows result before it is queued, and that a queued macOS job may wait for a macOS runner. The amended ACs say Windows runs on every pull request and macOS reports from Linux in the merge queue.",
+            "evidence": "Line 82 says: 'a pull request gets no macOS, Windows or fixture result before it is queued ... A queued macOS job may wait for a free macOS runner (the reason for CI-QUEUE-MACOS)'. AC01 (line 43) says: 'both Windows entries run on windows-latest on every event (CI-WINDOWS-PR)', and the macOS entry runs on ubuntu-latest on pull_request and merge_group. AC02 (line 52) says that in merge_group the macOS entry runs on ubuntu-latest with its steps skipped. The Purpose was updated on line 18 to match, but line 82 was not.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T11:44:30Z",
+            "seen_commit": "55c2b75ec6dfd177cb86fc596d848eab3756839b",
+            "fixed_at": "2026-12-26T11:45:48Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "83a2bb101e497df11ff04a1634e3a5dc679b564c",
+              "at": "2026-12-26T11:45:48Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ee300be758fbbf169808e84142877a92351f13e6fe9996bc505ace9b9528fb9d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/title-full-os-in-queue",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The title 'full OS tests in the merge queue' could mislead now that the merge queue reports macOS from Linux, and the real macOS tests only run on a push to main or a manual run."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-speed/spec.md"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "title-full-os-in-queue",
+            "file": "specs/features/ci-speed/spec.md",
+            "line": 14,
+            "ac": null,
+            "summary": "The title 'full OS tests in the merge queue' could mislead now that the merge queue reports macOS from Linux, and the real macOS tests only run on a push to main or a manual run.",
+            "evidence": "Line 3 (frontmatter title) and line 14: 'Faster CI: quick pull request checks, full OS tests in the merge queue'. Line 24: in the merge queue, 'os-tests (macos-latest) reports from Linux with its steps skipped (CI-QUEUE-LINUX)'. Line 25: macOS runs on a macOS runner only on a push to main or a manual run.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T11:44:30Z",
+            "seen_commit": "55c2b75ec6dfd177cb86fc596d848eab3756839b",
+            "fixed_at": "2026-12-26T11:45:48Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "83a2bb101e497df11ff04a1634e3a5dc679b564c",
+              "at": "2026-12-26T11:45:48Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ee300be758fbbf169808e84142877a92351f13e6fe9996bc505ace9b9528fb9d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/stale-amends-line-macos-windows",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The 'Amends approved ACs' constraint still says macOS runs on macOS in the merge queue and that the macOS and Windows tests run in the merge queue and not on a pull request. The amended AC01 and AC02 now say the opposite, so the spec contradicts itself."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-speed/spec.md"
+                },
+                "region": {
+                  "startLine": 79
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "stale-amends-line-macos-windows",
+            "file": "specs/features/ci-speed/spec.md",
+            "line": 79,
+            "ac": "CI-SPEED-AC02",
+            "summary": "The 'Amends approved ACs' constraint still says macOS runs on macOS in the merge queue and that the macOS and Windows tests run in the merge queue and not on a pull request. The amended AC01 and AC02 now say the opposite, so the spec contradicts itself.",
+            "evidence": "spec.md:79 vs AC02 spec.md:52 (macOS entry on ubuntu-latest in merge_group) and AC01 spec.md:43 (Windows on windows-latest on every event).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T11:45:48Z",
+            "seen_commit": "83a2bb101e497df11ff04a1634e3a5dc679b564c",
+            "fixed_at": "2026-12-26T11:46:49Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f91ad47a4b4c64a5af041b8ca05bd8c07470736e",
+              "at": "2026-12-26T11:46:49Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b77015a54ad779ef00567ff67c7ad959ca99da3fb6b1d6f4ca768bde18887b90"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/amends-stale-pr-skips-os-steps",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The CI-HYGIENE amend reason still says every pull request skips the OS steps, but the amended AC01 says a pull request runs both Windows entries' steps."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-speed/spec.md"
+                },
+                "region": {
+                  "startLine": 79
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "amends-stale-pr-skips-os-steps",
+            "file": "specs/features/ci-speed/spec.md",
+            "line": 79,
+            "ac": "CI-SPEED-AC01",
+            "summary": "The CI-HYGIENE amend reason still says every pull request skips the OS steps, but the amended AC01 says a pull request runs both Windows entries' steps.",
+            "evidence": "spec.md:79 says every pull request now skips the OS steps; AC01 at spec.md:44 says a pull request runs the Windows steps and skips the macOS ones.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-26T11:46:49Z",
+            "seen_commit": "f91ad47a4b4c64a5af041b8ca05bd8c07470736e",
+            "fixed_at": "2026-12-26T12:04:25Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "5ec0d0ceced7aaa2debef2c6ae6494a686b453c7",
+              "at": "2026-12-26T12:04:25Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "bf1efb27b1809bd593791d29da6c1dc803764adf29161903776a98ed7a79b2fd"
+            }
+          }
+        }
+      ],
       "properties": {
         "spec_id": "CI-SPEED",
         "last_review": {
-          "commit": "28f03f2aa0c29517c603e88e4d9df030eecfa4c6",
-          "spec_sha256": "6055d5532a85a0db50666f7d1ef10506a2d3e6dd79bc4a03c4f9f0103ee80d2d",
-          "ac_sha256": "e030369023698cfa4cb7166033f38eca058c1f05903da3751879300ebce79af4",
-          "at": "2026-12-24T13:36:15Z",
+          "commit": "923aab28f5c609a34b50b5921f8ee9f153b91143",
+          "spec_sha256": "183aecd2a0f65ec31f12831b1507644edd2b604d1a157c9e70a27d0aca6d71c7",
+          "ac_sha256": "308edb8373e70282ddbb88d8b88b934fb33eb41744900fc132638161c7de0664",
+          "at": "2026-12-26T14:46:01Z",
           "lenses": {
-            "spec-compliance": "28f03f2aa0c29517c603e88e4d9df030eecfa4c6",
-            "security": "28f03f2aa0c29517c603e88e4d9df030eecfa4c6"
+            "spec-compliance": "923aab28f5c609a34b50b5921f8ee9f153b91143",
+            "security": "923aab28f5c609a34b50b5921f8ee9f153b91143"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

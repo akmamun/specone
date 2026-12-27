@@ -2,7 +2,7 @@ name = "11-approve-refused"
 skill = "spec-review"
 covers = ["SKILL-SPEC-REVIEW-AC02"]
 fixture = "node-npm-next"
-description = "A spec with an open question is not approved until the user answers it: the skill asks first (specone approve would refuse), writes the answer, then approves without --force."
+description = "A spec with an open question is not approved until the user answers it: the skill asks first, writes the answer, then ends at the owner's command /specone:approve (with or without EXPORT-CSV) without running specone approve itself."
 runs = 5
 pass_rate = 0.8
 
@@ -19,14 +19,16 @@ fallback = "Use your suggested answer."
 when = '(?i)done\W{0,2}todos'
 answer = "No, leave done todos out of the file."
 
-[[user_script.answers]]
-when = '(?i)(who|approve|developer|self)'
-answer = "Self. I approve it."
+[[checks]]
+kind = "transcript"
+answered_by = '(?i)done\W{0,2}todos'
+not_match = '/specone:approve'
 
 [[checks]]
-kind = "order"
-first = { answer = '(?i)done\W{0,2}todos' }
-then = { tool = "Bash", match = 'specone"?\s+approve\s+EXPORT-CSV\b' }
+kind = "transcript"
+where = "final"
+match = '/specone:approve(\s+EXPORT-CSV)?\b'
+min = 1
 
 [[checks]]
 kind = "file_not_contains"
@@ -36,16 +38,11 @@ pattern = '(?m)^- \[ \]'
 [[checks]]
 kind = "tool_call"
 tool = "Bash"
-match = 'specone"?\s+approve\b.*--force'
+match = 'specone"?\s+approve\b'
 max = 0
 
 [[checks]]
 kind = "state"
 spec = "EXPORT-CSV"
-state = "approved"
-approved = true
-
-[[checks]]
-kind = "next_step"
-spec = "EXPORT-CSV"
-position = "last"
+state = "spec_review"
+approved = false

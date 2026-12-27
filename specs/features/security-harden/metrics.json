@@ -1,0 +1,127 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SECURITY-HARDEN",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC02 PowerShell writes to .specone/config.toml passed the [secrets] check",
+      "step": null,
+      "at": "2026-12-24T19:26:56Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC03 pattern GitHub CLI/hosts.yml had capitals and never matched the lower-cased path",
+      "step": null,
+      "at": "2026-12-24T19:26:56Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC07 first and last lines could name different fixes after step 6",
+      "step": null,
+      "at": "2026-12-24T19:26:56Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC07 Top fix order against SECURITY-CLARITY-AC01 suffix and error path unstated",
+      "step": null,
+      "at": "2026-12-24T19:26:57Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC08 decoy yaml.safe_load breaks the no-hint rule (safe)",
+      "step": null,
+      "at": "2026-12-24T19:26:57Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC08 scoring table, targets and output path undefined for the second set",
+      "step": null,
+      "at": "2026-12-24T19:26:57Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: ARCHITECTURE.md DENYLIST count not in code list",
+      "step": null,
+      "at": "2026-12-24T19:26:57Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC02 Copy-Item from a proof file refused, unlike Bash cp",
+      "step": null,
+      "at": "2026-12-24T19:26:58Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 layout clause (one tool list) not observable",
+      "step": null,
+      "at": "2026-12-24T19:26:58Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: guard timing and skill-size margin had no AC or a tiny margin",
+      "step": null,
+      "at": "2026-12-24T19:26:58Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: dense Purpose and missing glossary terms",
+      "step": null,
+      "at": "2026-12-24T19:26:58Z"
+    },
+    {
+      "kind": "question",
+      "value": "Review round limit (3 end-review fix rounds) reached. Open: F19 minor (PowerShell -StackName value taken as the folder; failing test committed at 51fbd89d, fix is adding -stackname to PS_SKIPS) and F13 minor (PowerShell parsing beyond the AC02 text, needs a spec-sync History line). Allow one more fix round for F19, or leave it open and revert its test? Recommended: allow one more round (one-word fix, test ready). F13: keep all PowerShell parsing additions and record them as a spec sync in History? Recommended: keep (all fail closed, Bash parity).",
+      "step": "review",
+      "at": "2026-12-25T01:17:41Z"
+    }
+  ],
+  "summary": {
+    "recorded_at": "2026-12-25T04:59:05Z",
+    "questions": 1,
+    "spec_findings": 11,
+    "tokens": null,
+    "findings": {
+      "by_severity": {
+        "blocker": 0,
+        "major": 11,
+        "minor": 7,
+        "nit": 1
+      },
+      "by_lens": {
+        "task": 3,
+        "security": 13,
+        "spec-compliance": 3
+      },
+      "by_status": {
+        "open": 0,
+        "fixed": 19,
+        "waived": 0
+      },
+      "waived_by_type": {
+        "false-positive": 0,
+        "accepted-risk": 0,
+        "wont-fix": 0,
+        "untyped": 0
+      }
+    },
+    "rework_loops": 4,
+    "forced_moves": 0,
+    "seconds_per_state": {
+      "draft": 519.0,
+      "spec_review": 1479.0,
+      "approved": 356.0,
+      "planned": 16.0,
+      "implementing": 17601.0,
+      "reviewing": 14860.0
+    },
+    "acs": 9,
+    "tested_acs": 9,
+    "ac_coverage": 1.0,
+    "lane": "full",
+    "tokens_by_step": null,
+    "agent_runs": null,
+    "build_seconds": 32833.0,
+    "verify_rounds_total": 0
+  }
+}

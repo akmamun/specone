@@ -32,8 +32,10 @@ PORTABLE = (
     / "SKILL.md"
 )
 # The most severe advisory of audit_tests.PROJECT with the default fake OSV:
-# critical requests 2.19.0, upgrade_to 2.20.0.
-TOP_FIX = "upgrade requests to 2.20.0 (GHSA-dddd-eeee-ffff)"
+# critical requests 2.19.0. E2E-FIXES-AC05: the fix names the package row's
+# upgrade_to (2.25.1, which fixes every advisory of requests 2.19.0), not the
+# advisory's own 2.20.0.
+TOP_FIX = "upgrade requests to 2.25.1 (GHSA-dddd-eeee-ffff)"
 NO_FIX_ID = "GHSA-nnnn-nnnn-nnnn"
 LATER_FIX_ID = "PYSEC-2099-50"
 

@@ -30,10 +30,12 @@ listed under **Changed** with the step to take.
 
 ## Which version to install
 
-- **A tag:** exactly that release. Plugin installs pin `#dist-v0.32.0`;
-  that tag holds the same files as the `dist` branch at that release (the
-  launcher, the plugin and the CLI; no tests, docs or dev files). CLI
-  installs with `uv` or `pipx` and the review Action pin `@v0.32.0`. Use
+- **A tag:** exactly that release. Plugin installs use `#dist`; to stay
+  on one release, use the `dist-v` tag in the
+  [pin note](install.md#pin-a-version). That tag holds the same files as
+  the `dist` branch at that release (the launcher, the plugin and the CLI;
+  no tests, docs or dev files). CLI
+  installs with `uv` or `pipx` and the review Action pin `@v0.33.0`. Use
   the latest stable release named in the [README](https://github.com/visieai/specone/blob/main/README.md#versions).
 - **`#dist` / `@dist`:** always the newest release, as soon as it is
   published (never unreleased work).
@@ -45,7 +47,7 @@ release is named in the README and the CHANGELOG.
 ## Not covered
 
 - How an AI tool marked **compatible** behaves (tool status: see the
-  [README](https://github.com/visieai/specone/blob/main/README.md#supported-ai-tools)).
+  [install.md](https://github.com/visieai/specone/blob/main/docs/install.md#supported-ai-tools)).
 - The text of prompts, skills and agent files: they change in any release
   to make the agents work better.
 - The text output without `--json`, and the wording of messages.

@@ -28,13 +28,17 @@ CHANGELOG_URL = BLOB + "CHANGELOG.md"
 README_URL = "https://github.com/visieai/specone#readme"
 SHA_PIN = re.compile(r"^\s*-?\s*uses:\s*([\w.-]+/[\w./-]+)@(\S+)(.*)$", re.MULTILINE)
 
+# DOCS-SITE-MORE-AC01 amends the DOCS-SITE-AC02 menu list to this one.
 NAV = [
     ("Home", ["index.md"]),
     ("Install", ["install.md"]),
-    ("Guide", ["guide.md", "USE_CASES.md", "spec-format.md"]),
-    ("Reference", ["cli-json.md", "contract.md"]),
+    ("Get started", ["quickstart.md", "concepts.md", "USE_CASES.md"]),
+    ("Guide", ["guide.md", "spec-format.md"]),
+    ("Reference", ["commands.md", "cli-json.md", "contract.md"]),
     ("Security", ["security.md"]),
     ("Troubleshooting", ["troubleshooting.md"]),
+    ("FAQ", ["faq.md"]),
+    ("Comparison", ["comparison.md"]),
     ("Changelog", [CHANGELOG_URL]),
 ]
 EXCLUDED_FILES = {
@@ -134,6 +138,31 @@ def anchors(path: Path) -> set[str]:
     return ids
 
 
+def link_problems(page: str) -> list[str]:
+    """Lists the relative links of a docs page that the strict build rejects.
+
+    A relative link must name a non-excluded file under docs/, and its anchor
+    must name a heading of the target page (DOCS-SITE-AC03).
+    """
+    source = DOCS / page
+    problems: list[str] = []
+    for target in link_targets(read(source)):
+        if SCHEME.match(target.strip()):
+            continue
+        path, _, anchor = target.strip().partition("#")
+        resolved = (source.parent / path).resolve() if path else source.resolve()
+        try:
+            rel = resolved.relative_to(DOCS.resolve()).as_posix()
+        except ValueError:
+            problems.append(f"{page}: {target} leaves docs/")
+            continue
+        if not resolved.is_file() or excluded(rel):
+            problems.append(f"{page}: {target} is not a site file")
+        elif anchor and rel.endswith(".md") and anchor not in anchors(resolved):
+            problems.append(f"{page}: {target} names no heading")
+    return problems
+
+
 class MkdocsConfigTest(unittest.TestCase):
     """DOCS-SITE-AC01: mkdocs.yml builds docs/ with the Material theme."""
 
@@ -181,6 +210,7 @@ class MenuTest(unittest.TestCase):
 
     def test_DOCS_SITE_AC02_menu_order_and_files_exist(self) -> None:
         # DOCS-SITE-AC02: the exact menu, and every relative path is a file in docs/.
+        # DOCS-SITE-MORE-AC01: the menu is the amended NAV list above.
         self.assertEqual(nav(self.text), NAV)
         for page in nav_pages():
             with self.subTest(page=page):
@@ -218,23 +248,7 @@ class SiteLinksTest(unittest.TestCase):
     def test_DOCS_SITE_AC03_relative_links_stay_in_the_site(self) -> None:
         # DOCS-SITE-AC03: a relative link names a non-excluded file under docs/,
         # and its anchor names a heading of the target page.
-        problems: list[str] = []
-        for page in nav_pages():
-            source = DOCS / page
-            for target in link_targets(read(source)):
-                if SCHEME.match(target.strip()):
-                    continue
-                path, _, anchor = target.strip().partition("#")
-                resolved = (source.parent / path).resolve() if path else source.resolve()
-                try:
-                    rel = resolved.relative_to(DOCS.resolve()).as_posix()
-                except ValueError:
-                    problems.append(f"{page}: {target} leaves docs/")
-                    continue
-                if not resolved.is_file() or excluded(rel):
-                    problems.append(f"{page}: {target} is not a site file")
-                elif anchor and rel.endswith(".md") and anchor not in anchors(resolved):
-                    problems.append(f"{page}: {target} names no heading")
+        problems = [p for page in nav_pages() for p in link_problems(page)]
         self.assertEqual(problems, [])
 
     def test_DOCS_SITE_AC03_outside_links_are_absolute_github_urls(self) -> None:
@@ -296,9 +310,14 @@ class DocsWorkflowTest(unittest.TestCase):
         self.assertRegex(" ".join(step[0]), r"id: deployment\b")
 
     def test_DOCS_SITE_AC04_concurrency_never_cancels(self) -> None:
-        # DOCS-SITE-AC04: a deploy is never cut off halfway.
-        conc = [ln.strip() for ln in block(self.text, "concurrency")]
+        # DOCS-SITE-AC04: a deploy is never cut off halfway. The group is on
+        # the deploy job (review F2): a pull-request build shares no group with
+        # a deploy, so it never replaces a waiting deploy from main.
+        self.assertEqual(block(self.text, "concurrency"), [], "concurrency is workflow-wide")
+        deploy = "\n".join(job_block(self.text, "deploy"))
+        conc = [ln.strip() for ln in block(deploy, "concurrency", 4)]
         self.assertEqual(sorted(conc), ["cancel-in-progress: false", "group: pages"])
+        self.assertEqual(block("\n".join(job_block(self.text, "build")), "concurrency", 4), [])
 
     def test_DOCS_SITE_AC04_actions_pinned_like_ci(self) -> None:
         # DOCS-SITE-AC04: 40-char SHAs with # vX.Y.Z; checkout/setup-python as in ci.yml.

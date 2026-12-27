@@ -140,3 +140,4 @@ spec also gives no next step. D0056 items 1 and 6.
 - 2026-12-23: HUMAN-COMMANDS-AC02 amended: WAIVE-ONE: findings accept removed
 - 2026-12-23: HUMAN-COMMANDS-AC01, HUMAN-COMMANDS-AC02 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-human-commands.md.
+- 2026-12-25: Amended by NEXT-SUGGEST-AC04: HUMAN-COMMANDS-AC02: with copied Claude Code skills, the owner's step is shown as `! .specone/bin/specone ...`. AC text unchanged.

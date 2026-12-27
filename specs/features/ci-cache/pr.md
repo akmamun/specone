@@ -1,8 +1,10 @@
-feat(CI-CACHE): warm the pip cache on main
+feat(CI-CACHE): Warm the pip cache on main
 
 ## What changed
 
-A new cache-only workflow, `.github/workflows/cache-warm.yml`, runs on push to `main` (and on manual dispatch). It installs the hashed development tools once for each Python setup `ci.yml` caches (Linux 3.11 and 3.15, macOS 3.11, Windows 3.11), so the pip cache is saved on `main`, where every pull request and merge-queue run can restore it. It runs no tests or lint; `ci.yml` is unchanged. A test keeps the warm matrix equal to the setups `ci.yml` caches.
+CI-QUEUE-LINUX (owner-approved, v0.33) amended CI-CACHE-AC01: `ci.yml` also runs on a push to `main`, for the real macOS tests.
+
+The code for the amended text was built, tested and reviewed under CI-QUEUE-LINUX. Review fix F3 (shared with CI-FAST F3 and CI-QUEUE-MACOS F6) made the CI-FAST Precondition say that a direct push to `main` is tested by CI after it lands, as the amended AC says; AC text and behavior unchanged. This note closes CI-CACHE again with an end review at the current ACs, a spec sync and one verify run of `make -C ../.. check`.
 
 ## Acceptance criteria
 
@@ -13,14 +15,14 @@ A new cache-only workflow, `.github/workflows/cache-warm.yml`, runs on push to `
 
 ## Red and green
 
-| Phase | Command | Exit code |
-|---|---|---|
-| red | `make -C ../.. test` | 2 (only `test_ci_cache` failed, on assertions) |
-| green | `make -C ../.. test` | 0 (115 modules, 3475 tests) |
+| Phase | Command | Exit code | Time |
+|---|---|---|---|
+| red | `make -C ../.. test` | 2 | 2026-12-19T08:23:35Z |
+| green | `make -C ../.. test` | 0 | 2026-12-26T02:05:45Z |
 
 ## Review
 
-Findings: 1 major, 2 minor (all spec-compliance); 0 security. Fixed: 2; open: 1 (F3, fixed in the code but outside the re-review's scope); waived: 0.
+Review: 3 findings; by severity: blocker 0, major 0, minor 2, nit 1; by lens: spec-compliance 3; open 0, fixed 3, waived 0.
 
 ## Waivers
 
@@ -28,4 +30,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-19-ci-cache.md](changes/2026-12-19-ci-cache.md)
+[changes/2026-12-26-ci-cache.md](changes/2026-12-26-ci-cache.md)

@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "spec-compliance/code-list-names-other-spec-design"
+            },
+            {
+              "id": "spec-compliance/dist-size-outcome-scenario-not-pointed"
+            },
+            {
+              "id": "spec-compliance/dup-submodule-docs-helpers"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/dup-submodule-docs-helpers",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The new test copies the docs-section reader, `norm` and the docs-line constants that already exist in the DIST-SIZE-AC05 test (plugin/cli/tests/test_dist_size_submodule.py:25-50), so the same thing is done in two places; it should import them."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_submodule_slim.py"
+                },
+                "region": {
+                  "startLine": 44
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "dup-submodule-docs-helpers",
+            "file": "plugin/cli/tests/test_submodule_slim.py",
+            "line": 44,
+            "ac": "SUBMODULE-SLIM-AC01",
+            "summary": "The new test copies the docs-section reader, `norm` and the docs-line constants that already exist in the DIST-SIZE-AC05 test (plugin/cli/tests/test_dist_size_submodule.py:25-50), so the same thing is done in two places; it should import them.",
+            "evidence": "test_submodule_slim.py:32-41 repeats INSTALL, SECTION, REMOTE, CLONE, ADD, CONFIG, LOCAL_CLONE, FILE_OK of test_dist_size_submodule.py:25-35; norm at :44 equals :38; section_body at :56 repeats section_lines at :50.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:12:33Z",
+            "seen_commit": "12882e1c0a67c5819ec2ebba4ab5c3fb2b07bf41",
+            "fixed_at": "2026-12-25T09:57:20Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8333e8c34980828e7dce2b098cc0fed11a807501",
+              "at": "2026-12-25T09:57:20Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "426d72a27e053d3cff6ff3f2518c6846f0a22efaa350f91c52605c55abcd45f2"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/dist-size-outcome-scenario-not-pointed",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The SUBMODULE-SLIM constraint says DIST-SIZE's outcome row and scenario point to this spec, but the Amended by History line did not say so."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/dist-size/spec.md"
+                },
+                "region": {
+                  "startLine": 240
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "dist-size-outcome-scenario-not-pointed",
+            "file": "specs/features/dist-size/spec.md",
+            "line": 240,
+            "ac": null,
+            "summary": "The SUBMODULE-SLIM constraint says DIST-SIZE's outcome row and scenario point to this spec, but the Amended by History line did not say so.",
+            "evidence": "specs/features/submodule-slim/spec.md Constraints vs specs/features/dist-size/spec.md:240 History line; outcome row :40 and scenario :59-62 unchanged.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T09:12:33Z",
+            "seen_commit": "12882e1c0a67c5819ec2ebba4ab5c3fb2b07bf41",
+            "fixed_at": "2026-12-25T09:57:20Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "8333e8c34980828e7dce2b098cc0fed11a807501",
+              "at": "2026-12-25T09:57:20Z",
+              "claim": true
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "cb23c73d07dd239ec730083798e1d983c295b10c9ff0d8780416519a7427da45"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "8333e8c34980828e7dce2b098cc0fed11a807501",
+              "evidence": "specs/features/dist-size/spec.md:240 History line now says the teammate part of the outcome row and the third scenario point to SUBMODULE-SLIM.",
+              "at": "2026-12-25T09:57:20Z"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/code-list-names-other-spec-design",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The front matter `code:` now lists specs/features/review-smoke-mac/design.md, the REVIEW-SMOKE-MAC plan. No SUBMODULE-SLIM AC needs it, and the Constraints say only docs/install.md, the launcher hint and their tests change. `map --fill` added it because commit 0a7751c5 (test(SUBMODULE-SLIM)) also carried the REVIEW-SMOKE-MAC plan."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/submodule-slim/spec.md"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "code-list-names-other-spec-design",
+            "file": "specs/features/submodule-slim/spec.md",
+            "line": 7,
+            "ac": null,
+            "summary": "The front matter `code:` now lists specs/features/review-smoke-mac/design.md, the REVIEW-SMOKE-MAC plan. No SUBMODULE-SLIM AC needs it, and the Constraints say only docs/install.md, the launcher hint and their tests change. `map --fill` added it because commit 0a7751c5 (test(SUBMODULE-SLIM)) also carried the REVIEW-SMOKE-MAC plan.",
+            "evidence": "specs/features/submodule-slim/spec.md:7; git show --stat 0a7751c5 lists specs/features/review-smoke-mac/design.md",
+            "verified": false,
+            "cwe": null,
+            "fix": "Drop the entry from `code:` (owner call, since `map --fill` re-adds files of the spec's own commits), or accept it as history of the mixed commit.",
+            "status": "fixed",
+            "first_seen": "2026-12-26T06:10:05Z",
+            "seen_commit": "e44da3a2a748e23274959faabe381180ee0a00b7",
+            "fixed_at": "2026-12-26T07:12:28Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9b846b195d80414de0937e869bdb4c0d5ed58dcd",
+              "at": "2026-12-26T07:12:28Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "32aa9ba5a183ea0c5f8729a9f9e5133fb5051e24086fe68bd09a1cc12362165f"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "SUBMODULE-SLIM",
+        "last_review": {
+          "commit": "58f09450f44320268d40fa4878d2eca185181213",
+          "spec_sha256": "921ff737bd775b8f1abf5b7ecbdaa13a1946e5b6786ad238f863317ced3ec905",
+          "ac_sha256": "be021deeeef025b271350697cb029fda51d2ea059ee8d06d0e0b766b11018901",
+          "at": "2026-12-26T11:45:30Z",
+          "lenses": {
+            "security": "58f09450f44320268d40fa4878d2eca185181213",
+            "spec-compliance": "58f09450f44320268d40fa4878d2eca185181213"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

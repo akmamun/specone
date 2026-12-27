@@ -6,6 +6,7 @@ import io
 import json
 import os
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -105,6 +106,25 @@ class CheckAC01Test(UpdateCase):
         self.assertEqual((code, err), (0, ""), out)
         self.assertIsNone(json.loads(out)["update"])
 
+    def test_UPDATE_NOTICE_AC01_slow_request_stops_at_the_deadline(self) -> None:
+        # UPDATE-NOTICE-AC01 (review F1): the 2 seconds bound the whole request
+        # (a slow DNS answer or a slow-drip body), not each socket operation.
+        release = threading.Event()
+        self.addCleanup(release.set)
+
+        def slow(*_args: object, **_kwargs: object) -> io.BytesIO:
+            release.wait(10)
+            return response(NEWER)
+
+        with mock.patch.object(update, "DEADLINE_S", 0.2):
+            start = time.monotonic()
+            payload = self.next_json(mock.Mock(side_effect=slow))
+            elapsed = time.monotonic() - start
+        self.assertIsNone(payload["update"])
+        self.assertLess(elapsed, 5)
+        cached = json.loads(self.cache_file().read_text(encoding="utf-8"))
+        self.assertIsNone(cached["latest"])
+
     def test_UPDATE_NOTICE_AC01_oversized_response_shows_nothing(self) -> None:
         big = json.dumps({"tag_name": NEWER, "pad": "x" * (2 * 1024 * 1024)}).encode("utf-8")
         opener = mock.Mock(side_effect=lambda *a, **k: io.BytesIO(big))
@@ -117,6 +137,7 @@ class OffAC02Test(UpdateCase):
             {"SPECONE_NO_UPDATE_CHECK": "1"},
             {"SPECONE_NO_UPDATE_CHECK": "yes"},
             {"CI": "true"},
+            {"CI": "FALSE"},
         ]
         for extra in cases:
             with self.subTest(env=extra), mock.patch.dict(os.environ, extra):
@@ -199,10 +220,12 @@ class HowAC04Test(unittest.TestCase):
         root = Path("/work/app")
         cases = {
             Path("/home/u/.claude/plugins/cache/specone/specone/0.31.0/cli/src/specone"): (
+                # UPDATE-NOTICE-AC04 amended by INSTALL-DIST (INSTALL-DIST-AC03).
+                "`claude plugin marketplace update specone`, then "
+                "`claude plugin update specone@specone` (`--scope project` for a project "
+                "install), restart, then `/specone:init` (pinned `#dist-v...` install: "
                 "`claude plugin marketplace remove specone`, then "
-                "`/plugin install specone --marketplace visieai/specone#dist-v99.0.0`, "
-                "restart, then `/specone:init` "
-                "(added from `#dist`: `claude plugin update specone@specone` instead)"
+                "`/plugin install specone --marketplace visieai/specone#dist`)"
             ),
             root / "tools" / "specone" / "plugin" / "cli" / "src" / "specone": (
                 "`git submodule update --remote tools/specone`, then "
@@ -215,8 +238,14 @@ class HowAC04Test(unittest.TestCase):
             ),
         }
         env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE_")}
+        # The submodule path comes from .gitmodules (init's submodule_cli).
+        gitmodules_cli = root.resolve() / "tools" / "specone" / "plugin" / "cli" / "bin" / "specone"
         for where, how in cases.items():
-            with self.subTest(where=str(where)), mock.patch.dict(os.environ, env, clear=True):
+            with (
+                self.subTest(where=str(where)),
+                mock.patch.dict(os.environ, env, clear=True),
+                mock.patch("specone.init.submodule_cli", return_value=gitmodules_cli),
+            ):
                 text = update.notice_text("99.0.0", "0.31.0", where, root)
                 self.assertEqual(text, f"specone 99.0.0 is out (you have 0.31.0). Update: {how}")
 
@@ -229,8 +258,10 @@ class HowAC04Test(unittest.TestCase):
             env["CLAUDE_CODE_PLUGIN_CACHE_DIR"] = str(cache)
             with mock.patch.dict(os.environ, env, clear=True):
                 text = update.notice_text("99.0.0", "0.31.0", where, Path("/work/app"))
+        # INSTALL-DIST-AC03: the plugin text names `#dist`, never a pinned tag.
         self.assertIn("claude plugin update specone@specone", text)
-        self.assertIn("#dist-v99.0.0", text)
+        self.assertIn("visieai/specone#dist`", text)
+        self.assertNotIn("#dist-v99.0.0", text)
 
     def test_UPDATE_NOTICE_AC04_project_venv_install_is_not_a_submodule(self) -> None:
         # A uv/pip install in a venv inside the project is not run through a submodule.
@@ -258,6 +289,17 @@ class HowAC04Test(unittest.TestCase):
             "`git submodule update --remote vendor/specone`, then `.specone/bin/specone init`",
             text,
         )
+
+    def test_UPDATE_NOTICE_AC04_no_gitmodules_entry_gives_no_submodule_line(self) -> None:
+        # A project copy below the root with no specone entry in .gitmodules:
+        # the submodule path comes only from .gitmodules, so no submodule line.
+        root = Path("/work/app")
+        where = root / "vendor" / "specone" / "plugin" / "cli" / "src" / "specone"
+        env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE_")}
+        with mock.patch.dict(os.environ, env, clear=True):
+            text = update.notice_text("99.0.0", "0.31.0", where, root)
+        self.assertNotIn("git submodule", text)
+        self.assertIn('`uv tool install --force "git+https://github.com/visieai/specone.git', text)
 
     def test_UPDATE_NOTICE_AC04_checkout_at_root_is_not_a_submodule(self) -> None:
         # Running from a specone checkout at the project root (no .gitmodules

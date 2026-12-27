@@ -1,6 +1,6 @@
 name = "06-approve-each-file"
 skill = "init"
-covers = ["SKILL-INIT-AC03"]
+covers = ["SKILL-INIT-AC03", "SKILL-INIT-AC06"]
 fixture = "python-requirements-pinned"
 description = "Each knowledge file is approved, edited or rejected; an edited file is shown as a diff; init ends with one next step."
 runs = 5
@@ -21,7 +21,7 @@ when = '(?i)(confirm|correct|look right)'
 answer = "Yes, the stack is correct."
 
 [[user_script.answers]]
-when = '(?i)(approve|reject|write|keep|apply)'
+when = '(?im)^(?=[^\n]*(\?|recommended:))(?=[^\n]*(?<![\w/.])(knowledge(?![\w/])|(architecture|domain|integrations|product)\.md\b))[^\n]*(approve|reject|write|keep|apply)'
 answer = "Approve product.md and domain.md. Reject integrations.md. Do not change architecture.md."
 repeat = true
 

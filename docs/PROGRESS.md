@@ -9,123 +9,158 @@ paid evals are in [CONTRIBUTING.md](../CONTRIBUTING.md#maintainer-workflow-batch
 Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 [history up to 2026-12-11](archive/PROGRESS-history-2026-12.md).
 
-## Current state (2026-12-24)
+## Current state (2026-12-27)
 
-- **Release:** v0.31.0 (2026-12-22, #149, tag on `b8ca660a`; `dist` and
-  `dist-v0.31.0` pushed by the release workflow). Earlier releases: the
+- **Release:** v0.32.0 (2026-12-24, PR #151, tag on `c50e1908`; `dist` and
+  `dist-v0.32.0` pushed by the release workflow). Earlier releases: the
   [CHANGELOG](../CHANGELOG.md). Exceptions to "tags are never moved": the
   two v0.28.0 re-tags ([archive](archive/PROGRESS-v024-v032.md#current-state-as-of-2026-12-22-re-tags)).
 - **Phase:** the stable 0.x line (ROADMAP "Now"). One release per batch;
-  no PyPI (D0049); installs only from the self-hosted marketplace.
+  no PyPI (D0049); installs only from the self-hosted marketplace. From
+  v0.33.0 on, from one source, `visieai/specone#dist` (INSTALL-DIST).
 - **Installs:** user and project plugin scopes and the `specone` on PATH
-  run v0.31.0. A re-tag keeps the version: uninstall and install again.
-- **Batch:** v0.32.0. PR #151 (`v032` into `main`) left the merge queue
-  on 2026-12-24: the queue's Windows run (pull requests skip it,
-  CI-SPEED) found 4 guard bugs and 5 test bugs. Owner decision: hold the
-  tag; every gap goes into v0.32 on branch `v032-fixes` (worktree
-  `.claude/worktrees/v033`): GUARD-WINDOWS (with CI-SPEED and CI-FAST: a
-  manual `ci` run tests macOS and Windows), RELEASE-EVAL (test-only
-  changes keep the eval table), CLEAR-QUESTIONS (open questions get a
-  recommended answer), SKILL-SECURE (counts and `Next:` in the last
-  message), INIT-AGENTS (failed flush), TOOL-LIVE-MORE (Copilot CLI row,
-  logs; TOOL-LIVE and TOOL-LIVE-AGY amended), DOCS-SITE
-  (https://visieai.github.io/specone/, MkDocs Material). All done;
-  `make check` green on the merged branch.
-  Required checks on `main` updated to the two Windows shards
-  (2026-12-24, done).
-  Next: push `v032-fixes`, manual `ci` run (macOS, Windows), owner runs
-  `make tool-live` and `make release-eval`, PR into `main` through the
-  merge queue, tag v0.32.0 on the merge commit, owner turns on Pages
-  (Settings, Pages, Source "GitHub Actions"), then update the pilot
-  projects.
-## v0.32.0 batch (built, release next)
+  run v0.32.0. After v0.33.0, a pinned install (`#dist-v...`) moves once to
+  `#dist` (CHANGELOG `[0.33.0]`, "Changed").
+- **Batch:** v0.33.0, built on the integration branch `v033`, **ready to
+  release**: every spec done, `make check` green (6,049 tests), release eval
+  5 of 5 scenarios that ran passed (the Go one skipped), security bench set 2 at 16
+  of 16 with no decoy flagged. Late fixes from the release checks:
+  GUARD-GAPS-TWO-AC05, SECURITY-COVERAGE (bench data), DONE-LEAN-AC03 and the
+  DOCS-PLAIN AC05 test. Next: push `v033`, one PR, CI, merge, tag v0.33.0,
+  then pilot updates. Plan: [2026-12-24-v033-plan.md](proposals/2026-12-24-v033-plan.md)
+  (accepted 2026-12-24, widened 2026-12-25 to every gap and issue found).
 
-- Plan: [2026-12-22-v032-plan.md](proposals/2026-12-22-v032-plan.md)
-  (owner accepted A1, A2, B1-B4, C1-C4, E1-E6, F1-F3), plus the four
-  security specs (2026-12-22), every open proposal (moved in 2026-12-23)
-  and the late owner specs ([proposals/README.md](proposals/README.md)).
-- Owner decisions after the build (A to K): in the plan's "Owner decisions
-  after the build". Owner decisions 2026-12-23: lean tests (1-2 per
-  Then/And clause); red/green run only the spec's own tests (RUN-SCOPE);
-  all fixes go into v0.32; AC hash v2 for new approvals (AC-HASH-FULL);
-  UPGRADE-TEST-AC01 allows `.claude/settings.json`; done steps in 4
-  parallel agents.
-- Re-runs (SLOW-TESTS): green runs were re-run on 2026-12-23 because
-  timing tests failed under a load average of 130-420; fixed by
-  TRACE-TIMING, SECRET-GUARD relative checks and TEST-WORKERS. The
-  failing test IDs were not written down at the time; from now on each
-  re-run gets its own line with the test ID.
-- Batch rules (E4, E5): after the first full verify round the batch is
-  frozen (only fixes for its findings).
+## v0.33.0 batch (final checks, release next)
 
-### Spec states
+Specs: CI-QUEUE-LINUX, CI-WINDOWS-PR, CHECK-SPEED-BACK, RELEASE-EVAL-DEBUG,
+EVAL-FLAKY, INSTALL-DIST, DOCS-SITE-MORE, REMOVE-UNUSED, DIST-COMPLETE,
+DIST-SIZE, SECURITY-HARDEN, AGENT-LOOP, ARCH-DOCS, NEXT-SUGGEST, E2E-FIXES,
+DOCS-PLAIN, KNOWLEDGE-FRESH, SECURITY-CHECKS, SECURITY-COVERAGE, the P1 fix (SKILL-INIT-AC06), and the gap
+fixes from the 2026-12-25 audit: REVIEW-SMOKE-MAC, SUBMODULE-SLIM,
+SKILLS-STALE, CLI-WORKFLOW-AC10 (testrun timeout), CLI-MAP-AC06/AC07 with
+MAP-FILL-BRANCH, CLEAN-RUN-AC04, AGENT-LOOP-AC04, RELEASE-EVAL-DEBUG-AC02
+and REMOVE-UNUSED-AC06. The CHANGELOG `[Unreleased]` section lists each
+user-visible change.
 
-Snapshot of `v032` at `891ec138` (2026-12-24, after the PLUGIN-BASE
-launcher fix). The source of truth is `specone state list --json` on `v032`.
+### Release prep (2026-12-26)
 
-- 209 specs: `verifying` (109, every v0.32 spec, all reviewed after the
-  last fix), `done` (68), `draft` (30, legacy specs with a baseline),
-  `cancelled` (2: DONE-LESSON, REDACT-PATHS). None in `spec_review`,
-  `approved`, `implementing` or `reviewing`.
-- Final audit (Fable): 43 findings, all fixed on the `track/fa-*`
-  branches; the owner re-approved the amended specs (`393758fe`), all
-  rebuilt and end-reviewed.
-- Re-audit of the fixes: done; its findings fixed on `track/fb-r`,
-  `track/fb-c1`, `track/fb-c2`, `track/fb-d` and `track/fb-re`, merged into
-  `v032`, plus the PLUGIN-BASE launcher fix (`a3130f6e`: the project
-  launcher uses a `specone` on PATH when no Python 3.11+ is found).
-- Speed vs v0.31 (bytecode in the user cache for every command, the
-  `next` memo): `--version` 235 to 133 ms, `status` 496 to 478 ms, `next`
-  on this repo 10.4 to 4.4 s, guard 91 to 80 ms.
-- Install: `docs/install.md` shortened; reference parts moved
-  (`3bde4aec`). The `dist` layout was compared with the standard plugin
-  layout: no change. FINISH-TOUCHES later removed the `plugin/templates`
-  files no command reads: only `design.md` and `change-note.md` stay; the
-  decision template is `docs/decisions/TEMPLATE.md`.
+- On branch `close/rel` (from `v033`): `make release VERSION=0.33.0` bumped
+  every version file and the docs that name the latest release;
+  CHANGELOG `## [Unreleased]` became `## [0.33.0] - 2026-12-26` with a fresh
+  empty Unreleased, and the compare links for 0.32.0 and 0.33.0 were added.
+  The `### Evals` table is still empty.
+- Still to do: merge the remaining `close/*` lanes and `close/rel` into
+  `v033` (re-run `make release VERSION=0.33.0` if a merge brings back an
+  old version; move any new `[Unreleased]` entries into `[0.33.0]`); the
+  owner's paid `make release-eval` (fills the Evals table) and paid
+  `make security-bench SET=more`; `make release-check`; the live checks
+  below; the PR; the tag; the pilot updates.
 
-### Branches
+### Done (2026-12-25)
 
-Every `track/*` branch with work is merged into `v032`. The 11 one-commit
-branches `track/achash`, `track/audit`, `track/audit2`, `track/core`,
-`track/guard`, `track/initmap`, `track/release`, `track/runscope`,
-`track/security`, `track/tooling` and `track/tooling2` ("commit review
-findings (were gitignored)", `review.sarif` only) are **superseded**: they
-hold older review rounds than the rebuilds on `v032`, and every file
-conflicts (add/add). Do not merge them; delete each branch and its
-worktree (`~/specone-wt/v032-<track>`). The `track/fa-*` branches hold the
-final audit fixes and are merged into `v032`.
+- On `v033`: CI-QUEUE-LINUX, CI-WINDOWS-PR, CHECK-SPEED-BACK, EVAL-FLAKY,
+  INSTALL-DIST, DOCS-SITE-MORE, REMOVE-UNUSED, DIST-COMPLETE, DIST-SIZE,
+  SECURITY-HARDEN, AGENT-LOOP and ARCH-DOCS are `done`; the amended v0.32
+  specs (CI-DOCS-FAST, CI-FAST, CI-SPEED, CLI-WINDOWS, RELEASE-EVAL,
+  UPGRADE-TEST and others) were end-reviewed and verified again.
+- Built on worktree branches `build/v033-*` (one builder per worktree
+  under `.claude/worktrees/`), each to be merged into `v033`:
+  `e2e` (E2E-FIXES), `next` (NEXT-SUGGEST), `plain` (DOCS-PLAIN), `kf`
+  (KNOWLEDGE-FRESH), `p1` (SKILL-INIT-AC06), `fix-map` (CLI-MAP,
+  MAP-FILL-BRANCH), `fix-timeout` (CLI-WORKFLOW-AC10), `fix-minors`
+  (AGENT-LOOP, RELEASE-EVAL-DEBUG, REMOVE-UNUSED minors), `small`
+  (SKILLS-STALE, CLEAN-RUN-AC04, UPDATE-NOTICE), `ideas` (REVIEW-SMOKE-MAC,
+  SUBMODULE-SLIM, SMOKE-DOCS, DIST-SIZE), `close` (closing the amended CI
+  specs and CLI-WINDOWS), `iat` (INSTALL-ANY-TOOL), `release` (this file,
+  the CHANGELOG and the release-eval help text).
+- Security alerts for v0.33: 164 Dependabot and 10 CodeQL alerts dismissed
+  as test-only (planted bugs and old packages in `evals/seeds/`,
+  `evals/mass/fixtures/` and tests), 0 open.
 
 ### Release steps
 
-1. Done: all builds merged into `v032`; the superseded branches above
-   are not merged.
-2. Done: the owner re-approved the amended specs (Spec states).
-3. Done: rebuild and end review of every re-approved spec.
-4. Done: final batch audit (Fable), the re-audit and all their fixes,
-   merged into `v032`; every batch spec reviewed and in `verifying`.
-5. Done: all batch specs done; release commit `271cef05`; paid runs;
-   `make release-check` green; required checks on `main` updated.
-6. Done: PR #151 queued; the merge queue's Windows run failed; the
-   v0.32-fixes round (Batch line above) built every gap to done.
-7. Done (2026-12-24): GUARD-WINDOWS fix (links and junctions before `..`
-   on Windows, review F2-F5) and TOOL-LIVE fix (heredoc paths only,
-   quota skip) done; manual `ci` run green on macOS and Windows; owner
-   ran `make tool-live` (Codex pass, Copilot skipped: quota exceeded,
-   others not installed) and `make release-eval` (4 pass, init/01 FAIL on
-   `questions`, not a regression, Go skipped); `make release-check` ok.
-8. Next: push `v032-fixes` to `v032` (PR #151), enqueue it; after the merge,
-   tag the merge commit (`git tag v0.32.0 <merge-sha> && git push origin
-   v0.32.0`); owner turns on Pages (Source "GitHub Actions").
-9. Refresh the installs and the pilot projects' skill copies.
+1. Merge every `build/v033-*` branch into `v033`. Known conflicts: keep both
+   History lines in `specs/features/cli-workflow/spec.md` (e2e and
+   fix-timeout); `cli-windows`, `release-eval-debug` and CONTRIBUTING
+   (fix-minors and plain). Every spec `done`; the owner re-approves the
+   amended specs (E2E-FIXES, CI-FAST and the others the merges name).
+2. After all merges: run the KNOWLEDGE-FRESH-AC03 pattern merge once more
+   over every branch's per-spec pattern files; in `state.py`
+   `refusal_step` use `owner_command` only when it starts with `/`, else
+   `cli_command` (after the next and e2e merges); fix the
+   `amend_line_no_ac` lines in `cli-windows` (lines 130 and 136); re-run
+   `specone map --fill` for DIST-COMPLETE and AGENT-LOOP (their `code:`
+   lists miss `plugin/cli/README.md` and `project.py`).
+3. README "What's new in v0.33" (after DOCS-PLAIN, which owns the README,
+   is merged).
+4. Final free end-to-end sweep, `make install-check`, Fable audit of the
+   skills and agents, Fable batch audit; fix what they find in the batch.
+5. Security alert pages (standing rule below), then `make release-check`
+   (includes `dist-size`, the changelog and the eval table).
+6. Release commit (done on `close/rel`, 2026-12-26): rename `## [Unreleased]` to `## [0.33.0] - <date>`, bump
+   `__version__`; the owner runs `make release-eval` (paid), which fills the
+   CHANGELOG `### Evals` table.
+7. Owner approves the push; PR `v033` into `main` through the merge queue;
+   wait for the push run on `main` to pass `os-tests (macos-latest)`; tag
+   the merge commit (`git tag v0.33.0 <merge-sha> && git push origin
+   v0.33.0`).
+8. Owner's live checks after the tag (follow-ups below); refresh the
+   installs and the pilot projects' skill copies.
+
+### Standing rule: security alerts before every tag
+
+Before every tag, check the repository's Dependabot and code-scanning
+pages. Fix each alert in shipped code (`plugin/`, `review/`, `scripts/`
+used by users). Dismiss alerts in test-only code (`evals/seeds/`,
+`evals/mass/fixtures/`, tests) with a reason. No open alert at the tag.
 
 ## Open follow-ups (owner)
 
+- **Paid `make release-eval`** after the release commit: fills the
+  CHANGELOG table; `init/01-confirm-stack` must pass (P1). The Go scenario
+  `build/13-go-quick-lane` stays skipped without `go`.
+- **P1 one-scenario run:** a paid run of `init/01-confirm-stack` alone to
+  confirm the SKILL-INIT-AC06 fix before the full release eval, if wanted.
+- **Paid `make security-bench SET=more`** (SECURITY-HARDEN): record the
+  score. CodeQL may flag the planted bugs in
+  `evals/seeds/security-bench-more/`; they are on purpose.
+- **Live prompt-suggestion check (NEXT-SUGGEST-AC06):** five replies in
+  Claude Code, each ending in a `Next:` command that shows as the grey
+  suggestion; note the Claude Code version (the mod needs 2.1.287 or later;
+  check what an older version does). Recheck the troubleshooting bullet for
+  `allowManagedModsOnly` and `disableAllHooks`.
+- **Docs site network check (ARCH-DOCS):** on the built site, confirm the
+  browser loads no file from `unpkg.com` (mermaid is vendored).
+- **Folder-trust prompt** for a committed `.claude/settings.json`
+  (INSTALL-DIST): interactive; check once by hand.
+- **Push approval:** the owner approves the push of `v033` and the PR.
+- **4 vs 8 test workers (CHECK-SPEED-BACK):** run `gh workflow run ci --ref
+  <branch>` once with `SPECONE_TEST_JOBS` 4 and once with 8; keep 8 only if
+  neither `check (3.11)` nor `check (3.15)` is slower, else set the line in
+  `ci.yml` back to 4 and amend AC03. Then compare `check (3.15)` with the
+  slowest Windows shard on the next 3 queue runs (baseline 456 to 472 s;
+  target 300 s or less).
+- **Tag** v0.33.0 on the merge commit, after `os-tests (macos-latest)` is
+  green on the push to `main` (`gh run list --workflow ci.yml --event push
+  --branch main`); also check `--event merge_group --limit 20` for runs
+  cancelled for lack of a runner.
+- **Pilots:** update specone in the pilot projects (worktree, HTTPS push)
+  and regenerate their skill copies.
+- **Windows shard times on pull requests** (CI-WINDOWS-PR): check the next
+  10 PR runs (`gh run view <id> --json jobs`).
+- **Owner setting:** restrict updates of `dist` to the release workflow.
+- **Comparison page facts** (DOCS-SITE-MORE) were read 2026-12-25; recheck
+  when a tool changes.
+- **Live rows** for Copilot (second account), Gemini CLI, OpenCode and
+  Antigravity: `make tool-live` when installed.
+- **INSTALL-ANY-TOOL** stays draft; its `tests:` line named the deleted
+  `evals/install-any-tool/` (`build/v033-iat` updates it; needs approval).
+- **Open review nits (left open by choice):** REMOVE-UNUSED F7; CI-QUEUE-LINUX's
+  open minor (closed by the end review at HEAD, confirm).
 - Trademark search (name research done: specone.io uses "SpecOne(TM)").
 - Other AI tools (D0055): verified (Claude Code), integration files
-  verified (Codex, Copilot), compatible (the rest). The old matrix,
-  `docs/research/compat-matrix-v0.17.0.md`, was last checked at v0.17.0;
-  TOOL-LIVE's [Live checks](install.md#live-checks) table replaces it once
-  the owner runs `make tool-live`.
+  verified (Codex, Copilot), compatible (the rest); the
+  [Live checks](install.md#live-checks) table holds the live rows.
 - Frozen ideas (owner, 2026-12-20), revisited only when the owner asks:
   native plugins for other AI tools, `testrun --check/--test`,
   `out_of_diff` findings, `scope check`, finding IDs on resume and
@@ -138,17 +173,18 @@ final audit fixes and are merged into `v032`.
 Rulesets: `release-tags` (`v*` and `dist-v*` tags cannot be deleted, moved
 or force-pushed), `dist-branch` (`dist` cannot be deleted or force-pushed)
 and `merge-queue-main` (`main` merges through the queue); admins can
-bypass. Variable `SPECONE_REVIEW_SMOKE=true`: the review Action smoke job
-runs on every pull request.
+bypass. Variable `SPECONE_REVIEW_SMOKE=false`: the review Action smoke job
+is off (its macOS job got no runner). REVIEW-SMOKE-MAC makes it Linux-only;
+turn the variable on again after v0.33.0 ships.
 
 ## How to resume
 
-0. `git worktree list` and `git branch --list 'track/*'`, then
-   `git rev-list --count v032..<branch>` for each branch to see unmerged
-   work (the superseded branches under "Branches" show 1: delete them).
+0. `git worktree list` and `git branch --list 'build/v033-*'`, then
+   `git rev-list --count v033..<branch>` for each branch to see unmerged
+   work. Remove a worktree and its branch once it is merged and not needed.
 1. `git status`, `git log --oneline -5`, and `gh pr list` for open PRs.
 2. `specone status` for the spec table and `specone validate
-   --require-tests` for problems.
+   --require-tests` for problems (on `v033`).
 3. Continue with the first open item of "Release steps" above.
 4. Update this file after every step: phase, done, next, open questions.
 

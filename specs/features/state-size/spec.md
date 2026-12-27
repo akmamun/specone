@@ -137,3 +137,4 @@ specone reads a spec's `state.json` and `metrics.json` only up to 1,000,000 byte
 - 2026-12-23: STATE-SIZE-AC04 amended: Owner decision 2026-12-23 (audit): AC04 - per-commit failed-run spoilers are kept only for the newest 50 distinct commits, so state.json stays bounded with many commits.
 - 2026-12-23: Front matter `test` changed from `make check` (no Makefile in the app folder) to `make -C ../.. test-spec SPEC=STATE-SIZE` (v0.32 final audit); needs the owner's re-approval. AC text unchanged.
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-state-size.md.
+- 2026-12-25: Amended by REMOVE-UNUSED-AC01: STATE-SIZE-AC05: the full-versus-trimmed runs check compares `green_missing_note` instead of the removed `green_since_implementing`. AC text unchanged.

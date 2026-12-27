@@ -6,8 +6,11 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
+          "version": "0.32.0",
           "rules": [
+            {
+              "id": "spec-compliance/constraints-stale-triggers"
+            },
             {
               "id": "spec-compliance/duplicated-os-tests-runs-on-helper"
             },
@@ -111,18 +114,66 @@
               "file_sha256": "49a1418666d7cf2e940de1ecb66abed03200af45eca9bab031643b350f280958"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/constraints-stale-triggers",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Line 53 in Constraints still says the merge queue runs every step (fail closed). Since CI-QUEUE-LINUX, the macOS entry skips every step after checkout in the merge queue, as AC01 and ci.yml say. The AC text is correct; only this line is out of date."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-docs-fast/spec.md"
+                },
+                "region": {
+                  "startLine": 53
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "constraints-stale-triggers",
+            "file": "specs/features/ci-docs-fast/spec.md",
+            "line": 53,
+            "ac": null,
+            "summary": "Line 53 in Constraints still says the merge queue runs every step (fail closed). Since CI-QUEUE-LINUX, the macOS entry skips every step after checkout in the merge queue, as AC01 and ci.yml say. The AC text is correct; only this line is out of date.",
+            "evidence": "spec.md:53: \"the runner and the step conditions read only the event name, so they cannot disagree, and the merge queue runs every step (fail closed).\" AC01 (spec.md:38): \"the macOS entry on `pull_request` or `merge_group` -> `ubuntu-latest`, every step after checkout skipped\". ci.yml:94 runs-on maps macOS on merge_group to 'ubuntu-latest', and ci.yml:114,120,124,127,135 use `if: matrix.os != 'macos-latest' || (github.event_name != 'pull_request' && github.event_name != 'merge_group')`, so the macOS steps are skipped in the merge queue.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-25T10:46:25Z",
+            "seen_commit": "1a6d2f90a1a4c96578e13a34a5fdb79a4e22f021",
+            "fixed_at": "2026-12-26T00:38:24Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8ecf2ce774e95e414351a8bd2d165b2045d3f13f",
+              "at": "2026-12-26T00:38:24Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "064540a8421ec57f0e51039358f560c0a1ebd79359e246a29a6bc8066429d9af"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "CI-DOCS-FAST",
         "last_review": {
-          "commit": "7ecd73d06948c0c2e58e9062de6dcefe1f2f471b",
-          "spec_sha256": "7bbcee5ac7c0fec8610b0bc7606fa80904f3fb7339316ee319081e75514eea33",
-          "ac_sha256": "9e5a5185ef1295be55f7acc2827e6d277adb0a301de03549282f41184dc1e516",
-          "at": "2026-12-24T02:48:28Z",
+          "commit": "c08404de31ab4519a0b31d770af5901c19dfbb0f",
+          "spec_sha256": "611f849e85163086ae287edd2dd3edeb474310381e7c11a73e6515052d46d648",
+          "ac_sha256": "7f3e6489a927ac4d57b8090f2624ce4e288402d11059efa76941f32ec80de333",
+          "at": "2026-12-26T06:28:08Z",
           "lenses": {
-            "spec-compliance": "7ecd73d06948c0c2e58e9062de6dcefe1f2f471b",
-            "security": "7ecd73d06948c0c2e58e9062de6dcefe1f2f471b"
+            "spec-compliance": "c08404de31ab4519a0b31d770af5901c19dfbb0f",
+            "security": "c08404de31ab4519a0b31d770af5901c19dfbb0f"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

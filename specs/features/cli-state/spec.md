@@ -107,3 +107,5 @@ Every spec moves through a fixed series of steps, called the pipeline (brief sec
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
 - 2026-12-23: To be amended by AMEND-PROOF (AMEND-PROOF-AC03): CLI-STATE-AC01's transition table gains a guarded `approved` to `verifying` move for the amend path. Applies only through `specone amend` after the owner approves AMEND-PROOF; AC text unchanged now.
 - 2026-12-23: CLI-STATE-AC01 updated to today's behavior before baseline approval: the transition table also has the guarded `approved` to `verifying` amend path (AMEND-PROOF-AC03).
+- 2026-12-25: Amended by AGENT-LOOP-AC06: CLI-STATE-AC06: `verify_rounds` counts per stay in `verifying`. AC text unchanged.
+- 2026-12-25: Amended by E2E-FIXES: CLI-STATE-AC01: a refused move names `specone next`'s step, not the first allowed state (owner decision 2026-12-25). AC text unchanged.
