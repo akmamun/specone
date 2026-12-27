@@ -653,7 +653,9 @@ class ContinuationTest(unittest.TestCase):
         with mock.patch.dict(sys.modules), mock.patch.object(sys, "path", sys.path.copy()):
             sys.path.insert(0, str(SCRIPT.parent))
             self.assertTrue(SCRIPT.with_name("codex_continuation.py").is_file(), "scorer missing")
-            self.score = importlib.import_module("codex_continuation").score
+            module = importlib.import_module("codex_continuation")
+            self.score = module.score
+            self.listed_skills = module.listed_skills
 
     @staticmethod
     def evidence(lane: str) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
@@ -755,6 +757,69 @@ class ContinuationTest(unittest.TestCase):
         self.assertTrue(self.score(before, before, events[0], stale=True)["ok"])
         self.assertFalse(self.score(before, before, "", stale=True)["ok"])
         self.assertFalse(self.score(before, after, events[0], stale=True)["ok"])
+
+    def test_CODEX_AGENTS_AC04_role_use_and_inline_fallback_recorded_apart(self) -> None:
+        # CODEX-AGENTS-AC04: a completed spawn_agent call of a specone role counts
+        # as role use; a references/*.md read counts as inline fallback, never as a role.
+        before, after, events = self.evidence("full")
+
+        def item(**fields: Any) -> str:
+            return json.dumps({"type": "item.completed", "item": {"status": "completed", **fields}})
+
+        spawn = item(type="collab_tool_call", tool="spawn_agent", agent_type="specone-architect")
+        read = item(
+            type="command_execution",
+            exit_code=0,
+            command="cat .agents/skills/specone-review/references/reviewer-security.md",
+        )
+        role_only = self.score(before, after, "\n".join([*events, spawn]))
+        self.assertTrue(role_only["ok"], role_only)
+        self.assertEqual(
+            (role_only["roles"], role_only["spawns"], role_only["inline_references"]),
+            (["specone-architect"], 1, []),
+        )
+        inline_only = self.score(before, after, "\n".join([*events, read]))
+        self.assertTrue(inline_only["ok"], inline_only)
+        self.assertEqual(
+            (inline_only["roles"], inline_only["spawns"], inline_only["inline_references"]),
+            ([], 0, ["reviewer-security"]),
+        )
+        both = self.score(before, after, "\n".join([*events, spawn, read]))
+        self.assertEqual(both["roles"], ["specone-architect"])
+        self.assertEqual(both["inline_references"], ["reviewer-security"])
+        # An unfinished or failed call is no evidence of either.
+        pending = spawn.replace('"completed"', '"in_progress"')
+        failed = read.replace('"exit_code": 0', '"exit_code": 1')
+        neither = self.score(before, after, "\n".join([*events, pending, failed]))
+        self.assertEqual((neither["roles"], neither["inline_references"]), ([], []))
+
+    def test_CODEX_AGENTS_AC03_free_check_reads_the_project_skills_codex_lists(self) -> None:
+        # CODEX-AGENTS-AC01, CODEX-AGENTS-AC03: `--codex-skills` reads the names
+        # Codex lists from its prompt input; a user-wide copy or prose is no evidence.
+        project = Path("/work/project/.agents/skills")
+        block = (
+            "<skills_instructions>\n### Skill roots\n- `r0` = `/home/u/.agents/skills`\n"
+            f"- `r1` = `{project}`\n### Available skills\n"
+            "- specone-help: (file: r0/specone-help/SKILL.md)\n"
+            "- specone-spec: (file: r1/specone-spec/SKILL.md)\n</skills_instructions>"
+        )
+        output = json.dumps([{"content": [{"type": "input_text", "text": block}]}])
+        self.assertEqual(self.listed_skills(output, project), ["specone-spec"])
+        self.assertEqual(self.listed_skills(output), ["specone-help", "specone-spec"])
+        prose = json.dumps(["- specone-fix: (file: r1/specone-fix/SKILL.md)"])
+        self.assertEqual(self.listed_skills(prose, project), [])
+        self.assertEqual(self.listed_skills("not json", project), [])
+
+    def test_CODEX_AGENTS_AC03_free_check_without_codex_has_no_result(self) -> None:
+        # CODEX-AGENTS-AC03: without the codex program the free check reports no result.
+        module = load_script()
+        err = io.StringIO()
+        with (
+            mock.patch.object(module.shutil, "which", return_value=None),
+            contextlib.redirect_stderr(err),
+        ):
+            self.assertEqual(module.main(["--codex-skills"]), 1)
+        self.assertIn("No result", err.getvalue())
 
 
 if __name__ == "__main__":

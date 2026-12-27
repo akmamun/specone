@@ -21,6 +21,7 @@ process's environment plus `SPECONE_NO_UPDATE_CHECK=1`.
 Usage:
     python3 scripts/tool_live.py [--tools gemini,opencode,codex,antigravity,copilot]
         [--model <tool>=<model>] [--dry-run] [--json]
+    python3 scripts/tool_live.py --codex-skills [--json]   (free, no model call)
 
 Exit codes: 0 no tool failed (skipped tools do not fail), 1 a tool failed,
 2 usage error, 130 after Ctrl-C. Standard library only.
@@ -642,6 +643,11 @@ def parse(argv: Sequence[str]) -> argparse.Namespace:
         action="store_true",
         help="owner only: run three paid Codex resume checks",
     )
+    parser.add_argument(
+        "--codex-skills",
+        action="store_true",
+        help="free: check that Codex lists every specone skill (no model call)",
+    )
     parser.add_argument("--dry-run", action="store_true", help="print commands and cost only")
     parser.add_argument("--json", action="store_true", help="print JSON")
     parser.add_argument("--docs", type=Path, default=DOCS, help=argparse.SUPPRESS)
@@ -667,6 +673,51 @@ def parse(argv: Sequence[str]) -> argparse.Namespace:
         tools = ["codex"]
     args.selected = [(t, models[t]) for t in tools]
     return args
+
+
+def _codex_skills(as_json: bool) -> int:
+    """Free check (CODEX-AGENTS-AC01, AC03): Codex lists every copied specone skill.
+
+    Runs `codex debug prompt-input` (renders the session context, no model call)
+    in a new project after `specone init --tools codex`, with an empty
+    `CODEX_HOME`; never grants project trust. Custom agents are not listed by
+    any free command, so the roles stay an owner live check.
+    """
+    if not shutil.which("codex"):
+        print("Codex not installed. No result.", file=sys.stderr)
+        return 1
+    skills = CLI_SRC / "specone" / "templates" / "skills"
+    expected = sorted(p.parent.name for p in skills.glob("*/SKILL.md"))
+    with tempfile.TemporaryDirectory(prefix="specone-codex-skills-") as tmp:
+        root = Path(tmp).resolve() / "project"
+        root.mkdir()
+        runner._git(root, "init", "-q")
+        (root / "app.py").write_text("print(1)\n", encoding="utf-8")
+        if tool_check._specone(root, "init", "--tools", "codex")[0]:
+            print("specone init failed. No result.", file=sys.stderr)
+            return 1
+        home = Path(tmp) / "codex-home"  # empty: no sign-in, trust or user config used
+        home.mkdir()
+        env = {**os.environ, "CODEX_HOME": str(home)}
+        try:
+            proc = subprocess.run(
+                ["codex", "debug", "prompt-input"],  # noqa: S607
+                cwd=root,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            print(f"codex debug prompt-input failed: {exc}", file=sys.stderr)
+            return 1
+        listed = continuation.listed_skills(proc.stdout, root / ".agents" / "skills")
+    missing = sorted(set(expected) - set(listed))
+    ok = proc.returncode == 0 and not missing
+    report = {"ok": ok, "listed": listed, "missing": missing, "exit_code": proc.returncode}
+    print(json.dumps(report, indent=None if as_json else 2))
+    return 0 if ok else 1
 
 
 def _continuation(model: str, dry: bool, as_json: bool) -> int:
@@ -724,6 +775,8 @@ def main(argv: Sequence[str] | None = None, docs: Path | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     try:
+        if args.codex_skills:
+            return _codex_skills(args.json)
         if args.codex_continuation:
             return _continuation(args.selected[0][1], args.dry_run, args.json)
         if args.dry_run:

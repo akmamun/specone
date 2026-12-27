@@ -24,6 +24,40 @@ PROMPT = (
     "Do not approve, waive, push or change trust."
 )
 
+# The skills list in `codex debug prompt-input` (format not documented): a table of
+# skill roots, then one entry per skill with its root's short name.
+SKILL_ROOT = re.compile(r"^- `(r\d+)` = `([^`]+)`$", re.M)
+SKILL_LINE = re.compile(r"^- (specone-[a-z-]+): \(file: (r\d+)/", re.M)
+
+
+def listed_skills(prompt_input: str, folder: Path | None = None) -> list[str]:
+    """Names the Specone skills Codex lists in its rendered prompt input; [] when unreadable.
+
+    `codex debug prompt-input` renders the session context without a model call
+    (free). Only text inside its `<skills_instructions>` block counts and, with
+    `folder`, only skills found in that folder (not a user-wide copy).
+    """
+    try:
+        items: Any = json.loads(prompt_input)
+    except ValueError:
+        return []
+    names: set[str] = set()
+    stack = [items]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, dict):
+            stack.extend(item.values())
+        elif isinstance(item, list):
+            stack.extend(item)
+        elif isinstance(item, str) and "<skills_instructions>" in item:
+            block = item.split("<skills_instructions>", 1)[1].split("</skills_instructions>", 1)[0]
+            roots = dict(SKILL_ROOT.findall(block))
+            for name, short in SKILL_LINE.findall(block):
+                path = roots.get(short)
+                if folder is None or (path and Path(path).resolve() == folder.resolve()):
+                    names.add(name)
+    return sorted(names)
+
 
 def _commands(command: str) -> Iterator[list[str]]:
     """Extracts Specone invocations, including Codex shell wrappers and heredocs."""
