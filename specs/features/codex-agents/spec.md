@@ -42,6 +42,9 @@ independently of discovery and command help.
 - **And** verify valid names, descriptions and instructions with Codex.
   Preserve user edits and unrelated files, warn on conflicts, never duplicate
   roles, never write during preview and leave non-Codex installs unchanged.
+- **And** when `.codex` or `.codex/agents` is a symlink or not a real folder,
+  write no role and no guard hook there and warn; name each written role file
+  in the `git add` command the init report prints.
 
 ### CODEX-AGENTS-AC02: Dispatch the right step and preserve human decisions
 

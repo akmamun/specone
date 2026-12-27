@@ -421,6 +421,17 @@ class DocsAC07(Base):
             r"disposable project.{0,120}trusted hook blocks.{0,80}agent.{0,80}`!` command succeeds",
         )
 
+    def test_OWNER_INPUT_AC05_agents_md_keeps_owner_steps_human(self) -> None:
+        # OWNER-INPUT-AC05 (amended): the AGENTS.md init writes says the same.
+        flat = norm((REPO / "plugin/cli/src/specone/templates/AGENTS.md").read_text("utf-8"))
+        self.has(
+            flat,
+            r"only a human approves",
+            r"never run `specone approve`, `specone findings waive`, `specone audit waive` or `specone owner` for the owner",
+            r"even after a chat confirmation",
+            r"never approve a pull request with `gh`",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -342,7 +342,9 @@ example with `eval`, an interpreter such as `python -c`, or a renamed
 folder. A shell variable that holds the CLI is caught when it is set in the
 same call or comes before a human-only command (`"$P" approve`), but not
 through command substitution (`$(command -v specone) approve`), a default
-value (`${P:-specone}`) or a variable that holds `python3 -m specone`. The real control is the pull request diff of `state.json`,
+value (`${P:-specone}`) or a variable that holds `python3 -m specone`. In Codex, Copilot CLI and Gemini CLI the hook runs the project launcher
+`.specone/bin/specone`, so an agent that rewrites the launcher turns the
+guard off there. The real control is the pull request diff of `state.json`,
 `review.sarif` and `.specone/audit-waivers.toml`, reviewed by a person. The
 git identity on an approval records who ran it, but it does not prove a
 human did.

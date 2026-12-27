@@ -193,8 +193,12 @@ those tools from running owner-only commands for the owner.
   Require the expected transition for the same ID and revision. A pasted
   command, a success claim or `done` alone is insufficient. On a stale
   target, refresh the next step instead of repeating an obsolete command.
-- **And** a test checks this rule in the fix, spec and security skills and
-  their copies
+- **And** the `AGENTS.md` that `specone init` writes says the same: only a
+  person approves or waives; never run `specone approve`, `findings waive`,
+  `audit waive` or `specone owner` for the owner, even after a chat
+  confirmation, and never approve a pull request with `gh`
+- **And** a test checks this rule in the fix, spec and security skills, their copies
+  and the AGENTS.md template
 
 ### OWNER-INPUT-AC06: The guard works in Codex, Copilot CLI and Gemini CLI
 

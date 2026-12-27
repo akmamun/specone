@@ -37,6 +37,26 @@ def flat(text: str) -> str:
 
 
 class CodexAgents(InitTestCase):
+    def test_CODEX_AGENTS_AC01_symlinked_codex_folder_gets_nothing(self) -> None:
+        # CODEX-AGENTS-AC01 (amended): no role and no guard hook through a link.
+        with temp_dir() as root, temp_dir() as elsewhere:
+            (root / ".codex").symlink_to(elsewhere, target_is_directory=True)
+            result = self.init_ok(root, *CODEX)
+            self.assertEqual(list(elsewhere.iterdir()), [])
+            self.assertTrue(result["warnings"])
+            hooks = [h for h in result.get("guard_hooks", []) if h["tool"] == "codex"]
+            self.assertTrue(all(h["action"] == "not_added" for h in hooks), hooks)
+
+    def test_CODEX_AGENTS_AC01_git_add_names_written_roles(self) -> None:
+        # CODEX-AGENTS-AC01 (amended): the printed `git add` names each role file.
+        with temp_dir() as root:
+            git(root, "init", "-q")
+            (root / "app.py").touch()
+            code, out, err = run_cli(["--root", str(root), "init", "--tools", "codex"])
+            self.assertEqual(code, 0, err)
+            add = next(ln for ln in out.splitlines() if "git add" in ln)
+            self.assertIn(".codex/agents/specone-architect.toml", add)
+
     def test_CODEX_AGENTS_AC01_preview_install_repeat(self) -> None:
         with temp_dir() as root:
             (root / "app.py").touch()
