@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "SECRET-MASK",
-  "state": "spec_review",
+  "state": "verifying",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-27T16:54:46Z",
+    "hash": "c70bcb843c96a645c56ab32b47fa11b89f7f003d029928252bb12843cfb8d236",
+    "ac_hashes": {
+      "SECRET-MASK-AC01": "43caf23a89828d32fbd8a418417be5a4e9d7b71d966d7d36626dfc2e6a51d84f",
+      "SECRET-MASK-AC02": "66cbda425f3342b862228a4910893a7128df9407dc928aca6e725d3721cc3311",
+      "SECRET-MASK-AC03": "cbbc76153d7795b2a58a9173bf40d47a1e51751d0994261db9cd536ec6b83fbe",
+      "SECRET-MASK-AC04": "c64619cd3deabf84c5b4d7713d6b9746c2bf4f34459ca6948f86bce30e0cce85"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -57,6 +77,23 @@
       "move_index": 9,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "7edcb6eb14b1454a103163713c521f8303a4d932",
+      "duration_s": 728.109,
+      "started_at": "2026-12-27T16:17:11Z",
+      "output_tail": "ols/spec.md:52: warning untested_ac: HOST-FILE-TOOLS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC01.\nspecs/features/host-file-tools/spec.md:74: warning untested_ac: HOST-FILE-TOOLS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC02.\nspecs/features/host-file-tools/spec.md:90: warning untested_ac: HOST-FILE-TOOLS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC03.\nspecs/features/host-file-tools/spec.md:108: warning untested_ac: HOST-FILE-TOOLS-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC04.\nspecs/features/host-file-tools/spec.md:120: warning untested_ac: HOST-FILE-TOOLS-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC05.\nspecs/features/host-file-tools/spec.md:130: warning untested_ac: HOST-FILE-TOOLS-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains HOST-FILE-TOOLS-AC06.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/security-claims/spec.md:61: warning untested_ac: SECURITY-CLAIMS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-CLAIMS-AC01.\nspecs/features/security-claims/spec.md:84: warning untested_ac: SECURITY-CLAIMS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-CLAIMS-AC02.\nspecs/features/security-claims/spec.md:103: warning untested_ac: SECURITY-CLAIMS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-CLAIMS-AC03.\nspecs/features/security-claims/spec.md:123: warning untested_ac: SECURITY-CLAIMS-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-CLAIMS-AC04.\nspecs/features/security-claims/spec.md:139: warning untested_ac: SECURITY-CLAIMS-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-CLAIMS-AC05.\nspecs/features/security-claims/spec.md:160: warning untested_ac: SECURITY-CLAIMS-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-CLAIMS-AC06.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 37 warning(s) in 244 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 13,
+      "proven_by": "SECRET-MASK"
     }
   ],
   "history": [
@@ -157,6 +194,25 @@
       "by": "specone",
       "note": "Spec sync, owner answer 2026-12-27 \"change the spec\", code unchanged: AC01 drops the dangling \"or the name rule below\" and names the quoted (\"Authorization\": \"Bearer <v>\") and authorization=Bearer <v> header forms; Constraints count 59 -> 53 and add GUARD-WINDOWS-AC01 to the amend list; Spec review line 116 -> 104 deny rules; Purpose drops the removed --password/DB_PASS/.htpasswd examples.",
       "rework": true,
+      "forced": false,
+      "amend_source": "SECRET-MASK"
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-27T16:54:46Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "verifying",
+      "at": "2026-12-27T16:54:47Z",
+      "by": "akmamun",
+      "note": "amend proof from SECRET-MASK",
+      "rework": false,
       "forced": false,
       "amend_source": "SECRET-MASK"
     }
