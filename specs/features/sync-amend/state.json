@@ -76,6 +76,23 @@
       "move_index": 7,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SYNC-AMEND",
+      "command_sha256": "817f0095b3adf84a99e9ddca94b6e8b92614bb5ab3314922543b1bbd1e01cee2",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "df7f1d37d4a46bff423b9d4d4de059ba0574a306",
+      "dirty": false,
+      "duration_s": 2.914,
+      "started_at": "2026-12-27T14:02:32Z",
+      "output_tail": "python3 scripts/test_spec.py \"SYNC-AMEND\"\nOK: 2 modules, 13 tests, 7 workers (load 3.9 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
