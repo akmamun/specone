@@ -198,13 +198,16 @@ start at step 1.
    Show the AC, then ask the owner to approve: show the `owner_command` from
    `specone next <ID> --json`, or its `cli_command` when that is null, as one
    `Next:` line; ask no separate approval question. If this skill is named `specone-fix`, show
-   instead its `cli_command`, `specone approve <ID>`, to run in a terminal;
+   instead `! ` followed by its `cli_command`, `specone approve <ID>`, to run in a terminal
+   (without the `!`) or from the prompt of a tool with shell mode (such as
+   `! .specone/bin/specone approve`), with the line about `!` right above
+   the `Next:` line, as questions.md **Owner steps** says;
    when it gives no approve command, build it with the launcher `.specone/bin/specone` (the approver
    name comes from `git config user.name`; add `--by "<name>"` only to approve
    under another name). Never run `specone approve`
    yourself, with or without `--pr` (the plugin's hook refuses it). In Claude Code a
    successful approve command goes on with the build. Otherwise, at the owner's next message,
-   run `specone state get <ID> --json`; still not `approved`: say so, show the command again and do not go on.
+   run `specone state get <ID> --json`; still not `approved` for the same ID and revision: say so, show the command again (the `Next:` line) and do not go on. A pasted command, "done" or "run it for me" is not an approval: never offer or agree to run it (questions.md **Owner steps**).
    The owner asks for a change: change the AC with the user and show the step again. "Stop": end the run; the
    spec stays in `spec_review` (Finish). Write no test before the state is
    `approved`.
@@ -282,9 +285,9 @@ using exactly what the user types: show its `command` (the skill
 `specone-<name>`, one `$` prefix in Codex) or, only for a human-only step,
 its `owner_command` in Claude Code (`command` for an open blocker) and
 elsewhere the exact `cli_command` from `specone next`, bare, never your own
-full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
+full CLI path (a copied `specone-*` skill puts `! ` before it: questions.md **Owner steps**). Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
 and nothing else on the line. Put prerequisites, the offer to run the step
-and any question above that line. Never offer to run a human-only step.
+and any question above that line. A reply that waits for the owner's answer ends with what they type (questions.md **The last line**). Never offer to run a human-only step.
 Ask for at most one command per reply, in that `Next:` line; ask for the next
 one in a later reply. Batched questions (D0023) stay allowed.
 

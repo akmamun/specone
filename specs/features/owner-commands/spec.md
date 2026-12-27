@@ -95,3 +95,4 @@ In Claude Code every step is a slash command (`/specone:spec <ID>`) except the o
 - 2026-12-23: OWNER-COMMANDS-AC01, OWNER-COMMANDS-AC02, OWNER-COMMANDS-AC03, OWNER-COMMANDS-AC04 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-owner-commands.md.
 - 2026-12-25: Amended by NEXT-SUGGEST-AC04: OWNER-COMMANDS-AC03, OWNER-COMMANDS-AC04: with copied Claude Code skills, `owner_command` is `! <cli_command>`, not null, and the owner's step is shown as `! .specone/bin/specone ...`. AC text unchanged.
+- 2026-12-27: Amended by OWNER-INPUT-AC01: OWNER-COMMANDS-AC04 (and the Constraints and History lines "other tools keep the CLI form"): copied `specone-*` skills for other tools show `! <cli_command>` with a line to drop the `!` in a terminal, not the bare command. Claude Code users still never see `! ...` from the plugin. AC text unchanged.

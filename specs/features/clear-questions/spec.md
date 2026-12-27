@@ -163,3 +163,4 @@ The skills ask up to 4 numbered questions in one message, each ending with `Sugg
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-clear-questions.md.
 - 2026-12-24: CLEAR-QUESTIONS-AC06 amended: fix: open questions had no recommended answer (release eval init/01-confirm-stack questions check); owner rule: always a recommended answer (new AC06)
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-clear-questions-2.md.
+- 2026-12-27: Amended by OWNER-INPUT-AC02 and OWNER-INPUT-AC04: CLEAR-QUESTIONS-AC01, AC02, AC03, AC05 and AC06: multi-item security triage uses one visible text plan, one "Go ahead with this plan?" and its label rules; the final `Next:` input line comes after the reply instructions. WAIVE-ONE-AC05 typed reasons in the fix skill are kept. AC text unchanged.

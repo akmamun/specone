@@ -348,7 +348,16 @@ README = REPO / "README.md"
 INSTALL = REPO / "docs" / "install.md"
 CONTRACT = REPO / "docs" / "contract.md"
 TOOLS_ANCHOR = "#supported-ai-tools"
-TOOLS_COLUMNS = ["Tool", "--tools name", "Skills folder", "How to start", "Support", "Status"]
+# OWNER-INPUT-AC07 adds the "Owner steps" column.
+TOOLS_COLUMNS = [
+    "Tool",
+    "--tools name",
+    "Skills folder",
+    "How to start",
+    "Support",
+    "Owner steps",
+    "Status",
+]
 
 
 def table_rows(text: str) -> list[list[list[str]]]:

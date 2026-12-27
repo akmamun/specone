@@ -272,17 +272,25 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    `<ID> <package> <version>, until <until> (<by>: <reason>)`; it is not an
    item to pick, is not in the recommended set and gets no "Why not fix"
    question; with no other item left to pick, the "Which should I fix?"
-   question is not asked: go to step 8 (report) and step 9.
+   question is not asked: go to step 8 (report) and step 9. It is not in
+   the triage plan.
 
-   Ask one question, "Which should I fix?", by questions.md. The
+   Ask what to fix. With one eligible item, ask one question, "Which should
+   I fix?", by questions.md (a yes/no question). The
    recommended set is every critical, high and unknown item plus every
-   advisory with an `upgrade_to`. With the picker and more than 4 items,
-   the options are "Fix the suggested set (Recommended)", "Only critical,
-   high and unknown", "Choose items" and "None". As lettered text, the replies are IDs like
-   `F1 F3` or `none`, ending with `Recommended: <the recommended set>`.
-   Then ask, for each item not picked, "Why not fix <id>? Type the
-   reason." in one batch (at most 4 per message); the user answers
-   `<ID>: <reason>`. One typed reason may cover a group the user names
+   advisory with an `upgrade_to`. As lettered text, the reply is `yes` or
+   `no`, ending with `Recommended: <the recommended answer>`. When it is not
+   picked, ask "Why not fix <id>? Type the reason."; the user answers
+   `<ID>: <reason>`.
+   With 2 or more eligible items (the listed items, without stored waivers
+   and items outside the scan scope), show one triage plan as
+   [triage.md](triage.md) says: one visible text plan with the recommended
+   set as its Fix rows, one "Go ahead with this plan?" and
+   `` Next: `yes` ``. Never ask one "Why not fix" question per item; the
+   picker sets for many items ("Fix the suggested set (Recommended)",
+   "Only critical, high and unknown", "Choose items" and "None") are not
+   used here. The picked items are the Fix rows of the confirmed plan.
+   One typed reason may cover a group the user names
    (for example "all lows: F7-F30"); each waiver still lists its own ID with
    the same words. Use only the reason the user typed, word for word; never
    write, shorten or improve it. The waiver's `by` is
@@ -290,7 +298,12 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 6. **Fix**, only when something was picked. Run `git status --porcelain`.
    With uncommitted changes, ask: "There are uncommitted changes; please
    commit or stash them. Done? Recommended: yes"; start no fix while it
-   is not clean. On "no", make no fix and go to step 8 (report) and step 9.
+   is not clean. After each reply, run `git status --porcelain` again:
+   never take a reply as proof the tree is clean; still dirty, wait and ask
+   again. On "no", make no fix and go to step 8 (report) and step 9. When
+   the commit or stash changed a file a plan item names, or a manifest or
+   lockfile (run `specone audit --json` again), the plan is stale: show a
+   fresh complete plan ([triage.md](triage.md)) and act only on its yes.
    Record the start branch (`git branch --show-current`).
    - **Code finding** that a local test can reproduce or that changes
      behavior: switch to the start branch and load `specone:fix` (in other
@@ -410,9 +423,11 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    an untested one `Untested: <reason>`. The waivers as
    `{"id": "F2" or "<advisory ID>", "by": "<name>", "reason": "<the user's words>"}`.
    Send no input waiver for an advisory with a stored waiver: the CLI
-   applies the stored one. Send every waiver the user typed in this run,
-   including the `waive` choice of step 6: each input waiver is kept in this
-   report only. Only the owner keeps an advisory waiver for 30 days, with
+   applies the stored one. Send every waiver confirmed in this run: the
+   report-only waivers of a confirmed triage plan (its reason label and
+   justification, or the owner's typed reason word for word), a typed
+   single-item reason and the `waive` choice of step 6: each input waiver is kept in this report only. A Later item gets no
+   waiver and stays open. Only the owner keeps an advisory waiver for 30 days, with
    the command step 9 shows; never run `specone audit waive` or `specone owner`.
    Pipe it on stdin to
    `specone audit --sarif .specone/reports/secure-<YYYYMMDD-HHMMSS>.sarif --input - --json`
@@ -454,15 +469,18 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    never the `Next:` command. When the user waived advisories in this run,
    list them under `Kept in this report only. To keep a waiver for 30 days, type:`
    with one line per advisory: in Claude Code `/specone:waive <ID> <their reason>`,
-   in other tools `specone audit waive <ID> --reason '<their reason>'` (also when this
-   skill is named `specone-security`), the
-   reason being the user's typed words in single quotes, each `'` in it
+   in other tools `specone audit waive <ID> --reason '<their reason>'`; when this
+   skill is named `specone-security`, that line starts with `! ` and the
+   launcher (`! .specone/bin/specone audit waive ...`), with the line about
+   `!` (questions.md **Owner steps**) above the list. The
+   reason is the user's typed words, or the confirmed plan's reason label
+   and justification, in single quotes, each `'` in it
    written as `'\''`. The `Next:` line follows its own rules.
    Then list each open check finding (`checks[]` with `waiver` null), one
    line each: `<severity> <rule> <file>[:<line>] <message>`; a waived one
    counts as waived. Its owner waiver is, in Claude Code `/specone:waive <check ID> <reason>`,
-   in other tools `specone audit waive '<check ID>' --reason '<reason>'` (also when
-   this skill is named `specone-security`).
+   in other tools `specone audit waive '<check ID>' --reason '<reason>'` (with `! `
+   and the launcher in front when this skill is named `specone-security`).
 
 ## Blocked and handoff
 
@@ -483,9 +501,9 @@ using exactly what the user types: show its `command` (the skill
 `/specone:<name>`, one `$` prefix in Codex) or, only for a human-only step,
 its `owner_command` in Claude Code (`command` for an open blocker) and
 elsewhere the exact `cli_command` from `specone next`, bare, never your own
-full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
+full CLI path (a copied `specone-*` skill puts `! ` before it: questions.md **Owner steps**). Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
 and nothing else on the line. Put prerequisites, the offer to run the step
-and any question above that line. Never offer to run a human-only step.
+and any question above that line. A reply that waits for the owner's answer ends with what they type (questions.md **The last line**). Never offer to run a human-only step.
 Ask for at most one command per reply, in that `Next:` line; ask for the next
 one in a later reply. Batched questions (D0023) stay allowed.
 

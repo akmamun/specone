@@ -87,6 +87,19 @@ you ask for the skill `specone-fix`. In a terminal, `specone <command>` is
 the CLI the agent runs for you; there is no `specone fix` there, because a
 fix needs the agent. See [where you type what](https://github.com/visieai/specone/blob/main/README.md#where-you-type-what).
 
+## My approve command went to the chat
+
+In Codex or another AI tool, you typed `.specone/bin/specone approve` into the
+prompt and the agent answered "still awaiting approval". This happens because the
+prompt sends plain text to the agent as a chat message, so the command never ran. The
+agent may not run it for you either: approval is your act.
+
+Start the line with `!`, as in `! .specone/bin/specone approve`. The local
+Codex CLI and Copilot CLI run a prompt line that starts with `!` as a shell
+command. Copy only the code span the skill shows after `Next:`. In a tool
+without that shell mode, or in Windows PowerShell or cmd, run the command in
+a terminal without the `!`. In bash or zsh a leading `!` does no harm.
+
 ## Done is refused: `done_uncommitted`
 
 Since v0.10.0, a spec reaches done only with every feature file committed,

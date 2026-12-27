@@ -126,3 +126,4 @@ Expected outcome: no advisory waiver is stored unless a person ran the command. 
 - 2026-12-23: WAIVER-HUMAN-AC03 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-waiver-human.md.
 - 2026-12-25: Amended by SECURITY-CHECKS: WAIVER-HUMAN-AC01, WAIVER-HUMAN-AC03: `specone audit waive` and `/specone:waive` also take a check ID (`<rule>:<file>[:<line>]`). AC text unchanged.
+- 2026-12-27: Amended by OWNER-INPUT-AC01, OWNER-INPUT-AC04 and OWNER-INPUT-AC06: WAIVER-HUMAN-AC05: in copied skills the waive line starts with `! `, and its reason can be a confirmed plan's reason label. Constraints ("outside Claude Code there is no guard"): Codex, Copilot CLI and Gemini CLI get a guard hook. AC text unchanged.

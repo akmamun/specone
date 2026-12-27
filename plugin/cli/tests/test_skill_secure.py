@@ -752,7 +752,8 @@ class SkillTextAC05Test(unittest.TestCase):
             "in the order you will send them to the CLI",
             '"Which should I fix?", by questions.md',  # CLEAR-QUESTIONS-AC01
             "every advisory with an `upgrade_to`",
-            "at most 4 per message",
+            # OWNER-INPUT-AC04: several items get one triage plan, not a batch of
+            # "Why not fix" questions at most 4 per message.
             "Use only the reason the user typed, word for word",
             "never write, shorten or improve it",
             "`git config user.name`",

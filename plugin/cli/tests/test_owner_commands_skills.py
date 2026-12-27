@@ -26,6 +26,8 @@ END = "SPECONE_OWNER_WORDS_END"
 USER_DOCS = ("README.md", "docs/guide.md", "docs/install.md", "docs/troubleshooting.md")
 # `! specone ...` or `! .specone/bin/specone ...`, the old Claude Code form.
 BANG_RE = re.compile(r"!\s*(\.specone/bin/)?specone\s")
+# OWNER-INPUT-AC01: where a `!` owner command may be shown.
+COPIED_CONTEXT = re.compile(r"named `specone-|copied skills|Codex|shell mode|Copilot CLI")
 BLOCK_RE = re.compile(r"^```!\n(.*?)^```", re.MULTILINE | re.DOTALL)
 
 
@@ -180,7 +182,12 @@ class OneFormAC04Test(unittest.TestCase):
         for path in paths:
             with self.subTest(path=str(path.relative_to(REPO))):
                 body = flat(path.read_text("utf-8"))
-                self.assertIsNone(BANG_RE.search(body), BANG_RE.search(body))
+                # OWNER-INPUT-AC01 amends this AC: copied `specone-*` skills (and the
+                # docs for tools with shell mode) show `! <cli_command>`; the plugin's
+                # Claude Code form stays the slash command.
+                for match in BANG_RE.finditer(body):
+                    window = body[max(0, match.start() - 400) : match.end()]
+                    self.assertRegex(window, COPIED_CONTEXT, match.group(0))
                 self.assertNotIn("with `!` in front", body)
 
     def test_OWNER_COMMANDS_AC04_docs_name_owner_slash_commands(self) -> None:
