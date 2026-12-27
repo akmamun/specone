@@ -342,7 +342,19 @@ example with `eval`, an interpreter such as `python -c`, or a renamed
 folder. A shell variable that holds the CLI is caught when it is set in the
 same call or comes before a human-only command (`"$P" approve`), but not
 through command substitution (`$(command -v specone) approve`), a default
-value (`${P:-specone}`) or a variable that holds `python3 -m specone`. In Codex, Copilot CLI and Gemini CLI the hook runs the project launcher
+value (`${P:-specone}`) or a variable that holds `python3 -m specone`. In Codex, Copilot CLI and Gemini CLI the hook checks only the tools each
+host's docs confirm: Codex shell commands and `apply_patch`; Copilot CLI
+`bash` (and `Read`, `Write` and `Edit` in its `PreToolUse` form); Gemini CLI
+`run_shell_command`, `write_file`, `replace`, `read_file`, `glob` and
+`grep_search`. Not guarded: Codex `write_stdin`, Copilot `powershell`,
+`edit`, `create` and `view` (GitHub's docs do not name their path field),
+Gemini `read_many_files`, and MCP or extension tools on any host. The guard
+reads each `*** Add File:`, `*** Update File:`, `*** Delete File:` and
+`*** Move to:` path in an `apply_patch` as a write of that path; a patch
+with no file header the guard can read gives no output. Each host's hook
+fails open: a missing launcher, a hook error or a host timeout lets the
+call go on, with one warning line on stderr when the launcher is missing
+or fails. In these tools the hook runs the project launcher
 `.specone/bin/specone`, so an agent that rewrites the launcher turns the
 guard off there. The real control is the pull request diff of `state.json`,
 `review.sarif` and `.specone/audit-waivers.toml`, reviewed by a person. The

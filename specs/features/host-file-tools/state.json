@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "HOST-FILE-TOOLS",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -28,7 +28,42 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=HOST-FILE-TOOLS",
+      "command_sha256": "2af6d56dfe6885b06c686983554254121df37c5c791741e818ef24b29f7c3776",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5556c7bbfc9c5f7af06d1a3467e93af8bde816d7",
+      "dirty": true,
+      "duration_s": 3.48,
+      "started_at": "2026-12-27T15:41:06Z",
+      "output_tail": "~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 127 != 0 : /bin/sh: /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpotd8yw3h/.specone/bin/specone: No such file or directory\n\n\n======================================================================\nFAIL: test_HOST_FILE_TOOLS_AC04_missing_or_failing_launcher_warns_and_exits_0 (tests.test_host_file_tools.FailOpenTest.test_HOST_FILE_TOOLS_AC04_missing_or_failing_launcher_warns_and_exits_0) (state='missing', tool='gemini')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_host_file_tools.py\", line 357, in test_HOST_FILE_TOOLS_AC04_missing_or_failing_launcher_warns_and_exits_0\n    self.assertEqual(proc.returncode, 0, proc.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 127 != 0 : /bin/sh: /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpotd8yw3h/.specone/bin/specone: No such file or directory\n\n\n======================================================================\nFAIL: test_HOST_FILE_TOOLS_AC04_missing_or_failing_launcher_warns_and_exits_0 (tests.test_host_file_tools.FailOpenTest.test_HOST_FILE_TOOLS_AC04_missing_or_failing_launcher_warns_and_exits_0) (state='missing', tool='copilot')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_host_file_tools.py\", line 359, in test_HOST_FILE_TOOLS_AC04_missing_or_failing_launcher_warns_and_exits_0\n    self.assertIn(WARNING + \"\\n\", proc.stderr)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone guard did not run (.specone/bin/specone missing or failed); this call was not checked. Run `specone init`.\\n' not found in '/bin/sh: /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpotd8yw3h/.specone/bin/specone: No such file or directory\\n'\n\n======================================================================\nFAIL: test_HOST_FILE_TOOLS_AC02_init_matcher_matches_the_file_tools (tests.test_host_file_tools.GeminiFileToolsTest.test_HOST_FILE_TOOLS_AC02_init_matcher_matches_the_file_tools)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_host_file_tools.py\", line 242, in test_HOST_FILE_TOOLS_AC02_init_matcher_matches_the_file_tools\n    self.assertTrue(re.search(pattern, name), name)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None is not true : write_file\n\n======================================================================\nFAIL: test_HOST_FILE_TOOLS_AC05_absolute_launcher_warns_once (tests.test_host_file_tools.LocalHookWarningTest.test_HOST_FILE_TOOLS_AC05_absolute_launcher_warns_once)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_host_file_tools.py\", line 373, in test_HOST_FILE_TOOLS_AC05_absolute_launcher_warns_once\n    self.assertEqual(len(warned), 1, data[\"warnings\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : [{'code': 'no_apps', 'app': None, 'files': [], 'message': 'no Python, Node or Go app found'}, {'code': 'launcher_absolute', 'app': None, 'files': [], 'message': 'the launcher runs specone from <project>/plugin/cli/bin/specone, outside this project; it works only on this machine (not in clones or CI); add specone as a git submodule or install the plugin, or keep .specone/bin/specone out of git'}, {'code': 'merge_driver_not_set', 'app': None, 'files': [], 'message': 'not a git repository: the state.json merge driver is not set; run specone init again inside git'}]\n\n----------------------------------------------------------------------\nRan 15 tests in 2.329s\n\nFAILED (failures=13, errors=15, skipped=1)\nFAILED: 1 of 1 modules failed (1 modules, 15 tests, 5 workers (load 180.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=HOST-FILE-TOOLS",
+      "command_sha256": "2af6d56dfe6885b06c686983554254121df37c5c791741e818ef24b29f7c3776",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5556c7bbfc9c5f7af06d1a3467e93af8bde816d7",
+      "dirty": true,
+      "duration_s": 2.469,
+      "started_at": "2026-12-27T15:46:58Z",
+      "output_tail": "python3 scripts/test_spec.py \"HOST-FILE-TOOLS\"\nOK: 1 modules, 15 tests, 5 workers (load 43.7 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -54,6 +89,24 @@
       "at": "2026-12-27T14:07:36Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-27T15:39:27Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-27T15:39:28Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }

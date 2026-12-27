@@ -4,7 +4,9 @@ title: Host hooks also check file tools, and say when they are off
 status: draft
 owner: akmamun
 app: cli
-code: []
+code:
+  - plugin/cli/src/specone/guard.py
+  - plugin/cli/src/specone/init.py
 tests: []
 depends_on: [OWNER-INPUT, SECRET-GUARD, HUMAN-ONLY, GUARD-SELF]
 last_reviewed: 2026-12-27
@@ -189,3 +191,4 @@ cannot run say so and never block, and fixes the docs.
 
 - 2026-12-27: Created, from the v0.34 security audit (AT-03, AT-04); owner
   choice "address all valid issues in v0.34".
+- 2026-12-27: Build re-read GitHub's hooks configuration reference and "Using hooks with Copilot CLI" (AC03): they list `edit`, `create` and `view` but document no argument or path field for any of them, so none is hooked and the docs list all three as not guarded. The PascalCase `PreToolUse` form maps `view`, `create` and `edit` to `Read`, `Write` and `Edit` with `tool_input`; the guard checks those.

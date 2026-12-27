@@ -3010,72 +3010,199 @@ def hook_main(stdin: IO[str], stdout: IO[str], host: str | None = None) -> int:
         payload = json.loads(stdin.read() or "null")
         if not isinstance(payload, dict):
             return 0
-        if host is not None:
-            payload = host_payload(host, payload)
-        tool, tool_input = payload.get("tool_name"), payload.get("tool_input")
-        if not isinstance(tool, str) or not isinstance(tool_input, dict):
-            return 0
-        cwd = payload.get("cwd")
-        where = cwd if isinstance(cwd, str) else ""
-        # SECRET-LIST-AC06: the project's rules, from the one config found from `cwd`.
-        rules = secrets.load_rules(where) if where else secrets.BUILT_IN
-        command = tool_input.get("command")
-        checks: list[Callable[[], dict[str, Any] | None]] = [
-            lambda: _maybe(named_secret(tool, tool_input, where, rules), decision),
-            lambda: _maybe(proof_file_write(tool, tool_input, where), _proof_file_deny),
-            lambda: _maybe(setting_write(tool, tool_input, where, rules), _setting_deny),
-        ]
-        if tool in COMMAND_TOOLS and isinstance(command, str):
-            plain = powershell_command(command) if tool == "PowerShell" else command
-            checks.append(lambda: _maybe(human_only(plain), _human_only_deny(command, host, where)))
-        with secrets.active(rules):
-            for check in checks:
-                try:  # an error in one check never skips the others (final audit)
-                    found = check()
-                except Exception:  # the hook must never break the session (AC03)
-                    found = None
-                if found:
-                    if host is not None:
-                        found = host_deny(host, found)
-                    stdout.write(json.dumps(found) + "\n")
-                    return 0
+        # HOST-FILE-TOOLS-AC01: one host call may stand for several Claude Code calls.
+        for one in host_payloads(host, payload) if host is not None else [payload]:
+            found = _decision(one, host)
+            if found:
+                if host is not None:
+                    found = host_deny(host, found)
+                stdout.write(json.dumps(found) + "\n")
+                return 0
     except Exception:  # a hook must never break the session (AC03)
         return 0
     return 0
 
 
+def _decision(payload: dict[str, Any], host: str | None) -> dict[str, Any] | None:
+    """The Claude Code deny decision for one payload, or None when the call goes on."""
+    tool, tool_input = payload.get("tool_name"), payload.get("tool_input")
+    if not isinstance(tool, str) or not isinstance(tool_input, dict):
+        return None
+    cwd = payload.get("cwd")
+    where = cwd if isinstance(cwd, str) else ""
+    # SECRET-LIST-AC06: the project's rules, from the one config found from `cwd`.
+    rules = secrets.load_rules(where) if where else secrets.BUILT_IN
+    command = tool_input.get("command")
+    checks: list[Callable[[], dict[str, Any] | None]] = [
+        lambda: _maybe(named_secret(tool, tool_input, where, rules), decision),
+        lambda: _maybe(proof_file_write(tool, tool_input, where), _proof_file_deny),
+        lambda: _maybe(setting_write(tool, tool_input, where, rules), _setting_deny),
+    ]
+    if tool in COMMAND_TOOLS and isinstance(command, str):
+        plain = powershell_command(command) if tool == "PowerShell" else command
+        checks.append(lambda: _maybe(human_only(plain), _human_only_deny(command, host, where)))
+    with secrets.active(rules):
+        for check in checks:
+            try:  # an error in one check never skips the others (final audit)
+                found = check()
+            except Exception:  # the hook must never break the session (AC03)
+                found = None
+            if found:
+                return found
+    return None
+
+
 # OWNER-INPUT-AC06: each host's shell tool, as the Claude Code tool the checks read.
+# HOST-FILE-TOOLS-AC01 to AC03: and the file tools each host's docs confirm
+# (checked 2026-12-27). Copilot CLI's camelCase `edit`, `create` and `view`
+# have no documented argument names, so they are not mapped; its PascalCase
+# `PreToolUse` form reports Claude names with `tool_input`.
 HOST_SHELLS = {
-    "codex": {"Bash": "Bash"},
+    "codex": {"Bash": "Bash", "apply_patch": "apply_patch"},
     "copilot": {"bash": "Bash", "Bash": "Bash"},
-    "gemini": {"run_shell_command": "Bash"},
+    "gemini": {
+        "run_shell_command": "Bash",
+        "write_file": "Write",
+        "replace": "Edit",
+        "read_file": "Read",
+        "glob": "Glob",
+        "grep_search": "Grep",
+    },
 }
+COPILOT_CLAUDE = {"Bash": "Bash", "Read": "Read", "Write": "Write", "Edit": "Edit"}
 
 
-def host_payload(host: str, payload: dict[str, Any]) -> dict[str, Any]:
-    """Maps a host's documented hook payload to `tool_name`, `tool_input` and `cwd`.
+def host_payloads(host: str, payload: dict[str, Any]) -> list[dict[str, Any]]:
+    """Maps a host's documented hook payload to Claude Code payloads.
 
-    Codex `PreToolUse` sends `tool_name` `Bash`, `tool_input.command` and
-    `cwd`. Copilot CLI `preToolUse` sends `toolName` `bash` (the hook has no
-    `powershell` command, so PowerShell calls never reach it) and `toolArgs`,
-    a JSON text or object with `command`; its `PreToolUse` form sends
-    `tool_name` `Bash` and `tool_input`. Gemini CLI `BeforeTool` sends
-    `tool_name` `run_shell_command` and `tool_input.command`, run in
-    `dir_path` below `cwd`. Any other call gives an empty payload: let through.
+    Codex `PreToolUse` sends `tool_name` `Bash` or `apply_patch` with
+    `tool_input.command` and `cwd`; a patch gives one payload per file it
+    touches (HOST-FILE-TOOLS-AC01). Copilot CLI `preToolUse` sends `toolName`
+    `bash` (the hook has no `powershell` command, so PowerShell calls never
+    reach it) and `toolArgs`, a JSON text or object with `command`; its
+    `PreToolUse` form sends Claude names (`Bash`, `Read`, `Write`, `Edit`)
+    with `tool_input` (HOST-FILE-TOOLS-AC03). Gemini CLI `BeforeTool` sends
+    `tool_name` and `tool_input`: `run_shell_command` runs in `dir_path` below
+    `cwd`; its file tools take `file_path`, and `glob` and `grep_search`
+    `pattern` and `path` (or `dir_path`) (HOST-FILE-TOOLS-AC02). Any other
+    call gives no payload: let through.
     """
+    pascal = "tool_name" in payload
     tool = payload.get("tool_name", payload.get("toolName"))
     tool_input = payload.get("tool_input", payload.get("toolArgs"))
     if isinstance(tool_input, str):
         tool_input = json.loads(tool_input)
-    mapped = HOST_SHELLS[host].get(tool) if isinstance(tool, str) else None
+    names = COPILOT_CLAUDE if host == "copilot" and pascal else HOST_SHELLS[host]
+    mapped = names.get(tool) if isinstance(tool, str) else None
     if mapped is None or not isinstance(tool_input, dict):
-        return {}
+        return []
     cwd = payload.get("cwd")
     where = cwd if isinstance(cwd, str) else ""
+    if mapped == "apply_patch":
+        command = tool_input.get("command")
+        return _patch_payloads(command, where) if isinstance(command, str) else []
     sub = tool_input.get("dir_path")
-    if host == "gemini" and where and isinstance(sub, str) and sub:
+    if tool == "run_shell_command" and where and isinstance(sub, str) and sub:
         where = _join(where, sub)
-    return {"tool_name": mapped, "tool_input": tool_input, "cwd": where}
+    if host == "gemini" and mapped in ("Glob", "Grep"):
+        tool_input = {**tool_input, "path": tool_input.get("path", sub)}
+        include = tool_input.get("include", tool_input.get("include_pattern"))
+        if mapped == "Grep" and include is not None:
+            tool_input["glob"] = include
+    return [{"tool_name": mapped, "tool_input": tool_input, "cwd": where}]
+
+
+APPLY_PATCH_FILE = re.compile(r"^\*\*\* (Add|Update|Delete) File: (.+?)\s*$")
+APPLY_PATCH_MOVE = re.compile(r"^\*\*\* Move to: (.+?)\s*$")
+TOML_TABLE = re.compile(r"^\s*\[\[?\s*([^\]]+?)\s*\]\]?\s*(?:#.*)?$")
+
+
+def _apply_patch_files(patch: str) -> list[dict[str, Any]]:
+    """The files a Codex patch touches: kind, path, move target, added lines and hunks.
+
+    Each hunk is its optional `@@` anchor and its ` `, `-` and `+` lines.
+    """
+    files: list[dict[str, Any]] = []
+    for line in patch.splitlines():
+        header = APPLY_PATCH_FILE.match(line)
+        if header:
+            files.append({"kind": header[1], "path": header[2], "move": None, "hunks": []})
+            continue
+        if not files or line.startswith("*** "):
+            move = APPLY_PATCH_MOVE.match(line)
+            if move and files:
+                files[-1]["move"] = move[1]
+            continue
+        hunks = files[-1]["hunks"]
+        if line.startswith("@@"):
+            hunks.append((line[2:].strip(), []))
+        elif line[:1] in (" ", "-", "+"):
+            if not hunks:
+                hunks.append(("", []))
+            hunks[-1][1].append(line)
+    return files
+
+
+def _secrets_hunk(anchor: str, lines: list[str]) -> bool:
+    """Whether a config hunk changes a line in `[secrets]`, or does not show its table.
+
+    HOST-FILE-TOOLS-AC01: the table comes from the `@@` anchor or a table
+    line shown above the changed line; a changed table line counts as being
+    in the table it names.
+    """
+    found = TOML_TABLE.match(anchor)
+    table = found[1] if found else None
+    for line in lines:
+        header = TOML_TABLE.match(line[1:])
+        if header:
+            table = header[1]
+        if line[:1] == " ":
+            continue
+        name = table.strip("'\" ").lower() if table is not None else None
+        if name is None or name == "secrets" or name.startswith("secrets."):
+            return True
+    return False
+
+
+def _patch_payloads(patch: str, cwd: str) -> list[dict[str, Any]]:
+    """A Codex patch as the Claude Code calls it makes (HOST-FILE-TOOLS-AC01).
+
+    `*** Add File:` is a Write of its added lines, `*** Delete File:` a Write
+    of nothing, `*** Update File:` a MultiEdit with one edit per hunk (shown
+    and removed lines to shown and added lines), and `*** Move to:` a Write of
+    the new path plus the delete of the old one. A `.specone/config.toml`
+    hunk that changes `[secrets]`, or does not show its table, is a Write with
+    no known result, which the `[secrets]` check refuses. Paths are read
+    against `cwd`, as a Claude Code `file_path` is.
+    """
+
+    def call(tool: str, **tool_input: Any) -> dict[str, Any]:
+        return {"tool_name": tool, "tool_input": tool_input, "cwd": cwd}
+
+    calls: list[dict[str, Any]] = []
+    for item in _apply_patch_files(patch):
+        path, hunks = item["path"], item["hunks"]
+        new_text = ["\n".join(ln[1:] for ln in lines if ln[:1] in " +") for _, lines in hunks]
+        if item["kind"] == "Add":
+            calls.append(call("Write", file_path=path, content="\n".join(new_text) + "\n"))
+            continue
+        if item["kind"] == "Delete" or item["move"]:
+            calls.append(call("Write", file_path=path, content=""))
+        if item["kind"] == "Delete":
+            continue
+        edits = [
+            {
+                "old_string": "\n".join(ln[1:] for ln in lines if ln[:1] in " -"),
+                "new_string": new,
+            }
+            for (_, lines), new in zip(hunks, new_text, strict=True)
+        ]
+        calls.append(call("MultiEdit", file_path=path, edits=edits))
+        if item["move"]:
+            calls.append(call("Write", file_path=item["move"], content="\n".join(new_text)))
+        if _config_file(path, cwd) and any(_secrets_hunk(a, lines) for a, lines in hunks):
+            calls.append(call("Write", file_path=path))
+    return calls
 
 
 def host_deny(host: str, found: dict[str, Any]) -> dict[str, Any]:
