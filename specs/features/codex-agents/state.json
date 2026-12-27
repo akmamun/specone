@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CODEX-AGENTS",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -227,6 +227,23 @@
       "move_index": 19,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "adff2f7fd0d0965edd265c374417a5037dc1020b",
+      "dirty": false,
+      "duration_s": 328.158,
+      "started_at": "2026-12-27T12:23:12Z",
+      "output_tail": "-----------\nTOTAL                                        5420    248   1496    126    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\n.specone/knowledge/apps/cli/architecture.md:28: warning knowledge_source_moved: .specone/knowledge/apps/cli/architecture.md cites `plugin/cli/tests/test_remove_unused.py:599`, but none of the entry's terms is near that line; the nearest line that holds one is line 608\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/integrations.md:15: warning knowledge_source_moved: .specone/knowledge/apps/cli/integrations.md cites `docs/install.md:150`, but none of the entry's terms is near that line; the nearest line that holds one is line 179\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:143: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/guard.py:724`, but none of the entry's terms is near that line; the nearest line that holds one is line 728\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:244: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/init.py:1952`, but none of the entry's terms is near that line; the nearest line that holds one is line 1963\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 12 warning(s) in 239 spec(s)\n",
+      "move_index": 21,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -420,17 +437,26 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-27T12:30:51Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "370203116cb993c4f83d0155b1eb186c64264807",
   "last_sync": {
-    "commit": "e0b57add8606397be5f478170d8c5ae654f15d37",
+    "commit": "adff2f7fd0d0965edd265c374417a5037dc1020b",
     "ac_sha256": "9167523d665fcc6aef25ebbe78228f886229d6cd75b214e17c4f48bf08caf79d",
-    "at": "2026-12-27T12:22:30Z"
+    "at": "2026-12-27T12:29:25Z"
   },
   "last_review": {
-    "commit": "e0b57add8606397be5f478170d8c5ae654f15d37",
-    "at": "2026-12-27T12:22:49Z"
+    "commit": "758999a23eee74c1ccbc91ede1b3f5eae57289fa",
+    "at": "2026-12-27T12:30:49Z"
   },
   "previous_ac_hashes": {
     "CODEX-AGENTS-AC01": "d4528f55b3677bcf695c19e390138c67e5340106dabf90dcd48260e60bfecdb1",
@@ -438,5 +464,13 @@
     "CODEX-AGENTS-AC03": "1005e51d3166a8295177f4773008f16c76824d95c26991ff4b26240ade9c24fd",
     "CODEX-AGENTS-AC04": "6b19d408b81247e2ffa65fdc6f6a8a2d9d2934020dc79944aac9bc13ff1ad6fe"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "knowledge": {
+    "at": "2026-12-27T12:30:16Z",
+    "by": "specone",
+    "summary": "added patterns/codex-agents.md: How init plans and writes Codex roles\nreplaced integrations.md: Codex init installs 11 skills and seven roles (was: the spec skill)\nadded integrations.md: --codex-continuation and --codex-skills live checks\nupdated integrations.md and patterns.md citations moved by this branch (install.md:179, init.py:1963)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 21
+  }
 }

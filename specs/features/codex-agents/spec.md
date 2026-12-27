@@ -1,10 +1,10 @@
 ---
 id: CODEX-AGENTS
 title: Native Codex roles and verified continuation across worktrees
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/codex_agents.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/templates/, plugin/skills/, scripts/codex_continuation.py, scripts/tool_live.py]
+code: [plugin/cli/src/specone/codex_agents.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/templates/, plugin/skills/, scripts/codex_continuation.py, scripts/tool_live.py, CONTRIBUTING.md, docs/cli-json.md, docs/install.md, docs/schemas/init-1.schema.json, plugin/cli/ARCHITECTURE.md]
 tests: [plugin/cli/tests/test_codex_agents.py, plugin/cli/tests/test_tool_live.py]
 depends_on: []
 last_reviewed: 2026-12-27
@@ -91,3 +91,4 @@ require local setup when the install files are ignored.
 ## History
 
 - 2026-12-27: Created from the Codex compatibility review and owner request.
+- 2026-12-27: Done (full lane); change note changes/2026-12-27-codex-agents.md.

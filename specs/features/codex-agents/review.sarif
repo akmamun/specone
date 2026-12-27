@@ -357,19 +357,16 @@
       "properties": {
         "spec_id": "CODEX-AGENTS",
         "last_review": {
-          "commit": "e0b57add8606397be5f478170d8c5ae654f15d37",
-          "spec_sha256": "4e9232b465502915d4592534737e4fb1d49835ad61705fc6168e04e184a6f97b",
+          "commit": "758999a23eee74c1ccbc91ede1b3f5eae57289fa",
+          "spec_sha256": "ebd8c35c99969bdb2cdfb7d06be1a05f580a38585e2c6a6ecd981f59d97e9417",
           "ac_sha256": "9167523d665fcc6aef25ebbe78228f886229d6cd75b214e17c4f48bf08caf79d",
-          "at": "2026-12-27T12:22:49Z",
+          "at": "2026-12-27T12:30:49Z",
           "lenses": {
-            "spec-compliance": "e0b57add8606397be5f478170d8c5ae654f15d37",
-            "security": "e0b57add8606397be5f478170d8c5ae654f15d37"
+            "spec-compliance": "758999a23eee74c1ccbc91ede1b3f5eae57289fa",
+            "security": "758999a23eee74c1ccbc91ede1b3f5eae57289fa"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

@@ -241,7 +241,7 @@
 
 ## How init shows per-tool guidance
 
-- Use: `plugin/cli/src/specone/init.py:1952` (`_prompt_guidance`: one entry per selected tool, in JSON and text, also with `--dry-run`)
+- Use: `plugin/cli/src/specone/init.py:1963` (`_prompt_guidance`: one entry per selected tool, in JSON and text, also with `--dry-run`)
 - Helper: it only informs; no tool setting is written
 - Paths: `plugin/cli/src/specone/init.py`
 
