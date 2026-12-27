@@ -3106,7 +3106,9 @@ def proof_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> st
         command = tool_input.get("command")
         if not isinstance(command, str):
             return None
-        names = (*WRITE_GUARDED, *SELF_FILES, ".specone/bin/")  # long command: by name (F7)
+        # A long command is read by name only (F7): the launcher folder and hook file
+        # names count however a `cd` reached them.
+        names = (*WRITE_GUARDED, *SELF_FILES, ".specone/bin", "specone.json")
         if tool == "PowerShell":  # review F11: the same restore, patch and move forms
             plain = powershell_command(command)
             found = _bash_writes(
@@ -3399,7 +3401,8 @@ def _host_ask(host: str, commands: list[str]) -> str:
 
 def proof_file_reason(path: str) -> str:
     """The refusal reason for a write to a proof file (HUMAN-ONLY-AC06)."""
-    if _self_parts(posixpath.normpath(path.replace("\\", "/"))):  # GUARD-SELF-AC01
+    plain = posixpath.normpath(path.replace("\\", "/"))
+    if _self_parts(plain) or plain.lower() in (".specone/bin", "specone.json"):  # GUARD-SELF-AC01
         return (
             f"specone: {path} is part of the specone guard (its launcher, a file in "
             "`.specone/bin/` the launcher could load, or its hook file); only `specone init` "
