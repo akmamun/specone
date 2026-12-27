@@ -329,8 +329,7 @@ class SkillTextAC01Test(unittest.TestCase):
         # 2026-12-02): brainstorm, approval, an owner choice, the retry limits
         # (same numbers as the implement and verify skills) and installs,
         # pushes or secrets; otherwise it continues.
-        # SECRET-MASK (SKILL-TRIM-AC02): text moved to build-exceptions.md
-        stop = part("When to stop and ask") + " " + part("Retry limits")
+        stop = part("When to stop and ask")
         for needle in (
             "Stop only for:",
             "a finding that needs the owner's choice (a step returns it as `blocked`",
@@ -895,12 +894,10 @@ class AcceptedBuildTextTest(unittest.TestCase):
     def test_SKILL_BUILD_AC04_verify_rounds_and_replan(self) -> None:
         # SKILL-BUILD-AC04 (items 12 and 38): 3 verify rounds read from the CLI;
         # implement's `replan` loads the plan step with its reason.
-        # SECRET-MASK (SKILL-TRIM-AC02): text moved to build-exceptions.md
-        text = flat() + " " + part("Retry limits") + " " + part("Step status")
+        # SECRET-MASK (SKILL-TRIM-AC02): the step-status rules moved to build-exceptions.md
+        text = flat() + " " + part("Step status")
         # COMMAND-CONSISTENCY-AC05: read from the brief context call it already makes.
-        self.assertIn(
-            "(`verify_rounds` from the brief `specone context` call in **After each step**)", text
-        )
+        self.assertIn("(`verify_rounds` from the brief `specone context` call above)", text)
         self.assertIn("`replan`", text)
         self.assertIn("implement's `reason` as the reason for change", text)
 

@@ -188,8 +188,11 @@ Stop only for:
 2. the owner's AC approval;
 3. a finding that needs the owner's choice (a step returns it as
    `blocked` with its question);
-4. a retry limit (**Retry limits** in
-   [build-exceptions.md](build-exceptions.md));
+4. verify still failing after 3 rounds (`verify_rounds` from the brief
+   `specone context` call above), the review fix limit (3 rounds per task
+   review and 3 per end review, `review_fix_rounds`), and the other
+   retry limits a step returns as `stopped`: 3 red attempts, 3 green
+   failures;
 5. anything that would install a package, push or touch secrets.
 
 Otherwise continue without asking. Ask a step's

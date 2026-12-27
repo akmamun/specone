@@ -12,10 +12,10 @@ In a tool with subagents, full lane: start
 `specone:reviewer-spec-compliance` and `specone:reviewer-security` in one
 message, so they run in parallel, each in a fresh read-only context.
 Follow **Lens inputs** below, with the `knowledge[].path` list and
-`patterns` from `specone context <ID> --role review --json`. From
+`patterns` from the review context call named in step 2. From
 `specone findings scope`, pass each its `open_findings` with `id` for
 `same_as`, compliance its `other_specs` and security its `secret_files`
-and stack for `app.name` from `specone context`.
+and the stack for `app.name` named in step 2.
 
 ## Lens inputs
 

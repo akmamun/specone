@@ -24,15 +24,6 @@ A step returned a `status` other than `ok`:
   again.
 - `handoff`: see **Handoff** below.
 
-## Retry limits
-
-A build stops and asks at: verify still failing after 3 rounds
-(`verify_rounds` from the brief `specone context` call in **After each
-step**), the review fix
-limit (3 rounds per task review and 3 per end review,
-`review_fix_rounds`), and the other retry limits a step returns as
-`stopped`: 3 red attempts, 3 green failures.
-
 ## Blocked
 
 - State `blocked`: show `state.question` and ask it. Run

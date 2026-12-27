@@ -38,7 +38,8 @@
       "results": [
         {
           "ruleId": "task/stop-item4-narrowed",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Stop item 4 now covers only 'a retry limit a step returns as `stopped`'. Verify's 3-round limit is not returned as `stopped`, so the shortened pointer text means less than the old item and the Retry limits section it points to."
           },
@@ -67,11 +68,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:48:16Z",
             "seen_commit": "e9243e92250ffe30bc0fc1e5c55b2859177e2d5d",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T15:54:42Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "183f458dffc639da7ec613d7dc8809c030dd442f",
+              "at": "2026-12-27T15:54:42Z"
+            },
             "waiver": null,
             "task": "2.3",
             "baseline": {
@@ -81,7 +87,8 @@
         },
         {
           "ruleId": "task/verify-rounds-assert-loosened",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The assertion drops 'above)' and adds no new anchor, so it no longer checks which context call verify_rounds comes from."
           },
@@ -110,11 +117,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:48:16Z",
             "seen_commit": "e9243e92250ffe30bc0fc1e5c55b2859177e2d5d",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T15:54:42Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "183f458dffc639da7ec613d7dc8809c030dd442f",
+              "at": "2026-12-27T15:54:42Z"
+            },
             "waiver": null,
             "task": "2.3",
             "baseline": {
@@ -126,7 +138,7 @@
           "ruleId": "security/open-key-blinds-review",
           "level": "warning",
           "message": {
-            "text": "In the review Action, a PR can add a lone private-key BEGIN line (for example in a comment); everything after it in that hunk or file text is sent to the model as `***`, so the AI reviewer cannot see code the author wants to hide."
+            "text": "In the review Action, a lone private-key BEGIN line in a diff masks the rest of the hunk sent to the model, so the code after it is not reviewed."
           },
           "locations": [
             {
@@ -148,25 +160,26 @@
             "file": "review/src/specone_review/secrets.py",
             "line": 122,
             "ac": "SECRET-MASK-AC01",
-            "summary": "In the review Action, a PR can add a lone private-key BEGIN line (for example in a comment); everything after it in that hunk or file text is sent to the model as `***`, so the AI reviewer cannot see code the author wants to hide.",
-            "evidence": "PRIVATE_KEY_OPEN_RE masks to the end of the text, applied per hunk at prompts.py:79 and to file text at prompts.py:250; the older BEGIN...END rule allowed the same with one more line.",
+            "summary": "In the review Action, a lone private-key BEGIN line in a diff masks the rest of the hunk sent to the model, so the code after it is not reviewed.",
+            "evidence": "PRIVATE_KEY_OPEN_RE masks everything after an unterminated BEGIN line, as AC01 requires; unchanged.",
             "verified": false,
             "cwe": "CWE-693",
-            "fix": "Stop the open-key mask at the first non-base64 line in the Action, or tell the model text was masked from line N.",
+            "fix": "Limit the mask to the base64 lines after the BEGIN line, or note the cut in the review; needs an AC change through a proposal.",
             "status": "open",
             "first_seen": "2026-12-27T15:52:49Z",
-            "seen_commit": "47f9cdb70c7ad95466f8cb0190683bec52d277d6",
+            "seen_commit": "183f458dffc639da7ec613d7dc8809c030dd442f",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "baseline": {
-              "file_sha256": "b7b429fab88f2ab1be6e9d692a4a054f25a8883aa369b5f25c6c5f968370cf09"
+              "file_sha256": "d4c8aaab6a3e5fe28baa6dcd8d222ce800c52c011df9ff215f484be940df2060"
             }
           }
         },
         {
           "ruleId": "security/url-password-partial-leak",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A URL password with a raw '@' is only partly masked (the part after the first '@' stays)."
           },
@@ -195,11 +208,16 @@
             "verified": false,
             "cwe": "CWE-532",
             "fix": "Mask up to the last '@' before the host.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:52:49Z",
             "seen_commit": "47f9cdb70c7ad95466f8cb0190683bec52d277d6",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T15:56:32Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "183f458dffc639da7ec613d7dc8809c030dd442f",
+              "at": "2026-12-27T15:56:32Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "15b92ca2603015b01f762987797b994366c2feb1831d9a4a31b92b1abaf2eaf2"
@@ -208,7 +226,8 @@
         },
         {
           "ruleId": "security/quoted-value-other-quote-leak",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A quoted secret value that contains the other quote character, or an escaped quote, is not masked by any pass."
           },
@@ -237,11 +256,16 @@
             "verified": false,
             "cwe": "CWE-532",
             "fix": "Exclude only the delimiting quote and allow backslash escapes.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:52:49Z",
             "seen_commit": "47f9cdb70c7ad95466f8cb0190683bec52d277d6",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T15:56:32Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "183f458dffc639da7ec613d7dc8809c030dd442f",
+              "at": "2026-12-27T15:56:32Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "15b92ca2603015b01f762987797b994366c2feb1831d9a4a31b92b1abaf2eaf2"
@@ -252,7 +276,7 @@
           "ruleId": "security/init-follows-inside-links",
           "level": "note",
           "message": {
-            "text": "_outside_root accepts a planned file that is a link to another path inside the project (even under .git/); apply_plan then writes through it. The content is specone's own, so harm is small."
+            "text": "A planned init file that is a link to another path inside the project (even under .git/) is still written through; only links leading outside the root are skipped."
           },
           "locations": [
             {
@@ -261,7 +285,7 @@
                   "uri": "plugin/cli/src/specone/init.py"
                 },
                 "region": {
-                  "startLine": 1788
+                  "startLine": 1863
                 }
               }
             }
@@ -272,16 +296,16 @@
             "severity": "nit",
             "slug": "init-follows-inside-links",
             "file": "plugin/cli/src/specone/init.py",
-            "line": 1788,
+            "line": 1863,
             "ac": "SECRET-MASK-AC04",
-            "summary": "_outside_root accepts a planned file that is a link to another path inside the project (even under .git/); apply_plan then writes through it. The content is specone's own, so harm is small.",
-            "evidence": "apply_plan uses open() and os.chmod, both follow links.",
+            "summary": "A planned init file that is a link to another path inside the project (even under .git/) is still written through; only links leading outside the root are skipped.",
+            "evidence": "_outside_root returns True only when the resolved target is outside root; apply_plan opens without an is_symlink check for most files.",
             "verified": false,
             "cwe": "CWE-59",
-            "fix": "Skip any planned file that is a link, or refuse targets under .git/.",
+            "fix": "Skip any planned file that is a link, with a warning.",
             "status": "open",
             "first_seen": "2026-12-27T15:52:49Z",
-            "seen_commit": "47f9cdb70c7ad95466f8cb0190683bec52d277d6",
+            "seen_commit": "183f458dffc639da7ec613d7dc8809c030dd442f",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -292,7 +316,8 @@
         },
         {
           "ruleId": "spec-compliance/ac04-symlink-file-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "No test covers the AC04 clause for a planned file that is itself a symlink to a target outside the project; the only skip test uses a linked parent folder (.specone/knowledge/apps)."
           },
@@ -321,11 +346,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:52:54Z",
             "seen_commit": "47f9cdb70c7ad95466f8cb0190683bec52d277d6",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T15:55:00Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "183f458dffc639da7ec613d7dc8809c030dd442f",
+              "at": "2026-12-27T15:55:00Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "504eac94271a0fd0b63f9d30e37c234cdd3828c45c96e073171a972551e53d3e"
@@ -359,13 +389,13 @@
             "line": 145,
             "ac": null,
             "summary": "The spec's Purpose, Constraints and Spec review text still describe items the re-verification dropped (59 patterns, --password/DB_PASS and pass/passwd/pwd masking, .htpasswd and service-account files, 116 rules, a mysql -p rule), contradicting the ACs and the code.",
-            "evidence": "spec.md:22-27, 135-137, 145-148, 173; History at spec.md:179 records the drop.",
+            "evidence": "spec.md:22-27, 135-137, 145-148, 173; AC01 line 61 points to 'the name rule below', which no longer exists; History at spec.md:179 records the drop.",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T15:52:54Z",
-            "seen_commit": "47f9cdb70c7ad95466f8cb0190683bec52d277d6",
+            "seen_commit": "183f458dffc639da7ec613d7dc8809c030dd442f",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -378,27 +408,28 @@
       "properties": {
         "spec_id": "SECRET-MASK",
         "last_review": {
-          "commit": "47f9cdb70c7ad95466f8cb0190683bec52d277d6",
+          "commit": "183f458dffc639da7ec613d7dc8809c030dd442f",
           "spec_sha256": "4441660a20d2c546903d55f6baab5b6742ce67ec0e94ff0da4cc8ecc519c5918",
           "ac_sha256": "72a4c9e70365a37105cc20279e15ab1e46df969ceebb336a5073ae0334465583",
-          "at": "2026-12-27T15:52:54Z",
+          "at": "2026-12-27T15:56:31Z",
           "lenses": {
-            "security": "47f9cdb70c7ad95466f8cb0190683bec52d277d6",
-            "spec-compliance": "47f9cdb70c7ad95466f8cb0190683bec52d277d6"
+            "security": "183f458dffc639da7ec613d7dc8809c030dd442f",
+            "spec-compliance": "183f458dffc639da7ec613d7dc8809c030dd442f"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "base_from": "last_review",
+          "dirty_lenses": [],
           "task_reviews": {
-            "2.3": "e9243e92250ffe30bc0fc1e5c55b2859177e2d5d"
+            "2.3": "183f458dffc639da7ec613d7dc8809c030dd442f"
           },
           "task_rounds": {
             "2.3": [
               {
                 "commit": "e9243e92250ffe30bc0fc1e5c55b2859177e2d5d",
                 "at": "2026-12-27T15:48:16Z"
+              },
+              {
+                "commit": "183f458dffc639da7ec613d7dc8809c030dd442f",
+                "at": "2026-12-27T15:54:42Z"
               }
             ]
           }
