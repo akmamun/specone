@@ -270,6 +270,14 @@ class OwnerFindingsAC01Test(CloseCase):
 class LauncherAC02Test(ApproveCase):
     """OWNER-COMMANDS-AC02 (owner decision): the project launcher runs the owner step."""
 
+    def setUp(self) -> None:
+        super().setUp()
+        # Amended by GUARD-SELF-AC04: only a launcher equal to the one `specone init`
+        # writes runs; these tests check the delegation itself, so the match is mocked.
+        patcher = mock.patch.object(owner_mod, "_launcher_matches", return_value=True, create=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_OWNER_COMMANDS_AC02_project_launcher_runs_the_step(self) -> None:
         root = self.project()
         write_state(root, DEMO, state="spec_review", history=path_to("spec_review"))
