@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SHARED-TREE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -76,6 +76,23 @@
       "move_index": 7,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SHARED-TREE",
+      "command_sha256": "ef45dac9307e933b5b274533e3cff97d63bda20bc82d2532d3208f4a4e595cca",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f73f7abf334cece946a3d008d67ee5b784558312",
+      "dirty": false,
+      "duration_s": 23.835,
+      "started_at": "2026-12-27T13:44:26Z",
+      "output_tail": "python3 scripts/test_spec.py \"SHARED-TREE\"\nOK: 1 modules, 16 tests, 5 workers (load 8.3 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -140,6 +157,15 @@
       "by": "specone",
       "note": "review fixes F1 F2 F3 F4 F6 F7 F8",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T13:44:58Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3 F4 F6 F7 F8 done",
+      "rework": false,
       "forced": false
     }
   ],
