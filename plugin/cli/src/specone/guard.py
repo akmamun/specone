@@ -283,7 +283,40 @@ def secret_name(
 
 
 SEARCH_PROGRAM = re.compile(r"(?:^|[\s;&|(])(?:grep|egrep|rg|sed|awk)\s")
-QUOTED_ALTERNATION = re.compile(r"'[^']*\\\|[^']*'|\"[^\"]*\\\|[^\"]*\"")
+SEARCH_START = re.compile(r"[ \t]*(?:[A-Za-z_][A-Za-z0-9_]*=\S*[ \t]+)*(?:grep|egrep|rg|sed|awk)\s")
+
+
+def _search_alternation(command: str) -> str:
+    """The command with a backslash before `|` dropped inside quotes in a search program's part.
+
+    GUARD-SHELL-AC06: one pass; a part starts after `;`, `|`, `&`, `(` or a
+    line break outside quotes, and counts when its program is `grep`,
+    `egrep`, `rg`, `sed` or `awk` (review F4, F9).
+    """
+    out: list[str] = []
+    quote = ""
+    search = SEARCH_START.match(command) is not None
+    index = 0
+    while index < len(command):
+        char = command[index]
+        pair = command[index : index + 2]
+        if quote and pair == "\\|" and search:
+            out.append("|")
+            index += 2
+            continue
+        if char == "\\" and quote != "'" and index + 1 < len(command):
+            out.append(pair)
+            index += 2
+            continue
+        if quote:
+            quote = "" if char == quote else quote
+        elif char in "'\"":
+            quote = char
+        elif char in ";|&(\n":
+            search = SEARCH_START.match(command, index + 1) is not None
+        out.append(char)
+        index += 1
+    return "".join(out)
 
 
 def shell_words(command: str) -> list[str]:
@@ -295,7 +328,7 @@ def shell_words(command: str) -> list[str]:
     """
     if not WINDOWS and len(command) <= MAX_COMMAND and SEARCH_PROGRAM.search(command):
         # GUARD-SHELL-AC06: a `\|` inside a quoted search pattern is alternation, not a path.
-        command = QUOTED_ALTERNATION.sub(lambda m: m.group(0).replace("\\|", "|"), command)
+        command = _search_alternation(command)
     spaced = SHELL_SPLIT.sub(lambda m: f" {m.group(0)} ", command)
     if len(spaced) > MAX_COMMAND:
         # Every quote goes (over-matching, never under-matching),
@@ -1292,8 +1325,11 @@ def _heredoc_word(command: str, index: int, pending: list[tuple[str, bool, bool]
     return end
 
 
-def _parts(command: str) -> list[str]:
+def _parts(command: str, seps: list[str] | None = None) -> list[str]:
     """Splits a command at `;`, `&&`, `||`, `|`, `&` and newlines outside quotes.
+
+    With `seps`, each separator character is added to it, one per split
+    (GUARD-SHELL: a pipe into a shell).
 
     Heredoc bodies are dropped first, backslash line breaks joined, and
     `>|`, `>&file` and `&>` read as `>`. Text inside quotes stays in its part,
@@ -1326,6 +1362,8 @@ def _parts(command: str) -> list[str]:
         elif char in ";|&\n":
             parts.append("".join(current))
             current = []
+            if seps is not None:
+                seps.append(char)
         else:
             current.append(char)
         index += 1
@@ -1914,6 +1952,8 @@ def _human_only(command: str, depth: int = 0, outer: _CliNames | None = None) ->
     if len(command) > MAX_COMMAND:
         if "specone" in command.lower() or _raw_gh_review(command):
             return "a command too long to check"
+        if _http_approves_text(command):  # GUARD-SHELL review F15: fail closed
+            return GH_API
         return _raw_variable_human_only(command)  # GUARD-GAPS-TWO-AC05 by text
     budget = [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS]  # shared by the command
     cli_names = _CliNames(outer)  # GUARD-GAPS-TWO-AC05: variables assigned the CLI
@@ -1961,6 +2001,7 @@ def _part_human_only(
             _raw_human_only(part)
             or _raw_variable_human_only(part)
             or (GH_REVIEW if _raw_gh_review(part) else None)
+            or (GH_API if _http_approves_text(part) else None)  # GUARD-SHELL review F15
         )
     gh_in_part = RAW_GH.search(part) is not None
     for split, _writes in segments:
@@ -3513,13 +3554,17 @@ def _shell_word(word: str) -> bool:
     return word.replace("\\", "/").rsplit("/", 1)[-1] in SHELLS
 
 
-def _shell_options(words: list[str], index: int) -> tuple[bool, int]:
-    """Whether a shell's options hold `-c`, and the index of its first operand."""
-    has_c = False
+def _shell_options(words: list[str], index: int) -> tuple[bool, bool, int]:
+    """Whether a shell's options hold `-c` and `-s`, and the index of its first operand.
+
+    A short group holding `o` or `O` takes the next word as its value
+    (`-eo pipefail`, review F12).
+    """
+    has_c = has_s = False
     while index < len(words):
         word = words[index]
         if word == "--":
-            return has_c, index + 1
+            return has_c, has_s, index + 1
         if word in SHELL_VALUE_FLAGS:
             index += 2
             continue
@@ -3528,10 +3573,11 @@ def _shell_options(words: list[str], index: int) -> tuple[bool, int]:
             continue
         if word[:1] in "-+" and len(word) > 1:
             has_c = has_c or (word[0] == "-" and "c" in word[1:])
-            index += 1
+            has_s = has_s or (word[0] == "-" and "s" in word[1:])
+            index += 2 if ("o" in word[1:] or "O" in word[1:]) else 1
             continue
         break
-    return has_c, index
+    return has_c, has_s, index
 
 
 def _shell_string(words: list[str]) -> tuple[str | None, bool]:
@@ -3547,10 +3593,12 @@ def _shell_string(words: list[str]) -> tuple[str | None, bool]:
         return (" ".join(words[index + 1 :]) or None), False
     if name not in SHELLS:
         return None, False
-    has_c, operand = _shell_options(words, index + 1)
+    has_c, has_s, operand = _shell_options(words, index + 1)
     if has_c:
         return (words[operand] if operand < len(words) else None), False
-    return None, operand >= len(words)
+    # review F13: `-s`, `-` and /dev/stdin read stdin too
+    stdin = operand >= len(words) or words[operand] in ("-", "/dev/stdin")
+    return None, has_s or stdin
 
 
 def _echo_text(words: list[str]) -> str | None:
@@ -3582,7 +3630,14 @@ def _bash_inner(command: str) -> list[str]:
     """The literal command text a Bash call hands to a shell (GUARD-SHELL-AC01, AC02)."""
     found: list[str] = []
     piped: str | None = None
-    for part in _parts(_ansi_c(command)):
+    seps: list[str] = []
+    parts = _parts(_ansi_c(command), seps)
+    joins = ""  # the separators since the last part with words
+    for number, part in enumerate(parts):
+        if number:
+            joins += seps[number - 1]
+        if not part.strip():
+            continue
         segments = _segments(part) or []
         first = segments[0][0] if segments else []
         text, bare = _shell_string(first) if first else (None, False)
@@ -3590,13 +3645,14 @@ def _bash_inner(command: str) -> list[str]:
             found.append(text)
         if bare:
             found.extend(_here_strings(part))
-            if piped:
+            if piped and joins in ("|", "|&"):  # review F5, F13: a pipe, not `;` or `||`
                 found.append(piped)
         for words, _writes in segments[1:]:
             more = _shell_string(words)[0]
             if more:
                 found.append(more)
         piped = _echo_text(first) if first else None
+        joins = ""
     found.extend(_shell_heredocs(command))
     return found
 
@@ -3606,14 +3662,18 @@ def _shell_heredocs(command: str) -> list[str]:
     if "<<" not in command:
         return []
     bodies: list[str] = []
+    bare: dict[int, bool] = {}  # by line start: whether its first heredoc goes to a shell
     for start, _eol, body_start, body_end, _exact in _heredoc_scan(command)[2]:
-        line = command[command.rfind("\n", 0, start) + 1 : start]
-        last = re.split(r"[;&|(]", line)[-1]
-        try:
-            words = shlex.split(last, posix=True)
-        except ValueError:
-            continue
-        if words and _shell_string(words)[1]:
+        line_start = command.rfind("\n", 0, start) + 1
+        if line_start not in bare:  # review F10: once per line
+            first = command.find("<<", line_start, start + 2)
+            last = re.split(r"[;&|(]", command[line_start:first])[-1]
+            try:
+                words = shlex.split(last, posix=True)
+            except ValueError:
+                words = []
+            bare[line_start] = bool(words) and _shell_string(words)[1]
+        if bare[line_start]:
             bodies.append(command[body_start:body_end])
     return bodies
 
@@ -3660,8 +3720,6 @@ def _powershell_inner(command: str) -> list[str]:
         joined = _ps_join(rest).strip()
         if joined:
             found.append(joined)
-        if len(found) >= MAX_INNER:
-            break
     return found
 
 
@@ -3671,15 +3729,19 @@ def inner_commands(tool: str, command: str) -> list[str]:
         return []
     if tool == "PowerShell":
         return _powershell_inner(command)
-    return _bash_inner(command)[:MAX_INNER]
+    return _bash_inner(command)
+
+
+def _names_specone(text: str) -> bool:
+    """Whether text names specone once quotes and backslashes are gone (review F14)."""
+    return "specone" in RAW_QUOTES.sub("", text).lower()
 
 
 DOTNET_WRITE = re.compile(
     r"(?i)\[\s*(?:system\.)?io\.file\s*\]\s*::\s*"
-    r"(writealltext|writealllines|writeallbytes|appendalltext|appendalllines|delete|copy|move)"
+    r"(writealltext|writealllines|writeallbytes|appendalltext|delete|copy|move)"
     r"\s*\("
 )
-PS_STRING = re.compile(r"'(?:[^']|'')*'|\"(?:[^\"`]|`.)*\"")
 
 
 def _dotnet_writes(command: str, cwd: str) -> str | None:
@@ -3689,20 +3751,62 @@ def _dotnet_writes(command: str, cwd: str) -> str | None:
     """
     for match in DOTNET_WRITE.finditer(command):
         end = _ps_statement_end(command, match.end())
-        strings = [_ps_join(s) for s in PS_STRING.findall(command[match.end() : end])]
+        args = _ps_arguments(command[match.end() : end])
         index = 1 if match.group(1).lower() in ("copy", "move") else 0
-        if index < len(strings):
-            found = _proof_file(strings[index], cwd)
+        if index < len(args):
+            found = _proof_file(_ps_join(args[index]).strip(), cwd)
             if found:
                 return found
     return None
 
 
-REVIEW_PATH = re.compile(r"pulls/\d+/reviews(?:/\d+/events)?\b", re.IGNORECASE)
-APPROVE_EVENT = re.compile(r"\bevent[\"']?\s*[:=]\s*[\"']?approve\b", re.IGNORECASE)
-GRAPHQL_REVIEW = re.compile(r"\b(?:add|submit)PullRequestReview\b")
-GRAPHQL_APPROVE = re.compile(r"\bAPPROVE\b")
-TEXT_PROGRAMS = frozenset({"grep", "egrep", "fgrep", "rg", "echo", "printf"})
+def _ps_arguments(text: str) -> list[str]:
+    """A method call's arguments, split at commas outside quotes and inner parentheses.
+
+    `text` starts after the opening parenthesis; the matching `)` ends it (review F16).
+    """
+    args: list[str] = []
+    current: list[str] = []
+    quote = ""
+    depth = 0
+    index = 0
+    while index < len(text):
+        char = text[index]
+        if quote:
+            if char == "`" and quote == '"' and index + 1 < len(text):
+                current.append(text[index : index + 2])
+                index += 2
+                continue
+            quote = "" if char == quote else quote
+        elif char in "'\"":
+            quote = char
+        elif char == "(":
+            depth += 1
+        elif char == ")":
+            if depth == 0:
+                break
+            depth -= 1
+        elif char == "," and depth == 0:
+            args.append("".join(current))
+            current = []
+            index += 1
+            continue
+        current.append(char)
+        index += 1
+    args.append("".join(current))
+    return args
+
+
+TEXT_PROGRAMS = frozenset({"grep", "rg", "echo", "printf"})
+
+
+def _http_approves_text(text: str) -> bool:
+    """Whether text holds a pull request review target with the event APPROVE.
+
+    Uses APPROVE-PR-AC06's own patterns on the text without quotes (review F2).
+    """
+    plain = RAW_QUOTES.sub("", text)
+    return REVIEW_TARGET.search(plain) is not None and EVENT_APPROVE.search(plain) is not None
 
 
 def _raw_http_approves(words: list[str]) -> bool:
@@ -3714,10 +3818,7 @@ def _raw_http_approves(words: list[str]) -> bool:
     after = words[index + 1 : index + 2]
     if name in TEXT_PROGRAMS or (name == "git" and after and after[0] in ("commit", "tag")):
         return False
-    text = " ".join(words[index:])
-    if REVIEW_PATH.search(text) and APPROVE_EVENT.search(text):
-        return True
-    return bool(GRAPHQL_REVIEW.search(text) and GRAPHQL_APPROVE.search(text))
+    return _http_approves_text(" ".join(words[index:]))
 
 
 def _decide(
@@ -3767,7 +3868,7 @@ def _decide_nested(
         for kind, data in level:
             if depth > MAX_NESTING:
                 text = str(data.get("command", ""))
-                if "specone" in text.lower():
+                if _names_specone(text):
                     return _human_only_deny(text, host, where)(TOO_COMPLEX)
                 continue
             found = _decide(kind, data, where, rules, host)
@@ -3781,7 +3882,10 @@ def _decide_nested(
             except Exception:  # the hook must never break the session (AC03)
                 inner = []
             inner_tool = "PowerShell" if kind == "PowerShell" else "Bash"
-            for text in inner[: max(0, MAX_INNER - seen)]:
+            room = max(0, MAX_INNER - seen)
+            if any(_names_specone(text) for text in inner[room:]):  # review F1, F11
+                return _human_only_deny(command, host, where)(TOO_COMPLEX)
+            for text in inner[:room]:
                 deeper.append((inner_tool, {"command": text}))
             seen += len(inner)
         level = deeper

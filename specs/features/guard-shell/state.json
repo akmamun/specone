@@ -80,6 +80,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SHELL",
+      "command_sha256": "a82dd3d1118fe84f3052f86039077016561821e6f776db69b481fc8159657477",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5ef76142f010dc3829b81e427b629497c95512a4",
+      "dirty": false,
+      "duration_s": 106.557,
+      "started_at": "2026-12-27T16:35:47Z",
+      "output_tail": "self.assertIn(HUMAN, reason(bash(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is a human-only command' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC02_pipe_forms (tests.test_guard_shell.ReviewFixesTest.test_GUARD_SHELL_AC02_pipe_forms) (command=\"echo 'specone approve X'; bash\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 348, in test_GUARD_SHELL_AC02_pipe_forms\n    self.assertEqual(hook(bash(command)), \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '{\"hookSpecificOutput\": {\"hookEventName\": [329 chars]}}\\n' != ''\n- {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"specone: `approve` is a human-only command (approve, findings waive, audit waive, owner, --force, approving a pull request with gh); an agent never runs it. Ask the owner to type `/specone:approve [<ID>...] [--pr <N>] [--baseline]`, then check the result.\"}}\n\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC03_joined_dotnet_paths (tests.test_guard_shell.ReviewFixesTest.test_GUARD_SHELL_AC03_joined_dotnet_paths) (command=\"[IO.File]::WriteAllText('specs/features/x/'+'state.json', 'x')\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 365, in test_GUARD_SHELL_AC03_joined_dotnet_paths\n    self.assertIn(proof, reason(ps(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC03_joined_dotnet_paths (tests.test_guard_shell.ReviewFixesTest.test_GUARD_SHELL_AC03_joined_dotnet_paths) (command=\"[IO.File]::Copy('a'+'.json','specs/features/x/state.json')\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 365, in test_GUARD_SHELL_AC03_joined_dotnet_paths\n    self.assertIn(proof, reason(ps(command)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'is written only by the specone CLI' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC04_unchecked_paths_and_exempt_programs (tests.test_guard_shell.ReviewFixesTest.test_GUARD_SHELL_AC04_unchecked_paths_and_exempt_programs)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 373, in test_GUARD_SHELL_AC04_unchecked_paths_and_exempt_programs\n    self.assertIn(\"approving a pull request\", reason(bash(padded)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'approving a pull request' not found in ''\n\n======================================================================\nFAIL: test_GUARD_SHELL_AC06_only_search_patterns_and_linear (tests.test_guard_shell.ReviewFixesTest.test_GUARD_SHELL_AC06_only_search_patterns_and_linear)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_shell.py\", line 382, in test_GUARD_SHELL_AC06_only_search_patterns_and_linear\n    self.assertIn(\"secret\", reason(bash('grep \"a\" x; cat \".\\\\secrets\\\\|x\"')))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'secret' not found in ''\n\n----------------------------------------------------------------------\nRan 23 tests in 105.016s\n\nFAILED (failures=15)\nFAILED: 1 of 5 modules failed (5 modules, 81 tests, 5 workers (load 167.2 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
