@@ -514,13 +514,13 @@
       "properties": {
         "spec_id": "SHARED-TREE",
         "last_review": {
-          "commit": "127e786a0d1269033d46343baaeb7abc4c1e7919",
+          "commit": "cce7f42599fd031e28c8ee358765aa74ae2d06ba",
           "spec_sha256": "e6e0cce285c2543d04f6a532f469e2057070bee8e22a35e659a94c146d63f693",
           "ac_sha256": "9ba07494fc25d7d35054f0abeae2af7e1c3232ae600ce2efb5886059c5574dda",
-          "at": "2026-12-27T13:48:58Z",
+          "at": "2026-12-27T13:54:37Z",
           "lenses": {
-            "spec-compliance": "127e786a0d1269033d46343baaeb7abc4c1e7919",
-            "security": "127e786a0d1269033d46343baaeb7abc4c1e7919"
+            "spec-compliance": "cce7f42599fd031e28c8ee358765aa74ae2d06ba",
+            "security": "cce7f42599fd031e28c8ee358765aa74ae2d06ba"
           },
           "base_from": "last_review",
           "dirty_lenses": []
