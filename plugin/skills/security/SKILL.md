@@ -104,6 +104,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 ## Steps
 
+Codex: when authorized, use `specone-reviewer-security` for each scan and check.
+If unavailable or unauthorized, use its checklist inline.
+
 1. **Scope.** The path is: $ARGUMENTS (in other tools: the user's request),
    where empty means the whole project. A path that does not exist or is outside
    the project: say so and stop. Run `specone stack detect --json` for the

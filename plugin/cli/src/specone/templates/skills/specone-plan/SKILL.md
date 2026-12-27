@@ -110,7 +110,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    For b or c, say in one line that `<path>` is used as the plan for <ID>.
    No hit: there is no host plan. With a host plan, the design
    points to it and maps every AC to its tasks; never repeat the host plan.
-3. **Draft.** If this skill is named `specone-plan`, or no `specone:architect`
+3. **Draft.** Codex: use the read-only `specone-architect` with the inputs
+   below and `references/design.md` when available and authorized. Otherwise
+   draft inline as in **Without subagents or hooks**. Outside Codex only:
+   If this skill is named `specone-plan`, or no `specone:architect`
    agent exists, draft as in **Without subagents or hooks**. Otherwise start
    the read-only `specone:architect` agent in a fresh context. Give it only:
    - the spec ID and the `specone context <ID> --role plan --json` output (its

@@ -107,38 +107,25 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - Then, also with `reuse` true, follow **Spec sync** in
      [findings.md](findings.md).
 2. **Review.** Two lenses: spec-compliance and security.
+   - Codex: for each reviewer call below, including sync and second passes,
+     use the matching read-only `specone-reviewer-spec-compliance` or
+     `specone-reviewer-security` when authorized and available. Otherwise
+     run that call inline. For quick reviews pass `references/reviewer-security.md`.
    - In a tool with subagents, full lane: start
      `specone:reviewer-spec-compliance` and `specone:reviewer-security` in one
      message, so they run in parallel, each in a fresh read-only context.
-     Give each only:
-     - the spec path and, in the full lane, `design.md`;
-     - `diff_file` and `changed_files`;
-     - the `knowledge[].path` list from
-       `specone context <ID> --role review --json` (only `stack.md`,
-       `conventions.md` and the matching module notes);
-     - for spec-compliance: the `patterns` from the same call (each
-       `title`, `file`, `line`), to flag a duplicated helper;
-     - for spec-compliance: `other_specs` from `specone findings scope`,
-       to check those specs' ACs for drift (DRIFT-CHECK);
-     - the `open_findings` of its lens (`id`, `slug`, `file`, `line`,
-       `summary`, from `specone findings scope` or `specone findings list`),
-       so a finding still present is reported with the same `slug`; tell it
-       to set `same_as` to a finding's `id` when it reports that finding
-       again, even under another slug, and in an end review to return
-       `{"fixed": true, "same_as": "<id>", "evidence": "..."}` for one whose
-       line no longer shows the problem (FIX-FIRST);
-     - for security only: `secret_files` (never opened; a tracked one is
-       reported by path only) and
-       `.specone/knowledge/apps/<app>/stack-deps.md` when it exists (`<app>`
-       is `app.name` from `specone context`).
+     Follow **Lens inputs** in [findings.md](findings.md). From
+     `specone findings scope`, pass each its `open_findings` with `id` for
+     `same_as`, compliance its `other_specs` and security its `secret_files`
+     and stack for `app.name`.
    - Quick lane: start one fresh read-only `specone:reviewer-spec-compliance`
      agent for both lenses (D0017). Give it the inputs
-     of both lenses above, the path
+     of both lenses from **Lens inputs**, the path
      `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-security.md`, and say "both
      lenses". It returns `findings` with one list per lens:
      `{"spec-compliance": [...], "security": [...]}`. Verify stays a
      separate step.
-   - No subagents, or this skill is named `specone-review`: run both lenses
+   - Outside Codex only: No subagents, or this skill is named `specone-review`: run both lenses
      yourself, inline, one after the other: spec-compliance first, then
      security, with the same inputs. Before each, re-read only the spec, the diff
      file and that lens's agent file:

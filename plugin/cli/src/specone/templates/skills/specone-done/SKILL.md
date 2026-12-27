@@ -82,6 +82,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 ## Steps
 
+Codex: when authorized, use `specone-knowledge-curator` for updates.
+If unavailable or unauthorized, use its checklist inline.
+
 0. **Preflight.**
    - Run `specone context <ID> --json` once and keep it (state, lane and
      `trace` come from it): the state must be `verifying`. Any other: write nothing, say

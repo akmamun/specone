@@ -216,6 +216,16 @@ DOCS-PLAIN-AC04 sentence rule fails on a sentence over 40 words, and prints
   premium requests), so only the owner starts
   it, after signing in to the tools. Then commit the updated
   `docs/install.md`. It is not a release gate: a FAIL is information.
+- Preview the separate Codex continuation check with
+  `python3 scripts/tool_live.py --codex-continuation --dry-run`.
+  Only the owner may remove `--dry-run`. This starts three paid sessions.
+  Each gets one resume request in a fresh Git repository. Full and quick
+  use simulated fixture approval. A changed criterion must stop the third
+  run before implementation. The check never grants project or hook trust.
+  It reports evidence in JSON and saves logs in `build/tool-live/codex-*.log`.
+  Named role events and inline reference reads appear separately.
+  Missing role details mean unknown. Offline scores and skipped checks
+  provide no live result. This command leaves the install table unchanged.
 - The owner also runs `make install-check` before running `make release`
   (INSTALL-DIST, free, needs `claude` and the network). It checks the
   published release the docs name. The `@v<version>` and `#dist-v<version>`

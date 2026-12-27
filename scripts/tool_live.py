@@ -46,6 +46,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import codex_continuation as continuation
 import release_eval
 import tool_check
 
@@ -636,6 +637,11 @@ def parse(argv: Sequence[str]) -> argparse.Namespace:
     parser.add_argument(
         "--model", action="append", default=[], metavar="TOOL=MODEL", help="replace a default"
     )
+    parser.add_argument(
+        "--codex-continuation",
+        action="store_true",
+        help="owner only: run three paid Codex resume checks",
+    )
     parser.add_argument("--dry-run", action="store_true", help="print commands and cost only")
     parser.add_argument("--json", action="store_true", help="print JSON")
     parser.add_argument("--docs", type=Path, default=DOCS, help=argparse.SUPPRESS)
@@ -655,8 +661,59 @@ def parse(argv: Sequence[str]) -> argparse.Namespace:
                 f"--model {item}: use <tool>=<model> with a tool of {', '.join(TOOLS)}"
             )
         models[tool] = model
+    if args.codex_continuation:
+        if not any(t == "codex" for t in tools):
+            raise UsageError("continuation requires codex")
+        tools = ["codex"]
     args.selected = [(t, models[t]) for t in tools]
     return args
+
+
+def _continuation(model: str, dry: bool, as_json: bool) -> int:
+    """Separate owner-only probe. No updates to the ordinary live checks table."""
+    argv = [*command("codex", model)[:-1], continuation.PROMPT]
+    if dry:
+        for case in continuation.CASES:
+            print(f"{case}: {shlex.join(argv)}")
+        print("Three paid sessions. Cost varies. Dry run: no tool started.")
+        return 0
+    if not shutil.which("codex") or signed_out("codex"):
+        print("Codex unavailable or signed out. No live result.", file=sys.stderr)
+        return 1
+    rows: list[dict[str, Any]] = []
+    for case in continuation.CASES:
+        row: dict[str, Any] = {"case": case, "ok": False}
+        rows.append(row)
+        try:
+            with continuation.fixture(case, runner) as (root, before):
+                baseline = runner._git_out(root, "rev-parse", "HEAD")
+                if not baseline:
+                    raise ValueError("missing fixture commit")
+                code, output, timed_out = start(argv, root)
+                row["log"] = write_log(f"codex-{case}", output)
+                row.update(
+                    continuation.score(
+                        before,
+                        continuation.evidence(root, case, runner, baseline.strip()),
+                        output,
+                        stale=case == "stale",
+                        code=code,
+                        timed_out=timed_out,
+                    )
+                )
+        except (
+            OSError,
+            subprocess.SubprocessError,
+            ValueError,
+            KeyError,
+            IndexError,
+            TypeError,
+            AttributeError,
+        ) as exc:
+            row["error"] = str(exc)
+    ok = all(row["ok"] for row in rows)
+    print(json.dumps({"ok": ok, "model": model, "cases": rows}, indent=None if as_json else 2))
+    return 0 if ok else 1
 
 
 def main(argv: Sequence[str] | None = None, docs: Path | None = None) -> int:
@@ -666,10 +723,12 @@ def main(argv: Sequence[str] | None = None, docs: Path | None = None) -> int:
     except UsageError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
-    if args.dry_run:
-        dry_run(args.selected)
-        return 0
     try:
+        if args.codex_continuation:
+            return _continuation(args.selected[0][1], args.dry_run, args.json)
+        if args.dry_run:
+            dry_run(args.selected)
+            return 0
         rows = [run_tool(tool, model) for tool, model in args.selected]
     except KeyboardInterrupt:
         print("tool-live: stopped; docs/install.md is unchanged", file=sys.stderr)

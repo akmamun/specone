@@ -14,7 +14,10 @@ recorded as `--spec-finding`).
    its `lane` (never guess it).
    - `quick` lane: skip this step (D0017); human approval still applies.
      Go to step 3.
-   - `full` lane: run `specone context <ID> --json`. If this skill is named
+   - `full` lane: run `specone context <ID> --json`. Codex: use the read-only
+     `specone-spec-reviewer` with the inputs below when available and
+     authorized. Otherwise follow its inline checklist. Outside Codex only:
+     If this skill is named
      `specone-spec`, or no `specone:spec-reviewer` agent exists, do the review
      as in **Without subagents or hooks**. Otherwise start the read-only
      `specone:spec-reviewer` agent in a fresh context, with the model

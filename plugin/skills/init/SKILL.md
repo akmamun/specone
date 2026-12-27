@@ -79,6 +79,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 ## Steps
 
+Codex: when authorized, use `specone-knowledge-curator` for drafts.
+If unavailable or unauthorized, use its checklist inline.
+
 1. **Choose the knowledge mode.** Do not ask about it. If
    `.specone/config.toml` has `[knowledge] mode`, use that value. Else run
    `specone init --dry-run --knowledge apps --json` (it writes nothing) and

@@ -6,6 +6,30 @@ written there.
 Ask every question as [${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md](${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md) says: with the
 AskUserQuestion tool when it is present, else as lettered text.
 
+## Lens inputs
+
+Give each only:
+- the spec path and, in the full lane, `design.md`;
+- `diff_file` and `changed_files`;
+- the `knowledge[].path` list from
+  `specone context <ID> --role review --json` (only `stack.md`,
+  `conventions.md` and the matching module notes);
+- for spec-compliance: the `patterns` from the same call (each
+  `title`, `file`, `line`), to flag a duplicated helper;
+- for spec-compliance: `other_specs` from `specone findings scope`,
+  to check those specs' ACs for drift (DRIFT-CHECK);
+- the `open_findings` of its lens (`id`, `slug`, `file`, `line`,
+  `summary`, from `specone findings scope` or `specone findings list`),
+  so a finding still present is reported with the same `slug`; tell it
+  to set `same_as` to a finding's `id` when it reports that finding
+  again, even under another slug, and in an end review to return
+  `{"fixed": true, "same_as": "<id>", "evidence": "..."}` for one whose
+  line no longer shows the problem (FIX-FIRST);
+- for security only: `secret_files` (never opened; a tracked one is
+  reported by path only) and
+  `.specone/knowledge/apps/<app>/stack-deps.md` when it exists (`<app>`
+  is `app.name` from `specone context`).
+
 ## Scope
 
 - `specone findings scope` exits 1 "... needs a git repository ...": write

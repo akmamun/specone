@@ -81,6 +81,11 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 ## Steps
 
+Codex: when authorized, use `specone-test-writer` for tests,
+`specone-implementer` for code after red and
+`specone-reviewer-spec-compliance` for task reviews.
+If unavailable or unauthorized, use its checklist inline.
+
 1. **Start.** Run `specone context <ID> --json` once. Read `state.lane`,
    `state.state`, `app.test`, `design.tasks` and `state.last_run`.
    - The state is not `planned` (full lane), `approved` (quick lane) or

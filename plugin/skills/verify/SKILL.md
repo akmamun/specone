@@ -76,6 +76,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 ## Steps
 
+Codex: when authorized, use `specone-reviewer-spec-compliance` for sync.
+If unavailable or unauthorized, use its checklist inline.
+
 1. **Commands.** Run `specone context <ID> --json` and read `app.check`,
    `app.test`, `app.lint` and `app.typecheck` (each a command or null). The
    test command is the spec's front matter `test` when it is set

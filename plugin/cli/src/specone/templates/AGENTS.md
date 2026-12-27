@@ -42,6 +42,12 @@ same ID on the next turn after an owner command. For `start build` or
 free of `Next:` lines. Ask only for an outstanding decision or owner action.
 Respect stop requests, changed criteria and read-only questions.
 
+In Codex, delegate only when authorized and the installed role is
+available. Give each helper only its step inputs. Otherwise follow its
+checklist inline. Keep owner questions and state changes in the parent
+session. Stop on stale approval or a blocker. Helpers never approve,
+waive, push or grant trust.
+
 Start a feature with the skill `specone-spec <idea>` and a bug with
 `specone-fix <bug>`. Small edits (typos, renames, docs) need no spec.
 When lost, use `specone-help` or `specone-status`;

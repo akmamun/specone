@@ -121,6 +121,9 @@ package's scripts)". Python and Go installs do not change.
 
 ## Steps
 
+Codex: when authorized, use `specone-test-writer` for reproduction.
+If unavailable or unauthorized, use its checklist inline.
+
 Codex: After recorded approval, continue automatically through verification
 and completion. While an agent step can run, do not enter **Finish** and
 do not offer to run it. Execute it now.

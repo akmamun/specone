@@ -100,6 +100,9 @@ this order:
 
 ## Parts read on demand
 
+Codex: keep owner questions in the parent session. Helpers never approve, waive,
+push or grant trust.
+
 Read a part only when the route needs it, then follow it as if it were
 written here:
 
