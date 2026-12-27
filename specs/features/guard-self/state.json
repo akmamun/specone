@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-SELF",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -198,6 +198,40 @@
       "move_index": 13,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "47ac28f5c16ae291f24222bbb22b5dc956581118",
+      "dirty": false,
+      "duration_s": 5.423,
+      "started_at": "2026-12-27T16:15:03Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SELF\"\n==== FAILED cli: tests.test_guard_self (exit 1) ====\n.................F.........\n======================================================================\nFAIL: test_GUARD_SELF_AC02_removing_a_user_entry_and_large_files (tests.test_guard_self.ReviewFixesTest.test_GUARD_SELF_AC02_removing_a_user_entry_and_large_files)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_self.py\", line 426, in test_GUARD_SELF_AC02_removing_a_user_entry_and_large_files\n    self.assertEqual(hook(write), \"\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: '{\"hookSpecificOutput\": {\"hookEventName\": [434 chars]}}\\n' != ''\n- {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"specone: /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpyttynxhc/.gemini/settings.json holds the specone guard hook; an agent never removes or changes it, nor the other entries of its hook event, and never writes this file from a shell. Other settings in it may be edited with Edit or Write. The owner may run `specone init` to add the hook again.\"}}\n\n\n----------------------------------------------------------------------\nRan 27 tests in 0.963s\n\nFAILED (failures=1)\nFAILED: 1 of 3 modules failed (3 modules, 79 tests, 5 workers (load 16.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 14,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-SELF",
+      "command_sha256": "78da53ef2b4d87bca35585fb90b1679b8875af203d99dde247dc239d31fa80a5",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6329cdcab4a246498ea1a74d6746ee83019c5291",
+      "dirty": false,
+      "duration_s": 4.699,
+      "started_at": "2026-12-27T16:15:45Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-SELF\"\nOK: 3 modules, 79 tests, 5 workers (load 14.6 on 10 CPUs)\n",
+      "move_index": 14,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -325,6 +359,15 @@
       "by": "specone",
       "note": "spec sync: GUARD-SELF-AC02 (F3 user entry removal; large file without the hook)",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T16:15:53Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
       "forced": false
     }
   ],
