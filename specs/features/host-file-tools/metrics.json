@@ -53,7 +53,7 @@
     }
   ],
   "summary": {
-    "recorded_at": "2026-12-27T16:38:34Z",
+    "recorded_at": "2026-12-27T16:59:49Z",
     "questions": 1,
     "spec_findings": 7,
     "tokens": null,
@@ -61,15 +61,15 @@
       "by_severity": {
         "blocker": 0,
         "major": 6,
-        "minor": 6,
-        "nit": 3
+        "minor": 7,
+        "nit": 4
       },
       "by_lens": {
-        "spec-compliance": 9,
+        "spec-compliance": 11,
         "security": 6
       },
       "by_status": {
-        "open": 1,
+        "open": 3,
         "fixed": 14,
         "waived": 0
       },

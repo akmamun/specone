@@ -26,7 +26,7 @@ feat(HOST-FILE-TOOLS): Host hooks also check file tools, and say when they are o
 
 ## Review
 
-Review: 15 findings; by severity: blocker 0, major 6, minor 6, nit 3; by lens: security 6, spec-compliance 9; open 1, fixed 14, waived 0.
+Review: 17 findings; by severity: blocker 0, major 6, minor 7, nit 4; by lens: security 6, spec-compliance 11; open 3, fixed 14, waived 0.
 
 ## Waivers
 

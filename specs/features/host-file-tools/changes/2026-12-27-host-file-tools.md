@@ -4,7 +4,7 @@
 - Date: 2026-12-27
 - Spec: `specs/features/host-file-tools/spec.md`
 - Commit range: a156a05a82930084cfcc41f75c040c322209ba11..HEAD
-- Review: 15 findings; by severity: blocker 0, major 6, minor 6, nit 3; by lens: security 6, spec-compliance 9; open 1, fixed 14, waived 0.
+- Review: 17 findings; by severity: blocker 0, major 6, minor 7, nit 4; by lens: security 6, spec-compliance 11; open 3, fixed 14, waived 0.
 
 ## What changed
 
@@ -31,7 +31,8 @@
 - Owner (2026-12-27): AC05 keeps the `absolute`-mode launcher out of git and warns instead.
 - Owner (2026-12-27): spec sync found 6 tested behaviors that no AC named, all of which only refuse more. Owner answer: change the spec. AC01, AC02 and Constraints were amended through `specone amend --source` and re-approved; no forced move.
 - Amends OWNER-INPUT-AC06 and AC07 (History line in OWNER-INPUT, AC text unchanged).
-- No waived findings. Open: F15 (nit, `has_guard_hook` unused).
+- Re-review after the amend and the track/integrate merge: security clean; spec-compliance added F16 (minor: Constraints do not list the E2E-FIXES-AC03 amendment, whose History line and test limit the build wrote) and F17 (nit: the OWNER-INPUT History line does not name the in-place hook update).
+- No waived findings. Open: F15 (nit, `_has_guard_hook` unused), F16, F17.
 
 ## Follow-ups
 

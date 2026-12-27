@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "HOST-FILE-TOOLS",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -216,6 +216,23 @@
       "move_index": 17,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "034b62af8b8123515475e1e1baf6d30790075b0f",
+      "dirty": false,
+      "duration_s": 575.452,
+      "started_at": "2026-12-27T16:47:56Z",
+      "output_tail": "sted_ac: GUARD-SELF-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SELF-AC05.\nspecs/features/guard-self/spec.md:136: warning untested_ac: GUARD-SELF-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SELF-AC06.\nspecs/features/guard-shell/spec.md:58: warning untested_ac: GUARD-SHELL-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC01.\nspecs/features/guard-shell/spec.md:78: warning untested_ac: GUARD-SHELL-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC02.\nspecs/features/guard-shell/spec.md:93: warning untested_ac: GUARD-SHELL-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC03.\nspecs/features/guard-shell/spec.md:111: warning untested_ac: GUARD-SHELL-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC04.\nspecs/features/guard-shell/spec.md:130: warning untested_ac: GUARD-SHELL-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC05.\nspecs/features/guard-shell/spec.md:143: warning untested_ac: GUARD-SHELL-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC06.\nspecs/features/guard-shell/spec.md:153: warning untested_ac: GUARD-SHELL-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-SHELL-AC07.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/secret-mask/spec.md:54: warning untested_ac: SECRET-MASK-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SECRET-MASK-AC01.\nspecs/features/secret-mask/spec.md:77: warning untested_ac: SECRET-MASK-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SECRET-MASK-AC02.\nspecs/features/secret-mask/spec.md:88: warning untested_ac: SECRET-MASK-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SECRET-MASK-AC03.\nspecs/features/secret-mask/spec.md:115: warning untested_ac: SECRET-MASK-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SECRET-MASK-AC04.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 34 warning(s) in 247 spec(s)\n",
+      "move_index": 17,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -374,11 +391,20 @@
       "rework": false,
       "forced": false,
       "amend_source": "HOST-FILE-TOOLS"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-27T17:00:01Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "4925cbfc42f76c1f172de65eaeeedda1674ab58a",
-    "at": "2026-12-27T16:00:06Z"
+    "commit": "034b62af8b8123515475e1e1baf6d30790075b0f",
+    "at": "2026-12-27T16:59:47Z"
   },
   "previous_ac_hashes": {
     "HOST-FILE-TOOLS-AC01": "f55d41c2595abb952625951a55816b8d936541faba630d7627c2f6321e273839",
@@ -396,5 +422,10 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 17
+  },
+  "last_sync": {
+    "commit": "034b62af8b8123515475e1e1baf6d30790075b0f",
+    "ac_sha256": "5a7a62a8f113c4b0fdc7ddcdf93747b3b780d12da32186bc3e7b6f48ae98b18b",
+    "at": "2026-12-27T16:57:45Z"
   }
 }

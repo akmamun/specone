@@ -33,6 +33,9 @@
               "id": "spec-compliance/cli-json-missing-unguarded-fail-open"
             },
             {
+              "id": "spec-compliance/constraints-miss-e2e-fixes-ac03"
+            },
+            {
               "id": "spec-compliance/duplicate-test-reason-of"
             },
             {
@@ -42,7 +45,7 @@
               "id": "spec-compliance/guard-self-patch-test-weak"
             },
             {
-              "id": "spec-compliance/has-guard-hook-unused"
+              "id": "spec-compliance/owner-input-history-misses-update"
             },
             {
               "id": "spec-compliance/patch-context-line-read-as-header"
@@ -52,6 +55,9 @@
             },
             {
               "id": "spec-compliance/table-line-refusal-unspecified"
+            },
+            {
+              "id": "spec-compliance/unused-has-guard-hook"
             }
           ]
         }
@@ -730,10 +736,10 @@
           }
         },
         {
-          "ruleId": "spec-compliance/has-guard-hook-unused",
+          "ruleId": "spec-compliance/unused-has-guard-hook",
           "level": "note",
           "message": {
-            "text": "_has_guard_hook has no caller on this branch (GUARD-SELF on another branch imports it)."
+            "text": "_has_guard_hook still has no caller on this branch (its docstring says GUARD-SELF's check reads it), so it is dead code here."
           },
           "locations": [
             {
@@ -751,18 +757,18 @@
             "id": "F15",
             "lens": "spec-compliance",
             "severity": "nit",
-            "slug": "has-guard-hook-unused",
+            "slug": "unused-has-guard-hook",
             "file": "plugin/cli/src/specone/init.py",
             "line": 1152,
             "ac": null,
-            "summary": "_has_guard_hook has no caller on this branch (GUARD-SELF on another branch imports it).",
-            "evidence": "only its definition matches.",
+            "summary": "_has_guard_hook still has no caller on this branch (its docstring says GUARD-SELF's check reads it), so it is dead code here.",
+            "evidence": "Grep for 'has_guard_hook' in plugin/**/*.py finds only the definition at init.py:1152; guard_hook_file uses _guard_hook_index directly (init.py:1242).",
             "verified": false,
             "cwe": null,
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T15:59:04Z",
-            "seen_commit": "4925cbfc42f76c1f172de65eaeeedda1674ab58a",
+            "seen_commit": "034b62af8b8123515475e1e1baf6d30790075b0f",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -770,18 +776,102 @@
               "file_sha256": "2c9780c25af96e7a7905e3951e93cd8537a6829c0a45351e783c637e59e603ec"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/constraints-miss-e2e-fixes-ac03",
+          "level": "warning",
+          "message": {
+            "text": "Constraints 'Amends these approved ACs' names only OWNER-INPUT-AC06 and AC07, but the build also amended E2E-FIXES-AC03 (History line and a raised test limit), so the spec no longer lists every AC it amends."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/host-file-tools/spec.md"
+                },
+                "region": {
+                  "startLine": 161
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "constraints-miss-e2e-fixes-ac03",
+            "file": "specs/features/host-file-tools/spec.md",
+            "line": 161,
+            "ac": "HOST-FILE-TOOLS-AC05",
+            "summary": "Constraints 'Amends these approved ACs' names only OWNER-INPUT-AC06 and AC07, but the build also amended E2E-FIXES-AC03 (History line and a raised test limit), so the spec no longer lists every AC it amends.",
+            "evidence": "spec.md:161-172 lists OWNER-INPUT-AC06 and OWNER-INPUT-AC07 only; specs/features/e2e-fixes/spec.md:363 has the Amended by HOST-FILE-TOOLS line for E2E-FIXES-AC03; plugin/cli/tests/test_e2e_fixes_init.py:158-159 raises the line limit from 15 to 16.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T16:59:47Z",
+            "seen_commit": "034b62af8b8123515475e1e1baf6d30790075b0f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4a8284a312b870c267a850365600f18fc62949475797f2bd1baeceae7889b8dd"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/owner-input-history-misses-update",
+          "level": "note",
+          "message": {
+            "text": "The OWNER-INPUT 'Amended by HOST-FILE-TOOLS' History line does not mention the in-place update of an older specone hook entry (action update), which the amended HOST-FILE-TOOLS Constraints now list under the OWNER-INPUT-AC06 amendment."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/owner-input/spec.md"
+                },
+                "region": {
+                  "startLine": 362
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "owner-input-history-misses-update",
+            "file": "specs/features/owner-input/spec.md",
+            "line": 362,
+            "ac": null,
+            "summary": "The OWNER-INPUT 'Amended by HOST-FILE-TOOLS' History line does not mention the in-place update of an older specone hook entry (action update), which the amended HOST-FILE-TOOLS Constraints now list under the OWNER-INPUT-AC06 amendment.",
+            "evidence": "host-file-tools/spec.md:168-170 vs owner-input/spec.md:362.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T16:59:47Z",
+            "seen_commit": "034b62af8b8123515475e1e1baf6d30790075b0f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f9dc9d3538bb165e3cbc551f3af1a939f0674e2d427dbccf90551ae7c8845a56"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "HOST-FILE-TOOLS",
         "last_review": {
-          "commit": "4925cbfc42f76c1f172de65eaeeedda1674ab58a",
-          "spec_sha256": "67d0dfa91a5c8cd2b54e593446354864f9af2b1747025eb51be4f10c95b7fb4f",
-          "ac_sha256": "06b59fca645ce43ec89cad281bc27849412d295a5794ee0194c1dc5f99e54eca",
-          "at": "2026-12-27T16:00:06Z",
+          "commit": "034b62af8b8123515475e1e1baf6d30790075b0f",
+          "spec_sha256": "4a8284a312b870c267a850365600f18fc62949475797f2bd1baeceae7889b8dd",
+          "ac_sha256": "5a7a62a8f113c4b0fdc7ddcdf93747b3b780d12da32186bc3e7b6f48ae98b18b",
+          "at": "2026-12-27T16:59:47Z",
           "lenses": {
-            "spec-compliance": "4925cbfc42f76c1f172de65eaeeedda1674ab58a",
-            "security": "4925cbfc42f76c1f172de65eaeeedda1674ab58a"
+            "spec-compliance": "034b62af8b8123515475e1e1baf6d30790075b0f",
+            "security": "034b62af8b8123515475e1e1baf6d30790075b0f"
           },
           "base_from": "last_review",
           "dirty_lenses": []
