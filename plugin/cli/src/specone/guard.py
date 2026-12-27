@@ -3157,7 +3157,7 @@ def _shared_hook_file(value: str, cwd: str) -> str | None:
     return None
 
 
-MAX_HOOK_FILE = 8 * 1024 * 1024  # a larger shared hook file counts as holding the hook (F10)
+MAX_HOOK_FILE = 8 * 1024 * 1024  # a larger file with the hook text counts as holding it (F10)
 
 
 def _specone_events(data: object, path: str) -> dict[str, Any]:
@@ -3189,7 +3189,7 @@ def _hook_events(path: str) -> tuple[str | None, dict[str, Any] | None]:
         if not os.path.isfile(path):
             return None, {}
         if os.path.getsize(path) > MAX_HOOK_FILE:
-            return None, None
+            return None, None if _has_hook_text(path) else {}
         with open(path, encoding="utf-8") as handle:
             text = handle.read()
     except (OSError, UnicodeError):
@@ -3199,6 +3199,34 @@ def _hook_events(path: str) -> tuple[str | None, dict[str, Any] | None]:
     except (ValueError, RecursionError):
         held = GUARD_COMMAND in text and "specone" in text
         return text, None if held else {}
+
+
+def _has_hook_text(path: str) -> bool:
+    """Whether a file holds the guard command text, read in parts (unreadable: True)."""
+    word = GUARD_COMMAND.encode()
+    tail = b""
+    try:
+        with open(path, "rb") as handle:
+            while part := handle.read(1024 * 1024):
+                if word in tail + part:
+                    return True
+                tail = part[-len(word) :]
+    except OSError:
+        return True
+    return False
+
+
+def _kept_hook_event(before: list[Any], after: object, tool: str) -> bool:
+    """Whether a specone hook event list keeps its specone entries and gains or changes none.
+
+    Removing the user's own entries is allowed (GUARD-SELF-AC02).
+    """
+    from specone.init import _has_guard_hook
+
+    if not isinstance(after, list):
+        return False
+    ours = [entry for entry in before if _has_guard_hook(tool, [entry])]
+    return all(entry in after for entry in ours) and all(entry in before for entry in after)
 
 
 def _holds_hook(path: str) -> bool:
@@ -3212,7 +3240,8 @@ def hook_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str
 
     Only a file that holds the specone hook is checked. Refused: an Edit or
     MultiEdit whose old text holds `guard --host`; an Edit, MultiEdit or Write
-    after which a hook event that holds the specone hook is not the same (the
+    after which a hook event that holds the specone hook lost a specone entry or
+    gained or changed any entry (removing the user's own entries is allowed; the
     edit is applied to the file's text; an edit that cannot be applied, or a
     result that is not JSON, counts as a change); any change to a file that
     holds the hook but cannot be read or parsed; and any shell or PowerShell
@@ -3261,7 +3290,10 @@ def hook_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str
     except (ValueError, RecursionError):
         return full
     hooks = data.get("hooks") if isinstance(data, dict) else None
-    if not isinstance(hooks, dict) or any(hooks.get(e) != entries for e, entries in before.items()):
+    host = "codex" if full.lower().endswith("hooks.json") else "gemini"
+    if not isinstance(hooks, dict) or not all(
+        _kept_hook_event(entries, hooks.get(event), host) for event, entries in before.items()
+    ):
         return full
     return None
 

@@ -341,8 +341,9 @@ remove or `chmod` the launcher `.specone/bin/specone` (and
 Python would load a module before the launcher's own) or the Copilot CLI hook file
 `.github/hooks/specone.json`; only `specone init` writes them. In
 `.codex/hooks.json` and `.gemini/settings.json`, which also hold your own
-settings, an agent may edit other keys, but not the specone hook or the
-other entries of its hook event, and not the file from a shell. These git forms that bring back an old proof file or guard file are
+settings, an agent may edit other keys and remove its own hook entries. It
+may not change the specone hook, add or change an entry in the specone
+hook's event, or write the file from a shell. These git forms that bring back an old proof file or guard file are
 refused:
 `git checkout <rev> --` with a path (also without `--`), `git restore
 --source` with a revision, and a readable patch (`git apply`, `git am`, `patch`) whose
