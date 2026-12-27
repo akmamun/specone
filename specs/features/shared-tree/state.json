@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SHARED-TREE",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -93,6 +93,23 @@
       "move_index": 7,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SHARED-TREE",
+      "command_sha256": "ef45dac9307e933b5b274533e3cff97d63bda20bc82d2532d3208f4a4e595cca",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "de6552e6fab57828af2466b1c799544f4cd11d56",
+      "dirty": true,
+      "duration_s": 31.353,
+      "started_at": "2026-12-27T13:46:55Z",
+      "output_tail": "python3 scripts/test_spec.py \"SHARED-TREE\"\n==== FAILED cli: tests.test_shared_tree (exit 1) ====\n.........F.......\n======================================================================\nFAIL: test_SHARED_TREE_AC02_worktree_rename_keeps_the_next_entry (tests.test_shared_tree.ReviewFixesAC02Test.test_SHARED_TREE_AC02_worktree_rename_keeps_the_next_entry)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_shared_tree.py\", line 220, in test_SHARED_TREE_AC02_worktree_rename_keeps_the_next_entry\n    self.assertIn(\"src/y.py\", dirty_list(root) or [])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'src/y.py' not found in ['DME.md', 'README.md']\n\n----------------------------------------------------------------------\nRan 17 tests in 30.759s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 17 tests, 5 workers (load 20.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -167,10 +184,24 @@
       "note": "review fixes F1 F2 F3 F4 F6 F7 F8 done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-27T13:46:45Z",
+      "by": "specone",
+      "note": "review fixes F10",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "53a9cea49bdad87d31b6a17aa8f21b90c3e76de5",
-    "at": "2026-12-27T13:41:03Z"
+    "commit": "de6552e6fab57828af2466b1c799544f4cd11d56",
+    "at": "2026-12-27T13:46:37Z"
+  },
+  "last_sync": {
+    "commit": "de6552e6fab57828af2466b1c799544f4cd11d56",
+    "ac_sha256": "9ba07494fc25d7d35054f0abeae2af7e1c3232ae600ce2efb5886059c5574dda",
+    "at": "2026-12-27T13:46:22Z"
   }
 }

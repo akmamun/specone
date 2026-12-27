@@ -1522,8 +1522,10 @@ def _status_paths(project: Project, prefix: str) -> set[str] | None:
         index += 1
         if len(entry) < 4:
             continue
-        if entry[0] in "RC":
-            index += 1  # with -z the original path of a rename follows
+        if set(entry[:2]) & set("RC"):
+            # With -z the original path of a rename or copy follows, in either
+            # status column (a work-tree rename after `git add -N`, SHARED-TREE review F10).
+            index += 1
         path = entry[3:]
         if path.startswith(prefix):
             found.add(path[len(prefix) :])
