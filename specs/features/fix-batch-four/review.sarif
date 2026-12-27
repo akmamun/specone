@@ -1,0 +1,385 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.30.0",
+          "rules": [
+            {
+              "id": "security/force-guard-python-joined-flags"
+            },
+            {
+              "id": "security/force-guard-unlisted-wrappers"
+            },
+            {
+              "id": "security/hook-exec-form-silent-off"
+            },
+            {
+              "id": "security/human-only-joined-m-flag"
+            },
+            {
+              "id": "spec-compliance/done-claim-test-bypasses-move"
+            },
+            {
+              "id": "spec-compliance/fill-comment-list-parses-as-string"
+            },
+            {
+              "id": "spec-compliance/map-unquote-duplicates-frontmatter"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "security/force-guard-python-joined-flags",
+          "level": "warning",
+          "message": {
+            "text": "PYTHON_MODULE_FLAG leaves out `-R`, so `python3 -Rm specone state set A done --force` still gets through; the main forms (`-Im`, `-Imspecone`, `-sm`) are now refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 424
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "force-guard-python-joined-flags",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 424,
+            "ac": "FIX-BATCH-FOUR-AC07",
+            "summary": "PYTHON_MODULE_FLAG leaves out `-R`, so `python3 -Rm specone state set A done --force` still gets through; the main forms (`-Im`, `-Imspecone`, `-sm`) are now refused.",
+            "evidence": "guard.py:424 `-[bBdEhiIOPqsSuvVx]*m(.*)`.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Add R to the flag class.",
+            "status": "fixed",
+            "first_seen": "2026-12-20T15:37:09Z",
+            "fixed_at": "2026-12-21T13:39:16Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0",
+              "at": "2026-12-21T13:39:16Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "ebd401c8cbf4437105ac7862a983890d7756ba85fc5093442b7c04f68c5daa52"
+            }
+          }
+        },
+        {
+          "ruleId": "security/hook-exec-form-silent-off",
+          "level": "error",
+          "message": {
+            "text": "The guard hook in exec form depends on `args`; a Claude Code that does not know `args` runs `specone` with no subcommand, which exits 0, so the secret guard and the human-only guard turn off without a warning. The docs name no minimum version for `args`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/hooks/hooks.json"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "security",
+            "severity": "major",
+            "slug": "hook-exec-form-silent-off",
+            "file": "plugin/hooks/hooks.json",
+            "line": 11,
+            "ac": "FIX-BATCH-FOUR-AC07",
+            "summary": "The guard hook in exec form depends on `args`; a Claude Code that does not know `args` runs `specone` with no subcommand, which exits 0, so the secret guard and the human-only guard turn off without a warning. The docs name no minimum version for `args`.",
+            "evidence": "`specone` with no subcommand exits 0 (checked); hooks.json now has `command` plus `args: [guard]`.",
+            "verified": false,
+            "cwe": "CWE-636",
+            "fix": "Keep the shell form `\"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone\" guard` (quoted, works in every version); keep the `|` matcher.",
+            "status": "fixed",
+            "first_seen": "2026-12-20T15:37:09Z",
+            "fixed_at": "2026-12-20T16:18:19Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "dd9aa38223bfd61ac2ce50855773f4e47f089221",
+              "at": "2026-12-20T16:18:19Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "7a8673caca1216dfc227965dcbb0bd17472bf240e1a62adb5fdd2103cbeec1f8"
+            }
+          }
+        },
+        {
+          "ruleId": "security/force-guard-unlisted-wrappers",
+          "level": "warning",
+          "message": {
+            "text": "Prefixes outside AC07's wrapper list let `specone ... --force` through; raised as docs/proposals/2026-12-20-force-guard-unknown-prefix.md."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 469
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "force-guard-unlisted-wrappers",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 469,
+            "ac": "FIX-BATCH-FOUR-AC07",
+            "summary": "Prefixes outside AC07's wrapper list let `specone ... --force` through; raised as docs/proposals/2026-12-20-force-guard-unknown-prefix.md.",
+            "evidence": "Reproduced with eval, stdbuf, flock.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "See the proposal.",
+            "status": "fixed",
+            "first_seen": "2026-12-20T15:37:09Z",
+            "fixed_at": "2026-12-21T13:39:16Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0",
+              "at": "2026-12-21T13:39:16Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "ebd401c8cbf4437105ac7862a983890d7756ba85fc5093442b7c04f68c5daa52"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/fill-comment-list-parses-as-string",
+          "level": "error",
+          "message": {
+            "text": "`code: [src/a.py, src/b.py] # c`, which `map --fill` now writes, is read back by the front matter parser as one string, not a list; a second fill then makes the front matter invalid."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/map.py"
+                },
+                "region": {
+                  "startLine": 260
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "fill-comment-list-parses-as-string",
+            "file": "plugin/cli/src/specone/map.py",
+            "line": 260,
+            "ac": "FIX-BATCH-FOUR-AC03",
+            "summary": "`code: [src/a.py, src/b.py] # c`, which `map --fill` now writes, is read back by the front matter parser as one string, not a list; a second fill then makes the front matter invalid.",
+            "evidence": "frontmatter._parse_value('[src/a.py, src/b.py] # c') returns the string (checked).",
+            "verified": false,
+            "cwe": null,
+            "fix": "Let the front matter parser read a list followed by ` # comment` as the list.",
+            "status": "fixed",
+            "first_seen": "2026-12-20T15:37:10Z",
+            "fixed_at": "2026-12-20T16:18:18Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "dd9aa38223bfd61ac2ce50855773f4e47f089221",
+              "at": "2026-12-20T16:18:18Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "61c938142ecec2d972747ca4682e67a142e3893795ff071e19b4e8b7af70ea8c"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/map-unquote-duplicates-frontmatter",
+          "level": "warning",
+          "message": {
+            "text": "`_without_comment` re-implements the quote removal of `frontmatter._unquote`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/map.py"
+                },
+                "region": {
+                  "startLine": 221
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "map-unquote-duplicates-frontmatter",
+            "file": "plugin/cli/src/specone/map.py",
+            "line": 221,
+            "ac": "FIX-BATCH-FOUR-AC03",
+            "summary": "`_without_comment` re-implements the quote removal of `frontmatter._unquote`.",
+            "evidence": "map.py:221-223 repeats frontmatter.py:64-66.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Reuse frontmatter._unquote.",
+            "status": "fixed",
+            "first_seen": "2026-12-20T15:37:10Z",
+            "fixed_at": "2026-12-20T16:18:18Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "dd9aa38223bfd61ac2ce50855773f4e47f089221",
+              "at": "2026-12-20T16:18:18Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "61c938142ecec2d972747ca4682e67a142e3893795ff071e19b4e8b7af70ea8c"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/done-claim-test-bypasses-move",
+          "level": "warning",
+          "message": {
+            "text": "The done-from-another-folder test still calls Claims.record(finish=True) directly; only the cancelled test runs the real move (both use state.py:1108)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_fix_batch_four.py"
+                },
+                "region": {
+                  "startLine": 144
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "done-claim-test-bypasses-move",
+            "file": "plugin/cli/tests/test_fix_batch_four.py",
+            "line": 144,
+            "ac": "FIX-BATCH-FOUR-AC01",
+            "summary": "The done-from-another-folder test still calls Claims.record(finish=True) directly; only the cancelled test runs the real move (both use state.py:1108).",
+            "evidence": "test_fix_batch_four.py:144; state.py:1108 `finish=outcome.to in (\"done\", \"cancelled\")`.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Run `specone state set <ID> done` from the other folder in the test.",
+            "status": "fixed",
+            "first_seen": "2026-12-20T15:37:10Z",
+            "fixed_at": "2026-12-21T13:39:16Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0",
+              "at": "2026-12-21T13:39:16Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "087894144eeaf8f46243c9f9c30f3ae20b0dad2fb870164b163aae11a7832d2f"
+            }
+          }
+        },
+        {
+          "ruleId": "security/human-only-joined-m-flag",
+          "level": "warning",
+          "message": {
+            "text": "_cli_starts finds the joined module form only as the exact word `-mspecone`, so `python3 -Imspecone approve ...` is not found as a human-only command (gap older than this change)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 411
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "human-only-joined-m-flag",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 411,
+            "ac": null,
+            "summary": "_cli_starts finds the joined module form only as the exact word `-mspecone`, so `python3 -Imspecone approve ...` is not found as a human-only command (gap older than this change).",
+            "evidence": "guard.py:411 `word == \"-mspecone\"` vs PYTHON_MODULE_FLAG at guard.py:424.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": "Reuse PYTHON_MODULE_FLAG in _cli_starts.",
+            "status": "fixed",
+            "first_seen": "2026-12-20T16:18:19Z",
+            "fixed_at": "2026-12-21T13:39:16Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0",
+              "at": "2026-12-21T13:39:16Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "ebd401c8cbf4437105ac7862a983890d7756ba85fc5093442b7c04f68c5daa52"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "FIX-BATCH-FOUR",
+        "last_review": {
+          "commit": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0",
+          "spec_sha256": "dcd15f72240942f158585d356639aa5e48bc740765c50e9d33fad90abc303523",
+          "ac_sha256": "07c7a81e813fdf7e90bc4e6e6979f5d5a1c1252d34f28b2c23c9dd57f5289319",
+          "at": "2026-12-21T13:39:16Z",
+          "lenses": {
+            "security": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0",
+            "spec-compliance": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0"
+          },
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}

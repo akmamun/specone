@@ -1,0 +1,531 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.33.0",
+          "rules": [
+            {
+              "id": "security/specs-dir-root-record-match"
+            },
+            {
+              "id": "security/status-worktree-rename-misparse"
+            },
+            {
+              "id": "security/worktree-rename-origin-dropped"
+            },
+            {
+              "id": "spec-compliance/ac02-skip-proven-untested"
+            },
+            {
+              "id": "spec-compliance/dirty-docstring-stale"
+            },
+            {
+              "id": "spec-compliance/left-out-redundant-specs-dir"
+            },
+            {
+              "id": "spec-compliance/own-entry-globs-duplicated"
+            },
+            {
+              "id": "spec-compliance/record-file-duplicates-shared-file"
+            },
+            {
+              "id": "spec-compliance/record-file-root-head-rule-undescribed"
+            },
+            {
+              "id": "spec-compliance/rename-source-leaks-to-other-callers"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/own-entry-globs-duplicated",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_own_entry_globs rebuilds the compiled code/tests entry globs exactly as map.fill already does inline, giving two copies of one helper."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 1973
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "own-entry-globs-duplicated",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 1973,
+            "ac": "SHARED-TREE-AC02",
+            "summary": "_own_entry_globs rebuilds the compiled code/tests entry globs exactly as map.fill already does inline, giving two copies of one helper.",
+            "evidence": "workflow.py:1978-1979 duplicates map.py:499-502 (`own = [trace.compile_glob(trace.entry_glob(_without_comment(e))) ...]`).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T13:41:03Z",
+            "seen_commit": "53a9cea49bdad87d31b6a17aa8f21b90c3e76de5",
+            "fixed_at": "2026-12-27T13:46:37Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "de6552e6fab57828af2466b1c799544f4cd11d56",
+              "at": "2026-12-27T13:46:37Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "369ad6ce53e207d9c2d9fc40b753b7ad4dceeb7ef290ed4a7dea1e1175cb03c9"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/record-file-duplicates-shared-file",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_record_file reimplements the specs_dir prefix and path-part classification of _shared_file instead of reusing it, as design task 1.2 says."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 1982
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "record-file-duplicates-shared-file",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 1982,
+            "ac": "SHARED-TREE-AC01",
+            "summary": "_record_file reimplements the specs_dir prefix and path-part classification of _shared_file instead of reusing it, as design task 1.2 says.",
+            "evidence": "workflow.py:2000-2011 repeats workflow.py:716-733 (_shared_file); design.md task 1.2 says reuse `_shared_file`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T13:41:03Z",
+            "seen_commit": "53a9cea49bdad87d31b6a17aa8f21b90c3e76de5",
+            "fixed_at": "2026-12-27T13:46:37Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "de6552e6fab57828af2466b1c799544f4cd11d56",
+              "at": "2026-12-27T13:46:37Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "369ad6ce53e207d9c2d9fc40b753b7ad4dceeb7ef290ed4a7dea1e1175cb03c9"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/rename-source-leaks-to-other-callers",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The rename-source change sits in the shared _status_paths, so changed_files (quick-lane count, review scope) and findings scope also gain rename source paths; SHARED-TREE amends only the dirty list."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/context.py"
+                },
+                "region": {
+                  "startLine": 1528
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "rename-source-leaks-to-other-callers",
+            "file": "plugin/cli/src/specone/context.py",
+            "line": 1528,
+            "ac": null,
+            "summary": "The rename-source change sits in the shared _status_paths, so changed_files (quick-lane count, review scope) and findings scope also gain rename source paths; SHARED-TREE amends only the dirty list.",
+            "evidence": "_status_paths is also called from context.py:1242, findings.py:2455 and findings.py:2807.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T13:41:03Z",
+            "seen_commit": "53a9cea49bdad87d31b6a17aa8f21b90c3e76de5",
+            "fixed_at": "2026-12-27T13:46:37Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "de6552e6fab57828af2466b1c799544f4cd11d56",
+              "at": "2026-12-27T13:46:37Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "cafe1ca1bf16cc4debe9bed66b04fb836e7f4af88a01722062406fe87b69655d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac02-skip-proven-untested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The AC02 test of the four uses never checks that --skip-proven reuse is refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_shared_tree.py"
+                },
+                "region": {
+                  "startLine": 178
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac02-skip-proven-untested",
+            "file": "plugin/cli/tests/test_shared_tree.py",
+            "line": 178,
+            "ac": "SHARED-TREE-AC02",
+            "summary": "The AC02 test of the four uses never checks that --skip-proven reuse is refused.",
+            "evidence": "test_SHARED_TREE_AC02_each_use_behaves_as_today checks lenses_dirty, run_dirty and done_refusals only.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T13:41:03Z",
+            "seen_commit": "53a9cea49bdad87d31b6a17aa8f21b90c3e76de5",
+            "fixed_at": "2026-12-27T13:46:37Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "de6552e6fab57828af2466b1c799544f4cd11d56",
+              "at": "2026-12-27T13:46:37Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "41416f4f3ea51b7de2856fa447eba082a432a8caa50c0253bf0936d4eb261d11"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/left-out-redundant-specs-dir",
+          "level": "note",
+          "message": {
+            "text": "_left_out takes a specs_dir parameter while it also derives `specs` from spec.rel_path."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/map.py"
+                },
+                "region": {
+                  "startLine": 240
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "left-out-redundant-specs-dir",
+            "file": "plugin/cli/src/specone/map.py",
+            "line": 240,
+            "ac": null,
+            "summary": "_left_out takes a specs_dir parameter while it also derives `specs` from spec.rel_path.",
+            "evidence": "unchanged since the last review",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T13:41:03Z",
+            "seen_commit": "dda6eb8d8854a5015d612f717f765e4c68af0ebc",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "44793698ae4692e468b8a0a1155b16342a51043cdad4f00f3786c4f029683368"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/dirty-docstring-stale",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The dirty_feature_files docstring does not mention that other specs' record files are left out."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 1944
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "dirty-docstring-stale",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 1944,
+            "ac": "SHARED-TREE-AC01",
+            "summary": "The dirty_feature_files docstring does not mention that other specs' record files are left out.",
+            "evidence": "workflow.py:1947-1949.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T13:41:03Z",
+            "seen_commit": "53a9cea49bdad87d31b6a17aa8f21b90c3e76de5",
+            "fixed_at": "2026-12-27T13:46:37Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "de6552e6fab57828af2466b1c799544f4cd11d56",
+              "at": "2026-12-27T13:46:37Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "369ad6ce53e207d9c2d9fc40b753b7ad4dceeb7ef290ed4a7dea1e1175cb03c9"
+            }
+          }
+        },
+        {
+          "ruleId": "security/worktree-rename-origin-dropped",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A worktree rename (status Y='R', after `git add -N` on the new path) from a code file to another spec's record path can leave the dirty list: only the index column is checked for renames and the record-path side is now dropped."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/context.py"
+                },
+                "region": {
+                  "startLine": 1525
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "security",
+            "severity": "major",
+            "slug": "worktree-rename-origin-dropped",
+            "file": "plugin/cli/src/specone/context.py",
+            "line": 1525,
+            "ac": "SHARED-TREE-AC02",
+            "summary": "A worktree rename (status Y='R', after `git add -N` on the new path) from a code file to another spec's record path can leave the dirty list: only the index column is checked for renames and the record-path side is now dropped.",
+            "evidence": "`if entry[0] in \"RC\"` only treats X='R' as a rename; for ' R <new>\\0<old>' the old entry falls through to `entry[3:]`.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Treat an entry as a rename when either status column is R and always take the next entry as its origin.",
+            "status": "fixed",
+            "first_seen": "2026-12-27T13:41:03Z",
+            "seen_commit": "53a9cea49bdad87d31b6a17aa8f21b90c3e76de5",
+            "fixed_at": "2026-12-27T13:46:37Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "de6552e6fab57828af2466b1c799544f4cd11d56",
+              "at": "2026-12-27T13:46:37Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "cafe1ca1bf16cc4debe9bed66b04fb836e7f4af88a01722062406fe87b69655d"
+            }
+          }
+        },
+        {
+          "ruleId": "security/specs-dir-root-record-match",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "With specs_dir `.`, every top-level folder counts as a spec folder, so `<dir>/pr.md`, `<dir>/review.sarif` and `<dir>/changes/*.md` docs leave the dirty list."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 1977
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "specs-dir-root-record-match",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 1977,
+            "ac": "SHARED-TREE-AC02",
+            "summary": "With specs_dir `.`, every top-level folder counts as a spec folder, so `<dir>/pr.md`, `<dir>/review.sarif` and `<dir>/changes/*.md` docs leave the dirty list.",
+            "evidence": "prefix is empty when specs is `.`; the part checks then apply to any path.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "With specs_dir `.`, count a folder as a spec folder only when HEAD holds its spec.md.",
+            "status": "fixed",
+            "first_seen": "2026-12-27T13:41:03Z",
+            "seen_commit": "53a9cea49bdad87d31b6a17aa8f21b90c3e76de5",
+            "fixed_at": "2026-12-27T13:46:37Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "de6552e6fab57828af2466b1c799544f4cd11d56",
+              "at": "2026-12-27T13:46:37Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "369ad6ce53e207d9c2d9fc40b753b7ad4dceeb7ef290ed4a7dea1e1175cb03c9"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/record-file-root-head-rule-undescribed",
+          "level": "warning",
+          "message": {
+            "text": "With specs_dir '.', _record_file treats a folder's files as record files only if HEAD holds that folder's spec.md; the spec does not describe this and _shared_file does not apply it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 2026
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "record-file-root-head-rule-undescribed",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 2026,
+            "ac": null,
+            "summary": "With specs_dir '.', _record_file treats a folder's files as record files only if HEAD holds that folder's spec.md; the spec does not describe this and _shared_file does not apply it.",
+            "evidence": "unchanged since the last review",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T13:46:37Z",
+            "seen_commit": "dda6eb8d8854a5015d612f717f765e4c68af0ebc",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "70a8fe63c515c251ce99af7132eea580c686439f371d7ca0f720ac3fe4229980"
+            }
+          }
+        },
+        {
+          "ruleId": "security/status-worktree-rename-misparse",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_status_paths skips the rename origin only when column X is R/C; for a work-tree rename (Y='R') whose old path starts with 'R' or 'C', it reads that path as a rename entry and drops the next real status entry, so a real change can leave the dirty list."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/context.py"
+                },
+                "region": {
+                  "startLine": 1525
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "security",
+            "severity": "major",
+            "slug": "status-worktree-rename-misparse",
+            "file": "plugin/cli/src/specone/context.py",
+            "line": 1525,
+            "ac": "SHARED-TREE-AC02",
+            "summary": "_status_paths skips the rename origin only when column X is R/C; for a work-tree rename (Y='R') whose old path starts with 'R' or 'C', it reads that path as a rename entry and drops the next real status entry, so a real change can leave the dirty list.",
+            "evidence": "context.py:1525-1526 `if entry[0] in \"RC\": index += 1`; a work-tree rename is ` R <new>\\0<old>\\0`.",
+            "verified": false,
+            "cwe": "CWE-697",
+            "fix": "Skip the origin when either column is R or C.",
+            "status": "fixed",
+            "first_seen": "2026-12-27T13:46:37Z",
+            "seen_commit": "de6552e6fab57828af2466b1c799544f4cd11d56",
+            "fixed_at": "2026-12-27T13:48:58Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "127e786a0d1269033d46343baaeb7abc4c1e7919",
+              "at": "2026-12-27T13:48:58Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "78e182aedd9b170205b2fe6362f652c57b835e2a16ab7c1caaba43d1dd473029"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "SHARED-TREE",
+        "last_review": {
+          "commit": "dda6eb8d8854a5015d612f717f765e4c68af0ebc",
+          "spec_sha256": "10b35093f700b25fd3f50ddeb4f28072ef3a9ca03a17735340b5cecdb988b53b",
+          "ac_sha256": "9ba07494fc25d7d35054f0abeae2af7e1c3232ae600ce2efb5886059c5574dda",
+          "at": "2026-12-27T15:43:28Z",
+          "lenses": {
+            "spec-compliance": "dda6eb8d8854a5015d612f717f765e4c68af0ebc",
+            "security": "dda6eb8d8854a5015d612f717f765e4c68af0ebc"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

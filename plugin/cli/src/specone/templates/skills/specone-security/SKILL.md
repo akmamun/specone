@@ -417,6 +417,9 @@ If unavailable or unauthorized, use its checklist inline.
    - **Node install:** every npm, pnpm or yarn command of this step skips
      install scripts; take the commands, the yarn version check and the
      rebuild line from [upgrades.md](upgrades.md) "Node install".
+   - **Python install:** every pip or uv command of this step refuses source
+     builds; take the commands, the build-code line for Poetry, PDM and
+     Pipenv, and the failure text from [upgrades.md](upgrades.md) "Python install".
 7. **Full test suite** on `fix/secure-<YYYYMMDD>`, after its fixes. Run the
    `test` of each changed app from `.specone/config.toml` (`[[apps]] test`;
    asked for in step 1 when missing). Still missing: say so and run nothing.

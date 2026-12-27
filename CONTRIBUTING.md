@@ -115,6 +115,10 @@ The full index of docs is [docs/README.md](docs/README.md).
 - Tests are lean: one or two per Then/And clause. Red and green runs run
   only the spec's own tests (`make test-spec SPEC=<ID>`); the full suite
   runs for recorded runs (verify) only.
+- In a track worktree, move the spec to `implementing` there and record
+  red, then green, with `make test-spec SPEC=<ID>`. Commit its
+  `state.json` with the code. Leave that spec's `state.json` on the
+  integration branch alone until the merge.
 - To close several specs: commit all their done files once, then re-review
   and verify them one by one, then move each to done.
 - Run `gh workflow run ci --ref <branch>` once on the integration branch

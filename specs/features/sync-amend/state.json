@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "id": "SYNC-AMEND",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-27T13:23:51Z",
+    "hash": "0cb0840561c579c5f45d6255bae67dc5fc6d2697812295e93108e7df64e4c89a",
+    "ac_hashes": {
+      "SYNC-AMEND-AC01": "49cf304778fae64c100851e8315eb9cf2f31e7e92b793968e919a1e3e168a865",
+      "SYNC-AMEND-AC02": "836d8e7c63c28546f85e4cca2082d763f308860805cec3cd03a427a254d9e4e9",
+      "SYNC-AMEND-AC03": "385cad516b5f6b7ba488f08b2a489ab51bbb65f057e78aaa324e5debd38460e7"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SYNC-AMEND",
+      "command_sha256": "817f0095b3adf84a99e9ddca94b6e8b92614bb5ab3314922543b1bbd1e01cee2",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bc55b8d4231e8b2f4f67a562e40fc51c0c011fff",
+      "dirty": true,
+      "duration_s": 2.413,
+      "started_at": "2026-12-27T13:54:43Z",
+      "output_tail": "st first. - Change the spec: hand over to `specone-spec <ID>`. Its reopen route moves `verifying` to `spec_review` and clears the approval. Never edit `spec.md` yourself. - No answer now: `specone state set <ID> blocked --question - --json` (stdin: <text>) and stop. Leaving `blocked` later needs the user\\'s answer: `specone state set <ID> <state> --by specone --note - --json` (stdin: <the user\\'s answer>) (the CLI refuses it without `--note`). - There is no third choice: every mismatch ends in a code change, a spec change or `blocked`.'\n\n======================================================================\nFAIL: test_SYNC_AMEND_AC03_reopen_step3_self_source_then_fallback (tests.test_sync_amend.SkillTextAC03Test.test_SYNC_AMEND_AC03_reopen_step3_self_source_then_fallback) (folder='<project>/plugin/skills/spec')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_sync_amend.py\", line 244, in test_SYNC_AMEND_AC03_reopen_step3_self_source_then_fallback\n    self.assertRegex(step, r\"spec-sync \\\"change the spec\\\" answer\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: 'spec-sync \\\\\"change the spec\\\\\" answer' not found in ' (the user asks for one, or a step returns `next: \"spec\"`). By its state: - `approved` to `verifying`, or `done`: edit the ACs, run `specone validate <ID> --json` and fix its errors (at most 3 rounds), then run `specone amend <ID> --note - --json` (stdin: the reason). It adds the History line and moves the spec to `spec_review` (`done` through `draft`); the CLI clears the approval. Never show `specone amend` to the user; show the changed ACs. If it fails, show its `error` and go to **Finish**. - `draft`, `spec_review`: leave it. Edit the spec. - `blocked`, `cancelled`: make no move; as in step 2. When the change makes an approved AC of another spec A work differently, do not edit A\\'s AC text, amend or move A. Add one line to A\\'s History: `- <today>: Amended by <ID>: <A-ACnn>: <what changed>. AC text unchanged.` Never edit the state file. '\n\n======================================================================\nFAIL: test_SYNC_AMEND_AC03_reopen_step3_self_source_then_fallback (tests.test_sync_amend.SkillTextAC03Test.test_SYNC_AMEND_AC03_reopen_step3_self_source_then_fallback) (folder='<project>/plugin/cli/src/specone/templates/skills/specone-spec')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_sync_amend.py\", line 244, in test_SYNC_AMEND_AC03_reopen_step3_self_source_then_fallback\n    self.assertRegex(step, r\"spec-sync \\\"change the spec\\\" answer\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: 'spec-sync \\\\\"change the spec\\\\\" answer' not found in ' (the user asks for one, or a step returns `next: \"spec\"`). By its state: - `approved` to `verifying`, or `done`: edit the ACs, run `specone validate <ID> --json` and fix its errors (at most 3 rounds), then run `specone amend <ID> --note - --json` (stdin: the reason). It adds the History line and moves the spec to `spec_review` (`done` through `draft`); the CLI clears the approval. Never show `specone amend` to the user; show the changed ACs. If it fails, show its `error` and go to **Finish**. - `draft`, `spec_review`: leave it. Edit the spec. - `blocked`, `cancelled`: make no move; as in step 2. When the change makes an approved AC of another spec A work differently, do not edit A\\'s AC text, amend or move A. Add one line to A\\'s History: `- <today>: Amended by <ID>: <A-ACnn>: <what changed>. AC text unchanged.` Never edit the state file. '\n\n----------------------------------------------------------------------\nRan 9 tests in 1.806s\n\nFAILED (failures=15)\nFAILED: 1 of 1 modules failed (1 modules, 9 tests, 5 workers (load 17.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SYNC-AMEND",
+      "command_sha256": "817f0095b3adf84a99e9ddca94b6e8b92614bb5ab3314922543b1bbd1e01cee2",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "dc28d11bbe690ab850e63d9b5e9212541c528b42",
+      "dirty": false,
+      "duration_s": 3.305,
+      "started_at": "2026-12-27T13:59:22Z",
+      "output_tail": "python3 scripts/test_spec.py \"SYNC-AMEND\"\nOK: 1 modules, 9 tests, 5 workers (load 11.7 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SYNC-AMEND",
+      "command_sha256": "817f0095b3adf84a99e9ddca94b6e8b92614bb5ab3314922543b1bbd1e01cee2",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "76d1f4f9003696a694b2f4748f9137e8b0970392",
+      "dirty": true,
+      "duration_s": 2.806,
+      "started_at": "2026-12-27T14:01:49Z",
+      "output_tail": "python3 scripts/test_spec.py \"SYNC-AMEND\"\n==== FAILED cli: tests.test_sync_amend (exit 1) ====\n......FF..\n======================================================================\nFAIL: test_SYNC_AMEND_AC02_verify_once_copy_counts_when_its_source_does (tests.test_sync_amend.SelfSourceAC02Test.test_SYNC_AMEND_AC02_verify_once_copy_counts_when_its_source_does) (case='S cancelled')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_sync_amend.py\", line 171, in test_SYNC_AMEND_AC02_verify_once_copy_counts_when_its_source_does\n    self.assertEqual(code, 1, f\"{name}: {out}{err}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : S cancelled: DEMO amended (DEMO-AC01); back in spec_review\n  you run: specone approve\n  after approval it goes to verifying with DEMO's proof\n\n\n======================================================================\nFAIL: test_SYNC_AMEND_AC02_verify_once_copy_counts_when_its_source_does (tests.test_sync_amend.SelfSourceAC02Test.test_SYNC_AMEND_AC02_verify_once_copy_counts_when_its_source_does) (case='S old round')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_sync_amend.py\", line 171, in test_SYNC_AMEND_AC02_verify_once_copy_counts_when_its_source_does\n    self.assertEqual(code, 1, f\"{name}: {out}{err}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : S old round: DEMO amended (DEMO-AC01); back in spec_review\n  you run: specone approve\n  after approval it goes to verifying with DEMO's proof\n\n\n----------------------------------------------------------------------\nRan 9 tests in 2.226s\n\nFAILED (failures=2)\nFAILED: 1 of 1 modules failed (1 modules, 9 tests, 5 workers (load 5.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SYNC-AMEND",
+      "command_sha256": "817f0095b3adf84a99e9ddca94b6e8b92614bb5ab3314922543b1bbd1e01cee2",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "df7f1d37d4a46bff423b9d4d4de059ba0574a306",
+      "dirty": false,
+      "duration_s": 2.914,
+      "started_at": "2026-12-27T14:02:32Z",
+      "output_tail": "python3 scripts/test_spec.py \"SYNC-AMEND\"\nOK: 2 modules, 13 tests, 7 workers (load 3.9 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": null,
+      "timed_out": true,
+      "matched": false,
+      "commit": "388ceb13fe39f313f8a13bfe1754c66cb67ab033",
+      "dirty": false,
+      "duration_s": 925.794,
+      "started_at": "2026-12-27T14:22:00Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n",
+      "move_index": 10,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "16cf02b279e81f8711fd12c9af3b0052d86e6347",
+      "dirty": false,
+      "duration_s": 2169.246,
+      "started_at": "2026-12-27T14:37:55Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 270 modules, 6143 tests, 3 workers\n",
+      "move_index": 10,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "122aa83b267c6c88e384b1077f0e6dc6882055c7",
+      "duration_s": 1573.733,
+      "started_at": "2026-12-27T15:16:00Z",
+      "output_tail": "s/cli/patterns.md cites `plugin/cli/src/specone/workflow.py:1144`, but none of the entry's terms is near that line; the nearest line that holds one is line 1138\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:95: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/workflow.py:2876`, but none of the entry's terms is near that line; the nearest line that holds one is line 2886\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:101: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/workflow.py:2786`, but none of the entry's terms is near that line; the nearest line that holds one is line 2807\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:197: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/context.py:1924`, but none of the entry's terms is near that line; the nearest line that holds one is line 1911\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:334: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/workflow.py:1714`, but none of the entry's terms is near that line; the nearest line that holds one is line 1734\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 17 warning(s) in 242 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 12,
+      "proven_by": "BANG-SPACE"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-27T13:17:34Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-27T13:23:01Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-27T13:23:51Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-27T13:49:07Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-27T13:49:08Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T13:59:44Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-27T14:01:25Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3 F4 F5",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T14:06:02Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3 F4 F5 done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T14:07:45Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-27T14:21:39Z",
+      "by": "specone",
+      "note": "verify fix check (typecheck in test_sync_amend.py, pattern budget), no behavior change",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T15:14:19Z",
+      "by": "specone",
+      "note": "verify fix check, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T15:15:56Z",
+      "by": "specone",
+      "note": "review clean after the verify fix",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-27T15:44:59Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "44c92bbfe14061028204f55c583455683acd2eaf",
+    "at": "2026-12-27T15:43:38Z"
+  },
+  "last_sync": {
+    "commit": "e8983ea330d3d59eb994ab605640f9d208c1cd33",
+    "ac_sha256": "51af41b26a641e3869e3e15ae186d4f9cd018d5a27e18d48febea4dafa101aea",
+    "at": "2026-12-27T15:15:55Z"
+  },
+  "knowledge": {
+    "at": "2026-12-27T15:42:55Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "knowledge was recorded before the verify fix; the fix (test helper rename, shorter pattern entry) adds nothing new",
+    "move_index": 12
+  }
+}

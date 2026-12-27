@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "id": "BANG-SPACE",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-27T13:23:52Z",
+    "hash": "c5e9a7ea73be3c1d66ad8b406c5b942759d82e25d9a9093ca3b4bf27aed355a9",
+    "ac_hashes": {
+      "BANG-SPACE-AC01": "e4883fad6033feb159d812be28a0ac762e22cd6adbf07e60fded63a0a3e32395",
+      "BANG-SPACE-AC02": "a03d0a627a1a9852208ad95f932d9c1c6b3bbfd98e19b550a13c72f7c2f952ed"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=BANG-SPACE",
+      "command_sha256": "c9a445d7d93a960102d7e8ce5bd77fc2e3fd26eaded55f729b895e16082b1e95",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0e8adea2e28f1c6f062ee8d86ade8fc587d4610a",
+      "dirty": true,
+      "duration_s": 0.787,
+      "started_at": "2026-12-27T13:27:18Z",
+      "output_tail": " the unclear questions, once, short, repeating their accepted replies. Never guess. After a second unclear reply the question stays unanswered: its item stays `Not fixed: waiting for your choice` where the skill has that rule; otherwise stop and end with the one `Next:` step (D0023). ## Safe defaults, free text and owner steps - A choice with a safe default that needs no new dependency (a missing test command: `<interpreter> -m unittest`, `node --test`) is stated, not asked: say \"I\\'ll use `<default>`; say no to change it.\" and go on. Among lettered questions it gets its own letter with the replies `ok` (Recommended) and `change`, and a bare `yes` accepts it; in Claude Code it is one more picker question in the same call, \"Use `<default>` for tests?\", with \"Yes (Recommended)\" and \"Change it\". A `no` (or `change`) asks for the value as an open question. - With no safe default (no interpreter found, a new dependency needed), ask. A choice that installs anything, pushes, approves, waives or changes a version is always asked. - A waiver reason is typed by the user and used word for word: no letter, picker or recommendation (only the security skill\\'s triage plan proposes a report-only reason). Ask it by ID, with the reason type in the same question, \"Why not fix <id>? Type false-positive, accepted-risk or wont-fix, then the reason.\"; the user answers `<ID>: <type> <reason>` (`false-positive`: the finding is wrong; `accepted-risk`: it is real, and we accept the risk; `wont-fix`: it is real, and we will not fix it), and one type and reason may cover a group they name. A typed waiver in the security skill (a single step 5 item or the step 6 `waive` choice) takes no type: ask \"Why not fix <id>? Type the reason.\" and the user answers `<ID>: <reason>`. A bare `yes` or an empty reason is no reason: re-ask once; after a second one the item stays `Not fixed: waiting for your choice`. - Record each question the skill counts with `specone metrics add <ID> --question - --json` before the message that asks it, a re-ask included. ## The last line - A reply that waits for the owner ends with `` Next: `<text>` ``: exactly what the owner types, which is a command, the recommended answer (such as `yes` or `F1 F3`), or an answer template with known values filled in and a single unfinished field at the end (`F2: ` or `specone-fix `); never a `<placeholder>`. Say above a template what to append before submitting; an unfilled template never confirms a choice. Reply instructions go above that line. A lettered question\\'s `Recommended:` answer is its `Next:` text. - No `Next:` line only for a question asked in the picker (the picker is the input) or a reply that waits only for this skill\\'s own running agents. ## Owner steps - A human-only step (`approve`, `waive`) is shown as the one `Next:` line with the owner command, never as a picker option: in the Claude Code plugin `owner_command`; if this skill is named `specone-<name>`, `! ` followed by the exact `cli_command`, with this line right above the `Next:` line: \"Copy only the command starting with `!` in the local Codex CLI or another tool with shell mode. In a terminal, drop the `!`.\" - If the owner sends anything other than its result (the command as chat, \"run it for me\"), show the `Next:` line again, with the line about `!` when the command starts with `!`. Never offer, agree or ask to run `specone approve`, `specone findings waive` or `specone audit waive` for the owner. - Before going on, re-read the target (state, findings or audit waiver) and require the expected change for the same ID and revision; a pasted command, a claim of success or `done` alone is not enough. When the target changed, show the fresh next step from `specone next --json`, not the old command.'\n\n----------------------------------------------------------------------\nRan 25 tests in 0.120s\n\nFAILED (failures=10)\nFAILED: 1 of 1 modules failed (1 modules, 25 tests, 5 workers (load 11.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=BANG-SPACE",
+      "command_sha256": "c9a445d7d93a960102d7e8ce5bd77fc2e3fd26eaded55f729b895e16082b1e95",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0e8adea2e28f1c6f062ee8d86ade8fc587d4610a",
+      "dirty": true,
+      "duration_s": 0.688,
+      "started_at": "2026-12-27T13:27:35Z",
+      "output_tail": "python3 scripts/test_spec.py \"BANG-SPACE\"\nOK: 1 modules, 25 tests, 5 workers (load 11.8 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=BANG-SPACE",
+      "command_sha256": "c9a445d7d93a960102d7e8ce5bd77fc2e3fd26eaded55f729b895e16082b1e95",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f64ca0b27a36fef32fff8fe0841ff793711ab0a0",
+      "dirty": false,
+      "duration_s": 0.631,
+      "started_at": "2026-12-27T13:30:47Z",
+      "output_tail": "python3 scripts/test_spec.py \"BANG-SPACE\"\nOK: 1 modules, 25 tests, 5 workers (load 33.8 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "9995e3b951da023d310d75b38e33afcecd4f130f",
+      "dirty": false,
+      "duration_s": 487.434,
+      "started_at": "2026-12-27T14:10:11Z",
+      "output_tail": "not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 18 warning(s) in 242 spec(s)\n== typecheck ==\ncd plugin/cli && <project>/.venv/bin/mypy\ntests/test_sync_amend.py:58: error: Argument 1 of \"verifying\" is incompatible with supertype \"tests.test_verify_once.SharedProofCase\"; supertype defines the argument type as \"Path\"  [override]\ntests/test_sync_amend.py:58: note: This violates the Liskov substitution principle\ntests/test_sync_amend.py:58: note: See https://mypy.readthedocs.io/en/stable/common_issues.html#incompatible-overrides\nFound 1 error in 1 file (checked 329 source files)\nmake[1]: *** [typecheck] Error 1\n== coverage ==\n==== FAILED cli: tests.test_knowledge_fresh_repo (exit 1) ====\n...F\n======================================================================\nFAIL: test_ac03_validate_lists_no_pattern_warnings (tests.test_knowledge_fresh_repo.KnowledgeFreshRepoTest.test_ac03_validate_lists_no_pattern_warnings)\nKNOWLEDGE-FRESH-AC03: repo validate has no pattern budget or heading issue.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_knowledge_fresh_repo.py\", line 53, in test_ac03_validate_lists_no_pattern_warnings\n    self.assertEqual(found, [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^\nAssertionError: Lists differ: [{'severity': 'warning', 'code': 'patterns[251 chars]t.'}] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n{'severity': 'warning', 'code': 'patterns_over_budget', 'spec_id': None, 'file': '.specone/knowledge/apps/cli', 'line': None, 'message': '.specone/knowledge/apps/cli pattern files hold 8006 tokens, over [knowledge] patterns_token_budget = 8000', 'hint': 'Shorten or drop entries until they fit.'}\n\n+ []\n- [{'code': 'patterns_over_budget',\n-   'file': '.specone/knowledge/apps/cli',\n-   'hint': 'Shorten or drop entries until they fit.',\n-   'line': None,\n-   'message': '.specone/knowledge/apps/cli pattern files hold 8006 tokens, over '\n-              '[knowledge] patterns_token_budget = 8000',\n-   'severity': 'warning',\n-   'spec_id': None}]\n\n----------------------------------------------------------------------\nRan 4 tests in 1.658s\n\nFAILED (failures=1)\nFAILED: 1 of 270 modules failed (270 modules, 6143 tests, 3 workers)\nmake[1]: *** [coverage] Error 1\nFAILED: typecheck coverage\nmake: *** [check] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "16cf02b279e81f8711fd12c9af3b0052d86e6347",
+      "duration_s": 2169.246,
+      "started_at": "2026-12-27T14:37:55Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 270 modules, 6143 tests, 3 workers\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 8,
+      "proven_by": "SYNC-AMEND"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "122aa83b267c6c88e384b1077f0e6dc6882055c7",
+      "dirty": false,
+      "duration_s": 1573.733,
+      "started_at": "2026-12-27T15:16:00Z",
+      "output_tail": "s/cli/patterns.md cites `plugin/cli/src/specone/workflow.py:1144`, but none of the entry's terms is near that line; the nearest line that holds one is line 1138\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:95: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/workflow.py:2876`, but none of the entry's terms is near that line; the nearest line that holds one is line 2886\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:101: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/workflow.py:2786`, but none of the entry's terms is near that line; the nearest line that holds one is line 2807\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:197: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/context.py:1924`, but none of the entry's terms is near that line; the nearest line that holds one is line 1911\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:334: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/workflow.py:1714`, but none of the entry's terms is near that line; the nearest line that holds one is line 1734\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 17 warning(s) in 242 spec(s)\n",
+      "move_index": 10,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-27T13:17:34Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-27T13:23:02Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-27T13:23:52Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-27T13:26:55Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-27T13:27:09Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T13:30:52Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T13:31:18Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-27T14:21:39Z",
+      "by": "specone",
+      "note": "verify failed: check",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T15:14:20Z",
+      "by": "specone",
+      "note": "verify fix check, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T15:15:55Z",
+      "by": "specone",
+      "note": "review clean after the verify fix",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-27T15:43:01Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "d6ae23325537d67d39e673afb8fb323126ee6f54",
+    "at": "2026-12-27T14:09:58Z"
+  },
+  "last_sync": {
+    "commit": "e8983ea330d3d59eb994ab605640f9d208c1cd33",
+    "ac_sha256": "625778fb884539fe08e98aa4168ce8c06de258988617b2040452e66830c9974b",
+    "at": "2026-12-27T15:15:54Z"
+  },
+  "knowledge": {
+    "at": "2026-12-27T15:42:54Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "knowledge was recorded before the verify fix; the fix (test helper rename, shorter pattern entry) adds nothing new",
+    "move_index": 10
+  }
+}

@@ -32,6 +32,6 @@ same file).
 
 ## Owner steps
 
-- A human-only step (`approve`, `waive`) is shown as the one `Next:` line with the owner command, never as a picker option: in the Claude Code plugin `owner_command`; if this skill is named `specone-<name>`, `! ` followed by the exact `cli_command`, with this line right above the `Next:` line: "Copy only the command starting with `!` in the local Codex CLI or another tool with shell mode. In a terminal, drop the `!`."
+- A human-only step (`approve`, `waive`) is shown as the one `Next:` line with the owner command, never as a picker option: in the Claude Code plugin `owner_command`; if this skill is named `specone-<name>`, `! ` followed by the exact `cli_command`, with this line right above the `Next:` line: "Copy only the command starting with `!` in the local Codex CLI or another tool with shell mode. Put no space before the `!`. In a terminal, drop the `!`."
 - If the owner sends anything other than its result (the command as chat, "run it for me"), show the `Next:` line again, with the line about `!` when the command starts with `!`. Never offer, agree or ask to run `specone approve`, `specone findings waive` or `specone audit waive` for the owner.
 - Before going on, re-read the target (state, findings or audit waiver) and require the expected change for the same ID and revision; a pasted command, a claim of success or `done` alone is not enough. When the target changed, show the fresh next step from `specone next --json`, not the old command.

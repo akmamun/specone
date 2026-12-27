@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.27.0",
+          "rules": [
+            {
+              "id": "spec-compliance/dist-test-overrides-config-key-2"
+            },
+            {
+              "id": "spec-compliance/git-env-check-is-line-based"
+            },
+            {
+              "id": "spec-compliance/release-notes-folder-not-git"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/dist-test-overrides-config-key-2",
+          "level": "warning",
+          "message": {
+            "text": "A test_dist test overwrites GIT_CONFIG_KEY_2 and sets COUNT=3, dropping the new background-work settings for that git run."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_dist.py"
+                },
+                "region": {
+                  "startLine": 355
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "dist-test-overrides-config-key-2",
+            "file": "plugin/cli/tests/test_dist.py",
+            "line": 355,
+            "ac": "TEST-CLEANUP-AC01",
+            "summary": "A test_dist test overwrites GIT_CONFIG_KEY_2 and sets COUNT=3, dropping the new background-work settings for that git run.",
+            "evidence": "test_dist.py:355-356",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-19T12:38:41Z",
+            "fixed_at": "2026-12-19T12:42:13Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "60ff681929be3b1f66072e7e2ce9094e5c5a5932",
+              "at": "2026-12-19T12:42:13Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "05830bb7ad9289e113e6f6cc359795056735712cb524c47070a643452ab30b44"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/git-env-check-is-line-based",
+          "level": "warning",
+          "message": {
+            "text": "The helper-use test matches single source lines, so multi-line git calls are never checked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_test_cleanup.py"
+                },
+                "region": {
+                  "startLine": 109
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "git-env-check-is-line-based",
+            "file": "plugin/cli/tests/test_test_cleanup.py",
+            "line": 109,
+            "ac": "TEST-CLEANUP-AC01",
+            "summary": "The helper-use test matches single source lines, so multi-line git calls are never checked.",
+            "evidence": "test_test_cleanup.py:283-289; test_approve_no_id.py:141-143",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-19T12:38:41Z",
+            "fixed_at": "2026-12-19T12:42:13Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "60ff681929be3b1f66072e7e2ce9094e5c5a5932",
+              "at": "2026-12-19T12:42:13Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "2c315309238e64a6b9ccdc10e8094d5b6f3efc8308c1146d8730d0f5b5c43fef"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/release-notes-folder-not-git",
+          "level": "warning",
+          "message": {
+            "text": "ReleaseNotesTest moved off TemporaryDirectory though its folder holds no git repo; only the blanket test assertion needs it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_dist.py"
+                },
+                "region": {
+                  "startLine": 917
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "release-notes-folder-not-git",
+            "file": "plugin/cli/tests/test_dist.py",
+            "line": 917,
+            "ac": null,
+            "summary": "ReleaseNotesTest moved off TemporaryDirectory though its folder holds no git repo; only the blanket test assertion needs it.",
+            "evidence": "test_dist.py:917-919; test_test_cleanup.py:295",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-19T12:38:41Z",
+            "fixed_at": "2026-12-19T12:42:13Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "60ff681929be3b1f66072e7e2ce9094e5c5a5932",
+              "at": "2026-12-19T12:42:13Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "05830bb7ad9289e113e6f6cc359795056735712cb524c47070a643452ab30b44"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "TEST-CLEANUP",
+        "last_review": {
+          "commit": "60ff681929be3b1f66072e7e2ce9094e5c5a5932",
+          "spec_sha256": "f6f428265e30508ce86c0809b633330c39ca4cce2a744a6d8af4599465ce32cb",
+          "ac_sha256": "708a670a51a77b934a86bcb6cf412b49f05d2ad1d582cd0fa3453f74e4e0c39a",
+          "at": "2026-12-19T12:42:13Z",
+          "lenses": {
+            "security": "60ff681929be3b1f66072e7e2ce9094e5c5a5932",
+            "spec-compliance": "60ff681929be3b1f66072e7e2ce9094e5c5a5932"
+          },
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

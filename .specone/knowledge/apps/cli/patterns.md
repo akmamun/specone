@@ -20,8 +20,8 @@
 
 ## How we check for uncommitted feature files
 
-- Use: `plugin/cli/src/specone/workflow.py:1942` (`dirty_feature_files`)
-- Helper: wraps `uncommitted_files`; returns `[DIRTY_UNKNOWN]` or `[DIRTY_OTHER_TREE]`, never an empty list, when git state cannot be read; None only outside git
+- Use: `plugin/cli/src/specone/workflow.py:1962` (`dirty_feature_files`)
+- Helper: wraps `uncommitted_files`; returns `[DIRTY_UNKNOWN]` or `[DIRTY_OTHER_TREE]`, never an empty list, when git state cannot be read; None only outside git. Other specs' record files are left out (`_record_file`)
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/src/specone/context.py`
 
 ## How we call an external program and fake it in tests
@@ -230,8 +230,8 @@
 ## How init writes into user files and workflows
 
 - Use: `plugin/cli/src/specone/init.py:1482` (`_workflow_file`: renders a template, never changes an existing file, warns `_exists` or `_outdated`)
-- Helper: `write_claude_md` uses `O_EXCL` or `os.replace`; `PROMPT_SUGGESTION_KEY` is added only when absent; tests read workflows with `blocks`
-- Paths: `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_scheduled_audit.py`
+- Helper: `write_claude_md` uses `O_EXCL` or `os.replace`; `PROMPT_SUGGESTION_KEY` is added only when absent; tests read workflows with `blocks`. A workflow that installs specone first installs the hash-pinned build backend, written by a quoted heredoc copied from `review/build-requirements.txt`, then specone with `--no-build-isolation --no-deps`; a test keeps the copy equal (SECURITY-CLAIMS-AC04)
+- Paths: `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_scheduled_audit.py`, `plugin/cli/tests/test_security_claims.py`
 
 ## How init warns about unread settings
 

@@ -1522,11 +1522,44 @@ def _status_paths(project: Project, prefix: str) -> set[str] | None:
         index += 1
         if len(entry) < 4:
             continue
-        if entry[0] in "RC":
-            index += 1  # with -z the original path of a rename follows
+        if set(entry[:2]) & set("RC"):
+            # With -z the original path of a rename or copy follows, in either
+            # status column (a work-tree rename after `git add -N`, SHARED-TREE review F10).
+            index += 1
         path = entry[3:]
         if path.startswith(prefix):
             found.add(path[len(prefix) :])
+    return found
+
+
+def rename_origins(project: Project) -> set[str] | None:
+    """Lists the old paths of renames `git status` reports, staged or in the work tree.
+
+    Only the dirty list reads them (SHARED-TREE-AC02): a rename from a feature
+    file to another spec's record path must stay dirty.
+
+    Args:
+        project: The project.
+
+    Returns:
+        The root-relative old paths under the project root, or None when git fails.
+    """
+    status = git(project.root, "status", "--porcelain", "-z", "--untracked-files=all")
+    if status is None:
+        return None
+    prefix = git_text(project.root, "rev-parse", "--show-prefix") or ""  # "" at the top
+    entries = [os.fsdecode(raw) for raw in status.split(b"\0")]
+    found: set[str] = set()
+    index = 0
+    while index < len(entries):
+        entry = entries[index]
+        index += 1
+        if len(entry) < 4 or not (set(entry[:2]) & set("RC")):
+            continue
+        origin = entries[index] if index < len(entries) else ""
+        index += 1  # with -z the original path follows a rename or copy in either column
+        if "R" in entry[:2] and origin.startswith(prefix):
+            found.add(origin[len(prefix) :])
     return found
 
 
