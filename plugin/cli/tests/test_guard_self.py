@@ -413,6 +413,29 @@ class ReviewFixesTest(unittest.TestCase):
         write = call("Write", self.cwd, file_path=rel, content="{}")
         self.assertIn("specone guard hook", reason(write))
 
+    def test_GUARD_SELF_AC02_removing_a_user_entry_and_large_files(self) -> None:
+        # spec sync: AC02 refuses only a changed or added entry; a file without the hook
+        # is not checked, even over MAX_HOOK_FILE; one that holds it fails closed.
+        (self.root / ".gemini").mkdir()
+        rel = ".gemini/settings.json"
+        user = {"matcher": "x", "hooks": [{"type": "command", "command": "lint"}]}
+        both = {"hooks": {"BeforeTool": [specone_hook("gemini"), user]}}
+        (self.root / rel).write_text(json.dumps(both), encoding="utf-8")
+        kept = {"hooks": {"BeforeTool": [specone_hook("gemini")]}}
+        write = call("Write", self.cwd, file_path=rel, content=json.dumps(kept))
+        self.assertEqual(hook(write), "")
+        changed = {"hooks": {"BeforeTool": [specone_hook("gemini"), {**user, "matcher": "y"}]}}
+        write = call("Write", self.cwd, file_path=rel, content=json.dumps(changed))
+        self.assertIn("specone guard hook", reason(write))
+        with mock.patch.object(guard_mod, "MAX_HOOK_FILE", 64):
+            other = {"pad": "x" * 200, "hooks": {"BeforeTool": [user]}}
+            (self.root / rel).write_text(json.dumps(other), encoding="utf-8")
+            self.assertEqual(hook(call("Write", self.cwd, file_path=rel, content="{}")), "")
+            self.assertEqual(hook(bash("echo '{}' > " + rel, self.cwd)), "")
+            (self.root / rel).write_text(json.dumps({**other, **both}), encoding="utf-8")
+            write = call("Write", self.cwd, file_path=rel, content="{}")
+            self.assertIn("specone guard hook", reason(write))
+
     def test_GUARD_SELF_AC03_powershell_restores_and_moves_are_refused(self) -> None:
         # review F11, F12: the PowerShell branch reads the same forms; `mv -t` sources count.
         (self.root / "specs/features/x").mkdir(parents=True)
