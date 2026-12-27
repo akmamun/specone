@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.29.0",
+          "rules": [
+            {
+              "id": "spec-compliance/bug-route-assert-weak"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/bug-route-assert-weak",
+          "level": "note",
+          "message": {
+            "text": "The AC01 test's bug-report check would still pass without the Codex routing sentence, because `specone-fix` also appears in older AGENTS.md text."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_codex_simple.py"
+                },
+                "region": {
+                  "startLine": 30
+                }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "accepted in review by akmamun"
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "bug-route-assert-weak",
+            "file": "plugin/cli/tests/test_codex_simple.py",
+            "line": 30,
+            "ac": "CODEX-SIMPLE-AC01",
+            "summary": "The AC01 test's bug-report check would still pass without the Codex routing sentence, because `specone-fix` also appears in older AGENTS.md text.",
+            "evidence": "plugin/cli/tests/test_codex_simple.py:30 asserts only `specone-fix` in the generated AGENTS.md; plugin/templates/AGENTS.md:39-40 (\"Start a feature with the skill `specone-spec <idea>` and a bug with `specone-fix <bug>`\") predates this change and satisfies it, so the And clause 'the routing instructions leave questions, reviews and bug reports outside this feature route' is proven for bug reports only by the unrelated line. The behavior itself is present at plugin/templates/AGENTS.md:36-37.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "accepted",
+            "first_seen": "2026-12-18T01:36:04Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": {
+              "by": "akmamun",
+              "at": "2026-12-20T11:12:37Z"
+            },
+            "baseline": {
+              "file_sha256": "1be0f90201c29fa79ab106237e3a1196aaecbfd39e6cc29e7ba811b53dbcfd7b"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "CODEX-SIMPLE",
+        "last_review": {
+          "commit": "2999067a82606d4c923b5ed56ba1b89786658566",
+          "spec_sha256": "3dcdd5f0d3f0a686328e6c15f9830ba25c4e7d2bfbe8b2e4b0e35f41268af4e3",
+          "ac_sha256": "0b2a6a35e43ce4e9f2d9e1ecd8a27884d1ca96c090c26638e9ab10b56e02d6c0",
+          "at": "2026-12-18T11:38:12Z",
+          "lenses": {
+            "spec-compliance": "2999067a82606d4c923b5ed56ba1b89786658566",
+            "security": "2999067a82606d4c923b5ed56ba1b89786658566"
+          },
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

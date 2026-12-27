@@ -35,8 +35,17 @@ An ID resumes the spec where it is, or reopens it for a change.
      `draft`); the CLI clears the approval. Never show `specone amend` to
      the user; show the changed ACs. If it fails, show its `error`
      and go to **Finish**.
+   - When the hand-over is a spec-sync "change the spec" answer, for a spec
+     in `verifying` or in `blocked` with `blocked_from` `verifying`: edit
+     the ACs, validate as above, and run
+     `specone amend <ID> --source <ID> --note -` (stdin: the reason). When it
+     exits 1 with "amend without --source to rebuild", run it once more
+     without `--source`; on any other error show its `error` and go to
+     **Finish**.
+   - Any other reopen of a spec `blocked` from an amendable state
+     (`approved` to `verifying`): as the first case.
    - `draft`, `spec_review`: leave it. Edit the spec.
-   - `blocked`, `cancelled`: make no move; as in step 2.
+   - Other `blocked`, `cancelled`: make no move; as in step 2.
 
    When the change makes an approved AC of another spec A work
    differently, do not edit A's AC text, amend or move A. Add one line to

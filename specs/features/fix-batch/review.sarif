@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.21.0",
+          "rules": [
+            {
+              "id": "spec-compliance/bare-rerun-keeps-claude-recorded"
+            },
+            {
+              "id": "spec-compliance/duplicated-plan-test-helpers"
+            },
+            {
+              "id": "task/duplicate-end-review-lenses"
+            },
+            {
+              "id": "task/non-kebab-lens-misses-unknown-lens-code"
+            },
+            {
+              "id": "task/stale-lazy-workflow-import"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/duplicate-end-review-lenses",
+          "level": "error",
+          "message": {
+            "text": "KNOWN_LENSES repeats the end-review lenses as literals instead of reusing workflow.END_REVIEW_LENSES, the second lens list the plan rejected; reuse END_REVIEW_LENSES."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 58
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "major",
+            "slug": "duplicate-end-review-lenses",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 58,
+            "ac": "FIX-BATCH-AC01",
+            "summary": "KNOWN_LENSES repeats the end-review lenses as literals instead of reusing workflow.END_REVIEW_LENSES, the second lens list the plan rejected; reuse END_REVIEW_LENSES.",
+            "evidence": "findings.py:58-61 repeats workflow.py:865 END_REVIEW_LENSES; importing specone.workflow does not load specone.findings (checked), so a module-level import has no cycle.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-13T16:22:38Z",
+            "fixed_at": "2026-12-13T16:34:42Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.2",
+              "commit": "d5803421ee8bf748aa71ae66864653a2b18bd4e1",
+              "at": "2026-12-13T16:34:42Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "220cdcf0a340fb020f5987053aa5a6edead630e1c56f3a127ed9d79ad7b9fc0a"
+            }
+          }
+        },
+        {
+          "ruleId": "task/non-kebab-lens-misses-unknown-lens-code",
+          "level": "warning",
+          "message": {
+            "text": "An unknown lens that is not lower-case kebab (for example `Spec-Compliance`) gets the old SLUG_RE error, without the `unknown_lens` code or the list of known lenses."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1041
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "non-kebab-lens-misses-unknown-lens-code",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1041,
+            "ac": "FIX-BATCH-AC01",
+            "summary": "An unknown lens that is not lower-case kebab (for example `Spec-Compliance`) gets the old SLUG_RE error, without the `unknown_lens` code or the list of known lenses.",
+            "evidence": "findings.py:1041-1042 raises the SLUG_RE error before the KNOWN_LENSES check at findings.py:1043-1045.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-13T16:22:38Z",
+            "fixed_at": "2026-12-13T16:34:42Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.2",
+              "commit": "d5803421ee8bf748aa71ae66864653a2b18bd4e1",
+              "at": "2026-12-13T16:34:42Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "220cdcf0a340fb020f5987053aa5a6edead630e1c56f3a127ed9d79ad7b9fc0a"
+            }
+          }
+        },
+        {
+          "ruleId": "task/stale-lazy-workflow-import",
+          "level": "note",
+          "message": {
+            "text": "The lazy `from specone.workflow import dirty_feature_files  # workflow imports this module` is now misleading: findings.py imports specone.workflow at the top for END_REVIEW_LENSES."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1046
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "stale-lazy-workflow-import",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1046,
+            "ac": "FIX-BATCH-AC01",
+            "summary": "The lazy `from specone.workflow import dirty_feature_files  # workflow imports this module` is now misleading: findings.py imports specone.workflow at the top for END_REVIEW_LENSES.",
+            "evidence": "findings.py:53 top-level `from specone.workflow import END_REVIEW_LENSES` vs findings.py:1046 lazy import with the comment 'workflow imports this module'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-13T16:34:42Z",
+            "fixed_at": "2026-12-13T16:43:05Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.2",
+              "commit": "576cd9265b29e32c27de05006c49ee2ce31262e7",
+              "at": "2026-12-13T16:43:05Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "ebe127a9f7d56c5154de1bb4744e1531fde61777970124b05f3ff9491d8be232"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/bare-rerun-keeps-claude-recorded",
+          "level": "warning",
+          "message": {
+            "text": "A bare `specone init` re-run with `claude` already in `tools` and the plugin enabled skips the Claude skill copies and warns plugin_provides_skills, but leaves `claude` recorded; the spec does not describe this case and no test covers it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/init.py"
+                },
+                "region": {
+                  "startLine": 1274
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "bare-rerun-keeps-claude-recorded",
+            "file": "plugin/cli/src/specone/init.py",
+            "line": 1274,
+            "ac": "FIX-BATCH-AC02",
+            "summary": "A bare `specone init` re-run with `claude` already in `tools` and the plugin enabled skips the Claude skill copies and warns plugin_provides_skills, but leaves `claude` recorded; the spec does not describe this case and no test covers it.",
+            "evidence": "init.py:1266 wants_claude includes the recorded case; init.py:1272 record is None without --tools; init.py:1274-1275 drop claude from names; init.py:1305 adds the warning. All AC02 tests pass --tools.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-13T16:37:45Z",
+            "fixed_at": "2026-12-13T17:12:33Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f40b3e5faafe03718190208fc12a14a947d9b388",
+              "at": "2026-12-13T17:12:33Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "d5d572339fbd848ef7ebd0f2223e4e255fdf17881f1f7b1a966528691f03fa86"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/duplicated-plan-test-helpers",
+          "level": "error",
+          "message": {
+            "text": "PlanSourceStaleAC03Test.design and plan_issues are a word-for-word copy of PlanSourcesAC05Test.design and plan_issues; move them to the shared base KnowledgeCase and use them from there."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_fix_batch.py"
+                },
+                "region": {
+                  "startLine": 322
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "duplicated-plan-test-helpers",
+            "file": "plugin/cli/tests/test_fix_batch.py",
+            "line": 322,
+            "ac": "FIX-BATCH-AC03",
+            "summary": "PlanSourceStaleAC03Test.design and plan_issues are a word-for-word copy of PlanSourcesAC05Test.design and plan_issues; move them to the shared base KnowledgeCase and use them from there.",
+            "evidence": "plugin/cli/tests/test_fix_batch.py:322-334 matches plugin/cli/tests/test_knowledge.py:411-423 line for line (checked with diff); both classes subclass KnowledgeCase (test_knowledge.py:59).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-13T16:52:43Z",
+            "fixed_at": "2026-12-13T16:55:52Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c572a14ac6f9fc5173c3c3ac7d775c4f72fa5f24",
+              "at": "2026-12-13T16:55:52Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "0cce5c9c61b46c80bf2326a4467ed3bd81bed23de13991c197c2e0e038b23c18"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "FIX-BATCH",
+        "last_review": {
+          "commit": "f40b3e5faafe03718190208fc12a14a947d9b388",
+          "spec_sha256": "196662899788f99983c65a136b893610b186e63ad0636c333b588786b24b4749",
+          "ac_sha256": "2a1f761bcf7b14520c9c93b0913113d2756763c18259bdb8aabf8e47aff940d3",
+          "at": "2026-12-13T17:12:33Z",
+          "lenses": {
+            "security": "f40b3e5faafe03718190208fc12a14a947d9b388",
+            "spec-compliance": "f40b3e5faafe03718190208fc12a14a947d9b388"
+          },
+          "dirty_lenses": [],
+          "task_reviews": {
+            "1.2": "576cd9265b29e32c27de05006c49ee2ce31262e7",
+            "2.2": "603f5c82dfa0856f004dce6773b36e83136d7d6e",
+            "3.2": "12062afcc76980b22d94ba18ee0f2ea92384d96c"
+          }
+        }
+      }
+    }
+  ]
+}

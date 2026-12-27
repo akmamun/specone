@@ -19,10 +19,17 @@ PORTABLE = REPO / "plugin" / "cli" / "src" / "specone" / "templates" / "skills"
 
 COPIED = ("spec", "fix", "security", "status", "init")
 ASKING = ("spec", "fix", "security", "init", "implement", "plan", "review", "verify", "done")
+# BANG-SPACE-AC01 amends OWNER-INPUT-AC01: the line says no space goes before the `!`.
 AC01_LINE = (
+    "Copy only the command starting with `!` in the local Codex CLI or another tool "
+    "with shell mode. Put no space before the `!`. In a terminal, drop the `!`."
+)
+OLD_HINT_LINE = (
     "Copy only the command starting with `!` in the local Codex CLI or another tool "
     "with shell mode. In a terminal, drop the `!`."
 )
+# BANG-SPACE-AC01: the files that hold the hint line, plugin and portable copy.
+HINT_FILES = (("spec", "questions.md"), ("status", "SKILL.md"))
 
 
 def norm(text: str) -> str:
@@ -431,6 +438,29 @@ class DocsAC07(Base):
             r" or `specone owner` for the owner",
             r"even after a chat confirmation",
             r"never approve a pull request with `gh`",
+        )
+
+
+class BangSpace(Base):
+    def test_BANG_SPACE_AC01_every_hint_copy_says_no_space_before_bang(self) -> None:
+        # BANG-SPACE-AC01: each file with the hint line holds the new line, none the old one.
+        for skill, name in HINT_FILES:
+            for label, folder in folders(skill).items():
+                with self.subTest(copy=f"{label}/{name}"):
+                    text = file_text(folder, name)
+                    self.assertIn(AC01_LINE, text)
+                    self.assertNotIn(OLD_HINT_LINE, text)
+
+    def test_BANG_SPACE_AC02_troubleshooting_names_the_leading_space(self) -> None:
+        # BANG-SPACE-AC02: `!` must be the very first character, no space, or it goes to chat.
+        text = (REPO / "docs" / "troubleshooting.md").read_text("utf-8")
+        body = section(text, "My approve command went to the chat")
+        self.has(
+            body,
+            r"Claude Code.{0,40}local Codex CLI.{0,20}Copilot CLI",
+            r"`!` must be the (very )?first character",
+            r"no space before",
+            r"(goes|go|sent) to the chat",
         )
 
 

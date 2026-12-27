@@ -85,7 +85,10 @@ class AmendedByLineAC07Test(unittest.TestCase):
         step = reopen_step3(read("plugin/skills/spec/reopen.md"))
         self.assertIn("specone amend <ID> --note -", step)
         self.assertRegex(step, LINE_RE, "reopen step 3 has no `Amended by` line")
-        self.assertNotIn("--source", step)
+        # SYNC-AMEND-AC03: only the spec itself is named as source (`--source <ID>`),
+        # never another spec for B's changes.
+        self.assertEqual(set(re.findall(r"--source <([^>]*)>", step)), {"ID"})
+        self.assertNotRegex(step, r"--source (?!<ID>|to rebuild)")
 
     def test_AGENT_LOOP_AC07_placed_copies_match_sources(self) -> None:
         # AGENT-LOOP-AC07: the placed copies under templates/skills/ match the
