@@ -62,6 +62,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=HOST-FILE-TOOLS",
+      "command_sha256": "2af6d56dfe6885b06c686983554254121df37c5c791741e818ef24b29f7c3776",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "943a71b52b3c6ea8f150326c03f49f53281b04bb",
+      "dirty": true,
+      "duration_s": 2.887,
+      "started_at": "2026-12-27T15:50:52Z",
+      "output_tail": "`), `requirements_include_unread` and `requirement_unnamed` (stack detection, below) and `record_unreadable` (a spec\\'s `state.json` or `metrics.json` is a symlink, not a regular file or over 1,000,000 bytes, so the update from names before 0.6 skipped it), `audit_workflow_exists` (with `--audit-schedule`, `.github/workflows/specone-audit.yml` exists without specone\\'s first line; left as is) and `audit_workflow_outdated` (that file was written by another specone version; left as is: delete it and run `specone init --audit-schedule` again), `pr_check_workflow_exists` and `pr_check_workflow_outdated` (the same for `--pr-check` and `.github/workflows/specone-check.yml`, FLOW-SHIP-AC03; outdated only for an older version), `secret_allow_denied` (an allowed example env file or a file a `[secrets] files` `!` entry allows exists, and a deny rule in `.claude/settings.json` still refuses it; `files` names it, the message names the rule, which is kept, SECRET-LIST-AC08) and `secrets_config_invalid` (a bad `[secrets]` value or `files` entry; every `!` entry is off until it is fixed, SECRET-LIST-AC05; also in `specone findings scope` and `specone audit` `warnings`). - `specone validate` (in `issues`): `secrets_config_invalid` (error, the same message) and `secrets_entry_ignored` (warning: an adding entry matches specone\\'s own files, `.specone/` or `spec.md`, `design.md`, `state.json` or `review.sarif` under `specs_dir`, and never applies to them), SECRET-LIST-AC05. - `specone context` (in `warnings`): `app_unknown` (the spec\\'s `app` is not in `[[apps]]`, so its commands are not loaded; its knowledge files still are), `file_over_budget` (a knowledge file is over `file_token_budget`), `module_paths_invalid` (a module file has no valid `paths` list), `knowledge_mode_invalid` (as for init). - `specone audit` (in `warnings`, after the stack detection warnings): `lock_tree_unreadable` (a supported lockfile\\'s tree cannot be read), `lock_unsupported` (a lockfile the audit does not read: `bun.lockb` or `pylock.<name>.toml`), `lock_direct_only` (an npm or Python app checked direct-only) and `go_graph_unavailable` (a Go app\\'s module graph cannot be listed); see the audit section above. - Stack detection (`stack detect`, `init`, `audit`; AUDIT-INPUTS-AC02, AC03): `requirements_include_unread` (a `-r`/`--requirement` include that is missing, outside the project root, a secret name, a URL or unreadable; never opened or fetched; the message names the including file and line and the include, a URL shown as `<URL>`) and `requirement_unnamed` (a URL or VCS requirement line with no package name). Included files are read from the including file\\'s folder, once each; their pins keep their own file and line and the group of the top-level file. - Module scan (`init`, `context`): `no_modules` (an app has no modules by its layout) and `modules_capped` (only the first modules by path are kept). ## Shared worktree activity In Git, a successful move to planned or implementing and each executed `testrun` record local activity. Use `--by` to identify the tool on a test run or takeover. The default is `unknown`. The optional `claim` on move, testrun, next, takeover and each status row contains `folder`, `branch`, `tool`, UTC time `at`, `stalled` and `history`. Each history entry includes the previous folder, branch, tool, last activity and `handed_over_at`. After the owner finishes or cancels the build, the active claim disappears. When another folder or branch owns the build, `warnings` contains `{code: \"build_elsewhere\", message}`. The command keeps its normal exit status. Wait or use `specone handoff ID --takeover` with an optional note. Missing Git metadata or unavailable storage leaves normal commands usable.'\n\n----------------------------------------------------------------------\nRan 16 tests in 2.083s\n\nFAILED (failures=2, errors=3, skipped=1)\nFAILED: 1 of 1 modules failed (1 modules, 16 tests, 5 workers (load 27.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -109,6 +126,28 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T15:47:18Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-27T15:50:14Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3 F4 F5 F6 F7 F8 F9",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "943a71b52b3c6ea8f150326c03f49f53281b04bb",
+    "at": "2026-12-27T15:50:06Z"
+  }
 }

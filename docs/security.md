@@ -344,7 +344,7 @@ same call or comes before a human-only command (`"$P" approve`), but not
 through command substitution (`$(command -v specone) approve`), a default
 value (`${P:-specone}`) or a variable that holds `python3 -m specone`. In Codex, Copilot CLI and Gemini CLI the hook checks only the tools each
 host's docs confirm: Codex shell commands and `apply_patch`; Copilot CLI
-`bash` (and `Read`, `Write` and `Edit` in its `PreToolUse` form); Gemini CLI
+`bash` (and `Read`, `Write` and `Edit` in its `PreToolUse` form, from a hook you add; init adds only the `bash` entry); Gemini CLI
 `run_shell_command`, `write_file`, `replace`, `read_file`, `glob` and
 `grep_search`. Not guarded: Codex `write_stdin`, Copilot `powershell`,
 `edit`, `create` and `view` (GitHub's docs do not name their path field),

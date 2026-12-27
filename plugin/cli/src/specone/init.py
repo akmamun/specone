@@ -1149,6 +1149,11 @@ def guard_hook_entry(tool: str, command: str) -> dict[str, Any]:
     return {"matcher": matcher, "hooks": [handler]}
 
 
+def _has_guard_hook(tool: str, entries: list[Any]) -> bool:
+    """Whether an event list already runs specone's `guard --host <tool>`."""
+    return _guard_hook_index(tool, entries) is not None
+
+
 def _guard_hook_index(tool: str, entries: list[Any]) -> int | None:
     """The index of the entry that runs specone's `guard --host <tool>`, or None."""
     wanted = f"guard --host {tool}"
@@ -1231,9 +1236,9 @@ def guard_hook_file(
         )
         warning = {"code": "guard_hook_not_added", "app": None, "files": [rel], "message": message}
         return skip, {**row, "action": "not_added"}, warning
-    found = _guard_hook_index(tool, entries)
-    if found is not None and entries[found] == entry:
+    if _has_guard_hook(tool, entries) and entry in entries:
         return skip, {**row, "action": "unchanged"}, None
+    found = _guard_hook_index(tool, entries)
     if not isinstance(data, dict) or not isinstance(hooks, dict):  # pragma: no cover
         return skip, {**row, "action": "unchanged"}, None  # unreachable: see above
     # HOST-FILE-TOOLS-AC01, AC04: an older specone entry (matcher or command) is

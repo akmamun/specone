@@ -281,7 +281,7 @@ CLI, `BeforeTool`). Each host checks only the tools its docs confirm:
 | Host | Checked by the hook | Not guarded |
 |---|---|---|
 | Codex | shell commands (`Bash`), `apply_patch` file edits | `write_stdin` (input to a shell that is already running), MCP tools |
-| Copilot CLI | `bash`; in the `PreToolUse` (VS Code) form also `Read`, `Write` and `Edit` | `powershell` (Windows), `edit`, `create` and `view` (GitHub's docs do not name their path field), `glob`, `grep`, MCP tools |
+| Copilot CLI | `bash` (init adds only this `preToolUse` entry); the guard also reads `Read`, `Write` and `Edit` in the `PreToolUse` (VS Code) form, but only from a `PreToolUse` hook you add | `powershell` (Windows), `edit`, `create` and `view` (GitHub's docs do not name their path field), `glob`, `grep`, MCP tools |
 | Gemini CLI | `run_shell_command`, `write_file`, `replace`, `read_file`, `glob`, `grep_search` | `read_many_files`, `list_directory`, MCP and extension tools |
 
 An installed hook is not yet an active one: init reports the file it

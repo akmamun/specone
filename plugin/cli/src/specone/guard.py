@@ -3106,9 +3106,11 @@ def host_payloads(host: str, payload: dict[str, Any]) -> list[dict[str, Any]]:
         where = _join(where, sub)
     if host == "gemini" and mapped in ("Glob", "Grep"):
         tool_input = {**tool_input, "path": tool_input.get("path", sub)}
-        include = tool_input.get("include", tool_input.get("include_pattern"))
-        if mapped == "Grep" and include is not None:
-            tool_input["glob"] = include
+    if host == "gemini" and mapped == "Edit":
+        # `replace` may change every match (review F8): check it as `replace_all`.
+        many = tool_input.get("allow_multiple") is True
+        count = tool_input.get("expected_replacements", 1)
+        tool_input = {**tool_input, "replace_all": many or count != 1}
     return [{"tool_name": mapped, "tool_input": tool_input, "cwd": where}]
 
 
@@ -3124,12 +3126,12 @@ def _apply_patch_files(patch: str) -> list[dict[str, Any]]:
     """
     files: list[dict[str, Any]] = []
     for line in patch.splitlines():
-        header = APPLY_PATCH_FILE.match(line)
+        header = APPLY_PATCH_FILE.match(line.strip())  # padded headers too (review F7)
         if header:
             files.append({"kind": header[1], "path": header[2], "move": None, "hunks": []})
             continue
-        if not files or line.startswith("*** "):
-            move = APPLY_PATCH_MOVE.match(line)
+        if not files or line.strip().startswith("*** "):
+            move = APPLY_PATCH_MOVE.match(line.strip())
             if move and files:
                 files[-1]["move"] = move[1]
             continue
@@ -3143,15 +3145,15 @@ def _apply_patch_files(patch: str) -> list[dict[str, Any]]:
     return files
 
 
-def _secrets_hunk(anchor: str, lines: list[str]) -> bool:
+def _secrets_hunk(lines: list[str]) -> bool:
     """Whether a config hunk changes a line in `[secrets]`, or does not show its table.
 
-    HOST-FILE-TOOLS-AC01: the table comes from the `@@` anchor or a table
-    line shown above the changed line; a changed table line counts as being
-    in the table it names.
+    HOST-FILE-TOOLS-AC01: the table comes from a table line the hunk shows
+    above the changed line; a changed table line counts as being in the table
+    it names. The `@@` anchor is not used: Codex applies the hunk somewhere
+    after it, which may be inside `[secrets]` (review F6).
     """
-    found = TOML_TABLE.match(anchor)
-    table = found[1] if found else None
+    table: str | None = None
     for line in lines:
         header = TOML_TABLE.match(line[1:])
         if header:
@@ -3200,7 +3202,7 @@ def _patch_payloads(patch: str, cwd: str) -> list[dict[str, Any]]:
         calls.append(call("MultiEdit", file_path=path, edits=edits))
         if item["move"]:
             calls.append(call("Write", file_path=item["move"], content="\n".join(new_text)))
-        if _config_file(path, cwd) and any(_secrets_hunk(a, lines) for a, lines in hunks):
+        if _config_file(path, cwd) and any(_secrets_hunk(lines) for _, lines in hunks):
             calls.append(call("Write", file_path=path))
     return calls
 
