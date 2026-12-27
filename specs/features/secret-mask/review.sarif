@@ -9,6 +9,24 @@
           "version": "0.33.0",
           "rules": [
             {
+              "id": "security/init-follows-inside-links"
+            },
+            {
+              "id": "security/open-key-blinds-review"
+            },
+            {
+              "id": "security/quoted-value-other-quote-leak"
+            },
+            {
+              "id": "security/url-password-partial-leak"
+            },
+            {
+              "id": "spec-compliance/ac04-symlink-file-untested"
+            },
+            {
+              "id": "spec-compliance/spec-prose-stale-vs-acs"
+            },
+            {
               "id": "task/stop-item4-narrowed"
             },
             {
@@ -103,11 +121,276 @@
               "file_sha256": "325aa5a51449e348dff22fe4c840798d64ebcd6f18dc97595351f2da80b76bca"
             }
           }
+        },
+        {
+          "ruleId": "security/open-key-blinds-review",
+          "level": "warning",
+          "message": {
+            "text": "In the review Action, a PR can add a lone private-key BEGIN line (for example in a comment); everything after it in that hunk or file text is sent to the model as `***`, so the AI reviewer cannot see code the author wants to hide."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "review/src/specone_review/secrets.py"
+                },
+                "region": {
+                  "startLine": 122
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "open-key-blinds-review",
+            "file": "review/src/specone_review/secrets.py",
+            "line": 122,
+            "ac": "SECRET-MASK-AC01",
+            "summary": "In the review Action, a PR can add a lone private-key BEGIN line (for example in a comment); everything after it in that hunk or file text is sent to the model as `***`, so the AI reviewer cannot see code the author wants to hide.",
+            "evidence": "PRIVATE_KEY_OPEN_RE masks to the end of the text, applied per hunk at prompts.py:79 and to file text at prompts.py:250; the older BEGIN...END rule allowed the same with one more line.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Stop the open-key mask at the first non-base64 line in the Action, or tell the model text was masked from line N.",
+            "status": "open",
+            "first_seen": "2026-12-27T15:52:49Z",
+            "seen_commit": "47f9cdb70c7ad95466f8cb0190683bec52d277d6",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b7b429fab88f2ab1be6e9d692a4a054f25a8883aa369b5f25c6c5f968370cf09"
+            }
+          }
+        },
+        {
+          "ruleId": "security/url-password-partial-leak",
+          "level": "warning",
+          "message": {
+            "text": "A URL password with a raw '@' is only partly masked (the part after the first '@' stays)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 214
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "url-password-partial-leak",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 214,
+            "ac": "SECRET-MASK-AC01",
+            "summary": "A URL password with a raw '@' is only partly masked (the part after the first '@' stays).",
+            "evidence": "URL_PASSWORD_RE value class excludes '@': 'postgres://app:***@cd@db/app' becomes 'postgres://app:***@cd@db/app'. Same in review/src/specone_review/secrets.py:130.",
+            "verified": false,
+            "cwe": "CWE-532",
+            "fix": "Mask up to the last '@' before the host.",
+            "status": "open",
+            "first_seen": "2026-12-27T15:52:49Z",
+            "seen_commit": "47f9cdb70c7ad95466f8cb0190683bec52d277d6",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "15b92ca2603015b01f762987797b994366c2feb1831d9a4a31b92b1abaf2eaf2"
+            }
+          }
+        },
+        {
+          "ruleId": "security/quoted-value-other-quote-leak",
+          "level": "warning",
+          "message": {
+            "text": "A quoted secret value that contains the other quote character, or an escaped quote, is not masked by any pass."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 218
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "quoted-value-other-quote-leak",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 218,
+            "ac": "SECRET-MASK-AC01",
+            "summary": "A quoted secret value that contains the other quote character, or an escaped quote, is not masked by any pass.",
+            "evidence": "SECRET_QUOTED_KEY_RE value class is [^\"'\\r\\n]{8,}; {\"password\": \"it's-a-long-value\"} stays. Same in review/src/specone_review/secrets.py:135.",
+            "verified": false,
+            "cwe": "CWE-532",
+            "fix": "Exclude only the delimiting quote and allow backslash escapes.",
+            "status": "open",
+            "first_seen": "2026-12-27T15:52:49Z",
+            "seen_commit": "47f9cdb70c7ad95466f8cb0190683bec52d277d6",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "15b92ca2603015b01f762987797b994366c2feb1831d9a4a31b92b1abaf2eaf2"
+            }
+          }
+        },
+        {
+          "ruleId": "security/init-follows-inside-links",
+          "level": "note",
+          "message": {
+            "text": "_outside_root accepts a planned file that is a link to another path inside the project (even under .git/); apply_plan then writes through it. The content is specone's own, so harm is small."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/init.py"
+                },
+                "region": {
+                  "startLine": 1788
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "init-follows-inside-links",
+            "file": "plugin/cli/src/specone/init.py",
+            "line": 1788,
+            "ac": "SECRET-MASK-AC04",
+            "summary": "_outside_root accepts a planned file that is a link to another path inside the project (even under .git/); apply_plan then writes through it. The content is specone's own, so harm is small.",
+            "evidence": "apply_plan uses open() and os.chmod, both follow links.",
+            "verified": false,
+            "cwe": "CWE-59",
+            "fix": "Skip any planned file that is a link, or refuse targets under .git/.",
+            "status": "open",
+            "first_seen": "2026-12-27T15:52:49Z",
+            "seen_commit": "47f9cdb70c7ad95466f8cb0190683bec52d277d6",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e6a17c65061e15de047e4bc3fdb498ccea778cfe722c6778b00bfe4941b6fb8d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac04-symlink-file-untested",
+          "level": "warning",
+          "message": {
+            "text": "No test covers the AC04 clause for a planned file that is itself a symlink to a target outside the project; the only skip test uses a linked parent folder (.specone/knowledge/apps)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_secret_mask.py"
+                },
+                "region": {
+                  "startLine": 373
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac04-symlink-file-untested",
+            "file": "plugin/cli/tests/test_secret_mask.py",
+            "line": 373,
+            "ac": "SECRET-MASK-AC04",
+            "summary": "No test covers the AC04 clause for a planned file that is itself a symlink to a target outside the project; the only skip test uses a linked parent folder (.specone/knowledge/apps).",
+            "evidence": "init.py handles it (`path.resolve() if path.is_symlink() else path.parent.resolve()`), but only a linked folder is tested.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T15:52:54Z",
+            "seen_commit": "47f9cdb70c7ad95466f8cb0190683bec52d277d6",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "504eac94271a0fd0b63f9d30e37c234cdd3828c45c96e073171a972551e53d3e"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/spec-prose-stale-vs-acs",
+          "level": "note",
+          "message": {
+            "text": "The spec's Purpose, Constraints and Spec review text still describe items the re-verification dropped (59 patterns, --password/DB_PASS and pass/passwd/pwd masking, .htpasswd and service-account files, 116 rules, a mysql -p rule), contradicting the ACs and the code."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/secret-mask/spec.md"
+                },
+                "region": {
+                  "startLine": 145
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "spec-prose-stale-vs-acs",
+            "file": "specs/features/secret-mask/spec.md",
+            "line": 145,
+            "ac": null,
+            "summary": "The spec's Purpose, Constraints and Spec review text still describe items the re-verification dropped (59 patterns, --password/DB_PASS and pass/passwd/pwd masking, .htpasswd and service-account files, 116 rules, a mysql -p rule), contradicting the ACs and the code.",
+            "evidence": "spec.md:22-27, 135-137, 145-148, 173; History at spec.md:179 records the drop.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T15:52:54Z",
+            "seen_commit": "47f9cdb70c7ad95466f8cb0190683bec52d277d6",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4441660a20d2c546903d55f6baab5b6742ce67ec0e94ff0da4cc8ecc519c5918"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "SECRET-MASK",
         "last_review": {
+          "commit": "47f9cdb70c7ad95466f8cb0190683bec52d277d6",
+          "spec_sha256": "4441660a20d2c546903d55f6baab5b6742ce67ec0e94ff0da4cc8ecc519c5918",
+          "ac_sha256": "72a4c9e70365a37105cc20279e15ab1e46df969ceebb336a5073ae0334465583",
+          "at": "2026-12-27T15:52:54Z",
+          "lenses": {
+            "security": "47f9cdb70c7ad95466f8cb0190683bec52d277d6",
+            "spec-compliance": "47f9cdb70c7ad95466f8cb0190683bec52d277d6"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "2.3": "e9243e92250ffe30bc0fc1e5c55b2859177e2d5d"
           },

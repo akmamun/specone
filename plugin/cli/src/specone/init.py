@@ -1807,7 +1807,12 @@ def skip_outside(root: Path, plan: InitPlan) -> InitPlan:
         The plan with those items as `skip` and one `init_path_outside` warning
         naming them, or the plan unchanged.
     """
-    outside = [f.path for f in plan.files if f.action != "skip" and _outside_root(root, f.path)]
+    outside = [
+        f.path
+        for f in plan.files
+        if (f.action != "skip" or (root / f.path.rstrip("/")).is_symlink())
+        and _outside_root(root, f.path)
+    ]
     if not outside:
         return plan
     files = tuple(

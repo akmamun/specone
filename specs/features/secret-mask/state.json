@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRET-MASK",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -125,6 +125,19 @@
       "note": "Owner answer (2026-12-27): move about 900 bytes of full-lane or failure-only text from the route SKILL.md files into their existing part files with a pointer, as SECURITY-HARDEN did; no limit change; leave extra headroom.",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T15:48:43Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "47f9cdb70c7ad95466f8cb0190683bec52d277d6",
+    "at": "2026-12-27T15:52:54Z"
+  }
 }

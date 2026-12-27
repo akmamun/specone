@@ -126,13 +126,16 @@ PRIVATE_KEY_OPEN_RE = re.compile(
 AUTH_HEADER_RE = re.compile(
     r"""(?i)(\bauthorization["']?[ \t]*[:=][ \t]*["']?(?:bearer|basic)[ \t]+)[^\s"']{8,}"""
 )
-# A password in a URL, any length: `scheme://user:<v>@host`.
+# A password in a URL, any length, up to the last `@` before the host:
+# `scheme://user:<v>@host`.
 URL_PASSWORD_RE = re.compile(
-    r"(?i)(\b[a-z][a-z0-9+.-]{0,31}://[^\s:/@]{0,256}:)[^\s/@]{1,1024}(?=@)"
+    r"(?i)(\b[a-z][a-z0-9+.-]{0,31}://[^\s:/@]{0,256}:)[^\s/]{1,1024}?"
+    r"(?=@[^\s@/]{0,256}(?:[/\s?#]|$))"
 )
-# A quoted name: `"password": "<v>"`, `'api_key': '<v>'`.
+# A quoted name: `"password": "<v>"`, `'api_key': '<v>'`; the value may hold the
+# other quote or an escaped quote.
 SECRET_QUOTED_KEY_RE = re.compile(
-    r"""(["'])([\w.-]{1,128})\1([ \t]*[:=][ \t]*)(["'])[^"'\r\n]{8,}\4"""
+    r"""(["'])([\w.-]{1,128})\1([ \t]*[:=][ \t]*)(["'])(?:\\.|(?!\4)[^\\\r\n]){8,}\4"""
 )
 # An XML element: `<password><v></password>`.
 SECRET_XML_RE = re.compile(r"<([\w.-]{1,128})>[^<\r\n]{8,}</\1>")

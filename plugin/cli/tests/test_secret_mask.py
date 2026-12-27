@@ -77,6 +77,9 @@ FORMS: tuple[tuple[str, str], ...] = (
     ("postgres://app:p4ss" + "@db/app", "postgres://app:***@db/app"),
     ("url mysql://root:x" + "@127.0.0.1:3306/db ok", "url mysql://root:***@127.0.0.1:3306/db ok"),
     ("redis://:longpass" + "word99@cache:6379", "redis://:***@cache:6379"),
+    ("postgres://app:ab@" + "cd@db/app", "postgres://app:***@db/app"),
+    ('{"password": "it\'s-a-long-' + 'value"}', '{"password": "***"}'),
+    ('{"api_token": "ab\\"cd-' + 'efgh"}', '{"api_token": "***"}'),
 )
 UNCHANGED: tuple[str, ...] = (
     "port: 54321234",
@@ -383,6 +386,17 @@ class InitLinkAC04Test(unittest.TestCase):
         named = " ".join(" ".join([w["message"], *w["files"]]) for w in outside_warnings)
         self.assertIn(".specone/knowledge/apps/", named)
         self.assertEqual(self.tree(self.outside), before_out)
+
+    def test_SECRET_MASK_AC04_planned_file_linked_outside_skipped(self) -> None:
+        (self.root / ".specone").mkdir()
+        (self.root / ".specone" / ".gitignore").symlink_to(self.outside / ".gitignore")
+        code, out, err = self.init()
+        self.assertEqual(code, 0, out + err)
+        payload: dict[str, Any] = json.loads(out)
+        files = [f for w in payload["warnings"] if w["code"] == "init_path_outside"
+                 for f in w["files"]]  # fmt: skip
+        self.assertIn(".specone/.gitignore", files)
+        self.assertEqual((self.outside / ".gitignore").read_text(encoding="utf-8"), "keep\n")
 
 
 if __name__ == "__main__":
