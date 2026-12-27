@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CODEX-AGENTS",
-  "state": "implementing",
+  "state": "blocked",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -24,8 +24,8 @@
       "email": "10064901+akmamun@users.noreply.github.com"
     }
   },
-  "blocked_from": null,
-  "question": null,
+  "blocked_from": "verifying",
+  "question": "CODEX-AGENTS spec sync found 2 behaviors no AC describes: (1) plugin/cli/src/specone/init.py:1179 skips the Codex guard hook (warning guard_hook_not_added) when .codex is a symlink, junction or not a folder; (2) plugin/cli/src/specone/init.py:1894 adds the .codex/agents/*.toml files init wrote to its printed git add command. Change the code (remove both) or change the spec (describe them in AC01)? Recommended: change the spec, one And line in AC01, because both protect and report the role install; removing them would follow a symlinked .codex and leave the roles out of the commit.",
   "runs": [
     {
       "phase": "red",
@@ -159,6 +159,40 @@
       "move_index": 9,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ace05c8006673fc160393fb897bfe598c33f3ae2",
+      "dirty": false,
+      "duration_s": 245.13,
+      "started_at": "2026-12-27T11:27:54Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 268 modules, 6111 tests, 5 workers (load 5.0 on 10 CPUs)\n",
+      "move_index": 10,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ace05c8006673fc160393fb897bfe598c33f3ae2",
+      "dirty": false,
+      "duration_s": 317.684,
+      "started_at": "2026-12-27T11:32:26Z",
+      "output_tail": "all.md:219`, but none of the entry's terms is near that line; the nearest line that holds one is line 228\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/integrations.md:15: warning knowledge_source_moved: .specone/knowledge/apps/cli/integrations.md cites `docs/install.md:153`, but none of the entry's terms is near that line; the nearest line that holds one is line 179\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:143: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/guard.py:724`, but none of the entry's terms is near that line; the nearest line that holds one is line 728\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:184: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/tools.py:588`, but none of the entry's terms is near that line; the nearest line that holds one is line 604\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:190: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/tools.py:1158`, but none of the entry's terms is near that line; the nearest line that holds one is line 1162\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:196: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/tools.py:1007`, but none of the entry's terms is near that line; the nearest line that holds one is line 999\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:232: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/init.py:1354`, but none of the entry's terms is near that line; the nearest line that holds one is line 1381\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\n.specone/knowledge/apps/cli/patterns.md:244: warning knowledge_source_moved: .specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/init.py:1814`, but none of the entry's terms is near that line; the nearest line that holds one is line 1952\n  hint: Check the fact, then cite the line that holds it now, or drop the entry.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 14 warning(s) in 239 spec(s)\n",
+      "move_index": 12,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -251,6 +285,34 @@
       "note": "verify failed: check",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-27T11:32:07Z",
+      "by": "specone",
+      "note": "verify fix check, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-27T11:32:13Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "blocked",
+      "at": "2026-12-27T11:38:08Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "370203116cb993c4f83d0155b1eb186c64264807",
@@ -260,7 +322,7 @@
     "at": "2026-12-27T11:09:08Z"
   },
   "last_review": {
-    "commit": "92aceceea3d1c93df5c411d884f2789d2ed6ac6c",
-    "at": "2026-12-27T11:18:41Z"
+    "commit": "ace05c8006673fc160393fb897bfe598c33f3ae2",
+    "at": "2026-12-27T11:32:13Z"
   }
 }
