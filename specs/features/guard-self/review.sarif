@@ -15,6 +15,9 @@
               "id": "security/hook-file-size-bypass"
             },
             {
+              "id": "security/large-hook-file-escaped-text-bypass"
+            },
+            {
               "id": "security/launcher-check-run-race"
             },
             {
@@ -161,7 +164,8 @@
         },
         {
           "ruleId": "spec-compliance/shared-hook-refuses-other-entry-removal",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "hook_file_write refuses a Write that only removes another (user) entry from the specone hook event, because it compares the whole event list. AC02 refuses a Write only when the specone entry changes or another entry is added to that event."
           },
@@ -190,11 +194,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-27T15:15:41Z",
             "seen_commit": "fe26741a812766c40e249092c1ae5e1e10792579",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-27T16:17:03Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "95c8b612bcabf055acd925d573b213ce04ec7016",
+              "at": "2026-12-27T16:17:03Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "02cbf16dff4fbeff42735d1ebf86e5038dd663ed2a39f9ddb215ff24983783d1"
@@ -692,7 +701,7 @@
           "ruleId": "security/launcher-check-run-race",
           "level": "warning",
           "message": {
-            "text": "The launcher text is checked when read, then the file is run later by path, so a rewrite between the two steps gets an unchecked file run."
+            "text": "The launcher's text is checked first and the file is run later by path, so it could be swapped in between."
           },
           "locations": [
             {
@@ -701,7 +710,7 @@
                   "uri": "plugin/cli/src/specone/owner.py"
                 },
                 "region": {
-                  "startLine": 388
+                  "startLine": 407
                 }
               }
             }
@@ -712,16 +721,16 @@
             "severity": "minor",
             "slug": "launcher-check-run-race",
             "file": "plugin/cli/src/specone/owner.py",
-            "line": 388,
+            "line": 407,
             "ac": "GUARD-SELF-AC04",
-            "summary": "The launcher text is checked when read, then the file is run later by path, so a rewrite between the two steps gets an unchecked file run.",
-            "evidence": "owner.py:388 read_bytes in _launcher_matches; owner.py:411-412 subprocess.run on the path.",
+            "summary": "The launcher's text is checked first and the file is run later by path, so it could be swapped in between.",
+            "evidence": "owner.py:407 then owner.py:411.",
             "verified": false,
             "cwe": "CWE-367",
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T15:15:41Z",
-            "seen_commit": "fe26741a812766c40e249092c1ae5e1e10792579",
+            "seen_commit": "95c8b612bcabf055acd925d573b213ce04ec7016",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -782,7 +791,7 @@
           "ruleId": "security/planted-gitmodules-relative-launcher",
           "level": "warning",
           "message": {
-            "text": "The expected launcher text is built from the project's own files, so a planted .gitmodules entry can make a relative-target launcher count as matching."
+            "text": "The launcher to compare against is chosen from the project folder itself, so planted files can make an in-project CLI launcher count as expected."
           },
           "locations": [
             {
@@ -804,14 +813,14 @@
             "file": "plugin/cli/src/specone/owner.py",
             "line": 391,
             "ac": "GUARD-SELF-AC04",
-            "summary": "The expected launcher text is built from the project's own files, so a planted .gitmodules entry can make a relative-target launcher count as matching.",
-            "evidence": "owner.py:391 choose_launcher(project.root, ...); owner.py:392 compares to render_launcher(chosen).",
+            "summary": "The launcher to compare against is chosen from the project folder itself, so planted files can make an in-project CLI launcher count as expected.",
+            "evidence": "owner.py:391-392.",
             "verified": false,
-            "cwe": "CWE-426",
+            "cwe": "CWE-427",
             "fix": null,
             "status": "open",
             "first_seen": "2026-12-27T15:15:41Z",
-            "seen_commit": "fe26741a812766c40e249092c1ae5e1e10792579",
+            "seen_commit": "95c8b612bcabf055acd925d573b213ce04ec7016",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -867,18 +876,60 @@
               "file_sha256": "5875ba4c820d060b68490a48cfd0a56ba7c9e6856b2f5e3974523ef6598efdf8"
             }
           }
+        },
+        {
+          "ruleId": "security/large-hook-file-escaped-text-bypass",
+          "level": "error",
+          "message": {
+            "text": "For a hook file over MAX_HOOK_FILE the guard looks for the raw bytes `guard --host`; an agent can first Write a file over 8 MB whose specone entry uses JSON escapes (it parses equal, so it passes), after which the file counts as having no hook and a later write can remove the hook unchecked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3192
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F18",
+            "lens": "security",
+            "severity": "major",
+            "slug": "large-hook-file-escaped-text-bypass",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3192,
+            "ac": "GUARD-SELF-AC02",
+            "summary": "For a hook file over MAX_HOOK_FILE the guard looks for the raw bytes `guard --host`; an agent can first Write a file over 8 MB whose specone entry uses JSON escapes (it parses equal, so it passes), after which the file counts as having no hook and a later write can remove the hook unchecked.",
+            "evidence": "guard.py:3191-3192 raw-byte scan over MAX_HOOK_FILE; _kept_hook_event compares parsed entries (3229); next call before is {} (3280-3281).",
+            "verified": false,
+            "cwe": "CWE-180",
+            "fix": "Refuse a Write/Edit/MultiEdit whose result would be over MAX_HOOK_FILE when the file holds the hook now.",
+            "status": "open",
+            "first_seen": "2026-12-27T16:17:03Z",
+            "seen_commit": "95c8b612bcabf055acd925d573b213ce04ec7016",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4970b68666ada16960a01a4b1b96da0307b03cf4a15f3c5cdcd42e08f75ef028"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "GUARD-SELF",
         "last_review": {
-          "commit": "fe26741a812766c40e249092c1ae5e1e10792579",
+          "commit": "95c8b612bcabf055acd925d573b213ce04ec7016",
           "spec_sha256": "1f8cad30592ebe40e51c3f778155b442cf6c44a2d4977968653bb465efd53105",
           "ac_sha256": "9df686e2ce2b1a9d42b1c31c6d3ce5bc3b0fd85fa7e8eca30a8c3b0e7f494557",
-          "at": "2026-12-27T15:47:33Z",
+          "at": "2026-12-27T16:17:03Z",
           "lenses": {
-            "spec-compliance": "fe26741a812766c40e249092c1ae5e1e10792579",
-            "security": "fe26741a812766c40e249092c1ae5e1e10792579"
+            "spec-compliance": "95c8b612bcabf055acd925d573b213ce04ec7016",
+            "security": "95c8b612bcabf055acd925d573b213ce04ec7016"
           },
           "base_from": "last_review",
           "dirty_lenses": []

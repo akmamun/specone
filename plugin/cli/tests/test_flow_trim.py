@@ -177,7 +177,9 @@ class OwnerSkillsExitZeroTest(unittest.TestCase):
             with self.subTest(action=action):
                 text = (SKILLS / action / "SKILL.md").read_text(encoding="utf-8")
                 lines = [ln for ln in text.splitlines() if f"owner {action}" in ln]
-                command = [ln for ln in lines if "<<'SPECONE_OWNER_WORDS_END'" in ln]
+                # Amended by GUARD-SHELL-AC05: the random end word.
+                end = "SPECONE_OWNER_WORDS_END_936e0ccb0e2ec1642ac6c17bdcfd197b"
+                command = [ln for ln in lines if f"<<'{end}'" in ln]
                 self.assertEqual(len(command), 1, lines)
                 self.assertIn("--exit-zero", command[0])
                 body = flat(text)

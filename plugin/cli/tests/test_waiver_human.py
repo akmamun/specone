@@ -230,7 +230,9 @@ class OwnerAdvisoryAC03(CloseCase):
         tools = 'Bash("${CLAUDE_PLUGIN_ROOT}/cli/bin/specone" owner waive --exit-zero *)'
         tools = f"allowed-tools: {tools}"
         self.assertIn(tools, head)
-        self.assertIn("<<'SPECONE_OWNER_WORDS_END'", text)
+        # Amended by GUARD-SHELL-AC05: the random end word.
+        end = "SPECONE_OWNER_WORDS_END_936e0ccb0e2ec1642ac6c17bdcfd197b"
+        self.assertIn(f"<<'{end}'", text)
 
 
 class GuardAC04(unittest.TestCase):

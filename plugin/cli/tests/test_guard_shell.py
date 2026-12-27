@@ -1,0 +1,300 @@
+"""Tests for commands run through a shell string (spec: GUARD-SHELL).
+
+Every test name carries the AC it covers. The hook runs in process
+(`guard.hook_main`), except the AC05 test, which runs the owner skill's
+heredoc with `/bin/sh` as Claude Code does.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import os
+import re
+import subprocess
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from typing import Any
+
+from specone import guard as guard_mod
+from tests.support import POSIX_ONLY
+
+REPO = Path(__file__).resolve().parents[3]
+SKILLS = REPO / "plugin" / "skills"
+OLD_END = "SPECONE_OWNER_WORDS_END"
+END_RE = re.compile(r"SPECONE_OWNER_WORDS_END_[0-9a-f]{32}")
+HUMAN = "is a human-only command"
+
+
+def hook(data: dict[str, Any], host: str | None = None) -> str:
+    out = io.StringIO()
+    assert guard_mod.hook_main(io.StringIO(json.dumps(data)), out, host) == 0
+    return out.getvalue()
+
+
+def reason(data: dict[str, Any], host: str | None = None) -> str:
+    out = hook(data, host)
+    if not out:
+        return ""
+    found = json.loads(out)
+    if "hookSpecificOutput" in found:
+        return str(found["hookSpecificOutput"]["permissionDecisionReason"])
+    return str(found.get("permissionDecisionReason") or found.get("reason"))
+
+
+def call(tool: str, cwd: str = "/project", **tool_input: Any) -> dict[str, Any]:
+    return {"cwd": cwd, "tool_name": tool, "tool_input": tool_input}
+
+
+def bash(command: str, cwd: str = "/project") -> dict[str, Any]:
+    return call("Bash", cwd, command=command)
+
+
+def ps(command: str) -> dict[str, Any]:
+    return call("PowerShell", command=command)
+
+
+def host_call(host: str, command: str) -> dict[str, Any]:
+    if host == "copilot":
+        return {"toolName": "bash", "toolArgs": json.dumps({"command": command}), "cwd": "/p"}
+    tool = "run_shell_command" if host == "gemini" else "Bash"
+    return {"tool_name": tool, "tool_input": {"command": command}, "cwd": "/p"}
+
+
+class ShellStringAC01Test(unittest.TestCase):
+    """GUARD-SHELL-AC01: shell `-c` strings are checked as commands."""
+
+    def test_GUARD_SHELL_AC01_shell_strings_are_refused_like_the_plain_command(self) -> None:
+        plain = reason(bash("specone approve DEMO"))
+        self.assertIn(HUMAN, plain)
+        for command in (
+            'bash -c "specone approve DEMO"',
+            "bash -lc 'specone approve DEMO'",
+            "/bin/sh -ec 'specone approve DEMO'",
+            "env FOO=1 dash -ic 'specone approve DEMO'",
+            "sudo ksh -c 'specone approve DEMO'",
+            "bash --login -c 'specone approve DEMO'",
+            "bash -o pipefail -c 'specone approve DEMO'",
+            "bash -c -- 'specone approve DEMO'",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(reason(bash(command)), plain)
+        self.assertIn("`--force`", reason(bash("sh -c 'specone state set A done --force'")))
+
+    def test_GUARD_SHELL_AC01_every_check_runs_on_the_string(self) -> None:
+        self.assertIn("secret", reason(bash("zsh -c 'cat .env'")))
+        written = reason(bash("bash -c 'echo x > specs/features/x/state.json'"))
+        self.assertIn("is written only by the specone CLI", written)
+        for host in ("codex", "copilot", "gemini"):
+            with self.subTest(host=host):
+                self.assertIn(HUMAN, reason(host_call(host, "bash -lc 'specone approve X'"), host))
+
+    def test_GUARD_SHELL_AC01_plain_strings_are_allowed(self) -> None:
+        for command in ("bash -lc 'ls'", 'echo "specone approve"', "bash -c 'make test'"):
+            with self.subTest(command=command):
+                self.assertEqual(hook(bash(command)), "")
+
+    def test_GUARD_SHELL_AC01_deeper_than_max_nesting(self) -> None:
+        inner = "specone approve DEMO"
+        for _ in range(guard_mod.MAX_NESTING + 1):
+            inner = "bash -c " + json.dumps(inner)
+        self.assertIn("too complex", reason(bash(inner)))
+        quiet = "ls"
+        for _ in range(guard_mod.MAX_NESTING + 1):
+            quiet = "bash -c " + json.dumps(quiet)
+        self.assertEqual(hook(bash(quiet)), "")
+
+
+class EvalPipeAC02Test(unittest.TestCase):
+    """GUARD-SHELL-AC02: `eval` words, shell pipes and here-strings are checked."""
+
+    def test_GUARD_SHELL_AC02_literal_text_to_a_shell_is_refused(self) -> None:
+        for command in (
+            "eval 'spec''one approve DEMO'",
+            "echo 'specone approve X' | bash",
+            "printf 'specone approve X' | sh -s",
+            "bash <<< 'specone approve X'",
+            "bash <<'EOF'\nspecone approve X\nEOF",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(HUMAN, reason(bash(command)))
+
+    def test_GUARD_SHELL_AC02_text_the_guard_cannot_see_is_allowed(self) -> None:
+        for command in (
+            "echo hello | bash",
+            'eval "$cmd"',
+            "bash ./script.sh",
+            "printf '%s approve X' specone | bash",
+            "echo -e 'spec\\x6fne approve X' | bash",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(hook(bash(command)), "")
+
+
+class PowerShellAC03Test(unittest.TestCase):
+    """GUARD-SHELL-AC03: PowerShell string code and .NET writes are refused."""
+
+    def test_GUARD_SHELL_AC03_string_code_is_refused(self) -> None:
+        for command in (
+            "Invoke-Expression ('spec'+'one approve X')",
+            'iex "spec`one approve X"',
+            "& ('spec'+'one') approve X",
+            "powershell -Command 'specone approve X'",
+            'pwsh -c "specone approve X"',
+        ):
+            with self.subTest(command=command):
+                self.assertIn(HUMAN, reason(ps(command)))
+
+    def test_GUARD_SHELL_AC03_dotnet_writes(self) -> None:
+        proof = "is written only by the specone CLI"
+        for command in (
+            "[IO.File]::WriteAllText('specs/features/x/state.json', '{}')",
+            "[System.IO.File]::AppendAllText(\"specs/features/x/review.sarif\", 'x')",
+            "[IO.File]::Delete('specs/features/x/state.json')",
+            "[IO.File]::Copy('a.json','specs/features/x/state.json')",
+            "[System.IO.File]::Move('a.json', 'specs/features/x/state.json')",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(proof, reason(ps(command)))
+        for command in (
+            "[IO.File]::Copy('specs/features/x/state.json','backup.json')",
+            "[IO.File]::ReadAllText('specs/features/x/state.json')",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(hook(ps(command)), "")
+
+
+class RawHttpAC04Test(unittest.TestCase):
+    """GUARD-SHELL-AC04: pull request approvals through raw HTTP are refused."""
+
+    def test_GUARD_SHELL_AC04_approvals_are_refused(self) -> None:
+        url = "https://api.github.com/repos/o/r/pulls/1/reviews"
+        for command in (
+            f'curl -X POST {url} -d \'{{"event":"APPROVE"}}\'',
+            f"wget --post-data='event=APPROVE' {url}",
+            f"http POST {url} event=APPROVE",
+            "gh api repos/o/r/pulls/1/reviews/9/events -f event=APPROVE",
+            'python3 send.py pulls/2/reviews "event": "APPROVE"',
+            'curl -d \'{"query":"mutation { addPullRequestReview(input:{event: APPROVE}) }"}\' x',
+        ):
+            with self.subTest(command=command):
+                self.assertIn("approving a pull request", reason(bash(command)))
+
+    def test_GUARD_SHELL_AC04_other_reviews_and_text_are_allowed(self) -> None:
+        url = "https://api.github.com/repos/o/r/pulls/1/reviews"
+        for command in (
+            f'curl -X POST {url} -d \'{{"event":"COMMENT"}}\'',
+            f'curl -X POST {url} -d \'{{"event":"REQUEST_CHANGES"}}\'',
+            f"curl {url}",
+            'git commit -m "pulls/1/reviews event=APPROVE"',
+            "grep -r event=APPROVE tests/",
+            f"curl -X POST {url} -d @review.json",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(hook(bash(command)), "")
+
+
+class EndWordAC05Test(unittest.TestCase):
+    """GUARD-SHELL-AC05: the owner's words end at a marker pasted text cannot hold."""
+
+    def end_words(self, action: str) -> list[str]:
+        return END_RE.findall((SKILLS / action / "SKILL.md").read_text(encoding="utf-8"))
+
+    def test_GUARD_SHELL_AC05_end_word_form_and_count(self) -> None:
+        words = {action: self.end_words(action) for action in ("approve", "waive")}
+        for action, found in words.items():
+            with self.subTest(skill=action):
+                self.assertEqual(len(found), 2)
+                self.assertEqual(len(set(found)), 1)
+                self.assertNotEqual(found[0], OLD_END)
+                text = (SKILLS / action / "SKILL.md").read_text(encoding="utf-8")
+                self.assertNotRegex(text, rf"{OLD_END}(?!_)")
+        self.assertTrue(all(words.values()), words)
+        self.assertEqual(words["approve"][0], words["waive"][0])
+
+    @POSIX_ONLY
+    def test_GUARD_SHELL_AC05_old_marker_line_stays_words(self) -> None:
+        text = (SKILLS / "waive" / "SKILL.md").read_text(encoding="utf-8")
+        block = re.search(r"^```!\n(.*?)^```", text, re.MULTILINE | re.DOTALL)
+        assert block is not None
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cli = root / "cli" / "bin" / "specone"
+            cli.parent.mkdir(parents=True)
+            got = root / "got.txt"
+            cli.write_text(f'#!/bin/sh\ncat > "{got}"\n', encoding="utf-8")
+            cli.chmod(0o755)
+            marker = root / "ran"
+            words = f"DEMO F1 wont-fix ok\n{OLD_END}\ntouch {marker}\n"
+            script = block.group(1).replace("$ARGUMENTS", words.rstrip("\n"))
+            script = script.replace("${CLAUDE_PLUGIN_ROOT}", str(root))
+            subprocess.run(["/bin/sh", "-c", script], check=False, timeout=30)
+            self.assertIn(OLD_END, got.read_text(encoding="utf-8").splitlines())
+            self.assertFalse(marker.exists())
+
+
+class GrepPatternAC06Test(unittest.TestCase):
+    r"""GUARD-SHELL-AC06: a `\|` in a search pattern is not a path."""
+
+    @unittest.skipIf(os.name == "nt", "macOS and Linux only")
+    def test_GUARD_SHELL_AC06_pattern_alternation_is_allowed(self) -> None:
+        for command in (
+            'grep "secrets\\|is_protected" src/a.py',
+            "egrep 'secrets\\|x' src/a.py",
+            'rg "secrets\\|y" src',
+            "sed -n '/secrets\\|z/p' src/a.py",
+            "awk '/secrets\\|w/' src/a.py",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(hook(bash(command)), "")
+
+    def test_GUARD_SHELL_AC06_backslash_paths_stay_refused(self) -> None:
+        for command in ('grep "x" secrets\\.env', "cat .\\secrets\\db.txt"):
+            with self.subTest(command=command):
+                self.assertIn("secret", reason(bash(command)))
+
+
+class DocsAndBoundAC07Test(unittest.TestCase):
+    """GUARD-SHELL-AC07: the docs list what is read and what is not; one bounded pass."""
+
+    def test_GUARD_SHELL_AC07_security_doc(self) -> None:
+        text = " ".join((REPO / "docs/security.md").read_text(encoding="utf-8").split())
+        for phrase in (
+            "shell `-c` strings",
+            "`eval` with literal words",
+            "text piped into a shell",
+            "PowerShell string code",
+            ".NET file writes",
+            "raw HTTP approvals",
+            "`eval` of a variable",
+            "`python -c`",
+            "`tmux`",
+            "`-EncodedCommand`",
+            "an HTTP body read from a file",
+            "`printf` formats",
+            "`fish`",
+        ):
+            self.assertIn(phrase, text)
+        row = next(
+            line
+            for line in (REPO / "docs/cli-json.md").read_text(encoding="utf-8").splitlines()
+            if line.startswith("| `specone.guard/1`")
+        )
+        for phrase in ("-c", "eval", "Invoke-Expression", "[IO.File]", "pulls/<n>/reviews"):
+            self.assertIn(phrase, row)
+
+    def test_GUARD_SHELL_AC07_long_nested_command_is_decided_fast(self) -> None:
+        # GUARD-SHELL Constraints: one bounded pass for a 64,000-character command.
+        nested = "bash -c " + json.dumps("bash -c " + json.dumps("ls " * 5000))
+        command = (nested + "; ")[:32_000] + " ; " + "('a'+" * 5000
+        command = command[:64_000]
+        start = time.monotonic()
+        hook(bash(command))
+        hook(ps(command))
+        self.assertLess(time.monotonic() - start, 1.0)
+
+
+if __name__ == "__main__":
+    unittest.main()

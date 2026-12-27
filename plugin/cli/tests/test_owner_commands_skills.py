@@ -22,7 +22,8 @@ REPO = CLI_DIR.parents[1]
 SKILLS = REPO / "plugin" / "skills"
 PORTABLE = CLI_DIR / "src" / "specone" / "templates" / "skills"
 OWNER = ("approve", "waive")  # OWNER-COMMANDS-AC02 (amended): accept is removed
-END = "SPECONE_OWNER_WORDS_END"
+# Amended by GUARD-SHELL-AC05: the random end word.
+END = "SPECONE_OWNER_WORDS_END_936e0ccb0e2ec1642ac6c17bdcfd197b"
 USER_DOCS = ("README.md", "docs/guide.md", "docs/install.md", "docs/troubleshooting.md")
 # `! specone ...` or `! .specone/bin/specone ...`, the old Claude Code form.
 BANG_RE = re.compile(r"!\s*(\.specone/bin/)?specone\s")
