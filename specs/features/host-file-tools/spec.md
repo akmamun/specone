@@ -1,10 +1,16 @@
 ---
 id: HOST-FILE-TOOLS
 title: Host hooks also check file tools, and say when they are off
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: []
+code:
+  - plugin/cli/src/specone/guard.py
+  - plugin/cli/src/specone/init.py
+  - docs/cli-json.md
+  - docs/install.md
+  - docs/schemas/init-1.schema.json
+  - docs/security.md
 tests: []
 depends_on: [OWNER-INPUT, SECRET-GUARD, HUMAN-ONLY, GUARD-SELF]
 last_reviewed: 2026-12-27
@@ -61,7 +67,9 @@ cannot run say so and never block, and fixes the docs.
 - **And** a patch on a proof file or a GUARD-SELF guarded file, or naming
   a secret file, is refused with the Claude Code reasons; a patch to
   `.specone/config.toml` is refused when an added or removed line is in its
-  `[secrets]` table, or when the hunk does not show which table it is in
+  `[secrets]` table, or when the hunk does not show which table it is in,
+  and always when an added or removed line is a TOML table line (such as
+  `[secrets]`); the `@@` anchor line is not used to find the table
 - **And** a patch that updates `.codex/hooks.json` or `.gemini/settings.json`
   is refused with the GUARD-SELF-AC02 reason when a removed line holds
   `guard --host`, and so is a Delete File of either file while it holds
@@ -69,6 +77,9 @@ cannot run say so and never block, and fixes the docs.
 - **And** header paths are resolved against `cwd`, as Claude Code
   `file_path` is; a patch with no file header the guard can read gives no
   output, and `docs/security.md` says so
+- **And** each patch is read twice, as written and with spaces around the
+  `***` header markers trimmed (such as `***  Update File: state.json`),
+  and is refused when either reading is refused
 - **And** a patch on `src/app.py` gives no output
 
 ### HOST-FILE-TOOLS-AC02: Gemini CLI file tools are checked
@@ -84,6 +95,11 @@ cannot run say so and never block, and fixes the docs.
 - **And** `write_file` on `state.json`, `replace` on `review.sarif` and
   `read_file` on `.env` are refused; `read_file` on `README.md` gives no
   output
+- **And** `replace` with `allow_multiple` true or `expected_replacements`
+  other than 1 is checked as an Edit with `replace_all`; `grep_search`
+  `include` or `include_pattern` is checked as the Grep `glob`; `glob` and
+  `grep_search` use `dir_path` when `path` is missing (the docs pages
+  disagree on the name)
 - **And** `read_many_files` is not hooked (its fields are not in the docs
   checked) and the docs list it as not guarded
 
@@ -149,6 +165,9 @@ cannot run say so and never block, and fixes the docs.
     "Gemini CLI ... matcher `run_shell_command`" now also cover the file
     tools of AC01 to AC03; "for Codex match `Bash`" now matches
     `apply_patch` too. The hook command now ends with AC04's fallback.
+    When a host's hook file already holds an older specone hook entry,
+    init replaces that entry in place (its report action is `update`), so
+    a re-run gives existing projects the new matcher and fallback.
   - OWNER-INPUT-AC07: "Describe shell coverage only for active hooks" now
     also describes file-tool coverage per host (AC06).
 - Not in scope: Copilot `powershell` (the hook entry has only a `bash`
@@ -167,6 +186,10 @@ cannot run say so and never block, and fixes the docs.
   Performance).
 - Fail-open stays on purpose: a hook that blocks every call in a fresh
   clone would stop work. The pull request diff is the control.
+- The extra checks in AC01 and AC02 (table lines, the second patch
+  reading, Gemini's `replace` and `grep_search` fields, `dir_path`) only
+  refuse more; they close review findings F6, F8, F10, F12 and F13, ways
+  around the `[secrets]` and secret-file checks.
 - No new dependency.
 
 ## Glossary
@@ -189,3 +212,6 @@ cannot run say so and never block, and fixes the docs.
 
 - 2026-12-27: Created, from the v0.34 security audit (AT-03, AT-04); owner
   choice "address all valid issues in v0.34".
+- 2026-12-27: Build re-read GitHub's hooks configuration reference and "Using hooks with Copilot CLI" (AC03): they list `edit`, `create` and `view` but document no argument or path field for any of them, so none is hooked and the docs list all three as not guarded. The PascalCase `PreToolUse` form maps `view`, `create` and `edit` to `Read`, `Write` and `Edit` with `tool_input`; the guard checks those.
+- 2026-12-27: Amended by HOST-FILE-TOOLS: HOST-FILE-TOOLS-AC01, HOST-FILE-TOOLS-AC02 amended: Owner answer 2026-12-27 to the spec-sync question: change the spec. AC01 and AC02 now name the 6 tested behaviors (TOML table lines always refused in .specone/config.toml patches, each apply_patch read twice incl. spaced headers, Gemini replace allow_multiple/expected_replacements, grep_search include/include_pattern, dir_path fallback); Constraints name init's in-place update of an older specone hook entry (action update).
+- 2026-12-27: Done (full lane); change note changes/2026-12-27-host-file-tools.md.

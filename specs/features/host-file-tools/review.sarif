@@ -1,0 +1,882 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.33.0",
+          "rules": [
+            {
+              "id": "security/copilot-pascal-tools-unhooked"
+            },
+            {
+              "id": "security/gemini-grep-include-not-checked"
+            },
+            {
+              "id": "security/gemini-replace-all-divergence"
+            },
+            {
+              "id": "security/patch-header-whitespace-skip"
+            },
+            {
+              "id": "security/patch-inserted-table-header-splits-secrets"
+            },
+            {
+              "id": "security/patch-secrets-first-match-divergence"
+            },
+            {
+              "id": "spec-compliance/cli-json-init-row-fallback-placement"
+            },
+            {
+              "id": "spec-compliance/cli-json-missing-unguarded-fail-open"
+            },
+            {
+              "id": "spec-compliance/constraints-miss-e2e-fixes-ac03"
+            },
+            {
+              "id": "spec-compliance/duplicate-test-reason-of"
+            },
+            {
+              "id": "spec-compliance/gemini-grep-include-unconfirmed"
+            },
+            {
+              "id": "spec-compliance/guard-self-patch-test-weak"
+            },
+            {
+              "id": "spec-compliance/owner-input-history-misses-update"
+            },
+            {
+              "id": "spec-compliance/patch-context-line-read-as-header"
+            },
+            {
+              "id": "spec-compliance/redundant-has-guard-hook-call"
+            },
+            {
+              "id": "spec-compliance/table-line-refusal-unspecified"
+            },
+            {
+              "id": "spec-compliance/unused-has-guard-hook"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/cli-json-missing-unguarded-fail-open",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "docs/cli-json.md lists the tools each host checks but not the tools that are not guarded, and never says each host's hook fails open; the AC06 test checks only install.md and security.md."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/cli-json.md"
+                },
+                "region": {
+                  "startLine": 48
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "cli-json-missing-unguarded-fail-open",
+            "file": "docs/cli-json.md",
+            "line": 48,
+            "ac": "HOST-FILE-TOOLS-AC06",
+            "summary": "docs/cli-json.md lists the tools each host checks but not the tools that are not guarded, and never says each host's hook fails open; the AC06 test checks only install.md and security.md.",
+            "evidence": "No 'fails open', 'write_stdin' or 'read_many_files' in docs/cli-json.md; test loops over install.md and security.md only.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T15:50:06Z",
+            "seen_commit": "943a71b52b3c6ea8f150326c03f49f53281b04bb",
+            "fixed_at": "2026-12-27T15:55:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+              "at": "2026-12-27T15:55:23Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "14c54c7e47064438f0d3b0fadba2d1f726f1c46d6b60bdadb5c2e5af4165d41c"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/guard-self-patch-test-weak",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The GUARD-SELF patch test only asserts some output; it never checks the GUARD-SELF-AC02 reason and has no .gemini/settings.json case."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_host_file_tools.py"
+                },
+                "region": {
+                  "startLine": 223
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "guard-self-patch-test-weak",
+            "file": "plugin/cli/tests/test_host_file_tools.py",
+            "line": 223,
+            "ac": "HOST-FILE-TOOLS-AC01",
+            "summary": "The GUARD-SELF patch test only asserts some output; it never checks the GUARD-SELF-AC02 reason and has no .gemini/settings.json case.",
+            "evidence": "self.assertTrue(run_guard(...)) with only FILES['codex'].",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T15:50:06Z",
+            "seen_commit": "943a71b52b3c6ea8f150326c03f49f53281b04bb",
+            "fixed_at": "2026-12-27T15:55:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+              "at": "2026-12-27T15:55:23Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b979608df4d4021fbfac34bc555d3e2ee589c16a4b92787706fdb60cf6c8b89a"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/duplicate-test-reason-of",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "reason_of and FILES duplicate helpers in test_owner_input_guard.py; reuse them."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_host_file_tools.py"
+                },
+                "region": {
+                  "startLine": 65
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "duplicate-test-reason-of",
+            "file": "plugin/cli/tests/test_host_file_tools.py",
+            "line": 65,
+            "ac": null,
+            "summary": "reason_of and FILES duplicate helpers in test_owner_input_guard.py; reuse them.",
+            "evidence": "test_owner_input_guard.py:33 FILES and :102 reason_of.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T15:50:06Z",
+            "seen_commit": "943a71b52b3c6ea8f150326c03f49f53281b04bb",
+            "fixed_at": "2026-12-27T15:55:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+              "at": "2026-12-27T15:55:23Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b979608df4d4021fbfac34bc555d3e2ee589c16a4b92787706fdb60cf6c8b89a"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/gemini-grep-include-unconfirmed",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "host_payloads maps Gemini grep_search include/include_pattern to Grep glob; those fields are not among the confirmed ones and no AC requires it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3109
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "gemini-grep-include-unconfirmed",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3109,
+            "ac": null,
+            "summary": "host_payloads maps Gemini grep_search include/include_pattern to Grep glob; those fields are not among the confirmed ones and no AC requires it.",
+            "evidence": "include = tool_input.get('include', tool_input.get('include_pattern')).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T15:50:06Z",
+            "seen_commit": "943a71b52b3c6ea8f150326c03f49f53281b04bb",
+            "fixed_at": "2026-12-27T15:55:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+              "at": "2026-12-27T15:55:23Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d7e8865fb685849051c5ab7ba5e7f356fbf792788213a3a2b63064fdf68e2a83"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/cli-json-init-row-fallback-placement",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The fallback sentence sits inside the guard_hooks action list, so 'or not_added' reads as part of it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/cli-json.md"
+                },
+                "region": {
+                  "startLine": 77
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "cli-json-init-row-fallback-placement",
+            "file": "docs/cli-json.md",
+            "line": 77,
+            "ac": "HOST-FILE-TOOLS-AC04",
+            "summary": "The fallback sentence sits inside the guard_hooks action list, so 'or not_added' reads as part of it.",
+            "evidence": "init row text.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T15:50:06Z",
+            "seen_commit": "943a71b52b3c6ea8f150326c03f49f53281b04bb",
+            "fixed_at": "2026-12-27T15:55:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+              "at": "2026-12-27T15:55:23Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "14c54c7e47064438f0d3b0fadba2d1f726f1c46d6b60bdadb5c2e5af4165d41c"
+            }
+          }
+        },
+        {
+          "ruleId": "security/patch-secrets-first-match-divergence",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A Codex patch can change [secrets] unrefused: _secrets_hunk trusts the @@ anchor for the table and setting_write applies the hunk to the first match, while Codex applies it after the anchor line, which may be inside [secrets]."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3200
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "security",
+            "severity": "major",
+            "slug": "patch-secrets-first-match-divergence",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3200,
+            "ac": "HOST-FILE-TOOLS-AC01",
+            "summary": "A Codex patch can change [secrets] unrefused: _secrets_hunk trusts the @@ anchor for the table and setting_write applies the hunk to the first match, while Codex applies it after the anchor line, which may be inside [secrets].",
+            "evidence": "_secrets_hunk takes the table from the anchor; _after_write uses text.replace(old, new, 1).",
+            "verified": false,
+            "cwe": "CWE-807",
+            "fix": "Take the table only from the hunk's own lines, never the anchor.",
+            "status": "fixed",
+            "first_seen": "2026-12-27T15:50:06Z",
+            "seen_commit": "943a71b52b3c6ea8f150326c03f49f53281b04bb",
+            "fixed_at": "2026-12-27T15:55:24Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+              "at": "2026-12-27T15:55:24Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d7e8865fb685849051c5ab7ba5e7f356fbf792788213a3a2b63064fdf68e2a83"
+            }
+          }
+        },
+        {
+          "ruleId": "security/patch-header-whitespace-skip",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A patch file header with leading whitespace is not read, so a write to a proof or secret file can give no output if Codex trims header lines."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3115
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "security",
+            "severity": "major",
+            "slug": "patch-header-whitespace-skip",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3115,
+            "ac": "HOST-FILE-TOOLS-AC01",
+            "summary": "A patch file header with leading whitespace is not read, so a write to a proof or secret file can give no output if Codex trims header lines.",
+            "evidence": "APPLY_PATCH_FILE is anchored at column 0 and matched on the raw line.",
+            "verified": false,
+            "cwe": "CWE-178",
+            "fix": "Match headers and Move to on line.strip().",
+            "status": "fixed",
+            "first_seen": "2026-12-27T15:50:06Z",
+            "seen_commit": "943a71b52b3c6ea8f150326c03f49f53281b04bb",
+            "fixed_at": "2026-12-27T15:55:24Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+              "at": "2026-12-27T15:55:24Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d7e8865fb685849051c5ab7ba5e7f356fbf792788213a3a2b63064fdf68e2a83"
+            }
+          }
+        },
+        {
+          "ruleId": "security/gemini-replace-all-divergence",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Gemini replace maps to Edit without its multi-replace field, so a replace of several matches is checked as one."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3112
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "gemini-replace-all-divergence",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3112,
+            "ac": "HOST-FILE-TOOLS-AC02",
+            "summary": "Gemini replace maps to Edit without its multi-replace field, so a replace of several matches is checked as one.",
+            "evidence": "allow_multiple / expected_replacements are not mapped to replace_all.",
+            "verified": false,
+            "cwe": "CWE-807",
+            "fix": "Set replace_all when allow_multiple is true or expected_replacements is not 1.",
+            "status": "fixed",
+            "first_seen": "2026-12-27T15:50:06Z",
+            "seen_commit": "943a71b52b3c6ea8f150326c03f49f53281b04bb",
+            "fixed_at": "2026-12-27T15:55:24Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+              "at": "2026-12-27T15:55:24Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d7e8865fb685849051c5ab7ba5e7f356fbf792788213a3a2b63064fdf68e2a83"
+            }
+          }
+        },
+        {
+          "ruleId": "security/copilot-pascal-tools-unhooked",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The docs list Copilot PascalCase Read, Write and Edit as checked, but init installs only the camelCase preToolUse bash entry, so those calls reach the guard only from a hook the user sets up."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/install.md"
+                },
+                "region": {
+                  "startLine": 284
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "copilot-pascal-tools-unhooked",
+            "file": "docs/install.md",
+            "line": 284,
+            "ac": "HOST-FILE-TOOLS-AC03",
+            "summary": "The docs list Copilot PascalCase Read, Write and Edit as checked, but init installs only the camelCase preToolUse bash entry, so those calls reach the guard only from a hook the user sets up.",
+            "evidence": "GUARD_HOOK_MATCHERS['copilot'] = 'bash'; install.md table row.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Say in the docs the guard reads that form only when such a hook calls it.",
+            "status": "fixed",
+            "first_seen": "2026-12-27T15:50:06Z",
+            "seen_commit": "943a71b52b3c6ea8f150326c03f49f53281b04bb",
+            "fixed_at": "2026-12-27T15:55:24Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+              "at": "2026-12-27T15:55:24Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1993f93ebf75eddb2f5b78dad7da783ad09272d6a23242209080d5bb6ac38bd4"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/patch-context-line-read-as-header",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The F7 fix strips every patch line before the header check, so a hunk context line whose text starts with '*** ' is read as a new file header and later lines are checked against the wrong file."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3133
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "patch-context-line-read-as-header",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3133,
+            "ac": "HOST-FILE-TOOLS-AC01",
+            "summary": "The F7 fix strips every patch line before the header check, so a hunk context line whose text starts with '*** ' is read as a new file header and later lines are checked against the wrong file.",
+            "evidence": "APPLY_PATCH_FILE.match(line.strip()) runs before the hunk-line check.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T15:55:23Z",
+            "seen_commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+            "fixed_at": "2026-12-27T15:59:04Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9ae76e3836e39d31e00924172c09cc6cb3309966",
+              "at": "2026-12-27T15:59:04Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "08cb3aa112ea72ccfa877808d5afcfef6d7c693b932f6e34dec94ff6237310f8"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/redundant-has-guard-hook-call",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_has_guard_hook(tool, entries) and entry in entries: the first call adds nothing."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/init.py"
+                },
+                "region": {
+                  "startLine": 1239
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "redundant-has-guard-hook-call",
+            "file": "plugin/cli/src/specone/init.py",
+            "line": 1239,
+            "ac": null,
+            "summary": "_has_guard_hook(tool, entries) and entry in entries: the first call adds nothing.",
+            "evidence": "entry always holds the guard command.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T15:55:23Z",
+            "seen_commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+            "fixed_at": "2026-12-27T15:59:04Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9ae76e3836e39d31e00924172c09cc6cb3309966",
+              "at": "2026-12-27T15:59:04Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f8ae35736ee5098d1bb4c973a1d096be9d48422755dbfc4c0dd8ad582f768778"
+            }
+          }
+        },
+        {
+          "ruleId": "security/patch-inserted-table-header-splits-secrets",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A config hunk that adds a table header (e.g. +[x]) counts only as a change in table x, but it moves the following [secrets] keys into the new table, so [secrets] can be emptied unrefused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3159
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "security",
+            "severity": "major",
+            "slug": "patch-inserted-table-header-splits-secrets",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3159,
+            "ac": "HOST-FILE-TOOLS-AC01",
+            "summary": "A config hunk that adds a table header (e.g. +[x]) counts only as a change in table x, but it moves the following [secrets] keys into the new table, so [secrets] can be emptied unrefused.",
+            "evidence": "_secrets_hunk returns True for a changed header only when it names secrets; context after it is skipped.",
+            "verified": false,
+            "cwe": "CWE-863",
+            "fix": "Return True for any changed table line in .specone/config.toml.",
+            "status": "fixed",
+            "first_seen": "2026-12-27T15:55:24Z",
+            "seen_commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+            "fixed_at": "2026-12-27T15:59:04Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "9ae76e3836e39d31e00924172c09cc6cb3309966",
+              "at": "2026-12-27T15:59:04Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "08cb3aa112ea72ccfa877808d5afcfef6d7c693b932f6e34dec94ff6237310f8"
+            }
+          }
+        },
+        {
+          "ruleId": "security/gemini-grep-include-not-checked",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Gemini grep_search include/include_pattern is no longer checked as a Grep glob, so an include naming a secret file over the project folder is checked by path only."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3107
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "gemini-grep-include-not-checked",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3107,
+            "ac": "HOST-FILE-TOOLS-AC02",
+            "summary": "Gemini grep_search include/include_pattern is no longer checked as a Grep glob, so an include naming a secret file over the project folder is checked by path only.",
+            "evidence": "mapping removed in the F4 fix; Grep glob is a pattern key.",
+            "verified": false,
+            "cwe": "CWE-200",
+            "fix": "Check include as a Grep glob; both names are on Gemini's docs pages.",
+            "status": "fixed",
+            "first_seen": "2026-12-27T15:55:24Z",
+            "seen_commit": "6475df4e048c55b960758be36f79504b9b1638d1",
+            "fixed_at": "2026-12-27T15:59:04Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "9ae76e3836e39d31e00924172c09cc6cb3309966",
+              "at": "2026-12-27T15:59:04Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "08cb3aa112ea72ccfa877808d5afcfef6d7c693b932f6e34dec94ff6237310f8"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/table-line-refusal-unspecified",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Any added or removed table line in a .specone/config.toml hunk is refused, even when the hunk shows no key moves into or out of [secrets]; AC01 does not describe this, and the _secrets_hunk docstring still says a changed table line counts as being in the table it names."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 3169
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "table-line-refusal-unspecified",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 3169,
+            "ac": "HOST-FILE-TOOLS-AC01",
+            "summary": "Any added or removed table line in a .specone/config.toml hunk is refused, even when the hunk shows no key moves into or out of [secrets]; AC01 does not describe this, and the _secrets_hunk docstring still says a changed table line counts as being in the table it names.",
+            "evidence": "guard.py:3168-3170 early return; AC01 text.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-27T15:59:04Z",
+            "seen_commit": "9ae76e3836e39d31e00924172c09cc6cb3309966",
+            "fixed_at": "2026-12-27T16:00:05Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "4925cbfc42f76c1f172de65eaeeedda1674ab58a",
+              "at": "2026-12-27T16:00:05Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "01fc2f26ec3ab8711e8f08d82c22f7899d30d19620ddabcbf7d12edc286376bb"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/unused-has-guard-hook",
+          "level": "note",
+          "message": {
+            "text": "_has_guard_hook still has no caller on this branch (its docstring says GUARD-SELF's check reads it), so it is dead code here."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/init.py"
+                },
+                "region": {
+                  "startLine": 1152
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "unused-has-guard-hook",
+            "file": "plugin/cli/src/specone/init.py",
+            "line": 1152,
+            "ac": null,
+            "summary": "_has_guard_hook still has no caller on this branch (its docstring says GUARD-SELF's check reads it), so it is dead code here.",
+            "evidence": "Grep for 'has_guard_hook' in plugin/**/*.py finds only the definition at init.py:1152; guard_hook_file uses _guard_hook_index directly (init.py:1242).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T15:59:04Z",
+            "seen_commit": "034b62af8b8123515475e1e1baf6d30790075b0f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2c9780c25af96e7a7905e3951e93cd8537a6829c0a45351e783c637e59e603ec"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/constraints-miss-e2e-fixes-ac03",
+          "level": "warning",
+          "message": {
+            "text": "Constraints 'Amends these approved ACs' names only OWNER-INPUT-AC06 and AC07, but the build also amended E2E-FIXES-AC03 (History line and a raised test limit), so the spec no longer lists every AC it amends."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/host-file-tools/spec.md"
+                },
+                "region": {
+                  "startLine": 161
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "constraints-miss-e2e-fixes-ac03",
+            "file": "specs/features/host-file-tools/spec.md",
+            "line": 161,
+            "ac": "HOST-FILE-TOOLS-AC05",
+            "summary": "Constraints 'Amends these approved ACs' names only OWNER-INPUT-AC06 and AC07, but the build also amended E2E-FIXES-AC03 (History line and a raised test limit), so the spec no longer lists every AC it amends.",
+            "evidence": "spec.md:161-172 lists OWNER-INPUT-AC06 and OWNER-INPUT-AC07 only; specs/features/e2e-fixes/spec.md:363 has the Amended by HOST-FILE-TOOLS line for E2E-FIXES-AC03; plugin/cli/tests/test_e2e_fixes_init.py:158-159 raises the line limit from 15 to 16.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T16:59:47Z",
+            "seen_commit": "034b62af8b8123515475e1e1baf6d30790075b0f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "4a8284a312b870c267a850365600f18fc62949475797f2bd1baeceae7889b8dd"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/owner-input-history-misses-update",
+          "level": "note",
+          "message": {
+            "text": "The OWNER-INPUT 'Amended by HOST-FILE-TOOLS' History line does not mention the in-place update of an older specone hook entry (action update), which the amended HOST-FILE-TOOLS Constraints now list under the OWNER-INPUT-AC06 amendment."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/owner-input/spec.md"
+                },
+                "region": {
+                  "startLine": 362
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F17",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "owner-input-history-misses-update",
+            "file": "specs/features/owner-input/spec.md",
+            "line": 362,
+            "ac": null,
+            "summary": "The OWNER-INPUT 'Amended by HOST-FILE-TOOLS' History line does not mention the in-place update of an older specone hook entry (action update), which the amended HOST-FILE-TOOLS Constraints now list under the OWNER-INPUT-AC06 amendment.",
+            "evidence": "host-file-tools/spec.md:168-170 vs owner-input/spec.md:362.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T16:59:47Z",
+            "seen_commit": "034b62af8b8123515475e1e1baf6d30790075b0f",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f9dc9d3538bb165e3cbc551f3af1a939f0674e2d427dbccf90551ae7c8845a56"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "HOST-FILE-TOOLS",
+        "last_review": {
+          "commit": "034b62af8b8123515475e1e1baf6d30790075b0f",
+          "spec_sha256": "4a8284a312b870c267a850365600f18fc62949475797f2bd1baeceae7889b8dd",
+          "ac_sha256": "5a7a62a8f113c4b0fdc7ddcdf93747b3b780d12da32186bc3e7b6f48ae98b18b",
+          "at": "2026-12-27T16:59:47Z",
+          "lenses": {
+            "spec-compliance": "034b62af8b8123515475e1e1baf6d30790075b0f",
+            "security": "034b62af8b8123515475e1e1baf6d30790075b0f"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

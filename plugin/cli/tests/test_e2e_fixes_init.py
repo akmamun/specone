@@ -155,7 +155,8 @@ class ShortRerunTests(InitTestBase):
             self.assertEqual(len(kept), 1, report)
             self.assertFalse([ln for ln in lines if ln.startswith("skipped ")], report)
             self.assertFalse([ln for ln in lines if ln.strip().startswith("unchanged ")], report)
-            self.assertLessEqual(len(lines), 15, report)
+            # Amended by HOST-FILE-TOOLS (AC05): the kept host hook adds a guard_hook_local warning.
+            self.assertLessEqual(len(lines), 16, report)
             data = self.payload(root)
             skill_paths = {i["path"] for i in data["tools"] if i["method"] == "unchanged"}
             self.assertEqual(int(kept[0].group(1)), len(data["skipped"]), report)
