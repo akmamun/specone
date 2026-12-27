@@ -24,7 +24,7 @@ AC01_LINE = (
     "Copy only the command starting with `!` in the local Codex CLI or another tool "
     "with shell mode. Put no space before the `!`. In a terminal, drop the `!`."
 )
-OLD_AC01_LINE = (
+OLD_HINT_LINE = (
     "Copy only the command starting with `!` in the local Codex CLI or another tool "
     "with shell mode. In a terminal, drop the `!`."
 )
@@ -449,7 +449,7 @@ class BangSpace(Base):
                 with self.subTest(copy=f"{label}/{name}"):
                     text = file_text(folder, name)
                     self.assertIn(AC01_LINE, text)
-                    self.assertNotIn(OLD_AC01_LINE, text)
+                    self.assertNotIn(OLD_HINT_LINE, text)
 
     def test_BANG_SPACE_AC02_troubleshooting_names_the_leading_space(self) -> None:
         # BANG-SPACE-AC02: `!` must be the very first character, no space, or it goes to chat.
