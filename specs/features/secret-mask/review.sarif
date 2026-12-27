@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.33.0",
+          "rules": [
+            {
+              "id": "task/stop-item4-narrowed"
+            },
+            {
+              "id": "task/verify-rounds-assert-loosened"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/stop-item4-narrowed",
+          "level": "warning",
+          "message": {
+            "text": "Stop item 4 now covers only 'a retry limit a step returns as `stopped`'. Verify's 3-round limit is not returned as `stopped`, so the shortened pointer text means less than the old item and the Retry limits section it points to."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/spec/SKILL.md"
+                },
+                "region": {
+                  "startLine": 188
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "stop-item4-narrowed",
+            "file": "plugin/skills/spec/SKILL.md",
+            "line": 188,
+            "ac": null,
+            "summary": "Stop item 4 now covers only 'a retry limit a step returns as `stopped`'. Verify's 3-round limit is not returned as `stopped`, so the shortened pointer text means less than the old item and the Retry limits section it points to.",
+            "evidence": "plugin/skills/verify/failures.md:73-79: at 3 rounds verify asks the owner itself.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T15:48:16Z",
+            "seen_commit": "e9243e92250ffe30bc0fc1e5c55b2859177e2d5d",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "c56a879eb984ffef12f23b43cb51dda70bda7278bff8a8eed01493d85027c781"
+            }
+          }
+        },
+        {
+          "ruleId": "task/verify-rounds-assert-loosened",
+          "level": "warning",
+          "message": {
+            "text": "The assertion drops 'above)' and adds no new anchor, so it no longer checks which context call verify_rounds comes from."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_skill_build.py"
+                },
+                "region": {
+                  "startLine": 901
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "verify-rounds-assert-loosened",
+            "file": "plugin/cli/tests/test_skill_build.py",
+            "line": 901,
+            "ac": null,
+            "summary": "The assertion drops 'above)' and adds no new anchor, so it no longer checks which context call verify_rounds comes from.",
+            "evidence": "build-exceptions.md:29-31 says '... call in **After each step**)'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-27T15:48:16Z",
+            "seen_commit": "e9243e92250ffe30bc0fc1e5c55b2859177e2d5d",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "325aa5a51449e348dff22fe4c840798d64ebcd6f18dc97595351f2da80b76bca"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "SECRET-MASK",
+        "last_review": {
+          "task_reviews": {
+            "2.3": "e9243e92250ffe30bc0fc1e5c55b2859177e2d5d"
+          },
+          "task_rounds": {
+            "2.3": [
+              {
+                "commit": "e9243e92250ffe30bc0fc1e5c55b2859177e2d5d",
+                "at": "2026-12-27T15:48:16Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

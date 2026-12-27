@@ -898,7 +898,9 @@ class AcceptedBuildTextTest(unittest.TestCase):
         # SECRET-MASK (SKILL-TRIM-AC02): text moved to build-exceptions.md
         text = flat() + " " + part("Retry limits") + " " + part("Step status")
         # COMMAND-CONSISTENCY-AC05: read from the brief context call it already makes.
-        self.assertIn("(`verify_rounds` from the brief `specone context` call", text)
+        self.assertIn(
+            "(`verify_rounds` from the brief `specone context` call in **After each step**)", text
+        )
         self.assertIn("`replan`", text)
         self.assertIn("implement's `reason` as the reason for change", text)
 

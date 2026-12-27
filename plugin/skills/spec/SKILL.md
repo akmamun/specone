@@ -185,7 +185,7 @@ Stop only for:
 2. the owner's AC approval;
 3. a finding that needs the owner's choice (a step returns it as
    `blocked` with its question);
-4. a retry limit a step returns as `stopped` (**Retry limits** in
+4. a retry limit (**Retry limits** in
    [build-exceptions.md](build-exceptions.md));
 5. anything that would install a package, push or touch secrets.
 
